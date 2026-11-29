@@ -36,7 +36,7 @@ CONTENT = ROOT / "content"
 CHANGES = PROCESSED / "changes"  # instantaneele și schimbările fiecărei zile (pipeline/changes.py)
 
 # Permite Oficiului pentru Publicații și Comisiei să identifice proiectul; niciodată o adresă de e-mail personală.
-PROJECT_URL = "https://github.com/sleonte/stadiulazi"
+PROJECT_URL = "https://stadiulazi.ro/metodologie/"  # pagina care spune ce face proiectul și de unde ia datele
 USER_AGENT = f"stadiulazi/0.1 (+{PROJECT_URL})"
 REGISTRY = "_registry"
 TEXTS = RAW / "texts"  # textul românesc al fiecărui act urmărit și al actelor de modificare citate, preluat o singură dată (texts.py)
