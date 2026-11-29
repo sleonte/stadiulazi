@@ -1,0 +1,126 @@
+# Fapte consemnate și actualizate de mână pentru pagina Sancțiuni (sanctiuni/). Sumele, hotărârile și deciziile Comisiei
+# vin din pipeline (pipeline/court.py, registrul Comisiei); acest fișier adaugă ce
+# numai un om poate scrie: formularea simplă a fiecărei cauze, fapte citate din motivarea hotărârilor
+# cu numerele punctelor, plățile după ce o sursă le publică (un document oficial sau răspunsul unei autorități, așa cum a fost publicat) și parametrii
+# anuali ai Comisiei. Fiecare plată și fiecare parametru are nevoie de o sursă; altfel construirea eșuează.
+#
+# cases: câte o intrare pentru fiecare hotărâre care a dispus o plată, cu cheia numărul cauzei de la Curte.
+#   celex, case: directiva și procedura Comisiei de care ține hotărârea.
+#   lead_ro: partea acestei cauze din propoziția de început a paginii. short_ro: un rând pentru imaginea de distribuit.
+#   about: despre ce a fost cauza, în 2-3 propoziții simple.
+#   deadline: primul rând al drumului cauzei, când nu este data de transpunere a directivei.
+#   road: note după data deciziei (deciziile Comisiei și hotărârile Curții); un șir este
+#     rândul de detalii de sub titlul rândului (cal-meta), o mapare poate stabili și titlul rândului și eticheta
+#     imaginii de distribuit.
+#   running: numerele cunoscute ale unei penalități care curge pe unitate și pe zi.
+#   payments: câte o intrare pentru fiecare plată sau cerere de plată a Comisiei, cu sursa și data verificării.
+#   payment_note: ce spune rândul „plata” cât timp nu este înregistrată nicio plată.
+# pending: formularea pentru sesizările încă fără hotărâre, după numărul cauzei la Comisie.
+# Unde se caută plățile: hotărârile Guvernului din Monitorul Oficial (legislatie.just.ro: „sumă
+# forfetară”, „penalitate cu titlu cominatoriu” cu „Comisia Europeană”), raportul lunar al MAE privind procedurile de
+# încălcare a dreptului UE, declarațiile Ministerului Mediului despre închiderea depozitelor de deșeuri, raportul anual al Comisiei privind
+# monitorizarea aplicării dreptului UE.
+
+checked: 2026-11-01
+
+register:
+  label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE"
+  url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO"
+
+# Metoda Comisiei și valorile ei anuale pentru România (Comunicarea C/2026/1653 din 12 martie
+# 2026). O modificare pe an. Curtea nu este obligată de propunerea Comisiei; pagina o spune.
+parameters:
+  checked: 2026-10-24
+  penalty_rate_eur_per_day: 3560
+  lump_sum_rate_eur_per_day: 1190
+  n_factor_ro: "0,53"
+  minimum_lump_sum_eur: 1761000
+  values_source:
+    label: "Comunicarea Comisiei C/2026/1653 din 12 martie 2026"
+    url: "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=OJ:C_202601653"
+  method_source:
+    label: "Comunicarea Comisiei din 4 ianuarie 2023 privind sancțiunile financiare în procedurile de constatare a neîndeplinirii obligațiilor"
+    url: "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023XC0104(01)"
+  overview_source:
+    label: "Comisia Europeană, sancțiunile financiare în procedurile de constatare a neîndeplinirii obligațiilor"
+    url: "https://commission.europa.eu/law/law-making-process/applying-eu-law/infringement-procedure/financial-sanctions_ro"
+  note: "în cauza depozitelor, Comisia a propus un coeficient de gravitate de 5 și a invocat suma minimă de atunci, 1 643 000 € (hotărârea C-109/22)."
+
+cases:
+  - court_case: C-549/18
+    celex: 32015L0849
+    case: INFR(2017)0417
+    lead_ro: "3 milioane de euro în 2020, pentru legile anti-spălare a banilor adoptate și comunicate cu întârziere"
+    short_ro: "legile anti‑spălare a banilor adoptate și comunicate cu întârziere"
+    about: >-
+      România nu a adoptat legile de transpunere până la expirarea termenului din avizul motivat și
+      nu le-a comunicat Comisiei. Pentru necomunicarea legilor de transpunere, Comisia poate cere o
+      sumă forfetară încă de la prima sesizare a Curții (articolul 260 alineatul (3) TFUE), iar Curtea
+      a stabilit-o.
+    road:
+      2018-07-19: "art. 258 și 260 alin. (3) TFUE · cauza C-549/18"
+      2020-07-16: "obligă România și la plata cheltuielilor de judecată"
+      2021-06-09: "Comisia a închis procedura de necomunicare"
+    # Plătită la 10.12.2020, din bugetul Ministerului Finanțelor (OUG 207/2020 a finanțat-o): răspunsul
+    # scris al ministerului pentru Europa Liberă, care citează extrasul lui de cont. Niciun document al Guvernului sau al Comisiei
+    # nu o publică; articolul de presă este singura urmă publică (verificat la 2026-11-01).
+    payments:
+      - case: C-549/18
+        date: 2020-12-10
+        amount_eur: 3000000
+        what_ro: "Plătită de Ministerul Finanțelor, potrivit extrasului de cont citat de minister"
+        source:
+          label: "Europa Liberă România, 28.10.2021, răspunsul scris al Ministerului Finanțelor"
+          url: "https://romania.rferl.org/a/amenzi-cjue-romania/31533992.html"
+        checked: 2026-11-01
+    payment_note: "Când apare una (hotărâre de guvern în Monitorul Oficial, raportul MAE privind procedurile de încălcare a dreptului UE, raportul anual al Comisiei), data și suma plătită intră aici, cu legătură."
+
+  - court_case: C-109/22
+    celex: 31999L0031
+    case: INFR(2012)2007
+    lead_ro: "din 2023, 1,5 milioane de euro plus 600 de euro pe zi pentru fiecare depozit de deșeuri rămas deschis"
+    short_ro: "depozite de deșeuri neînchise după prima hotărâre, din 2018"
+    about: >-
+      România trebuia să închidă depozitele de deșeuri care nu primiseră autorizație de funcționare.
+      Prima hotărâre, din 2018, a privit 68 de depozite. Pentru că hotărârea nu a fost executată,
+      Comisia a sesizat din nou Curtea; când Curtea a examinat cauza, 31 de depozite erau încă
+      neconforme (hotărârea, punctele 21 și 54). De la a doua hotărâre, penalitatea curge zi de zi pentru
+      fiecare depozit încă neînchis, până la executarea completă a primei hotărâri.
+    # Art. 14 din directivă, așa cum îl redă motivarea Curții (C-109/22, punctul 41: "de la 16 iulie 2009").
+    deadline:
+      date: 2009-07-16
+      label: "Termenul pentru depozitele existente"
+      meta: "articolul 14 din directivă"
+    road:
+      2014-02-20: "urmat de o punere în întârziere și un aviz motivat suplimentare, în 2014 și 2015"
+      2017-02-15: "art. 258 TFUE · cauza C-301/17"
+      2018-10-18:
+        title: "Prima hotărâre: România nu și-a îndeplinit obligațiile pentru 68 de depozite"
+        meta: "fără sume"
+        short_ro: "prima hotărâre: 68 de depozite"
+      # Punerea în întârziere a Comisiei de la această dată, așa cum o consemnează punctul 16 (punctul 15: numărătoarea României însăși, 48).
+      2020-05-14: "48 dintre cele 68 de depozite nu fuseseră încă închise (hotărârea C-109/22, punctul 16)"
+      2021-11-12: "cauza C-109/22 · Comisia a propus un coeficient de gravitate de 5 pe scara de la 1 la 20"
+      2023-12-14: "31 de depozite neconforme când Curtea a examinat cauza (punctele 21 și 54) · penalitatea curge de la această dată"
+    running:
+      unit_short_ro: "depozit"
+      unit_plural_ro: "depozite"
+      meaning_ro: "curge pentru fiecare depozit încă neînchis, până la executarea completă a primei hotărâri"
+      until_short_ro: "până la închiderea ultimului depozit"
+      depends_ro: "Suma datorată depinde de câte depozite au rămas deschise în fiecare zi."
+      depends_short_ro: "Totalul depinde de câte depozite au rămas deschise în fiecare zi."
+      units: 31
+      units_label: "neconforme când Curtea a examinat cauza (situația din 14 septembrie 2023); numărul scade pe măsură ce sunt închise"
+      units_label_short: "neconforme la examinarea Curții (situația din 14 septembrie 2023); scad pe măsură ce se închid"
+      units_source: "hotărârea C-109/22, punctele 21 și 54"
+    payments: []
+    payment_note: "Cererile de plată ale Comisiei și sumele plătite intră aici, cu legătură, pe măsură ce sunt publicate."
+
+pending:
+  # Calitatea aerului: o procedură pe două directive (2008/50 și 2004/107); listată o dată, sub 2008/50.
+  INFR(2017)2024:
+    directive: 32008L0050
+  INFR(2020)2276:
+    name_suffix: ", a doua cauză"
+    note: "depozitele din Tratatul de aderare"
+pending_note: "Hotărârea din 30 aprilie 2020 în cauza C-638/18 (calitatea aerului, PM10 în București) nu a fost urmată, până acum, de o sesizare în temeiul art. 260."

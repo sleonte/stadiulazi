@@ -1,0 +1,108 @@
+# Explicații în limbaj simplu. Fiecare intrare are nevoie de o sursă; altfel construirea eșuează.
+#
+# stages: câte o intrare pentru fiecare situație pe care pipeline-ul o poate da unui stat. Pagina numește fiecare
+#   stadiu numai prin termenul oficial al Comisiei (pipeline/models.py STAGE_LABEL_RO); textul de mai jos îl explică.
+#   headline: o propoziție pentru cardul României; {stat} este subiectul, la nominativ.
+#             Verbele se acordă cu un subiect feminin la singular (România), deci nu se refolosesc ca atare pentru alte state.
+#   explain:  2-3 propoziții, fără jargon
+# terms: alte cuvinte pe care le folosește pagina.
+
+checked: 2026-10-04
+
+sources:
+  procedure: &procedure
+    label: "Comisia Europeană, procedura de constatare a neîndeplinirii obligațiilor (în engleză)"
+    url: "https://commission.europa.eu/law/application-eu-law/implementing-eu-law/infringement-procedure_en"
+  register: &register
+    label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE"
+    url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO"
+  transposition: &transposition
+    label: "EUR-Lex, glosar: Transpunerea"
+    url: "https://eur-lex.europa.eu/RO/legal-content/glossary/transposition.html"
+
+stages:
+  not_due:
+    headline: "Pentru {stat}, termenul nu a trecut încă."
+    explain: >-
+      Statele mai au timp să adopte legile prin care aplică directiva. Termenul principal nu a
+      trecut, iar Comisia nu are deschisă nicio procedură împotriva statului pentru această directivă.
+    sources: [*transposition]
+
+  due_no_action:
+    headline: "{stat} nu are nicio procedură deschisă de Comisia Europeană pentru această directivă."
+    explain: >-
+      Termenul a trecut (sau directiva nu are un termen principal), iar Comisia nu are deschisă nicio
+      procedură împotriva statului pentru această directivă: nici pentru legi necomunicate, nici pentru legi neconforme sau aplicate
+      greșit. Nu este o confirmare că directiva se aplică complet sau corect.
+    sources: [*procedure]
+
+  formal_notice:
+    headline: "{stat} a primit de la Comisia Europeană o scrisoare de punere în întârziere."
+    explain: >-
+      Comisia a trimis o scrisoare oficială pentru că statul nu i-a comunicat la timp legile prin care
+      aplică directiva sau pentru că, după Comisie, legile lui nu o transpun corect ori nu sunt
+      aplicate corect. Statul are de obicei 2 luni să răspundă; majoritatea cazurilor se rezolvă
+      înainte să ajungă la Curtea de Justiție.
+    sources: [*procedure]
+
+  reasoned_opinion:
+    headline: "{stat} a primit de la Comisia Europeană un aviz motivat."
+    explain: >-
+      După punerea în întârziere, Comisia consideră că statul tot nu și-a îndeplinit obligația și îi
+      cere oficial să o facă, de obicei în 2 luni. Dacă statul nu o face, Comisia poate duce cazul
+      la Curtea de Justiție a UE.
+    sources: [*procedure]
+
+  referred:
+    headline: "{stat} a fost dată în judecată de Comisia Europeană la Curtea de Justiție a UE."
+    explain: >-
+      Comisia consideră că statul nu și-a îndeplinit obligația nici după punerea în întârziere și
+      avizul motivat și a dus cazul la Curtea de Justiție a UE. Când legile nu au fost comunicate, Comisia
+      poate cere Curții sancțiuni financiare încă de acum.
+    sources: [*procedure]
+
+  fines:
+    headline: "{stat} este în etapa care poate duce la amenzi."
+    explain: >-
+      Curtea de Justiție a constatat deja încălcarea, iar Comisia consideră că statul nu s-a
+      conformat hotărârii. Comisia poate cere Curții amenzi: o sumă fixă, o penalitate pe zi
+      sau ambele.
+    sources: [*procedure]
+
+  case_closed:
+    headline: "{stat} nu mai are o procedură deschisă: Comisia Europeană a închis cazul."
+    explain: >-
+      Comisia a închis procedura („clasarea cauzei”). Registrul Comisiei nu are o rubrică pentru motivul clasării,
+      iar site-ul nu o tratează ca pe o confirmare că legile statului aplică directiva complet și corect.
+    sources: [*register, *procedure]
+
+terms:
+  transposition:
+    title: "Ce este transpunerea?"
+    explain: >-
+      O directivă europeană nu se aplică direct. Fiecare stat trebuie să adopte propriile legi
+      care pun în practică regulile ei, până la un termen comun, și să le comunice Comisiei
+      Europene. Acest proces se numește transpunere.
+    sources: [*transposition]
+  case_kinds:
+    title: "Ce fel de proceduri deschide Comisia?"
+    explain: >-
+      Necomunicare: statul nu a comunicat la termen legile prin care transpune directiva.
+      Transpunere neconformă: legile au fost comunicate, dar Comisia consideră că nu transpun directiva
+      complet sau corect. Aplicare greșită: legile există, dar statul nu le aplică cum cere directiva.
+      Ultimele două pot fi deschise și la mulți ani după termen; pe site, toate contează pentru stadiu.
+    sources: [*procedure]
+  no_deadline:
+    title: "Fără dată de transpunere în EUR-Lex"
+    explain: >-
+      EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă, iar Comisia nu are
+      deschisă nicio procedură împotriva statului pentru ea. Nu este o confirmare că directiva se aplică
+      complet sau corect.
+    sources: [*register]
+  measures:
+    title: "Ce sunt măsurile notificate?"
+    explain: >-
+      Sunt legile și actele pe care un stat le-a comunicat Comisiei ca fiind cele prin care aplică
+      directiva. Numărul lor nu arată dacă directiva este aplicată: statele trimit uneori și legi
+      mai vechi, adoptate pentru alte directive.
+    sources: [*transposition]

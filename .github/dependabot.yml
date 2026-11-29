@@ -1,0 +1,20 @@
+# Pull request-uri săptămânale de actualizare pentru lockfile-ul Python și pentru acțiunile GitHub Actions
+# fixate pe versiune. Fiecare se citește înainte de a fi integrat.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # Pull request-urile lui Dependabot poartă această etichetă în locul celor implicite, în engleză; o
+    # etichetă care nu există în repo este ignorată.
+    labels: ["dependențe"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: ["dependențe"]

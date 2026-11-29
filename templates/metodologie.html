@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% set active = "metodologie" %}
+{% block title %}Metodologie: de unde vin datele și cum stabilim fiecare stadiu{% endblock %}
+{% block description %}Ce directive urmărim, din ce registre oficiale luăm datele, cum ajunge un stat la un stadiu, ce verificări opresc publicarea și ce nu poate arăta site-ul.{% endblock %}
+{% block wrap_class %}doc{% endblock %}
+
+{% macro src(items, verb="preluat") %}<p class="src-line">Surse: {% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> ({{ verb }} la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endmacro %}
+
+{% block content %}
+<section class="intro">
+  <h1>Metodologie</h1>
+  <p class="lead">Site-ul pune pe aceeași pagină două registre oficiale: ce legi au comunicat statele, după EUR-Lex, și ce proceduri a deschis Comisia Europeană. Aici scrie ce directive urmărim, de unde vine fiecare dată, cum ajunge un stat la un stadiu și ce nu poate arăta site-ul.</p>
+  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span><span>{{ n | cate("directivă", "directive") }}, 27 de state</span><span>Actualizare automată, zilnic</span></p>
+
+  <nav aria-label="Cuprins">
+    <ol class="toc">
+      <li><a href="#pe-scurt">Pe scurt</a></li>
+      <li><a href="#directive">Ce directive urmărim</a></li>
+      <li><a href="#surse">De unde vin datele</a></li>
+      <li><a href="#stadiu">Cum stabilim stadiul unui stat</a></li>
+      <li><a href="#termene">Termenele</a></li>
+      <li><a href="#masuri">Măsurile notificate</a></li>
+      <li><a href="#mae">Ce raportează MAE</a></li>
+      <li><a href="#curte">Curtea de Justiție și sumele</a></li>
+      <li><a href="#comparatie">România față de celelalte state</a></li>
+      <li><a href="#rezumate">Rezumatele directivelor și ale regulamentelor</a></li>
+      {% if n_regs %}<li><a href="#regulamente">Ce regulamente urmărim</a></li>{% endif %}
+      <li><a href="#limite">Ce nu arată site-ul</a></li>
+      <li><a href="#verificari">Ce oprește publicarea</a></li>
+      <li><a href="#refolosire">Date deschise și citare</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section aria-labelledby="pe-scurt">
+  <h2 id="pe-scurt">Pe scurt</h2>
+  <ul class="method">
+    <li>Stadiul unui stat pentru o directivă este cel al procedurii deschise de Comisia Europeană împotriva lui; dacă sunt mai multe, al celei mai avansate. Fără procedură deschisă, arătăm dacă o procedură cu prima decizie după termenul principal a fost închisă între timp sau, altfel, doar dacă termenul a trecut ori nu.{% if n_undated %} Pentru o directivă fără termen principal (vezi <a href="#termene">Termenele</a>), doar procedurile deschise contează.{% endif %}</li>
+    <li>Raportăm fapte din registre oficiale, nu opinii juridice. Nu spunem că o directivă este „transpusă”: spunem ce s-a notificat conform EUR-Lex și ce a decis Comisia.</li>
+    <li>Numărul de măsuri notificate nu decide niciodată stadiul.</li>
+    <li>Fiecare stadiu, dată și citat are lângă el sursa oficială și ziua în care am preluat-o.</li>
+    <li>România este marcată, nu clasată: lângă stadiul ei scrie câte alte state sunt în aceeași situație.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="directive">
+  <h2 id="directive">Ce directive urmărim</h2>
+  <p>Urmărim acum {{ n | cate("directivă", "directive") }}, din toate domeniile. O directivă intră în listă pe una dintre cele două căi:</p>
+  <ul class="method">
+    <li><strong>După termen ({{ by_reason["deadline"] + by_reason["partial"] }}).</strong> Orice directivă cu o dată de transpunere între {{ window[0] | date_ro }} și {{ window[1] | date_ro }} pe care EUR-Lex nu o notează doar ca dată de aplicare, de îndată ce EUR-Lex o înregistrează. Limita de sus este sfârșitul celui de-al cincilea an după cel curent și avansează în fiecare ianuarie. O directivă care are în această perioadă doar date de aplicare nu intră.{% if by_reason["partial"] %} Dintre acestea, {{ by_reason["partial"] }} au termenul principal înainte de {{ window[0].year }} și rămân în listă printr-un termen ulterior, pentru o parte a directivei.{% endif %}</li>
+    <li><strong>Printr-o procedură deschisă ({{ by_reason["open_case"] }}).</strong> Orice altă directivă, din orice an, pentru care Comisia are încă o procedură deschisă, de orice tip, împotriva cel puțin unui stat membru. Întrebăm registrul Comisiei despre toate directivele din EUR-Lex, de regulă o dată pe săptămână{% if scanned %} (ultima verificare: {{ scanned | date_ro }}){% endif %}. Directiva iese din listă când se închide ultima procedură. Când registrul nu poate fi interogat, refolosim ultima verificare, dacă are cel mult 28 de zile; o directivă mai veche cu o procedură nouă poate apărea deci cu întârziere.{% if n_undated or n_from_field %} Dintre acestea, {{ (n_undated + n_from_field) | cate("directivă nu are", "directive nu au") }} nicio dată de transpunere în EUR-Lex (printre ele, codificări care înlocuiesc directive mai vechi).{% if n_from_field %} Pentru {{ n_from_field }} dintre ele, termenul principal este un alt termen înregistrat de EUR-Lex, pe care textul directivei îl confirmă (vezi <a href="#termene">Termenele</a>).{% endif %}{% if n_undated %} {% if n_from_field %}Celelalte {{ n_undated }}{% else %}Acestea{% endif %} nu au termen principal: le arătăm ca pe regulamente, cu stadiul dat doar de procedurile deschise, iar cele închise rămân în istoric.{% endif %}{% endif %}</li>
+  </ul>
+  <p>Tabelul automat cuprinde doar directive. Regulamentele se aplică direct și nu necesită transpunere în dreptul național.</p>
+  {% if n_delegated %}<p><strong>Regulamentele delegate ale Comisiei.</strong> Comisia adoptă, în temeiul unor directive, regulamente delegate care le completează sau le modifică elemente neesențiale (de exemplu praguri sau anexe), ori care modifică sau rectifică alte astfel de regulamente. Pe pagina directivei arătăm regulamentele delegate adoptate în temeiul ei ({{ n_delegated | cate("regulament", "regulamente") }} la {{ n_delegated_dirs | cate("directivă", "directive") }} acum), după temeiul juridic înregistrat în EUR-Lex. La verificarea săptămânală întrebăm registrul Comisiei și despre toate actele înregistrate în EUR-Lex ca regulamente delegate; dacă unul are o procedură deschisă, o arătăm sub el, cu toate procedurile lui. Aceste proceduri nu schimbă stadiul directivei: privesc aplicarea unui regulament, nu transpunerea directivei. Un regulament delegat cu o procedură deschisă care nu are la bază o directivă urmărită are doar pagina lui de regulament.</p>{% endif %}
+  {% if n_regs %}<p>Regulamentele au pagini separate; vezi <a href="#regulamente">Ce regulamente urmărim</a>.</p>{% endif %}
+  {% if n_english %}<p>{{ n_english | cate("directivă veche nu are", "directive vechi nu au") }} titlu în română în EUR-Lex; titlul apare în engleză, marcat ca atare.</p>{% endif %}
+  {{ src(sources.registers) }}
+</section>
+
+<section aria-labelledby="surse">
+  <h2 id="surse">De unde vin datele</h2>
+  <p>Datele sunt preluate automat din surse oficiale ale Uniunii Europene, la o rulare programată în fiecare zi. Textele directivelor{% if n_regs %}, ale regulamentelor urmărite{% endif %} și ale deciziilor Curții sunt preluate o singură dată{% if n_regs %} (textele regulamentelor, câte o sută pe zi, până sunt preluate toate){% endif %}. Păstrăm răspunsurile brute ale rulărilor, pentru ca un stadiu publicat să poată fi confruntat cu ce spunea sursa în acea zi.</p>
+  <dl class="stage-defs">
+    <div>
+      <dt><a href="https://publications.europa.eu/webapi/rdf/sparql">EUR-Lex, prin depozitul Cellar</a> al Oficiului pentru Publicații al UE</dt>
+      <dd>Lista directivelor, datele de transpunere și tipul fiecăreia (de adoptare sau de aplicare), articolul care o stabilește, titlul în română, domeniile, textul directivei în română, măsurile naționale notificate de fiecare stat, cu publicația oficială în care au apărut.{% if n_regs %} Pentru regulamente: lista celor în vigoare, tipul lor, datele de intrare în vigoare și termenele înregistrate, cu articolul indicat, și textul în română.{% endif %}</dd>
+    </div>
+    <div>
+      <dt><a href="https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO">Registrul Comisiei Europene</a> al deciziilor privind încălcarea dreptului UE</dt>
+      <dd>Procedurile deschise împotriva fiecărui stat{% if n_regs %}, pentru directive și pentru regulamente{% endif %}: numărul cauzei, tipul ei, dacă este deschisă, fiecare decizie cu data ei, comunicatul Comisiei și, la sesizări, numărul cauzei de la Curtea de Justiție.</dd>
+    </div>
+    <div>
+      <dt>Deciziile Curții de Justiție a UE, tot din Cellar</dt>
+      <dd>Hotărârea sau ordonanța din fiecare cauză sesizată de Comisie: data, identificatorul ECLI și, pentru cauzele României, textul în română al dispozitivului.</dd>
+    </div>
+  </dl>
+  <p>Legăm o procedură de directiva ei prin temeiul juridic din registrul Comisiei, adică prin numărul CELEX al directivei, nu după titlul cauzei. O cauză cu mai multe directive ca temei juridic apare la fiecare dintre ele.{% if n_refiled %} Excepția de la regulă este făcută de mână și semnalată pe pagina directivei: {{ n_refiled | cate("cauză trecută", "cauze trecute") }} în registru la o altă directivă decât cea la care trimit obiectul cauzei sau comunicatul Comisiei.{% endif %}</p>
+  <p>Scrise de mână, fiecare cu sursa ei, sunt: explicațiile stadiilor, corecturile de termen și de sursă a unui citat, explicațiile celorlalte date de transpunere ale directivelor corectate, mutarea cauzelor de mai sus, rezumatele verificate de un om și faptele de pe pagina de sancțiuni care nu se pot extrage automat. Tot de mână este scris numele scurt al directivelor cu un asemenea rezumat.</p>
+  {{ src(sources.registers) }}
+</section>
+
+<section aria-labelledby="stadiu">
+  <h2 id="stadiu">Cum stabilim stadiul unui stat</h2>
+  <p>Fiecare stat are, pentru fiecare directivă, un singur stadiu din {{ stages | length }}. Stadiile cu procedură poartă termenii din registrul Comisiei; „{{ labels["fines"] }}” este numele nostru pentru deciziile luate în temeiul art. 260 alin. (2) TFUE.</p>
+  <dl class="stage-defs">
+    {% for st, label, g in stages %}
+    <div>
+      <dt><span class="pill st-{{ st.value }}">{{ label }}</span></dt>
+      <dd>{{ g.explain }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+  {{ src(sources.glossary, "verificat") }}
+
+  <h3>Regulile</h3>
+  <ul class="method">
+    <li><strong>O procedură deschisă decide stadiul</strong>, oricare i-ar fi tipul și oricând ar fi fost deschisă. Contează patru tipuri din registrul Comisiei: {{ kinds_ro | join(", ") }}. Ultimul tip intră doar când registrul trece directiva ca temei juridic al cauzei. Tipul procedurii care dă stadiul este scris lângă el pe pagina directivei; în registru și pe prima pagină, doar când nu este necomunicare.</li>
+    <li><strong>Cu mai multe proceduri deschise, contează cea mai avansată</strong>; la egalitate, cea cu decizia cea mai recentă. Stadiul poartă data acelei decizii.</li>
+    <li><strong>Fără nicio procedură deschisă</strong>, stadiul este „{{ labels["case_closed"] }}” dacă statul a avut o procedură a cărei primă decizie este ulterioară termenului principal al directivei și care a fost închisă între timp. Altfel este „{{ labels["not_due"] }}” până în ziua termenului inclusiv și „{{ labels["due_no_action"] }}” după aceea. Pentru o directivă fără termen principal, stadiul fără procedură deschisă este „{{ labels["due_no_action"] }}”, iar procedurile închise rămân doar în istoric.</li>
+    <li><strong>Procedurile închise mai vechi</strong>, cu prima decizie în ziua termenului principal sau înaintea lui (de exemplu pentru un termen anterior al unei directive modificate), rămân în istoricul directivei, dar nu dau stadiul „{{ labels["case_closed"] }}”.</li>
+    <li><strong>O sesizare a Curții retrasă sau amânată</strong> de Comisie readuce procedura la stadiul dinaintea sesizării. O retragere parțială sau o modificare a sancțiunii cerute lasă stadiul neschimbat.</li>
+    <li><strong>Istoricul este complet</strong>: pagina fiecărei directive arată toate procedurile, deschise sau închise, ale tuturor statelor, cu fiecare decizie. Cauzele și măsurile notificate ale Regatului Unit, dinainte de ieșirea lui din UE, sunt lăsate deoparte.</li>
+    <li><strong>„nou”</strong> marchează un stadiu a cărui decizie este din ultimele {{ recent_days }} de zile dinaintea datei la care au fost preluate datele.</li>
+  </ul>
+  {{ src(sources.registers[1:]) }}
+</section>
+
+<section aria-labelledby="termene">
+  <h2 id="termene">Termenele</h2>
+  <p>EUR-Lex înregistrează pentru cele mai multe directive una sau mai multe „date de transpunere” și notează la fiecare dacă este o dată până la care statele adoptă legile, o dată de la care le aplică, ambele sau niciuna.</p>
+  <ul class="method">
+    <li><strong>Termenul principal</strong> al unei directive urmărite după termen este prima dată din perioada urmărită care nu este notată doar ca dată de aplicare. Pentru o directivă urmărită printr-o procedură deschisă, este prima ei dată de transpunere dinaintea perioadei urmărite care nu este doar o dată de aplicare, adică termenul inițial; dacă nu are niciuna, prima dată din perioada urmărită sau, în lipsa ei, prima dată înregistrată.</li>
+    <li><strong>Fără dată de transpunere.</strong> Unele directive nu au în EUR-Lex nicio dată de transpunere. Dacă EUR-Lex le înregistrează alte termene, unul dintre ele devine termenul principal numai dacă EUR-Lex îl notează ca termen „cel târziu” și articolul pe care îl citează scrie exact acea dată în fraza prin care statele adoptă legile necesare pentru a se conforma întregii directive; pagina directivei citează fraza și spune de unde vine data. Altfel directiva nu are termen principal și o arătăm ca pe un regulament.</li>
+    <li><strong>Corecturi.</strong> Unde regula de mai sus ar alege o dată care privește doar o parte a directivei sau care este, de fapt, o dată de aplicare, stabilim termenul principal de mână, cu articolul directivei ca sursă; pagina directivei spune de ce.</li>
+    <li><strong>Toate datele de transpunere</strong> înregistrate de EUR-Lex apar pe pagina directivei, cu tipul lor și cu fraza din directivă care le stabilește, citată cuvânt cu cuvânt din textul în limba română. Citatul vine din paragraful indicat de EUR-Lex sau, când acesta trimite la alte articole, din singurul paragraf al lor care scrie data; în câteva cazuri sursa citatului este corectată de mână (de exemplu un act de modificare) și indicată lângă el. Unde data nu este scrisă nicăieri fără echivoc, nu punem niciun citat.</li>
+    <li><strong>Calendarul se oprește la termen.</strong> Rapoartele, evaluările și țintele pe care directiva le cere după transpunere nu sunt urmărite.</li>
+  </ul>
+  {{ src(sources.registers[:1]) }}
+</section>
+
+<section aria-labelledby="masuri">
+  <h2 id="masuri">Măsurile notificate</h2>
+  <p>Sunt legile și actele pe care un stat le-a comunicat Comisiei ca fiind cele prin care aplică directiva. Le arătăm așa cum sunt înregistrate în EUR-Lex, cu publicația oficială, numărul și data, sub titlul „acte notificate conform EUR-Lex”.</p>
+  <ul class="method">
+    <li><strong>Numărul lor nu confirmă și nici nu infirmă aplicarea directivei</strong>: statele notifică și legi mai vechi, adoptate pentru alte directive, iar un stat cu multe măsuri notificate poate avea o procedură deschisă pentru necomunicare. De aceea numărul apare doar ca detaliu.</li>
+    <li>Totalul numără înregistrările din EUR-Lex. În listă grupăm înregistrările aceluiași act și scriem de câte ori apare, așa că totalul poate fi mai mare decât numărul actelor din listă.</li>
+    <li>Lângă total arătăm, unde datele permit, câte măsuri au fost publicate în jurnalul oficial al statului începând cu data adoptării directivei sau, în lipsa ei, a intrării în vigoare, ca reper, nu ca verdict. Numărăm după data publicării, nu după data notificării: statele notifică și legi vechi de zeci de ani, așa că data notificării cade de regulă după adoptarea directivei și nu spune când a fost adoptat actul. Măsurile pentru care EUR-Lex nu indică data publicării nu intră în acest număr; spunem câte sunt. O dată a publicării de după ziua preluării, imposibilă, nu intră nici ea.</li>
+    <li>Declarația unui stat că nu are nevoie de o măsură nouă nu este numărată ca măsură.</li>
+    <li>Datele de contact ale unor persoane, acolo unde apar în titlul unei măsuri din EUR-Lex, sunt scoase. Site-ul nu publică date personale.</li>
+  </ul>
+  {{ src(sources.registers[:1]) }}
+</section>
+
+<section aria-labelledby="mae">
+  <h2 id="mae">Ce raportează MAE</h2>
+  <p>Ministerul Afacerilor Externe publică lunar, <a href="https://www.mae.ro/node/68149">pe site-ul său</a>, o anexă cu procedurile de necomunicare deschise de Comisie împotriva României care nu au ajuns la Curtea de Justiție. Pentru fiecare, anexa dă stadiul transpunerii în formularea MAE: „Transpunere totală”, „Transpunere parțială” sau „Netranspunere”, cu o propoziție despre notificare.</p>
+  <ul class="method">
+    <li><strong>Este raportarea MAE, nu evaluarea Comisiei.</strong> O cităm cuvânt cu cuvânt, cu data raportului și rândul din anexă, sub procedura respectivă, numai în panoul României de pe pagina directivei. Nu schimbă niciodată stadiul, care vine doar din registrul Comisiei.</li>
+    <li><strong>„Transpunere totală” lângă o procedură deschisă nu înseamnă că una dintre surse greșește.</strong> Comisia poate evalua încă actele notificate, iar raportul MAE apare cu câteva săptămâni după data la care se referă. Când Comisia a decis în procedură după data raportului, scriem asta.</li>
+    <li><strong>Legăm rândurile de proceduri prin numărul cauzei</strong> („Cauza 2024/0127” este procedura INFR(2024)0127 a Comisiei) și verificăm că anexa vorbește despre aceeași directivă. Un rând care nu se potrivește nu este afișat.</li>
+    <li><strong>Fiecare ediție este preluată de mână.</strong> Un program citește tabelul din PDF și verifică numărul de rânduri anunțat în titlu; un om compară apoi fiecare rând cu PDF-ul înainte ca ediția să apară pe site. Arătăm o ediție verificată doar dacă toate edițiile mai noi pe care le-am preluat sunt și ele verificate. Rulările zilnice nu descarcă nimic de la MAE.</li>
+    <li><strong>Când o procedură nu mai apare în anexă</strong> (de exemplu, după închiderea cauzei sau trimiterea ei la Curte), arătăm ultimul raport verificat care o lista. Absența unei directive din anexă nu spune nimic despre ce consideră MAE despre ea.</li>
+    <li>Pentru celelalte state nu arătăm o raportare similară: nu am găsit rapoarte publice comparabile pentru toate.</li>
+  </ul>
+  {% if mae %}<p class="src-line">Pe site: raportarea MAE pentru {{ mae.n_cases | cate("procedură", "proceduri") }}, din rapoartele cu situația între {{ mae.first | date_ro }} și {{ mae.latest | date_ro }}. Sursa: <a href="{{ mae.source.url }}">{{ mae.source.label }}</a> (preluat la {{ mae.source.retrieved | date_short }}) și edițiile anterioare, pe <a href="{{ mae.page }}">mae.ro</a>.</p>{% else %}<p class="src-line">Deocamdată paginile directivelor nu arată raportarea MAE.</p>{% endif %}
+</section>
+
+<section aria-labelledby="curte">
+  <h2 id="curte">Curtea de Justiție și sumele</h2>
+  <p>Când Comisia sesizează Curtea, registrul ei dă numărul cauzei. Cu acest număr căutăm în EUR-Lex decizia Curții: hotărârea, ordonanța sau comunicarea că a fost radiată cauza.</p>
+  <ul class="method">
+    <li><strong>Dispozitivul este citat cuvânt cu cuvânt</strong>, din textul în română, pentru cauzele României. Pentru celelalte state arătăm data, felul deciziei și legătura către ea.</li>
+    <li><strong>Rezultatul are o etichetă doar când o formulă fixă din dispozitiv o susține</strong>: Curtea a constatat că statul nu și-a îndeplinit obligațiile, Curtea a respins acțiunea Comisiei sau cauza a fost radiată. Altfel rămâne doar citatul.</li>
+    <li><strong>Când EUR-Lex nu are nicio decizie</strong>, scriem că nu există o hotărâre sau ordonanță publicată în EUR-Lex la data preluării. Nu scriem că o cauză este „pe rol”: nu avem o sursă automată pentru starea cauzelor la Curte.</li>
+    <li><strong>Sumele</strong> de pe <a href="{{ root }}sanctiuni/">pagina de sancțiuni</a> sunt cele din dispozitivul hotărârilor. Adunăm doar sumele forfetare stabilite de Curte, hotărâre cu hotărâre; nu calculăm alte sume și nu calculăm un total pentru o penalitate care încă curge. O plată apare doar cu sursă: un document oficial sau răspunsul autorității care plătește, așa cum a fost publicat.</li>
+  </ul>
+  {{ src(sources.court) }}
+</section>
+
+<section aria-labelledby="comparatie">
+  <h2 id="comparatie">România față de celelalte state</h2>
+  <p>Nu facem clasamente. Lângă stadiul României scrie câte alte state au același stadiu, iar harta arată toate cele 27 de state în același fel.</p>
+  <p>„Față de majoritatea statelor” compară cât de departe a ajuns procedura Comisiei împotriva României cu nivelul cel mai des întâlnit printre cele 27 de state. Nivelurile sunt: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare. „Înainte” înseamnă sub nivelul majorității, iar „în urmă”, peste el. Când mai multe niveluri sunt la egalitate pe primul loc și România este pe unul dintre ele sau între ele, rezultatul este „la fel”.</p>
+  <p>La {{ retrieved | date_ro }}, din {{ n | cate("directivă urmărită", "directive urmărite") }}, România este „înainte” la {{ compare_counts["ahead"] }}, „la fel” la {{ compare_counts["same"] }} și „în urmă” la {{ compare_counts["behind"] }}. Pe <a href="{{ root }}index.html#explorer">prima pagină</a>, „Grupează și compară” arată care sunt.</p>
+  {{ src(sources.registers) }}
+</section>
+
+<section aria-labelledby="rezumate">
+  <h2 id="rezumate">Rezumatele directivelor și ale regulamentelor</h2>
+  <p>Pagina unei directive începe cu un rezumat de două sau trei fraze despre ce face directiva, cu sursa lui.</p>
+  <ul class="method">
+    {% if n_human %}<li>{{ n_human | cate("rezumat este scris", "rezumate sunt scrise") }} de mână și {{ "verificat" if n_human == 1 else "verificate" }} de un om.</li>{% endif %}
+    {% if n_auto %}<li>{{ n_auto | cate("rezumat este scris", "rezumate sunt scrise") }} automat, de un model AI, după sinteza oficială în română de pe EUR-Lex sau, unde nu există una, după textul directivei. Două modele AI independente au confruntat fiecare afirmație cu sursa. Aceste rezumate nu au fost citite încă de un om, iar pagina spune asta sub fiecare.</li>{% endif %}
+    {% if n_none %}<li>{{ n_none | cate("directivă nu are", "directive nu au") }} încă rezumat; pagina spune asta.</li>{% endif %}
+  </ul>
+  {% if n_regs %}
+  <p>La fel pagina unui regulament, unde există un rezumat: {{ n_reg_summaries }} din {{ n_regs }} {{ "are" if n_reg_summaries == 1 else "au" }} unul, scris și verificat la fel ca rezumatele automate ale directivelor (după sinteza oficială în română de pe EUR-Lex, când ea privește doar acel regulament, altfel după textul regulamentului, de obicei primele două articole întregi și titlurile celorlalte; necitite încă de un om). {% if n_regs - n_reg_summaries == 1 %}Pagina rămasă arată titlul oficial și spune că rezumatul nu este scris încă.{% elif n_reg_summaries < n_regs %}Celelalte arată titlul oficial; pagina spune că rezumatul nu este scris încă.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if n_regs %}
+<section aria-labelledby="regulamente">
+  <h2 id="regulamente">Ce regulamente urmărim</h2>
+  <p>Un regulament se aplică direct în fiecare stat membru: nu se transpune, deci nu are un stadiu al transpunerii. Urmărim acum {{ n_regs | cate("regulament", "regulamente") }}, fiecare pe pagina lui, pe una sau mai multe dintre aceste căi:</p>
+  <ul class="method">
+    <li><strong>Printr-o procedură deschisă ({{ regs_by["open_case"] }}).</strong> La verificarea săptămânală întrebăm registrul Comisiei despre toate regulamentele în vigoare și despre toate actele înregistrate în EUR-Lex ca regulamente delegate. Un regulament cu o procedură deschisă, de orice tip, împotriva cel puțin unui stat are pagina lui, cu stadiul fiecărui stat după aceeași regulă ca la directive: cea mai avansată procedură deschisă. Procedurile închise apar doar în istoric. Iese din listă la verificarea săptămânală de după închiderea ultimei proceduri, dacă nu rămâne pe altă cale; până atunci, pagina spune că procedura s-a închis.</li>
+    <li><strong>Prin măsuri naționale notificate ({{ regs_by["measures"] }}).</strong> Unele regulamente cer statelor să adopte legi proprii (de exemplu privind sancțiunile sau autoritățile de supraveghere) și să le comunice Comisiei; EUR-Lex le înregistrează ca la directive. Le arătăm, dar numărul lor nu decide nimic.</li>
+    <li><strong>Printr-un termen în EUR-Lex ({{ regs_by["deadline"] }}).</strong> Orice regulament în vigoare pentru care EUR-Lex înregistrează un termen între {{ window[0] | date_ro }} și {{ window[1] | date_ro }}. Arătăm toate termenele lui, cu articolul, unde EUR-Lex îl indică, și, unde textul în română o scrie, fraza care stabilește data. EUR-Lex nu spune cine trebuie să acționeze: unele termene sunt ale statelor, altele ale Comisiei, ale operatorilor economici sau ale altor organisme, iar multe marchează sfârșitul unei perioade de tranziție. Pentru regulamentele urmărite numai prin această cale nu preluăm procedurile închise din registru; pagina arată răspunsul verificării săptămânale și duce la registru.</li>
+  </ul>
+  <p>Pentru regulamente nu avem date oficiale care să arate, stat cu stat, dacă o obligație a fost îndeplinită (de exemplu o țintă de infrastructură). Arătăm doar ce înregistrează EUR-Lex și registrul Comisiei.</p>
+  {{ src(sources.registers) }}
+</section>
+{% endif %}
+
+{% if state_page %}
+<section aria-labelledby="proceduri">
+  <h2 id="proceduri">Toate procedurile împotriva României</h2>
+  <p>Pagina <a href="{{ root }}proceduri/">Proceduri</a> arată fiecare procedură pe care registrul Comisiei o înregistrează împotriva României, de orice tip și oricare ar fi actul pe care îl privește: o directivă, un regulament, un articol din tratate sau o decizie. O preluăm zilnic, întrebând registrul despre toate cauzele României, nu despre un act anume.</p>
+  <ul class="method">
+    <li><strong>Ordinea.</strong> Cele mai noi primele, după data primei decizii din procedură (de regulă punerea în întârziere). Anul din numărul procedurii poate fi altul decât anul primei decizii.</li>
+    <li><strong>Stadiul.</strong> Este al procedurii însăși: stadiul ultimei ei decizii, după aceleași reguli ca pe paginile directivelor, sau „{{ labels["case_closed"] }}” când registrul o arată închisă (și atunci când s-a închis prin retragerea acțiunii de la Curte). Nu este stadiul României pentru un act: pe o directivă, România poate avea mai multe proceduri.</li>
+    <li><strong>Legătura cu paginile site-ului.</strong> O procedură duce la pagina unei directive sau a unui regulament când apare acolo, adică atunci când registrul numește actul ca temei juridic al ei (sau o corectură de mână descrisă mai sus o mută la el). Nu legăm niciodată după titlu. Pentru celelalte arătăm titlul din registru, așa cum l-a scris Comisia, de obicei în engleză.</li>
+    <li><strong>Comparația cu celelalte state.</strong> Pentru fiecare stat numărăm procedurile deschise în aceeași zi, de orice tip. Nu comparăm numărul total de proceduri: statele au aderat în ani diferiți.</li>
+  </ul>
+  {{ src(sources.registers) }}
+</section>
+{% endif %}
+
+<section aria-labelledby="limite">
+  <h2 id="limite">Ce nu arată site-ul</h2>
+  <ul class="method">
+    <li><strong>Dacă o directivă este transpusă complet și corect.</strong> „{{ labels["due_no_action"] }}” și „{{ labels["case_closed"] }}” nu sunt o confirmare: înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</li>
+    <li><strong>Procedurile pe care registrul nu le leagă de o directivă urmărită.</strong> Unele cauze sunt încadrate de Comisie la un regulament, la un articol din tratate sau la un act de modificare.{% if n_regs %} Cele încadrate la un regulament urmărit apar pe pagina regulamentului, nu la vreo directivă. Verificarea săptămânală întreabă registrul doar despre regulamentele în vigoare și cele delegate, așa că o procedură deschisă la un regulament care nu este delegat și nu este marcat în EUR-Lex ca fiind în vigoare (abrogat, încă neintrat în vigoare sau încă nemarcat, în primele zile după publicare) apare numai dacă statele au notificat măsuri naționale pentru el.{% endif %} Fără ca directiva să figureze ca temei juridic, nu le putem atribui automat unei directive decât ghicind după titlu, ceea ce nu facem; singurele excepții sunt corecturile de mână descrise mai sus. De aceea paginile directivelor și ale regulamentelor arată mai puține proceduri ale României decât are registrul în total{% if state_page %}; toate sunt însă pe pagina <a href="{{ root }}proceduri/">Proceduri</a>, fără legătură cu o directivă acolo unde registrul nu o face{% endif %}.</li>
+    <li><strong>Ce se întâmplă în România înainte de notificare.</strong> Proiectele de lege din Parlament și actele adoptate, dar încă necomunicate Comisiei, nu sunt urmărite automat.</li>
+    <li><strong>Ce nu a publicat încă sursa.</strong> O decizie a Comisiei sau o măsură notificată apare pe site după ce apare în registrul ei. Data preluării este scrisă pe fiecare pagină.</li>
+    <li><strong>Tot ce s-a plătit efectiv.</strong> Nu am găsit o sursă oficială care să publice sistematic plățile pe cauze; arătăm o plată doar unde am găsit o sursă pentru ea.</li>
+    <li><strong>Starea cauzelor aflate pe rolul Curții</strong>, pentru care nu avem o sursă pe care să o putem prelua automat.</li>
+    <li><strong>{% if n_regs %}Regulamentele fără procedură deschisă, fără măsuri notificate și fără termen în perioada urmărită{% else %}Regulamentele{% endif %}</strong>{% if n_delegated and not n_regs %}, în afara celor delegate adoptate în temeiul unei directive urmărite,{% endif %} și obligațiile de după termenul de transpunere. Pentru regulamentele urmărite, nici îndeplinirea obligațiilor lor de către fiecare stat.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="verificari">
+  <h2 id="verificari">Ce oprește publicarea</h2>
+  <p>Actualizarea zilnică se oprește, iar site-ul rămâne la ultima versiune bună, când datele nu trec o verificare. Opresc publicarea, între altele:</p>
+  <ul class="method">
+    <li>un stadiu, o dată sau o directivă fără sursă;</li>
+    <li>un tip de decizie, un tip de cauză sau un nume de stat pe care nu le cunoaștem din registrul Comisiei;</li>
+    <li>un răspuns al registrului cu altă structură decât cea așteptată sau incomplet;</li>
+    <li>un număr de directive sub 90% din cel al rulării anterioare;</li>
+    <li>în cauzele României, un punct din dispozitivul unei hotărâri identificat ca impunând o sumă forfetară sau o penalitate, din care nu putem extrage suma în euro;</li>
+    <li>un termen stabilit de mână care nu se regăsește printre datele din EUR-Lex.</li>
+  </ul>
+  <p>Fiecare schimbare de stadiu față de rularea anterioară este listată în raportul rulării.</p>
+</section>
+
+<section aria-labelledby="refolosire">
+  <h2 id="refolosire">Date deschise și citare</h2>
+  <p>Datele din spatele fiecărei pagini se pot descărca: <a href="{{ root }}date/toate.csv">toate directivele și toate statele (CSV)</a> și, de pe pagina fiecărei directive, fișierul ei CSV și JSON, cu sursele fiecărui stadiu.{% if n_regs %} Pentru regulamente: <a href="{{ root }}date/regulamente.csv">toate regulamentele și toate statele (CSV)</a>, <a href="{{ root }}date/regulamente-termene.csv">toate termenele lor (CSV)</a> și, de pe pagina fiecărui regulament, fișierul lui CSV și JSON.{% endif %}{% if state_page %} Toate procedurile împotriva României: <a href="{{ root }}date/proceduri-romania.csv">CSV</a>.{% endif %} Textele scrise pentru site și datele deschise pot fi refolosite sub licența <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>: cu menționarea sursei și a licenței și cu indicarea modificărilor.</p>
+  <p>Datele provin din EUR-Lex, din registrul Comisiei Europene și din deciziile Curții de Justiție a UE (© Uniunea Europeană), iar raportarea MAE din rapoartele publicate pe mae.ro; toate rămân supuse condițiilor de refolosire ale surselor lor; pentru documentele Comisiei, acestea sunt stabilite prin <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011D0833">Decizia 2011/833/UE</a>. Proiectul este independent: nu este afiliat niciunei instituții a Uniunii Europene și nici Guvernului României.</p>
+  <p>Pentru citare, numiți sursa primară și data: „după registrul Comisiei Europene și EUR-Lex, date preluate la {{ retrieved | date_ro }} ({{ site_name }}, {{ "" | site_address }})”. Pe pagina fiecărei directive, tabelul pe state are legătura către sursa fiecărui stadiu. Cifrele principale, în propoziții de citat cu sursa lor, sunt pe pagina <a href="{{ root }}presa/">Pentru presă</a>.</p>
+</section>
+{% endblock %}
+
+{% block footer %}
+<p>Prototip. Date actualizate la {{ retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+<p><a href="{{ root }}index.html">Toate directivele și cele 27 de state</a> · <a href="{{ root }}registru/">Registrul</a> · Date deschise (CC BY 4.0): <a href="{{ root }}date/toate.csv">CSV</a></p>
+{% endblock %}

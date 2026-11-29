@@ -1,0 +1,644 @@
+"""Raportul schimbărilor între rulări (pipeline/changes.py) și monitorizarea Cellar pe care o compară (cellar.py)."""
+
+import copy
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+import yaml
+
+from pipeline import cellar, changes, themis
+from pipeline.models import DirectiveReport
+from pipeline.run import make_directive
+from pipeline.status import all_statuses
+
+FIX = Path(__file__).parent / "fixtures"
+DAY = date(2026, 10, 4)
+ENTRY = next(e for e in yaml.safe_load((Path(__file__).parent.parent / "content" / "directives.yaml").read_text())
+             if e["celex"] == "32023L2225")
+
+
+def _sparql(rows):
+    return {"results": {"bindings": [{k: {"value": v} for k, v in r.items()} for r in rows]}}
+
+
+@pytest.fixture
+def ccd2():
+    """Raportul CCD2 pe răspunsurile arhivate la 2026-10-04, scris așa cum îl păstrează un fișier prelucrat."""
+    raw = {p.stem: json.loads(p.read_text()) for p in FIX.glob("*.json")}
+    d = make_directive(ENTRY, raw, DAY)
+    statuses = all_statuses(d, cellar.parse_measures(raw["cellar_measures"]),
+                            themis.parse_cases(raw["themis_ro"], raw["themis_en"]), DAY)
+    return DirectiveReport(directive=d, retrieved=DAY, statuses=statuses).model_dump(mode="json")
+
+
+def _snap(day, directives, links=None, proposals=None, state=None, titles=None):
+    return changes.snapshot(day, directives, [], state, links, proposals, titles)
+
+
+def _status(report, country):
+    return next(s for s in report["statuses"] if s["country"] == country)
+
+
+# --- Monitorizarea Cellar -------------------------------------------------------------------------
+
+def test_parse_links_names_the_relation_and_keeps_the_earliest_date():
+    raw = _sparql([
+        {"celex": "32022L2464", "rel": "http://publications.europa.eu/ontology/cdm#resource_legal_amends_resource_legal",
+         "act": "32025L0794", "date": "2025-04-16"},
+        {"celex": "32022L2464", "rel": "http://publications.europa.eu/ontology/cdm#resource_legal_amends_resource_legal",
+         "act": "32025L0794", "date": "2025-04-14"},
+        {"celex": "32022L2464", "rel": "http://publications.europa.eu/ontology/cdm#resource_legal_corrects_resource_legal",
+         "act": "32022L2464R(09)"},
+    ])
+    assert cellar.parse_links(raw) == [
+        {"target": "32022L2464", "relation": "amends", "act": "32025L0794", "date": "2025-04-14"},
+        {"target": "32022L2464", "relation": "corrects", "act": "32022L2464R(09)", "date": None},
+    ]
+
+
+def test_parse_links_fails_on_an_unknown_relation():
+    raw = _sparql([{"celex": "32022L2464", "rel": "http://publications.europa.eu/ontology/cdm#resource_legal_completes_resource_legal",
+                    "act": "32023R2772"}])
+    with pytest.raises(ValueError, match="relație Cellar neașteptată"):
+        cellar.parse_links(raw)
+
+
+def test_parse_proposals_keeps_every_flag_and_every_target():
+    raw = _sparql([
+        {"celex": "32022L2464", "prop": "52025PC0081", "date": "2025-02-26", "ref": "2025/0045/COD",
+         "pending": "0", "adopted": "1", "withdrawn": "0"},
+        {"celex": "32024L1760", "prop": "52025PC0081", "date": "2025-02-26"},
+        {"celex": "32019L0882", "prop": "52020PC0001", "pending": "1", "withdrawn": "1"},  # amândouă: arătate ca amândouă
+        {"celex": "32019L0882", "prop": "51998PC0001"},  # niciun dosar: necunoscut
+    ])
+    p = cellar.parse_proposals(raw)
+    assert p["52025PC0081"] == {"date": "2025-02-26", "procedures": {"2025/0045/COD": ["adopted"]},
+                                "targets": ["32022L2464", "32024L1760"]}
+    assert p["52020PC0001"]["procedures"] == {"": ["pending", "withdrawn"]}
+    assert p["51998PC0001"]["procedures"] == {} and not cellar.is_pending(p["51998PC0001"])
+    with pytest.raises(ValueError, match="valoare neașteptată a marcajului pending"):
+        cellar.parse_proposals(_sparql([{"celex": "32019L0882", "prop": "52020PC0001", "pending": "yes"}]))
+
+
+def test_a_proposal_in_two_procedures_keeps_each_status():
+    # 52025PC0101 la 2026-11-21: 2018/0329/COD retrasă, 2025/0059/COD adoptată.
+    raw = _sparql([
+        {"celex": "32019L0882", "prop": "52025PC0101", "ref": "2018/0329/COD", "pending": "0", "adopted": "0", "withdrawn": "1"},
+        {"celex": "32019L0882", "prop": "52025PC0101", "ref": "2025/0059/COD", "pending": "0", "adopted": "1", "withdrawn": "0"},
+        {"celex": "32019L0882", "prop": "52025PC0101"},  # dosarul intproc: nicio referință, niciun marcaj
+    ])
+    p = cellar.parse_proposals(raw)["52025PC0101"]
+    assert p["procedures"] == {"2018/0329/COD": ["withdrawn"], "2025/0059/COD": ["adopted"]}
+    assert cellar.main_procedure(p) == "2025/0059/COD" and not cellar.is_pending(p)
+
+
+def test_watch_queries_fit_the_endpoint_limit():
+    acts = [f"3202{n % 10}L{n:04d}" for n in range(1200)]
+    for q in (cellar.bulk_links_query, cellar.bulk_proposals_query):
+        assert all(cellar.body_size(q(c)) <= cellar.MAX_BODY for c in cellar.chunks(q, acts))
+
+
+def test_oeil_link_uses_the_parliament_reference():
+    assert changes.oeil("2025/0045/COD") == \
+        "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0045(COD)"
+    assert changes.oeil("2026/0001(COD)") is None and changes.oeil(None) is None  # altă formă: nicio legătură
+
+
+# --- Diferențe ------------------------------------------------------------------------------------
+
+def test_no_base_is_a_baseline(ccd2):
+    assert changes.diff(None, _snap(DAY, [ccd2])) == []
+
+
+def test_same_snapshot_has_no_changes(ccd2):
+    assert changes.diff(_snap(DAY, [ccd2]), _snap(date(2026, 10, 5), [ccd2])) == []
+
+
+def test_new_decision_and_stage_are_listed(ccd2):
+    old = copy.deepcopy(ccd2)
+    ro = _status(ccd2, "RO")
+    assert ro["cases"], "CCD2 are o procedură împotriva României în datele de test"
+    case = ro["cases"][-1]
+    # La rularea anterioară, ultima decizie nu era încă acolo, iar stadiul era cel de dinaintea ei.
+    old_ro = _status(old, "RO")
+    old_ro["cases"][-1]["decisions"] = old_ro["cases"][-1]["decisions"][:-1] or []
+    old_ro["stage"] = "due_no_action"
+    found = changes.diff(_snap(DAY, [old]), _snap(date(2026, 10, 5), [ccd2]))
+    kinds = {c["kind"] for c in found}
+    assert "stage" in kinds and "decision" in kinds
+    decision = next(c for c in found if c["kind"] == "decision")
+    assert decision["case"] == case["number"] and decision["country"] == "RO"
+    assert decision["url"] == themis.PUBLIC_CASE.format(number=case["number"])
+    assert all(c["url"].startswith("https://") for c in found)
+    assert any(line.endswith("<-- ROMÂNIA") for line in changes.report(found, _snap(DAY, [ccd2]), "x"))
+
+
+def test_new_closed_and_gone_cases(ccd2):
+    old = copy.deepcopy(ccd2)
+    ro_old, ro_new = _status(old, "RO"), _status(ccd2, "RO")
+    number = ro_new["cases"][-1]["number"]
+    ro_old["cases"] = [c for c in ro_old["cases"] if c["number"] != number]  # absentă la rularea anterioară
+    found = changes.diff(_snap(DAY, [old]), _snap(DAY, [ccd2]))
+    assert [c["case"] for c in found if c["kind"] == "case_new"] == [number]
+    assert not [c for c in found if c["kind"] == "decision"]  # deciziile unei proceduri noi nu se listează din nou
+
+    closed = copy.deepcopy(ccd2)
+    _status(closed, "RO")["cases"][-1]["active"] = False
+    found = changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [closed]))
+    assert any(c["kind"] == "case_closed" and c["case"] == number for c in found)
+    found = changes.diff(_snap(DAY, [closed]), _snap(DAY, [ccd2]))
+    assert any(c["kind"] == "case_reopened" and c["case"] == number for c in found)
+
+    found = changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [old]))
+    assert any(c["kind"] == "case_gone" and c["case"] == number for c in found)
+
+
+def test_deadline_measures_and_tracking(ccd2):
+    moved = copy.deepcopy(ccd2)
+    moved["directive"]["main_deadline"] = "2026-11-20"
+    _status(moved, "RO")["measures"].append({"celex": "72023L2225ROU_999", "country": "RO", "title": "x"})
+    found = changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [moved]))
+    deadline = next(c for c in found if c["kind"] == "deadline")
+    assert (deadline["before"], deadline["after"]) == ("2025-11-20", "2026-11-20")
+    assert next(c for c in found if c["kind"] == "measures_added")["measures"] == ["72023L2225ROU_999"]
+
+    other = copy.deepcopy(ccd2)
+    other["directive"]["celex"] = "32099L0001"
+    found = changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [other]))
+    assert {(c["kind"], c["act"]) for c in found if c["kind"].startswith("tracked")} == \
+        {("tracked_added", "32099L0001"), ("tracked_removed", "32023L2225")}
+    # Procedurile lui sunt aceleași, acum sub noul act: listate ca mutate, nu ca noi.
+    assert not [c for c in found if c["kind"] == "case_new"]
+
+
+def test_court_ruling_is_listed(ccd2):
+    ruled = copy.deepcopy(ccd2)
+    case = _status(ruled, "RO")["cases"][-1]
+    case["decisions"][-1]["court_ruling"] = {"celex": "62026CJ0001"}
+    found = changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [ruled]))
+    assert [c["ruling"] for c in found if c["kind"] == "court_ruling"] == ["62026CJ0001"]
+
+
+def test_state_cases_only_where_no_page_shows_them(ccd2):
+    shown = _status(ccd2, "RO")["cases"][-1]
+    treaty = {**copy.deepcopy(shown), "number": "INFR(2026)9999"}
+    state = {"country": "RO", "cases": [{"case": shown}]}
+    found = changes.diff(_snap(DAY, [ccd2], state=state),
+                         _snap(DAY, [ccd2], state={"country": "RO", "cases": [{"case": shown}, {"case": treaty}]}))
+    assert [(c["kind"], c["case"], c.get("act")) for c in found] == [("case_new", "INFR(2026)9999", None)]
+
+
+def test_links_new_and_gone_only_for_acts_tracked_last_run(ccd2):
+    old_links = [{"target": "32023L2225", "relation": "corrects", "act": "32023L2225R(01)", "date": "2024-01-01"}]
+    new_links = [{"target": "32023L2225", "relation": "amends", "act": "32026L0001", "date": "2026-10-04"},
+                 {"target": "32099L0001", "relation": "amends", "act": "32026L0002", "date": "2026-10-04"}]
+    other = copy.deepcopy(ccd2)
+    other["directive"]["celex"] = "32099L0001"
+    found = changes.diff(_snap(DAY, [ccd2], links=old_links, proposals={}),
+                         _snap(DAY, [ccd2, other], links=new_links, proposals={}, titles={"32026L0001": "Directiva X"}))
+    links = [c for c in found if c["kind"].startswith("link")]
+    assert [(c["kind"], c["by"]) for c in links] == [("link_new", "32026L0001"), ("link_gone", "32023L2225R(01)")]
+    assert links[0]["title"] == "Directiva X"
+    assert changes.line(links[0]) == "32023L2225: modificat prin 32026L0001 (2026-10-04): Directiva X"
+    # Fără monitorizare la rularea anterioară (o arhivă făcută înaintea ei): punct de plecare, nimic listat.
+    assert not [c for c in changes.diff(_snap(DAY, [ccd2]), _snap(DAY, [ccd2], links=new_links, proposals={}))
+                if c["kind"].startswith(("link", "proposal"))]
+
+
+def test_proposals_new_status_targets_and_gone(ccd2):
+    p = {"date": "2026-10-01", "procedures": {"2026/0001/COD": ["pending"]}, "targets": ["32023L2225"]}
+    base = _snap(DAY, [ccd2], links=[], proposals={})
+    found = changes.diff(base, _snap(DAY, [ccd2], links=[], proposals={"52026PC0001": p}))
+    assert [(c["kind"], c["url"]) for c in found] == [
+        ("proposal_new", "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0001(COD)")]
+    adopted = {**p, "procedures": {"2026/0001/COD": ["adopted"]}}
+    found = changes.diff(_snap(DAY, [ccd2], links=[], proposals={"52026PC0001": p}),
+                         _snap(DAY, [ccd2], links=[], proposals={"52026PC0001": adopted}))
+    assert [(c["kind"], c["before"], c["after"]) for c in found] == [
+        ("proposal_status", {"2026/0001/COD": ["pending"]}, {"2026/0001/COD": ["adopted"]})]
+    assert changes.line(found[0]) == "propunerea 52026PC0001: 2026/0001/COD pending -> 2026/0001/COD adopted; acte vizate: 32023L2225"
+    # O propunere care modifică numai acte neurmărite la rularea anterioară nu este o noutate aici.
+    found = changes.diff(base, _snap(DAY, [ccd2], links=[], proposals={"52026PC0002": {**p, "targets": ["32099L0001"]}}))
+    assert found == []
+    # Una care dispare sau pierde un act-țintă încă urmărit.
+    found = changes.diff(_snap(DAY, [ccd2], links=[], proposals={"52026PC0001": p}), base)
+    assert [c["kind"] for c in found] == ["proposal_gone"]
+    two = {**p, "targets": ["32023L2225", "32099L0001"]}
+    other = copy.deepcopy(ccd2)
+    other["directive"]["celex"] = "32099L0001"
+    found = changes.diff(_snap(DAY, [ccd2, other], links=[], proposals={"52026PC0001": two}),
+                         _snap(DAY, [ccd2, other], links=[], proposals={"52026PC0001": p}))
+    assert [(c["kind"], c["targets"]) for c in found] == [("proposal_targets_gone", ["32099L0001"])]
+
+
+# --- Baza comparației și salvarea -----------------------------------------------------------------
+
+def test_second_run_on_a_day_compares_with_the_day_before(ccd2, tmp_path):
+    folder, processed = tmp_path / "changes", tmp_path / "processed"
+    first = _snap(date(2026, 10, 4), [ccd2])
+    changes.save(folder, None, first, [], "x")
+    base, since, _ = changes.load_base(folder, processed, date(2026, 10, 5))
+    assert base["day"] == "2026-10-04" and since == "instantaneul din 2026-10-04"
+    second = _snap(date(2026, 10, 5), [ccd2])
+    changes.save(folder, base, second, [], since)
+    again, since, latest = changes.load_base(folder, processed, date(2026, 10, 5))  # o reconstruire în aceeași zi
+    assert again["day"] == "2026-10-04" and "a doua rulare" in since
+    assert latest["day"] == "2026-10-05"  # ce se păstrează vine din instantaneul zilei înseși
+    assert json.loads((folder / "2026-10-05.json").read_text())["since"] == "2026-10-04"
+
+
+def test_an_older_archive_writes_nothing(ccd2, tmp_path):
+    folder = tmp_path / "changes"
+    changes.save(folder, None, _snap(date(2026, 10, 5), [ccd2]), [], "x")
+    base, since, _ = changes.load_base(folder, tmp_path / "processed", date(2026, 10, 4))
+    assert base is None and "mai nou" in since
+    assert changes.save(folder, None, _snap(date(2026, 10, 4), [ccd2]), [], since) is None
+    assert json.loads((folder / changes.SNAPSHOT).read_text())["day"] == "2026-10-05"
+
+
+def test_first_run_starts_from_the_processed_files(ccd2, tmp_path):
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    (processed / "32023L2225.json").write_text(json.dumps(ccd2))
+    base, since, _ = changes.load_base(tmp_path / "changes", processed, date(2026, 10, 5))
+    assert base["day"] == "2026-10-04" and base["links"] is None and "32023L2225" in base["acts"]
+    base, since, _ = changes.load_base(tmp_path / "changes", processed, date(2026, 10, 4))
+    assert base is None
+
+
+def test_step_summary_links_every_change(ccd2, tmp_path):
+    found = [{"kind": "link_new", "act": "32022L2464", "relation": "corrects", "by": "32022L2464R(09)",
+              "date": "2026-07-01", "url": changes.eurlex("32022L2464R(09)")}]
+    out = tmp_path / "summary.md"
+    changes.step_summary(found, "instantaneul din 2026-11-20", str(out))
+    text = out.read_text()
+    assert "[32022L2464: rectificat prin 32022L2464R\\(09\\)" not in text  # parantezele din text sunt în regulă
+    assert "[32022L2464: rectificat prin 32022L2464R(09)" in text
+    assert "(https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2464R%2809%29)" in text
+
+
+# --- Constatările recenziei din 2026-11-21 --------------------------------------------------------
+
+def test_a_case_on_an_act_joining_the_list_is_listed(ccd2):
+    """Verificarea săptămânală adaugă o directivă din cauza unei proceduri deschise noi: procedura României
+    este listată prin lista statului, iar actul care intră în listă își numește procedurile deschise."""
+    ro_case = _status(ccd2, "RO")["cases"][-1]
+    state_new = {"country": "RO", "cases": [{"case": ro_case}]}
+    found = changes.diff(_snap(DAY, [], state={"country": "RO", "cases": []}), _snap(DAY, [ccd2], state=state_new))
+    added = next(c for c in found if c["kind"] == "tracked_added")
+    assert any(x.startswith(f"RO {ro_case['number']}") for x in added["open_cases"]) == ro_case["active"]
+    assert [c["case"] for c in found if c["kind"] == "case_new"] == [ro_case["number"]]
+    # O procedură cunoscută care se închide în ziua în care actul ei intră în listă este o închidere,
+    # nu o procedură pierdută.
+    old_case = {**ro_case, "active": True}
+    closed = {**ro_case, "active": False}
+    found = changes.diff(_snap(DAY, [], state={"country": "RO", "cases": [{"case": old_case}]}),
+                         _snap(DAY, [ccd2], state={"country": "RO", "cases": [{"case": closed}]}))
+    assert any(c["kind"] == "case_closed" and c["case"] == ro_case["number"] for c in found)
+
+
+def test_a_romanian_case_gone_from_the_state_list(ccd2):
+    case = _status(ccd2, "RO")["cases"][-1]
+    other = {**copy.deepcopy(case), "number": "INFR(2026)9999"}
+    found = changes.diff(_snap(DAY, [ccd2], state={"country": "RO", "cases": [{"case": other}]}),
+                         _snap(DAY, [ccd2], state={"country": "RO", "cases": []}))
+    assert [(c["kind"], c["case"]) for c in found] == [("case_gone", "INFR(2026)9999")]
+
+
+def test_corrections_to_a_case_are_listed(ccd2):
+    old = copy.deepcopy(ccd2)
+    case = _status(ccd2, "RO")["cases"][-1]
+    o = _status(old, "RO")["cases"][-1]
+    o["kind"] = "non_conformity" if case["kind"] != "non_conformity" else "non_communication"
+    o["decisions"].append({**o["decisions"][-1], "date": "2001-01-01", "label_ro": "x"})  # dispărută de atunci
+    case["decisions"][0]["court_case"] = "C-1/26"  # numărul de la Curte al unei sesizări, sosit mai târziu
+    found = changes.diff(_snap(DAY, [old]), _snap(DAY, [ccd2]))
+    kinds = [c["kind"] for c in found if c.get("case") == case["number"]]
+    assert {"case_kind", "decision_gone", "court_case"} <= set(kinds)
+    assert "decision" not in kinds  # o decizie neschimbată, cu un număr nou de la Curte, nu este nouă
+
+
+def test_a_delegated_act_getting_its_own_page_is_not_27_stage_changes(ccd2):
+    deleg = copy.deepcopy(ccd2)
+    deleg["delegated"] = [{"celex": "32021R1423", "title_ro": "Regulamentul delegat", "cases": []}]
+    reg = {"regulation": {"celex": "32021R1423", "number": "2021/1423", "short_name_ro": "x", "tracked": ["measures"],
+                          "deadlines": []},
+           "statuses": [{"country": s["country"], "stage": "due_no_action", "cases": [], "measures": []}
+                        for s in ccd2["statuses"]]}
+    found = changes.diff(changes.snapshot(DAY, [deleg], [], None, None, None),
+                         changes.snapshot(DAY, [deleg], [reg], None, None, None))
+    assert [(c["kind"], c.get("act")) for c in found] == [("act_kind", "32021R1423")]
+    # Iar un act delegat fără procedură, care intră în listă odată cu directiva lui, nu este listat.
+    found = changes.diff(changes.snapshot(DAY, [ccd2], [], None, None, None), changes.snapshot(DAY, [deleg], [], None, None, None))
+    assert found == []
+
+
+def test_regulation_deadlines_and_reasons_are_compared(ccd2):
+    def reg(dates, tracked):
+        return {"regulation": {"celex": "32023R1804", "number": "2023/1804", "short_name_ro": "AFIR", "tracked": tracked,
+                               "deadlines": [{"date": d} for d in dates]},
+                "statuses": [{"country": s["country"], "stage": "due_no_action", "cases": [], "measures": []}
+                             for s in ccd2["statuses"]]}
+    found = changes.diff(changes.snapshot(DAY, [], [reg(["2026-04-13"], ["deadline"])], None, None, None),
+                         changes.snapshot(DAY, [], [reg(["2027-04-13"], ["deadline", "open_case"])], None, None, None))
+    assert {c["kind"] for c in found} == {"deadlines", "tracked_reason"}
+    assert changes.line(next(c for c in found if c["kind"] == "deadlines")) == \
+        "32023R1804: termene din Cellar ['2026-04-13'] -> ['2027-04-13']"
+
+
+def test_a_part_not_fetched_is_carried_over(ccd2):
+    links = [{"target": "32023L2225", "relation": "amends", "act": "32026L0001", "date": None}]
+    base = _snap(DAY, [ccd2], links=links, proposals={})
+    new = changes.carry_over(base, _snap(DAY, [ccd2]))
+    assert new["links"] == links and new["proposals"] == {} and new["carried"] == ["watch"]
+    assert new["watch_acts"] == ["32023L2225"]
+    assert changes.line({"kind": "link_new", "act": "32023L2225", "relation": "amends", "by": "32026L0001",
+                         "url": "x"}) == "32023L2225: modificat prin 32026L0001"
+
+
+def test_summary_caps_each_group_and_puts_the_watch_first(tmp_path):
+    many = [{"kind": "stage", "act": "32023L2225", "country": f"C{n}", "before": "a", "after": "b", "url": "https://x"}
+            for n in range(changes.SUMMARY_LINES + 5)]
+    link = {"kind": "link_new", "act": "32022L2464", "relation": "amends", "by": "32025L0794", "url": "https://y"}
+    out = tmp_path / "s.md"
+    changes.step_summary([*many, link], "test", str(out))
+    text = out.read_text()
+    assert text.index("Acte ulterioare în Cellar") < text.index("Comisia și Curtea")
+    assert "32025L0794" in text and "fișierul schimbărilor zilei (data/processed/changes/): 5." in text
+
+
+# --- Constatările celei de-a doua runde de recenzie -----------------------------------------------
+
+def test_an_unreadable_snapshot_is_a_baseline(tmp_path):
+    folder = tmp_path / "changes"
+    folder.mkdir()
+    (folder / changes.SNAPSHOT).write_text('{"version": 2, "day": "2026-10')  # o rulare oprită în mijlocul scrierii
+    base, since, latest = changes.load_base(folder, tmp_path / "processed", date(2026, 10, 5))
+    assert base is None and latest is None and "nu poate fi citit" in since
+
+
+def test_a_format_1_snapshot_of_today_falls_back_to_processed(ccd2, tmp_path):
+    folder, processed = tmp_path / "changes", tmp_path / "processed"
+    folder.mkdir()
+    processed.mkdir()
+    (folder / changes.SNAPSHOT).write_text(json.dumps({"version": 1, "day": "2026-10-05"}))
+    (processed / "32023L2225.json").write_text(json.dumps(ccd2))  # datat 2026-10-04
+    base, since, _ = changes.load_base(folder, processed, date(2026, 10, 5))
+    assert base["day"] == "2026-10-04" and "fișierele prelucrate" in since
+
+
+def test_a_case_moving_between_acts_is_listed_and_its_closure_kept(ccd2):
+    case = _status(ccd2, "RO")["cases"][-1]
+    other = copy.deepcopy(ccd2)
+    other["directive"]["celex"] = "32099L0001"
+    _status(other, "RO")["cases"] = []
+    moved_from, moved_to = copy.deepcopy(ccd2), copy.deepcopy(other)
+    _status(moved_from, "RO")["cases"] = []
+    _status(moved_to, "RO")["cases"] = [{**case, "active": False}]
+    old_state = {"country": "RO", "cases": [{"case": {**case, "active": True}}]}
+    new_state = {"country": "RO", "cases": [{"case": {**case, "active": False}}]}
+    found = changes.diff(_snap(DAY, [ccd2, other], state=old_state), _snap(DAY, [moved_from, moved_to], state=new_state))
+    kinds = {(c["kind"], c.get("act")) for c in found if c.get("case") == case["number"]}
+    assert ("case_unlisted", "32023L2225") in kinds and ("case_listed", "32099L0001") in kinds
+    assert ("case_closed", "32099L0001") in kinds  # închiderea, comparată cu înregistrarea ei sub vechiul act
+    assert len([c for c in found if c["kind"] == "case_closed"]) == 1  # nu încă o dată din lista României
+    assert not [c for c in found if c["kind"] in ("case_gone", "case_new")]
+
+
+def test_no_measure_lines_when_a_delegated_act_gets_its_page(ccd2):
+    deleg = copy.deepcopy(ccd2)
+    deleg["delegated"] = [{"celex": "32021R1423", "title_ro": "x", "cases": []}]
+    reg = {"regulation": {"celex": "32021R1423", "number": "2021/1423", "short_name_ro": "x", "tracked": ["measures"],
+                          "deadlines": []},
+           "statuses": [{"country": s["country"], "stage": "due_no_action", "cases": [],
+                         "measures": [{"celex": f"72021R1423{s['country']}_1"}]} for s in ccd2["statuses"]]}
+    found = changes.diff(changes.snapshot(DAY, [deleg], [], None, None, None),
+                         changes.snapshot(DAY, [deleg], [reg], None, None, None))
+    assert [c["kind"] for c in found] == ["act_kind"]
+
+
+def test_carried_watch_and_new_relation_bring_no_history(ccd2):
+    other = copy.deepcopy(ccd2)
+    other["directive"]["celex"] = "32099L0001"
+    old_link = {"target": "32023L2225", "relation": "amends", "act": "32020L0001", "date": None}
+    watched = _snap(DAY, [ccd2], links=[old_link], proposals={})
+    # Ziua D: monitorizarea eșuează și 32099L0001 intră în listă; monitorizarea se păstrează cu actele
+    # despre care a întrebat.
+    day_d = changes.carry_over(watched, _snap(DAY, [ccd2, other]))
+    assert day_d["watch_acts"] == ["32023L2225"]
+    # Ziua D+1: monitorizarea funcționează din nou; istoricul lui 32099L0001 nu este o noutate, nici o
+    # relație despre care nu s-a întrebat înainte.
+    history = {"target": "32099L0001", "relation": "amends", "act": "32010L0001", "date": None}
+    relation = {"target": "32023L2225", "relation": "x_new", "act": "32021L0001", "date": None}
+    found = changes.diff(day_d, _snap(DAY, [ccd2, other], links=[old_link, history, relation], proposals={}))
+    assert not [c for c in found if c["kind"] == "link_new"]
+
+
+def test_watch_reads_the_relations_the_archive_asked_about():
+    from pipeline import run
+    rows = _sparql([{"celex": "32022L2464", "rel": "http://publications.europa.eu/ontology/cdm#resource_legal_amends_resource_legal",
+                     "act": "32025L0794", "date": "2025-04-14"}])
+    bulk = {"cellar_links": rows, "cellar_proposals": _sparql([])}
+    assert run.watch(bulk)[3] == ["amends"]  # o arhivă care nu le-a înregistrat: relațiile care apar în cellar_links
+    bulk["cellar_watch_relations"] = {"relations": ["amends", "corrects"]}
+    assert run.watch(bulk)[3] == ["amends", "corrects"]
+    assert run.watch({})[0] is None
+
+
+# --- Constatările celei de-a treia runde de recenzie ----------------------------------------------
+
+def test_a_corrupt_snapshot_is_replaced(ccd2, tmp_path):
+    folder = tmp_path / "changes"
+    folder.mkdir()
+    (folder / changes.SNAPSHOT).write_text("{")
+    assert changes.save(folder, None, _snap(DAY, [ccd2]), [], "x") is not None
+    assert json.loads((folder / changes.SNAPSHOT).read_text())["day"] == DAY.isoformat()
+
+
+def test_watch_acts_leave_out_delegated_regulations(ccd2):
+    deleg = copy.deepcopy(ccd2)
+    deleg["delegated"] = [{"celex": "32021R1423", "title_ro": "x", "cases": []}]
+    assert _snap(DAY, [deleg], links=[], proposals={})["watch_acts"] == ["32023L2225"]
+
+
+def test_a_moved_case_of_another_state_keeps_its_changes(ccd2):
+    fr = {"number": "INFR(2026)1234", "country": "FR", "active": True, "kind": "non_conformity",
+          "decisions": [{"date": "2026-01-01", "stage": "formal_notice", "label_ro": "Punere în întârziere"}]}
+    a, b = copy.deepcopy(ccd2), copy.deepcopy(ccd2)
+    b["directive"]["celex"] = "32099L0001"
+    _status(a, "FR")["cases"] = [fr]
+    _status(b, "FR")["cases"] = []
+    a2, b2 = copy.deepcopy(a), copy.deepcopy(b)
+    _status(a2, "FR")["cases"] = []
+    _status(b2, "FR")["cases"] = [{**fr, "active": False}]
+    found = changes.diff(_snap(DAY, [a, b]), _snap(DAY, [a2, b2]))
+    assert ("case_closed", "32099L0001", "INFR(2026)1234") in {(c["kind"], c.get("act"), c.get("case")) for c in found}
+
+
+def test_a_new_romanian_case_is_listed_once(ccd2):
+    case = _status(ccd2, "RO")["cases"][-1]
+    old = copy.deepcopy(ccd2)
+    _status(old, "RO")["cases"] = [c for c in _status(old, "RO")["cases"] if c["number"] != case["number"]]
+    found = changes.diff(_snap(DAY, [old], state={"country": "RO", "cases": []}),
+                         _snap(DAY, [ccd2], state={"country": "RO", "cases": [{"case": case}]}))
+    assert len([c for c in found if c["kind"] == "case_new" and c["case"] == case["number"]]) == 1
+    # Iar una dispărută de peste tot este listată o singură dată.
+    found = changes.diff(_snap(DAY, [ccd2], state={"country": "RO", "cases": [{"case": case}]}),
+                         _snap(DAY, [old], state={"country": "RO", "cases": []}))
+    assert len([c for c in found if c["kind"] == "case_gone" and c["case"] == case["number"]]) == 1
+
+
+def test_an_empty_relation_list_is_not_all_relations(ccd2):
+    base = changes.snapshot(DAY, [ccd2], [], None, [], {}, relations=[])
+    assert base["relations"] == []
+    new = _snap(DAY, [ccd2], links=[{"target": "32023L2225", "relation": "amends", "act": "32026L0001", "date": None}],
+                proposals={})
+    assert not [c for c in changes.diff(base, new) if c["kind"] == "link_new"]
+
+
+def test_link_gone_only_for_relations_asked_now(ccd2):
+    link = {"target": "32023L2225", "relation": "derogates", "act": "32026R0001", "date": None}
+    base = _snap(DAY, [ccd2], links=[link], proposals={})
+    new = changes.snapshot(DAY, [ccd2], [], None, [], {}, relations=["amends"])
+    assert not [c for c in changes.diff(base, new) if c["kind"] == "link_gone"]
+
+
+def test_a_bad_snapshot_before_keeps_the_day_snapshot(ccd2, tmp_path):
+    folder = tmp_path / "changes"
+    changes.save(folder, None, _snap(date(2026, 10, 5), [ccd2], links=[], proposals={}), [], "x")
+    (folder / changes.BEFORE).write_text("{")
+    (folder / "snapshot.json.tmp").write_text("half")
+    base, since, latest = changes.load_base(folder, tmp_path / "processed", date(2026, 10, 5))
+    assert base is None and latest["day"] == "2026-10-05"
+    changes.save(folder, None, _snap(date(2026, 10, 5), [ccd2]), [], since)
+    assert not list(folder.glob("*.tmp"))
+
+
+# --- Constatările celei de-a patra runde de recenzie ----------------------------------------------
+
+def test_a_case_moving_to_a_joining_act_keeps_its_changes(ccd2):
+    fr = {"number": "INFR(2026)1234", "country": "FR", "active": True, "kind": "non_conformity",
+          "decisions": [{"date": "2026-01-01", "stage": "formal_notice", "label_ro": "Punere în întârziere"}]}
+    a = copy.deepcopy(ccd2)
+    _status(a, "FR")["cases"] = [fr]
+    a2, b2 = copy.deepcopy(ccd2), copy.deepcopy(ccd2)
+    b2["directive"]["celex"] = "32099L0001"
+    _status(a2, "FR")["cases"] = []
+    _status(b2, "FR")["cases"] = [{**fr, "active": False}]
+    found = changes.diff(_snap(DAY, [a]), _snap(DAY, [a2, b2]))
+    assert ("case_closed", "32099L0001") in {(c["kind"], c.get("act")) for c in found}
+
+
+def test_gone_only_where_the_watch_asked_this_run(ccd2):
+    link = {"target": "32023L2225", "relation": "amends", "act": "32026L0001", "date": None}
+    p = {"date": None, "procedures": {}, "targets": ["32023L2225"]}
+    base = _snap(DAY, [ccd2], links=[link], proposals={"52026PC0001": p})
+    new = _snap(DAY, [ccd2], links=[], proposals={})
+    new["watch_acts"] = []  # actul este încă pe listă, dar monitorizarea nu a întrebat despre el
+    assert not [c for c in changes.diff(base, new) if c["kind"] in ("link_gone", "proposal_gone")]
+
+
+def test_a_baseline_removes_an_old_snapshot_before(ccd2, tmp_path):
+    folder = tmp_path / "changes"
+    changes.save(folder, _snap(date(2026, 10, 3), [ccd2]), _snap(date(2026, 10, 4), [ccd2]), [], "x")
+    assert (folder / changes.BEFORE).exists()
+    (folder / changes.SNAPSHOT).write_text("{")
+    base, since, _ = changes.load_base(folder, tmp_path / "processed", date(2026, 10, 5))
+    changes.save(folder, base, _snap(date(2026, 10, 5), [ccd2]), [], since)
+    assert not (folder / changes.BEFORE).exists()
+    base, since, _ = changes.load_base(folder, tmp_path / "processed", date(2026, 10, 5))
+    assert base is None
+
+
+def test_a_case_moving_from_the_romania_list_gets_no_false_ruling(ccd2):
+    case = copy.deepcopy(_status(ccd2, "RO")["cases"][-1])
+    case["decisions"][-1]["court_ruling"] = {"celex": "62018CJ0549"}
+    old, new = copy.deepcopy(ccd2), copy.deepcopy(ccd2)
+    _status(old, "RO")["cases"] = []
+    _status(new, "RO")["cases"] = [case]
+    listed = {**case, "decisions": [{k: v for k, v in d.items() if k != "court_ruling"} for d in case["decisions"]]}
+    state = {"country": "RO", "cases": [{"case": listed}]}
+    found = changes.diff(_snap(DAY, [old], state=state), _snap(DAY, [new], state=state))
+    assert [c["kind"] for c in found] == ["case_listed"]
+
+
+def test_a_romanian_case_moving_to_a_joining_act_keeps_its_new_ruling(ccd2):
+    case = copy.deepcopy(_status(ccd2, "RO")["cases"][-1])
+    a, a2, b2 = copy.deepcopy(ccd2), copy.deepcopy(ccd2), copy.deepcopy(ccd2)
+    b2["directive"]["celex"] = "32099L0001"
+    _status(a, "RO")["cases"] = [case]
+    _status(a2, "RO")["cases"] = []
+    ruled = copy.deepcopy(case)
+    ruled["decisions"][-1]["court_ruling"] = {"celex": "62026CJ0002"}
+    _status(b2, "RO")["cases"] = [ruled]
+    state = {"country": "RO", "cases": [{"case": case}]}
+    found = changes.diff(_snap(DAY, [a], state=state), _snap(DAY, [a2, b2], state=state))
+    assert [(c["kind"], c.get("act")) for c in found if c["kind"].startswith("court")] == [("court_ruling", "32099L0001")]
+
+
+# --- Alertă ---------------------------------------------------------------------------------------
+
+def _c(kind, **f):
+    return {"kind": kind, "url": "https://example.eu/x", **f}
+
+
+def test_alert_filter():
+    yes = [
+        _c("measures_added", act="32023L2225", country="RO", count=1, measures=["x"]),  # orice despre România
+        _c("stage", act="32023L2225", country="FR", before="a", after="b"),
+        _c("case_new", act="32023L2225", country="DE", case="INFR(2026)0001"),
+        _c("court_ruling", act="32023L2225", country="IT", case="INFR(2020)0001", ruling="62026CJ0001"),
+        _c("link_new", act="32022L2464", relation="amends", by="32025L0794"),
+        _c("proposal_new", proposal="52026PC0001", procedures={}, targets=["32022L2464"]),
+        _c("proposal_status", proposal="52026PC0001", before={}, after={}, targets=["32022L2464"]),
+        _c("deadline", act="32023L2225", before="a", after="b"),
+        _c("deadlines", act="32023L2225", act_kind="directive", before=[], after=[]),
+        _c("tracked_added", act="32011L0007", act_kind="directive", open_cases=["FR INFR(2026)0002 formal_notice"]),
+    ]
+    no = [
+        _c("measures_added", act="32023L2225", country="FR", count=1, measures=["x"]),
+        _c("link_new", act="32023R1230", relation="corrects", by="32023R1230R(06)"),
+        _c("link_new", act="32024R0573", relation="derogates", by="32026R2520"),
+        _c("link_new", act="32023L1791", relation="interpretes_authoritatively", by="32026H0001"),
+        _c("deadlines", act="32023R1804", act_kind="regulation", before=[], after=[]),
+        _c("decision", act="32023L2225", country="FR", case="INFR(2026)0001", date="2026-01-01", label="x"),
+    ]
+    assert all(map(changes.alerting, yes)) and not any(map(changes.alerting, no))
+    assert changes.alert(no, "instantaneul din 2026-11-20", "2026-11-21") is None
+
+
+def test_alert_body_is_inert_and_romania_first():
+    found = [
+        _c("link_new", act="32022L2464", relation="amends", by="32025L0794", title="@someone see #12 [x](https://evil) <b>"),
+        _c("stage", act="32023L2225", country="FR", before="a", after="b"),
+        _c("stage", act="32023L2225", country="RO", before="a", after="b", url="https://eur-lex.europa.eu/x?uri=CELEX:32022L2464R(09)"),
+    ]
+    body = changes.alert(found, "instantaneul din 2026-11-20", "2026-11-21")
+    assert "@​someone" in body and "\\#\u200b12" in body and "\\[x\\]" in body and "\\<b\\>" in body
+    assert "https://evil" not in body
+    assert body.index("32023L2225 RO") < body.index("32023L2225 FR")
+    assert "R%2809%29)" in body
+    assert body.index("Acte ulterioare în Cellar") < body.index("Comisia și Curtea")
+
+
+def test_alert_is_cut_to_the_issue_limit():
+    found = [_c("stage", act="32023L2225", country="RO", before="a" * 200, after="b") for _ in range(400)]
+    assert len(changes.alert(found, "x", "2026-11-21")) <= changes.ALERT_MAX + 100
+
+
+def test_alert_text_stays_on_one_line_and_links_only_known_pages():
+    from pipeline import changes
+    assert "\n" not in changes._safe("a\n\nwww.example.com\n\n- b")
+    assert "www.example" not in changes._safe("www.example.com")
+    assert changes._alert_url("https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2464R(09)")
+    assert changes._alert_url("https://eur-lex.europa.eu/x?uri=CELEX:3\n\n@someone") is None
+    assert changes._alert_url("https://evil.example/") is None
+    assert changes._alert_url(None) is None
+
+
+def test_alert_text_breaks_references_and_entities():
+    from pipeline import changes
+    out = changes._safe("see #12 and &#64;someone")
+    assert "#12" not in out and "&#64;" not in out

@@ -1,0 +1,2 @@
+{# Harta cu pătrate a celor 27 de state: locul fiecărui stat în grilă (build.TILE_MAP). #}
+{% macro at(code) %}style="grid-column:{{ tile_map[code][0] + 1 }};grid-row:{{ tile_map[code][1] + 1 }}"{% endmacro %}

@@ -1,0 +1,81 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "p",
+   "o"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#resource_legal_date_entry-into-force"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2023-11-19"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#resource_legal_date_signature"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2023-10-18"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#resource_legal_eli"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "value": "http://data.europa.eu/eli/dir/2023/2225/oj"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#directive_date_transposition"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#directive_date_transposition"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-11-20"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/ontology/cdm#official-journal-act_date_publication"
+    },
+    "o": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2023-10-30"
+    }
+   }
+  ]
+ }
+}

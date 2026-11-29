@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Procedurile Comisiei împotriva României{% endblock %}
+{% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor deschise de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
+{% block head %}<script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
+
+{% set active = "proceduri" %}
+{% block content %}
+<section class="reg-head">
+  <h1>Procedurile Comisiei împotriva României</h1>
+  <p class="lead">Registrul Comisiei Europene listează {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor deschise împotriva României, cu prima decizie între {{ first | date_ro }} și {{ newest | date_ro }}. {{ n_open | cate("procedură", "proceduri") }} {% if n_open == 1 %}este încă deschisă{% else %}sunt încă deschise{% endif %}, {{ (total - n_open) | cate("procedură", "proceduri") }} {% if total - n_open == 1 %}este închisă{% else %}sunt închise{% endif %}. Le arătăm pe toate, de orice tip și oricare ar fi actul pe care îl privesc, cele mai noi primele.</p>
+  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span><span>Registrul Comisiei Europene</span><a href="{{ root }}metodologie/#proceduri">Cum citești lista</a><a href="{{ root }}date/proceduri-romania.csv">CSV (CC BY 4.0)</a></p>
+</section>
+
+<section aria-labelledby="h-ani">
+  <h2 id="h-ani">Câte proceduri a deschis Comisia în fiecare an</h2>
+  <p class="note">După anul primei decizii din procedură, de regulă punerea în întârziere. Bara arată unde este azi fiecare procedură din acel an: deschisă, la stadiul ultimei decizii, sau închisă. În {{ retrieved.year }} {% if this_year == 1 %}a fost deschisă{% else %}au fost deschise{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
+  <ol class="years" aria-label="Proceduri deschise pe an, cele mai noi primele">
+    {% for b in bars %}
+    <li>
+      <a class="yr" href="#an-{{ b.year }}">{{ b.year }}</a>
+      <span class="bar" aria-hidden="true">{% for st, label, n, w in b.parts %}<i class="st-{{ st.value }}" style="width: {{ w }}%" title="{{ label }}: {{ n }}"></i>{% endfor %}</span>
+      <span class="yr-n"><strong>{{ b.n }}</strong>{% if b.open %} · {{ b.open }} {% if b.open == 1 %}deschisă{% else %}deschise{% endif %}{% endif %}</span>
+      <span class="sr-only">{{ b.said }}.</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <ul class="legend" aria-label="Ce înseamnă culorile">
+    {% for st, label, n in stages %}<li><i class="cell st-{{ st.value }}" aria-hidden="true"></i>{{ label }} <span class="num">{{ n }}</span></li>{% endfor %}
+  </ul>
+  <p class="note">România și încă 26 de state: la {{ retrieved | date_ro }}, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
+</section>
+
+<div class="finder-bar cases-bar">
+  <form class="finder f-cases" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>
+    <label class="f-search">
+      <span class="f-label">Caută o procedură</span>
+      <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="număr, titlu sau act">
+    </label>
+    <div class="f-filters">
+      <label>
+        <span class="f-label">Stadiu</span>
+        <select name="stadiu">
+          <option value="">Orice stadiu</option>
+          <option value="open">Orice procedură deschisă ({{ n_open }})</option>
+          {% for st, label, n in stages %}<option value="{{ st.value }}"{% if not n %} disabled{% endif %}>{{ label }} ({{ n }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        <span class="f-label">Tip</span>
+        <select name="tip">
+          <option value="">Orice tip</option>
+          {% for k, label, n in kinds %}<option value="{{ k.value }}">{{ label }} ({{ n }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        <span class="f-label">Deschisă în</span>
+        <select name="an">
+          <option value="">Orice an</option>
+          {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        <span class="f-label">Departament</span>
+        <select name="dg">
+          <option value="">Oricare</option>
+          {% for name, n in dgs %}<option value="{{ name }}">{{ name }} ({{ n }})</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="f-status">
+      <p class="f-count" role="status" aria-live="polite"><strong data-count>{{ total }}</strong> din {{ total | cate("procedură", "proceduri") }}</p>
+      <button type="reset" class="btn">Resetează</button>
+    </div>
+  </form>
+</div>
+
+<table class="cases">
+  <caption class="sr-only">Toate procedurile Comisiei Europene împotriva României, grupate pe anul primei decizii, cele mai noi primele. Pentru fiecare: data primei decizii, numărul și tipul procedurii, actul sau subiectul, stadiul de azi.</caption>
+  <thead>
+    <tr>
+      <th scope="col" class="c-date">Prima decizie</th>
+      <th scope="col" class="c-case">Procedura</th>
+      <th scope="col" class="c-subj">Ce privește</th>
+      <th scope="col" class="c-stage">Stadiul de azi</th>
+    </tr>
+  </thead>
+  {% for year, items in groups %}
+  <tbody data-year="{{ year }}">
+    <tr class="yr-row"><th scope="rowgroup" colspan="4" id="an-{{ year }}">{{ year }} <span class="muted">· {{ items | length | cate("procedură", "proceduri") }}<span data-shown hidden></span></span></th></tr>
+    {% for r in items %}
+    <tr data-q="{{ r.search }}" data-stage="{{ r.stage.value }}" data-kind="{{ r.kind.value }}" data-year="{{ r.year }}" data-dg="{{ r.dg }}"{% if r.active %} class="is-open"{% endif %}>
+      <td class="c-date"><time datetime="{{ r.opened.isoformat() }}">{{ r.opened | date_short }}</time></td>
+      <th scope="row" class="c-case">
+        <a href="{{ r.source.url }}">{{ r.number }}</a>
+        <span class="kind">{{ r.kind_ro }}</span>
+      </th>
+      <td class="c-subj">
+        {% for p in r.pages %}<a class="subj" href="{{ root }}{{ p.path }}"{% if p.english %} lang="en"{% endif %}>{{ p.name }}</a> <span class="num">{{ p.number }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+        <span class="reg-title">{% if r.pages %}În registru: {% endif %}<span lang="">{{ r.title }}</span>{% if not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</span>
+        <details class="steps">
+          <summary>{{ r.decisions | length }} {% if r.decisions | length == 1 %}decizie{% else %}decizii{% endif %}{% if r.dg %} · {{ r.dg }}{% endif %}</summary>
+          <ol>
+            {% for d in r.decisions %}
+            <li><time datetime="{{ d.date.isoformat() }}">{{ d.date | date_short }}</time> {{ d.label_ro }}{% if d.court_case %}, cauza <a href="{{ d.court_url or 'https://curia.europa.eu/' }}">{{ d.court_case }}</a>{% endif %}{% if d.memo_url %} · <a href="{{ d.memo_url }}">comunicat</a>{% endif %}</li>
+            {% endfor %}
+          </ol>
+        </details>
+      </td>
+      <td class="c-stage">
+        <span class="pill st-{{ r.stage.value }}">{{ r.stage_label }}</span>{% if r.recent %}<span class="nou" title="O decizie a Comisiei în ultimele {{ recent_days }} de zile">nou</span>{% endif %}
+        <span class="rel">{% if r.active %}din {% else %}la {% endif %}{{ r.last | date_short }}</span>
+        {% for k, url in r.court %}<span class="rel">Curtea: <a href="{{ url or 'https://curia.europa.eu/' }}">{{ k }}</a></span>{% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+  <tbody class="no-results" hidden>
+    <tr><td colspan="4">
+      <p><strong>Nicio procedură nu corespunde căutării.</strong> Încearcă un alt cuvânt sau scoate un filtru.</p>
+      <button type="button" class="btn" data-reset>Resetează căutarea și filtrele</button>
+    </td></tr>
+  </tbody>
+</table>
+
+<section aria-labelledby="method-h">
+  <h2 id="method-h">Despre listă</h2>
+  <div class="drawers">
+    <details>
+      <summary>Cum citești lista</summary>
+      <ul class="method">
+        <li>Lista are fiecare procedură pe care registrul Comisiei Europene o înregistrează împotriva României, de oricare dintre cele patru tipuri: necomunicarea măsurilor de transpunere a unei directive, transpunerea neconformă, aplicarea greșită a unei directive și aplicarea greșită a regulamentelor, a tratatelor sau a deciziilor.</li>
+        <li>Data este cea a primei decizii din procedură, de regulă punerea în întârziere. Anul din numărul procedurii poate fi altul: INFR(2013)2206 a primit punerea în întârziere pe 18 iunie 2015.</li>
+        <li>Stadiul este al procedurii însăși: ultima ei decizie, sau „Clasarea cauzei” când registrul o arată închisă (câteva s-au închis prin retragerea acțiunii de la Curte, fără o decizie de clasare: deciziile lor sunt sub rând). O procedură închisă nu spune dacă România a remediat problema; spune doar că procedura s-a încheiat.</li>
+        <li>{{ n_on_pages }} dintre proceduri privesc o directivă sau un regulament care are pagină pe site: legătura duce acolo, cu situația celor 27 de state. O procedură are legătura când registrul numește ca temei juridic al ei un act cu pagină pe site; o legăm după numărul procedurii, niciodată după titlu. Pentru celelalte, registrul nu le încadrează la un act cu pagină pe site; arătăm titlul din registru, în limba în care l-a scris Comisia (de obicei engleza).</li>
+        <li>Numărul fiecărei proceduri duce la fișa ei din registrul Comisiei, sursa rândului. Deciziile, cu comunicatele de presă și cauzele de la Curtea de Justiție, sunt sub fiecare rând.</li>
+        <li>„nou” marchează o decizie a Comisiei în ultimele {{ recent_days }} de zile.</li>
+      </ul>
+    </details>
+    <details>
+      <summary id="h-state">Procedurile deschise ale fiecărui stat</summary>
+      <p class="note">Câte proceduri deschise are fiecare stat la {{ retrieved | date_ro }}, de orice tip, în ordinea oficială a statelor UE. Mediana celor 27 este {{ compare.median }}. Numărul total de proceduri de la aderare nu este comparabil între state: statele au aderat în ani diferiți.</p>
+      <div class="table-wrap">
+      <table class="states">
+        <thead><tr><th scope="col">Stat</th><th scope="col" class="num">Proceduri deschise</th></tr></thead>
+        <tbody>
+          {% for code, name, n in compare.states %}
+          <tr{% if code == "RO" %} class="is-ro"{% endif %}><th scope="row">{{ name }}</th><td class="num"><a href="{{ state_url(code) }}">{{ n }}</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </details>
+    <details>
+      <summary>Surse</summary>
+      <p class="src-line">Surse:
+        {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}; fiecare procedură, la numărul ei.</p>
+    </details>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<p>Prototip. Date actualizate la {{ retrieved | date_ro }} din registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+<p>Date deschise (CC BY 4.0), toate procedurile împotriva României: <a href="{{ root }}date/proceduri-romania.csv">CSV</a> · <a href="{{ root }}metodologie/#proceduri">Metodologie</a></p>
+{% endblock %}

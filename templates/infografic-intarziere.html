@@ -1,0 +1,20 @@
+{% extends "_infografic.html" %}
+{% block title %}Infografic 4: legile României față de termen{% endblock %}
+{% block body %}
+<h1>Când a apărut primul act românesc, față de termen</h1>
+<p class="lead" style="font-size:22px;max-width:none">Cele {{ total | cate("directivă", "directive") }} cu termen din {{ first_year }} încoace care a trecut, fiecare un pătrat, așezat în funcție de primul act românesc publicat în Monitorul Oficial începând cu data adoptării directivei. Culoarea: stadiul României azi.</p>
+<div class="buckets">
+  {% for b in buckets %}
+  <div class="bucket{% if b.key == 'late3' %} is-deadline{% endif %}">
+    <p class="lbl" style="margin:0">{{ b.label }}<small>{{ b.sub }}</small></p>
+    <p class="cnt" style="margin:0">{{ b.rows | length }}</p>
+    <div class="squares">{% for r in b.rows %}<i class="sq st-{{ r.ro.stage.value }}" title="{{ r.name }}"></i>{% endfor %}</div>
+  </div>
+  {% endfor %}
+</div>
+<ul class="legend" style="margin-top:28px">
+  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
+</ul>
+<p class="note" style="margin-top:auto;padding:18px 0 16px">Un act comunicat nu arată că directiva este aplicată complet: statele comunică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.</p>
+{% endblock %}
+{% block foot %}Pentru fiecare directivă se ia primul act, dintre cele comunicate Comisiei, publicat începând cu data adoptării directivei (semnarea sau, în lipsa ei, intrarea în vigoare); actele fără dată de publicare în EUR-Lex nu se iau în calcul, pentru că data comunicării nu arată când a fost adoptat actul, și nici o dată a publicării de după ziua preluării, imposibilă. Surse: EUR-Lex, măsuri naționale de transpunere; registrul Comisiei Europene.{% endblock %}

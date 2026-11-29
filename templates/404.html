@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{# Servită pentru orice adresă pe care site-ul nu o are, la orice adâncime: `root` este rădăcina site-ului (build.render_not_found),
+   deci fiecare legătură de aici și din antet începe cu "/", în loc să fie relativă ca pe celelalte pagini. #}
+{% block title %}Pagina nu a fost găsită{% endblock %}
+{% block description %}La această adresă nu este nicio pagină a site-ului.{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block wrap_class %}doc{% endblock %}
+
+{% block content %}
+<section class="intro">
+  <h1>Pagina nu a fost găsită</h1>
+  <p class="lead">La această adresă nu este nicio pagină. Legătura poate fi scrisă greșit sau pagina nu mai este pe site.</p>
+</section>
+
+<section aria-labelledby="unde">
+  <h2 id="unde">Unde poți căuta</h2>
+  <ul class="more">
+    <li><a href="{{ root }}registru/">Registrul</a> <span>toate directivele urmărite, fiecare cu numele și numărul ei.</span></li>
+    {% if regs %}
+    <li><a href="{{ root }}regulamente/">Regulamente</a> <span>regulamentele urmărite, fiecare cu pagina lui.</span></li>
+    {% endif %}
+    {% if state_page %}
+    <li><a href="{{ root }}proceduri/">Proceduri</a> <span>toate procedurile din registrul Comisiei Europene împotriva României, deschise sau închise, fiecare cu numărul ei.</span></li>
+    {% endif %}
+    <li><a href="{{ root }}index.html">Prima pagină</a> <span>directivele urmărite și cele 27 de state.</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="de-ce">
+  <h2 id="de-ce">De ce poate lipsi o pagină</h2>
+  <p>Site-ul are câte o pagină doar pentru {% if regs %}directivele și regulamentele{% else %}directivele{% endif %} urmărite la ultima actualizare. Un act care iese din listă nu mai are pagină: de exemplu, unul urmărit numai printr-o procedură deschisă iese după ce i se închide ultima procedură. Regulile sunt în Metodologie: <a href="{{ root }}metodologie/#directive">ce directive urmărim</a>{% if regs %} și <a href="{{ root }}metodologie/#regulamente">ce regulamente urmărim</a>{% endif %}.</p>
+</section>
+{% endblock %}
+
+{% block footer %}
+<p><a href="{{ root }}index.html">Toate directivele și cele 27 de state</a> · <a href="{{ root }}registru/">Registrul</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
+{% endblock %}

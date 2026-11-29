@@ -1,0 +1,336 @@
+# Rularea zilnică: preluare -> validare -> construire -> publicare pe Cloudflare Pages, arhivarea datelor
+# brute în R2, salvarea stării.
+#
+# Joburile sunt despărțite după ce au voie să atingă. `build` citește date din surse, în care nu putem avea
+# încredere, și nu are secrete, iar tokenul lui poate doar citi; `deploy` și `archive` văd fiecare numai
+# propriile date de autentificare Cloudflare, și numai pe main; numai `save-state` poate face push, și
+# numai pe ramura `data`; numai `alert` și `report-failure` pot scrie issue-uri. O construire eșuată nu
+# publică nimic: ultimul site bun rămâne publicat și se deschide un issue. O arhivare eșuată nu oprește
+# salvarea stării zilei.
+#
+# Variabilele repo-ului: CLOUDFLARE_ACCOUNT_ID, CF_PAGES_PROJECT, R2_BUCKET.
+# Secrete: CF_PAGES_TOKEN (Cloudflare Pages: Edit); R2_ACCESS_KEY_ID și R2_SECRET_ACCESS_KEY, cheile S3
+# ale unui token API R2 cu Object Read & Write numai pe R2_BUCKET (un asemenea token este refuzat de API-ul
+# Cloudflare pe care îl folosește wrangler, 403 la 2026-10-31, dar merge pe endpoint-ul S3 al R2). Cât timp
+# repo-ul este privat pe GitHub Free, ele sunt secrete ale repo-ului (mediile cer un plan plătit pentru
+# repo-urile private). Când devine public: se mută într-un mediu `production` limitat la main și se
+# adaugă `environment: production` la joburile deploy și archive.
+# Ramura `data` trebuie să existe înaintea primei rulări, ca ramură orfană, fără .gitignore.
+name: daily
+
+on:
+  schedule:
+    # Un minut nerotund, ca să scadă întârzierile: GitHub pune programările la coadă după posibilități și
+    # sfătuiește să se evite începutul orei, momentul cel mai aglomerat. 05:30 UTC a pornit cu 6h25m
+    # întârziere la 2026-11-01 și nu pornise încă la 09:41 la 2026-11-02; 04:17 a pornit la 13:04 la
+    # 2026-11-20 și la 12:45 la 2026-11-21. De aceea patru programări: prima care pornește face rularea
+    # zilei, iar celelalte se opresc la verificarea `due` (cam un minut fiecare).
+    - cron: "17 3 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# Un `bash` explicit rulează cu -o pipefail; implicitul GitHub (`bash -e`) nu, și atunci un pipeline.run
+# eșuat, trecut prin tee, ar trece, iar rularea ar merge mai departe până la publicare.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  # O rulare programată nu face nimic când datele de azi sunt deja pe ramura `data`: ultimul ei commit
+  # este "Datele din <zi>" de azi, al lui save-state. O rulare manuală rulează mereu, la fel și una
+  # programată când verificarea însăși eșuează. (O rulare manuală în așteptare, pusă la coadă în spatele
+  # uneia care rulează, este înlocuită de o programare ulterioară, fiindcă GitHub ține o singură rulare
+  # în așteptare pe grup de concurență: pornește-o din nou după aceea.)
+  due:
+    name: Verifică dacă datele de azi sunt salvate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          day=$(date -u +%F)
+          if [ "$EVENT" = schedule ] && [ "$(gh api "repos/$GH_REPO/commits/data" --jq .commit.message)" = "Datele din $day" ]; then
+            echo "datele de azi ($day) sunt deja salvate: nimic de făcut"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Preia, validează, construiește
+    needs: due
+    if: needs.due.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      day: ${{ steps.day.outputs.day }}
+      alert: ${{ steps.day.outputs.alert }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: state
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - run: scripts/ci_state.sh restore state
+      # Chromium headless pentru imaginile de distribuit (pipeline/images.py), la versiunea fixată în
+      # uv.lock. PNG-urile și og:image folosesc SITE_URL (pipeline/build.py, implicit
+      # https://stadiulazi.ro): altă adresă se setează în env-ul pasului pipeline.run.
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run python -m pipeline.run 2>&1 | tee run.log
+        env:
+          PYTHONUNBUFFERED: "1" # arată progresul pe loc, nu la sfârșit
+      # Ziua rulării este cel mai nou folder data/raw/<zi> scris de pipeline.run, nu un al doilea ceas: o
+      # rulare manuală pornită chiar înainte de miezul nopții UTC ar căuta altfel un folder care nu există.
+      - id: day
+        run: |
+          days=(data/raw/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])  # glob-urile ies sortate, deci ultimul e cel mai nou
+          echo "day=$(basename "${days[${#days[@]}-1]}")" >> "$GITHUB_OUTPUT"
+          if [ -f alert.md ]; then echo "alert=true"; else echo "alert=false"; fi >> "$GITHUB_OUTPUT"
+      - name: Împachetează arhiva brută și starea nouă
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          test -n "$DAY"
+          test -d "data/raw/$DAY/_registry"
+          tar czf "raw-$DAY.tar.gz" -C data/raw "$DAY"
+          mkdir -p new-state
+          scripts/ci_state.sh save new-state
+      # site, state și alert doar duc datele la joburile de mai jos, care pe main le păstrează în altă parte
+      # (Pages, ramura data, un issue). Se păstrează o zi: "Re-run failed jobs" merge în ziua aceea; după
+      # ea, o rulare nouă preia din nou datele. raw (cam 10 MB pe rulare) rămâne 7 zile: save-state nu
+      # așteaptă încărcarea în R2, deci când aceasta eșuează artefactul este singura copie brută a zilei.
+      # Cu 7 zile pentru toate patru, artefactele au umplut cota de stocare a contului, iar rularea din
+      # 2026-11-23 a eșuat la încărcare.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/
+          include-hidden-files: true # site/.well-known/security.txt
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raw
+          path: raw-${{ steps.day.outputs.day }}.tar.gz
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: state
+          path: new-state/
+          retention-days: 1
+      # Scris de pipeline.run numai când schimbările zilei au ceva ce merită o alertă (pipeline/changes.py).
+      - if: steps.day.outputs.alert == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alert
+          path: alert.md
+          if-no-files-found: error
+          retention-days: 1
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: run-log
+          path: run.log
+          retention-days: 30
+
+  deploy:
+    name: Publică site-ul
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Publică site-ul
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CF_PAGES_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.151.0"
+          command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
+
+  archive:
+    name: Arhivează datele brute
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: raw
+      - name: Încarcă arhiva .tar.gz în R2 (API S3, cerere semnată cu curl)
+        env:
+          KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          SECRET: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ vars.R2_BUCKET }}
+          DAY: ${{ needs.build.outputs.day }}
+        run: |
+          file="raw-$DAY.tar.gz"
+          curl --fail-with-body --silent --show-error --retry 3 --retry-all-errors \
+            --aws-sigv4 "aws:amz:auto:s3" --user "$KEY_ID:$SECRET" \
+            -H "x-amz-content-sha256: $(sha256sum "$file" | cut -d' ' -f1)" \
+            -H "Content-Type: application/gzip" \
+            -T "$file" "https://$ACCOUNT.r2.cloudflarestorage.com/$BUCKET/raw/$file"
+          echo "arhivat raw/$file ($(du -h "$file" | cut -f1))"
+
+  save-state:
+    name: Salvează starea pe ramura data
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # face push pe ramura `data`; regulile repo-ului (rulesets) îl țin departe de `main`
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          persist-credentials: true # jobul acesta face push; nu încarcă niciun artefact
+      - run: git rm -rq --ignore-unmatch data
+      # Starea o face build, care citește date în care nu putem avea încredere: se descarcă în afara acestui
+      # checkout (a cărui configurație git trimite la tokenul de push), se acceptă numai un folder data/ cu
+      # fișiere și foldere obișnuite, fără .git, și numai acela se mută înăuntru. Descărcat în rădăcina
+      # checkout-ului, un artefact falsificat ar fi putut suprascrie .git/config înaintea comenzilor git de
+      # mai jos. download-artifact (unzip-stream) transformă ".." din numele intrărilor în "." și scrie
+      # legăturile simbolice ca fișiere obișnuite, deci nimic nu ajunge în afara state/.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: state
+          path: ${{ runner.temp }}/state
+      - name: Verifică starea și mut-o în checkout
+        env:
+          INCOMING: ${{ runner.temp }}/state
+        run: |
+          test -d "$INCOMING/data"  # rânduri separate: bash -e ignoră un eșec dinaintea lui && într-o listă
+          test ! -L "$INCOMING/data"
+          extra=$(find "$INCOMING" -mindepth 1 -maxdepth 1 ! -name data -print -quit)
+          odd=$(find "$INCOMING" \( \( ! -type f ! -type d \) -o -name .git \) -print -quit)
+          if [ -n "$extra" ] || [ -n "$odd" ]; then
+            echo "intrare neașteptată în artefactul stării: ${extra:-$odd}" >&2
+            exit 1
+          fi
+          test ! -e data
+          mv "$INCOMING/data" data
+      - name: Fă commit-ul datelor zilei
+        env:
+          DAY: ${{ needs.build.outputs.day }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f data  # -f: altfel, o regulă de ignorare de pe această ramură ar lăsa starea pe dinafară, fără niciun mesaj
+          git diff --cached --quiet || git commit -qm "Datele din $DAY"
+          git push origin HEAD:data
+
+  # Un issue pe zi cu schimbările care merită o alertă; o a doua rulare în aceeași zi îl actualizează.
+  # GitHub le trimite un e-mail celor care urmăresc repo-ul despre un issue nou. Corpul este textul
+  # pipeline-ului, cu textul din registru și din Cellar făcut inert (fără mențiuni, legături sau trimiteri
+  # la issue-uri ale lor).
+  alert:
+    name: Deschide un issue pentru schimbările zilei
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.alert == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: alert
+      - name: Deschide sau actualizează issue-ul zilei
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DAY: ${{ needs.build.outputs.day }}
+        run: |
+          test -f alert.md
+          export TITLE="Schimbări $DAY"
+          number=$(gh issue list --state all --search "in:title \"$TITLE\"" --json number,title \
+            --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file alert.md
+          else
+            gh issue create --title "$TITLE" --body-file alert.md
+          fi
+
+  report-failure:
+    name: Raportează o rulare eșuată
+    needs: [due, build, deploy, archive, save-state, alert]
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: run-log
+      - name: Deschide un issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOY: ${{ needs.deploy.result }}
+          SAVED: ${{ needs.save-state.result }}
+          ARCHIVED: ${{ needs.archive.result }}
+        run: |
+          {
+            if [ "$DEPLOY" = success ] && [ "$SAVED" = success ] && [ "$ARCHIVED" = success ]; then
+              echo "Rularea zilnică a eșuat numai la issue-ul de alertă al zilei: site-ul, arhiva brută și starea sunt salvate."
+            elif [ "$DEPLOY" = success ]; then
+              echo "Rularea zilnică a eșuat după publicarea site-ului: site-ul de azi este publicat, dar arhiva brută sau starea salvată pot lipsi."
+            else
+              echo "Rularea zilnică a eșuat; nu s-a publicat nimic, iar ultimul site bun este încă publicat."
+            fi
+            echo
+            echo "Rularea: $RUN_URL"
+            if [ -f run.log ]; then
+              echo
+              echo '```'
+              tail -n 60 run.log
+              echo '```'
+            fi
+          } > body.md
+          # Un issue pe zi: eșecul unei programări ulterioare din aceeași zi devine un comentariu la el.
+          export TITLE="Rularea zilnică a eșuat $(date -u +%F)"
+          number=$(gh issue list --state all --search "in:title \"$TITLE\"" --json number,title \
+            --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

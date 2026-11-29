@@ -1,0 +1,4915 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "m",
+   "country",
+   "celex7",
+   "title",
+   "type",
+   "local",
+   "notified"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/e0fa3b13-f976-11e4-a4c8-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_224445"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A nemzetgazdasági miniszter 56/2014. (XII. 31.) NGM rendelete a fogyasztónak nyújtott hitellel kapcsolatos egyes tájékoztatási szabályokról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Miniszteri rendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "56/2014.NGM"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2015-03-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8c90f35b-d708-4c32-97a7-4fc6ab190d9f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_240015"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 257/2016 Sb., o spotřebitelském úvěru"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "257/2016"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-08-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/72017869-532d-4edb-88b7-14507cf40628"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_228019"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2015. évi LXXXV. törvény egyes törvényeknek a pénzügyi közvetítőrendszer fejlesztésének előmozdítása érdekében történő módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2015/LXXXV."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2015-07-03"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/a2544135-5ead-411b-b0de-79b0db028d3c"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_29642"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 365/2004 Z. z. o rovnakom zaobchádzaní v niektorých oblastiach a o ochrane pred diskrimináciou a o zmene a doplnení niektorých zákonov (antidiskriminačný zákon)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "365/2004"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-07-07"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/a57ef359-15a0-457d-a9be-bf9735dc9d3a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_244800"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 258/2016 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o spotřebitelském úvěru"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "258/2016"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2017-01-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/44b1fbc3-5e4c-44b6-bbb2-e96ea11eaa59"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_248515"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2017. évi LXIX. törvény a pénzügyi piacok működését és a pénzügyi eszközök kereskedését szabályozó törvények jogharmonizációs célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2017/LXIX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2017-06-22"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2f8da487-a0c7-4f3d-898a-6a8d9871b4e7"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_26603"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 229/2002 Sb., o finančním arbitrovi"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "229/2002"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-03-11"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/88f91902-0ea7-4bee-865c-0a673db806f7"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_199687"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Kormány 337/2012. (XII. 4.) Korm. rendelete a teljes hiteldíj mutató meghatározásáról, számításáról és közzétételéről szóló 83/2010. (III. 25.) Korm. rendelet módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Kormányrendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "337/2012."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2012-12-28"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/50cd3dd4-04e0-4376-8e1a-e78296f28dab"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_182528"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 139/2011 Sb., kterým se mění zákon č. 284/2009 Sb., o platebním styku, ve znění zákona č. 156/2010 Sb., a některé další zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "139/2011"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2011-06-07"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d854c58c-9e15-4311-9e7b-3afad4342adf"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_163128"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 198/2009 Sb., o rovném zacházení a o právních prostředcích ochrany před diskriminací a o změně některých zákonů (antidiskriminační zákon)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "198/2009"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2009-07-15"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4d235d7f-b632-4709-8020-7ef763bc1d95"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_234114"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 378/2015 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, a některé další zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "378/2015"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-01-27"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/94e87122-15d8-4d9e-a773-e1777289b91f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_208592"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 227/2013 Sb., kterým se mění zákon č. 6/1993 Sb., o České národní bance, ve znění pozdějších předpisů, a další související zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "227/2013"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2013-08-21"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8a7a1e64-d00b-41b8-95ae-7dc111e4e1e2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_26511"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon České národní rady č. 6/1993 Sb., o České národní bance"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "6/1993"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-04-23"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/272ac749-380c-4788-8399-e91f566920cb"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_187329"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2011. évi CXXII. törvény a központi hitelinformációs rendszerrõl"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2011/122"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2011-11-08"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4cb6618b-f978-11e4-a4c8-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_224439"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2014. évi LXXVIII. törvény a fogyasztónak nyújtott hitelről szóló 2009. évi CLXII. törvény és egyes kapcsolódó törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2014/LXXVIII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2015-03-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/f0376145-db95-4324-896f-19ac961ae53d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_235417"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Magyar Nemzeti Bank elnökének 32/2014. (IX. 10.) MNB rendelete a jövedelemarányos törlesztőrészlet és a hitelfedezeti arányok szabályozásáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Miniszteri rendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "32/2014.MNB"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-03-05"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4d1c4620-c550-41be-bfe2-dfdae90a20de"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_212406"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2013. évi CXXXIX. törvény a Magyar Nemzeti Bankról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2013/CXXXIX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-01-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/db7ae330-b4be-4a3c-b611-891de544e5c5"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_233927"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 391/2015 Z. z. o alternatívnom riešení spotrebiteľských sporov a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "391/2015"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-01-21"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2e37232a-b973-4ed3-9878-15b2d94813d5"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_129633"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 57/2006 Sb., o změně zákonů v souvislosti se sjednocením dohledu nad finančním trhem"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "57/2006"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2006-03-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/dbdabc28-b671-468c-8833-e872f014037c"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_238333"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2016. évi LIII. törvény a pénzügyi közvetítőrendszert érintő egyes törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2016/LIII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-06-08"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/e747b857-387b-4eab-a111-6152e7622523"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_165233"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 492/2009 Z. z. o platobných službách a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "492/2009"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2009-12-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/1825edf2-c4fc-470c-a6b9-61ac8e645c85"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202882"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 89/2012 Sb., občanský zákoník"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "89/2012"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2013-04-05"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/e4d5129e-39d7-4870-bded-ed0fc0272b73"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_212408"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2013. évi XCVIII. törvény egyes pénzügyi tárgyú törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2013/XCVIII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-01-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/a0ccee69-fa1d-4437-a8f9-e1129ac12792"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_249427"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 183/2017 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o odpovědnosti za přestupky a řízení o nich a zákona o některých přestupcích"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "183/2017"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2017-07-24"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/425a79f0-b763-4dd6-843b-9d6551454c7d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_235392"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2011. évi CXLVII. törvény az otthonvédelmi intézkedésekkel kapcsolatos egyes törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2011/CXLVII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-03-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/eebe6694-8e00-4c29-8d81-3f1ea42c346a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_170520"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Kormány 83/2010. (III. 25.) Korm. rendelete a teljes hiteldíj mutató meghatározásáról, számításáról és közzétételéről"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Kormányrendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "83/2010."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2010-07-14"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4c078e97-7279-4b41-a228-93f72fa98c18"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_149104"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 160/2007 Sb., kterým se mění některé zákony v oblasti ochrany spotřebitele"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "160/2007"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2007-09-21"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/89a078b6-7d23-4df1-a91d-759917a1136f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_197882"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2012. évi CLI. törvény egyes pénzügyi tárgyú törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2012/CLI."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2012-11-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/c90b1b66-3f94-48e7-bfef-85024088caed"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_164655"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 285/2009 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o platebním styku"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "285/2009"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2009-11-06"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/87bec233-3c62-4477-907d-bed3aadcd1be"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_219543"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2013. évi CXLIII. törvény egyes törvényeknek a Magyar Nemzeti Bankról szóló törvénnyel összefüggő, valamint egyéb célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2013/CXLIII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-09-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/343a19fc-de54-4ef4-8929-b49df3af446d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_162721"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 186/2009 Z. z. o finančnom sprostredkovaní a finančnom poradenstve a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "186/2009"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2009-06-26"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/04578be1-a076-4222-9703-46936bfd429d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601221"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Võlaõigusseaduse, tsiviilseadustiku üldosa seaduse ja rahvusvahelise eraõiguse seaduse rakendamise seadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/20fbb68e-9485-4cf5-8059-335e3a991be1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601216"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Krediidiandjate ja -vahendajate seadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2dc234e5-e6f4-4c34-b94e-69b6ebe0b454"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601217"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Finantsinspektsiooni seadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8270ae71-bd80-43ac-9ed2-c489634a565b"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601215"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Tarbijakaitseseadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/92666126-383e-4d9a-ace7-637f062ea541"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601220"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Kindlustustegevuse seadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/69b258bb-238b-4f19-adf1-2b84e043f414"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_21908"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 483/2001 Z. z. o bankách a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-01-16"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/50ee7d14-c4c0-4892-bc7f-02eda6a2748a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_22287"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon Národnej rady Slovenskej republiky č. 566/1992 Zb. o Národnej banke Slovenska"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-03-10"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/5fb1fe5c-edc9-4502-884d-e3a593916a95"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_21926"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 40/1964 Zb. Občiansky zákonník"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2004-01-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b3de90ed-7971-4836-a653-4b5411dcd725"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_35751"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 747/2004 Z. z. o dohľade nad finančným trhom a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "747/2004"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2005-03-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/581c625b-3c89-44e4-a4c3-1668a9ab9684"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_215848"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2013. évi CCXXXVII. törvény a hitelintézetekről és a pénzügyi vállalkozásokról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2013/CCXXXVII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-05-12"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/adc61113-be8d-4fca-9f82-3c020416f1c1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_201478"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Kormány 361/2009. (XII. 30.) Korm. rendelete a körültekintő lakossági hitelezés feltételeiről és a hitelképesség vizsgálatáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Kormányrendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "361/2009."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2013-02-15"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/372bae3f-7044-4bc8-996c-2e5e9a57eef8"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_257788"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2017. évi CXXX. törvény a polgári perrendtartásról szóló 2016. évi CXXX. törvény hatálybalépésével összefüggő egyes törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2017/CXXX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2018-04-10"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/76bb735b-91bb-48cb-a672-2a36f68d0869"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_252527"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 365/2017 Sb., kterým se mění zákon č. 198/2009 Sb., o rovném zacházení a o právních prostředcích ochrany před diskriminací a o změně některých zákonů (antidiskriminační zákon), ve znění pozdějších předpisů, a další související zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "365/2017"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2017-11-10"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/1786ac64-fe8f-4e28-863a-01764f1c52da"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_170519"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2009. évi CLXII. törvény a fogyasztónak nyújtott hitelről"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2009/CLXII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2010-07-14"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/ac1ab6ca-e119-457b-975b-fe9b56e7b86f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_267136"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 307/2018 Sb., kterým se mění zákon č. 190/2004 Sb., o dluhopisech, ve znění pozdějších předpisů, a další související zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "307/2018"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2019-01-07"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/1e4f8e35-f349-4576-a3ca-bea8a9d4ebdd"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_273461"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 303/2017 Sb., kterým se mění některé zákony v souvislosti se zrušením statusu veřejné prospěšnosti"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "303/2017"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2019-06-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/801c44ce-9058-11eb-b85c-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202102017"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 186/2020 Sb., kterým se mění zákon č. 257/2016 Sb., o spotřebitelském úvěru, ve znění pozdějších předpisů"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "186/2020"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2021-03-22"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/89339a72-93fd-11e9-9369-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_274200"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2017. évi CXCI. törvény a pénzügyi közvetítőrendszer hatósági felügyeletét érintő egyes törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2017/CXCI."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2019-06-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/43366d89-93fd-11e9-9369-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_274197"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2018. évi CXXVI. törvény a pénzügyi közvetítőrendszert érintő egyes törvények jogharmonizációs célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2018/CXXVI."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2019-06-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/df5c7ebb-292b-482f-9b9a-808749e0dbca"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202203997"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 129/2022 Sb., kterým se mění zákon č. 370/2017 Sb., o platebním styku, ve znění pozdějších předpisů, a další související zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "129/2022"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-06-27"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b93b0ec2-759a-11ea-a07e-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_282594"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2019. évi XXXIV. törvény az Európai Unió adatvédelmi reformjának végrehajtása érdekében szükséges törvénymódosításokról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2019/XXXIV."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2020-03-27"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/88c9db8f-c151-4547-a92b-fb5c10e24599"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202059010"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2020. évi CX. törvény a pénzügyi közvetítőrendszer egyes elemeit érintő törvények jogharmonizációs célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2020/CX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2020-12-23"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/cbb5f7d1-333b-11ec-bd8e-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202107121"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 353/2021 Sb., kterým se mění zákon č. 21/1992 Sb., o bankách, ve znění pozdějších předpisů, a některé další zákony"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "353/2021"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2021-10-19"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/ec892307-bac2-4e8a-8bf7-53a0afcc187a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202306249"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2023. évi LXXVI. törvény a pénzügyi közvetítő rendszert érintő törvények jogharmonizációs és egyéb célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2023/LXXVI."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2023-11-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/939f8c96-7d17-11ed-9887-01aa75ed71a1"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202207649"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 374/2022 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, a zákon č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "374/2022"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-12-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d6528212-7aa4-4ceb-8ba9-53f44fe4ddce"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202401507"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2022. évi LXXVII. törvény a Magyar Nemzeti Bankról szóló 2013. évi CXXXIX. törvény módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2022/LXXVII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-03-28"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/0f737b76-2cfb-44ae-b285-cd017a30008d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202401779"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 85/2024, kterým se mění některé zákony v souvislosti s přijetím zákona o trhu s nevýkonnými úvěry"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "85/2024"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-04-13"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2f522cc4-f4cc-439f-bc1f-2b29b1c0b2f8"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202400387"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 462/2023 Sb., kterým se mění některé zákony v souvislosti s rozvojem finančního trhu a s podporou zajištění na stáří"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "462/2023"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-01-23"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b48eaafc-114d-4fed-808c-8ef8b9531a42"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202405702"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2023. évi CIX. törvény a hazai gazdasági szereplők versenyképességének erősítésével és a közigazgatás hatékonyságának\nnövelésével összefüggő egyes törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2023/CIX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-12-19"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/47122eed-4eef-47a8-bf93-b6e371a0c0a2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202502830"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2025. évi XII. törvény a nemteljesítő hitelmegállapodások hitelgondozóiról és a nemteljesítő hitelmegállapodások felvásárlóiról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025/XII."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-05-21"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4c387323-01c8-4cc7-9b62-a557bb80da4e"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FRA"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FRA_202502408"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fr",
+     "value": "LOI n° 2025-391 du 30 avril 2025 portant diverses dispositions d'adaptation au droit de l'Union européenne en matière économique, financière, environnementale, énergétique, de transport, de santé et de circulation des personnes"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Loi"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025-391"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-05-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4530ffe5-d7d0-49df-83f7-ff33bc56a760"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_202505091"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 280/2025 Sb., kterým se mění některé zákony v oblasti finančního trhu v souvislosti s úpravou činnosti poboček zahraničních bank z jiných než členských států, úpravou některých přestupků a v souvislosti s posílením pravomocí orgánu dohledu a jeho nezávislosti"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "280/2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-09-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/f63d8dec-9706-4308-b3ad-915b3ecd2a41"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FRA"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FRA_202506068"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fr",
+     "value": "Ordonnance n° 2025-880 du 3 septembre 2025 relative au crédit à la consommation"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Ordonnance"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2à25-880"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-10-29"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/1ad2d8e3-8dc3-4588-876c-8c36e4f8d761"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506376"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Act (Primary Legislation)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Equal Status Act, 2000 (No. 8 of 2000)"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/54255c21-b361-4bc2-a08e-25fe8af12201"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506424"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Act (Primary Legislation)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Credit Union Act 1997 (No. 15 of 1997)"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/5a268ad2-8edc-4933-b425-423b13867851"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202507107"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2025. évi C. törvény a pénzügyi közvetítőrendszert érintő törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025/C."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8508e0e5-d020-4440-a50c-5907a9c26f29"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202507032"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Kormány 331/2025. (X. 30.) Korm. rendelete egyes pénzügyi tárgyú rendeletek módosításáról és hatályon kívül helyezéséről"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Kormányrendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "331/2025."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-16"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/a4209fc9-219d-417c-8816-84057da9e175"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202507106"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2025. évi XCIX. törvény a távollévők között kötött pénzügyi ágazati szolgáltatási szerződésekről"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025/XCIX."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b3eba546-35af-4220-b043-652a461dcf18"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_202506954"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 311/2025 Z. z. o ochrane spotrebiteľa pri finančných službách na diaľku a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "311/2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-12"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/e455f377-ba07-4db8-8b8b-fedd79693795"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_202507114"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "A Kormány 399/2025. (XII. 16.) Korm. rendelete a fogyasztói hitel nyújtásával, közvetítéssel kapcsolatos eljárásra, a hiteltanácsadásra és a foglalkoztatottak szakmai ismereteire vonatkozó szabályokról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Kormányrendelet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "399/2025."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/e48c247c-814a-4a53-b097-1cfb49999ee7"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_202507129"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Zákon č. 312/2025 Z. z. o spotrebiteľských úveroch a o iných úveroch a pôžičkách pre spotrebiteľov a o zmene a doplnení niektorých zákonov"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "312/2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/02a2fd19-b462-4e00-82f0-fff7e8ef5046"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506375"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Act (Primary Legislation)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Credit Reporting Act 2013 (No. 45 of 2013)"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/54a63487-48dd-4b51-944f-789557a84ce0"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506425"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Act (Primary Legislation)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Central Bank Act 1942 (No. 22 of 1942)"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/87f4f2b6-51ae-465d-8e91-370dceb5e995"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506373"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Statutory Instrument (Regulation or Order)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "S.I No 644/2023"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/aafd6f1d-4231-4753-b5d4-f0378d7c4bcc"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506372"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Statutory Instrument (Regulation or Order)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "S. I. No 533/2010"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b59f7610-4465-46c9-af30-1934e28464d8"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506374"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Statutory Instrument (Regulation or Order)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "S.I. No 80/2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/f9dbeb99-7353-4612-bd00-3ffa8715ae23"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/IRL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225IRL_202506377"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/E"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Act (Primary Legislation)"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Consumer Credit Act 1995 (No. 24 of 1995)"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-20"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/9c59a886-0410-4307-bf0f-562da395d678"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/DNK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225DNK_202506489"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "da",
+     "value": "Bekendtgørelse om kompetencekrav til forbrugslånsvirksomheder og kreditformidlere"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Bekendtgørelse"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "BEK nr. 1345 af 24/11/2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-26"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/de65502c-1d40-472e-bf2e-37bfd058bf70"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/DNK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225DNK_202506442"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "da",
+     "value": "Lov nr. 1322 af 20. november 2025 - Lov om ændring af lov om kreditaftaler, lov om markedsføring, lov om forbrugslånsvirksomheder og forskellige andre love (Gennemførelse af det reviderede forbrugerkreditdirektiv)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lov"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lov nr. 1322 af 20. november 2025"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-11-21"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/12be91b4-1531-4ff7-a267-49cd1aecd9a2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_202507133"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Nariadenie vlády Slovenskej republiky č. 87/1995 Z. z., ktorým sa vykonávajú niektoré ustanovenia Občianskeho zákonníka"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Nariadenie"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "87/1995"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/202e62d9-0292-4926-8e0a-0c102dcf2c58"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/ITA"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225ITA_202600259"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "it",
+     "value": "Decreto legislativo 31 dicembre 2025, n. 212"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Decreto legislativo"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "decreto legislativo 31 dicembre 2025, n. 212"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-01-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/3176e46c-2a80-443d-af44-47089259a41a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600952"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Oikeusministeriön asetus kuluttajaluoton todellisesta vuosikorosta / Justitieministeriets förordning om den effektiva räntan på konsumentkrediter (1123/2016) 9.12.2016"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Ministeriön asetus"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "1123/2016"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/865fc1af-5f5c-4a78-9428-efb825de4d4c"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600927"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Kuluttajansuojalaki / Konsumentskyddslag (38/1978) 20.1.1978, viimeksi muutettuna / ändrad senast genom (31/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "38/1978"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/915e49c0-95aa-4112-8761-b0f9cb376918"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600948"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki muussa kuin viranomaisessa tapahtuvasta kuluttajariitojen ratkaisemisesta / Lag om lösning av konsumenttvister utanför myndigheter (1696/2015) 30.12.2015"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "1696/2015"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/95c4caba-4507-4855-825f-63fc91ec61bd"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600945"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki viranomaisten toiminnan julkisuudesta / Lag om offentlighet i myndigheternas verksamhet (621/1999) 21.5.1999"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "621/1999"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/eb08b3fa-c9a8-488c-bff9-466e9bde1d36"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVK"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVK_202507134"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sk",
+     "value": "Vyhláška Ministerstva financií Slovenskej republiky č. 353/2019 Z. z., ktorou sa ustanovuje vzor formulára s informáciami k sprostredkovaniu spotrebiteľského úveru"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Vyhláška"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "353/2019"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2025-12-18"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/1cab161e-c42e-4c10-8481-fa85064f59a6"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SVN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SVN_202600092"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sl",
+     "value": "Zakon o centralnem kreditnem registru (ZCKR-1)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Akt"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025-01-3385"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-01-06"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/0443340d-27f4-4bf9-9b51-1744205cad03"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600928"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki eräiden luotonantajien ja luotonvälittäjien rekisteröinnistä / Lag om registrering av vissa kreditgivare och kreditförmedlare (186/2023) 16.2.2023, viimeksi muutettuna / ändrad senast genom (32/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "186/2023"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/0978ff9e-2a22-4499-8600-34c8059aa4aa"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600942"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki Finanssivalvonnasta / Lag om Finansinspektionen (878/2008) 19.12.2008, viimeksi muutettuna / ändrad senast genom (42/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "878/2008"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/159b0020-892a-41b4-81d0-3aa318833f61"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600938"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki vakuutusten tarjoamisesta / Lag om försäkringsdistribution (234/2018) 20.4.2018, viimeksi muutettuna / ändrad senast genom (38/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "234/2018"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2d6e038e-9fab-42a8-b93c-2235a35e8e9d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600944"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki rahanpesun ja terrorismin rahoittamisen estämisestä / Lag om förhindrande av penningtvätt och av finansiering av terrorism (444/2017) 28.6.2017, viimeksi muutettuna, ändrad senast genom (46/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "444/2017"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/302f380f-c006-4c74-b23c-ef9b59a619f2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600947"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Yhdenvertaisuuslaki / Diskrimineringslag (1325/2014) 30.12.2014"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "1325/2014"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/37ed2f87-05ee-45f2-ab40-421675f2e6e6"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600950"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki talous- ja velkaneuvonnasta / Lag om ekonomisk rådgivning och skuldrådgivning (813/2017) 1.12.2017"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "813/2017"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/3929a74c-c485-43db-a7c3-575ad1caec26"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600937"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Vakuutussopimuslaki / Lag om försäkringsavtal (543/1994) 28.6.1994, viimeksi muutettuna / ändrad senast genom (37/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "543/1994"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/4059daaf-4711-4e1e-a1d3-523aa1f275ab"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600946"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki saatavien perinnästä / Lag om indrivning av fordringar (513/1999) 22.4.1999"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "513/1999"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/58ad56c2-97c4-4070-9bc8-0ac7e4fe2966"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600929"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki eräiden kuluttajaluottojen välittäjistä / Lag om förmedlare av vissa konsumentkrediter (33/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "33/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/5900015b-9ffd-472f-a0d3-66f6b5022267"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600943"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki Finanssivalvonnan valvontamaksuista / Lag om Finansinspektionens tillsynsavgifter (1209/2023) 21.12.2023, viimeksi muutettuna / ändrad senast genom (43/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "1209/2023"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/59cb5c34-30c0-42b9-9dbf-cfa404723aa2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600940"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki positiivisesta luottotietorekisteristä / Lag om ett positivt kreditupplysningsregister (739/2022) 8.7.2022, viimeksi muutettuna / ändrad senast genom (40/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "739/2022"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/61c7e71e-6edf-4227-b1ea-75e72229d9d2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600932"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki kuluttajansuojaviranomaisten eräistä toimivaltuuksista / Lag om vissa befogenheter för konsumentskyddsmyndigheterna (566/2020) 9.7.2020, viimeksi muutettuna / ändrad senast genom (35/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "566/2020"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/77265d52-7ee9-4758-af8b-0f04cc27ec92"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600949"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki kuluttajariitalautakunnasta / Lag om konsumenttvistenämnden (8/2007) 12.1.2007"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "8/2007"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/7919fa55-3711-4ada-ba45-78b4800b3dbf"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600939"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki luottolaitostoiminnasta / Kreditinstitutslag (610/2014) 8.8.2014, viimeksi muutettuna / ändrad senast genom (39/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "610/2014"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/88d58127-9756-4046-9b02-82be649fff4d"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600935"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki Kilpailu- ja kuluttajavirastosta / Lag om Konkurrens- och konsumentverket (661/2012) 30.11.2012, viimeksi muutettuna / ändrad senast genom (36/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "661/2012"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/bfd83506-46e6-40ee-acc9-bdca59d8fe3b"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600951"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Rikoslaki / Strafflag (39/1889) 19.12.1889"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "39/1889"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/ee2c733a-3199-4f53-a196-f6d6a0b6a852"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600931"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Laki asunto-omaisuuteen liittyvien kuluttajaluottojen välittäjistä / Lag om förmedlare av konsumentkrediter som har samband med bostadsegendom (852/2016) 14.10.2016, viimeksi muutettuna / ändrad senast genom (34/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "852/2016"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/fc728074-3ceb-472d-973f-4985499bb7ee"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202600941"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Luottotietolaki / Kreditupplysningslag (527/2007) 11.5.2007, viimeksi muutettuna / ändrad senast genom (41/2026) 16.1.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Laki"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "527/2007"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/3d954f71-7e77-4cc7-a4d5-0df0178cdee4"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FRA"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FRA_202601223"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fr",
+     "value": "Ordonnance n° 2025-1154 du 2 décembre 2025 relative au crédit à la consommation"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Ordonnance"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2025-1154"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/012caf2a-d898-4058-b928-344fc8a5440e"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FRA"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FRA_202601743"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fr",
+     "value": "Décret n° 2026-105 du 19 février 2026 relatif au crédit à la consommation"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Décret"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2026-105"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-03-13"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/731148cf-83c6-4cb2-b05c-9370ae363cd4"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202601843"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Valtioneuvoston asetus luotonantajien ja luotonvälittäjien ammatillisista vaatimuksista eräissä kuluttajaluotoissa / Statsrådets förordning om krav på yrkesmässiga kvalifikationer för kreditgivare och kreditförmedlare (164/2026) 12.3.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Valtioneuvoston asetus"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "164/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-03-19"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/22407c04-c395-4925-9374-70d895007b63"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_233527"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2015. évi CCXV. törvény a pénzügyi közvetítőrendszer egyes szereplőit érintő törvények jogharmonizációs célú módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2015/CCXV."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-01-08"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/bb3711a4-8d94-43a4-9ed8-e95f3932118a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_250160"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 250/2016 Sb., o odpovědnosti za přestupky a řízení o nich"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "250/2016"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2017-08-11"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/2774aaf3-329f-4e69-82fa-f899e6822594"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/CZE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225CZE_154156"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "cs",
+     "value": "Zákon č. 36/2008 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, zákon č. 40/1995 Sb., o regulaci reklamy a o změně a doplnění zákona č. 468/1991 Sb., o provozování rozhlasového a televizního vysílání, ve znění pozdějších předpisů, ve znění pozdějších předpisů, a zákon č. 513/1991 Sb., obchodní zákoník, ve znění pozdějších předpisů"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Zákon"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "36/2008"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2008-02-25"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d40ff447-42f7-457d-a443-a5989a1476ef"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/HUN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225HUN_215849"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "hu",
+     "value": "2013. évi CCXXXVI. törvény egyes pénzügyi tárgyú törvények módosításáról"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Törvény"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2013/CCXXXVI."
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-05-12"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b741596d-fe11-4932-bf8e-65f689d431c8"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/FIN"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225FIN_202601946"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "fi",
+     "value": "Valtioneuvoston asetus luottosopimuksesta kuluttajalle annettavista tiedoista / Statsrådets förordning om det information som ska lämnas till en konsument om ett kreditavtal (789/2010) 2.9.2010, viimeksi muutettuna / ändrad senast genom (163/2026) 12.3.2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Valtioneuvoston asetus"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "789/2010"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-03-24"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/ba55b309-d516-4367-872c-574bf1d1da13"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602208"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos Respublikos Lietuvos banko įstatymas Nr. I-678 (suvestinė redakcija nuo 2022-12-01 iki 2023-11-09)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įstatymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Nr. I-678/1994"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/419bc0e7-3063-4f4d-82b7-0eb622d4511e"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602210"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos Respublikos civilinio kodekso patvirtinimo, įsigaliojimo ir įgyvendinimo įstatymas Nr. VIII-1864 (suvestinė redakcija nuo 2023-05-01 iki 2024-04-30)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įstatymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "VIII-1864/2000"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/782112a0-d761-4501-b2f9-d7fc940c64a2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602209"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos Respublikos vartotojų teisių apsaugos įstatymas Nr. I-657 (suvestinė redakcija nuo 2023-06-25 iki 2023-12-31)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įstatymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "I-657/1994"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/bb897eec-4859-436b-b175-944677f0b7d0"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602211"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos Respublikos civilinio proceso kodeksas Nr. IX-743 (suvestinė redakcija nuo 2023 01 01 iki 2023 12 31)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įstatymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "IX-743/2002"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/0e304bc9-55b9-49a4-8240-b212adbb3f5e"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602212"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos banko valdybos 2012 m. lapkričio 29 d. nutarimas Nr. 03-245 \"Dėl bendros vartojimo kredito kainos metinės normos apskaičiavimo tvarkos aprašo patvirtinimo\" (suvestinė redakcija nuo 2016-02-01)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įsakymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "03-245/2012"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-02"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8e49cb74-c72c-4d17-82af-f9d2dd0cd0bd"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602747"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos Respublikos vartojimo kredito įstatymo Nr. XI-1253 pakeitimo įstatymas Nr. XV-822"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įstatymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "XV-822/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-05-13"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/c4089ea2-0f68-49f3-a6e9-f7cf0cde75bd"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/AUT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225AUT_202604520"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "de",
+     "value": "Gewerbeordnung 1994 – GewO 1994"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Bundesgesetz"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "BGBl. Nr. 194/1994 idF BGBl. I Nr. 33/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-23"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/31fcb9a6-b09d-4016-bbb3-4dab0b01cc11"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604795"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2018:479) om näringsidkares upplysningsskyldighet vid marknadsföring av konsumentkrediter (SFS 2026:1036)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1036"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/b6b3d2a1-d8a4-4a01-af7c-9f193f4c65c2"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604791"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2009:607) med instruktion för Konsumentverket (SFS 2026:1030)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1030"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/9d612163-1b19-4c1e-b152-b8452e037e71"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604787"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Konsumenkreditlag (SFS 2026:1011)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lag"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1011"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d85b9463-2efe-477c-b4ea-f71ea473fd19"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604792"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2010:1855) om beräkning av effektiv ränta vid konsumentkrediter (SFS 2026:1031)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1031"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/069e487d-9461-4b90-acbd-2f5170049b95"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604793"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2010:1856) om formulär för förhandsinformation vid konsumentkrediter (SFS 2026:1032)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1032"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/24fbcf6d-cdf1-46e4-901c-6a0ea6b22dcd"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604789"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Lag om ändring i lagen (2005:59) om distansavtal och avtal utanför affärslokaler (SFS 2026:1018)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lag"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1018"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/7cfa1ebe-0428-4b27-90fc-2985355e5368"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604788"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Lag om ändring i kreditupplysningslagen (1973:1173) (SFS 2026:1056)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lag"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1056"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/56a16686-bdaa-4229-aa90-c0d832801de7"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604794"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2016:1033) om verksamhet med bostadskrediter (SFS 2026:1034)."
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1034"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/3aba2b52-95cd-4a85-b6d2-db6fe483957f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604790"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Lag om ändring i lagen (2016:1024) om verksamhet med bostadskrediter (SFS 2026:1022)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Lag"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1022"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8dd2ce38-f1f8-412e-b8c3-eb450776bf71"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/SWE"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225SWE_202604798"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "sv",
+     "value": "Förordning om ändring i förordningen (2023:910) med instruktion för Finansinspektionen (SFS 2026:1038)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Förordning"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "SFS 2026:1038"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-30"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/7af46844-d54f-4534-968f-04850f48402e"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/AUT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225AUT_202604154"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "de",
+     "value": "Bundesgesetz, mit dem das Verbraucherkreditgesetz aufgehoben wird, das Verbraucherkreditgesetz 2026 erlassen wird, das Maklergesetz, das Konsumentenschutzgesetz, das Verbraucherbehördenkooperationsgesetz und das Bankwesengesetz geändert werden (Verbraucherkreditrechts-Änderungsgesetz 2026 – VerKRÄG 2026)"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Bundesgesetz"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "BGBl. I Nr. 36/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-11"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/479deb3e-d29b-4a07-a7f6-1201e58c2ce7"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/LTU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225LTU_202602928"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "lt",
+     "value": "Lietuvos banko valdybos 2026 m. gegužės 14 d. nutarimas Nr. 2026/03-53 „Dėl Lietuvos banko valdybos 2012 m. lapkričio 29 d. nutarimo Nr. 03-245 „Dėl Bendros vartojimo kredito kainos metinės normos skaičiavimo taisyklių patvirtinimo“ pakeitimo“"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Įsakymas"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "2026/03-53/2026"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-06-09"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d7b6b047-e1a2-484c-9ab8-781c5945337a"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/GRC"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225GRC_202605800"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "el",
+     "value": "Ενδυνάμωση της προστασίας των καταναλωτών στους τομείς των συμβάσεων πιστώσεων, των\nχρηματοοικονομικών υπηρεσιών και των συμβάσεων που συνάπτονται εξ αποστάσεως, εκτός\nκαταστήματος και ηλεκτρονικά - Ενσωμάτωση των Οδηγιών (ΕΕ) 2017/828, 2023/2225, 2023/2673,\n2024/825, 2024/1799 και 2026/74 και λοιπές διατάξεις."
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Νόμος"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "5317"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-07-22"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/f6ac0c46-a2c2-41f5-96ff-54a5367e9bc3"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/BEL"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225BEL_202606146"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "nl",
+     "value": "FOD ECONOMIE- Wet tot omzetting van Richtlijn (EU) 2023/2225 van het Europees Parlement en de Raad van 18 oktober 2023 inzake kredietovereenkomsten voor consumenten en tot intrekking van Richtlijn 2008/48/EG en tot wijziging van sommige bepalingen van het Wetboek van economisch recht"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Wet"
+    },
+    "local": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "C − 2026/005817"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-08-04"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/7033f003-d659-431a-b75e-acc56547692c"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601219"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Reklaamiseadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/d71a9b0a-d1ae-48f1-a5dc-5858563a5a14"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/EST"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225EST_202601214"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "et",
+     "value": "Võlaõigusseadus"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Seadus"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-02-17"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/6fee67c7-ec50-4af2-8964-4da157914c16"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/MLT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225MLT_202602264"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Conduct of Business Rulebook- Rulebook for Credit Institutions Offering Retail Products and Services"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Administrative measures"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-04-13"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/60e2f186-1270-498b-8423-2a98ca7f3d8b"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/DEU"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225DEU_202603294"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "de",
+     "value": "Gesetz zur Umsetzung der Richtlinie (EU) 2023/2225 über Verbraucherkreditverträge und zur Regelung der Förderung klimaneutraler Mobilität"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Gesetz"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-05-27"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/8244ece2-e424-4ddb-9e2c-6635eb748660"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/MLT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225MLT_202605156"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Consumer Credit Intermediaries (Admission) Regulations, 2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Regulation"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-07-08"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/f383abb0-8b3b-4ec2-84dd-8e408ef44470"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/MLT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225MLT_202605155"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Financial Institutions Act (Consumer Credit) Regulations, 2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Regulation"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-07-08"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/cc738306-1884-4f6b-8130-d87a9903212f"
+    },
+    "country": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/country/MLT"
+    },
+    "celex7": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "72023L2225MLT_202605154"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Banking Act (Consumer Credit) (Amendment) Regulations, 2026"
+    },
+    "type": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Regulation"
+    },
+    "notified": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2026-07-08"
+    }
+   }
+  ]
+ }
+}

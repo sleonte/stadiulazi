@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width={{ w }}">
+<meta name="robots" content="noindex">
+<title>{% block title %}{% endblock %} – {{ site_name }}</title>
+<link rel="stylesheet" href="{{ root }}static/infografic.css?v={{ v }}">
+</head>
+<body>
+<div class="board" style="width:{{ w }}px;height:{{ h }}px">
+<header class="ib-strip"><span class="ib-brand"><b>{{ site_name }}</b><span>{{ site_descriptor }}</span></span>{% set page_path = page_path | default("") %}<a href="{{ site_url }}/{{ page_path }}">{{ page_path | site_address }}</a></header>
+<div class="ib-body">
+{% block body %}{% endblock %}
+</div>
+<p class="ib-foot">{% block foot %}{% endblock %} Date la {{ retrieved | date_ro }}.</p>
+</div>
+</body>
+</html>

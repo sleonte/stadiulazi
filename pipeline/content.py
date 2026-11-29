@@ -1,0 +1,165 @@
+"""Încarcă conținutul scris de mână (content/*.yaml) în modele validate.
+
+Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care un om le-a verificat.
+"""
+
+from datetime import date
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field
+
+from .models import Glossary, LabelledDate, Source, Summary
+
+
+def _sources(items: list[dict], checked: date) -> list[dict]:
+    return [{**s, "retrieved": s.get("retrieved", checked)} for s in items or []]
+
+
+def load_glossary(path: Path) -> Glossary:
+    raw = yaml.safe_load(path.read_text())
+    checked = raw["checked"]
+
+    def with_dates(section: dict) -> dict:
+        return {k: {**v, "sources": _sources(v.get("sources"), checked)} for k, v in section.items()}
+
+    return Glossary(stages=with_dates(raw["stages"]), terms=with_dates(raw["terms"]))
+
+
+def summary(entry: dict | None) -> Summary | None:
+    """O directivă listată în content/directives.yaml are un rezumat verificat, afară numai dacă intrarea
+    corectează doar termenul ei principal (atunci îi trebuie în schimb motivul și sursa lui), citatele ei
+    sau procedurile încadrate la ea."""
+    if entry is None:
+        return None
+    s = entry.get("summary")
+    if not s and not entry.get("main_deadline_reason") and not entry.get("quotes") and not entry.get("cases_from"):
+        raise ValueError(f"{entry['celex']}: niciun rezumat în limbaj simplu în content/directives.yaml")
+    if not s:
+        return None
+    return Summary(text=s["text"], checked=s["checked"], sources=_sources(s.get("sources"), s["checked"]))
+
+
+def load_auto_summaries(path: Path) -> dict[str, Summary]:
+    """content/summaries.yaml: rezumatele scrise și verificate afirmație cu afirmație de modele, după CELEX.
+    Fiecare are nevoie de sursa lui și de data la care ambii recenzenți au căzut de acord asupra lui; o
+    directivă apare o singură dată."""
+    out: dict[str, Summary] = {}
+    for s in yaml.safe_load(path.read_text()) or []:
+        if s["celex"] in out:
+            raise ValueError(f"{s['celex']}: apare de două ori în {path.name}")
+        if not s.get("sources"):
+            raise ValueError(f"{s['celex']}: un rezumat din {path.name} nu are sursă")
+        if missing := [k for k in ("text", "checked", "basis") if k not in s]:
+            raise ValueError(f"{s['celex']}: un rezumat din {path.name} nu are {', '.join(missing)}")
+        out[s["celex"]] = Summary(text=s["text"], checked=s["checked"], reviewed="auto", basis=s["basis"],
+                                  sources=_sources(s["sources"], s["checked"]))
+    return out
+
+
+# Eticheta unei date de transpunere înregistrate pe care nimeni nu a explicat-o încă de mână. Nu
+# afirmă decât ce înregistrează EUR-Lex: că data există.
+UNEXPLAINED_DATE = "Altă dată de transpunere (EUR-Lex)"
+
+
+def other_dates(entry: dict | None, recorded: list[date], main: date, record: dict) -> list[LabelledDate]:
+    """Toate datele de transpunere înregistrate, în afară de cea principală, fiecare cu eticheta ei.
+
+    O directivă listată în content/directives.yaml trebuie să le explice pe fiecare, cu o sursă.
+    Celelalte primesc UNEXPLAINED_DATE, cu sursa în înregistrarea EUR-Lex care listează data.
+    """
+    out = []
+    labels = (entry or {}).get("other_dates") or {}
+    for d in recorded:
+        if d == main:
+            continue
+        if d in labels:  # o intrare cu rezumat, sau una care stabilește termenul principal, poate eticheta date
+            item = labels[d]
+            checked = entry["summary"]["checked"] if "summary" in entry else entry.get("checked")
+            if checked is None:
+                raise ValueError(f"{entry['celex']}: datele etichetate din content/directives.yaml au nevoie de un rezumat "
+                                 "sau de `checked`")
+            out.append(LabelledDate(date=d, label_ro=item["label"], sources=_sources([item["source"]], checked)))
+        elif entry is not None and "summary" in entry:
+            raise ValueError(f"{entry['celex']}: EUR-Lex înregistrează data {d}, dar content/directives.yaml nu o explică")
+        else:
+            out.append(LabelledDate(date=d, label_ro=UNEXPLAINED_DATE, sources=[record]))
+    return out
+
+
+def main_deadline_note(entry: dict | None) -> LabelledDate | None:
+    """De ce un termen principal fixat de mână diferă de regula implicită, cu sursa lui (articolul)."""
+    if not entry or "main_deadline" not in entry or "summary" in entry and "main_deadline_reason" not in entry:
+        return None
+    missing = [k for k in ("main_deadline_reason", "main_deadline_source", "checked") if k not in entry]
+    if missing:
+        raise ValueError(f"{entry['celex']}: o corectură pentru main_deadline are nevoie de {', '.join(missing)} "
+                         "în content/directives.yaml")
+    return LabelledDate(
+        date=entry["main_deadline"], label_ro=entry["main_deadline_reason"],
+        sources=_sources([entry["main_deadline_source"]], entry["checked"]),
+    )
+
+
+# --- Pagina Sancțiuni: fapte consemnate și actualizate de mână, alături de cifrele Curții -------
+
+class Payment(BaseModel):
+    """O plată, sau o cerere de plată a Comisiei, privind o hotărâre; numai cu o sursă: un document oficial
+    sau chiar răspunsul autorității care plătește, așa cum l-a publicat un ziar (C-549/18)."""
+
+    case: str  # numărul cauzei de la Curte, C-549/18
+    date: date
+    amount_eur: int
+    what_ro: str = Field(min_length=1)
+    source: Source
+    checked: date
+
+
+class SanctionCase(BaseModel):
+    court_case: str
+    celex: str
+    case: str  # numărul cauzei la Comisie
+    lead_ro: str
+    short_ro: str
+    about: str
+    deadline: dict | None = None  # {date, label, meta}: primul rând din road, când nu este data de transpunere
+    road: dict[date, str | dict] = {}
+    running: dict | None = None
+    payments: list[Payment] = []
+    payment_note: str
+
+
+class SanctionParameters(BaseModel):
+    checked: date
+    penalty_rate_eur_per_day: int
+    lump_sum_rate_eur_per_day: int
+    n_factor_ro: str
+    minimum_lump_sum_eur: int
+    values_source: Source
+    method_source: Source
+    overview_source: Source
+    note: str = ""
+
+
+class Sanctions(BaseModel):
+    checked: date
+    register_source: Source
+    parameters: SanctionParameters
+    cases: list[SanctionCase]
+    pending: dict[str, dict] = {}
+    pending_note: str = ""
+
+
+def load_sanctions(path: Path) -> Sanctions:
+    raw = yaml.safe_load(path.read_text())
+    checked = raw["checked"]
+    params = raw["parameters"]
+    for key in ("values_source", "method_source", "overview_source"):
+        params[key] = _sources([params[key]], params.get("checked", checked))[0]
+    raw["register_source"] = _sources([raw.pop("register")], checked)[0]
+    for c in raw["cases"]:
+        for pay in c.get("payments") or []:
+            if "source" not in pay:
+                raise ValueError(f"{c['court_case']}: o plată din content/sanctiuni.yaml are nevoie de o sursă")
+            pay["source"] = _sources([pay["source"]], pay["checked"])[0]
+    return Sanctions(**raw)

@@ -1,0 +1,438 @@
+"""Modelul datelor. Fiecare situație publicată și fiecare fapt publicat are cel puțin o sursă."""
+
+import re
+from datetime import date
+from enum import StrEnum
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
+
+
+class Source(BaseModel):
+    label: str = Field(min_length=1)
+    url: HttpUrl
+    retrieved: date
+
+
+Sources = Annotated[list[Source], Field(min_length=1)]
+
+
+class Stage(StrEnum):
+    """Stadiul pentru (directivă, stat). Ordinea este ordinea escaladării."""
+
+    not_due = "not_due"
+    due_no_action = "due_no_action"
+    case_closed = "case_closed"
+    formal_notice = "formal_notice"
+    reasoned_opinion = "reasoned_opinion"
+    referred = "referred"
+    fines = "fines"
+
+
+# Etichetele românești. Stadiile Comisiei folosesc termenii românești ai Comisiei înseși.
+STAGE_LABEL_RO = {
+    Stage.not_due: "Termen neîmplinit",
+    Stage.due_no_action: "Fără procedură CE deschisă",
+    Stage.case_closed: "Clasarea cauzei",
+    Stage.formal_notice: "Punere în întârziere",
+    Stage.reasoned_opinion: "Aviz motivat",
+    Stage.referred: "Sesizarea Curții de Justiție",
+    Stage.fines: "Procedură de sancționare (art. 260 alin. (2) TFUE)",
+}
+
+
+class CaseKind(StrEnum):
+    """Tipul procedurii Comisiei. Fiecare tip contează pentru situație (decizia proprietarului din 2026-10-07):
+    o directivă transpusă la timp poate face și după ani obiectul unei proceduri pentru transpunere greșită
+    sau incompletă."""
+
+    non_communication = "non_communication"
+    non_conformity = "non_conformity"
+    bad_application = "bad_application"
+    other_law = "other_law"  # aplicarea greșită a regulamentelor, a tratatelor și a deciziilor
+
+
+# Nume scurte românești, după tipurile de procedură ale registrului ("Neconformitatea transpunerii directivelor").
+CASE_KIND_RO = {
+    CaseKind.non_communication: "necomunicare",
+    CaseKind.non_conformity: "transpunere neconformă",
+    CaseKind.bad_application: "aplicare greșită",
+    CaseKind.other_law: "aplicare greșită a dreptului UE",
+}
+
+
+class Measure(BaseModel):
+    """O măsură națională pe care un stat membru a notificat-o pentru directivă (EUR-Lex NIM)."""
+
+    country: str
+    celex: str  # CELEX din sectorul 7, de ex. 72023L2225HUN_224445
+    title: str
+    act_type: str | None = None
+    local_id: str | None = None
+    notified: date | None = None
+    # Unde a fost publicat actul, de ex. "Monitorul Oficial al României", nr. 743, 2022-07-25, "2 - 16".
+    journal: str | None = None
+    journal_number: str | None = None
+    journal_date: date | None = None
+    journal_pages: str | None = None
+
+
+class Sanction(BaseModel):
+    """O plată dispusă de Curte, extrasă dintr-un punct al dispozitivului (court.parse_sanctions).
+    Punctul însuși rămâne lângă cifre; pagina îl citează și arată cifrele."""
+
+    kind: Literal["lump_sum", "penalty"]
+    amount_eur: int
+    per: Literal["day"] | None = None  # o penalitate: pe zi
+    unit_ro: str | None = None  # o penalitate pe unitate și pe zi: "depozit de deșeuri"
+    from_date: date | None = None  # o penalitate: curge de la hotărâre
+    until_ro: str | None = None  # o penalitate: "executarea completă a Hotărârii din ..."
+    text_ro: str  # punctul, cuvânt cu cuvânt
+
+
+class CourtRuling(BaseModel):
+    """Decizia Curții de Justiție într-o cauză în care Curtea a fost sesizată, din Cellar (pipeline/court.py)."""
+
+    celex: str  # 62022CJ0109
+    kind: Literal["judgment", "order"]
+    date: date
+    ecli: str | None = None
+    outcome_ro: str | None = None  # numai unde o formulă fixă din dispozitiv îl susține
+    operative_ro: list[str] = []  # punctele numerotate ale dispozitivului, cuvânt cu cuvânt
+    sanctions_ro: list[str] = []  # punctele care dispun o sumă forfetară sau o penalitate cu titlu cominatoriu
+    sanctions: list[Sanction] = []  # aceleași puncte, cu cifrele extrase
+    sources: Sources
+
+
+class Decision(BaseModel):
+    date: date
+    stage: Stage  # stadiul în care această decizie duce procedura
+    label_ro: str  # tipul deciziei, așa cum îl formulează Comisia în română
+    memo_url: HttpUrl | None = None
+    court_case: str | None = None  # numărul cauzei la Curtea de Justiție pentru o sesizare, de ex. C-1018/26
+    court_url: HttpUrl | None = None
+    # None: nicio hotărâre sau ordonanță publicată în Cellar (încă), sau necăutată.
+    court_ruling: CourtRuling | None = None
+    # O retragere de la Curte sau o sesizare amânată: cea mai recentă sesizare dinaintea ei nu este pendinte.
+    # Necesar pentru o sesizare în temeiul art. 260 alin. (2), a cărei retragere lasă stadiul la `fines`.
+    withdraws_referral: bool = False
+
+
+class MaeClaim(BaseModel):
+    """Ce raportează Ministerul Afacerilor Externe al României despre una dintre procedurile României (pipeline/mae.py).
+    Raportarea Guvernului însuși, citată și datată; nu stabilește niciodată stadiul."""
+
+    edition: date  # data de referință a raportului
+    row: int
+    claim: str  # "Transpunere totală", "Transpunere parțială" sau "Netranspunere", cuvânt cu cuvânt
+    note_ro: str = ""  # fraza de după ea, cuvânt cu cuvânt
+    stage_ro: str  # formularea MAE pentru stadiu
+    deadline: date | None = None
+    decided_after: bool = False  # Comisia a decis în procedură după data raportului
+    latest_edition: date  # cel mai nou raport MAE verificat; după `edition` când nu mai listează procedura
+    sources: Sources
+
+
+class Case(BaseModel):
+    number: str  # INFR(2026)0131
+    country: str
+    title: str
+    active: bool
+    kind: CaseKind
+    kind_ro: str  # tipul românesc al procedurii din registru, de ex. "Neconformitatea transpunerii directivelor"
+    lead_dg_ro: str | None = None  # departamentul Comisiei care conduce procedura, cum îl numește registrul
+    decisions: list[Decision]
+    filed_under: str | None = None  # CELEX-ul la care o încadrează registrul, când content/directives.yaml o mută
+    mae: MaeClaim | None = None  # numai România: raportarea MAE din cel mai nou raport verificat care o listează
+
+    @property
+    def non_communication(self) -> bool:
+        return self.kind == CaseKind.non_communication
+
+    @property
+    def stage(self) -> Stage:
+        if not self.active:
+            return Stage.case_closed
+        return self.decisions[-1].stage if self.decisions else Stage.formal_notice
+
+
+class Milestone(BaseModel):
+    date: date
+    label_ro: str
+    sources: Sources
+
+
+class Explainer(BaseModel):
+    """Text în limbaj simplu, cu sursa lui și data la care a fost verificat (de un om, dacă un Summary nu
+    spune că a fost scris și verificat de modele)."""
+
+    text: str = Field(min_length=1)
+    checked: date
+    sources: Sources
+
+
+class Summary(Explainer):
+    # "human": scris de mână și verificat de un om (content/directives.yaml). "auto": scris de un model
+    # din sinteza oficială EUR-Lex sau din textul directivei și verificat afirmație cu afirmație de două
+    # modele-recenzent independente, de acord între ele (content/summaries.yaml, decizia proprietarului
+    # din 2026-11-01); pagina spune în care dintre cele două feluri a fost scris rezumatul.
+    reviewed: Literal["human", "auto"] = "human"
+    basis: Literal["sinteza", "text"] = "sinteza"  # din ce a fost scris
+
+    @field_validator("text")
+    @classmethod
+    def two_or_three_sentences(cls, v: str) -> str:
+        n = len(re.findall(r"[.!?](\s|$)", v.strip()))
+        if not 2 <= n <= 3:
+            raise ValueError(f"un rezumat are 2-3 fraze, acesta are {n}")
+        return v
+
+
+class TranspositionDate(BaseModel):
+    """Ce înregistrează EUR-Lex despre o dată de transpunere și fraza directivei care o stabilește."""
+
+    date: date
+    kinds: list[Literal["adoption", "application"]] = []  # adoptarea legilor naționale până la / aplicarea lor de la
+    at_latest: bool = False  # pentru toată data: fiecare rând cu trimitere din nota EUR-Lex spune așa
+    latest_refs: list[str] = []  # altfel, trimiterile al căror rând spune „cel târziu”
+    articles: list[str] = []  # trimiterea EUR-Lex: "5.1" = art. 5 alin. (1)
+    amended_by: list[str] = []  # un CELEX citat și el de nota EUR-Lex, de obicei actul de modificare
+    quote: str | None = None  # cuvânt cu cuvânt din textul românesc; None dacă data nu e scrisă acolo
+    quote_article: str | None = None  # de unde e citatul, când articolul citat trimite mai departe ("12.1")
+    quote_ref_ro: str | None = None  # trimitere scrisă de mână, când content/directives.yaml corectează sursa citatului
+    sources: Sources
+
+
+class LabelledDate(BaseModel):
+    date: date
+    label_ro: str
+    sources: Sources
+
+
+class GlossaryStage(BaseModel):
+    headline: str = Field(min_length=1)
+    explain: str = Field(min_length=1)
+    sources: Sources
+
+
+class GlossaryTerm(BaseModel):
+    title: str = Field(min_length=1)
+    explain: str = Field(min_length=1)
+    sources: Sources
+
+
+class Glossary(BaseModel):
+    stages: dict[Stage, GlossaryStage]
+    terms: dict[str, GlossaryTerm]
+
+    @model_validator(mode="after")
+    def every_stage_explained(self) -> "Glossary":
+        missing = set(Stage) - set(self.stages)
+        if missing:
+            raise ValueError(f"glosarul nu are explicație pentru: {sorted(missing)}")
+        return self
+
+
+class Directive(BaseModel):
+    celex: str
+    number: str  # 2023/2225
+    title_ro: str
+    short_name_ro: str
+    eli: HttpUrl
+    signed: date | None
+    published_oj: date | None
+    in_force: date | None
+    title_in_english: bool = False  # nicio versiune românească în Cellar (directive abrogate înainte de 2007)
+    short_name_derived: bool = False  # True: derivat din titlul oficial, nu scris de mână
+    summary: Summary | None  # de mână (content/directives.yaml) sau automat (content/summaries.yaml): `reviewed`
+    areas: list[str] = []  # capitolele de prim nivel din Repertoriul EUR-Lex ("15")
+    # Gol, cu main_deadline None, pentru o directivă pentru care Cellar nu înregistrează nicio dată de
+    # transpunere (o codificare precum 2009/147, o reformare precum 2008/106): urmărită numai printr-o
+    # procedură deschisă și arătată ca un regulament (decizia proprietarului din 2026-11-21). Una al cărei
+    # termen de transpunere Cellar îl înregistrează numai ca "deadline" (2002/49) are aici, în schimb,
+    # acea dată (run.deadline_field_transposition).
+    transposition_dates: list[date] = []
+    main_deadline: date | None
+    other_dates: list[LabelledDate] = []  # celelalte date de transpunere înregistrate, explicate
+    transposition_notes: list[TranspositionDate] = []  # câte una pe dată de transpunere: tip, articol, citat
+    main_deadline_note: LabelledDate | None = None  # de ce un termen principal stabilit de mână, cu sursa lui
+    # "deadline": un termen de adoptare a legilor naționale în perioada urmărită; "partial": termenul general
+    # este înaintea perioadei, dar o dată ulterioară pentru o parte a directivei cade în ea (run.main);
+    # "open_case": cu termenul trecut mai devreme, urmărită cât timp Comisia are o procedură deschisă, de
+    # orice tip, pentru ea.
+    tracked_reason: Literal["deadline", "partial", "open_case"] = "deadline"
+    # True: Cellar nu are nicio dată de transpunere; termenul principal este un "deadline" din Cellar pe
+    # care textul îl confirmă (run.deadline_field_transposition, decizia proprietarului din 2026-11-21).
+    deadline_from_field: bool = False
+    # Intrarea de transpunere din Cellar fără dată calendaristică (numai data fictivă 1001-01-01, 2019/997):
+    # articolul pe care îl citează, cu acel alineat citat, fiindcă stabilește termenul în alt mod (art. 19
+    # alin. (1): 24 de luni după un act ulterior). Arătat pe pagină; nu stabilește niciodată un termen sau un
+    # stadiu.
+    undated_reference: "UndatedReference | None" = None
+    milestones: list[Milestone]
+    sources: Sources
+
+    @model_validator(mode="after")
+    def deadline_or_none(self) -> "Directive":
+        if self.transposition_dates and self.main_deadline is None:
+            raise ValueError(f"{self.celex}: date de transpunere, dar niciun termen principal")
+        if not self.transposition_dates and (self.main_deadline is not None or self.tracked_reason != "open_case"):
+            raise ValueError(f"{self.celex}: nicio dată de transpunere în Cellar; directiva poate fi urmărită numai "
+                             f"printr-o procedură deschisă, fără termen")
+        return self
+
+
+class UndatedReference(BaseModel):
+    article: str  # trimiterea EUR-Lex: "19.1"
+    quote: str | None  # alineatul citat, cuvânt cu cuvânt; None când textul nu poate fi citit acolo
+    sources: Sources
+
+
+class CountryStatus(BaseModel):
+    country: str
+    name_ro: str
+    stage: Stage
+    stage_label_ro: str
+    stage_date: date | None  # data deciziei care a stabilit stadiul
+    stage_kind: CaseKind | None = None  # tipul procedurii care stabilește stadiul; None fără una
+    days_from_deadline: int | None  # negativ = zile rămase, pozitiv = zile trecute; None: niciun termen în Cellar
+    measures: list[Measure]
+    # Publicate în jurnalul național la data semnării directivei sau după ea (altfel, a intrării ei în
+    # vigoare), niciodată numărate după data notificării. Actele fără dată în jurnal nu se numără. None când
+    # data de reper lipsește, nu există termen principal sau data de reper cade după el (status.country_status).
+    measures_after_directive: int | None = None
+    measures_undated: int = 0  # acte pentru care EUR-Lex nu dă nicio dată a publicării
+    cases: list[Case]  # toate procedurile statului pentru această directivă, de orice tip, de la cea mai veche
+    sources: Sources
+
+
+class DelegatedAct(BaseModel):
+    """Un regulament delegat al Comisiei întemeiat pe directivă (relația based-on din Cellar; decizia
+    proprietarului din 2026-11-15). Se aplică direct, fără nimic de transpus, deci nu stabilește niciodată
+    stadiul unui stat. Procedurile lui sunt procedurile din registru care îl au ca temei juridic; preluate
+    numai când avea o procedură deschisă la verificarea săptămânală, și atunci toate, inclusiv cele închise."""
+
+    celex: str  # 32025R0671
+    title_ro: str
+    title_in_english: bool = False
+    adopted: date | None
+    in_force: bool | None  # marcajul Cellar: false și înainte de intrarea în vigoare; pagina citește datele
+    in_force_from: date | None = None  # intrarea în vigoare
+    valid_until: date | None = None  # sfârșitul valabilității; None: niciun sfârșit înregistrat
+    scanned: date | None  # verificarea săptămânală care a întrebat registrul despre el; None: nu a fost întrebat încă
+    cases: list[Case] = []
+    sources: Sources
+
+
+class DirectiveReport(BaseModel):
+    directive: Directive
+    retrieved: date
+    statuses: list[CountryStatus] = Field(min_length=27, max_length=27)
+    delegated: list[DelegatedAct] = []  # cele mai noi primele
+
+
+# --- Regulamente (decizia proprietarului din 2026-11-15) -------------------------------------------
+
+class RegulationDeadline(BaseModel):
+    """Un termen pe care Cellar îl înregistrează pentru un regulament (resource_legal_date_deadline), cu
+    articolul citat de EUR-Lex și fraza din textul românesc care scrie explicit data. Cine trebuie să
+    acționeze nu este înregistrat: pot fi statele membre, Comisia sau un alt organism."""
+
+    date: date
+    at_latest: bool = False
+    at_earliest: bool = False  # "AU TOT" din EUR-Lex: de la această dată încolo, nu până la ea
+    articles: list[str] = []  # "5.1", "16.1(a)", "34.1a"
+    recitals: list[str] = []
+    latest_refs: list[str] = []  # când numai unele dintre trimiterile datei sunt „cel târziu”
+    earliest_refs: list[str] = []
+    quote_from: str | None = None  # trimiterea din care e citatul (pot fi citate mai multe)
+    amended_by: list[str] = []  # CELEX-uri pe care EUR-Lex le citează lângă articol: de obicei actul de modificare
+    quote: str | None = None
+    quote_article: str | None = None  # de unde e citatul, când articolul citat trimite mai departe
+    sources: Sources
+
+
+class Regulation(BaseModel):
+    celex: str
+    number: str  # "2023/1804" de la 2015, "847/2004" înainte
+    official_ro: str  # "Regulamentul (UE) 2023/1804", din titlu, acolo unde îl scrie
+    title_ro: str
+    short_name_ro: str
+    title_in_english: bool = False
+    kind: Literal["regulation", "delegated", "implementing"]  # tipul de resursă din Cellar
+    eli: HttpUrl | None = None
+    adopted: date | None = None
+    published_oj: date | None = None
+    in_force: date | None = None  # intrarea în vigoare (cea mai veche dintre datele Cellar)
+    valid_until: date | None = None  # None: niciun sfârșit înregistrat
+    in_force_flag: bool | None = None
+    areas: list[str] = []
+    # De ce e urmărit: o procedură deschisă la verificarea săptămânală, măsuri naționale în Cellar, un termen
+    # în perioada urmărită.
+    tracked: list[Literal["open_case", "measures", "deadline"]] = Field(min_length=1)
+    text_unavailable: date | None = None  # Cellar nu avea textul românesc la ultima întrebare, la această dată
+    text_too_large: date | None = None  # Cellar îl avea, dar peste texts.MAX_ARCHIVE: nearhivat, la această dată
+    # Scris de un model și verificat afirmație cu afirmație de două modele-recenzent independente
+    # (content/regulation_summaries.yaml).
+    summary: Summary | None = None
+    deadlines: list[RegulationDeadline] = []
+    sources: Sources
+
+
+class RegulationStatus(BaseModel):
+    """Situația unui stat pentru un regulament: stadiul celei mai avansate proceduri deschise a Comisiei,
+    de orice tip, sau nicio procedură deschisă. Procedurile închise sunt numai istoric (un regulament nu
+    are un termen față de care să se dateze o procedură închisă). Măsurile notificate sunt detaliu,
+    niciodată situație."""
+
+    country: str
+    name_ro: str
+    stage: Stage  # due_no_action înseamnă aici numai „nicio procedură deschisă”
+    stage_label_ro: str
+    stage_date: date | None
+    stage_kind: CaseKind | None = None
+    measures: list[Measure] = []
+    cases: list[Case] = []
+    sources: Sources
+
+
+class RegulationReport(BaseModel):
+    regulation: Regulation
+    retrieved: date
+    # Verificarea săptămânală care a întrebat registrul despre el; None: nu a fost întrebat încă.
+    scanned: date | None = None
+    # Dacă toate procedurile au fost preluate din registru (procedură deschisă sau măsuri) sau numai
+    # răspunsul verificării săptămânale.
+    cases_fetched: bool = False
+    statuses: list[RegulationStatus] = Field(min_length=27, max_length=27)
+
+
+class PageLink(BaseModel):
+    """Una dintre paginile noastre care arată o procedură: a unei directive sau a unui regulament."""
+
+    path: str  # "directiva/32011L0007/", relativ la rădăcina site-ului
+    number: str  # "2011/7"
+    name: str  # numele scurt al paginii
+    english: bool = False  # numele este titlul englezesc (niciunul românesc în Cellar)
+
+
+class StateCase(BaseModel):
+    """O procedură de pe pagina cu toate procedurile împotriva României (proceduri/)."""
+
+    case: Case
+    opened: date  # data primei ei decizii, de obicei scrisoarea de punere în întârziere
+    pages: list[PageLink] = []  # paginile noastre care o arată; niciuna la cele mai multe proceduri închise și pe tratate
+    sources: Sources
+
+
+class StateRecord(BaseModel):
+    """Toate procedurile pe care registrul Comisiei le listează împotriva unui stat, cele mai noi primele."""
+
+    country: str
+    retrieved: date
+    cases: list[StateCase]
+    open_by_state: dict[str, int] = Field(min_length=27, max_length=27)  # proceduri deschise pe stat, aceeași zi
+    sources: Sources
+
+
+Directive.model_rebuild()

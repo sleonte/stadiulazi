@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set active = "presa" %}
+{% block title %}Pentru presă: cifre de citat despre România și legile Uniunii Europene{% endblock %}
+{% block description %}Cifrele de pe site în propoziții de preluat într-un articol, fiecare cu sursa oficială și ziua preluării, un rezumat de copiat, cum citezi și datele deschise.{% endblock %}
+{% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
+{% block wrap_class %}doc{% endblock %}
+
+{% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
+{% macro copy(text, of, label="Copiază") %}<button type="button" class="btn" data-text="{{ text }}" aria-describedby="{{ of }}" hidden>{{ label }}</button>{% endmacro %}
+
+{% block content %}
+<section class="intro">
+  <h1>Pentru presă</h1>
+  <p class="lead">Cifrele de pe site, în propoziții de preluat într-un articol. Sub fiecare stau sursa oficială, ziua în care am preluat-o și pagina care o arată pe larg. Registrele se schimbă: verifică în sursă înainte de publicare.</p>
+  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span><span>{% if has_court %}EUR-Lex, registrul Comisiei Europene și Curtea de Justiție a UE{% else %}EUR-Lex și registrul Comisiei Europene{% endif %}</span><span>CC BY 4.0</span></p>
+  <nav aria-label="Cuprins">
+    <ol class="toc">
+      <li><a href="#cifre">Cifre de citat</a></li>
+      <li><a href="#rezumat">Rezumat de copiat</a></li>
+      <li><a href="#citare">Cum citezi</a></li>
+      <li><a href="#date">Date și imagini</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section aria-labelledby="cifre">
+  <h2 id="cifre">Cifre de citat</h2>
+  <p>Aceleași cifre ca pe paginile site-ului, la {{ retrieved | date_ro }}.<span id="copy-hint" hidden> Butonul copiază propoziția împreună cu sursa și ziua preluării.</span></p>
+  {% for group, items in groups %}
+  <h3>{{ group }}</h3>
+  <ul class="facts">
+    {% for f in items %}
+    <li>
+      <p class="fact" id="{{ f.id }}">{{ f.text }}</p>
+      <p class="src-line">{{ "Surse" if f.sources | length > 1 else "Sursa" }}: {{ src(f.sources) }} · Pe site: <a href="{{ root }}{{ f.page[1] }}">{{ f.page[0] }}</a></p>
+      {{ copy(f.to_copy, f.id) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p class="sr-only" id="copy-status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="rezumat">
+  <h2 id="rezumat">Rezumat de copiat</h2>
+  <p>{{ brief | length | cate("propoziție", "propoziții") }} dintre cele de mai sus, cu data și sursele, de lipit într-un articol sau într-un mesaj.</p>
+  <div class="sheet brief">
+    <p class="brief-head" id="rezumat-titlu">România și legile Uniunii Europene, la {{ retrieved | date_ro }}</p>
+    <ul>
+      {% for f in brief %}<li>{{ f.text }}</li>
+      {% endfor %}
+    </ul>
+    <p class="src-line">Surse: {{ src(brief_sources) }}. Stadiul procedurilor, nu un verdict juridic.</p>
+    {{ copy(summary_text, "rezumat-titlu", "Copiază rezumatul") }}
+  </div>
+</section>
+
+<section aria-labelledby="citare">
+  <h2 id="citare">Cum citezi</h2>
+  <ul class="method">
+    <li><strong>Sursa și ziua.</strong> Numește sursa primară și ziua preluării: „după registrul Comisiei Europene și EUR-Lex, date preluate la {{ retrieved | date_ro }} ({{ site_name }}, {{ "" | site_address }})”. O cifră este adevărată pentru ziua ei: registrul se schimbă cu fiecare decizie nouă a Comisiei.</li>
+    <li><strong>Legătura.</strong> Online, trimite la pagina directivei{% if has_state %} sau la <a href="{{ root }}proceduri/">Proceduri</a>{% endif %}: acolo sunt sursa fiecărui stadiu și ziua preluării.</li>
+    <li><strong>Stadiu, nu verdict.</strong> Site-ul arată stadiul procedurii Comisiei, nu spune dacă o lege europeană este respectată. „{{ labels["due_no_action"] }}” și „{{ labels["case_closed"] }}” înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</li>
+    <li><strong>Comparații între state.</strong> Compară procedurile deschise în aceeași zi, nu numărul total de proceduri: statele au aderat în ani diferiți. Site-ul nu face clasamente; lângă cifra României scrie câte state au mai multe și câte au mai puține.</li>
+    {% if court_note %}<li><strong>Sesizarea Curții.</strong> Scrie „Comisia a decis sesizarea Curții”, nu „cauza a ajuns la Curte”: {{ court_note }}.</li>{% endif %}
+    <li><strong>Licența.</strong> Textele scrise pentru site și datele deschise pot fi refolosite sub licența <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>: cu menționarea sursei și a licenței și cu indicarea modificărilor. Datele provin din EUR-Lex, din registrul Comisiei Europene și din deciziile Curții de Justiție a UE (© Uniunea Europeană), iar raportarea MAE din rapoartele publicate pe mae.ro; toate rămân supuse condițiilor de refolosire ale surselor lor; pentru documentele Comisiei, acestea sunt stabilite prin <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011D0833">Decizia 2011/833/UE</a>.</li>
+  </ul>
+  <p>Regulile după care stabilim fiecare stadiu și ce nu arată site-ul sunt în <a href="{{ root }}metodologie/">Metodologie</a>. Proiectul este independent: nu este afiliat niciunei instituții a Uniunii Europene și nici Guvernului României.</p>
+</section>
+
+<section aria-labelledby="date">
+  <h2 id="date">Date și imagini</h2>
+  <ul class="more">
+    <li><a href="{{ root }}date/toate.csv">Directivele și cele 27 de state (CSV)</a> <span>fiecare directivă urmărită, cu stadiul fiecărui stat și sursa lui.</span></li>
+    {% if has_state %}<li><a href="{{ root }}date/proceduri-romania.csv">Toate procedurile împotriva României (CSV)</a> <span>fiecare procedură din registrul Comisiei, cu stadiul, datele și legătura către sursă.</span></li>{% endif %}
+    {% if regs %}<li><a href="{{ root }}date/regulamente.csv">Regulamentele și cele 27 de state (CSV)</a> <span>și <a href="{{ root }}date/regulamente-termene.csv">termenele lor (CSV)</a>.</span></li>{% endif %}
+    <li><a href="{{ root }}registru/">Fișierul fiecărei directive</a> <span>de pe pagina ei: CSV și JSON, cu sursele fiecărui stadiu.</span></li>
+    <li><a href="{{ root }}infografice/">Infografice</a> <span>imagini de distribuit (PNG), cu sursa scrisă pe ele; fiecare pagină de directivă are și cardul ei.</span></li>
+  </ul>
+  <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}. Toate datele deschise: CC BY 4.0.</p>
+</section>
+{% endblock %}
+
+{% block footer %}
+<p>Prototip. Date actualizate la {{ retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+<p><a href="{{ root }}index.html">Toate directivele și cele 27 de state</a> · <a href="{{ root }}registru/">Registrul</a> · <a href="{{ root }}metodologie/">Metodologie</a> · Date deschise (CC BY 4.0): <a href="{{ root }}date/toate.csv">CSV</a></p>
+{% endblock %}

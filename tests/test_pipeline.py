@@ -1,0 +1,2699 @@
+"""Teste pe răspunsurile brute CCD2 arhivate la 2026-10-04."""
+
+import copy
+import csv
+import json
+import re
+from datetime import date, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+import yaml
+from markupsafe import escape
+from pydantic import ValidationError
+
+from pipeline import build, cellar, content, court, themis
+from pipeline.models import Case, CaseKind, Decision, Measure, Source, Stage, Summary
+from pipeline.run import make_directive
+from pipeline.status import all_statuses
+
+FIX = Path(__file__).parent / "fixtures"
+DAY = date(2026, 10, 4)
+CONTENT = Path(__file__).parent.parent / "content"
+ENTRY = next(e for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e["celex"] == "32023L2225")
+
+
+@pytest.fixture
+def raw():
+    return {p.stem: json.loads(p.read_text()) for p in FIX.glob("*.json")}
+
+
+@pytest.fixture
+def statuses(raw):
+    d = make_directive(ENTRY, raw, DAY)
+    return {
+        s.country: s
+        for s in all_statuses(
+            d, cellar.parse_measures(raw["cellar_measures"]), themis.parse_cases(raw["themis_ro"], raw["themis_en"]), DAY
+        )
+    }
+
+
+def test_directive_keeps_every_transposition_date(raw):
+    d = make_directive(ENTRY, raw, DAY)
+    assert d.transposition_dates == [date(2025, 11, 20), date(2026, 11, 20)]
+    assert d.main_deadline == date(2025, 11, 20)
+    assert d.title_ro.startswith("Directiva (UE) 2023/2225")
+
+
+def test_milestones_stop_at_main_deadline(raw):
+    d = make_directive(ENTRY, raw, DAY)
+    assert d.milestones[-1].date == d.main_deadline
+    assert all(m.date <= d.main_deadline for m in d.milestones)
+
+
+def test_main_deadline_must_be_a_recorded_date(raw):
+    with pytest.raises(ValueError, match="nu este una dintre datele înregistrate"):
+        make_directive({**ENTRY, "main_deadline": date(2028, 11, 26)}, raw, DAY)
+
+
+def test_ccd2_stages(statuses):
+    assert len(statuses) == 27
+    counts = {st: sum(1 for s in statuses.values() if s.stage == st) for st in Stage}
+    assert counts[Stage.reasoned_opinion] == 16
+    assert counts[Stage.formal_notice] == 7
+    assert {c for c, s in statuses.items() if s.stage == Stage.due_no_action} == {"DK", "HU", "IT", "SK"}
+    ro = statuses["RO"]
+    assert ro.stage == Stage.reasoned_opinion
+    assert ro.stage_date == date(2026, 10, 1)
+    assert [c.number for c in ro.cases] == ["INFR(2026)0131"]
+
+
+def test_measure_counts_do_not_decide_status(statuses):
+    # Cehia a notificat 25 de măsuri și este la aviz motivat; Ungaria, 32, și nu are nicio procedură.
+    assert len(statuses["CZ"].measures) == 25
+    assert statuses["CZ"].stage == Stage.reasoned_opinion
+    assert len(statuses["HU"].measures) == 32
+    assert statuses["HU"].stage == Stage.due_no_action
+
+
+def test_every_status_has_sources(statuses):
+    for s in statuses.values():
+        assert s.sources
+        assert all(x.retrieved == DAY for x in s.sources)
+    assert any("presscorner" in str(x.url) for x in statuses["RO"].sources)
+
+
+def test_source_is_required():
+    with pytest.raises(ValidationError):
+        Source(label="", url="https://example.org", retrieved=DAY)
+
+
+def test_ignored_filter_is_detected(raw):
+    bad = copy.deepcopy(raw["themis_ro"])
+    bad["totalRows"] = 25837
+    with pytest.raises(ValueError, match="filtrul legalBasis a fost probabil ignorat"):
+        themis.check_response(bad, "32023L2225")
+
+
+def test_short_page_is_detected(raw):
+    bad = copy.deepcopy(raw["themis_ro"])
+    bad["records"] = bad["records"][:5]
+    with pytest.raises(ValueError, match="paginare"):
+        themis.check_response(bad, "32023L2225")
+
+
+@pytest.mark.parametrize(
+    "text, stage",
+    [
+        ("Formal notice Art. 258-260(3) TFEU", Stage.formal_notice),
+        ("Reasoned opinion Art. 258-260(3) TFEU", Stage.reasoned_opinion),
+        ("Referral to Court Art. 258-260(3) TFEU", Stage.referred),
+        ("Formal notice Art. 260 TFEU", Stage.fines),
+        ("Closing", Stage.case_closed),
+        # Formularea pre-Lisabona pentru procedura de sancționare și cele două decizii care lasă stadiul neschimbat.
+        ("Reasoned opinion ex Art. 228 EC", Stage.fines),
+        ("Additional reasoned opinion ex Art. 228 EC", Stage.fines),
+        ("Reasoned opinion ex226 + contact authorisation", Stage.reasoned_opinion),
+        ("Referral to Court Art. 258 TFEU  - 260(3) TFEU", Stage.referred),
+        ("Partial withdrawal", themis.KEEP),
+        ("Modified financial sanction", themis.KEEP),
+        ("Withdrawal from the Court", themis.BACK),
+        ("Referral to Court 258(ex226) - Deferral", themis.BACK),
+    ],
+)
+def test_classify(text, stage):
+    assert themis.classify(text) == stage
+
+
+def test_unknown_decision_type_fails():
+    with pytest.raises(ValueError, match="tip de decizie a Comisiei necunoscut"):
+        themis.classify("Something new")
+
+
+def test_not_due_before_deadline(raw):
+    d = make_directive(ENTRY, raw, DAY)
+    early = all_statuses(d, [], [], date(2025, 1, 1))
+    assert {s.stage for s in early} == {Stage.not_due}
+    late = all_statuses(d, [], [], date(2026, 1, 1))
+    assert {s.stage for s in late} == {Stage.due_no_action}
+
+
+def test_most_advanced_active_case_wins(raw):
+    d = make_directive(ENTRY, raw, DAY)
+
+    def case(n, active, stage, day):
+        return Case(number=n, country="RO", title="t", active=active, kind=CaseKind.non_communication,
+                    kind_ro="x", decisions=[Decision(date=day, stage=stage, label_ro="x")])
+
+    cases = [
+        case("A", True, Stage.formal_notice, date(2026, 9, 1)),
+        case("B", True, Stage.reasoned_opinion, date(2026, 5, 1)),
+        case("C", False, Stage.case_closed, date(2026, 9, 2)),
+    ]
+    ro = next(s for s in all_statuses(d, [], cases, DAY) if s.country == "RO")
+    assert ro.stage == Stage.reasoned_opinion
+
+
+def test_eurlex_link_format():
+    assert build.EURLEX_URL.match("https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225")
+    assert not build.EURLEX_URL.match("https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=32023L2225")
+
+
+def test_summary_must_have_two_or_three_sentences():
+    src = [{"label": "x", "url": "https://example.org", "retrieved": DAY}]
+    Summary(text="Prima frază. A doua frază.", checked=DAY, sources=src)
+    with pytest.raises(ValidationError, match="2-3 fraze"):
+        Summary(text="O singură frază despre 100.000 de euro.", checked=DAY, sources=src)
+    with pytest.raises(ValidationError, match="2-3 fraze"):
+        Summary(text="Unu. Doi. Trei. Patru.", checked=DAY, sources=src)
+
+
+def test_summary_needs_a_source(raw):
+    entry = copy.deepcopy(ENTRY)
+    entry["summary"]["sources"] = []
+    with pytest.raises(ValidationError):
+        make_directive(entry, raw, DAY)
+
+
+def test_directive_without_summary_fails(raw):
+    entry = {k: v for k, v in ENTRY.items() if k != "summary"}
+    with pytest.raises(ValueError, match="niciun rezumat în limbaj simplu"):
+        make_directive(entry, raw, DAY)
+
+
+def test_every_recorded_date_must_be_explained(raw):
+    entry = {k: v for k, v in ENTRY.items() if k != "other_dates"}
+    with pytest.raises(ValueError, match="nu o explică"):
+        make_directive(entry, raw, DAY)
+    d = make_directive(ENTRY, raw, DAY)
+    assert [o.date for o in d.other_dates] == [date(2026, 11, 20)]
+
+
+def test_glossary_explains_every_stage():
+    g = content.load_glossary(CONTENT / "glossary.yaml")
+    assert set(g.stages) == set(Stage)
+    for entry in g.stages.values():
+        assert entry.sources
+        assert "{stat}" in entry.headline
+
+
+@pytest.mark.parametrize("n, text", [(1, "1 zi"), (5, "5 zile"), (19, "19 zile"), (20, "20 de zile"), (318, "318 zile"), (325, "325 de zile"), (101, "101 zile")])
+def test_zile(n, text):
+    assert build.zile(n) == text
+
+
+# --- Toate directivele (lista directivelor din Cellar, nume scurte, pagini fără intrare scrisă de mână, tabelul Registru) ---
+
+def _sparql(rows: list[dict]) -> dict:
+    return {"results": {"bindings": [{k: {"value": v} for k, v in r.items()} for r in rows]}}
+
+
+def test_registry_selects_any_date_in_window():
+    raw = _sparql([
+        {"celex": "31986L0524", "d": "1986-12-31"},  # veche, nicio dată în perioada urmărită
+        {"celex": "32003L0109", "d": "2006-01-23"},  # directivă veche, modificată, cu o dată mai târzie
+        {"celex": "32003L0109", "d": "2025-05-21"},
+        {"celex": "32023L2225", "d": "2025-11-20"},
+        {"celex": "32023L2225", "d": "2026-11-20"},
+    ])
+    reg = cellar.parse_registry(raw, DAY)
+    assert list(reg) == ["32003L0109", "32023L2225"]
+    assert cellar.default_deadline(reg["32003L0109"], DAY) == date(2025, 5, 21)
+    assert cellar.default_deadline(reg["32023L2225"], DAY) == date(2025, 11, 20)
+
+
+def test_window_reaches_end_of_fifth_year_after_the_run():
+    assert cellar.window(date(2026, 10, 5)) == (date(2024, 1, 1), date(2031, 12, 31))
+    assert cellar.window(date(2027, 1, 1)) == (date(2024, 1, 1), date(2032, 12, 31))
+    raw = _sparql([{"celex": "32026L0001", "d": "2031-12-31"}, {"celex": "32026L0002", "d": "2032-01-01"}])
+    assert list(cellar.parse_registry(raw, date(2026, 12, 31))) == ["32026L0001"]
+    assert list(cellar.parse_registry(raw, date(2027, 1, 1))) == ["32026L0001", "32026L0002"]
+
+
+@pytest.mark.parametrize(
+    "title, short",
+    [
+        ("Directiva (UE) 2023/2225 a Parlamentului European și a Consiliului din 18\xa0octombrie 2023 "
+         "privind contractele de credit de consum și de abrogare a Directivei 2008/48/CE", "Contractele de credit de consum"),
+        ("Directiva (UE) 2025/2206 a Parlamentului European și a Consiliului din 22 octombrie 2025 de modificare "
+         "a Directivei (UE) 2025/2205 în ceea ce privește anumite decăderi din dreptul de a conduce autovehicule",
+         "Anumite decăderi din dreptul de a conduce autovehicule"),
+        ("Directiva (UE) 2024/1265 a Consiliului din 29 aprilie 2024 de modificare a Directivei 2011/85/UE privind "
+         "cerințele referitoare la cadrele bugetare ale statelor membre",
+         "Modificarea Directivei 2011/85/UE privind cerințele referitoare la cadrele bugetare ale statelor membre"),
+        ("Directiva (UE) 2025/2205 a Parlamentului European și a Consiliului din 22 octombrie 2025 privind permisele "
+         "de conducere, de modificare a Regulamentului (UE) 2018/1724", "Permisele de conducere"),
+        # Nu se taie niciodată, oricât ar fi de lung; "Text cu relevanță" se scoate cu sau fără paranteza lui.
+        ("Directiva 2009/125/CE a Parlamentului European și a Consiliului din 21 octombrie 2009 de instituire a unui "
+         "cadru pentru stabilirea cerințelor în materie de proiectare ecologică aplicabile produselor cu impact "
+         "energetic (reformare) (Text cu relevanță pentru SEE)",
+         "Instituirea unui cadru pentru stabilirea cerințelor în materie de proiectare ecologică aplicabile "
+         "produselor cu impact energetic"),
+        ("Directiva 2014/26/UE a Parlamentului European și a Consiliului din 26 februarie 2014 privind gestiunea "
+         "colectivă a drepturilor de autor și a drepturilor conexe și acordarea de licențe multiteritoriale pentru "
+         "drepturile asupra operelor muzicale pentru utilizare online pe piața internă Text cu relevanță pentru SEE",
+         "Gestiunea colectivă a drepturilor de autor și a drepturilor conexe și acordarea de licențe multiteritoriale "
+         "pentru drepturile asupra operelor muzicale pentru utilizare online pe piața internă"),
+        ("Directiva 2005/65/CE a Parlamentului European și a Consiliului din 26 octombrie 2005 privind consolidarea "
+         "securității portuareText cu relevanță pentru SEE.", "Consolidarea securității portuare"),
+        # Conectorii compuși se scot întregi, fără să lase niciodată în urmă "de modificare" sau ", precum".
+        ("Directiva 2008/105/CE a Parlamentului European și a Consiliului din 16 decembrie 2008 privind standardele de "
+         "calitate a mediului în domeniul apei, de modificare și de abrogare a Directivelor 82/176/CEE",
+         "Standardele de calitate a mediului în domeniul apei"),
+        ("Directiva (UE) 2025/2647 a Parlamentului European și a Consiliului din 16 decembrie 2025 de modificare a "
+         "Directivei 2013/11/UE privind soluționarea alternativă a litigiilor în materie de consum, precum și a "
+         "Directivelor (UE) 2015/2302", "Modificarea Directivei 2013/11/UE privind soluționarea alternativă a litigiilor "
+         "în materie de consum, precum și a Directivelor (UE) 2015/2302"),
+        # Un act de modificare păstrează fiecare act pe care îl modifică (2024/1438 modifică patru) și tot obiectul lui când
+        # schimbă un al doilea act (2026/2250); ce abrogă se scoate.
+        ("Directiva (UE) 2024/1438 a Parlamentului European și a Consiliului din 14 mai 2024 de modificare a Directivei "
+         "2001/110/CE a Consiliului privind mierea și a Directivei 2001/114/CE a Consiliului privind anumite tipuri de lapte",
+         "Modificarea Directivei 2001/110/CE a Consiliului privind mierea și a Directivei 2001/114/CE a Consiliului privind "
+         "anumite tipuri de lapte"),
+        ("Directiva de punere în aplicare (UE) 2026/2250 a Comisiei din 12 octombrie 2026 de modificare a Directivei de "
+         "punere în aplicare 2014/21/UE a Comisiei în ceea ce privește producția de cartofi și a anexei III la Directiva "
+         "2002/56/CE a Consiliului în ceea ce privește cerințele de etichetare",
+         "Modificarea Directivei de punere în aplicare 2014/21/UE a Comisiei în ceea ce privește producția de cartofi și "
+         "a anexei III la Directiva 2002/56/CE a Consiliului în ceea ce privește cerințele de etichetare"),
+        # ... și când clarifică sau simplifică și alte dispoziții (2026/2610).
+        ("Directiva (UE) 2026/2610 a Parlamentului European și a Consiliului din 25 noiembrie 2026 de modificare a "
+         "Directivei 1999/62/CE în ceea ce privește variația taxelor pentru vehiculele grele în funcție de emisiile lor "
+         "de CO2 și de clarificare și simplificare a anumitor dispoziții (Text cu relevanță pentru SEE)",
+         "Modificarea Directivei 1999/62/CE în ceea ce privește variația taxelor pentru vehiculele grele în funcție de "
+         "emisiile lor de CO2 și de clarificare și simplificare a anumitor dispoziții"),
+        ("Directiva (UE) 2030/1 a Parlamentului European și a Consiliului din 1 ianuarie 2030 de modificare a Directivei "
+         "2000/1/CE în ceea ce privește taxele și de simplificare a procedurilor",
+         "Modificarea Directivei 2000/1/CE în ceea ce privește taxele și de simplificare a procedurilor"),
+        ("Directiva (UE) 2023/2673 a Parlamentului European și a Consiliului din 22 noiembrie 2023 de modificare a "
+         "Directivei 2011/83/UE în ceea ce privește contractele de servicii financiare încheiate la distanță și de "
+         "abrogare a Directivei 2002/65/CE", "Contractele de servicii financiare încheiate la distanță"),
+        # "în ceea ce privește" numește numai un act de modificare; în rest ține de obiect.
+        ("Directiva 2000/78/CE a Consiliului din 27 noiembrie 2000 de creare a unui cadru general în favoarea egalității "
+         "de tratament în ceea ce privește încadrarea în muncă și ocuparea forței de muncă",
+         "Crearea unui cadru general în favoarea egalității de tratament în ceea ce privește încadrarea în muncă și "
+         "ocuparea forței de muncă"),
+    ],
+)
+def test_short_name_from_official_title(title, short):
+    assert cellar.short_name(title) == short
+
+
+def test_uncurated_directive_has_no_summary_and_labels_extra_dates(raw):
+    d = make_directive(None, raw, DAY, "32023L2225")
+    assert d.summary is None
+    assert d.short_name_derived
+    assert d.short_name_ro == "Contractele de credit de consum"
+    assert d.main_deadline == date(2025, 11, 20)
+    assert [o.label_ro for o in d.other_dates] == [content.UNEXPLAINED_DATE]
+    assert d.other_dates[0].sources
+
+
+def _themis_records(number, lang, types):
+    return {"records": [{
+        "infringementNumber": number, "memberState": "România" if lang == "ro" else "Romania",
+        "title": "t", "activeInfringementCase": "Da", "nonCommunicationCase": "Da",
+        "caseType": "Necomunicarea măsurilor de transpunere a directivelor" if lang == "ro"
+        else "Non-communication of transposition measures for directives",
+        "decisions": [{"decisionDate": f"{i + 1:02d}/01/2021", "decisionType": t} for i, t in enumerate(types)],
+    }]}
+
+
+def test_withdrawn_referral_returns_to_previous_stage():
+    en = ["Formal notice Art. 258 TFEU", "Reasoned opinion Art. 258 TFEU", "Referral to Court Art. 258 TFEU",
+          "Withdrawal from the Court"]
+    ro = ["Punere în întârziere", "Aviz motivat", "Sesizarea Curții", "Retragere"]
+    # O retragere fără o sesizare înaintea ei (FI INFR(1998)4811) nu retrage nicio sesizare.
+    early = themis.parse_cases(_themis_records("INFR(2020)0003", "ro", ro[:2] + ro[3:]),
+                               _themis_records("INFR(2020)0003", "en", en[:2] + en[3:]))[0]
+    assert [d.withdraws_referral for d in early.decisions] == [False, False, False]
+    assert early.stage == Stage.reasoned_opinion
+    case = themis.parse_cases(_themis_records("INFR(2020)0001", "ro", ro), _themis_records("INFR(2020)0001", "en", en))[0]
+    assert [d.stage for d in case.decisions][-2:] == [Stage.referred, Stage.reasoned_opinion]
+    assert case.stage == Stage.reasoned_opinion
+    assert [d.withdraws_referral for d in case.decisions] == [False, False, False, True]
+
+
+def test_withdrawn_art_260_referral_stays_at_fines_and_is_not_pending(raw, statuses):
+    # Nu apare în registru la 2026-11-01 (fiecare sesizare după art. 260 de acolo s-a încheiat cu clasarea), dar e posibil:
+    # retragerea lasă procedura la stadiul scrisorii după art. 260, iar sesizarea nu mai este în curs.
+    en = ["Formal notice Art. 258 TFEU", "Referral to Court Art. 258 TFEU", "Formal notice Art. 260 TFEU",
+          "Referral to Court Art. 260 TFEU", "Withdrawal from the Court"]
+    ro = ["Punere în întârziere", "Sesizarea Curții", "Punere în întârziere, art. 260", "Sesizarea Curții, art. 260",
+          "Retragere"]
+    parsed = themis.parse_cases(_themis_records("INFR(2020)0002", "ro", ro), _themis_records("INFR(2020)0002", "en", en))[0]
+    assert [d.stage for d in parsed.decisions][-3:] == [Stage.fines] * 3
+    assert parsed.decisions[-1].withdraws_referral
+
+    report, case = _sanctions_report(raw, statuses)
+    ro_status = next(s for s in report.statuses if s.country == "RO")
+    for decisions, pending in [(parsed.decisions[:-1], ["INFR(2020)0002"]), (parsed.decisions, [])]:
+        other = case.model_copy(deep=True, update={"number": "INFR(2020)0002", "decisions": decisions})
+        st = ro_status.model_copy(update={"cases": [case, other]})
+        rep = report.model_copy(update={"statuses": [st if s.country == "RO" else s for s in report.statuses]})
+        ctx = build.sanctions_context([rep], {}, _sanctions(case))
+        assert [p["date"] for p in ctx["pending"]] == [date(2021, 1, 4)] * len(pending)
+
+
+def test_closed_case_opened_before_main_deadline_does_not_set_stage(raw):
+    d = make_directive(ENTRY, raw, DAY)
+    old = Case(number="OLD", country="RO", title="t", active=False, kind=CaseKind.non_communication, kind_ro="x",
+               decisions=[Decision(date=date(2006, 3, 1), stage=Stage.case_closed, label_ro="x")])
+    ro = next(s for s in all_statuses(d, [], [old], DAY) if s.country == "RO")
+    assert ro.stage == Stage.due_no_action and ro.stage_kind is None
+    assert [c.number for c in ro.cases] == ["OLD"]  # încă în istoric
+
+
+def test_open_case_of_any_type_or_age_sets_stage(raw):
+    # Recenzia din 2026-10-07: 2019/1158 arăta BE și IE „fără procedură”, deși Comisia sesizase Curtea,
+    # fiindcă procedura lor e anterioară termenului principal. Iar o directivă transpusă la timp poate fi vizată
+    # ani mai târziu de o procedură pentru transpunere neconformă (decizia proprietarului din 2026-10-07).
+    d = make_directive(ENTRY, raw, DAY)
+
+    def case(n, kind, active, stage, day):
+        return Case(number=n, country="RO", title="t", active=active, kind=kind, kind_ro="x",
+                    decisions=[Decision(date=day, stage=stage, label_ro="x")])
+
+    early = case("EARLY", CaseKind.non_communication, True, Stage.referred, date(2006, 3, 1))
+    ro = next(s for s in all_statuses(d, [], [early], DAY) if s.country == "RO")
+    assert ro.stage == Stage.referred
+    cases = [
+        case("NC", CaseKind.non_communication, False, Stage.case_closed, date(2026, 1, 20)),
+        case("CONF", CaseKind.non_conformity, True, Stage.reasoned_opinion, date(2026, 7, 1)),
+    ]
+    ro = next(s for s in all_statuses(d, [], cases, DAY) if s.country == "RO")
+    assert (ro.stage, ro.stage_kind, ro.stage_date) == (Stage.reasoned_opinion, CaseKind.non_conformity, date(2026, 7, 1))
+    assert [c.number for c in ro.cases] == ["NC", "CONF"]
+
+
+def test_case_type_and_court_reference_are_kept():
+    # INFR(2024)4004: Directiva privind întârzierea plăților, aplicare greșită, Curtea sesizată la 8.07.2026, cauza C-1018/26.
+    def rec(lang):
+        en = lang == "en"
+        return {"records": [{
+            "infringementNumber": "INFR(2024)4004", "memberState": "Romania" if en else "România",
+            "title": "t", "activeInfringementCase": "Yes" if en else "Da", "nonCommunicationCase": "No" if en else "Nu",
+            "caseType": "Bad application of directives" if en else "Aplicarea greșită a directivelor",
+            "decisions": [
+                {"decisionDate": "24/04/2024", "decisionType": "Formal notice Art. 258 TFEU" if en else "Punere în întârziere"},
+                {"decisionDate": "8/07/2026", "decisionType": "Referral to Court Art. 258 TFEU" if en else "Sesizarea Curții",
+                 "normalCuriaReference": "C-1018/26",
+                 "normalCuriaReferenceURL": "https://curia.europa.eu/juris/liste.jsf?num=C-1018/26"},
+            ],
+        }]}
+    rec_ro = rec("ro")
+    rec_ro["records"][0]["activeInfringementCase"] = "Da"
+    case = themis.parse_cases(rec_ro, rec("en"))[0]
+    assert (case.kind, case.kind_ro, case.stage) == (CaseKind.bad_application, "Aplicarea greșită a directivelor", Stage.referred)
+    assert case.decisions[-1].court_case == "C-1018/26"
+
+
+def test_unknown_case_type_fails():
+    with pytest.raises(ValueError, match="tip de procedură a Comisiei necunoscut"):
+        themis.case_kind("Something new")
+
+
+def test_compare_with_majority(raw, statuses):
+    from pipeline.models import DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=list(statuses.values()))
+    # CCD2: 16 din 27 la aviz motivat, România de asemenea.
+    assert build.compare_with_majority(report) == "same"
+    ahead = [s.model_copy(update={"stage": Stage.due_no_action}) if s.country == "RO" else s for s in statuses.values()]
+    assert build.compare_with_majority(report.model_copy(update={"statuses": ahead})) == "ahead"
+
+
+
+@pytest.mark.parametrize("n, text", [(0, "0 state"), (1, "1 stat"), (7, "7 state"), (26, "26 de state"), (143, "143 de directive")])
+def test_cate(n, text):
+    noun = ("directivă", "directive") if "directive" in text else ("stat", "state")
+    assert build.cate(n, *noun) == text
+
+
+def test_no_new_measure_declaration_is_not_a_measure():
+    row = {"m": "m1", "country": "http://publications.europa.eu/resource/authority/country/ROU",
+           "celex7": "72013L0044ROU_1", "title": "EM estime MNE non nécessaire - MS does not consider NEM necessary."}
+    act = {**row, "m": "m2", "celex7": "72013L0044ROU_2", "title": "Legea nr. 1/2020 privind ceva"}
+    raw = _sparql([row, act])
+    assert [m.celex for m in cellar.parse_measures(raw)] == ["72013L0044ROU_2"]
+    assert cellar.no_new_measure_declarations(raw) == [("ROU", "72013L0044ROU_1")]
+
+
+def test_contact_data_is_not_published():
+    # Cum le înregistrează Cellar (verificat la 2026-10-31): o fișă de contact la 2005/36, o căsuță de e-mail la 2010/63. Date fictive.
+    card = {"m": "m1", "country": "http://publications.europa.eu/resource/authority/country/LUX",
+            "celex7": "72005L0036LUX_1",
+            "title": "Monsieur Jean Exemple\nMinistère de l'Exemple\n1, rue X\nL-1000 Luxembourg\nTel. : 00352 1234\nE-mail : jean.exemple@example.lu"}
+    note = {**card, "m": "m2", "country": "http://publications.europa.eu/resource/authority/country/EST",
+            "celex7": "72010L0063EST_1", "title": "Information on penalties. Also sent by e-mail: env-x@ec.europa.eu"}
+    act = {**card, "m": "m3", "celex7": "72005L0036LUX_2", "title": "Loi du 28 octobre 2016"}
+    raw = _sparql([card, note, act])
+    titles = {m.celex: m.title for m in cellar.parse_measures(raw)}
+    assert titles == {
+        "72005L0036LUX_1": cellar.CONTACT_CARD,
+        "72010L0063EST_1": "Information on penalties. Also sent by e-mail: [adresă de e-mail omisă]",
+        "72005L0036LUX_2": "Loi du 28 octobre 2016"}
+    assert cellar.contact_data_redactions(raw) == [("EST", "72010L0063EST_1"), ("LUX", "72005L0036LUX_1")]
+
+
+def test_placeholder_dates_are_dropped():
+    # Cellar înregistrează 1001-01-01 ca dată de transpunere a DAC9 (32025L0872), verificat la 2026-10-05.
+    p = "http://publications.europa.eu/ontology/cdm#directive_date_transposition"
+    raw = _sparql([{"p": p, "o": "1001-01-01"}, {"p": p, "o": "2025-12-31"}])
+    assert cellar.parse_directive(raw)["transposition_dates"] == [date(2025, 12, 31)]
+    assert cellar.parse_registry(_sparql([{"celex": "32025L0872", "d": "1001-01-01"}, {"celex": "32025L0872", "d": "2025-12-31"}]), DAY) == {
+        "32025L0872": [date(2025, 12, 31)]}
+
+
+def test_act_recorded_twice_is_listed_once():
+    one = Measure(country="RO", celex="72025L0872ROU_202600923", title="Ordonanța Guvernului nr.1/ 2026",
+                  journal_number="75", journal_date=date(2026, 1, 30))
+    two = one.model_copy(update={"celex": "72025L0872ROU_202600924"})
+    other = one.model_copy(update={"celex": "72025L0872ROU_202601394", "title": "Ordinul ANAF nr. 218/2026", "journal_number": "141"})
+    assert [(m.celex, n) for m, n in build.distinct_acts([one, two, other])] == [
+        ("72025L0872ROU_202600923", 2), ("72025L0872ROU_202601394", 1)]
+
+
+def test_measure_keeps_official_journal_reference():
+    # Cum înregistrează Cellar Legea 232/2022 pentru Actul european privind accesibilitatea (verificat la 2026-10-05).
+    row = {"m": "m1", "country": "http://publications.europa.eu/resource/authority/country/ROU",
+           "celex7": "72019L0882ROU_202205041", "title": "Legea nr. 232/2022 privind cerințele de accesibilitate",
+           "journal": "Monitorul Oficial al României", "journal_no": "743", "journal_date": "2022-07-25",
+           "journal_pages": "2 - 16"}
+    m = cellar.parse_measures(_sparql([row]))[0]
+    assert (m.journal, m.journal_number, m.journal_date, m.journal_pages) == (
+        "Monitorul Oficial al României", "743", date(2022, 7, 25), "2 - 16")
+
+
+def test_only_external_links_open_in_new_tab():
+    page = ('<a href="https://eur-lex.europa.eu/x">EUR-Lex</a> <a href="../../directiva/32023L2225/">pagina</a> '
+            '<a href="#eu-h">sus</a> <a class="pill" href="http://ec.europa.eu/y">CE</a>')
+    assert build.external_links_in_new_tab(page) == (
+        '<a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/x">EUR-Lex</a> <a href="../../directiva/32023L2225/">pagina</a> '
+        '<a href="#eu-h">sus</a> <a target="_blank" rel="noopener" class="pill" href="http://ec.europa.eu/y">CE</a>')
+
+
+def test_calendar_wording():
+    assert build.durata(45) == "45 de zile" and build.durata(92) == "3 luni" and build.durata(430) == "1 an și 2 luni"
+    dl = date(2025, 12, 31)
+    assert build.relative_to_deadline(date(2026, 1, 30), dl) == "la 30 de zile după termen"
+    assert build.relative_to_deadline(date(2016, 2, 26), dl) == "cu 9 ani și 10 luni înainte de termen"
+    assert build.pages("00014-00016") == "14–16" and build.pages("2 - 16") == "2–16" and build.pages("110") == "110"
+    assert build.split_act_title("Ordin nr. 426/2024/115/7700/2025 al ministrului agriculturii") == (
+        "Ordin nr. 426/2024/115/7700/2025", "al ministrului agriculturii")
+    assert build.split_act_title("Hotărâre privind ceva") == ("", "Hotărâre privind ceva")
+
+
+def test_calendar_puts_romania_on_the_same_axis(raw, statuses):
+    from pipeline.models import DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    ro = statuses["RO"]
+    rows = build.calendar_rows(DirectiveReport(directive=d, retrieved=DAY, statuses=list(statuses.values())), ro)
+    assert [r["date"] for r in rows] == sorted(r["date"] for r in rows)
+    assert [r["kind"] for r in rows].count("deadline") == 1
+    assert any(r["kind"] == "today" and r["date"] == DAY for r in rows)
+    decisions = [x for c in ro.cases for x in c.decisions]
+    assert len([r for r in rows if r["kind"] == "ce"]) == len(decisions)
+    # Fiecare act românesc apare o dată: pe rândul lui, într-un grup sau numărat în rândul actelor mai vechi.
+    shown = sum(1 for r in rows if r["kind"] == "ro-act" and not r["acts"]) + sum(len(r["acts"]) for r in rows if r["acts"])
+    older = next((int(r["title"].split()[0]) for r in rows if r["kind"] == "ro-old"), 0)
+    assert shown + older == len(build.distinct_acts(ro.measures))
+
+
+def test_case_deadline_comes_from_the_commission_title():
+    def case(title):
+        return Case(number="INFR(2024)0201", country="RO", title=title, active=True, kind=CaseKind.non_communication,
+                    kind_ro="x", decisions=[])
+    assert build.case_deadline(case("Lack of transposition of Directive (EU) 2023/959 (ETS) – second transposition deadline, by Romania")) == (
+        "privind al doilea termen de transpunere")
+    assert build.case_deadline(case("Lack of transposition of Council Directive (EU) 2023/2226 - first deadline")) == (
+        "privind primul termen de transpunere")
+    assert build.case_deadline(case("Non-transposition of the Listing Act Directive by Romania")) == ""
+
+
+def test_date_notes_give_type_and_article():
+    # Cum adnotează Cellar 2019/1023 și 2023/2413 (verificat la 2026-10-05).
+    fd = "http://publications.europa.eu/resource/authority/fd_361"
+    raw = _sparql([
+        {"d": "2024-07-17", "note": f"{{ADOPTION|{fd}/ADOPTION}} {{V|{fd}/V}} {{ART|{fd}/ART}} 34.1"},
+        {"d": "2024-07-17", "note": f"{{APPLICATION|{fd}/APPLICATION}} {{V|{fd}/V}} {{ART|{fd}/ART}} 34.1"},
+        {"d": "2025-05-21", "note": f"{{V|{fd}/V}} {{ART|{fd}/ART}} 5.1"},
+        {"d": "2026-01-01", "note": f"{{APPLICATION|{fd}/APPLICATION}} {{AU+TARD|{fd}/AU%20TARD}} {{V|{fd}/V}} {{ART|{fd}/ART}} 2.1 {{ET|{fd}/ET}} 2.2"},
+        {"d": "1001-01-01", "note": f"{{V|{fd}/V}} {{ART|{fd}/ART}} 2.1"},
+    ])
+    notes = cellar.parse_date_notes(raw)
+    none = {"at_earliest": False, "recitals": [], "amended_by": [], "unparsed": [], "latest_refs": [], "earliest_refs": []}
+    assert notes[date(2024, 7, 17)] == {"kinds": ["adoption", "application"], "at_latest": False, "articles": ["34.1"], **none}
+    assert notes[date(2025, 5, 21)] == {"kinds": [], "at_latest": False, "articles": ["5.1"], **none}
+    assert notes[date(2026, 1, 1)] == {"kinds": ["application"], "at_latest": True, "articles": ["2.1", "2.2"], **none}
+    assert date(1001, 1, 1) not in notes
+
+
+def test_date_notes_keep_letters_points_recitals_and_amending_acts_apart():
+    # Forme din notele Cellar ale regulamentelor și ale directivelor (verificat la 2026-11-15).
+    fd = "http://publications.europa.eu/resource/authority/fd_335"
+    def n(code):
+        return f"{{{code}|{fd}/{code}}}"
+    raw = _sparql([
+        {"d": "2027-01-01", "note": f"{n('V')} {n('ART')} 520a {n('ET')} 32025R1496"},  # 32013R0575
+        {"d": "2026-04-30", "note": f"{n('V')} {n('ART')} 34.1a"},  # 32023R1115
+        {"d": "2023-05-15", "note": f"{n('V')} {n('CONSID')} {n('PT')} 13"},  # 32022R0612
+        {"d": "2024-06-30", "note": f"{n('V')} {n('ART')} 16.1 {n('PT')} (a) {n('ET')} 27.5"},
+        {"d": "2022-02-02", "note": f"{n('AU+TOT')} {n('V')} {n('ART')} 7 {n('ET')} 32020R1054"},  # 32014R0165
+        {"d": "2019-05-05", "note": f"{n('V')} {n('ART')} 12 {n('ET')} 32016L1919R(01)"},
+        {"d": "2019-12-31", "note": f"{n('V')} {n('ART')} 71.1 PT (a)"},  # 32019L0944
+        {"d": "2028-06-17", "note": f"{n('B-19.12')}"},
+        {"d": "2026-08-31", "note": f"{n('V')} {n('ART')} 18.4.i {n('ET')} 20.5.d"},  # 32021R0241
+        {"d": "2026-06-26", "note": f"{n('V')} {n('ART')} 58, 59"},  # 32019R2033
+        {"d": "2026-01-01", "note": f"{n('V')} {n('ART')} 2.1(a)-(d)"},  # 32025R1564
+        {"d": "2021-08-21", "note": f"{n('V')} {n('ART')} 11.a"},  # 32014R0165
+        {"d": "2029-02-21", "note": f"{n('AU+TARD')} {n('V')} {n('ART')} 16 {n('PT')} 1"},  # 32020R1056: art. 16(1)
+        {"d": "2022-01-28", "note": f"{n('AU+TOT')} {n('V')} {n('ART')} 153.4"},  # 32019R0006: rândurile nu concordă
+        {"d": "2022-01-28", "note": f"{n('AU+TARD')} {n('V')} {n('ART')} 154"},
+        {"d": "2030-01-01", "note": f"{n('V')} {n('ART')} 9 {n('ET')} zz-9"},
+        {"d": "2030-02-01", "note": f"{n('CONSID')} 13 {n('ART')} {n('PT')} 1 {n('ANN')} 2"},  # fără oprire cu eroare; codul nou apare în raport
+        {"d": "2030-03-01", "note": f"{n('ANN')} 2 AND PT 32020R1054 {n('ART')} 3"},  # nimic citit până la ART
+    ])
+    notes = cellar.parse_date_notes(raw)
+    assert notes[date(2027, 1, 1)]["articles"] == ["520a"] and notes[date(2027, 1, 1)]["amended_by"] == ["32025R1496"]
+    assert notes[date(2026, 4, 30)]["articles"] == ["34.1a"]
+    assert notes[date(2023, 5, 15)]["articles"] == [] and notes[date(2023, 5, 15)]["recitals"] == ["13"]
+    assert notes[date(2024, 6, 30)]["articles"] == ["16.1(a)", "27.5"]
+    assert notes[date(2022, 2, 2)]["at_earliest"] and not notes[date(2022, 2, 2)]["at_latest"]
+    assert notes[date(2019, 5, 5)]["articles"] == ["12"] and notes[date(2019, 5, 5)]["amended_by"] == ["32016L1919R(01)"]
+    assert notes[date(2019, 12, 31)]["articles"] == ["71.1(a)"]
+    assert notes[date(2028, 6, 17)]["articles"] == [] and notes[date(2028, 6, 17)]["recitals"] == []
+    assert notes[date(2026, 8, 31)]["articles"] == ["18.4.i", "20.5.d"]
+    assert notes[date(2026, 6, 26)]["articles"] == ["58", "59"]
+    assert notes[date(2026, 1, 1)]["articles"] == ["2.1(a)-(d)"]
+    assert notes[date(2021, 8, 21)]["articles"] == ["11.a"]
+    assert notes[date(2029, 2, 21)]["articles"] == ["16.1"] and notes[date(2029, 2, 21)]["at_latest"]
+    assert not notes[date(2022, 1, 28)]["at_latest"] and not notes[date(2022, 1, 28)]["at_earliest"]
+    # rândurile care nu concordă își păstrează mențiunea, cu propriile trimiteri
+    assert notes[date(2022, 1, 28)]["latest_refs"] == ["154"] and notes[date(2022, 1, 28)]["earliest_refs"] == ["153.4"]
+    assert notes[date(2030, 1, 1)]["articles"] == ["9"] and notes[date(2030, 1, 1)]["unparsed"] == ["zz-9"]
+    # un cod necunoscut: apare în raport, iar cuvintele de după el nu sunt citite ca trimiteri
+    assert notes[date(2030, 2, 1)]["unparsed"] == ["{ANN}", "2"] and notes[date(2030, 2, 1)]["articles"] == ["1"]
+    assert notes[date(2030, 2, 1)]["recitals"] == ["13"]
+    assert notes[date(2030, 3, 1)]["unparsed"] == ["{ANN}", "2", "AND", "PT", "32020R1054"]
+    assert notes[date(2030, 3, 1)]["articles"] == ["3"] and notes[date(2030, 3, 1)]["amended_by"] == []
+    from pipeline import texts
+    assert texts.article_ro("34.1a") == "art. 34 alin. (1a)"
+    assert texts.article_ro("16.1(a)") == "art. 16 alin. (1) lit. (a)"
+    assert texts.article_ro("3.1(g)(vii)") == "art. 3 alin. (1) lit. (g) pct. (vii)"
+    assert texts.article_ro("16(1)") == "art. 16 pct. 1"  # un punct scris între paranteze
+    assert texts.article_ro("11.a") == "art. 11.a"
+    assert texts.article_ro("18.4.i") == "art. 18 alin. (4) lit. (i)"
+    assert texts.article_ro("2.1(a)-(d)") == "art. 2 alin. (1) lit. (a)-(d)"
+
+
+def test_quote_is_the_sentence_that_sets_the_date():
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    root = ET.fromstring(
+        '<html><body><div id="art_5"><div id="005.001"><p>(1) Statele membre asigură intrarea în vigoare a actelor '
+        'necesare pentru a se conforma prezentei directive până la 21 mai 2025. Prin derogare de la primul paragraf, '
+        'statele membre asigură până la 1 iulie 2024 intrarea în vigoare a actelor necesare pentru articolul 15e.</p>'
+        '</div></div></body></html>'
+    )
+    assert texts.quote(root, "5.1", date(2024, 7, 1)) == (
+        "Prin derogare de la primul paragraf, statele membre asigură până la 1 iulie 2024 intrarea în vigoare "
+        "a actelor necesare pentru articolul 15e.", "5.1")
+    assert texts.quote(root, "5.1", date(2025, 5, 21))[0].startswith("(1) Statele membre")
+    assert texts.quote(root, "5.1", date(2024, 1, 1)) is None  # nu e scrisă acolo: niciun citat, niciodată o presupunere
+    assert texts.quote(root, "7", date(2024, 7, 1)) is None
+    # un punct se citează din alineatul lui; un alineat inserat ("5.1a") nu este în textul original
+    assert texts.quote(root, "5.1(b)", date(2024, 7, 1))[0].startswith("Prin derogare")
+    assert texts.quote(root, "5.1a", date(2024, 7, 1)) is None
+    assert texts.article_ro("5.1") == "art. 5 alin. (1)" and texts.article_ro("26") == "art. 26"
+
+
+def test_default_deadline_skips_application_only_dates():
+    dates = [date(2023, 12, 31), date(2024, 1, 1), date(2024, 6, 30)]
+    notes = {date(2024, 1, 1): {"kinds": ["application"]}, date(2024, 6, 30): {"kinds": ["adoption"]}}
+    assert cellar.default_deadline(dates, DAY) == date(2024, 1, 1)
+    assert cellar.default_deadline(dates, DAY, notes) == date(2024, 6, 30)
+    only_application = {date(2024, 1, 1): {"kinds": ["application"]}}
+    assert cellar.default_deadline([date(2024, 1, 1)], DAY, only_application) == date(2024, 1, 1)  # varianta de rezervă
+
+
+def test_main_deadline_override_needs_reason_and_source():
+    entry = {"celex": "32019L0882", "main_deadline": date(2022, 6, 28)}
+    with pytest.raises(ValueError, match="niciun rezumat în limbaj simplu"):
+        content.summary(entry)
+    entry["main_deadline_reason"] = "termenul de adoptare (art. 31 alin. (1))"
+    assert content.summary(entry) is None
+    with pytest.raises(ValueError, match="main_deadline_source, checked"):
+        content.main_deadline_note(entry)
+    entry |= {"main_deadline_source": {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0882"},
+              "checked": date(2026, 10, 5)}
+    note = content.main_deadline_note(entry)
+    assert note.date == date(2022, 6, 28) and note.sources[0].retrieved == date(2026, 10, 5)
+
+
+def test_application_dates_alone_do_not_bring_a_directive_in():
+    # 2019/879: adoptare până la 28.12.2020; o dispoziție se aplică de la 1.1.2024. 2023/959 are un termen de adoptare a legilor naționale în 2024.
+    registry = {"32019L0879": [date(2020, 12, 28), date(2024, 1, 1)],
+                "32023L0959": [date(2023, 12, 31), date(2024, 1, 1), date(2024, 6, 30)],
+                "32023L2225": [date(2025, 11, 20)]}
+    notes = {"32019L0879": {date(2024, 1, 1): {"kinds": ["application"]}},
+             "32023L0959": {date(2024, 1, 1): {"kinds": ["application"]}, date(2024, 6, 30): {"kinds": ["adoption"]}}}
+    assert cellar.tracked(registry, notes, DAY) == ["32023L0959", "32023L2225"]
+
+
+def test_quote_drops_the_heading_and_marks_skipped_sentences():
+    # 2011/7 art. 12: data este la alin. (1) și (4); titlul și alin. (2)-(3) nu se citează.
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    root = ET.fromstring(
+        '<html><body><div id="art_12"><p class="oj-ti-art">Articolul 12</p><div><p class="oj-sti-art">Transpunere</p></div>'
+        '<div id="012.001"><p>(1) Statele membre adoptă actele până la 16 martie 2013. Ele comunică textele Comisiei.</p></div>\n'
+        '<div id="012.004"><p>(4) Statele membre decid dacă exclud contractele încheiate înainte de 16 martie 2013.</p></div>'
+        '</div></body></html>'
+    )
+    assert texts.quote(root, "12", date(2013, 3, 16)) == (
+        "(1) Statele membre adoptă actele până la 16 martie 2013. […] (4) Statele membre decid dacă exclud "
+        "contractele încheiate înainte de 16 martie 2013.", "12")
+
+
+def test_partial_dates_are_labelled_without_a_summary():
+    entry = {"celex": "32024L1275", "main_deadline": date(2026, 5, 29), "checked": date(2026, 11, 1),
+             "other_dates": {date(2025, 1, 1): {"label": "termen pentru art. 17 alin. (15)",
+                                                 "source": {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/"}}}}
+    record = {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/", "retrieved": date(2026, 10, 31)}
+    out = content.other_dates(entry, [date(2025, 1, 1), date(2026, 5, 29), date(2027, 1, 1)], date(2026, 5, 29), record)
+    assert [(o.date, o.label_ro) for o in out] == [
+        (date(2025, 1, 1), "termen pentru art. 17 alin. (15)"), (date(2027, 1, 1), content.UNEXPLAINED_DATE)]
+    assert out[0].sources[0].retrieved == date(2026, 11, 1)
+
+
+def test_cases_filed_under_the_wrong_directive_move():
+    from pipeline.run import refile_cases
+    rec = lambda n: {"infringementNumber": n}  # noqa: E731
+    raw = {
+        "31991L0031": {lang: {"totalRows": 2, "records": [rec("A"), rec("B")]} for lang in ("themis_ro", "themis_en")},
+        "31999L0031": {lang: {"totalRows": 1, "records": [rec("C")]} for lang in ("themis_ro", "themis_en")},
+    }
+    entries = {"31999L0031": {"cases_from": {"31991L0031": ["A"]}}}
+    assert refile_cases(raw, entries) == {"31999L0031": {"A": "31991L0031"}}
+    assert [r["infringementNumber"] for r in raw["31999L0031"]["themis_ro"]["records"]] == ["C", "A"]
+    assert raw["31991L0031"]["themis_en"]["totalRows"] == 1
+    assert refile_cases(raw, entries) == {}  # deja unde îi e locul: nimic de mutat
+    with pytest.raises(ValueError, match="la niciuna dintre cele două"):
+        refile_cases(raw, {"31999L0031": {"cases_from": {"31991L0031": ["Z"]}}})
+
+
+def test_quote_follows_the_cited_paragraph_to_the_named_article():
+    # 2023/1791: art. 36 alin. (1) trimite la „datele menționate la” art. 12 alin. (1); 15 mai 2024 e scris acolo.
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    root = ET.fromstring(
+        '<html><body>'
+        '<div id="art_12"><div id="012.001"><p>(1) Până la 15 mai 2024 și ulterior în fiecare an, statele membre '
+        'solicită operatorilor centrelor de date să publice informațiile.</p></div></div>'
+        '<div id="art_20"><div id="020.002"><p>(2) Până la 15 mai 2024, Comisia publică orientări.</p></div></div>'
+        '<div id="art_36"><div id="036.001"><p>(1) Statele membre asigură intrarea în vigoare a actelor necesare '
+        'pentru a se conforma articolului 12 alineatul (1) până la datele menționate la articolele respective.</p></div></div>'
+        '</body></html>'
+    )
+    q = texts.quote(root, "36.1", date(2024, 5, 15))
+    assert q == ("(1) Până la 15 mai 2024 și ulterior în fiecare an, statele membre solicită operatorilor centrelor "
+                 "de date să publice informațiile.", "12.1")  # art. 20 nu este numit în art. 36 alin. (1)
+
+
+def _home_report(raw, statuses):
+    from pipeline.models import DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    return DirectiveReport(directive=d, retrieved=DAY, statuses=list(statuses.values()))
+
+
+def test_home_band_counts_sum_to_the_directive_count(raw, statuses):
+    ctx = build.home_context([_home_report(raw, statuses)], {})
+    assert [st for st, _, _ in ctx["band"]] == build.WAFFLE_ORDER  # stadiile goale rămân: "0 la Curte" este un fapt
+    assert sum(n for _, _, n in ctx["band"]) == ctx["n"] == 1
+    assert sum(len(g["directives"]) for g in ctx["stage_rows"]) == 1
+    assert [s["code"] for s in ctx["states"]] == build.MATRIX_ORDER and ctx["states"][0]["name"] == "România"
+    assert ctx["n_more"] + ctx["n_fewer"] + ctx["n_same"] == 26
+
+
+def test_home_data_blob_has_one_record_per_directive(raw, statuses):
+    ctx = build.home_context([_home_report(raw, statuses)], {"15": "Mediu, consumatori și protecția sănătății"})
+    data = ctx["data"]
+    assert len(data["directives"]) == 1 and [c for c, _ in data["countries"]] == build.MATRIX_ORDER
+    rec = data["directives"][0]
+    assert rec["c"] == "32023L2225" and rec["d"] == "2025-11-20" and rec["r"] == "deadline"
+    assert len(rec["st"]) == 27 and len(rec["k"]) == 27  # câte o literă pe stat, în MATRIX_ORDER
+    assert set(rec["st"]) <= set(build.STAGE_LETTER.values()) and set(rec["k"]) <= set(build.KIND_LETTER.values())
+    assert rec["st"][0] == "R"  # România la aviz motivat, ca alte 15 state
+    assert rec["rm"] == 15 and len(rec["q"].split()) == len(set(rec["q"].split()))
+    text = str(build.json_data({"x": "<ș>&"}))
+    assert text == '{"x":"\\u003cș\\u003e\\u0026"}'  # UTF-8 păstrat, blocul nu se poate închide înainte de vreme
+
+
+def test_home_page_squares_carry_text_and_never_say_transpus(raw, statuses):
+    html = build.render_home(build._env(), [_home_report(raw, statuses)], {})
+    squares = html.split('<a class="sq ')[1:]
+    assert len(squares) == 1 and all('<span class="sr-only">' in sq for sq in squares)
+    assert "Creditele de consum (2023/2225), termen 20.11.2025, România: Aviz motivat" in squares[0]
+    assert 'id="stadiu-reasoned_opinion"' in html and 'href="#stadiu-reasoned_opinion"' in html
+    assert 'id="directive-data"' in html and 'static/frontpage.js' in html
+    assert "transpus" not in html.replace("este „transpusă”", "")  # metoda spune că nu o spunem niciodată
+
+
+def test_termen_rows_cover_every_directive_once():
+    def row(celex, deadline):
+        return {"celex": celex, "deadline": deadline, "year": deadline.year, "due": "past" if deadline < DAY else "future"}
+    rows = [row("a", date(1999, 1, 1)), row("b", date(2009, 12, 31)), row("c", date(2012, 5, 5)), row("d", date(2017, 1, 1)),
+            row("e", date(2018, 3, 3)), row("f", date(2020, 1, 1)), row("g", date(2026, 2, 2)), row("h", date(2026, 10, 4)),
+            row("i", date(2026, 12, 1))] + [row(f"j{i}", date(2028, 1, 1)) for i in range(5)] + [row("k", date(2029, 1, 1)), row("l", date(2031, 6, 1))]
+    groups = build.termen_rows(rows, DAY)
+    labels = [(g["label"], g["sub"]) for g in groups if not g.get("today")]
+    assert labels == [("Până în 2009", ""), ("2010–2017", ""), ("2018", ""), ("2020", ""), ("2026", "până azi"),
+                      ("2026", "de azi înainte"), ("2028", ""), ("2029–2031", "")]
+    assert [i for i, g in enumerate(groups) if g.get("today")] == [5]  # marcajul stă înaintea primului rând din viitor
+    seen = [r["celex"] for g in groups if not g.get("today") for r in g["directives"]]
+    assert sorted(seen) == sorted(r["celex"] for r in rows) and len(seen) == len(set(seen))
+    by_area = build.area_rows([dict(r, areas=["15"]) for r in rows[:3]] + [dict(r, areas=[]) for r in rows[3:5]], {"15": "Mediu"})
+    assert [(g["label"], len(g["directives"])) for g in by_area] == [("Mediu", 3), ("Fără domeniu înregistrat", 2)]
+
+
+def test_directive_due_before_the_window_is_tracked_while_a_case_is_open():
+    from pipeline import run
+    # 2023/958 (ETS aviație): singura dată, 31.12.2023, procedură deschisă de necomunicare. 2011/7 (întârzierea plăților,
+    # termen 16.03.2013): procedură deschisă de aplicare greșită INFR(2024)4004. 2016/1: nicio procedură deschisă.
+    bulk = {
+        "cellar_registry": _sparql([{"celex": "32023L0958", "d": "2023-12-31"},
+                                    {"celex": "32023L2225", "d": "2025-11-20"},
+                                    {"celex": "32011L0007", "d": "2013-03-16"},
+                                    {"celex": "32016L0001", "d": "2016-06-01"}]),
+        "cellar_date_notes": _sparql([]),
+        "themis_open_scan": {"scanned": "2026-10-07", "rule": run.SCAN_RULE, "asked": ["32011L0007", "32016L0001", "32023L0958"], "cases": {
+            "32023L0958": [{"number": "INFR(2024)0126", "state": "Romania", "type": "Non-communication of transposition measures for directives"}],
+            "32011L0007": [{"number": "INFR(2024)4004", "state": "Romania", "type": "Bad application of directives"}],
+        }},
+    }
+    assert run.select(bulk, DAY) == {"32023L2225": "deadline", "32023L0958": "open_case", "32011L0007": "open_case"}
+    uk = [{"number": "INFR(2024)0099", "state": "United Kingdom", "type": "Bad application of directives"}]
+    assert not themis.has_open_case(uk)
+    # O verificare săptămânală arhivată după regula din 2026-10-06 lista și procedurile închise.
+    bulk["themis_open_scan"] = {"scanned": "2026-10-06", "cases": {"32023L0958": [
+        {"number": "INFR(2024)0126", "state": "Romania", "open": False, "first": "2024-01-24"}]}}
+    assert run.select(bulk, DAY) == {"32023L2225": "deadline"}
+
+
+def test_scan_halves_batches_until_each_directive_stands_alone(monkeypatch):
+    has_case = {"32011L0007", "32019L1158"}
+    asked = []
+
+    def count(client, group):
+        asked.append(len(group))
+        return sum(c in has_case for c in group)
+
+    def fetch(client, celex, lang, **filters):
+        return {"pageNumber": 0, "pageSize": 500, "totalRows": 1, "records": [{
+            "infringementNumber": f"INFR-{celex}", "memberState": "Romania", "caseType": "Bad application of directives",
+            "activeInfringementCase": "Yes"}]}
+
+    monkeypatch.setattr(themis, "_count_open", count)
+    monkeypatch.setattr(themis, "fetch", fetch)
+    celexes = [f"3{2000 + i}L0001" for i in range(10)] + sorted(has_case) + [f"3{1990 + i}L0002" for i in range(100)]
+    out = themis.scan_open_cases(None, celexes)
+    assert set(out) == has_case
+    assert len(asked) < len(celexes) / 2
+
+
+def _archive_scan(raw: Path, day: str, scan: dict) -> None:
+    folder = raw / day / "_registry"
+    folder.mkdir(parents=True)
+    (folder / "themis_open_scan.json").write_text(json.dumps(scan))
+
+
+def test_failed_enforcement_scan_reuses_the_last_one(monkeypatch, tmp_path, capsys):
+    import httpx
+    from pipeline import run
+
+    def down(client, celexes):
+        raise httpx.HTTPStatusError("500", request=httpx.Request("POST", themis.ENDPOINT), response=httpx.Response(500))
+
+    monkeypatch.setattr(run, "RAW", tmp_path)
+    monkeypatch.setattr(themis, "scan_open_cases", down)
+    case = [{"number": "INFR(2024)4004", "state": "Romania", "type": "Bad application of directives"}]
+    _archive_scan(tmp_path, "2026-11-01", {"scanned": "2026-11-01", "rule": run.SCAN_RULE,
+        "asked": ["32011L0007", "31975L0442", "32000L0001"], "cases": {"32011L0007": case, "31975L0442": case}})
+    out = run._open_case_scan(None, ["32011L0007", "32000L0001", "32020L0001"], date(2026, 11, 9))
+    assert out["scanned"] == "2026-11-01"  # încă învechită: următoarea rulare verifică din nou
+    assert out["asked"] == ["32000L0001", "32011L0007"]  # despre 32020L0001 registrul n-a fost întrebat niciodată; rămâne așa
+    assert out["cases"] == {"32011L0007": case}  # numai directivele încă dorite
+    assert out["fallback"]["on"] == "2026-11-09"
+    assert "verificarea săptămânală A EȘUAT" in capsys.readouterr().out
+
+    # Prea veche sau nicio verificare anterioară: rularea se oprește ca înainte.
+    with pytest.raises(httpx.HTTPStatusError):
+        run._open_case_scan(None, ["32011L0007"], date(2026, 11, 1 + run.SCAN_FALLBACK_MAX_DAYS + 1))
+    monkeypatch.setattr(run, "RAW", tmp_path / "empty")
+    with pytest.raises(httpx.HTTPStatusError):
+        run._open_case_scan(None, ["32011L0007"], date(2026, 11, 9))
+
+
+def test_failed_enforcement_scan_boundaries(monkeypatch, tmp_path):
+    import httpx
+    from pipeline import run
+
+    def down(client, celexes):
+        raise httpx.ReadTimeout("The read operation timed out")  # 7 și 8 noiembrie 2026
+
+    monkeypatch.setattr(run, "RAW", tmp_path)
+    monkeypatch.setattr(themis, "scan_open_cases", down)
+    case = [{"number": "INFR(2024)4004", "state": "Romania", "type": "Bad application of directives"}]
+    _archive_scan(tmp_path, "2026-11-01", {"scanned": "2026-11-01", "rule": run.SCAN_RULE,
+        "asked": ["32011L0007"], "cases": {"32011L0007": case}})
+    # Veche de exact SCAN_FALLBACK_MAX_DAYS: încă refolosită.
+    out = run._open_case_scan(None, ["32011L0007"], date(2026, 11, 1 + run.SCAN_FALLBACK_MAX_DAYS))
+    assert out["cases"] == {"32011L0007": case} and out["scanned"] == "2026-11-01"
+    # O verificare recentă, completată pentru o directivă nouă: eșecul păstrează verificarea recentă, iar despre cea nouă registrul rămâne neîntrebat.
+    out = run._open_case_scan(None, ["32011L0007", "32020L0001"], date(2026, 11, 3))
+    assert out["scanned"] == "2026-11-01" and out["asked"] == ["32011L0007"] and "fallback" in out
+    # Arhivată ca verificarea zilei următoare, varianta de rezervă nu-i reînnoiește vechimea: când are 7 zile,
+    # următoarea rulare întreabă din nou despre fiecare directivă.
+    _archive_scan(tmp_path, "2026-11-09", run._open_case_scan(None, ["32011L0007"], date(2026, 11, 9)))
+    asked = []
+    monkeypatch.setattr(themis, "scan_open_cases", lambda client, celexes: asked.extend(celexes) or {})
+    out = run._open_case_scan(None, ["32011L0007", "32020L0001"], date(2026, 11, 10))
+    assert asked == ["32011L0007", "32020L0001"] and out["scanned"] == "2026-11-10" and "fallback" not in out
+
+
+def test_failed_enforcement_scan_does_not_reuse_a_scan_under_the_old_rule(monkeypatch, tmp_path):
+    import httpx
+    from pipeline import run
+
+    def down(client, celexes):
+        raise httpx.ReadTimeout("The read operation timed out")
+
+    monkeypatch.setattr(run, "RAW", tmp_path)
+    monkeypatch.setattr(themis, "scan_open_cases", down)
+    _archive_scan(tmp_path, "2026-11-01", {"scanned": "2026-11-01", "asked": [], "cases": {}})
+    with pytest.raises(httpx.ReadTimeout):
+        run._open_case_scan(None, ["32011L0007"], date(2026, 11, 9))
+
+
+def test_default_deadline_for_a_directive_with_only_application_dates_in_the_window():
+    # 2019/882: adoptare până la 28.06.2022; se aplică de la 28.06.2025 și 28.06.2027.
+    dates = [date(2022, 6, 28), date(2025, 6, 28), date(2027, 6, 28)]
+    notes = {date(2022, 6, 28): {"kinds": ["adoption"]}, date(2025, 6, 28): {"kinds": ["application"]},
+             date(2027, 6, 28): {"kinds": ["application"]}}
+    assert cellar.default_deadline(dates, DAY, notes) == date(2022, 6, 28)
+    assert cellar.default_deadline([date(2023, 12, 31)], DAY) == date(2023, 12, 31)  # nimic în perioada urmărită
+
+
+def test_court_decision_celex_from_case_number():
+    assert court.candidates("C-109/22") == ["62022CJ0109", "62022CO0109", "62022CB0109"]
+    assert court.candidates("C-103/00")[0] == "62000CJ0103"
+    assert court.candidates("C-26/99")[0] == "61999CJ0026"
+    found = {"62022CJ0109": {}, "62022CB0109": {}}
+    assert court.decision_for("C-109/22", found) == "62022CJ0109"  # o hotărâre înaintea unei ordonanțe
+    assert court.decision_for("C-389/26", found) is None
+
+
+def test_operative_part_is_quoted_and_labelled():
+    # C-109/22 (hotărârea din 14.12.2023, textul românesc din Cellar), scurtat.
+    plain = court.re.sub(r"\\s+", " ", (
+        "... Pentru aceste motive, Curtea (Camera a șasea) declară și hotărăște: "
+        "1) Prin neluarea măsurilor pe care le presupune executarea Hotărârii din 18 octombrie 2018, "
+        "România nu și-a îndeplinit obligațiile care îi revin în temeiul articolului 260 alineatul (1) TFUE. "
+        "2) Obligă România la plata către Comisia Europeană a unei penalități cu titlu cominatoriu în cuantum "
+        "de 600 de euro pe depozit de deșeuri și pe zi de întârziere. "
+        "3) Obligă România la plata către Comisia Europeană a unei sume forfetare în cuantum de 1500000 de euro. "
+        "4) Obligă România la plata cheltuielilor de judecată. von Danwitz Xuereb Ziemele "
+        "Pronunțată astfel în ședință publică la Luxemburg, la 14 decembrie 2023."
+    ))
+    points = court.operative_part(plain)
+    assert len(points) == 4 and points[0].startswith("Prin neluarea") and "(1) TFUE." in points[0]
+    assert points[3] == "Obligă România la plata cheltuielilor de judecată."
+    assert court.outcome(points) == "Curtea a constatat că statul nu și-a îndeplinit obligațiile"
+    assert [p[:40] for p in court.sanctions(points)] == [points[1][:40], points[2][:40]]
+
+
+def test_sanction_sums_are_parsed_from_the_operative_part():
+    aml = ["Obligă România la plata către Comisia Europeană a unei sume forfetare de 3000000 de euro.",
+           "Obligă România la plata cheltuielilor de judecată."]
+    (lump,) = court.parse_sanctions(aml, date(2020, 7, 16))
+    assert (lump.kind, lump.amount_eur, lump.per, lump.from_date) == ("lump_sum", 3_000_000, None, None)
+    landfills = [
+        "Obligă România la plata către Comisia Europeană a unei penalități cu titlu cominatoriu în cuantum de 600 de euro "
+        "pe depozit de deșeuri și pe zi de întârziere în aplicarea măsurilor necesare pentru a se conforma Hotărârii din "
+        "18 octombrie 2018, Comisia/România (C-301/17, EU:C:2018:846), începând de la data pronunțării prezentei hotărâri "
+        "și până la cea a executării complete a Hotărârii din 18 octombrie 2018, Comisia/România (C-301/17, EU:C:2018:846).",
+        "Obligă România la plata către Comisia Europeană a unei sume forfetare în cuantum de 1500000 de euro.",
+    ]
+    pen, lump = court.parse_sanctions(landfills, date(2023, 12, 14))
+    assert (pen.kind, pen.amount_eur, pen.per, pen.unit_ro, pen.from_date) == ("penalty", 600, "day", "depozit de deșeuri", date(2023, 12, 14))
+    assert pen.until_ro.startswith("executarea completă a Hotărârii din 18 octombrie 2018")
+    assert (lump.kind, lump.amount_eur) == ("lump_sum", 1_500_000) and lump.text_ro == landfills[1]
+    with pytest.raises(ValueError, match="nicio sumă"):
+        court.parse_sanctions(["Obligă România la plata unei sume forfetare."], date(2023, 12, 14))
+    assert build.eur(1_500_000) == "1\u00a0500\u00a0000\u00a0€" and build.zile_nr(1045) == "1\u00a0045 de zile"
+
+
+def _sanctions_report(raw, statuses):
+    """CCD2, cu avizul motivat al României transformat într-o sesizare pe care Curtea a soluționat-o: o sumă forfetară."""
+    from pipeline.models import CourtRuling, DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    ro = statuses["RO"]
+    case = ro.cases[0].model_copy(deep=True)
+    points = ["Prin neadoptarea actelor necesare, România nu și-a îndeplinit obligațiile.",
+              "Obligă România la plata către Comisia Europeană a unei sume forfetare de 3000000 de euro.",
+              "Obligă România la plata cheltuielilor de judecată."]
+    referral = Decision(date=date(2026, 1, 15), stage=Stage.referred, label_ro="Sesizarea Curții, art. 258/260(3) TFUE",
+                        court_case="C-1/26", court_ruling=CourtRuling(
+                            celex="62026CJ0001", kind="judgment", date=date(2026, 9, 1), ecli="ECLI:EU:C:2026:1",
+                            outcome_ro=court.outcome(points), operative_ro=points, sanctions_ro=court.sanctions(points),
+                            sanctions=court.parse_sanctions(points, date(2026, 9, 1)),
+                            sources=[Source(label="EUR-Lex, hotărârea Curții de Justiție în cauza C-1/26",
+                                            url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62026CJ0001", retrieved=DAY)]))
+    case.decisions.append(referral)
+    ro = ro.model_copy(update={"cases": [case], "stage": Stage.referred})
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+    return report, case
+
+
+def _sanctions(case):
+    from pipeline.content import Sanctions
+    return Sanctions(**{
+        "checked": DAY,
+        "register_source": {"label": "Comisia Europeană, registrul deciziilor", "url": "https://ec.europa.eu/implementing-eu-law/", "retrieved": DAY},
+        "parameters": {"checked": DAY, "penalty_rate_eur_per_day": 3560, "lump_sum_rate_eur_per_day": 1190, "n_factor_ro": "0,53",
+                       "minimum_lump_sum_eur": 1761000,
+                       "values_source": {"label": "C/2026/1653", "url": "https://eur-lex.europa.eu/x", "retrieved": DAY},
+                       "method_source": {"label": "Comunicarea din 2023", "url": "https://eur-lex.europa.eu/y", "retrieved": DAY},
+                       "overview_source": {"label": "Comisia, sancțiuni", "url": "https://commission.europa.eu/z", "retrieved": DAY}},
+        "cases": [{"court_case": "C-1/26", "celex": "32023L2225", "case": case.number, "lead_ro": "3 milioane de euro în 2026",
+                   "short_ro": "creditele de consum", "about": "Despre ce a fost cauza.", "payment_note": "Intră aici, cu legătură."}],
+    })
+
+
+def test_sanctions_page(raw, statuses):
+    report, case = _sanctions_report(raw, statuses)
+    sanctions = _sanctions(case)
+    ctx = build.sanctions_context([report], {}, sanctions)
+    assert ctx["lump_total"] == 3_000_000 and ctx["judgments"] == [date(2026, 9, 1)] and ctx["penalties"] == []
+    assert [s["code"] for s in ctx["strip"]] == build.MATRIX_ORDER and len(ctx["strip"]) == 27 and ctx["n_with"] == 0
+    (sheet,) = ctx["sheets"]
+    assert [r["kind"] for r in sheet["road"]] == ["term", "ce", "ce", "ce", "judgment", "pay"]
+    assert sheet["road"][0]["date"] == date(2025, 11, 20) and sheet["road"][-1]["title"].startswith("Nicio sursă oficială publicată")
+    assert sheet["points"] == [2] and sheet["number"] == "Directiva (UE) 2023/2225"
+    html = build._env().get_template("sanctiuni.html").render(root="../", **ctx)
+    assert html.count('class="cal-pay"') == 1  # câte un rând „plata” pentru fiecare hotărâre
+    assert "amendă" not in html and "transpus" not in html
+    assert 'class="states tilemap"' in html and html.count('<abbr title=') == 27 and '<abbr title="România" class="is-ro">RO</abbr>' in html
+    # Fiecare bloc cu cifre are rândul lui de sursă: foaia, banda, lista celor în curs, parametrii.
+    for marker in ('<article class="sheet"', 'class="states tilemap"', '<ol class="pend">', 'class="keyfacts params"'):
+        block = html.split(marker, 1)[1].split("</section>", 1)[0]
+        assert 'class="src-line"' in block, marker
+    info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
+    assert info.count('<i class="u"></i>') == 30 and "amendă" not in info
+    assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271"})()) == "Directiva 91/271/CEE"
+
+
+def test_infographics_render_from_the_data(raw, statuses):
+    report, case = _sanctions_report(raw, statuses)
+    env = build._env()
+    card = env.get_template("infografic-card.html").render(root="../../", **build.card_context(report))
+    assert card.count('class="tile ') == 27 and card.count("is-ro") == 1 and "România:" in card
+    timing = build.timing_context([report], DAY)
+    assert sum(len(b["rows"]) for b in timing["buckets"]) == timing["total"]
+    assert [b["key"] for b in timing["buckets"]][-1] == "none"
+    env.get_template("infografic-intarziere.html").render(root="../", **timing)
+    procs = build.procedures_context([report], DAY)
+    assert len(procs["cases"]) == 1 and procs["n_closed"] + procs["n_open"] == 1
+    assert procs["years"][0][0] == case.decisions[0].date.year
+    env.get_template("infografic-proceduri.html").render(root="../", **procs)
+    glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
+    overview = build.overview_context([report], {}, glossary)
+    assert [z[2] for z in overview["zones"]] and sum(z[2] for z in overview["zones"]) == overview["n"]
+    for name, h in (("infografic-scurt.html", 1080), ("infografic-stadii.html", 1440)):
+        html = env.get_template(name).render(root="../", w=1080, h=h, **overview)
+        assert "transpus" not in html
+    assert html.count('class="step"') == 7
+
+
+def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
+    report, _ = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
+    ctx = build.methodology_context([report], glossary, date(2026, 10, 1))
+    assert ctx["n"] == 1 and sum(ctx["by_reason"].values()) == 1 and ctx["window"][0] == date(2024, 1, 1)
+    assert [st for st, _, _ in ctx["stages"]] == build.WAFFLE_ORDER and len(ctx["stages"]) == len(Stage)
+    html = build._env().get_template("metodologie.html").render(root="../", **ctx)
+    # Fiecare stadiu cu eticheta lui oficială și textul din glosar, fiecare tip de procedură, data ultimei verificări săptămânale.
+    for st, label, g in ctx["stages"]:
+        assert f'<span class="pill st-{st.value}">{label}</span>' in html and str(escape(g.explain)) in html
+    assert all(kind in html for kind in ctx["kinds_ro"]) and "ultima verificare: 1 octombrie 2026" in html
+    # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
+    # au un rând de sursă (celelalte descriu site-ul însuși).
+    anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
+    assert len(anchors) == 13 and all(f'<h2 id="{a}">' in html for a in anchors)
+    for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
+        section = html.split(f'<h2 id="{a}">', 1)[1].split("</section>", 1)[0]
+        assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> \((preluat|verificat) la \d\d\.\d\d\.\d{4}\)', section), a
+    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu">', 1)[1].split("<h3>", 1)[0]
+    # România față de majoritate: cele trei numere ale primei pagini într-o propoziție care se citește fără script.
+    cmp = build.home_context([report], {})["compare_counts"]
+    assert ctx["compare_counts"] == cmp and sum(cmp.values()) == 1
+    assert (f"La 4 octombrie 2026, din 1 directivă urmărită, România este „înainte” la {cmp['ahead']}, „la fel” la {cmp['same']} "
+            f"și „în urmă” la {cmp['behind']}.") in html
+    # Singurul "transpus" de pe pagină este propoziția care spune că site-ul nu îl spune niciodată.
+    assert html.count("transpus") == html.count("„transpusă”") + html.count("transpusă complet și corect") == 2
+    assert 'href="../metodologie/" aria-current="page"' in html
+    # Singura directivă din datele de test: rezumat scris de mână, titlu românesc, nicio procedură mutată, urmărită după termen.
+    assert (ctx["n_human"], ctx["n_auto"], ctx["n_none"], ctx["n_english"], ctx["n_refiled"]) == (1, 0, 0, 0, 0)
+    assert "1 rezumat este scris de mână" in html and "automat, de un model AI" not in html
+    assert "titlu în română" not in html and "Excepția de la regulă" not in html and "rămân în listă printr-un termen" not in html
+
+    # Nicio dată a verificării săptămânale, o directivă încă fără rezumat, una cu titlu englezesc, o procedură mutată de mână.
+    bare = report.model_copy(deep=True)
+    bare.directive.summary, bare.directive.title_in_english, bare.directive.tracked_reason = None, True, "open_case"
+    next(c for s in bare.statuses for c in s.cases).filed_under = "31991L0031"
+    ctx = build.methodology_context([report, bare], glossary, None)
+    assert (ctx["n"], ctx["n_human"], ctx["n_none"], ctx["n_english"], ctx["n_refiled"]) == (2, 1, 1, 1, 1)
+    assert ctx["by_reason"]["deadline"] == ctx["by_reason"]["open_case"] == 1 and ctx["by_reason"]["partial"] == 0
+    html = build._env().get_template("metodologie.html").render(root="../", **ctx)
+    assert "(ultima verificare:" not in html and "1 directivă nu are încă rezumat" in html
+    assert "1 directivă veche nu are titlu în română" in html and "Excepția de la regulă" in html and "1 cauză trecută în registru la o altă directivă" in html
+
+
+def test_struck_off_case_is_labelled():
+    # C-455/22: ordonanța din 17.01.2024, publicată numai ca anunț (CB).
+    plain = ("Ordonanța președintelui Camerei a șaptea din 17 ianuarie 2024 – Comisia Europeană/România "
+             "(Cauza C-455/22) Limba de procedură: româna Președintele Camerei a șaptea a dispus radierea cauzei. ( 1 ) JO C 318")
+    points = court.operative_part(plain)
+    assert points == ["Președintele Camerei a șaptea a dispus radierea cauzei."]
+    assert court.outcome(points) == "Cauza a fost radiată din registrul Curții, fără hotărâre"
+    assert court.sanctions(points) == []
+
+
+
+
+@pytest.mark.parametrize("labels, first_only", [
+    (["Sesizarea Curții, art. 258 TFUE"], True),  # numai art. 258: nicio sumă la o primă sesizare
+    (["Sesizarea Curții, art. 258/260(3) TFUE"], False),  # necomunicare: sume cerute deja
+    # O decizie ulterioară care păstrează stadiul nu numește articolul; sesizarea a cerut totuși sume.
+    (["Sesizarea Curții, art. 258/260(3) TFUE", "Adaptarea sancțiunilor financiare"], False),
+])
+def test_pending_first_referral_with_or_without_sums(raw, statuses, labels, first_only):
+    report, case = _sanctions_report(raw, statuses)
+    ro = next(s for s in report.statuses if s.country == "RO")
+    other = case.model_copy(deep=True, update={"number": "INFR(2026)9999"})
+    # Numai sesizarea are numărul de la Curte, ca în registru (BG INFR(2024)0150, verificat la 2026-10-31).
+    other.decisions[-1:] = [Decision(date=date(2026, 3, 2 + i), stage=Stage.referred, label_ro=label,
+                                     court_case="C-2/26" if label.startswith("Sesizarea") else None)
+                            for i, label in enumerate(labels)]
+    ro = ro.model_copy(update={"cases": [case, other]})
+    report = report.model_copy(update={"statuses": [ro if s.country == "RO" else s for s in report.statuses]})
+    ctx = build.sanctions_context([report], {}, _sanctions(case))
+    assert [(p["court_case"], p["date"]) for p in ctx["pending"]] == [("C-2/26", date(2026, 3, 2))]
+    assert ctx["pending_first_only"] is first_only and [p["sums_first"] for p in ctx["pending"]] == [not first_only]
+
+
+def test_pending_tile_counts_add_up():
+    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Cauze la Curte acum")[1].split("</small>")[0]
+    from jinja2 import Environment
+    t = Environment().from_string(tile.split("<small>", 1)[1])
+    pending = [{"second": True, "sums_first": False}, {"second": False, "sums_first": True},
+               {"second": False, "sums_first": False}, {"second": False, "sums_first": False}]
+    assert t.render(pending=pending, pending_first_only=False) == (
+        "1 la a doua sesizare (art. 260 alin. (2) TFUE), 1 la prima sesizare cu cerere de sume (art. 260 alin. (3) TFUE), "
+        "2 la prima sesizare în temeiul art. 258 TFUE")
+
+
+def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
+    """Răspunsul vine înaintea rezumatului (pe telefon, secțiunea celor 27 de state începe cam cu un ecran mai jos) și
+    nu se mai spune o dată deasupra hărții: o propoziție, stadiul României și câte state îl au."""
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    report = _home_report(raw, statuses)
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+    assert html.count('class="ro-now"') == 1
+    assert html.index("</h1>") < html.index('class="ro-now"') < html.index('class="lead"') < html.index('id="eu-h"')
+    sentence = re.sub(r"<[^>]+>", "", re.search(r'<p class="ro-now">(.*?)</p>', html, re.S)[1])
+    ro = statuses["RO"]
+    peers = sum(s.stage == ro.stage for s in statuses.values()) - 1
+    assert peers > 0 and sentence == f"România: {ro.stage_label_ro}, împreună cu încă {build.cate(peers, 'stat', 'state')}."
+    assert '<p class="prose">Apasă un stat pe hartă' in html and '<p class="prose">România:' not in html
+    # Singură la stadiul ei: cealaltă formulare, tot o propoziție.
+    alone = report.model_copy(update={"statuses": [s if s.country == "RO" else s.model_copy(update={"stage": Stage.not_due})
+                                                    for s in report.statuses]})
+    assert ro.stage != Stage.not_due  # datele de test: România are o procedură deschisă, celelalte sunt mutate în altă parte
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(alone, glossary, {}))
+    sentence = re.sub(r"<[^>]+>", "", re.search(r'<p class="ro-now">(.*?)</p>', html, re.S)[1])
+    assert sentence == f"România: {ro.stage_label_ro}, singurul stat în această situație."
+
+
+def test_withdrawn_referral_reads_as_withdrawn_on_the_directive_page(raw, statuses):
+    # Retragerea din registru ("Desistare") nu are număr de la Curte; încheie sesizarea dinaintea ei.
+    # Forma lui SI C-357/15 (2012/19): retrasă, nicio ordonanță publicată în EUR-Lex (verificat la 2026-11-01).
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    referral = Decision(date=date(2026, 2, 1), stage=Stage.referred, label_ro="Sesizarea Curții, art. 258 TFUE",
+                        court_case="C-9/26")
+    desist = Decision(date=date(2026, 3, 1), stage=Stage.reasoned_opinion, label_ro="Desistare", withdraws_referral=True)
+    for decisions, withdrawn in [([referral], False), ([referral, desist], True)]:
+        other = case.model_copy(deep=True, update={"number": "INFR(2026)0009", "decisions": case.decisions[:2] + decisions})
+        assert (build.withdrawal(other, other.decisions[2]) is not None) is withdrawn
+        ro = next(s for s in report.statuses if s.country == "RO").model_copy(update={"cases": [other]})
+        rep = report.model_copy(update={"statuses": [ro if s.country == "RO" else s for s in report.statuses]})
+        html = build._env().get_template("directive.html").render(root="../../", **build._context(rep, glossary, {}))
+        assert ("Comisia și-a retras acțiunea de la Curte la 01.03.2026" in html) is withdrawn
+        assert ("Nicio hotărâre sau ordonanță a Curții în cauza C-9/26" in html) is not withdrawn
+        # Lista cauzelor României de la Curte spune la fel; o cauză retrasă nu este o anomalie de tipul „deschisă după Curte”.
+        assert ("Comisia și-a retras acțiunea de la Curte la 01.03.2026 („Desistare”, în registrul Comisiei); "
+                "nicio ordonanță publicată" in html) is withdrawn
+        assert ("nicio hotărâre sau ordonanță publicată în EUR-Lex" in html) is not withdrawn
+        assert "figurează în continuare ca deschisă" not in html
+    # Retrasă după ordonanța Curții: se arată ordonanța, nu retragerea.
+    ruled = referral.model_copy(update={"court_ruling": case.decisions[-1].court_ruling})
+    other = case.model_copy(deep=True, update={"number": "INFR(2026)0009", "decisions": case.decisions[:2] + [ruled, desist]})
+    ro = next(s for s in report.statuses if s.country == "RO").model_copy(update={"cases": [other]})
+    rep = report.model_copy(update={"statuses": [ro if s.country == "RO" else s for s in report.statuses]})
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(rep, glossary, {}))
+    assert "și-a retras" not in html and "Cauza C-9/26 s-a încheiat prin hotărârea Curții" in html
+
+
+def test_withdrawal_stops_at_the_next_referral():
+    first = Decision(date=date(2020, 1, 1), stage=Stage.referred, label_ro="Sesizarea Curții", court_case="C-1/20")
+    letter = Decision(date=date(2021, 1, 1), stage=Stage.fines, label_ro="Punere în întârziere, art. 260")
+    second = Decision(date=date(2022, 1, 1), stage=Stage.fines, label_ro="Sesizarea Curții, art. 260", court_case="C-2/22")
+    desist = Decision(date=date(2023, 1, 1), stage=Stage.fines, label_ro="Desistare", withdraws_referral=True)
+    case = Case(number="INFR(2019)0001", country="RO", title="t", active=True, kind=CaseKind.non_communication,
+                kind_ro="x", decisions=[first, letter, second, desist])
+    assert build.withdrawal(case, first) is None and build.withdrawal(case, second) is desist
+    with pytest.raises(ValueError):
+        build.withdrawal(case, first.model_copy())
+
+
+def test_english_title_filed_as_romanian_is_marked_english():
+    # Cellar întoarce titlul englezesc al 92/13 drept titlul ei românesc.
+    raw = {"results": {"bindings": [{"title": {"value": "Council Directive 92/13/EEC of 25 February 1992 coordinating the laws"}}]}}
+    assert cellar.parse_title(raw) == ("Council Directive 92/13/EEC of 25 February 1992 coordinating the laws", True)
+
+
+def test_card_title_size_steps_down_with_length():
+    from pipeline.build import CARD_TITLE_SIZES, card_title_px
+    sizes = [card_title_px(" ".join(["cuvânt"] * n)) for n in range(2, 80, 2)]  # cuvinte, așa cum le rupe browserul pe rânduri
+    assert sizes[0] == CARD_TITLE_SIZES[0]
+    assert sizes == sorted(sizes, reverse=True)
+    assert sizes[-1] == CARD_TITLE_SIZES[-1]  # cam 550 de caractere: cea mai mică mărime
+
+
+def test_card_title_leaves_room_for_a_long_stage_pill():
+    # Eticheta de sancționare ia un al treilea rând sub titlu: titlul primește un buget mai mic, celelalte nu.
+    from pipeline.build import CARD_TITLE_HEIGHT, REG_CARD_TITLE_HEIGHT, card_title_height
+    from pipeline.models import STAGE_LABEL_RO
+    for st, label in STAGE_LABEL_RO.items():
+        h = card_title_height(CARD_TITLE_HEIGHT, label)
+        assert h == (CARD_TITLE_HEIGHT - 34 if st == Stage.fines else CARD_TITLE_HEIGHT), st
+    assert card_title_height(REG_CARD_TITLE_HEIGHT, STAGE_LABEL_RO[Stage.fines]) < REG_CARD_TITLE_HEIGHT
+
+
+def test_qualifier_without_reference_reported_only_when_lost():
+    fd = "http://publications.europa.eu/resource/authority/fd_361"
+    kept = cellar.parse_date_notes(_sparql([
+        {"d": "2020-12-28", "note": f"{{AU+TARD|{fd}/AU}}"},
+        {"d": "2020-12-28", "note": f"{{AU+TARD|{fd}/AU}} {{ART|{fd}/ART}} 5"},
+    ]))[date(2020, 12, 28)]
+    assert kept["at_latest"] and not kept["unparsed"]
+    lost = cellar.parse_date_notes(_sparql([
+        {"d": "2020-12-28", "note": f"{{AU+TARD|{fd}/AU}}"},
+        {"d": "2020-12-28", "note": f"{{V|{fd}/V}} {{ART|{fd}/ART}} 5"},
+    ]))[date(2020, 12, 28)]
+    assert not lost["at_latest"] and lost["unparsed"] == ["{o mențiune pe un rând fără trimitere}"]
+
+
+def test_english_title_variants_are_recognised():
+    for t in ("First Council Directive 68/151/EEC", "Commission Implementing Directive (EU) 2020/177",
+              "European Parliament and Council Directive 94/62/EC", "Commission Delegated Directive (EU) 2023/1"):
+        assert cellar.ENGLISH_TITLE.match(t), t
+    assert not cellar.ENGLISH_TITLE.match("Directiva (UE) 2023/2225 a Parlamentului European")
+
+
+def test_title_from_romanian_text():
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    page = lambda *ps: ET.fromstring("<body>" + "".join(f"<p>{p}</p>" for p in ps) + "</body>")
+    root = page("DIRECTIVA 92/13/CEE A CONSILIULUI", "din 25 februarie 1992", "privind coordonarea actelor")
+    assert texts.title(root) == "Directiva 92/13/CEE a Consiliului din 25 februarie 1992 privind coordonarea actelor"
+    # așezat altfel (doi autori sau niciun rând de subiect după dată): mai bine niciun titlu decât unul greșit
+    assert texts.title(page("DIRECTIVA 2000/1/CE A PARLAMENTULUI EUROPEAN ȘI A CONSILIULUI", "din 1 ianuarie 2000", "privind x")) is None
+    assert texts.title(page("DIRECTIVA 92/13/CEE A CONSILIULUI", "din 25 februarie 1992", "CONSILIUL COMUNITĂȚILOR")) is None
+    assert texts.title(None) is None
+
+
+def test_english_directive_text_link_passes_the_format_check():
+    assert build.EURLEX_URL.match("https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31975L0442")
+    assert not build.EURLEX_URL.match("https://eur-lex.europa.eu/legal-content/EN/LSU/?uri=CELEX:31975L0442")
+
+
+AUTO = {"celex": "32023L2225", "basis": "sinteza", "checked": "2026-11-01",
+        "text": "Prima propoziție. A doua propoziție.",
+        "sources": [{"label": "EUR-Lex, sinteza oficială", "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225"}]}
+
+
+def test_auto_summaries_load_and_reject_bad_entries(tmp_path):
+    f = tmp_path / "summaries.yaml"
+    f.write_text(yaml.safe_dump([AUTO]))
+    s = content.load_auto_summaries(f)["32023L2225"]
+    assert s.reviewed == "auto" and s.basis == "sinteza" and s.checked == date(2026, 11, 1)
+    for bad, why in (([AUTO, AUTO], "de două ori"), ([{**AUTO, "sources": []}], "nu are sursă"),
+                     ([{k: v for k, v in AUTO.items() if k != "basis"}], "nu are basis")):
+        f.write_text(yaml.safe_dump(bad))
+        with pytest.raises(ValueError, match=why):
+            content.load_auto_summaries(f)
+
+
+def test_the_content_files_no_other_test_opens_load():
+    """Fiecare rulare le citește pe aceste două așa cum sunt, iar unul care nu se poate citi o oprește. Niciun alt test nu le deschidea:
+    rezumatul pentru 2026/2610 avea două puncte într-un text fără ghilimele (2026-11-27) și numai rularea zilnică ar fi semnalat."""
+    assert content.load_auto_summaries(CONTENT / "summaries.yaml")
+    assert content.load_sanctions(CONTENT / "sanctiuni.yaml").cases
+
+
+def test_a_summary_in_both_files_fails(raw, tmp_path):
+    f = tmp_path / "summaries.yaml"
+    f.write_text(yaml.safe_dump([AUTO]))
+    auto = content.load_auto_summaries(f)["32023L2225"]
+    with pytest.raises(ValueError, match="atât în content/directives\\.yaml, cât și"):
+        make_directive(ENTRY, raw, DAY, auto_summary=auto)
+    d = make_directive(None, raw, DAY, "32023L2225", auto_summary=auto)
+    assert d.summary.reviewed == "auto"
+
+
+def test_summary_of_a_directive_no_longer_tracked_is_reported_not_fatal(capsys):
+    from pipeline.run import report_untracked
+    assert report_untracked({"31975L0442": 1, "32023L2225": 2}, {"32023L2225": 0}) == ["31975L0442"]
+    assert capsys.readouterr().out == "31975L0442: rezumat în content/summaries.yaml; actul nu mai este urmărit\n"
+
+
+def test_name_from_the_printed_92_13_title():
+    title = ("Directiva 92/13/CEE a Consiliului din 25 februarie 1992 privind coordonarea actelor cu putere de lege și "
+             "actelor administrative referitoare la aplicarea normelor comunitare cu privire la procedurile de achiziții "
+             "publice ale entităților care desfășoară activități în sectoarele apei, energiei, transporturilor și "
+             "telecomunicațiilor")
+    name = cellar.short_name(title)
+    assert name.startswith("Coordonarea actelor cu putere de lege") and name.endswith("transporturilor și telecomunicațiilor")
+
+
+def test_summary_archive_appears_only_when_complete(tmp_path, monkeypatch):
+    from pipeline import lsu
+    monkeypatch.setattr(lsu, "FOLDER", tmp_path)
+
+    class Resp:
+        def __init__(self, content, status=200): self.content, self.status_code = content, status
+        def raise_for_status(self): pass
+        def json(self): return {"results": {"bindings": [{"c": {"value": c}, "i": {"value": u}}
+                                                         for c, u in (("32019L2161", "a"), ("32019L2161", "b"), ("*", "c"))]}}
+
+    class Client:
+        def post(self, *a, **k): return Resp(b"")
+        def get(self, url, **k): return Resp(b"<html>" + url.encode())
+
+    kept = tmp_path / "32023L2225.1.ron.xhtml.gz"
+    kept.write_bytes(b"arhivat mai devreme")  # arhiva altei directive: un CELEX ciudat din răspuns nu o atinge niciodată
+    write, written = Path.write_bytes, []
+
+    def disk_fails_on_the_second_file(self, data):
+        written.append(self)
+        if len(written) == 2:
+            raise OSError("disc plin")
+        return write(self, data)
+
+    monkeypatch.setattr(Path, "write_bytes", disk_fails_on_the_second_file)
+    with pytest.raises(OSError):
+        lsu.fetch_missing(Client(), ["32019L2161"])
+    assert not lsu.archived("32019L2161")  # primul fișier a fost scris, dar nu sub un nume care îl marchează ca terminat
+    monkeypatch.setattr(Path, "write_bytes", write)
+    rename, renamed = Path.rename, []
+
+    def rename_fails_after_the_first(self, target):
+        renamed.append(self)
+        if len(renamed) == 2:
+            raise OSError("întrerupt")
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", rename_fails_after_the_first)
+    with pytest.raises(OSError):
+        lsu.fetch_missing(Client(), ["32019L2161"])
+    assert not lsu.archived("32019L2161")  # un fișier redenumit, dar nu primul: încă neterminat
+    monkeypatch.setattr(Path, "rename", rename)
+    (tmp_path / "32019L2161.3.ron.xhtml.gz").write_bytes(b"dintr-o rulare mai veche")  # un fișier ulterior fără primul
+    assert lsu.fetch_missing(Client(), ["32019L2161", "32019L2161"]) == ["32019L2161"]  # listat de două ori, făcut o dată
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "32019L2161.1.ron.xhtml.gz", "32019L2161.2.ron.xhtml.gz", kept.name]  # nimic învechit păstrat, nimic altceva pierdut
+
+
+def test_mae_claims_render_under_romanias_cases(raw, statuses):
+    """Raportarea MAE este citată cu raportul, rândul și data preluării; notele spun când procedura a ieșit din
+    anexă, când a decis Comisia după raport și când a clasat cauza."""
+    from pipeline.models import DirectiveReport, MaeClaim
+    d = make_directive(ENTRY, raw, DAY)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    src = Source(label="MAE, Anexa nr. 2 la Raportul privind reprezentarea – 31 martie 2026",
+                 url="https://www.mae.ro/node/68149", retrieved=date(2026, 11, 11))
+    base = statuses["RO"].cases[0]
+
+    def claim(edition, **kw):
+        return MaeClaim(edition=edition, row=4, claim="Transpunere totală",
+                        note_ro="Toate măsurile naționale de transpunere au fost comunicate Comisiei.",
+                        stage_ro="Etapa I", latest_edition=date(2026, 9, 30), sources=[src], **kw)
+
+    closed = Decision(date=date(2026, 10, 1), stage=Stage.case_closed, label_ro="Clasarea cauzei")
+    cases = [
+        base.model_copy(deep=True, update={"number": "INFR(2026)0001", "mae": claim(date(2026, 9, 30))}),
+        base.model_copy(deep=True, update={"number": "INFR(2026)0002", "mae": claim(date(2026, 3, 31), decided_after=True)}),
+        base.model_copy(deep=True, update={"number": "INFR(2026)0003", "active": False, "decisions": [*base.decisions, closed],
+                                           "mae": claim(date(2026, 9, 30), decided_after=True)}),
+    ]
+    ro = statuses["RO"].model_copy(update={"cases": cases})
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+    blocks = re.findall(r'<div class="mae-claim">(.*?)</div>', html, re.S)
+    assert len(blocks) == 3
+    assert all("„Transpunere totală” — „Toate măsurile naționale de transpunere au fost comunicate Comisiei.”" in b
+               and "rândul 4, preluat la 11.11.2026" in b for b in blocks)
+    assert "nu mai figurează" not in blocks[0] and "după data raportului" not in blocks[0]
+    assert "nu mai figurează în rapoartele MAE ulterioare preluate de noi (cel mai recent: 30 septembrie 2026)" in blocks[1]
+    assert "Comisia a luat o decizie în această procedură după data raportului" in blocks[1]
+    assert "Comisia a clasat cauza după data raportului" in blocks[2]
+    assert "Este raportarea MAE, citată" in html and "Guvern" not in " ".join(blocks)
+    # Celelalte state nu primesc niciodată o raportare MAE.
+    assert html.count('class="mae-claim"') == 3
+
+
+def test_cellar_chunks_fit_the_body_limit():
+    # Load balancer-ul Cellar răspunde cu 403 la un corp POST de aproximativ 8 KB (2026-11-12).
+    celexes = [f"3202{i % 10}L{i:04d}" for i in range(400)]
+    parts = cellar.chunks(cellar.bulk_date_notes_query, celexes)
+    assert [c for part in parts for c in part] == celexes  # nimic pierdut, ordinea păstrată
+    assert all(cellar.body_size(cellar.bulk_date_notes_query(p)) <= cellar.MAX_BODY for p in parts)
+    assert max(len(p) for p in parts) < 150  # vechea bucată fixă de 150 este acum prea lungă
+    assert all(len(p) <= 10 for p in cellar.chunks(cellar.bulk_date_notes_query, celexes, size=10))
+
+
+def test_cellar_refuses_an_oversized_query():
+    with pytest.raises(ValueError, match="depășește limita endpoint-ului"):
+        cellar.run_query(None, "#" + "x" * cellar.MAX_BODY)
+
+
+def _cellar_client(answers):
+    """Un client ale cărui POST-uri primesc, pe rând, `answers`: o excepție de ridicat sau un cod HTTP."""
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        a = answers[len(calls) - 1]
+        if isinstance(a, Exception):
+            raise a
+        return httpx.Response(a, json={"head": {}, "results": {"bindings": []}})
+
+    return httpx.Client(transport=httpx.MockTransport(handler)), calls
+
+
+def test_cellar_retries_a_slow_or_failing_endpoint(monkeypatch):
+    # 2026-11-13: o interogare a măsurilor a depășit timpul după 180 s și a oprit rularea zilnică.
+    waits = []
+    monkeypatch.setattr(cellar.time, "sleep", waits.append)
+    assert cellar.RETRY_STATUS == {429, 500, 502, 503, 504}
+    client, calls = _cellar_client([httpx.ReadTimeout("slow"), 503, httpx.ConnectError("reset"), 200])
+    assert cellar.run_query(client, "SELECT 1") == {"head": {}, "results": {"bindings": []}}
+    assert len(calls) == 4 and waits == [15, 30, 60]
+
+
+@pytest.mark.parametrize("status", sorted(cellar.QUERY_RETRY_STATUS))
+def test_cellar_retries_each_transient_status(monkeypatch, status):
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: None)
+    client, calls = _cellar_client([status, 200])
+    cellar.run_query(client, "SELECT 1")
+    assert len(calls) == 2
+
+
+def test_cellar_gives_up_after_the_last_retry(monkeypatch):
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: None)
+    client, calls = _cellar_client([httpx.ReadTimeout("slow")] * cellar.RETRIES)
+    with pytest.raises(httpx.ReadTimeout):
+        cellar.run_query(client, "SELECT 1")
+    assert len(calls) == cellar.RETRIES
+
+
+def test_cellar_query_fails_on_a_status_that_stays_retryable(monkeypatch):
+    waits = []
+    monkeypatch.setattr(cellar.time, "sleep", waits.append)
+    client, calls = _cellar_client([503] * cellar.RETRIES)
+    with pytest.raises(httpx.HTTPStatusError):
+        cellar.run_query(client, "SELECT 1")
+    assert len(calls) == cellar.RETRIES and waits == [15, 30, 60]
+
+
+def test_cellar_query_retries_a_stray_403_or_406(monkeypatch):
+    # 2026-11-17: un 403 simplu la interogarea listei directivelor; 2026-11-19: un 406 la o interogare pentru Curte. Amândouă au trecut la
+    # următoarea rulare. Un corp prea mare nu ajunge niciodată la endpoint (test_cellar_refuses_an_oversized_query).
+    assert cellar.QUERY_RETRY_STATUS == cellar.RETRY_STATUS | {403, 406}
+    waits = []
+    monkeypatch.setattr(cellar.time, "sleep", waits.append)
+    client, calls = _cellar_client([403, 406, 200])
+    cellar.run_query(client, "SELECT 1")
+    assert len(calls) == 3 and waits == [15, 30]
+    client, calls = _cellar_client([406] * cellar.RETRIES)
+    with pytest.raises(httpx.HTTPStatusError):
+        cellar.run_query(client, "SELECT 1")
+    assert len(calls) == cellar.RETRIES
+
+
+def test_cellar_text_requests_do_not_retry_403_or_406(monkeypatch):
+    # Textele și deciziile Curții păstrează setul simplu: acolo un 406 poate însemna „nu există acest format”.
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: pytest.fail("nu se așteaptă nicio reîncercare"))
+    for status in (403, 406):
+        client, calls = _get_client([status])
+        assert cellar.request(client, "GET", "https://example.org/x").status_code == status
+        assert len(calls) == 1
+
+
+def test_court_text_falls_back_to_html_on_406_without_waiting(monkeypatch, tmp_path):
+    # court.fetch_missing păstrează setul simplu de reîncercări: un 406 la XHTML trece direct la HTML.
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: pytest.fail("nu se așteaptă nicio reîncercare"))
+    client, calls = _get_client([406, (200, b"<html><body>Hotarare</body></html>")])
+    assert court.fetch_missing(client, tmp_path, ["62017CJ0301"]) == ["62017CJ0301"]
+    assert [c.headers["Accept"] for c in calls] == ["application/xhtml+xml", "text/html"]
+
+
+def test_cellar_does_not_retry_a_refused_query(monkeypatch):
+    # Orice alt 4xx și un 5xx din afara setului de reîncercări eșuează imediat.
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: pytest.fail("nu se așteaptă nicio reîncercare"))
+    for status in (400, 404, 501):
+        client, calls = _cellar_client([status])
+        with pytest.raises(httpx.HTTPStatusError):
+            cellar.run_query(client, "SELECT 1")
+        assert len(calls) == 1
+
+
+def _get_client(answers):
+    """Un client ale cărui GET-uri primesc, pe rând, `answers`: o excepție de ridicat, un cod HTTP sau (status, body)."""
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        a = answers[len(calls) - 1]
+        if isinstance(a, Exception):
+            raise a
+        status, body = a if isinstance(a, tuple) else (a, b"")
+        return httpx.Response(status, content=body)
+
+    return httpx.Client(transport=httpx.MockTransport(handler)), calls
+
+
+def test_text_and_court_fetches_retry(tmp_path, monkeypatch):
+    from pipeline import texts
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: None)
+    page = (200, b"<html>text</html>")
+    client, calls = _get_client([httpx.ReadTimeout("slow"), 503, page])
+    assert texts.fetch_missing(client, tmp_path / "t", ["32023L2225"]) == ["32023L2225"]
+    assert len(calls) == 3
+    client, calls = _get_client([httpx.ConnectError("reset"), page])
+    assert court.fetch_missing(client, tmp_path / "c", ["62022CJ0109"]) == ["62022CJ0109"]
+    assert len(calls) == 2
+
+
+_IMG = b"data:image/png;base64," + b"A" * 5000
+_PAGE_WITH_IMAGES = (
+    b'<html xmlns="http://www.w3.org/1999/xhtml"><body><p id="005.001">Pana la 1 ianuarie 2026'
+    b' <img src="' + _IMG + b'" alt="formula"/> se aplica.</p>'
+    b"<p id='p2'><img class='x' src='" + _IMG + b"'/><img src=\"logo.png\"/>"
+    b'<IMG alt="a"\n SRC = "data:image/svg+xml,%3Csvg width=\'1\'/%3E"/></p>'
+    b'<p id="p3" title=\' src="data:keep"\'> src="data:text kept" <a href="data:x">l</a>'
+    b'<img alt=\' src="data:in-alt"\' src="real.png"/><img alt="a > b" src="data:after-gt"/></p></body></html>'
+)
+
+
+def _ids_and_text(root):
+    from pipeline import texts
+    return [e.get("id") for e in root.iter()], texts._text(root)
+
+
+def test_text_archive_drops_inline_images(tmp_path):
+    # 2026-11-19: 32024R0351 avea 156 MB comprimat, aproape numai imagini base64, și GitHub l-a refuzat.
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    client, _ = _get_client([(200, _PAGE_WITH_IMAGES)])
+    assert texts.fetch_missing(client, tmp_path, ["32024R0351"], DAY) == ["32024R0351"]
+    root = texts.load(tmp_path, "32024R0351")
+    imgs = [e for e in root.iter() if e.tag.lower().endswith("img")]
+    # Datele inline dispar în orice formă (rând nou înainte, majuscule, spații, celălalt fel de ghilimele înăuntru);
+    # o legătură simplă și celelalte atribute rămân; elementele rămân.
+    assert [e.get("src", e.get("SRC")) for e in imgs] == ["", "", "logo.png", "", "real.png", ""]
+    assert [e.get("alt") for e in imgs] == ["formula", None, None, "a", ' src="data:in-alt"', "a > b"]
+    assert b"base64" not in texts.strip_images(_PAGE_WITH_IMAGES)
+    # Textul, id-urile, celelalte atribute și legăturile rămân neatinse, chiar când scriu src="data:...".
+    assert _ids_and_text(root) == _ids_and_text(ET.fromstring(_PAGE_WITH_IMAGES))
+    p3 = next(e for e in root.iter() if e.get("id") == "p3")
+    assert p3.get("title") == ' src="data:keep"' and p3[0].get("href") == "data:x"
+
+
+def test_text_archive_refuses_a_text_too_large_even_without_images(tmp_path, monkeypatch, capsys):
+    from pipeline import texts
+    import os
+    monkeypatch.setattr(texts, "MAX_ARCHIVE", 1000)
+    client, _ = _get_client([(200, b"<html>" + os.urandom(5000).hex().encode() + b"</html>")])
+    assert texts.fetch_missing(client, tmp_path, ["32024R0351"], DAY) == []
+    assert not texts.path(tmp_path, "32024R0351").exists()
+    # Nu "unavailable": pagina ar spune că Cellar nu avea textul. Se întreabă din nou după 30 de zile.
+    assert texts.unavailable(tmp_path) == {} and texts.too_large(tmp_path) == {"32024R0351": DAY}
+    assert texts.due(tmp_path, ["32024R0351"], DAY + timedelta(days=29)) == []
+    assert texts.due(tmp_path, ["32024R0351"], DAY + timedelta(days=30)) == ["32024R0351"]
+    assert "nu se arhivează" in capsys.readouterr().out
+    # Întrebat din nou, cu răspunsul 404: indisponibil numai de la acea dată, din nou cu 30 de zile întregi de așteptat.
+    client, _ = _get_client([404])
+    assert texts.fetch_missing(client, tmp_path, ["32024R0351"], DAY + timedelta(days=30)) == []
+    assert texts.too_large(tmp_path) == {} and texts.unavailable(tmp_path) == {"32024R0351": DAY + timedelta(days=30)}
+    assert texts.due(tmp_path, ["32024R0351"], DAY + timedelta(days=31)) == []
+
+
+def test_strip_images_keeps_a_text_it_would_break():
+    from pipeline import texts
+    # Nu e bine format de la început: curățarea nu se poate verifica, deci octeții rămân cum sunt.
+    broken = b'<html><p><img src="data:x"/></html>'
+    assert texts.strip_images(broken) == broken
+    # Un <img> scris în CDATA este text: un text cu CDATA rămâne cum este.
+    cdata = b'<html><p><![CDATA[<img src="data:literal"/>]]></p><img src="data:x"/></html>'
+    assert texts.strip_images(cdata) == cdata
+
+
+def test_strip_images_is_linear_on_long_whitespace():
+    # Recenzia din 2026-11-19: 16K spații înainte de "/>" durau 1.3 s (fiecare poziție reîncercată); acum o singură trecere.
+    import time
+    from pipeline import texts
+    page = b'<html><img alt="a" src="data:x"' + b" " * 200_000 + b"/></html>"
+    t = time.perf_counter()
+    assert texts.strip_images(page) == page.replace(b"data:x", b"")
+    assert time.perf_counter() - t < 1
+
+
+def test_slim_rewrites_old_archives_and_keeps_their_text(tmp_path):
+    import gzip
+    from pipeline import texts
+    texts.path(tmp_path, "32024R0351").write_bytes(gzip.compress(_PAGE_WITH_IMAGES))
+    clean = texts.path(tmp_path, "32023L2225")
+    clean.write_bytes(gzip.compress(b"<html>text</html>"))
+    stamp = clean.stat().st_mtime_ns
+    before = _ids_and_text(texts.load(tmp_path, "32024R0351"))
+    assert texts.slim(tmp_path) == ["32024R0351"]  # numai cel cu imagini inline este rescris
+    assert clean.stat().st_mtime_ns == stamp
+    assert _ids_and_text(texts.load(tmp_path, "32024R0351")) == before
+    assert texts.slim(tmp_path) == []  # nimic de făcut la următoarea rulare
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_text_and_court_fetches_keep_a_missing_text_missing(tmp_path, monkeypatch, capsys):
+    # Un 404 (niciun text românesc) nu se reîncearcă și nu oprește rularea. Se înregistrează: rulările din
+    # următoarele 30 de zile nu mai întreabă, cea de după întreabă.
+    from pipeline import texts
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: pytest.fail("nu se așteaptă nicio reîncercare"))
+    client, calls = _get_client([404])
+    assert texts.fetch_missing(client, tmp_path / "t", ["32023L2225"], DAY) == [] and len(calls) == 1
+    assert texts.unavailable(tmp_path / "t") == {"32023L2225": DAY}
+    client, calls = _get_client([])
+    assert texts.fetch_missing(client, tmp_path / "t", ["32023L2225"], DAY + timedelta(days=29)) == [] and not calls
+    client, calls = _get_client([(200, b"<html>text</html>")])
+    assert texts.fetch_missing(client, tmp_path / "t", ["32023L2225"], DAY + timedelta(days=30)) == ["32023L2225"]
+    assert texts.unavailable(tmp_path / "t") == {}
+    client, calls = _get_client([404, 404])  # XHTML, apoi HTML-ul mai vechi
+    assert court.fetch_missing(client, tmp_path / "c", ["62022CJ0109"]) == [] and len(calls) == 2
+    assert "nu are textul românesc al deciziei Curții" in capsys.readouterr().out
+
+
+def test_text_and_court_fetches_skip_a_status_that_stays_retryable(tmp_path, monkeypatch, capsys):
+    # Un 503 persistent apare în raport și se sare peste el, ca înainte de reîncercare: următoarea rulare întreabă din nou.
+    from pipeline import texts
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: None)
+    client, calls = _get_client([503] * cellar.RETRIES)
+    assert texts.fetch_missing(client, tmp_path / "t", ["32023L2225"]) == [] and len(calls) == cellar.RETRIES
+    client, calls = _get_client([503] * (2 * cellar.RETRIES))  # XHTML, apoi HTML-ul mai vechi
+    assert court.fetch_missing(client, tmp_path / "c", ["62022CJ0109"]) == [] and len(calls) == 2 * cellar.RETRIES
+    out = capsys.readouterr().out
+    assert "HTTP 503" in out and "nu are textul românesc al deciziei Curții" in out
+
+
+def test_text_fetch_fails_the_run_when_cellar_stays_down(tmp_path, monkeypatch):
+    from pipeline import texts
+    monkeypatch.setattr(cellar.time, "sleep", lambda s: None)
+    client, calls = _get_client([httpx.ReadTimeout("slow")] * cellar.RETRIES)
+    with pytest.raises(httpx.ReadTimeout):
+        texts.fetch_missing(client, tmp_path, ["32023L2225"])
+    assert len(calls) == cellar.RETRIES and not list(tmp_path.iterdir())
+
+
+def test_cellar_chunks_reject_bad_input():
+    with pytest.raises(ValueError, match="cel puțin 1"):
+        cellar.chunks(cellar.bulk_date_notes_query, ["32023L2225"], size=0)
+    with pytest.raises(ValueError, match="numai pentru 32023L2225 depășește"):
+        cellar.chunks(lambda cs: "#" + "x" * cellar.MAX_BODY + " ".join(cs), ["32023L2225"])
+    assert cellar.chunks(cellar.bulk_date_notes_query, []) == []
+
+
+def test_case_branches_lanes():
+    """Fiecare procedură se desparte pe culoarul ei; una închisă se termină la ultimul ei rând, una deschisă la "Azi";
+    un culoar se refolosește după ce procedura lui s-a încheiat; rândurile de gol poartă ramurile care le traversează."""
+    rows = [{"kind": "deadline"}, {"kind": "ce", "case": "A"}, {"kind": "ce", "case": "B"}, {"kind": "ce", "case": "A"}, {"kind": "ro-act"},
+            {"kind": "ce", "case": "C"}, {"kind": "today"}, {"kind": "td"}]
+    build.case_branches(rows, {"A": False, "B": True, "C": False})
+    assert [r["lane"] for r in rows] == [0, 1, 2, 1, 0, 1, 0, 0]
+    lanes = lambda i: {(b["x"], b["top"], b["bottom"], b["fork"]) for b in rows[i]["lanes"]}  # noqa: E731
+    assert lanes(1) == {(1, False, True, True)}
+    assert lanes(3) == {(1, True, False, False), (2, True, True, False)}
+    assert lanes(5) == {(1, False, False, True), (2, True, True, False)}  # culoarul lui A, refolosit de C
+    assert lanes(6) == {(2, True, False, False)}  # procedura deschisă B merge până azi
+    assert lanes(7) == set()
+    assert rows[3]["gap_lanes"] == [1, 2] and rows[4]["gap_lanes"] == [2] and rows[7]["gap_lanes"] == []
+
+
+# --- Regulamentele delegate (decizia proprietarului din 2026-11-15) --------------------------------
+
+def test_parse_delegated_keeps_only_directive_bases():
+    raw = _sparql([
+        {"celex": "32017R0565", "base": "32014L0065", "date": "2016-04-25", "force": "1", "from": "2018-01-03", "until": "9999-12-31"},
+        {"celex": "32017R0565", "base": "32014R0600", "date": "2016-04-25", "force": "1", "from": "2017-04-20", "until": "9999-12-31"},
+        {"celex": "32026R1436", "base": "32024L2841", "date": "2026-07-01", "force": "0", "from": "2026-12-02", "until": "9999-12-31"},
+        {"celex": "32025R1511", "base": "32024L1275", "date": "2025-07-01", "force": "0", "from": "2025-11-20", "until": "2025-10-31"},
+        {"celex": "32016R0861", "base": "32013L0036", "force": "1", "until": "2021-06-26"},  # art. 2 s-a încheiat
+        {"celex": "32016R0861", "base": "32013L0036", "force": "1", "until": "9999-12-31"},
+        {"celex": "32014R0604", "base": "32013L0036", "force": "0", "until": "2021-06-26"},
+        {"celex": "32014R0604", "base": "32013L0036", "force": "0", "until": "2021-06-13"},
+        {"celex": "32025R0671", "base": "32023R1804", "date": "2025-04-02", "force": "1"},
+        {"celex": "32014R0001", "base": "12016E207", "date": "1001-01-01", "force": "0"},
+        {"celex": "32014R0002"},
+    ])
+    acts = cellar.parse_delegated(raw)
+    assert acts["32017R0565"] == {"directives": ["32014L0065"], "adopted": date(2016, 4, 25), "in_force": True,
+                                  "in_force_from": date(2017, 4, 20), "valid_until": None}  # cea mai veche; 9999 = fără sfârșit
+    # Marcajul Cellar e fals și înainte de intrarea în vigoare, și după sfârșitul valabilității: datele arată care e cazul.
+    assert (acts["32026R1436"]["in_force"], acts["32026R1436"]["in_force_from"], acts["32026R1436"]["valid_until"]) == (False, date(2026, 12, 2), None)
+    assert acts["32025R1511"]["valid_until"] == date(2025, 10, 31)
+    assert acts["32016R0861"]["valid_until"] is None  # un sfârșit parțial; actul însuși nu are niciunul
+    assert acts["32014R0604"]["valid_until"] == date(2021, 6, 26)  # cea mai recentă, oricare ar fi ordinea rândurilor
+    assert acts["32025R0671"]["directives"] == []  # bazat pe un regulament (AFIR): nicio pagină de directivă
+    assert acts["32014R0001"]["adopted"] is None and acts["32014R0001"]["in_force"] is False
+    assert acts["32014R0002"] == {"directives": [], "adopted": None, "in_force": None, "in_force_from": None, "valid_until": None}
+    with pytest.raises(ValueError, match="marcajului „în vigoare” în Cellar"):
+        cellar.parse_delegated(_sparql([{"celex": "32014R0003", "force": "maybe"}]))
+    assert cellar.body_size(cellar.delegated_query()) <= cellar.MAX_BODY
+
+
+def _delegated_bulk(raw: dict, cases: dict, asked: list[str]) -> dict:
+    from pipeline import run
+    return {
+        "cellar_registry": _sparql([{"celex": "32023L2225", "d": "2025-11-20"}]),
+        "cellar_date_notes": _sparql([]),
+        "cellar_delegated": _sparql([
+            {"celex": "32024R0001", "base": "32023L2225", "date": "2024-01-10", "force": "1"},
+            {"celex": "32025R0002", "base": "32023L2225", "date": "2025-02-20", "force": "0", "from": "2025-03-12", "until": "2026-01-31"},
+            {"celex": "32026R0005", "base": "32023L2225", "date": "2026-07-01", "force": "0", "from": "2026-12-02", "until": "9999-12-31"},
+            {"celex": "32025R0003", "base": "32019L0001", "date": "2025-03-01", "force": "1"},  # directivă neurmărită
+            {"celex": "32025R0004", "base": "32023R1804", "date": "2025-04-02", "force": "1"},  # un regulament
+        ]),
+        "cellar_delegated_titles": _sparql([
+            {"celex": "32024R0001", "title": "Regulamentul delegat (UE) 2024/1 al Comisiei de completare a Directivei (UE) 2023/2225"},
+            {"celex": "32025R0002", "title": "Regulamentul delegat (UE) 2025/2 al Comisiei de modificare a anexei I la Directiva (UE) 2023/2225"},
+            {"celex": "32026R0005", "title": "Regulamentul delegat (UE) 2026/5 al Comisiei de completare a Directivei (UE) 2023/2225"},
+        ]),
+        "themis_open_scan": {"scanned": "2026-10-01", "rule": run.SCAN_RULE, "asked": asked, "cases": cases},
+        "themis_delegated": {"32024R0001": {"themis_ro": raw["themis_ro"], "themis_en": raw["themis_en"]}},
+    }
+
+
+def test_delegated_regulation_is_shown_under_its_directive_never_tracked_itself(raw, capsys):
+    from pipeline import run
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    asked = ["32024R0001", "32025R0002", "32025R0003", "32025R0004"]
+    bulk = _delegated_bulk(raw, {"32024R0001": brief, "32025R0003": brief}, asked)
+    assert run.select(bulk, DAY) == {"32023L2225": "deadline"}  # niciun regulament nu devine act urmărit
+    assert run.delegated_with_open_case(bulk) == ["32024R0001", "32025R0003"]
+    # Verificarea săptămânală întreabă și despre fiecare regulament în vigoare: unul care nu e delegat nu se numără aici.
+    other = {**bulk, "themis_open_scan": {**bulk["themis_open_scan"], "cases": {**bulk["themis_open_scan"]["cases"], "31962R0031": brief}}}
+    assert run.delegated_with_open_case(other) == ["32024R0001", "32025R0003"]
+    with pytest.raises(ValueError, match="fără răspuns Themis arhivat"):
+        run.delegated_acts(bulk, {"32023L2225"}, DAY)  # 32025R0003 are o procedură deschisă, dar nicio procedură preluată
+    bulk["themis_delegated"]["32025R0003"] = {"themis_ro": raw["themis_ro"], "themis_en": raw["themis_en"]}
+    acts = run.delegated_acts(bulk, {"32023L2225"}, DAY)
+    assert "32025R0003: regulament delegat cu o procedură deschisă (temei: 32019L0001); nicio directivă urmărită" in capsys.readouterr().out
+    assert list(acts) == ["32023L2225"]
+    newest, middle, older = acts["32023L2225"]
+    assert newest.celex == "32026R0005" and newest.in_force_from == date(2026, 12, 2)
+    assert (middle.celex, middle.valid_until, middle.cases) == ("32025R0002", date(2026, 1, 31), [])
+    assert older.celex == "32024R0001" and older.cases and older.scanned == date(2026, 10, 1)
+    assert [str(s.url) for s in older.sources][-1] == themis.PUBLIC_SEARCH.format(celex="32024R0001")
+    # Fără întrebare la verificarea săptămânală (una refolosită, de dinainte de schimbare): nicio afirmație „nicio procedură deschisă”.
+    bulk = _delegated_bulk(raw, {}, [])
+    bulk["themis_delegated"] = {}
+    assert all(a.scanned is None for a in run.delegated_acts(bulk, {"32023L2225"}, DAY)["32023L2225"])
+
+
+def test_directive_page_lists_delegated_regulations_and_their_cases(raw, statuses):
+    from pipeline import run
+    from pipeline.models import DirectiveReport
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    bulk = _delegated_bulk(raw, {"32024R0001": brief}, ["32024R0001", "32025R0002", "32026R0005"])
+    acts = run.delegated_acts(bulk, {"32023L2225"}, DAY)["32023L2225"]
+    d = make_directive(ENTRY, raw, DAY)
+    g = content.load_glossary(CONTENT / "glossary.yaml")
+
+    def page(delegated, cases_on_directive=True):
+        sts = list(statuses.values()) if cases_on_directive else [s.model_copy(update={"cases": []}) for s in statuses.values()]
+        report = DirectiveReport(directive=d, retrieved=DAY, statuses=sts, delegated=delegated)
+        build.validate_links(report, g)
+        return build._env().get_template("directive.html").render(root="../../", site_url="https://x", v="1", **build._context(report, g, {}))
+
+    html = page(acts, cases_on_directive=False)
+    assert "Regulamente delegate ale Comisiei" in html and "3 regulamente delegate" in html
+    assert "nu mai este în vigoare (valabil până la 31.01.2026)" in html  # DAY este 4.10.2026
+    assert "intră în vigoare la 02.12.2026" in html and html.count("nu mai este în vigoare") == 1
+    # Încheiat înainte să intre în vigoare (32025R1511): nu „nu mai”; un sfârșit parțial trecut, cu marcajul pus: nimic.
+    odd = [acts[1].model_copy(update={"in_force_from": date(2026, 2, 1)}),
+           acts[1].model_copy(update={"celex": "32025R0009", "in_force": True})]
+    odd_html = page(odd)
+    assert "nu este în vigoare (după EUR-Lex, valabil până la 31.01.2026, înainte de data intrării în vigoare, 01.02.2026)" in odd_html
+    assert odd_html.count("în vigoare (") == 1
+    assert "procedura INFR(2026)0001 privește regulamentul delegat (UE) 2024/1," in html  # în panoul Austriei
+    assert html.count("procedura INFR(2026)0001 privește") == 1
+    assert "registrul Comisiei</a>" in html and "temeiul juridic</a>" in html
+    assert "nu avea nicio procedură deschisă" not in html  # s-a găsit o procedură: nicio afirmație „niciuna deschisă”
+    assert "Nu intră în stadiul de mai sus" in html
+    # Aceeași procedură, încadrată și la directivă: nu se repetă în panou ca „separat”.
+    html = page(acts)
+    assert "procedura INFR(2026)0001 privește" not in html and "Registrul o leagă și de directivă" in html
+    # Nicio procedură pe niciunul dintre ele, toate întrebate la verificarea săptămânală: pagina o spune, cu data verificării.
+    quiet = [a.model_copy(update={"cases": []}) for a in acts]
+    assert "nu avea nicio procedură deschisă pentru vreunul dintre ele la 1 octombrie 2026" in page(quiet)
+    mixed = [quiet[0].model_copy(update={"scanned": date(2026, 10, 3)}), *quiet[1:]]
+    assert "la verificările din 1 octombrie 2026 – 3 octombrie 2026" in page(mixed)
+    assert "nicio procedură deschisă" not in page([a.model_copy(update={"scanned": None}) for a in quiet])
+    # O procedură găsită la verificare și închisă între timp: nicio afirmație „niciuna deschisă” cu data verificării.
+    closed = [a.model_copy(update={"cases": [c.model_copy(update={"active": False}) for c in a.cases]}) for a in acts]
+    html = page(closed, cases_on_directive=False)
+    assert "nicio procedură deschisă" not in html and "Procedurile Comisiei pentru ele sunt arătate sub regulament" in html
+    assert "Regulamente delegate ale Comisiei" not in page([])
+
+
+def test_reused_scan_dates_the_acts_it_asks_about_today(monkeypatch, tmp_path):
+    from pipeline import run
+    monkeypatch.setattr(run, "RAW", tmp_path)
+    monkeypatch.setattr(themis, "scan_open_cases", lambda client, celexes: {})
+    _archive_scan(tmp_path, "2026-11-12", {"scanned": "2026-11-12", "rule": run.SCAN_RULE, "asked": ["32011L0007"], "cases": {}})
+    out = run._open_case_scan(None, ["32011L0007", "32024R0001"], date(2026, 11, 15))
+    assert out["scanned"] == "2026-11-12" and out["asked_on"] == {"32024R0001": "2026-11-15"}
+    bulk = {"cellar_delegated": _sparql([{"celex": "32024R0001", "base": "32011L0007"}]),
+            "cellar_delegated_titles": _sparql([{"celex": "32024R0001", "title": "Regulamentul delegat (UE) 2024/1 al Comisiei"}]),
+            "themis_open_scan": out}
+    assert run.delegated_acts(bulk, {"32011L0007"}, date(2026, 11, 15))["32011L0007"][0].scanned == date(2026, 11, 15)
+    # Refolosită din nou în aceeași săptămână: datele rămân. La o săptămână după `scanned`, o verificare completă le datează pe toate.
+    _archive_scan(tmp_path, "2026-11-15", out)
+    assert run._open_case_scan(None, ["32011L0007", "32024R0001"], date(2026, 11, 18))["asked_on"] == {"32024R0001": "2026-11-15"}
+    full = run._open_case_scan(None, ["32011L0007", "32024R0001"], date(2026, 11, 12 + run.SCAN_MAX_AGE_DAYS))
+    assert full["scanned"] == "2026-11-19" and "asked_on" not in full
+
+
+# --- Regulamentele (decizia proprietarului din 2026-11-15) -----------------------------------------
+
+def _reg_bulk(raw: dict, scan_cases: dict) -> dict:
+    from pipeline import run
+    return {
+        "themis_open_scan": {"scanned": "2026-10-01", "rule": run.SCAN_RULE,
+                             "asked": ["32023R1114", "32023R1804", "32019R0317"], "cases": scan_cases},
+        "cellar_regulations_measures": _sparql([{"celex": "32023R1114"}]),
+        "cellar_regulation_deadlines": _sparql([
+            {"celex": "32023R1804", "d": "2025-12-31"}, {"celex": "32023R1804", "d": "2027-01-01"},
+            {"celex": "32010R0001", "d": "2023-12-31"},  # înainte de perioada urmărită: neurmărit
+        ]),
+        "reg_meta": _sparql([
+            {"celex": "32023R1804", "p": "x#work_has_resource-type", "o": cellar.RESOURCE_TYPE + "REG"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_signature", "o": "2023-09-13"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_entry-into-force", "o": "2023-10-12"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_entry-into-force", "o": "2024-04-13"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_deadline", "o": "2025-12-31"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_deadline", "o": "2027-01-01"},
+            {"celex": "32023R1804", "p": "x#resource_legal_date_end-of-validity", "o": "9999-12-31"},
+            {"celex": "32023R1114", "p": "x#work_has_resource-type", "o": cellar.RESOURCE_TYPE + "REG"},
+            {"celex": "32019R0317", "p": "x#work_has_resource-type", "o": cellar.RESOURCE_TYPE + "REG_IMPL"},
+        ]),
+        "reg_titles": _sparql([
+            {"celex": "32023R1804", "title": "Regulamentul (UE) 2023/1804 al Parlamentului European și al Consiliului din 13 septembrie 2023 privind instalarea infrastructurii pentru combustibili alternativi și de abrogare a Directivei 2014/94/UE"},
+            {"celex": "32023R1114", "title": "Regulamentul (UE) 2023/1114 al Parlamentului European și al Consiliului din 31 mai 2023 privind piețele criptoactivelor"},
+            {"celex": "32019R0317", "title": "Regulamentul de punere în aplicare (UE) 2019/317 al Comisiei din 11 februarie 2019 de stabilire a unui sistem de performanță"},
+        ]),
+        "reg_deadline_notes": _sparql([
+            {"celex": "32023R1804", "d": "2025-12-31", "note": "{V|x} {ART|x} 3 {ET|x} 4"},
+            {"celex": "32023R1804", "d": "2027-01-01", "note": "{V|x} {ART|x} 5.1"},
+        ]),
+        "reg_measures": _sparql([]),
+        "themis_regulations": {c: {"themis_ro": raw["themis_ro"], "themis_en": raw["themis_en"]} for c in ("32023R1114", "32019R0317")},
+    }
+
+
+def test_regulations_are_selected_three_ways_and_never_as_directives(raw):
+    from pipeline import run
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    uk = [{"number": "INFR(2019)0001", "state": "United Kingdom", "type": "Bad application of regulations, Treaties and decisions"}]
+    bulk = _reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief, "32005R0001": uk})
+    assert run.select_regulations(bulk, DAY) == {
+        "32019R0317": ["open_case"], "32023R1114": ["open_case", "measures"], "32023R1804": ["deadline"]}
+    assert all(c[5] == "L" for c in run.select({**bulk, "cellar_registry": _sparql([]), "cellar_date_notes": _sparql([])}, DAY))
+    q = cellar.regulation_deadlines_query(date(2024, 1, 1), date(2031, 12, 31))
+    assert cellar.body_size(q) <= cellar.MAX_BODY and cellar.body_size(cellar.regulations_in_force_query()) <= cellar.MAX_BODY
+
+
+def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
+    from pipeline import run
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    bulk = _reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief})
+    monkeypatch.setattr(run, "TEXTS", tmp_path)  # niciun text arhivat: termenele rămân fără citat
+    reports = {r.regulation.celex: r for r in run.regulation_reports(bulk, DAY, {})}
+    afir = reports["32023R1804"]
+    g = afir.regulation
+    assert (g.kind, g.number, g.official_ro, g.short_name_ro) == ("regulation", "2023/1804", "Regulamentul (UE) 2023/1804", "Instalarea infrastructurii pentru combustibili alternativi")
+    assert (g.in_force, g.valid_until, g.adopted) == (date(2023, 10, 12), None, date(2023, 9, 13))
+    assert [(t.date, t.articles, t.quote) for t in g.deadlines] == [(date(2025, 12, 31), ["3", "4"], None), (date(2027, 1, 1), ["5.1"], None)]
+    assert not afir.cases_fetched and afir.scanned == date(2026, 10, 1)
+    assert {s.stage for s in afir.statuses} == {Stage.due_no_action}
+    impl = reports["32019R0317"]
+    assert impl.regulation.kind == "implementing" and impl.cases_fetched
+    assert impl.regulation.official_ro == "Regulamentul de punere în aplicare (UE) 2019/317"
+    at = next(s for s in impl.statuses if s.country == "AT")
+    assert at.stage != Stage.due_no_action and at.cases  # procedura austriacă din datele de test este deschisă
+    # Lipsa datelor din registru pentru unul detaliat oprește rularea.
+    bad = {**bulk, "themis_regulations": {}}
+    with pytest.raises(ValueError, match="fără răspuns Themis arhivat"):
+        run.regulation_reports(bad, DAY, {})
+
+    env = build._env()
+    html = env.get_template("regulament.html").render(root="../../", **build.regulation_context(afir, {}))
+    assert "nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la 1 octombrie 2026" in html
+    assert "art. 5 alin. (1)" in html and "nu se transpune" in html and "Procedurile închise nu sunt preluate" in html
+    assert "Stadiu CE" not in html  # niciun tabel al statelor fără o procedură sau măsuri
+    html = env.get_template("regulament.html").render(root="../../", **build.regulation_context(impl, {}))
+    assert "Stadiu CE" in html and "Regulamentul de punere în aplicare (UE) 2019/317" in html and "INFR(2026)0001" in html
+    build.validate_regulation_links(impl)
+    rows = build.regulation_rows(list(reports.values()), DAY)
+    assert [x["celex"] for x in rows["deadline_rows"]] == ["32023R1804"] and rows["deadline_rows"][0]["next"] == date(2027, 1, 1)  # DAY este 4.10.2026
+    assert {x["celex"] for x in rows["open_rows"]} == {"32019R0317", "32023R1114"} and [x["celex"] for x in rows["measure_rows"]] == ["32023R1114"]
+    listing = env.get_template("regulamente.html").render(root="../", retrieved=DAY, window=cellar.window(DAY), **rows)
+    assert "Cu proceduri deschise ale Comisiei (2)" in listing and "Cu termene în EUR-Lex (1)" in listing
+    # Sursa registrului poartă data la care a fost întrebat: a verificării săptămânale pentru AFIR, a zilei pentru procedurile preluate.
+    assert {s.sources[-1].retrieved for s in afir.statuses} == {date(2026, 10, 1)}
+    assert next(x for x in at.sources if "registrul" in x.label).retrieved == DAY
+    assert [str(x.url) for x in g.sources] == [f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023R1804"]  # niciun text arhivat
+    # O procedură închisă după verificarea săptămânală: pagina și lista o spun, din răspunsul de azi al registrului.
+    for s in impl.statuses:
+        for c in s.cases:
+            c.active = False
+    assert "între timp s-a închis" in build.regulation_why(impl)[0]
+    rows = build.regulation_rows(list(reports.values()), DAY)
+    assert {x["celex"] for x in rows["open_rows"]} == {"32023R1114"} and [x["celex"] for x in rows["closed_rows"]] == ["32019R0317"]
+
+
+def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
+    from pipeline import run
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    monkeypatch.setattr(run, "TEXTS", tmp_path / "t")
+    reports = {r.regulation.celex: r for r in run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})}
+    env = build._env()
+    afir = build.regulation_card_context(reports["32023R1804"], {})
+    card = env.get_template("infografic-regulament.html").render(root="../../", **afir)
+    assert "01.01.2027" in card and "art. 5 alin. (1)" in card and "Termenele și regulamentul pe EUR-Lex" in card
+    assert afir["next_deadline"] == date(2027, 1, 1)  # DAY este 4.10.2026: 31.12.2025 a trecut
+    impl = build.regulation_card_context(reports["32019R0317"], {})
+    card = env.get_template("infografic-regulament.html").render(root="../../", **impl)
+    assert 'class="tile' in card and "registrul Comisiei Europene" in card
+    page = env.get_template("regulament.html").render(root="../../", **build.regulation_context(reports["32019R0317"], {}))
+    assert "/regulament/32019R0317/infografic.png" in page and "date/regulamente/32019R0317.csv" in page
+    build.write_regulation_open_data(list(reports.values()), tmp_path / "date" / "regulamente")
+    assert (tmp_path / "date" / "regulamente" / "32023R1804.json").exists()
+    rows = (tmp_path / "date" / "regulamente.csv").read_text().splitlines()
+    assert len(rows) == 1 + 27 * len(reports)
+    terms = (tmp_path / "date" / "regulamente-termene.csv").read_text().splitlines()
+    assert len(terms) == 1 + sum(len(r.regulation.deadlines) for r in reports.values())
+    assert "cel_tarziu_doar_pentru" in terms[0] and "citat_din" in terms[0]
+    # Codurile și booleenii publicați sunt românești (open_data.CODE_RO, da/nu).
+    cells = {c for line in (*rows[1:], *terms[1:]) for c in next(csv.reader([line]))}
+    assert {"True", "False", "regulation", "implementing", "due_no_action"}.isdisjoint(cells) and "fara_procedura_deschisa" in cells
+    long = "Autorizarea " + ", ".join(f"a substanței nona-{i},6-dien-1-olului" for i in range(60))
+    cut = build.card_title_text(long)
+    assert cut.endswith(" …") and len(cut) < 400 and build.card_title_text("Piețele criptoactivelor") == "Piețele criptoactivelor"
+
+
+def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatch):
+    from pipeline import run
+    from pipeline.models import RegulationDeadline
+    fd = "http://publications.europa.eu/resource/authority/fd_361"
+    # O trimitere aflată și într-un rând cu „cel târziu”, și într-un rând simplu (adoptarea și aplicarea art. 3 alin. (1),
+    # 32019L0879) nu păstrează nicio mențiune; una aflată numai într-un rând cu mențiune o păstrează.
+    notes = cellar.parse_date_notes(_sparql([
+        {"d": "2020-12-28", "note": f"{{ADOPTION|{fd}/ADOPTION}} {{AU+TARD|{fd}/AU}} {{V|{fd}/V}} {{ART|{fd}/ART}} 3.1"},
+        {"d": "2020-12-28", "note": f"{{APPLICATION|{fd}/APPLICATION}} {{V|{fd}/V}} {{ART|{fd}/ART}} 3.1 {{ET|{fd}/ET}} 4"},
+        {"d": "2020-12-28", "note": f"{{AU+TARD|{fd}/AU}} {{V|{fd}/V}} {{ART|{fd}/ART}} 5"},
+    ]))
+    assert notes[date(2020, 12, 28)]["latest_refs"] == ["5"] and not notes[date(2020, 12, 28)]["at_latest"]
+    src = [Source(label="x", url="https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0006", retrieved=DAY)]
+    t = RegulationDeadline(date=date(2022, 1, 28), articles=["153.4", "154"], latest_refs=["154"], earliest_refs=["153.4"],
+                           amended_by=["32018R0605R(01)"], quote="Până la 28 ianuarie 2022 …", quote_from="154",
+                           sources=src + [Source(label="t", url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0006", retrieved=DAY)])
+    assert build.deadline_refs(t) == ["art. 153 alin. (4) (cel mai devreme)", "art. 154 (cel târziu)"]
+    monkeypatch.setattr(run, "TEXTS", tmp_path / "t")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path / "t")  # pagina întreabă arhiva dacă textul este acolo
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    report = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief}), DAY, {})[-1]  # AFIR, niciun text arhivat
+    report.regulation.deadlines = [t, RegulationDeadline(date=date(2027, 1, 1), articles=["5.1"], sources=src)]  # una fără citat
+    report.regulation.text_unavailable = DAY
+    build.validate_regulation_links(report)  # legătura rectificării trece verificarea formatului EUR-Lex
+    page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
+    assert "Ce spune regulamentul (art. 154)" in page and "uri=CELEX:32018R0605R(01)" in page
+    assert "Cellar nu avea textul regulamentului în română la 4 octombrie 2026" in page
+    report.regulation.text_unavailable, report.regulation.text_too_large = None, DAY  # Cellar îl avea: pagina o spune
+    page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
+    assert "Cellar nu avea" not in page and "depășea la 4 octombrie 2026 limita arhivei noastre" in page
+    report.regulation.deadlines[0].amended_by = ["32018R0605R(1)"]
+    with pytest.raises(ValueError, match="legătură EUR-Lex cu format greșit"):
+        build.validate_regulation_links(report)
+
+
+def test_regulation_summary_on_page(raw):
+    from pipeline import content, run
+    auto = content.load_auto_summaries(Path(__file__).parent.parent / "content" / "regulation_summaries.yaml")
+    assert all(s.reviewed == "auto" and s.sources for s in auto.values())  # fișierul real se încarcă și se validează
+    summary = Summary(text="Stabilește reguli pentru stațiile de încărcare. Se aplică în toată Uniunea.", checked=DAY,
+                      reviewed="auto", basis="text",
+                      sources=[Source(label="EUR-Lex, textul Regulamentului (UE) 2023/1804",
+                                      url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023R1804", retrieved=DAY)])
+    reports = run.regulation_reports(_reg_bulk(raw, {}), DAY, {}, {"32023R1804": summary, "32099R0001": summary})
+    report = next(r for r in reports if r.regulation.celex == "32023R1804")
+    assert report.regulation.summary == summary
+    page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
+    lead = page.split('<p class="lead">')[1].split("</p>")[0]
+    assert lead == summary.text and "Nu a fost citit încă de un om" in page and "Titlul oficial" in page
+    assert f'<meta property="og:description" content="{summary.text}">' in page
+    assert summary.sources[0] in build.regulation_context(report, {})["all_sources"]  # listat la "Toate sursele"
+    build.validate_regulation_links(report)
+    report.regulation.summary = summary.model_copy(update={"sources": [Source(
+        label="x", url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=32023R1804", retrieved=DAY)]})
+    with pytest.raises(ValueError, match="legătură EUR-Lex cu format greșit"):
+        build.validate_regulation_links(report)
+
+
+def test_home_page_mentions_regulations(raw, statuses):
+    env = build._env()
+    assert "regulamente/" not in build.render_home(env, [_home_report(raw, statuses)], {}).split("<footer")[0].split("<main")[-1]
+    env.globals["regs"] = {"total": 880, "open": 71, "ro_open": 12}
+    html = build.render_home(env, [_home_report(raw, statuses)], {})
+    assert "Urmărim separat 880 de regulamente; 71 au proceduri deschise, 12 cu România printre state" in html
+    assert 'href="regulamente/"' in html and 'href="date/regulamente.csv"' in html
+
+
+def test_official_regulation_number_as_the_title_writes_it():
+    from pipeline import run
+    m = run.OFFICIAL_REG_EN.search("EEC/EAEC Council: Regulation No 31 (EEC), 11 (EAEC), laying down the Staff Regulations")
+    assert m.group(0) == "Regulation No 31 (EEC), 11 (EAEC)"
+    for title, official in [
+        ("Regulamentul (UE, Euratom) nr. 609/2014 al Consiliului din 26 mai 2014", "609/2014"),
+        ("Regulamentul de Punere în Aplicare (UE) 2019/1780 al Comisiei", "2019/1780"),
+        ("Regulamentul (CE) nr. 2027/97 al Consiliului din 9 octombrie 1997", "2027/97"),
+        ("Regulamentul (EURATOM) 2021/100 al Consiliului", "2021/100"),
+        ("Regulamentul (CEE, Euratom) nr. 1553/89 al Consiliului", "1553/89"),
+    ]:
+        assert run.OFFICIAL_REG.match(title).group(1) == official
+    with pytest.raises(ValueError, match="marcajului „în vigoare”: "):
+        cellar.parse_regulation(_sparql([{"celex": "32023R1804", "p": "x#resource_legal_in-force", "o": "maybe"}]))
+
+
+def test_write_regulations_counts_and_guards_the_count(raw, tmp_path, monkeypatch, capsys):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path / "texts")
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    reports = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    run.write_regulations(reports)
+    assert sorted(p.stem for p in (tmp_path / "regulations").glob("*.json")) == ["32019R0317", "32023R1114", "32023R1804"]
+    assert "regulamente: 3 (cu o procedură deschisă: 2, cu măsuri: 1, cu un termen în perioada urmărită: 1); prelucrate pentru prima dată: 3" in capsys.readouterr().out
+    for n in range(20):
+        (tmp_path / "regulations" / f"3202{n % 10}R{n:04d}.json").write_text("{}")
+    with pytest.raises(ValueError, match="datele Cellar par incomplete"):
+        run.write_regulations(reports)
+
+
+def _undated_raw(raw):
+    """Răspunsurile CCD2 cu toate datele de transpunere scoase: forma unei codificări precum
+    2009/147, pentru care Cellar nu înregistrează nicio dată (2026-11-21)."""
+    out = copy.deepcopy(raw)
+    rows = out["cellar_directive"]["results"]["bindings"]
+    out["cellar_directive"]["results"]["bindings"] = [r for r in rows if not r["p"]["value"].endswith("directive_date_transposition")]
+    out["cellar_date_notes"] = {"results": {"bindings": []}}
+    out["tracked_reason"] = "open_case"
+    return out
+
+
+def test_directive_without_a_transposition_date_is_shown_like_a_regulation(raw, capsys):
+    # Decizia proprietarului din 2026-11-21: 17 directive cu proceduri deschise (2009/147 Păsări, 2003/88 Timpul de lucru,
+    # 2021/555 Arme de foc, ...) nu au dată de transpunere în Cellar și registrul nu fusese întrebat niciodată despre ele.
+    d = make_directive(None, _undated_raw(raw), DAY, "32023L2225")
+    assert d.main_deadline is None and d.transposition_dates == [] and d.tracked_reason == "open_case"
+    assert "nicio dată de transpunere în Cellar" in capsys.readouterr().out
+    assert all(m.label_ro != "Termen de transpunere" for m in d.milestones)
+
+    def case(n, active, stage, day):
+        return Case(number=n, country="RO", title="t", active=active, kind=CaseKind.bad_application, kind_ro="x",
+                    decisions=[Decision(date=day, stage=stage, label_ro="x")])
+
+    # O procedură închisă este numai istoric, oricând ar fi fost deschisă; fără termen, nu există „termen neîmplinit”.
+    closed = case("CLOSED", False, Stage.case_closed, date(2026, 1, 20))
+    ro = next(s for s in all_statuses(d, [], [closed], DAY) if s.country == "RO")
+    assert (ro.stage, ro.days_from_deadline, [c.number for c in ro.cases]) == (Stage.due_no_action, None, ["CLOSED"])
+    opened = case("OPEN", True, Stage.formal_notice, date(2026, 7, 1))
+    statuses = all_statuses(d, [], [closed, opened], DAY)
+    ro = next(s for s in statuses if s.country == "RO")
+    assert (ro.stage, ro.stage_date) == (Stage.formal_notice, date(2026, 7, 1))
+    assert all(s.stage == Stage.due_no_action for s in statuses if s.country != "RO")
+
+    from pipeline.models import DirectiveReport
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=statuses)
+    dated = _home_report(raw, {s.country: s for s in all_statuses(make_directive(ENTRY, raw, DAY), [], [], DAY)})
+    ctx = build.home_context([dated, report], {})
+    undated = next(r for r in ctx["rows"] if r["deadline"] is None)
+    assert ctx["rows"][0] is undated and (undated["due"], undated["year"], undated["days"]) == ("none", None, None)
+    assert (ctx["n_past"], ctx["n_future"], ctx["n_undated"]) == (2, 0, 1)  # cea fără dată se numără cu cele cu termenul trecut
+    assert next(x for x in ctx["data"]["directives"] if x["c"] == d.celex)["d"] is None
+    rows = build.termen_rows(ctx["rows"], DAY)
+    assert rows[0]["label"] == build.NO_DEADLINE and not any(r.get("today") for r in rows[:1])
+    build.render_home(build._env(), [dated, report], {})
+
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+    assert "EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă" in html
+    assert 'class="validity"' not in html and "Termenul a trecut" not in html
+    assert glossary.terms["no_deadline"].explain.split(",")[0] in html  # celelalte state, fără procedură
+    card = build._env().get_template("infografic-card.html").render(root="../../", **build.card_context(report))
+    assert "fără dată de transpunere în EUR-Lex" in card
+
+
+def test_undated_directive_cannot_take_a_hand_set_deadline_or_track_by_deadline(raw):
+    with pytest.raises(ValueError, match="Cellar nu înregistrează nicio dată de transpunere"):
+        make_directive({**ENTRY, "main_deadline": date(2025, 11, 20)}, _undated_raw(raw), DAY)
+    with pytest.raises(ValidationError, match="urmărită numai printr-o procedură deschisă"):
+        make_directive(None, {**_undated_raw(raw), "tracked_reason": "deadline"}, DAY, "32023L2225")
+
+
+def test_weekly_scan_asks_about_directives_without_a_transposition_date():
+    from pipeline.run import directives_to_scan
+    row = lambda c, d: {"celex": {"type": "literal", "value": c}, "d": {"type": "literal", "value": d}}  # noqa: E731
+    registry = {"results": {"bindings": [row("32011L0007", "2013-03-16"), row("32023L2225", "2025-11-20")]}}
+    # 2009/147 este numai în interogarea tuturor directivelor (Cellar nu are dată de transpunere pentru ea).
+    out = directives_to_scan(registry, ["32009L0147", "32011L0007", "32023L2225"], {"32023L2225"})
+    assert out == ["32009L0147", "32011L0007"]
+
+
+# Un text mai vechi: articole și alineate fără id-uri, ca al 2002/49 (verificat la 2026-11-21).
+FLAT_TEXT = """<html xmlns="http://www.w3.org/1999/xhtml"><body>
+<p class="ti-art">Articolul 13</p><p class="normal">(1) Comisia prezintă un raport până la 18 iulie 2009.</p>
+<p class="ti-art">Articolul 14</p><p class="sti-art">Transpunerea</p>
+<p class="normal">(1)   Statele membre pun în aplicare actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei directive, până la 18 iulie 2004. Statele membre informează de îndată Comisia cu privire la aceasta.</p>
+<p class="normal">Atunci când statele membre adoptă aceste acte, ele cuprind o trimitere la prezenta directivă.</p>
+<p class="normal">(2)   Statele membre comunică textul până la 18 iulie 2005.</p>
+<p class="ti-art">Articolul 15</p><p class="normal">Prezenta directivă intră în vigoare.</p>
+</body></html>"""
+
+
+def _deadline_notes(celex, *rows):
+    return {"results": {"bindings": [
+        {"celex": {"type": "literal", "value": celex}, "d": {"type": "literal", "value": d},
+         "note": {"type": "literal", "value": note}} for d, note in rows]}}
+
+
+LATEST = "{AU+TARD|http://publications.europa.eu/resource/authority/fd_335/AU%2BTARD} {ART|http://publications.europa.eu/resource/authority/fd_335/ART} "
+
+
+def test_quote_flat_reads_an_article_and_paragraph_without_ids():
+    import xml.etree.ElementTree as ET
+    from pipeline import texts
+    root = ET.fromstring(FLAT_TEXT)
+    quote, article = texts.quote_flat(root, "14.1", date(2004, 7, 18))
+    assert article == "14.1" and quote.startswith("Statele membre pun în aplicare") and "18 iulie 2004" in quote
+    assert texts.quote_flat(root, "14.1", date(2005, 7, 18)) is None  # la alineatul 2, nu la 1
+    assert texts.quote_flat(root, "14", date(2005, 7, 18))[0].startswith("Statele membre comunică")
+    assert texts.quote_flat(root, "14.1", date(2004, 7, 19)) is None and texts.quote_flat(root, "16", date(2004, 7, 18)) is None
+
+
+def test_a_cellar_deadline_sets_the_main_deadline_only_when_the_text_writes_it(raw, tmp_path, monkeypatch, capsys):
+    import gzip
+    from pipeline import run
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    (tmp_path / "32023L2225.ron.xhtml.gz").write_bytes(gzip.compress(FLAT_TEXT.encode()))
+    report_row = ("2009-07-18", LATEST + "13.1")  # „cel târziu”, dar un raport, nu legile naționale
+    ok = _deadline_notes("32023L2225", report_row, ("2004-07-18", LATEST + "14.1"))
+    d = make_directive(None, {**_undated_raw(raw), "cellar_deadline_notes": ok}, DAY, "32023L2225")
+    assert (d.main_deadline, d.transposition_dates, d.tracked_reason) == (date(2004, 7, 18), [date(2004, 7, 18)], "open_case")
+    note = d.transposition_notes[0]
+    assert note.quote.startswith("Statele membre pun în aplicare") and note.articles == ["14.1"]
+    assert d.deadline_from_field and d.main_deadline_note and "nu o înregistrează ca dată de transpunere" in d.main_deadline_note.label_ro
+    assert "art. 14 alin. (1)" in d.main_deadline_note.label_ro
+    assert "stabilește termenul de transpunere" in capsys.readouterr().out
+    # 2001/42: data Cellar diferă cu o zi de cea scrisă în articol -> nu se folosește, iar raportul rulării o spune.
+    off = _deadline_notes("32023L2225", ("2004-07-17", LATEST + "14.1"))
+    d = make_directive(None, {**_undated_raw(raw), "cellar_deadline_notes": off}, DAY, "32023L2225")
+    assert d.main_deadline is None and "termenul din Cellar 2004-07-17 („cel târziu”" in capsys.readouterr().out
+    # Fără mențiunea „cel târziu”: nu se folosește nici ea.
+    loose = _deadline_notes("32023L2225", ("2004-07-18", "{ART|http://publications.europa.eu/resource/authority/fd_335/ART} 14.1"))
+    assert make_directive(None, {**_undated_raw(raw), "cellar_deadline_notes": loose}, DAY, "32023L2225").main_deadline is None
+
+
+def test_undated_directive_in_the_register_open_data_and_state_comparison(raw, tmp_path):
+    from pipeline.models import DirectiveReport
+    d = make_directive(None, _undated_raw(raw), DAY, "32023L2225").model_copy(update={"celex": "32009L0147", "number": "2009/147"})
+    case = Case(number="INFR(2026)0001", country="RO", title="t", active=True, kind=CaseKind.bad_application, kind_ro="x",
+                decisions=[Decision(date=date(2026, 7, 1), stage=Stage.formal_notice, label_ro="x")])
+    undated = DirectiveReport(directive=d, retrieved=DAY, statuses=all_statuses(d, [], [case], DAY))
+    dated = _home_report(raw, {s.country: s for s in all_statuses(make_directive(ENTRY, raw, DAY), [], [], DAY)})
+    ctx = build.home_context([dated, undated], {})
+    assert ctx["n_past"] == 2 and ctx["n_undated"] == 1 and ctx["undated_note"].startswith(" sau fără termen principal (1:")
+    assert ctx["states"][0]["open"] == 1  # procedura deschisă a României pe directiva fără dată se numără
+    html = build.render_home(build._env(), [dated, undated], {})
+    assert "cu termenul trecut sau fără termen principal (1: EUR-Lex nu le înregistrează nicio dată de transpunere)" in html
+    build.write_register_data([dated, undated], tmp_path)
+    rows = [r for r in (tmp_path / "toate.csv").read_text().splitlines() if r.startswith("32009L0147,")]
+    assert len(rows) == 27 and all(r.split(",")[3] == "" for r in rows)
+    build.write_open_data(undated, tmp_path)
+    ro = next(r for r in (tmp_path / "32009L0147.csv").read_text().splitlines() if ",RO," in r)
+    assert ",punere_in_intarziere," in ro and ",formal_notice," not in ro  # codul publicat (open_data.CODE_RO)
+    assert json.loads((tmp_path / "32009L0147.json").read_text())["directiva"]["termen_principal"] is None
+    register = build._env().get_template("registru.html").render(
+        root="../", rows=build.register_rows([dated, undated], {}), retrieved=DAY, scanned=DAY, window=build.window(DAY),
+        n_past=1, years=[2025], n_undated=1, areas=[], ro_stages=[], ro_open=1, legend=[], matrix_order=build.MATRIX_ORDER,
+        names={s.country: s.name_ro for s in undated.statuses}, sources=[])
+    assert '<option value="none">Fără dată de transpunere în EUR-Lex</option>' in register
+    assert 'data-year=""' in register and "None" not in register.split("<tbody")[1].split("</tbody>")[0]
+
+
+def test_a_cellar_deadline_needs_the_cited_article_and_the_whole_directive(raw, tmp_path, monkeypatch):
+    import gzip
+    from pipeline import run, texts
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    # Un termen pentru o parte a directivei: fraza numește un articol, nu "prezentei directive".
+    partial = FLAT_TEXT.replace("pentru a se conforma prezentei directive, până la 18 iulie 2004",
+                                "pentru a se conforma articolului 5, până la 18 iulie 2004")
+    (tmp_path / "32023L2225.ron.xhtml.gz").write_bytes(gzip.compress(partial.encode()))
+    notes = _deadline_notes("32023L2225", ("2004-07-18", LATEST + "14.1"))
+    assert make_directive(None, {**_undated_raw(raw), "cellar_deadline_notes": notes}, DAY, "32023L2225").main_deadline is None
+    assert texts.TRANSPOSITION_SENTENCE.search("actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei directive")
+    # quote(follow=False) nu citește niciodată articolele la care trimite mai departe un alineat citat.
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring('<html xmlns="http://www.w3.org/1999/xhtml"><body>'
+                         '<div id="art_13"><p id="013.001">(1) Se aplică articolul 14.</p></div>'
+                         '<div id="art_14"><p id="014.001">(1) Statele membre adoptă până la 18 iulie 2004.</p></div></body></html>')
+    assert texts.quote(root, "13.1", date(2004, 7, 18)) is not None
+    assert texts.quote(root, "13.1", date(2004, 7, 18), follow=False) is None
+    # Forma de genitiv numește și ea o parte a directivei (recenzia din runda 3).
+    assert not texts.TRANSPOSITION_SENTENCE.search("actele cu putere de lege și actele administrative necesare pentru a se conforma "
+                                                   "articolelor 3 și 4 ale prezentei directive până la 18 iulie 2004")
+    assert not texts.TRANSPOSITION_SENTENCE.search("actele cu putere de lege și actele administrative necesare pentru a se conforma "
+                                                   "articolului 5 al prezentei directive până la 18 iulie 2004")
+    # În modul strict, un alineat citat care lipsește nu e înlocuit cu articolul lui: art. 14 alin. (2) scrie data, art. 14 alin. (1) este citat.
+    root = ET.fromstring('<html xmlns="http://www.w3.org/1999/xhtml"><body>'
+                         '<div id="art_14"><p id="014.002">(2) Statele membre adoptă până la 18 iulie 2004.</p></div></body></html>')
+    assert texts.quote(root, "14.1", date(2004, 7, 18)) is not None
+    assert texts.quote(root, "14.1", date(2004, 7, 18), follow=False) is None
+
+
+def test_a_transposition_entry_with_no_calendar_date_is_quoted_on_the_page(raw, tmp_path, monkeypatch):
+    # 2019/997: singura intrare de transpunere din Cellar este data fictivă 1001-01-01, cu trimitere la art. 19 alin. (1), care
+    # stabilește termenul la 24 de luni după un act ulterior (recenzia din runda 3, ambii recenzenți, 2026-11-21).
+    import gzip
+    from pipeline import run
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    text = ('<html xmlns="http://www.w3.org/1999/xhtml"><body><div id="art_19"><p id="019.001">(1) Statele membre adoptă '
+            'și publică în termen de 24 de luni de la adoptarea specificațiilor tehnice suplimentare menționate la '
+            'articolul 9, actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei '
+            'directive.</p><p id="019.002">(2) Altceva.</p></div></body></html>')
+    (tmp_path / "32023L2225.ron.xhtml.gz").write_bytes(gzip.compress(text.encode()))
+    undated = {**_undated_raw(raw), "cellar_date_notes": _deadline_notes(
+        "32023L2225", ("1001-01-01", "{V|x} {ART|http://publications.europa.eu/resource/authority/fd_361/ART} 19.1"))}
+    d = make_directive(None, undated, DAY, "32023L2225")
+    assert d.main_deadline is None and d.transposition_dates == []
+    assert d.undated_reference.article == "19.1"
+    assert d.undated_reference.quote.startswith("(1) Statele membre adoptă și publică în termen de 24 de luni")
+    assert "Altceva" not in d.undated_reference.quote
+    from pipeline.models import DirectiveReport
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=all_statuses(d, [], [], DAY))
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+    assert "nicio dată calendaristică de transpunere" in html and "trimite la art. 19 alin. (1), care spune: „(1) Statele" in html
+    assert "nicio dată de transpunere" not in html
+    # Fără data fictivă, pagina păstrează fraza simplă.
+    plain = make_directive(None, _undated_raw(raw), DAY, "32023L2225")
+    assert plain.undated_reference is None
+
+
+def test_measures_after_directive_count_by_publication_date_not_notification(raw):
+    # 2022/362: România a notificat OG 43/1997 în 2024. Datele notificării nu spun nimic despre când a fost adoptat
+    # un act, deci se numără după data publicării în jurnalul oficial național; un act fără ea sau
+    # cu o dată de după azi nu se numără.
+    from pipeline.status import country_status
+    d = make_directive(ENTRY, raw, DAY)
+    signed = d.signed or d.in_force
+
+    def act(n, published):
+        return Measure(country="RO", celex=f"72023L2225ROU_{n}", title=f"act {n}",
+                       notified=signed.replace(year=signed.year + 1), journal_date=published)
+
+    ms = [act(1, date(1998, 6, 29)), act(2, signed), act(3, signed.replace(year=signed.year + 1)), act(4, None),
+          act(5, date(2049, 5, 23))]
+    s = country_status(d, "RO", ms, [], DAY)
+    assert (len(s.measures), s.measures_after_directive, s.measures_undated) == (5, 2, 1)
+    # Niciun termen principal: nicio comparație, dar actele fără dată se numără totuși.
+    s = country_status(d.model_copy(update={"main_deadline": None}), "RO", ms, [], DAY)
+    assert (s.measures_after_directive, s.measures_undated) == (None, 1)
+
+
+def test_timing_infographic_ignores_acts_with_no_publication_date(raw, statuses):
+    # 2023/1791: o OUG din 2021 fără dată în jurnalul oficial, notificată în 2026, nu trebuie să plaseze pătratul.
+    report, _ = _sanctions_report(raw, statuses)
+    d = report.directive
+    anchor = d.signed or d.in_force
+    undated = Measure(country="RO", celex="72023L2225ROU_1", title="OUG", notified=d.main_deadline + timedelta(days=30))
+    assert anchor < undated.notified < DAY  # ar fi fost numărat după vechea variantă de rezervă
+    old = Measure(country="RO", celex="72023L2225ROU_2", title="lege veche", notified=anchor, journal_date=date(2004, 1, 1))
+    future = Measure(country="RO", celex="72023L2225ROU_3", title="dată greșită", notified=anchor, journal_date=date(2049, 1, 1))
+    ro = next(s for s in report.statuses if s.country == "RO").model_copy(update={"measures": [undated, old, future]})
+    report = report.model_copy(update={"statuses": [ro if s.country == "RO" else s for s in report.statuses]})
+    timing = build.timing_context([report], DAY)
+    assert [len(b["rows"]) for b in timing["buckets"] if b["key"] == "none"] == [1]
+
+
+# --- Toate procedurile împotriva României (proceduri/) --------------------------------------------
+
+def _treaty_case(lang: str) -> dict:
+    """O procedură închisă, încadrată la un articol din tratat: numerotată 2015, prima decizie în 2016."""
+    return {
+        "infringementNumber": "INFR(2015)2001", "memberState": "România" if lang == "RO" else "Romania",
+        "leadDg": "Concurență" if lang == "RO" else "Competition",
+        "caseType": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor" if lang == "RO" else "Bad application of regulations, Treaties and decisions",
+        "title": "Failure to comply with Article 49 TFEU", "activeInfringementCase": "Nu" if lang == "RO" else "No",
+        "nonCommunicationCase": "Nu" if lang == "RO" else "No", "policyAreas": None,
+        "decisions": [
+            {"decisionDate": "10/03/2016", "decisionType": "Punere în întârziere, art. 258 TFUE" if lang == "RO" else "Letter of formal notice Art. 258 TFEU",
+             "pressRelease": None, "pressReleaseURL": None, "memo": None, "memoURL": None, "normalCuriaReference": None, "normalCuriaReferenceURL": None},
+            {"decisionDate": "02/05/2018", "decisionType": "Clasarea cauzei" if lang == "RO" else "Closing",
+             "pressRelease": None, "pressReleaseURL": None, "memo": None, "memoURL": None, "normalCuriaReference": None, "normalCuriaReferenceURL": None},
+        ],
+    }
+
+
+def _state_bulk(raw: dict) -> dict:
+    def only_ro(resp: dict, name: str, lang: str) -> dict:
+        records = [r for r in resp["records"] if r["memberState"] == name] + [_treaty_case(lang)]
+        return {**resp, "records": records, "totalRows": len(records)}
+    counts = {c: 50 for c in build.PROTOCOL_ORDER} | {"RO": 1, "BG": 1, "DK": 90}
+    return {"themis_state": {"code": "RO", "themis_ro": only_ro(raw["themis_ro"], "România", "RO"),
+                             "themis_en": only_ro(raw["themis_en"], "Romania", "EN"), "open_by_state": counts}}
+
+
+def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(raw, statuses, tmp_path):
+    from pipeline import run
+    from pipeline.models import DirectiveReport
+    report = DirectiveReport(directive=make_directive(ENTRY, raw, DAY), retrieved=DAY, statuses=list(statuses.values()))
+    record = run.state_record(_state_bulk(raw), DAY, [report], [])
+    assert [x.case.number for x in record.cases] == ["INFR(2026)0131", "INFR(2015)2001"]
+    ccd2, treaty = record.cases
+    # Datată după prima decizie, nu după anul din număr.
+    assert (ccd2.opened, treaty.opened) == (date(2026, 1, 29), date(2016, 3, 10))
+    assert [p.path for p in ccd2.pages] == ["directiva/32023L2225/"] and treaty.pages == []
+    assert treaty.case.stage == Stage.case_closed and treaty.case.lead_dg_ro == "Concurență"
+    assert str(treaty.sources[0].url).endswith("refId=INFR(2015)2001")
+
+    ctx = build.state_context(record)
+    assert ctx["compare"]["more"] == 25 and ctx["compare"]["fewer"] == 0 and ctx["compare"]["same"] == ["Bulgaria"]
+    assert [b["year"] for b in ctx["bars"]] == [2026, 2016]
+    html = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert "listează 2 proceduri de constatare" in html and "1 procedură este încă deschisă" in html and "1 procedură este închisă" in html
+    assert '<span lang="">Failure to comply with Article 49 TFEU</span> <span class="muted">(titlul din registru, netradus)</span>' in html
+    assert 'href="../directiva/32023L2225/"' in html and "iar Bulgaria are tot 1" in html
+    assert html.index("INFR(2026)0131") < html.index("INFR(2015)2001")
+    build.write_state_data(record, tmp_path)
+    rows = list(csv.reader((tmp_path / "proceduri-romania.csv").open()))
+    assert rows[0][:3] == ["numar", "prima_decizie", "tip"] and [r[0] for r in rows[1:]] == ["INFR(2026)0131", "INFR(2015)2001"]
+    assert rows[2][1] == "2016-03-10" and rows[2][4] == "nu" and rows[2][11] == ""
+
+
+def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, statuses):
+    """presa/: propoziții de citat, făcute din contextele din care se generează prima pagină, proceduri/ și sancțiuni/,
+    ca o cifră să nu poată diferi de pagina care o arată întreagă; fiecare cu sursele ei și un text de copiat."""
+    import html as htmllib
+    from types import SimpleNamespace
+    from pipeline import run
+    report, case = _sanctions_report(raw, statuses)
+    sanc = build.sanctions_context([report], {}, _sanctions(case))
+    record = run.state_record(_state_bulk(raw), DAY, [report], [])
+    ctx = build.press_context([report], {}, sanc, record, {"total": 884, "open": 73, "ro_open": 14})
+    assert [g for g, _ in ctx["groups"]] == ["Directive", "Toate procedurile împotriva României", "Sancțiuni", "Regulamente"]
+    assert [f["id"] for f in ctx["facts"]] == [f"cifra-{i}" for i in range(1, len(ctx["facts"]) + 1)]
+    for f in ctx["facts"]:
+        assert f["sources"] and all((s["label"] if isinstance(s, dict) else s.label) for s in f["sources"])
+        assert f["to_copy"] == f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)."
+    by_group = dict(ctx["groups"])
+    env = build._env()
+    env.globals["state_page"] = True
+
+    # Propoziția primei pagini: același număr și aceeași construcție "N state au mai multe". O singură directivă: la singular.
+    home = build.home_context([report], {})
+    scope, ro_line, stages, majority = (f["text"] for f in by_group["Directive"])
+    home_html = htmllib.unescape(build.render_home(env, [report], {}))
+    assert scope == ("Site-ul urmărește 1 directivă a Uniunii Europene: toate cele cu termen de transpunere între 1 ianuarie 2024 și "
+                     "31 decembrie 2031, plus orice altă directivă pentru care Comisia Europeană are încă o procedură deschisă împotriva "
+                     "cel puțin unui stat.")
+    assert ro_line.startswith(f"România are cel puțin o procedură deschisă a Comisiei Europene la {home['ro_state']['open']} din "
+                              "singura directivă urmărită cu termenul trecut; ")
+    assert ro_line.split("; ", 1)[1] in home_html
+    # Stadiu cu stadiu, sub denumirile oficiale, cum le numără banda primei pagini; fără "în viitor", fără "transpus".
+    assert stages == "La singura directivă urmărită, stadiul României este: „Sesizarea Curții de Justiție” la 1."
+    cmp = home["compare_counts"]
+    assert f"„înainte” la {cmp['ahead']} din singura directivă urmărită, „la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}." in majority
+    assert "pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare." in majority
+    assert "sunt la egalitate pe primul loc și România este pe unul dintre ele sau între ele, rezultatul este „la fel”." in majority
+    assert "„la fel”, " not in majority  # aici nimic nu are termenul mai târziu: niciun număr al celor cu termen neîmplinit
+    # Cele trei numere sunt și într-o propoziție de pe pagina Metodologie, unde duce legătura "Pe site" a acestui fapt.
+    assert by_group["Directive"][3]["page"][1] == "metodologie/#comparatie"
+
+    # proceduri/ și sancțiuni/: propozițiile paginilor înseși, cuvânt cu cuvânt.
+    listed, open_now, at_stage, this_year, referred = (f["text"] for f in by_group["Toate procedurile împotriva României"])
+    state_html = htmllib.unescape(env.get_template("proceduri.html").render(root="../", **build.state_context(record)))
+    assert listed in state_html and listed.startswith("Registrul Comisiei Europene listează 2 proceduri")
+    assert open_now == ("La 4 octombrie 2026, Comisia Europeană are 1 procedură deschisă împotriva României, de orice tip; "
+                        "25 de state au mai multe, 0 state mai puține, iar Bulgaria are tot 1.")
+    # Celelalte 26 de numere sunt ale fiecărui stat: registrul însuși stă lângă lista României.
+    assert len(by_group["Toate procedurile împotriva României"][1]["sources"]) == len(record.sources) + 1
+    assert at_stage == "Procedura deschisă împotriva României este la „Aviz motivat”."
+    assert this_year.startswith("De la începutul anului 2026 până la 4 octombrie 2026, Comisia a deschis 1 procedură împotriva României")
+    assert "în 0 proceduri împotriva României; pentru 0 dintre ele" in referred and ctx["court_note"] is None
+    ruling, sums = (f["text"] for f in by_group["Sancțiuni"])
+    sanc_html = htmllib.unescape(env.get_template("sanctiuni.html").render(root="../", **sanc))
+    assert ruling in sanc_html and [f["from_court"] for f in ctx["facts"]].count(True) == 2 and ctx["has_court"]
+    # Niciun stat la stadiul de sancționare în datele de test: pagina Sancțiuni o spune, iar pagina Pentru presă nu are o asemenea propoziție.
+    assert sanc["n_with"] == 0 and sanc["states_line"] == build.sanction_states_sentence(0, 0) and sanc["states_line"] in sanc_html
+    assert sums == ("Sume forfetare stabilite de Curtea de Justiție a UE pentru România, la directivele urmărite: 3 000 000 € "
+                    "(hotărârea din 1 septembrie 2026, cauza C-1/26). Fiecare sumă este cea din dispozitivul hotărârii.")
+    assert by_group["Regulamente"][0]["text"] == ("Site-ul urmărește separat 884 de regulamente ale Uniunii Europene; 73 au proceduri "
+                                                  "deschise ale Comisiei, 14 cu România printre state.")
+
+    page = env.get_template("presa.html").render(root="../", **ctx)
+    assert page.count('<p class="fact"') == len(ctx["facts"]) == page.count('class="src-line">Sur') - 1  # încă unul: cel al rezumatului
+    assert page.count(' data-text="') == len(ctx["facts"]) + 1 == page.count(" hidden>") - 1  # și propoziția despre buton
+    for f in ctx["facts"]:  # fiecare buton e descris de propoziția lui și poartă textul de copiat neatins
+        assert f'id="{f["id"]}"' in page and f'aria-describedby="{f["id"]}"' in page
+        assert f'data-text="{escape(f["to_copy"])}"' in page
+    assert 'aria-describedby="rezumat-titlu"' in page and '<nav aria-label="Cuprins">' in page
+    assert "<built-in" not in page and "transpus" not in page and "amendă" not in page and "în viitor" not in page
+    assert '<a href="../presa/" aria-current="page">Presă</a>' in page
+    assert [f["text"] for f in ctx["brief"]] == [scope, ro_line, open_now, at_stage, sums]
+    assert ctx["summary_text"].split("\n")[0] == "România și legile Uniunii Europene, la 4 octombrie 2026"
+    assert ctx["summary_text"].count("\n• ") == 5
+    assert ctx["summary_text"].endswith("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
+                                        "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
+
+    # O propoziție fără nimic care s-o susțină oprește construirea.
+    with pytest.raises(ValueError, match="nicio sursă pentru"):
+        build.check_facts([{**ctx["facts"][0], "sources": []}])
+    with pytest.raises(ValueError, match="fără denumire, legătură sau dată"):
+        build.check_facts([{**ctx["facts"][0], "sources": [{"label": "x", "url": "https://x", "retrieved": None}]}])
+    # Rândul copiat numește zilele în care i-au fost preluate sursele, fiecare o dată, nu ziua rulării.
+    assert build.retrieved_days([{"retrieved": date(2026, 10, 4)}, Source(label="x", url="https://x", retrieved=date(2026, 9, 2)),
+                                 {"retrieved": date(2026, 10, 4)}]) == "2 septembrie 2026 și 4 octombrie 2026"
+    # Textul cu caractere de markup ajunge în atribut escapat și se întoarce întreg.
+    odd = {**ctx, "groups": [("Directive", [{**ctx["facts"][0], "to_copy": 'a "b" <c> & d\ne'}])]}
+    assert 'data-text="a &#34;b&#34; &lt;c&gt; &amp; d\ne"' in env.get_template("presa.html").render(root="../", **odd)
+
+    # O penalitate care curge: spusă cu registrul care arată procedura încă deschisă; statele cu o procedură de sancționare:
+    # România cu celelalte. O sesizare fără număr de la Curte: pagina spune cum să se scrie despre ea.
+    penalty = {"rate": SimpleNamespace(amount_eur=600), "unit_short_ro": "depozit", "from": date(2026, 9, 1), "days": 33}
+    running = {**sanc, "penalties": [penalty], "n_with": 15, "states_line": build.sanction_states_sentence(15, 1)}
+    bare_referral = Decision(date=date(2026, 9, 20), stage=Stage.referred, label_ro="Sesizarea Curții, art. 258 TFUE")
+    first = record.cases[0]
+    referred_record = record.model_copy(update={"cases": [
+        first.model_copy(update={"case": first.case.model_copy(update={"decisions": [*first.case.decisions, bare_referral]})}),
+        *record.cases[1:]]})
+    more = build.press_context([report], {}, running, referred_record)
+    _, sums, strip = (f for f in dict(more["groups"])["Sancțiuni"])
+    assert ("Penalitate care curge: 600 € pe depozit și pe zi, din 1 septembrie 2026; procedura Comisiei figurează încă "
+            "deschisă în registru. Fiecare sumă") in sums["text"]
+    assert sums["cite"].endswith("și registrul Comisiei Europene") and len(sums["sources"]) == len(sanc["sheets"]) + 1
+    # Propoziția paginii Sancțiuni, din funcția care o scrie acolo; numai registrul o susține.
+    said = "Pentru directivele urmărite, Comisia Europeană are o procedură de sancționare (art. 260 alin. (2) TFUE) deschisă împotriva "
+    assert strip["text"] == said + "a 15 dintre cele 27 de state. România are una; alte 14 state au cel puțin câte una."
+    assert strip["text"] in htmllib.unescape(env.get_template("sanctiuni.html").render(root="../", **running))
+    assert not strip["from_court"] and strip["cite"] == "registrul Comisiei Europene" and strip["page"][1] == "sanctiuni/#h-eu"
+    assert build.sanction_states_sentence(22, 3) == said + "a 22 dintre cele 27 de state. România are 3; alte 21 de state au cel puțin câte una."
+    assert build.sanction_states_sentence(2, 1) == said + "a 2 dintre cele 27 de state. România are una; un alt stat are cel puțin una."
+    assert build.sanction_states_sentence(1, 1) == said + "unuia dintre cele 27 de state. România are una și este singurul stat în această situație."
+    assert build.sanction_states_sentence(3, 0) == said + "a 3 dintre cele 27 de state. România nu are niciuna."
+    assert build.sanction_states_sentence(0, 0) == ("Pentru directivele urmărite, Comisia Europeană nu are nicio procedură de sancționare "
+                                                    "(art. 260 alin. (2) TFUE) deschisă împotriva vreunuia dintre cele 27 de state.")
+    assert more["court_note"] == ("registrul dă numărul cauzei de la Curte pentru 0 din singura procedură împotriva României în care "
+                                  "Comisia a decis sesizarea")
+    assert "nu „cauza a ajuns la Curte”: registrul dă numărul" in env.get_template("presa.html").render(root="../", **more)
+
+    # Fără înregistrarea statului, sume sau regulamente: numai directivele. Înainte de termen: următorul termen
+    # principal, cu fiecare directivă cu termen în acea zi numită; chiar în ziua aceea este "astăzi" și încă nu a trecut.
+    twin = report.directive.model_copy(update={"celex": "32024L9999", "number": "2024/9999", "short_name_ro": "A doua directivă",
+                                               "title_ro": "Directiva (UE) 2024/9999 a Parlamentului European și a Consiliului"})
+    for day, when in [(date(2025, 11, 1), "20 noiembrie 2025"), (date(2025, 11, 20), "astăzi, 20 noiembrie 2025")]:
+        early = [report.model_copy(update={"retrieved": day}), report.model_copy(update={"retrieved": day, "directive": twin})]
+        alone = build.press_context(early, {}, {"sheets": [], "penalties": []})
+        assert [g for g, _ in alone["groups"]] == ["Directive", "Termene"] and alone["court_note"] is None and not alone["has_court"]
+        assert dict(alone["groups"])["Termene"][0]["text"] == (
+            f"Următorul termen principal de transpunere dintre directivele urmărite este {when}: Directiva (UE) 2023/2225 "
+            "(Creditele de consum); Directiva (UE) 2024/9999 (A doua directivă). 2 directive urmărite au termenul principal neîmplinit.")
+    bare = env.get_template("presa.html").render(root="../", **alone)
+    assert "proceduri-romania.csv" not in bare and "Sesizarea Curții.</strong>" not in bare and "Curtea de Justiție a UE</span>" not in bare
+
+    # Curtea e numită ca sursă numai unde o hotărâre susține o propoziție. O procedură de sancționare în registru
+    # și nicio hotărâre: nici ștampila paginii, nici rezumatul nu numesc Curtea.
+    register_only = build.press_context([report], {}, {"sheets": [], "penalties": [], "n_with": 3,
+                                                       "states_line": build.sanction_states_sentence(3, 0)})
+    assert [f["text"] for f in dict(register_only["groups"])["Sancțiuni"]] == [said + "a 3 dintre cele 27 de state. România nu are niciuna."]
+    assert not register_only["has_court"] and register_only["summary_text"].count("\n• ") == 3
+    assert "Surse: registrul Comisiei Europene și EUR-Lex. Date preluate" in register_only["summary_text"]
+    assert "Curtea de Justiție a UE</span>" not in env.get_template("presa.html").render(root="../", **register_only)
+    # O hotărâre fără sumă de citat: propoziția ei e pe pagină, deci ștampila numește Curtea; rezumatul,
+    # care nu are niciuna dintre propozițiile Curții, nu.
+    no_sums = build.press_context([report], {}, {**sanc, "sheets": [{**sanc["sheets"][0], "lumps": []}]})
+    assert [f["from_court"] for f in dict(no_sums["groups"])["Sancțiuni"]] == [True] and no_sums["has_court"]
+    assert "Surse: registrul Comisiei Europene și EUR-Lex. Date preluate" in no_sums["summary_text"]
+    assert "Curtea de Justiție a UE</span>" in env.get_template("presa.html").render(root="../", **no_sums)
+    # Penalități și nicio sumă forfetară: fiecare penalitate în propoziția ei și niciun total.
+    second = {"rate": SimpleNamespace(amount_eur=100), "unit_short_ro": "instalație", "from": date(2026, 9, 2)}
+    pens = build.press_context([report], {}, {**sanc, "sheets": [{**sanc["sheets"][0], "lumps": []}], "penalties": [penalty, second]})
+    assert dict(pens["groups"])["Sancțiuni"][1]["text"] == (
+        f"Penalitate care curge: {build.eur(600)} pe depozit și pe zi, din 1 septembrie 2026; procedura Comisiei figurează încă deschisă "
+        f"în registru. Penalitate care curge: {build.eur(100)} pe instalație și pe zi, din 2 septembrie 2026; procedura Comisiei figurează "
+        "încă deschisă în registru. Fiecare sumă este cea din dispozitivul hotărârii.")
+    assert "hotărârile Curții de Justiție a UE. Date preluate" in pens["summary_text"]
+
+    # Surse preluate în zile diferite: rândul copiat și rezumatul numesc fiecare zi, nu ziua rulării.
+    later = build.press_context([report.model_copy(update={"retrieved": date(2026, 10, 6)})], {}, sanc, record)
+    counted = dict(later["groups"])["Toate procedurile împotriva României"][1]
+    assert counted["to_copy"].endswith("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
+                                       "(Stadiu la zi, stadiulazi.ro/presa).")
+    assert "Date preluate la 4 octombrie 2026 și 6 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)." in later["summary_text"]
+
+    # „La fel” înainte de termen spune puțin (niciun stat nu are încă o procedură): propoziția le numără pe acestea, una sau mai multe.
+    calm = [s.model_copy(update={"stage": Stage.not_due, "cases": []}) for s in report.statuses]
+    quiet = report.model_copy(update={"retrieved": date(2025, 11, 1), "statuses": calm})
+    one = dict(build.press_context([quiet], {}, {"sheets": [], "penalties": []})["groups"])["Directive"][3]["text"]
+    assert "„la fel” la 1 și „în urmă” la 0." in one and one.endswith("rezultatul este „la fel”. Directiva „la fel” are termenul principal neîmplinit.")
+    two = dict(build.press_context([quiet, quiet.model_copy(update={"directive": twin})], {}, {"sheets": [], "penalties": []})["groups"])
+    assert two["Directive"][3]["text"].endswith("Dintre directivele „la fel”, 2 au termenul principal neîmplinit.")
+    # Propoziția despre sancționare numără procedurile României, harta numără directive: o procedură încadrată la două directive
+    # urmărite este o singură procedură, pe directivele a două pătrate.
+    at_fines = case.model_copy(update={"decisions": [*case.decisions, Decision(
+        date=date(2026, 9, 20), stage=Stage.fines, label_ro="Punere în întârziere, art. 260 alin. (2) TFUE")]})
+    ro_fines = build._ro(report).model_copy(update={"cases": [at_fines], "stage": Stage.fines})
+    first_dir = report.model_copy(update={"statuses": [ro_fines if s.country == "RO" else s for s in report.statuses]})
+    spanning = build.sanctions_context([first_dir, first_dir.model_copy(update={"directive": twin})], {}, _sanctions(case))
+    assert spanning["strip"][0] == {"code": "RO", "name": "România", "n": 2} and spanning["n_with"] == 1
+    assert spanning["states_line"] == said + "unuia dintre cele 27 de state. România are una și este singurul stat în această situație."
+    assert "ro_n" not in spanning and "n_others" not in spanning
+    # Un singur regulament: la singular.
+    single = build.press_context([report], {}, {"sheets": [], "penalties": []}, None, {"total": 1, "open": 1, "ro_open": 0})
+    assert dict(single["groups"])["Regulamente"][0]["text"] == (
+        "Site-ul urmărește separat 1 regulament al Uniunii Europene; 1 are proceduri deschise ale Comisiei, 0 cu România printre state.")
+
+
+def test_state_record_fails_on_a_bad_register_answer(raw, capsys):
+    from pipeline import run
+    assert run.state_record({}, DAY, [], []) is None  # o arhivă de dinainte de 2026-11-21
+    assert "proceduri/ nu se construiește" in capsys.readouterr().out
+    bulk = _state_bulk(raw)
+    other = copy.deepcopy(bulk)
+    other["themis_state"]["themis_ro"]["records"][0]["memberState"] = "Bulgaria"
+    with pytest.raises(ValueError, match="proceduri ale altor state"):
+        run.state_record(other, DAY, [], [])
+    short = copy.deepcopy(bulk)
+    short["themis_state"]["themis_en"]["records"].pop()
+    short["themis_state"]["themis_en"]["totalRows"] -= 1
+    with pytest.raises(ValueError, match="proceduri diferite"):
+        run.state_record(short, DAY, [], [])
+    twice = copy.deepcopy(bulk)
+    twice["themis_state"]["themis_en"]["records"].append(twice["themis_state"]["themis_en"]["records"][0])
+    twice["themis_state"]["themis_en"]["totalRows"] += 1
+    with pytest.raises(ValueError, match="un număr de cauză apare de două ori"):
+        run.state_record(twice, DAY, [], [])
+    paged = copy.deepcopy(bulk)
+    paged["themis_state"]["themis_ro"]["totalRows"] += 1
+    with pytest.raises(ValueError, match="paginare"):
+        run.state_record(paged, DAY, [], [])
+    counts = copy.deepcopy(bulk)
+    del counts["themis_state"]["open_by_state"]["SE"]
+    with pytest.raises(ValueError, match="fiecare dintre cele 27"):
+        run.state_record(counts, DAY, [], [])
+    bare = copy.deepcopy(bulk)
+    for lang in ("themis_ro", "themis_en"):
+        bare["themis_state"][lang]["records"][-1]["decisions"] = []
+    with pytest.raises(ValueError, match="fără nicio decizie"):
+        run.state_record(bare, DAY, [], [])
+    # Numărul și lista întreagă nu concordă (o decizie între cele două cereri): lista are întâietate.
+    racing = copy.deepcopy(bulk)
+    racing["themis_state"]["open_by_state"]["RO"] = 2
+    assert run.state_record(racing, DAY, [], []).open_by_state["RO"] == 1
+    assert "se folosește cifra din lista completă" in capsys.readouterr().out
+
+
+def test_open_case_count_checks_the_filter_held():
+    def client(total, state, active="Da"):
+        def handler(request):
+            body = json.loads(request.content)
+            assert body["memberState"] == "RO" and body["activeCase"] is True and body["size"] == 1
+            records = [{"memberState": state, "activeInfringementCase": active}] if total else []
+            return httpx.Response(200, json={"pageNumber": 0, "pageSize": 1, "totalRows": total, "records": records})
+        return httpx.Client(transport=httpx.MockTransport(handler))
+    assert themis.count_open(client(75, "România"), "RO") == {"open": 75}
+    assert themis.count_open(client(0, None), "RO") == {"open": 0}
+    with pytest.raises(ValueError, match="filtrul memberState a fost probabil ignorat"):
+        themis.count_open(client(1950, "România"), "RO")
+    with pytest.raises(ValueError, match="o procedură împotriva statului 'Bulgaria'"):
+        themis.count_open(client(75, "Bulgaria"), "RO")
+    with pytest.raises(ValueError, match="o procedură închisă"):  # activeCase ignorat, totalul sub plafon
+        themis.count_open(client(100, "România", "Nu"), "RO")
+
+
+def test_not_found_page_is_built_and_every_link_starts_at_the_sites_root(raw, statuses, tmp_path, monkeypatch):
+    """404.html. Fără una în vârful site-ului, Cloudflare Pages răspunde la o adresă necunoscută cu prima pagină
+    și codul 200. Pagina se servește la orice adâncime, deci nicio legătură din ea nu poate fi relativă (legătura de salt rămâne pe
+    pagină), și fiecare trebuie să ducă la ceva scris de aceeași construire. Ce răspunde Cloudflare nu se testează aici."""
+    from html.parser import HTMLParser
+    from urllib.parse import urlsplit
+    from pipeline import run
+
+    class Addresses(HTMLParser):
+        """Fiecare adresă dintr-o etichetă, oricum ar fi pus atributul între ghilimele."""
+        def __init__(self):
+            super().__init__()
+            self.found = []
+
+        def handle_starttag(self, tag, attrs):
+            for k, v in attrs:
+                if k == "srcset":  # "a.png 1x, b.png 2x": câte o adresă pentru fiecare variantă
+                    self.found += [c.split()[0] for c in (v or "").split(",") if c.strip()]
+                elif k in ("href", "src", "action", "poster") and v is not None:
+                    self.found.append(v)
+
+    def addresses(html: str) -> list[str]:
+        parser = Addresses()
+        parser.feed(html)
+        return parser.found
+
+    def check(site: Path, expected: set[str]) -> str:
+        html = (site / "404.html").read_text()
+        found = addresses(html)
+        assert set(found) >= expected, expected - set(found)
+        for link in found:
+            if link == "#main":  # legătura de salt rămâne pe pagină
+                assert ' id="main"' in html
+                continue
+            parts = urlsplit(link)
+            assert not parts.scheme and not parts.netloc and parts.path.startswith("/"), link
+            target = site / parts.path[1:] / "index.html" if parts.path.endswith("/") else site / parts.path[1:]
+            assert target.is_file(), link
+            assert not parts.fragment or f' id="{parts.fragment}"' in target.read_text(), link
+        return html
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")  # orice ar seta mediul
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)  # nicio arhivă de texte: paginile nu depind de una
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    regulations = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
+
+    # Tot site-ul, cum îl construiește rularea zilnică: paginile directivelor și ale regulamentelor și pagina procedurilor României.
+    site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
+    v = build._env().globals["v"]
+    html = check(site, {f"/static/style.css?v={v}", f"/static/js.js?v={v}", "/index.html", "/registru/", "/regulamente/",
+                        "/proceduri/", "/presa/", "/metodologie/#directive", "/metodologie/#regulamente"})
+    assert "<h1>Pagina nu a fost găsită</h1>" in html and '<meta name="robots" content="noindex">' in html
+    assert "aria-current" not in html  # nicio legătură din antet nu este această pagină
+    assert "doar pentru directivele și regulamentele urmărite la ultima actualizare" in html
+
+    # Fără paginile regulamentelor sau pagina procedurilor României, nu trimite la niciuna. Legătura din antet spre lista
+    # regulamentelor duce totuși undeva: pagina aceea se scrie mereu.
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    bare = check(site, {"/index.html", "/registru/", "/regulamente/", "/presa/", "/metodologie/#directive"})
+    assert "/proceduri/" not in bare and "#regulamente" not in bare and bare.count("/regulamente/") == 1
+    assert "doar pentru directivele urmărite la ultima actualizare" in bare and "ce directive urmărim</a>." in bare
+
+    # Un site publicat într-un folder: legăturile încep de la acel folder, niciodată de la rădăcina domeniului.
+    monkeypatch.setattr(build, "SITE_URL", "https://example.org/ro/legi")
+    env = build._env()
+    env.globals["regs"], env.globals["state_page"] = {"total": 2, "open": 1, "ro_open": 0}, True  # fiecare legătură pe care o poate avea pagina
+    under = addresses(build.render_not_found(env))
+    assert len(under) == len(addresses(html)) and all(u == "#main" or u.startswith("/ro/legi/") for u in under), under
+
+
+def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
+    """Numele site-ului și descriptorul lui se scriu o singură dată (build.SITE_NAME, build.SITE_DESCRIPTOR): construit cu
+    alte valori în ele, site-ul le poartă pe acelea, iar cele adevărate nu apar în nicio pagină. Fiecare pagină are numele
+    la sfârșitul lui <title> și numele cu descriptorul în antet; fiecare planșă de imagine le are pe bandă. Numele de
+    lucru de dinainte nu apare în nicio pagină construită aici."""
+    from pipeline import run
+
+    assert (build.SITE_NAME, build.SITE_DESCRIPTOR) == ("Stadiu la zi", "Directive și proceduri UE, stat cu stat")
+    name, descriptor = "Nume de probă", "Un descriptor de probă, altul decât cel adevărat"
+    monkeypatch.setattr(build, "SITE_NAME", name)
+    monkeypatch.setattr(build, "SITE_DESCRIPTOR", descriptor)
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")  # orice ar seta mediul
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    regulations = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
+    site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
+
+    header = re.compile(rf'<a class="brand" href="[^"]*">{name}</a>\s*<span class="brand-desc">{descriptor}</span>')
+    band = f"<b>{name}</b><span>{descriptor}</span>"
+    pages = sorted(site.rglob("*.html"))
+    boards = [p for p in pages if band in p.read_text()]
+    assert len(pages) >= 15 and len(boards) >= 7, (len(pages), len(boards))  # paginile și planșele: cardurile, cele șase infografice
+    for page in pages:
+        html = page.read_text()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        assert title.endswith(f" – {name}") and len(title) > len(name) + 3, (page, title)
+        assert (header.search(html) is not None) != (band in html), page  # antetul site-ului sau banda unei planșe, nu amândouă
+        assert html.count(descriptor) == 1, page
+        assert "Stadiu la zi" not in html and "Directive și proceduri UE, stat cu stat" not in html, page  # niciun șablon nu le scrie de mână
+        assert "România în UE: la zi" not in html and "România și legile europene" not in html, page
+    # Formula de citare numește site-ul, apoi adresa lui.
+    for page in ("presa/index.html", "metodologie/index.html"):
+        assert f"({name}, stadiulazi.ro)”" in (site / page).read_text(), page
+    assert f"({name}, stadiulazi.ro/presa)." in (site / "presa" / "index.html").read_text()  # textele de copiat

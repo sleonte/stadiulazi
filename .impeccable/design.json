@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-01T09:25:53+00:00",
+  "title": "Sistem de design: Stadiu la zi",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Fond, gri rece de buletin",
+        "canonical": "#eef1f5",
+        "oklch": "oklch(96% 0.006 255)",
+        "tonalRamp": [
+          "#090b0e",
+          "#232528",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a2a5a9",
+          "#c6c9cd",
+          "#edeef0"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Foaie albă",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Cerneală de buletin",
+        "canonical": "#121c28",
+        "oklch": "oklch(22% 0.028 253)",
+        "tonalRamp": [
+          "#040c17",
+          "#1c2632",
+          "#384351",
+          "#566271",
+          "#778493",
+          "#99a6b7",
+          "#bdcbdb",
+          "#e8eff8"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ardezie pentru adnotări",
+        "canonical": "#4f5b6b",
+        "oklch": "oklch(47% 0.030 256)",
+        "tonalRamp": [
+          "#040b18",
+          "#1b2634",
+          "#374352",
+          "#566272",
+          "#778495",
+          "#99a6b8",
+          "#bdcadd",
+          "#e8eff9"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Linie de separare subțire",
+        "canonical": "#d6dce4",
+        "oklch": "oklch(89% 0.013 256)",
+        "tonalRamp": [
+          "#080b11",
+          "#21252b",
+          "#3e4249",
+          "#5d6269",
+          "#7d838a",
+          "#a0a6ad",
+          "#c4cad2",
+          "#eceff3"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Contur de celulă",
+        "canonical": "#7d8796",
+        "oklch": "oklch(62% 0.026 258)",
+        "tonalRamp": [
+          "#050b16",
+          "#1d2532",
+          "#3a4350",
+          "#586270",
+          "#798392",
+          "#9ba6b5",
+          "#bfcada",
+          "#e9eff7"
+        ]
+      },
+      "strip": {
+        "role": "neutral",
+        "displayName": "Banda antetului, cerneală",
+        "canonical": "#121c28",
+        "oklch": "oklch(22% 0.028 253)",
+        "tonalRamp": [
+          "#040c17",
+          "#1c2632",
+          "#384351",
+          "#566271",
+          "#778493",
+          "#99a6b7",
+          "#bdcbdb",
+          "#e8eff8"
+        ]
+      },
+      "ro-blue": {
+        "role": "primary",
+        "displayName": "Albastru-cerneală al României",
+        "canonical": "#1d55a6",
+        "oklch": "oklch(46% 0.143 258)",
+        "tonalRamp": [
+          "#000045",
+          "#001a68",
+          "#003d8c",
+          "#275fb1",
+          "#4981d7",
+          "#6ba5fd",
+          "#8ecaff",
+          "#d2f1ff"
+        ]
+      },
+      "ro-wash": {
+        "role": "primary",
+        "displayName": "Tenta României",
+        "canonical": "#e2ebf8",
+        "oklch": "oklch(94% 0.020 257)",
+        "tonalRamp": [
+          "#060b14",
+          "#1f252f",
+          "#3b434d",
+          "#5a626d",
+          "#7b838f",
+          "#9da6b2",
+          "#c1cad7",
+          "#eaeff5"
+        ]
+      },
+      "st-not-due": {
+        "role": "secondary",
+        "displayName": "Termen neîmplinit (pal, cu contur întrerupt)",
+        "canonical": "#dde4ed",
+        "oklch": "oklch(92% 0.014 255)",
+        "tonalRamp": [
+          "#070b11",
+          "#20262c",
+          "#3d434a",
+          "#5c6269",
+          "#7d838b",
+          "#9fa6ae",
+          "#c3cad3",
+          "#ebeff3"
+        ]
+      },
+      "st-due-no-action": {
+        "role": "secondary",
+        "displayName": "Fără procedură CE deschisă (pal cald)",
+        "canonical": "#e2ded6",
+        "oklch": "oklch(90% 0.012 85)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251f",
+          "#45423b",
+          "#64615a",
+          "#86827b",
+          "#a8a59d",
+          "#cdc9c1",
+          "#f0eeea"
+        ]
+      },
+      "st-case-closed": {
+        "role": "secondary",
+        "displayName": "Clasarea cauzei, verde-salvie",
+        "canonical": "#a6cdbf",
+        "oklch": "oklch(82% 0.046 171)",
+        "tonalRamp": [
+          "#001109",
+          "#072c22",
+          "#274a3f",
+          "#466a5e",
+          "#678c7f",
+          "#89afa1",
+          "#acd3c5",
+          "#e0f4ec"
+        ]
+      },
+      "st-formal-notice": {
+        "role": "secondary",
+        "displayName": "Punere în întârziere, galben",
+        "canonical": "#f1cd5f",
+        "oklch": "oklch(86% 0.134 91)",
+        "tonalRamp": [
+          "#1f0100",
+          "#3d1c00",
+          "#5c3b00",
+          "#7d5c00",
+          "#a07e00",
+          "#c4a12b",
+          "#e9c657",
+          "#ffeebc"
+        ]
+      },
+      "st-reasoned-opinion": {
+        "role": "secondary",
+        "displayName": "Aviz motivat, chihlimbar",
+        "canonical": "#e68f3a",
+        "oklch": "oklch(73% 0.143 61)",
+        "tonalRamp": [
+          "#2d0000",
+          "#500000",
+          "#742500",
+          "#984800",
+          "#be6a00",
+          "#e48e38",
+          "#ffb260",
+          "#ffe4be"
+        ]
+      },
+      "st-referred": {
+        "role": "secondary",
+        "displayName": "Sesizarea Curții de Justiție, ruginiu",
+        "canonical": "#b44d2a",
+        "oklch": "oklch(55% 0.143 39)",
+        "tonalRamp": [
+          "#320000",
+          "#570000",
+          "#7c1600",
+          "#a13c17",
+          "#c85f3c",
+          "#ef825f",
+          "#ffa782",
+          "#ffdfcc"
+        ]
+      },
+      "st-fines": {
+        "role": "secondary",
+        "displayName": "Procedură de sancționare (art. 260 alin. (2) TFUE), vișiniu",
+        "canonical": "#8c2828",
+        "oklch": "oklch(43% 0.135 25)",
+        "tonalRamp": [
+          "#310000",
+          "#550000",
+          "#7a1519",
+          "#a03b38",
+          "#c65d58",
+          "#ee817a",
+          "#ffa59d",
+          "#ffded8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Titlu mare",
+        "purpose": "Numai h1 al paginii; 720, clamp(1.75rem, 3.8vw, 2.6rem), -0.025em, limitat la 22-26ch."
+      },
+      "figure": {
+        "displayName": "Cifră",
+        "purpose": "Numere mari, cu cifre tabulare: 2rem numărul din panoul statului, 2.2rem totalul sancțiunilor, 1.6rem rândul sumelor; 1.7rem pe telefoane. Datorie: trei mărimi aproape identice."
+      },
+      "headline": {
+        "displayName": "Titlu de secțiune",
+        "purpose": "h2 al unei secțiuni, 1.5rem / 700."
+      },
+      "title": {
+        "displayName": "Titlu",
+        "purpose": "Numele din panouri și titlurile care sunt o propoziție simplă. Mărimile folosite efectiv: 1.35, 1.25, 1.15, 1.1, 1.05rem (datorie: cinci aproape identice)."
+      },
+      "lead": {
+        "displayName": "Paragraf introductiv",
+        "purpose": "Paragraful de sub titlul unei pagini, 1.15rem, max. 66ch."
+      },
+      "body": {
+        "displayName": "Text",
+        "purpose": "16px / 1.55, stiva UI a sistemului, max. 66-70ch."
+      },
+      "small": {
+        "displayName": "Text mic",
+        "purpose": "Controalele, tabelele, listele de proceduri și de măsuri, navigarea: 0.88-0.95rem (datorie: în jur de șase aproape identice)."
+      },
+      "caption": {
+        "displayName": "Legendă",
+        "purpose": "Rândurile de metadate, subetichetele, rândurile cu surse, legendele: 0.78-0.85rem."
+      },
+      "label": {
+        "displayName": "Etichetă",
+        "purpose": "Etichetele câmpurilor, antetele tabelelor, codurile din bandă: 0.7-0.8rem, 600-700; insigna și titlurile blocurilor din panou sunt cu majuscule, cu spațiere de 0.04-0.08em între litere (moștenit, nu o regulă)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cell-edge",
+        "value": "inset 0 0 0 1px var(--edge)",
+        "purpose": "Conturul de 1px al fiecărei celule, al fiecărui pătrat al hărții și al fiecărui pătrat de directivă, plin sau pal. O margine, nu o ridicare."
+      },
+      {
+        "name": "ro-ring",
+        "value": "inset 0 0 0 1px var(--edge), 0 0 0 2px var(--ground), 0 0 0 4px var(--ro)",
+        "purpose": "Pătratul României: un spațiu de 2px în culoarea fondului, apoi un inel albastru de 2px. 1.5px pe harta mică, de 15px; 0 0 0 2px var(--ro) pe pătratele din bandă."
+      },
+      {
+        "name": "hover-outline",
+        "value": "inset 0 0 0 2px var(--ink)",
+        "purpose": "Hover pe pătratele hărții și pe segmentele benzii."
+      },
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 2px var(--ink), 0 0 0 2px var(--ground), 0 0 0 4px var(--ink)",
+        "purpose": "Pătratul statului selectat."
+      },
+      {
+        "name": "segment-bar",
+        "value": "inset 0 -3px 0 var(--ro)",
+        "purpose": "Segmentul apăsat al unui control segmentat; și sublinierea interioară de 2px a legăturii paginii curente din navigarea antetului."
+      },
+      {
+        "name": "no-blur-note",
+        "value": "none",
+        "purpose": "Nu există nicăieri umbre estompate sau decalate; fiecare box-shadow de mai sus este un contur fără estompare."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fade",
+        "value": "opacity 0.2s",
+        "purpose": "Estomparea pătratelor directivelor, a pătratelor hărții și a segmentelor benzii când se aplică un filtru."
+      },
+      {
+        "name": "outline",
+        "value": "box-shadow 0.12s",
+        "purpose": "Conturul pătratelor hărții la hover și la selecție."
+      },
+      {
+        "name": "flip-slide",
+        "value": "transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Pătratele alunecă la noul lor loc când se schimbă filtrul (FLIP). Numai sub prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "register-compact",
+        "value": "1080px"
+      },
+      {
+        "name": "register-cards",
+        "value": "920px"
+      },
+      {
+        "name": "cases-cards",
+        "value": "900px"
+      },
+      {
+        "name": "atlas-stack",
+        "value": "860px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "600px"
+      },
+      {
+        "name": "smallest",
+        "value": "420px"
+      }
+    ],
+    "spacing": {
+      "rhythm": [
+        "4px",
+        "6px",
+        "8px",
+        "10px",
+        "12px",
+        "14px",
+        "16px",
+        "20px",
+        "24px",
+        "28px"
+      ],
+      "section-gap": "64px (52px sub 600px)",
+      "wrap": "1080px, margini laterale de 16px",
+      "note": "Spațierea și razele, în afară de 3px / 6px, nu sunt proprietăți personalizate."
+    },
+    "themes": {
+      "dark": "prefers-color-scheme: dark și [data-theme=\"dark\"] redefinesc amândouă fiecare token de culoare pe :root; cheile de culoare -dark din DESIGN.md țin acele valori. Comutatorul din antet (#theme, static/js.js) setează data-theme când alegerea cititorului diferă de cea a sistemului."
+    },
+    "knownIssues": [
+      "Mărimile textului sunt valori rem literale, cu în jur de nouă trepte aproape identice în banda 0.78-0.95rem și cinci în banda 1.05-1.35rem; nu există proprietăți personalizate pentru text.",
+      "Modul întunecat este scris de două ori (blocul media-query și [data-theme=\"dark\"]).",
+      "Legăturile externe adaugă o săgeată-text prin ::after; moștenită, nu un sistem de pictograme.",
+      ".sp-block h4 și .badge sunt etichete mici, cu majuscule și spațiere între litere, apropiate de tiparul „eyebrow”; moștenite, nu o regulă pentru suprafețe noi.",
+      ".stage-key fixează în cod lățimea cartogramei (7 * 48px + 6 * 4px); mai multe reguli sunt adăugate după blocurile responsive, la sfârșitul style.css.",
+      "Spațierea și razele (în afară de 3px / 6px) nu sunt tokenuri."
+    ]
+  },
+  "components": [
+    {
+      "name": "Banda antetului",
+      "kind": "nav",
+      "refersTo": "header-strip",
+      "description": "Bară aproape neagră, cu numele site-ului, descriptorul lui, o insignă cu contur și o navigare cu opt legături, pe rândul ei (mostra de mai jos este schematică: trei legături, fără comutatorul de temă, fără rând separat); pagina curentă are o subliniere interioară de 2px. Până la 860px legăturile rămân pe un singur rând care se derulează pe orizontală, cu o săgeată-text la fiecare capăt cât timp sunt legături ascunse acolo (în browserele cu animații conduse de derulare).",
+      "html": "<header class=\"ds-strip\"><a class=\"ds-brand\" href=\"#\">Stadiu la zi</a><span class=\"ds-desc\">Directive și proceduri UE, stat cu stat</span><span class=\"ds-badge\">Prototip</span><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Unde este România</a><a href=\"#\">Registrul</a><a href=\"#\">Sancțiuni</a></nav></header>",
+      "css": ".ds-strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:52px;padding:8px 16px;background:#121c28;color:#f3f5f8;font-family:system-ui,sans-serif}.ds-brand{color:#f3f5f8;font-weight:650;text-decoration:none;letter-spacing:-0.01em}.ds-desc{color:#aab4c2;font-size:.92rem}.ds-badge{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#aab4c2;border:1px solid rgba(170,180,194,.5);border-radius:3px;padding:0 6px}.ds-nav{margin-left:auto;display:flex;gap:2px;font-size:.92rem}.ds-nav a{color:#aab4c2;text-decoration:none;padding:6px 10px;border-radius:3px}.ds-nav a:hover{color:#f3f5f8;background:rgba(243,245,248,.1)}.ds-nav a[aria-current=page]{color:#f3f5f8;box-shadow:inset 0 -2px 0 #f3f5f8;border-radius:0}.ds-nav a:focus-visible,.ds-brand:focus-visible{outline:2px solid #f3f5f8;outline-offset:2px}"
+    },
+    {
+      "name": "Eticheta stadiului",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Termenul oficial al Comisiei pe culoarea stadiului său, raza de 3px, contur interior. Text închis la culoare pe cele trei stadii deschise la culoare și pe cele două calde, alb la sesizarea Curții și la sancțiuni.",
+      "html": "<a class=\"ds-pill ds-notdue\" href=\"#\">Termen neîmplinit</a> <a class=\"ds-pill ds-closed\" href=\"#\">Clasarea cauzei</a> <a class=\"ds-pill ds-formal\" href=\"#\">Punere în întârziere</a> <a class=\"ds-pill ds-reasoned\" href=\"#\">Aviz motivat</a> <a class=\"ds-pill ds-referred\" href=\"#\">Sesizare CJUE</a> <a class=\"ds-pill ds-fines\" href=\"#\">Sancțiuni financiare</a>",
+      "css": ".ds-pill{display:inline-block;border-radius:3px;padding:1px 8px;font:600 .84rem/1.45 system-ui,sans-serif;white-space:nowrap;text-decoration:none;color:#121c28;box-shadow:inset 0 0 0 1px rgba(18,28,40,.14)}.ds-pill:hover{box-shadow:inset 0 0 0 1px #121c28}.ds-pill:focus-visible{outline:2px solid #1d55a6;outline-offset:2px}.ds-notdue{background:#dde4ed}.ds-closed{background:#a6cdbf}.ds-formal{background:#f1cd5f}.ds-reasoned{background:#e68f3a}.ds-referred{background:#b44d2a;color:#fff}.ds-fines{background:#8c2828;color:#fff}"
+    },
+    {
+      "name": "Pătratul hărții",
+      "kind": "custom",
+      "refersTo": "tile",
+      "description": "Un stat pe harta 7x7. Umplere = stadiu, contur întrerupt = termenul nu a trecut încă, inel albastru = România, inel de cerneală = selectat, punct = decizie din ultimele 30 de zile.",
+      "html": "<ul class=\"ds-map\"><li><button class=\"ds-tile ds-t-ref\" type=\"button\">PL</button></li><li><button class=\"ds-tile ds-t-op\" type=\"button\">DE<i class=\"ds-dot\"></i></button></li><li><button class=\"ds-tile ds-t-none\" type=\"button\">FR</button></li><li><button class=\"ds-tile ds-t-due\" type=\"button\">SE</button></li><li><button class=\"ds-tile ds-t-none ds-ro\" type=\"button\">RO</button></li><li><button class=\"ds-tile ds-t-op ds-sel\" type=\"button\">IT</button></li></ul>",
+      "css": ".ds-map{display:flex;gap:6px;list-style:none;margin:0;padding:6px;background:#eef1f5}.ds-map li{margin:0}.ds-tile{position:relative;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;padding:0;border-radius:3px;font:700 .8rem/1.15 system-ui,sans-serif;letter-spacing:.02em;color:#121c28;cursor:pointer;box-shadow:inset 0 0 0 1px #7d8796}.ds-t-none{background:#e2ded6}.ds-t-op{background:#e68f3a}.ds-t-ref{background:#b44d2a;color:#fff}.ds-t-due{background:#dde4ed;box-shadow:none;border:1px dashed #7d8796}.ds-ro{box-shadow:inset 0 0 0 1px #7d8796,0 0 0 2px #eef1f5,0 0 0 4px #1d55a6;z-index:1}.ds-tile:hover{box-shadow:inset 0 0 0 2px #121c28}.ds-sel{box-shadow:inset 0 0 0 2px #121c28,0 0 0 2px #eef1f5,0 0 0 4px #121c28;z-index:2}.ds-dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#121c28;box-shadow:0 0 0 1.5px #fff}.ds-tile:focus-visible{outline:2px solid #1d55a6;outline-offset:2px}"
+    },
+    {
+      "name": "Pătratul directivei",
+      "kind": "custom",
+      "refersTo": "square",
+      "description": "Cele trei forme ale stadiului, la scara unui rând: plin, pal, întrerupt, plus punctul deciziei recente și conturul la hover.",
+      "html": "<div class=\"ds-sqs\"><span class=\"ds-sq ds-q-op\"></span><span class=\"ds-sq ds-q-op ds-new\"></span><span class=\"ds-sq ds-q-none\"></span><span class=\"ds-sq ds-q-none\"></span><span class=\"ds-sq ds-q-due\"></span><span class=\"ds-sq ds-q-ref\"></span></div>",
+      "css": ".ds-sqs{display:flex;gap:3px;padding:6px;background:#fff}.ds-sq{position:relative;display:block;width:17px;height:17px;border-radius:2px;box-shadow:inset 0 0 0 1px #7d8796}.ds-q-op{background:#e68f3a}.ds-q-none{background:#e2ded6}.ds-q-ref{background:#b44d2a}.ds-q-due{background:#dde4ed;box-shadow:none;border:1px dashed #7d8796}.ds-new::after{content:'';position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#121c28}.ds-sq:hover{outline:2px solid #1d55a6;outline-offset:1px}"
+    },
+    {
+      "name": "Banda stadiilor și zonele",
+      "kind": "custom",
+      "refersTo": "square",
+      "description": "Filtrul de pe prima pagină: trei zone cu nume și numere, deasupra unei bare cu segmentele stadiilor; zona apăsată devine albastră, celelalte se estompează.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-zones\"><button class=\"ds-zone\" type=\"button\"><b>31</b>fără procedură</button><button class=\"ds-zone\" type=\"button\" aria-pressed=\"true\"><b>9</b>procedură deschisă</button><button class=\"ds-zone ds-quiet\" type=\"button\"><b>12</b>termen viitor</button></div><div class=\"ds-bar\"><span class=\"ds-seg\" style=\"flex:31;background:#e2ded6\"></span><span class=\"ds-seg\" style=\"flex:5;background:#f1cd5f\"></span><span class=\"ds-seg\" style=\"flex:3;background:#e68f3a\"></span><span class=\"ds-seg\" style=\"flex:1;background:#b44d2a\"></span><span class=\"ds-seg ds-dash\" style=\"flex:12\"></span></div></div>",
+      "css": ".ds-board{background:#fff;border:1px solid #d6dce4;border-radius:6px;padding:16px;font-family:system-ui,sans-serif}.ds-zones{display:flex;gap:2px;margin-bottom:6px}.ds-zone{font:.82rem/1.3 system-ui,sans-serif;text-align:left;background:none;border:0;border-top:2px solid #121c28;padding:6px 4px 0 0;color:#4f5b6b;cursor:pointer}.ds-zone b{display:block;color:#121c28;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}.ds-quiet{border-top-color:#7d8796}.ds-zone:hover b{text-decoration:underline;text-decoration-thickness:2px}.ds-zone[aria-pressed=true]{border-top-color:#1d55a6}.ds-zone[aria-pressed=true] b{color:#1d55a6}.ds-bar{display:flex;gap:2px;height:30px}.ds-seg{display:block;min-width:12px;border-radius:2px;box-shadow:inset 0 0 0 1px #7d8796}.ds-dash{background:#dde4ed;box-shadow:none;border:1px dashed #7d8796}"
+    },
+    {
+      "name": "Control segmentat",
+      "kind": "custom",
+      "refersTo": "segmented-selected",
+      "description": "Butoane radio sau comutatoare într-o singură bandă cu linii; segmentul selectat este o tentă albastră, cu o bară albastră de 3px dedesubt.",
+      "html": "<div class=\"ds-seg-ctl\"><button type=\"button\" aria-pressed=\"true\">Toate <span class=\"ds-n\">143</span></button><button type=\"button\" aria-pressed=\"false\">Cu procedură <span class=\"ds-n\">38</span></button><button type=\"button\" aria-pressed=\"false\">Fără <span class=\"ds-n\">105</span></button></div>",
+      "css": ".ds-seg-ctl{display:inline-flex;border:1px solid #7d8796;border-radius:3px;background:#fff;overflow:hidden;max-width:100%;font-family:system-ui,sans-serif}.ds-seg-ctl button{font:600 .9rem system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;color:#4f5b6b;background:transparent;border:0;border-left:1px solid #d6dce4;cursor:pointer;white-space:nowrap}.ds-seg-ctl button:first-child{border-left:0}.ds-seg-ctl button[aria-pressed=true]{color:#121c28;background:#e2ebf8;box-shadow:inset 0 -3px 0 #1d55a6}.ds-n{font-weight:400;color:#4f5b6b;font-variant-numeric:tabular-nums}.ds-seg-ctl button:focus-visible{outline:2px solid #1d55a6;outline-offset:-2px}"
+    },
+    {
+      "name": "Buton și câmp de căutare",
+      "kind": "input",
+      "refersTo": "button",
+      "description": "Buton-text (albastru 600 pe o foaie albă, cu contur; nu există un buton principal plin) lângă câmpul de căutare de 40px.",
+      "html": "<div class=\"ds-row\"><input class=\"ds-input\" type=\"search\" placeholder=\"Caută o directivă\"><button class=\"ds-btn\" type=\"button\">Șterge filtrele</button></div>",
+      "css": ".ds-row{display:flex;gap:10px;align-items:end;font-family:system-ui,sans-serif}.ds-input{font:inherit;font-size:.95rem;width:100%;min-height:40px;padding:7px 10px;color:#121c28;background:#fff;border:1px solid #7d8796;border-radius:3px}.ds-input:hover{border-color:#121c28}.ds-input::placeholder{color:#4f5b6b}.ds-btn{font:600 .88rem system-ui,sans-serif;color:#1d55a6;background:#fff;border:1px solid #7d8796;border-radius:3px;min-height:36px;padding:5px 12px;cursor:pointer;white-space:nowrap}.ds-btn:hover{border-color:#1d55a6}.ds-input:focus-visible,.ds-btn:focus-visible{outline:2px solid #1d55a6;outline-offset:2px}"
+    },
+    {
+      "name": "Panoul statului și scara",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Un singur panou răspunde pentru statul selectat: numele, eticheta stadiului, propoziția simplă și scara în patru trepte a Comisiei, cu treapta curentă ca un punct albastru mare.",
+      "html": "<section class=\"ds-panel\"><h3>România</h3><p class=\"ds-stage\"><span class=\"ds-pill2\">Aviz motivat</span><span class=\"ds-meta\">din 12.03.2026</span></p><p class=\"ds-say\">Comisia a trimis un aviz motivat; nu există încă sesizare la Curte.</p><ol class=\"ds-ladder\"><li class=\"done\">Punere în întârziere</li><li class=\"current\">Aviz motivat<span class=\"ds-here\">aici</span></li><li>Sesizare CJUE</li><li>Sancțiuni</li></ol></section>",
+      "css": ".ds-panel{background:#fff;border:1px solid rgba(29,85,166,.45);border-radius:6px;padding:20px 22px;font-family:system-ui,sans-serif;color:#121c28}.ds-panel h3{margin:0;font-size:1.35rem;letter-spacing:-.015em;color:#1d55a6}.ds-stage{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0}.ds-pill2{border-radius:3px;padding:3px 10px;font:600 1rem/1.45 system-ui,sans-serif;background:#e68f3a;box-shadow:inset 0 0 0 1px rgba(18,28,40,.14)}.ds-meta{color:#4f5b6b;font-size:.9rem;font-variant-numeric:tabular-nums}.ds-say{font-size:1.25rem;font-weight:650;line-height:1.3;margin:14px 0 0;max-width:40ch}.ds-ladder{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}.ds-ladder li{position:relative;padding:18px 8px 0 0;font-size:.85rem;font-weight:600;color:#4f5b6b;line-height:1.3}.ds-ladder li::before{content:'';position:absolute;top:6px;left:0;right:0;height:2px;background:#d6dce4}.ds-ladder li::after{content:'';position:absolute;top:1px;left:0;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #7d8796}.ds-ladder .done,.ds-ladder .current{color:#121c28}.ds-ladder .done::before,.ds-ladder .current::before{background:#121c28}.ds-ladder .done::after{background:#121c28;border-color:#121c28}.ds-ladder .current::before{right:100%}.ds-ladder .current::after{width:14px;height:14px;top:-2px;background:#1d55a6;border-color:#1d55a6;box-shadow:0 0 0 3px #e2ebf8}.ds-here{display:block;margin-top:3px;font-size:.78rem;font-weight:700;color:#1d55a6}"
+    },
+    {
+      "name": "Banda valabilității",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "De la adoptare la termen și la azi, pe o singură linie: porțiune în cerneală pentru timpul scurs, linie întreruptă în culoarea conturului pentru timpul rămas, termenul ca un punct plin mare, numit deasupra liniei.",
+      "html": "<div class=\"ds-validity\"><span class=\"ds-vline\"></span><span class=\"ds-vrun\" style=\"left:0;width:70%\"></span><span class=\"ds-vdot ds-vstart\" style=\"left:0\"></span><span class=\"ds-vdot ds-vdl\" style=\"left:55%\"></span><span class=\"ds-vdot ds-vtoday\" style=\"left:70%\"></span><span class=\"ds-vlab ds-above ds-bold\" style=\"left:55%\">termen 31.12.2025</span><span class=\"ds-vlab ds-below\" style=\"left:0;transform:none\">adoptată 2023</span><span class=\"ds-vlab ds-below\" style=\"left:70%\">astăzi</span></div>",
+      "css": ".ds-validity{position:relative;height:58px;max-width:520px;font-family:system-ui,sans-serif;color:#4f5b6b}.ds-vline{position:absolute;top:27px;left:0;right:0;height:2px;background:#d6dce4}.ds-vrun{position:absolute;top:26px;height:4px;background:#121c28;border-radius:2px}.ds-vdot{position:absolute;top:28px;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#eef1f5;border:2px solid #121c28}.ds-vstart{margin-left:0}.ds-vdl{width:16px;height:16px;margin:-8px 0 0 -8px;background:#121c28}.ds-vtoday{border-color:#4f5b6b}.ds-vlab{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:.8rem;font-variant-numeric:tabular-nums;line-height:1.2}.ds-above{top:0}.ds-below{top:40px}.ds-bold{color:#121c28;font-weight:650}"
+    },
+    {
+      "name": "Sertarul de metodologie și eticheta „nou”",
+      "kind": "custom",
+      "refersTo": "nou-tag",
+      "description": "Metodologia locuiește în sertare native details, cu un titlu albastru; eticheta „nou” marchează o decizie a Comisiei din ultimele 30 de zile.",
+      "html": "<div class=\"ds-drawer\"><details><summary>Despre date</summary><p>Starea fiecărui stat vine din registrul Comisiei și din notificările din EUR-Lex; fiecare stare are sursă.</p></details><p>Aviz motivat <span class=\"ds-nou\">nou</span></p></div>",
+      "css": ".ds-drawer{font-family:system-ui,sans-serif;color:#121c28;border-top:1px solid #d6dce4}.ds-drawer details{border-bottom:1px solid #d6dce4;padding:12px 0}.ds-drawer summary{cursor:pointer;font-weight:600;color:#1d55a6}.ds-drawer summary::marker{color:#4f5b6b}.ds-drawer details p{max-width:70ch;margin:10px 0 0}.ds-nou{display:inline-block;margin-left:4px;padding:0 5px;border-radius:3px;background:#121c28;color:#fff;font-size:.78rem;font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Buletinul de avertizare",
+    "overview": "Site-ul se citește ca un buletin de serviciu public, nu ca un tablou de bord. Fiecare pagină este o hartă pe zone, un interval de valabilitate și o propoziție simplă: un fond gri rece, foi albe așezate pe el și o bandă aproape neagră sus. Nu există o culoare de marcă și nici decor. Singura culoare caldă de pe pagină este scala stadiilor, în șapte trepte, așa că orice căldură înseamnă o procedură a Comisiei. Albastrul-cerneală (#1d55a6) se folosește pentru exact două lucruri: România și legăturile.\n\nStadiul se citește din formă înaintea nuanței, așa că rezistă la daltonism și la tipar. O celulă plină este o procedură deschisă a Comisiei; o celulă pală înseamnă nicio procedură deschisă; un contur întrerupt este un termen care nu a trecut încă. Un punct sau o etichetă „nou” marchează o decizie a Comisiei din ultimele 30 de zile. România nu este niciodată așezată după un clasament, ci doar marcată: un inel albastru în jurul pătratului ei, abrevierea „RO” cu albastru, o tentă albastră în spatele rândului ei din tabel.\n\nStructura este „un selector, un panou”. Pe prima pagină, banda stadiilor și cele trei zone ale ei filtrează un singur câmp de pătrate (câte unul pentru fiecare directivă). Pe pagina unei directive, o cartogramă 7x7 a celor 27 de state este selectorul, iar un singur panou arată statul ales; pe telefoane, acel panou devine o foaie pe toată înălțimea, cu anteriorul și următorul. Metodologia nu stă niciodată în fluxul unei pagini de date: locuiește în sertarele „Despre date” și, completă, pe pagina ei de proză (metodologie/). Tiparul respins este cel obișnuit în categorie: casete KPI deasupra unei bare de filtre, deasupra unui tabel.",
+    "keyCharacteristics": [
+      "Fond gri-albăstrui rece, foi albe, banda antetului în cerneală; modul luminos și cel întunecat, amândouă de prim rang.",
+      "Stadiul este purtat atât de formă (plin / pal / întrerupt), cât și de nuanță.",
+      "Plat: contururi și inele de 1px, fără umbre, fără bare laterale colorate.",
+      "Pătrate cu raza de 3px; foi cu raza de 6px.",
+      "România încercuită cu albastru peste tot, niciodată clasată.",
+      "Un singur font de sistem, cifre tabulare oriunde se aliniază numere.",
+      "Sursele și termenii oficiali ai Comisiei sunt text vizibil, niciodată decor."
+    ],
+    "rules": [
+      {
+        "name": "The Only Warm Rule",
+        "body": "Culoarea caldă apare numai ca stadiu. Nu folosi niciodată chihlimbar, portocaliu sau roșu pentru accent, pentru avertismente în cadrul interfeței sau pentru decor; dacă e caldă, înseamnă un stadiu al Comisiei.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "Albastrul-cerneală înseamnă România sau o legătură. Nu este un accent pentru umplerea butoanelor, pentru titluri sau pentru pictograme dincolo de aceste înțelesuri. Butoanele-text sunt text albastru pe o foaie albă, cu contur.",
+        "section": "colors"
+      },
+      {
+        "name": "The Form Before Hue Rule",
+        "body": "Fiecare marcaj de stadiu trebuie să se poată citi fără culoare: plin, cu contur de 1px = procedură deschisă, pal = nicio procedură deschisă, contur întrerupt de 1px = termenul nu a trecut încă. O suprafață nouă care arată stadii trebuie să refolosească aceste trei forme.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "O singură familie de sistem. Accentul vine din grosime și mărime, niciodată dintr-un al doilea font.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Datele, numerele, numerele cauzelor și termenele se culeg cu cifre tabulare, ca să se alinieze coloanele și rândurile.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Picker, One Panel Rule",
+        "body": "O pagină are un singur control care selectează și o singură suprafață care răspunde. Nu repeta aceleași șapte stadii sau aceleași 27 de state într-un al doilea loc pe aceeași pagină.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "Nu adăuga niciodată o umbră estompată sau decalată. Dacă ceva trebuie să iasă în relief, dă-i un contur de 1px și o umplere de foaie.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ring Rule",
+        "body": "Accentul pe o celulă este un inel (albastru pentru România, cerneală pentru hover sau selecție) desenat în afara unui spațiu de 2px în culoarea fondului, nu o strălucire sau o schimbare de umplere.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do marchează România cu inelul albastru (0 0 0 2px ground, 0 0 0 4px ro-blue pe pătratele hărții) sau cu text/tentă albastră și arată alături „România și încă N state”.",
+      "Do codifică stadiul atât prin formă, cât și prin culoare: plin, cu contur = procedură deschisă, pal = niciuna, întrerupt = termenul nu a trecut încă.",
+      "Do folosește ca text al etichetei termenii oficiali ai Comisiei pentru stadii și păstrează o legătură spre sursă la fiecare stadiu.",
+      "Do păstrează un singur selector și un singur panou pe pagină; pune metodologia într-un sertar „Despre date” (textul complet este pagina de metodologie).",
+      "Do folosește raza de 3px pentru pătratele hărții, etichete și controale și 6px pentru foi; desparte cu linii și contururi de 1px.",
+      "Do folosește cifre tabulare pentru fiecare dată, număr și număr de cauză.",
+      "Do respectă prefers-reduced-motion: tranzițiile sunt opacity 0.2s și box-shadow 0.12s, iar alunecarea FLIP a pătratelor (0.45s, cubic-bezier(0.16, 1, 0.3, 1)) apare numai când mișcarea este permisă.",
+      "Do păstrează țintele de atingere la 36px sau mai mult pentru controale și la 40px pentru câmpuri."
+    ],
+    "donts": [
+      "Don't folosi culoare caldă pentru ceva care nu este un stadiu.",
+      "Don't clasa România, nu o colora ca fiind cea mai bună sau cea mai rea și nu o face mai mare decât alte state.",
+      "Don't adăuga umbre, străluciri, estompări, degradeuri sau dungi laterale colorate.",
+      "Don't repeta cele șapte stadii sau cele 27 de state într-un al doilea control pe aceeași pagină.",
+      "Don't construi casete KPI deasupra unei bare de filtre, deasupra unui tabel.",
+      "Don't introduce pe site un al doilea font sau un font web (Inter, inclus în imaginile de distribuit, este singura excepție).",
+      "Don't spune despre o directivă „transpus”; arată „notificat conform EUR-Lex” și stadiul Comisiei."
+    ]
+  }
+}

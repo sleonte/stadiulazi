@@ -1,0 +1,12 @@
+site/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+data/raw/
+data/processed/
+data/review/
+.env
+.env.*
+*.env
+alert.md

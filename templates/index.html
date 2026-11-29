@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% from "_tiles.html" import at %}
+{% set active = "home" %}
+{% block title %}Directivele UE și cele 27 de state: unde este România{% endblock %}
+{% block description %}{{ n | cate("directivă", "directive") }} cu termen de transpunere între {{ window[0] | date_ro }} și {{ window[1] | date_ro }} sau cu proceduri ale Comisiei încă deschise: stadiul României și al celorlalte 26 de state, după registrul Comisiei Europene și EUR-Lex.{% endblock %}
+{% block head %}<script src="{{ root }}static/frontpage.js?v={{ v }}" defer></script>{% endblock %}
+{% block wrap_class %}home{% endblock %}
+
+{% set zones = [
+  ("future", "termen în viitor", ["not_due"], ro_counts["not_due"]),
+  ("none", "fără procedură deschisă", ["due_no_action", "case_closed"], ro_none),
+  ("open", "cu procedură deschisă", ["formal_notice", "reasoned_opinion", "referred", "fines"], ro_open),
+] %}
+
+{% block content %}
+<section class="answer" aria-labelledby="h-intro">
+  <h1 id="h-intro">Ține România pasul cu legile Uniunii Europene?</h1>
+  <p class="lead">Directivele UE trebuie trecute în legile naționale până la un termen (transpunerea). Dacă Comisia Europeană consideră că un stat a întârziat, le-a trecut greșit sau le aplică greșit, poate deschide o procedură împotriva lui. Aici vezi, pentru fiecare directivă, dacă România și celelalte 26 de state au o astfel de procedură și cât de departe a ajuns, cu sursa oficială la fiecare stadiu.</p>
+  <p class="lead">Acum: România are cel puțin o procedură deschisă la <strong>{{ ro_state.open }}</strong> din cele {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}; {{ n_more | cate("stat are", "state au") }} mai multe, {{ n_fewer | cate("stat are", "state au") }} mai puține{% if n_same %}, {{ n_same | cate("stat are", "state au") }} tot {{ ro_state.open }}{% endif %}.</p>
+  <ul class="intro-facts">
+    <li><b>{{ n | cate("directivă", "directive") }}:</b> <span>toate cele cu termen de transpunere între {{ window[0] | date_ro }} și {{ window[1] | date_ro }}, plus directivele mai vechi pentru care Comisia are încă o procedură deschisă împotriva cel puțin unui stat.</span></li>
+    <li><b>Stadii din registre oficiale:</b> <span>registrul Comisiei Europene și EUR-Lex. Actualizăm zilnic stadiile directivelor urmărite și verificăm săptămânal dacă intră și altele. Arătăm stadiul procedurii, nu dăm verdicte juridice.</span></li>
+    <li><b>Gata de citat:</b> <span>fiecare stadiu are sursa lui, iar datele sunt deschise (CC BY 4.0). Gratuit, fără cont.</span></li>
+  </ul>
+  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span>{% if sanctions %}<a href="{{ root }}sanctiuni/">Sume forfetare stabilite de Curte: {{ sanctions.total | eur }}</a>{% endif %}</p>
+
+  <div class="board" id="explorer" role="region" aria-labelledby="h-exp">
+    <h2 id="h-exp" class="board-title">Cele {{ n | cate("directivă", "directive") }}, după stadiul României</h2>
+    <div class="zones" id="zones">
+      {% for key, label, stages, count in zones %}
+      <a class="zone{% if key != 'open' %} is-quiet{% endif %}" href="#stadiu-{{ stages[0] }}" data-zone="{{ key }}" data-stages="{{ stages | join(' ') }}" style="flex-grow:{{ [count, 1] | max }}"><b>{{ count }}</b>{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="bar" id="bar" role="group" aria-label="Stadiul României, toate directivele">
+      {% for st, label, count in band %}
+      {% if count %}<a class="seg st-{{ st.value }}" href="#stadiu-{{ st.value }}" data-stage="{{ st.value }}" style="flex-grow:{{ count }}" title="{{ label }}: {{ count | cate('directivă', 'directive') }}"><span class="sr-only">{{ label }}: {{ count | cate("directivă", "directive") }}</span></a>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="board-cap">
+      <span>„Fără procedură deschisă” nu înseamnă aplicată corect.</span>
+      <span class="form-key" aria-hidden="true"><span><i class="is-future"></i>termen în viitor</span><span><i class="is-new"></i>decizie a Comisiei în ultimele {{ recent_days }} de zile</span></span>
+    </div>
+
+    <form class="toolbar" id="finder" role="search" aria-label="Caută și grupează directivele" hidden>
+      <label class="f-search">
+        <span class="f-label">Caută o directivă</span>
+        <input type="search" id="q" name="q" autocomplete="off" spellcheck="false" placeholder="nume sau număr, ex. 2023/2225">
+      </label>
+      <details class="more-filters">
+      <summary>Grupează și compară</summary>
+      <div class="f-group">
+        <span class="f-label" id="views-label">Grupează după</span>
+        <div class="seg-ctl" role="radiogroup" aria-labelledby="views-label">
+          <label><input type="radio" name="view" value="stadiu" checked><span>Stadiul României</span></label>
+          <label><input type="radio" name="view" value="termen"><span>Termen</span></label>
+          <label><input type="radio" name="view" value="domeniu"><span>Domeniu</span></label>
+        </div>
+      </div>
+      <div class="f-group">
+        <span class="f-label" id="cmp-label">România față de majoritatea statelor</span>
+        <div class="seg-ctl" id="cmp" role="group" aria-labelledby="cmp-label">
+          <button type="button" data-val="ahead" aria-pressed="false">Înainte <span class="n">{{ compare_counts["ahead"] }}</span></button>
+          <button type="button" data-val="same" aria-pressed="false">La fel <span class="n">{{ compare_counts["same"] }}</span></button>
+          <button type="button" data-val="behind" aria-pressed="false">În urmă <span class="n">{{ compare_counts["behind"] }}</span></button>
+        </div>
+      </div>
+      </details>
+    </form>
+    <div class="selection" id="selection" hidden>
+      <p class="f-count" role="status" aria-live="polite"><strong id="count">{{ n }}</strong> <span id="count-of">din {{ n | cate("directivă", "directive") }}</span></p>
+      <span id="tokens"></span>
+      <button type="button" class="btn" id="reset" hidden>Arată toate</button>
+    </div>
+
+    <a class="skip" href="#h-next">Sari peste directive, la „Ce urmează”</a>
+    <div class="rows" id="rows">
+      {% for g in stage_rows %}
+      <div class="row{% if not g.directives %} is-empty{% endif %}" data-key="{{ g.key }}" id="stadiu-{{ g.key }}">
+        <p class="w-label"><span class="w-count" data-total="{{ g.directives | length }}">{{ g.directives | length }}</span><span class="w-name"><i class="cell st-{{ g.key }}" aria-hidden="true"></i>{{ g.label }}</span></p>
+        <div class="cells">
+          {% for r in g.directives %}<a class="sq st-{{ r.ro.stage.value }}{% if r.due == "future" %} future{% endif %}{% if r.ro.stage_date and (retrieved - r.ro.stage_date).days <= recent_days %} is-new{% endif %}" href="{{ root }}directiva/{{ r.celex }}/" data-i="{{ r.i }}"><span class="sr-only">{{ r.name }} ({{ r.number }}), {% if r.deadline %}termen {{ r.deadline | date_short }}{% else %}fără dată de transpunere în EUR-Lex{% endif %}, România: {{ r.ro.stage_label_ro }}{% if r.ro.stage_date and (retrieved - r.ro.stage_date).days <= recent_days %}, decizie nouă a Comisiei ({{ r.ro.stage_date | date_short }}){% endif %}</span></a>{% endfor %}
+          {% if not g.directives %}<span class="w-none">nicio directivă</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="src-line">Pătratele sunt în ordinea termenului principal, de la cel mai vechi (toate termenele sunt pe pagina directivei){% if n_undated %}; întâi cele fără termen principal (EUR-Lex nu le înregistrează nicio dată de transpunere){% endif %}; grupată pe domenii, o directivă apare la primul ei capitol din Repertoriul EUR-Lex. În metodologie: <a href="{{ root }}metodologie/#termene">cum alegem termenul principal</a> și <a href="{{ root }}metodologie/#comparatie">ce înseamnă „Înainte”, „La fel” și „În urmă”</a>.</p>
+  </div>
+</section>
+
+<section class="split">
+  <div aria-labelledby="h-next">
+    <h2 id="h-next" tabindex="-1">Ce urmează</h2>
+    <p class="note">Următoarele termene. Până la termen, toate cele 27 de state sunt la „Termen neîmplinit”.</p>
+    <ol class="next">
+      {% for r in next %}
+      <li>
+        <time datetime="{{ r.deadline.isoformat() }}">{{ r.deadline | date_short }}<span class="rel">{{ r.relative }}</span></time>
+        <div><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><span class="num-line">Directiva {{ r.number }}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</span></div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="src-line"><a href="#explorer" id="next-all">Toate cele {{ n_future | cate("directivă", "directive") }} cu termen viitor, pe ani</a></p>
+  </div>
+  <section aria-labelledby="h-more">
+    <h2 id="h-more">Mai departe</h2>
+    <ul class="more">
+      <li><a href="{{ root }}registru/">Registrul</a> <span>toate directivele într-un tabel, cu stadiul fiecăruia dintre cele 27 de state. <a href="{{ root }}date/toate.csv">CSV directive</a></span></li>
+      {% if regs %}<li><a href="{{ root }}regulamente/">Regulamentele</a> <span>se aplică direct, fără transpunere, și au paginile lor. Urmărim separat {{ regs.total | cate("regulament", "regulamente") }}; {{ regs.open }} au proceduri deschise, {{ regs.ro_open }} cu România printre state. <a href="{{ root }}date/regulamente.csv">CSV regulamente</a></span></li>{% endif %}
+      {% if sanctions %}<li><a href="{{ root }}sanctiuni/">Sancțiunile</a> <span>sumele pe care Curtea de Justiție a decis că trebuie să le plătească România.</span></li>{% endif %}
+      <li><a href="{{ root }}infografice/">Infograficele</a> <span>imagini de distribuit, cu sursa pe ele.</span></li>
+      <li><a href="{{ root }}presa/">Pentru presă</a> <span>cifrele de pe site în propoziții de citat, fiecare cu sursa ei, și cum citezi.</span></li>
+      <li><a href="{{ root }}metodologie/">Metodologie</a> <span>ce urmărim, de unde vin datele, cum stabilim stadiul și ce nu arată site-ul.</span></li>
+    </ul>
+  </section>
+</section>
+
+<section aria-labelledby="h-eu">
+  <h2 id="h-eu">România printre cele 27 de state</h2>
+  <p class="prose">Dintre cele {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}, România are o procedură deschisă pentru {{ ro_state.open }}. {{ n_more | cate("stat are", "state au") }} mai multe, {{ n_fewer | cate("stat are", "state au") }} mai puține{% if n_same %}, iar {{ n_same | cate("stat are", "state au") }} tot {{ ro_state.open }}{% endif %}.</p>
+  <div class="statemap">
+    <div class="tilemap" id="smap" role="group" aria-label="Cele 27 de state pe hartă; apasă un stat pentru numerele lui">
+      {% for s in states %}
+      <button type="button" class="tile{% if s.code == "RO" %} is-ro{% endif %}" data-c="{{ s.code }}" aria-pressed="{{ 'true' if s.code == 'RO' else 'false' }}" {{ at(s.code) }}>
+        <abbr title="{{ s.name }}">{{ s.code }}</abbr><b aria-hidden="true">{{ s.open }}</b>
+        <span class="mini" aria-hidden="true">{% for st, label, count in s.segments %}<i class="st-{{ st.value }}" style="flex-grow:{{ count }}"></i>{% endfor %}</span>
+        <span class="sr-only">{{ s.name }}: {{ s.open | cate("directivă", "directive") }} cu procedură deschisă. {{ s.summary }}.</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="state-detail" id="sb-detail" aria-live="polite">
+      <h3>{{ ro_state.name }}</h3>
+      <p class="big">{{ ro_state.open }} <small>{{ "directivă" if ro_state.open == 1 else "directive" }} cu procedură deschisă, din {{ n_past }} cu termenul trecut{{ undated_note }}</small></p>
+      <div class="sbar" aria-hidden="true">{% for st, label, count in ro_state.segments %}<i class="st-{{ st.value }}" style="flex-grow:{{ count }}"></i>{% endfor %}</div>
+      <ul>
+        {% for st, label in bar_legend %}<li><i class="cell st-{{ st.value }}" aria-hidden="true"></i><b>{{ ro_state.counts[st] }}</b> {{ label }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <p class="src-line">Fiecare pătrat este un stat, aproximativ unde se află pe hartă. Cifra: directivele cu procedură deschisă; bara de jos: toate directivele cu termenul trecut{{ undated_note }}, în ordinea procedurii. Pătratele nu sunt colorate după număr și statele nu sunt ordonate.{% if sanctions %} Ce a decis Curtea că trebuie să plătească România: <a href="{{ root }}sanctiuni/">Sancțiuni</a>.{% endif %}</p>
+</section>
+
+<section aria-labelledby="h-src">
+  <h2 id="h-src" class="sr-only">Surse</h2>
+  <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}. Ce directive urmărim, cum stabilim stadiul și ce nu arată site-ul: <a href="{{ root }}metodologie/">Metodologie</a>.</p>
+</section>
+
+<div class="tip" id="tip" aria-hidden="true"></div>
+<script type="application/json" id="directive-data">{{ data | json_data }}</script>
+{% endblock %}
+
+{% block footer %}
+<p>Prototip. Date actualizate la {{ retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+<p>Date deschise (CC BY 4.0), toate directivele și toate statele: <a href="{{ root }}date/toate.csv">CSV</a> · <a href="{{ root }}infografice/">Infografice</a> · <a href="{{ root }}presa/">Pentru presă</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
+{% endblock %}

@@ -1,0 +1,1035 @@
+"""Rularea zilnică: preluare -> arhivare brută -> citire/validare -> situație -> JSON prelucrat -> site.
+
+    uv run python -m pipeline.run              # preia datele curente, apoi construiește
+    uv run python -m pipeline.run --offline    # reconstruiește din cele mai noi date brute arhivate
+    uv run python -m pipeline.run --offline --no-images   # la fel, fără imaginile de distribuit (PNG)
+
+Structura datelor brute pentru fiecare zi de rulare:
+    data/raw/<zi>/_registry/cellar_*.json    răspunsurile Cellar în bloc pentru toate directivele urmărite
+    data/raw/<zi>/<celex>/themis_{ro,en}.json  procedurile Comisiei privind încălcarea dreptului UE, pe directivă
+    data/raw/<zi>/_registry/themis_state.json  toate procedurile împotriva României și numărul de proceduri
+                                                deschise al fiecărui stat
+"""
+
+import argparse
+import json
+import re
+import sys
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+
+import httpx
+import yaml
+
+from . import build, cellar, changes, content, court, images, mae, texts, themis
+from .countries import EU27
+from .models import (DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
+                     Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
+from .status import all_statuses, regulation_statuses, text_url as status_text_url
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+PROCESSED = ROOT / "data" / "processed"
+CONTENT = ROOT / "content"
+CHANGES = PROCESSED / "changes"  # instantaneele și schimbările fiecărei zile (pipeline/changes.py)
+
+# Permite Oficiului pentru Publicații și Comisiei să identifice proiectul; niciodată o adresă de e-mail personală.
+PROJECT_URL = "https://github.com/sleonte/stadiulazi"
+USER_AGENT = f"stadiulazi/0.1 (+{PROJECT_URL})"
+REGISTRY = "_registry"
+TEXTS = RAW / "texts"  # textul românesc al fiecărui act urmărit și al actelor de modificare citate, preluat o singură dată (texts.py)
+COURT_TEXTS = RAW / "court_texts"  # textul românesc al deciziilor Curții în cauzele României (court.py)
+COURT_TEXT_STATES = {"Romania"}  # ale cui decizii ale Curții se citează; ale oricărui stat primesc data și legătura spre rezultat
+THEMIS_WORKERS = 4  # politicos: API-ul nu este documentat și îl folosesc și alții
+MIN_SHARE_OF_PREVIOUS = 0.9  # oprește rularea dacă lista de directive scade cu peste 10% de la o rulare la alta
+SCAN_MAX_AGE_DAYS = 7  # verificarea săptămânală (themis.scan_open_cases) se reface săptămânal; între timp se refolosește
+SCAN_FALLBACK_MAX_DAYS = 28  # când verificarea săptămânală nu se poate face, se refolosește una mai veche, cel mult de această vechime
+SCAN_RULE = "open-case-any-type"  # verificările săptămânale după regula din 2026-10-06 (numai necomunicare) nu se refolosesc
+REG_TEXTS_PER_RUN = 100  # texte de regulamente preluate la o rulare (fiecare o singură dată; primele rulări recuperează)
+MIN_REGULATIONS_SHARE = 0.9  # oprește rularea dacă lista de regulamente scade cu peste 10% de la o rulare la alta
+EMPTY = {"results": {"bindings": []}}
+STATE = "RO"  # statul ale cărui proceduri, oricare le-ar fi temeiul juridic, sunt toate pe pagina lor (proceduri/; de la 2026-11-21)
+
+
+def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
+    """Preia și arhivează tot ce îi trebuie unei rulări. Întoarce (răspunsurile Cellar în bloc, Themis pe CELEX)."""
+    with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
+        registry = cellar.run_query(client, cellar.registry_query())
+        noted = cellar.in_window(registry, day)
+        date_notes = cellar.run_chunked(client, cellar.bulk_date_notes_query, noted)
+        notes = _notes_by_celex(date_notes)
+        by_deadline = set(cellar.tracked(cellar.parse_registry(registry, day), notes, day))
+        # Toate celelalte directive, cu sau fără dată de transpunere în Cellar (de la 2026-11-21, o directivă
+        # pentru care Cellar nu înregistrează nicio dată este și ea urmărită printr-o procedură deschisă, fără termen).
+        everything = cellar.celexes(cellar.run_query(client, cellar.directives_query()))
+        to_scan = directives_to_scan(registry, everything, by_deadline)
+        # Și toate regulamentele delegate: apar pe pagina directivei pe care se întemeiază (2026-11-15).
+        delegated = cellar.run_query(client, cellar.delegated_query())
+        # Și toate regulamentele în vigoare (2026-11-15): urmărite pe pagina lor cât timp au o procedură deschisă.
+        in_force = cellar.run_query(client, cellar.regulations_in_force_query())
+        to_scan += sorted(set(cellar.parse_delegated(delegated)) | set(cellar.celexes(in_force)))
+        start, end = cellar.window(day)
+        bulk = {
+            "cellar_registry": registry,
+            "cellar_date_notes": date_notes,
+            "cellar_delegated": delegated,
+            "cellar_regulations_in_force": in_force,
+            "cellar_regulation_deadlines": cellar.run_query(client, cellar.regulation_deadlines_query(start, end)),
+            "cellar_regulations_measures": cellar.run_query(client, cellar.regulations_with_measures_query()),
+            "themis_open_scan": _open_case_scan(client, to_scan, day),
+        }
+        celexes = list(select(bulk, day))
+        # Directivele urmărite printr-o procedură deschisă pot avea termenul cu mult înaintea perioadei urmărite:
+        # și notele datelor lor.
+        older = [c for c in celexes if c not in set(noted)]
+        if older:
+            extra = cellar.run_chunked(client, cellar.bulk_date_notes_query, older)
+            date_notes["results"]["bindings"] += extra["results"]["bindings"]
+        # O directivă fără dată de transpunere în Cellar: datele ei "deadline", dintre care una poate fi
+        # termenul de transpunere (2002/49 art. 14 alin. (1)); make_directive o verifică după text.
+        undated = [c for c in celexes if c not in cellar.all_dates(registry)]
+        bulk["cellar_deadline_notes"] = cellar.run_chunked(
+            client, lambda cs: cellar.bulk_date_notes_query(cs, prop="resource_legal_date_deadline"), undated
+        ) if undated else EMPTY
+        bulk |= {
+            "cellar_directives": cellar.run_chunked(client, cellar.bulk_directive_query, celexes),
+            "cellar_titles": cellar.run_chunked(client, cellar.bulk_title_query, celexes),
+            "cellar_measures": cellar.run_chunked(client, cellar.bulk_measures_query, celexes),
+            "cellar_areas": cellar.run_query(client, cellar.area_labels_query()),
+        }
+        titled = set(cellar.split_by_celex(bulk["cellar_titles"]))
+        untitled = [c for c in celexes if c not in titled]
+        bulk["cellar_titles_en"] = cellar.run_chunked(
+            client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled
+        ) if untitled else EMPTY
+
+        def cases(celex: str) -> tuple[str, dict]:
+            return celex, {
+                "themis_ro": themis.fetch(client, celex, "RO"),
+                "themis_en": themis.fetch(client, celex, "EN"),
+            }
+
+        # Regulamentele delegate de arătat: cele întemeiate pe o directivă urmărită și cele cu o procedură deschisă.
+        acts = cellar.parse_delegated(delegated)
+        with_case = delegated_with_open_case(bulk)
+        shown = sorted({c for c, a in acts.items() if set(a["directives"]) & set(celexes)} | set(with_case))
+        bulk["cellar_delegated_titles"] = cellar.run_chunked(client, cellar.bulk_title_query, shown) if shown else EMPTY
+        titled = set(cellar.split_by_celex(bulk["cellar_delegated_titles"]))
+        untitled = [c for c in shown if c not in titled]
+        bulk["cellar_delegated_titles_en"] = cellar.run_chunked(
+            client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled
+        ) if untitled else EMPTY
+        with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
+            bulk["themis_delegated"] = dict(pool.map(cases, with_case))
+
+        # Regulamentele cu pagina lor: metadate, titluri, notele termenelor pentru toate; măsurile și toate
+        # procedurile numai pentru cele cu o procedură deschisă sau cu măsuri notificate (pentru celelalte:
+        # răspunsul verificării săptămânale).
+        regs = select_regulations(bulk, day)
+        reg_list = sorted(regs)
+        detailed = [c for c in reg_list if {"open_case", "measures"} & set(regs[c])]
+        bulk["reg_meta"] = cellar.run_chunked(client, cellar.bulk_regulation_query, reg_list) if reg_list else EMPTY
+        bulk["reg_titles"] = cellar.run_chunked(client, cellar.bulk_title_query, reg_list) if reg_list else EMPTY
+        titled = set(cellar.split_by_celex(bulk["reg_titles"]))
+        untitled = [c for c in reg_list if c not in titled]
+        bulk["reg_titles_en"] = cellar.run_chunked(
+            client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled) if untitled else EMPTY
+        bulk["reg_deadline_notes"] = cellar.run_chunked(client, cellar.bulk_deadline_notes_query, reg_list) if reg_list else EMPTY
+        bulk["reg_measures"] = cellar.run_chunked(client, cellar.bulk_measures_query, detailed) if detailed else EMPTY
+        with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
+            bulk["themis_regulations"] = dict(pool.map(cases, detailed))
+        # Monitorizarea (pipeline/changes.py): actele ulterioare pe care Cellar le leagă de fiecare act urmărit,
+        # propunerile de modificare a unuia dintre ele și titlurile actelor recente și ale propunerilor în curs
+        # dintre acestea. Doar pentru întreținere: un eșec aici se tipărește și nu oprește rularea (se păstrează
+        # monitorizarea din ultimul instantaneu).
+        watched = sorted(set(celexes) | set(reg_list))
+        try:
+            links = cellar.run_chunked(client, cellar.bulk_links_query, watched)
+            proposals = cellar.run_chunked(client, cellar.bulk_proposals_query, watched)
+            bulk["cellar_watch_titles"], bulk["cellar_watch_titles_en"] = _watch_titles(client, links, proposals, day)
+            bulk["cellar_links"], bulk["cellar_proposals"] = links, proposals
+            bulk["cellar_watch_relations"] = {"relations": sorted(cellar.LINK_RELATIONS)}  # ce s-a întrebat
+        except Exception as e:  # noqa: BLE001 - doar pentru întreținere: nu oprește niciodată rularea
+            print(f"monitorizarea Cellar nu a fost preluată ({type(e).__name__}: {e}); se păstrează cea din ultimul instantaneu")
+        if slimmed := texts.slim(TEXTS):
+            print(f"texte arhivate din care s-au eliminat imaginile din text: {len(slimmed)} ({', '.join(slimmed)})")
+        # Textele lor, pentru fraza care stabilește fiecare termen: preluate o singură dată, cel mult
+        # REG_TEXTS_PER_RUN la o rulare (circa 900 de regulamente la 2026-11-15), întâi cele cu o procedură
+        # sau cu măsuri, apoi cele mai noi.
+        order = detailed + sorted((c for c in reg_list if c not in set(detailed)), reverse=True)
+        todo = texts.due(TEXTS, order, day)[:REG_TEXTS_PER_RUN]
+        if todo:
+            print(f"texte de regulamente arhivate pentru prima dată: {len(texts.fetch_missing(client, TEXTS, todo, day))}")
+
+        # Plus actele de modificare din care content/directives.yaml citează o dată mutată.
+        entries = yaml.safe_load((CONTENT / "directives.yaml").read_text())
+        amending = {q["celex"] for e in entries for q in (e.get("quotes") or {}).values() if "celex" in q}
+        new_texts = texts.fetch_missing(client, TEXTS, [*celexes, *sorted(amending - set(celexes))], day)
+        if new_texts:
+            print(f"texte de directive arhivate pentru prima dată: {len(new_texts)}")
+
+        with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
+            per_celex = dict(pool.map(cases, celexes))
+            # Toate procedurile împotriva României, oricare ar fi actul la care sunt încadrate, și procedurile
+            # deschise ale fiecărui stat.
+            bulk["themis_state"] = {
+                "code": STATE,
+                "themis_ro": themis.fetch_state(client, STATE, "RO"),
+                "themis_en": themis.fetch_state(client, STATE, "EN"),
+                "open_by_state": dict(pool.map(lambda c: (c.code, themis.count_open(client, c.code)["open"]), EU27)),
+            }
+
+        # Deciziile Curții în procedurile cu sesizarea Curții: metadatele pentru toate statele, textul pentru
+        # COURT_TEXT_STATES.
+        refs = {
+            (d["normalCuriaReference"], rec["memberState"])
+            for data in [*per_celex.values(), *bulk["themis_regulations"].values()] for rec in data["themis_en"]["records"]
+            for d in rec["decisions"] if d.get("normalCuriaReference")
+        }
+        wanted = sorted({c for ref, _ in refs for c in court.candidates(ref)})
+        bulk["cellar_court"] = cellar.run_chunked(client, court.query, wanted) if wanted else EMPTY
+        found = court.parse(bulk["cellar_court"])
+        quoted = sorted({c for ref, state in refs if state in COURT_TEXT_STATES if (c := court.decision_for(ref, found))})
+        new_rulings = court.fetch_missing(client, COURT_TEXTS, quoted)
+        if new_rulings:
+            print(f"decizii ale Curții arhivate pentru prima dată: {len(new_rulings)}")
+
+    _write(RAW / day.isoformat() / REGISTRY, bulk)
+    for celex, data in per_celex.items():
+        _write(RAW / day.isoformat() / celex, data)
+    return bulk, per_celex
+
+
+def _watch_titles(client: httpx.Client, links: dict, proposals: dict, day: date) -> tuple[dict, dict]:
+    """Titlurile actelor legate datate în ultimele changes.RECENT_DAYS zile și ale propunerilor marcate
+    în curs: cele pe care raportul rulării le poate numi ca noi. În română, altfel în engleză (cele mai noi
+    propuneri nu sunt încă traduse: 11 dintre cele în curs la 2026-11-21); rectificările de obicei nu au
+    niciunul."""
+    recent = {x["act"] for x in cellar.parse_links(links)
+              if x["date"] and (day - date.fromisoformat(x["date"])).days <= changes.RECENT_DAYS}
+    pending = {c for c, p in cellar.parse_proposals(proposals).items() if cellar.is_pending(p)}
+    wanted = sorted(recent | pending)
+    ro = cellar.run_chunked(client, cellar.bulk_title_query, wanted) if wanted else EMPTY
+    titled = set(cellar.split_by_celex(ro))
+    untitled = [c for c in wanted if c not in titled]
+    en = cellar.run_chunked(client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled) if untitled else EMPTY
+    return ro, en
+
+
+def watch(bulk: dict) -> tuple[list[dict] | None, dict | None, dict[str, str], list[str] | None]:
+    """(relațiile, propunerile, titlurile, felurile de relație despre care s-a întrebat) din arhiva rulării;
+    None pentru o arhivă făcută înaintea monitorizării (2026-11-21). Despre o arhivă care nu își înregistrează
+    felurile de relație (primele arhive ale monitorizării, din 2026-11-21) se consideră că a întrebat despre
+    felurile de relație pe care le arată relațiile ei."""
+    if "cellar_links" not in bulk:
+        print("monitorizarea Cellar lipsește din această arhivă (făcută înaintea monitorizării, sau monitorizarea nu a fost "
+              "preluată): actele ulterioare și propunerile nu se compară")
+        return None, None, {}, None
+    titles: dict[str, str] = {}
+    for key, mark in (("cellar_watch_titles", ""), ("cellar_watch_titles_en", "[EN] ")):
+        for row in bulk.get(key, EMPTY)["results"]["bindings"]:
+            titles.setdefault(row["celex"]["value"], mark + " ".join(row["title"]["value"].split()))
+    links = cellar.parse_links(bulk["cellar_links"])
+    recorded = bulk.get("cellar_watch_relations")
+    asked = recorded["relations"] if recorded is not None else sorted({x["relation"] for x in links})
+    return links, cellar.parse_proposals(bulk["cellar_proposals"]), titles, asked
+
+
+def directives_to_scan(registry: dict, everything: list[str], by_deadline: set[str]) -> list[str]:
+    """Directivele despre care verificarea săptămânală întreabă registrul: toate directivele din Cellar, cu
+    sau fără dată de transpunere (`everything`, cellar.directives_query; de la 2026-11-21), și oricare
+    apare în interogarea listei de directive din Cellar, în afară de cele urmărite deja după termen
+    (despre ele registrul este întrebat zilnic)."""
+    return sorted((set(cellar.all_dates(registry)) | set(everything)) - by_deadline)
+
+
+def _write(folder: Path, files: dict[str, dict]) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (folder / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+
+
+def _read(folder: Path) -> dict[str, dict]:
+    return {p.stem: json.loads(p.read_text()) for p in folder.glob("*.json")}
+
+
+def load_latest_raw() -> tuple[dict[str, dict], dict[str, dict[str, dict]], date]:
+    days = sorted(p for p in RAW.iterdir() if (p / REGISTRY).is_dir()) if RAW.exists() else []
+    if not days:
+        sys.exit("nu există date arhivate în folderul _registry; întâi o rulare fără --offline")
+    folder = days[-1]
+    bulk = _read(folder / REGISTRY)
+    per_celex = {p.name: _read(p) for p in folder.iterdir() if p.is_dir() and p.name != REGISTRY}
+    return bulk, per_celex, date.fromisoformat(folder.name)
+
+
+def _notes_by_celex(raw: dict) -> dict[str, dict]:
+    return {c: cellar.parse_date_notes(r) for c, r in cellar.split_by_celex(raw).items()}
+
+
+def _open_case_scan(client: httpx.Client, celexes: list[str], day: date) -> dict:
+    """Verificarea săptămânală: {"scanned": dată, "rule": SCAN_RULE, "asked": [celex], "cases":
+    {celex: [procedura deschisă, pe scurt]}}, cu numai actele care au o procedură deschisă sub "cases".
+    O verificare săptămânală mai nouă de SCAN_MAX_AGE_DAYS se refolosește, iar registrul este întrebat numai
+    despre actele despre care ea nu a întrebat.
+
+    Când verificarea săptămânală eșuează cu o eroare de conexiune sau HTTP (registrul nu a mai răspuns la 7
+    și 8 noiembrie 2026 și a întors HTTP 500 la 9 noiembrie), se refolosește ultima verificare săptămânală
+    arhivată, dacă a fost făcută după aceeași regulă și are cel mult SCAN_FALLBACK_MAX_DAYS zile; raportul
+    rulării o spune, iar pagina Registru îi arată data. Actele despre care ea nu a întrebat rămân
+    neurmărite sau neverificate până când o verificare săptămânală reușește. Celelalte erori (un răspuns neașteptat) opresc în
+    continuare rularea, la fel ca o întrerupere care oprește și cererile pe act de după verificarea
+    săptămânală.
+
+    Verificarea săptămânală întreabă și despre toate regulamentele în vigoare și toate regulamentele delegate
+    (2026-11-15). Când se refolosește o verificare săptămânală încă nouă, actele despre care se întreabă
+    pentru prima dată poartă acea zi sub "asked_on"; despre celelalte s-a întrebat la "scanned"."""
+    previous = {}
+    days = sorted(p for p in RAW.iterdir() if (p / REGISTRY / "themis_open_scan.json").exists()) if RAW.exists() else []
+    if days:
+        previous = json.loads((days[-1] / REGISTRY / "themis_open_scan.json").read_text())
+    fresh = (
+        previous.get("rule") == SCAN_RULE
+        and (day - date.fromisoformat(previous["scanned"])).days < SCAN_MAX_AGE_DAYS
+    )
+    wanted = set(celexes)
+    asked = [c for c in previous["asked"] if c in wanted] if fresh else []
+    cases = {c: v for c, v in previous["cases"].items() if c in wanted} if fresh else {}
+    missing = [c for c in celexes if c not in set(asked)]
+    if missing:
+        print(f"verificarea săptămânală: acte despre care este întrebat registrul: {len(missing)} (directive neurmărite după "
+              "termen, regulamente în vigoare, regulamente delegate)")
+    try:
+        cases |= themis.scan_open_cases(client, missing)
+    except httpx.HTTPError as error:
+        age = (day - date.fromisoformat(previous["scanned"])).days if previous.get("rule") == SCAN_RULE else None
+        if age is None or age > SCAN_FALLBACK_MAX_DAYS:
+            raise
+        never = [c for c in missing if c not in set(previous["asked"])]
+        print(
+            f"verificarea săptămânală A EȘUAT ({type(error).__name__}: {error}); se refolosește verificarea din "
+            f"{previous['scanned']} (vechime în zile: {age}; acte neverificate azi: {len(missing)}); "
+            f"acte despre care verificarea refolosită nu a întrebat niciodată și care rămân neurmărite sau neverificate: {len(never)}"
+        )
+        return {
+            "scanned": previous["scanned"],
+            "rule": SCAN_RULE,
+            "asked": sorted(c for c in previous["asked"] if c in wanted),
+            "cases": {c: v for c, v in previous["cases"].items() if c in wanted},
+            "asked_on": {c: d for c, d in previous.get("asked_on", {}).items() if c in wanted},
+            "fallback": {"on": day.isoformat(), "error": f"{type(error).__name__}: {error}"},
+        }
+    # Când se refolosește o verificare săptămânală încă nouă, actele despre care s-a întrebat numai azi poartă
+    # data de azi (`asked_on`); despre celelalte s-a întrebat la `scanned`.
+    asked_on = {c: d for c, d in previous.get("asked_on", {}).items() if c in wanted} if fresh else {}
+    if fresh:
+        asked_on |= {c: day.isoformat() for c in missing}
+    return {
+        "scanned": previous["scanned"] if fresh else day.isoformat(),
+        "rule": SCAN_RULE,
+        "asked": sorted([*asked, *missing]),
+        "cases": cases,
+        **({"asked_on": asked_on} if asked_on else {}),
+    }
+
+
+def select(bulk: dict[str, dict], day: date) -> dict[str, str]:
+    """{celex: de ce este urmărită}. "deadline": un termen de adoptare a legilor în perioada urmărită.
+    "open_case": orice altă directivă, din orice an, cu o procedură deschisă de orice tip în orice stat
+    (deciziile proprietarului din 2026-10-06 și din 2026-10-07)."""
+    notes = _notes_by_celex(bulk.get("cellar_date_notes", EMPTY))
+    out = {c: "deadline" for c in cellar.tracked(cellar.parse_registry(bulk["cellar_registry"], day), notes, day)}
+    scan = bulk.get("themis_open_scan", {})
+    for celex, cases in scan.get("cases", {}).items():
+        if celex[5] != "L":  # un regulament (în vigoare sau delegat): îl alege select_regulations, pentru pagina lui
+            continue
+        if scan.get("rule") != SCAN_RULE:  # arhivele de dinainte de 2026-10-07 listează și procedurile închise
+            cases = [c for c in cases if c.get("open")]
+        if celex not in out and themis.has_open_case(cases):
+            out[celex] = "open_case"
+    return out
+
+
+def select_regulations(bulk: dict[str, dict], day: date) -> dict[str, list[str]]:
+    """{celex: de ce este urmărit} pentru regulamente (decizia proprietarului din 2026-11-15): "open_case"
+    (verificarea săptămânală a găsit o procedură deschisă, în afara Regatului Unit), "measures" (măsuri
+    naționale notificate în Cellar), "deadline" (în vigoare, cu un termen Cellar în perioada urmărită)."""
+    out: dict[str, list[str]] = {}
+    scan = bulk.get("themis_open_scan", {})
+    if scan.get("rule") == SCAN_RULE:
+        for celex, cases in scan.get("cases", {}).items():
+            if celex[5] == "R" and themis.has_open_case(cases):
+                out.setdefault(celex, []).append("open_case")
+    for celex in cellar.celexes(bulk.get("cellar_regulations_measures", EMPTY)):
+        out.setdefault(celex, []).append("measures")
+    start, end = cellar.window(day)
+    for row in bulk.get("cellar_regulation_deadlines", EMPTY)["results"]["bindings"]:
+        celex, d = row["celex"]["value"], date.fromisoformat(row["d"]["value"])
+        if start <= d <= end and "deadline" not in out.get(celex, []):
+            out.setdefault(celex, []).append("deadline")
+    return out
+
+
+# "Regulamentul de Punere în Aplicare (UE) 2019/1780", "Regulamentul (CEE, Euratom) nr. 1553/89",
+# "Regulamentul (EURATOM) 2021/100": numărul oficial așa cum îl scrie titlul (verificat la 2026-11-15 pe
+# cele 880 urmărite; numai 31962R0031, cu titlul în engleză, nu are niciunul).
+OFFICIAL_REG = re.compile(
+    r"^Regulamentul(?: delegat| de punere în aplicare)? (?:\((?:UE|CE|CEE|CECA|Euratom)(?:, (?:UE|CE|CEE|CECA|Euratom))*\) )?(?:nr\. )?(\d+/\d+)",
+    re.IGNORECASE,
+)
+
+
+_UNAVAILABLE: dict[Path, dict[str, date]] = {}
+
+
+def unavailable_texts() -> dict[str, date]:
+    """texts.unavailable, citit o dată la fiecare rulare (circa 780 de regulamente nu au încă text)."""
+    if TEXTS not in _UNAVAILABLE:
+        _UNAVAILABLE[TEXTS] = texts.unavailable(TEXTS)
+    return _UNAVAILABLE[TEXTS]
+
+
+_TOO_LARGE: dict[Path, dict[str, date]] = {}
+
+
+def too_large_texts() -> dict[str, date]:
+    """texts.too_large, citit o dată la fiecare rulare."""
+    if TEXTS not in _TOO_LARGE:
+        _TOO_LARGE[TEXTS] = texts.too_large(TEXTS)
+    return _TOO_LARGE[TEXTS]
+
+
+def report_unparsed(celex: str, notes: dict) -> None:
+    """Un cuvânt dintr-o notă a datei din EUR-Lex pe care citirea notelor nu îl poate încadra este listat în
+    raportul rulării, niciodată aruncat fără urmă (niciunul la 2026-11-15)."""
+    for d, note in sorted(notes.items()):
+        if note["unparsed"]:
+            print(f"{celex}: nota datei {d} are cuvinte care nu se citesc ca trimitere: {note['unparsed']}")
+
+
+# Un titlu în engleză (Cellar nu are unul românesc): "Regulation No 31 (EEC), 11 (EAEC)" (31962R0031), păstrat
+# în engleză, fiindcă pagina marchează titlul ca fiind în engleză.
+OFFICIAL_REG_EN = re.compile(r"\bRegulation No (\d+) \((?:EEC|EAEC|ECSC)\)(?:, \d+ \((?:EEC|EAEC|ECSC)\))?")
+
+
+def make_regulation(celex: str, reasons: list[str], raw: dict[str, dict], day: date) -> Regulation:
+    meta = cellar.parse_regulation(raw["meta"])
+    title, english = cellar.parse_title(raw["title"], raw.get("title_en"))
+    year, num = celex[1:5], celex[6:].lstrip("0")
+    flat = " ".join(title.split())
+    m = OFFICIAL_REG.match(flat)
+    en = OFFICIAL_REG_EN.search(flat) if english and not m else None
+    # Numărul așa cum îl scrie titlul ("2027/97" înainte de 1999); din CELEX numai când titlul nu are unul.
+    number = m.group(1) if m else en.group(0).removeprefix("Regulation No ") if en else f"{year}/{num}" if int(year) >= 2015 else f"{num}/{year}"
+    record = Source(label=f"EUR-Lex, informații despre document {celex}",
+                    url=f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{celex}", retrieved=day)
+    notes = cellar.parse_date_notes(raw["deadline_notes"])
+    report_unparsed(celex, notes)
+    root = texts.load(TEXTS, celex)
+    # Textul este sursă numai când este arhivat (citit din arhivă la această rulare).
+    text_source = Source(label=f"EUR-Lex, textul regulamentului {celex}", url=status_text_url(celex), retrieved=day)
+    deadlines = []
+    for d in meta["deadlines"]:
+        note = notes.get(d, {"at_latest": False, "at_earliest": False, "articles": [], "recitals": [], "amended_by": [],
+                             "latest_refs": [], "earliest_refs": []})
+        found = next((q for a in note["articles"] if (q := texts.quote(root, a, d))), None)
+        quote, where = found if found else (None, None)
+        deadlines.append(RegulationDeadline(
+            date=d, at_latest=note["at_latest"], at_earliest=note["at_earliest"], articles=note["articles"],
+            recitals=note["recitals"], amended_by=note["amended_by"], latest_refs=note["latest_refs"],
+            earliest_refs=note["earliest_refs"], quote=quote, quote_from=where,
+            quote_article=where if where not in note["articles"] else None,
+            sources=[record, text_source] if quote else [record],
+        ))
+    return Regulation(
+        celex=celex, number=number, official_ro=m.group(0) if m else en.group(0) if en else f"Regulamentul {number}",
+        title_ro=title, title_in_english=english,
+        short_name_ro=cellar.short_name_en(title) if english else cellar.short_name(title),
+        kind=meta["kind"], eli=meta.get("eli"), adopted=meta.get("signed") or meta.get("adopted"),
+        published_oj=meta.get("published_oj"), in_force=meta.get("in_force"), valid_until=meta["valid_until"],
+        in_force_flag=meta.get("in_force_flag"), areas=cellar.parse_areas(raw["meta"]),
+        tracked=reasons, deadlines=deadlines, sources=[record, text_source] if root is not None else [record],
+        text_unavailable=None if root is not None else unavailable_texts().get(celex),
+        text_too_large=None if root is not None else too_large_texts().get(celex),
+    )
+
+
+def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
+                       summaries: dict[str, Summary] | None = None) -> list[RegulationReport]:
+    """Toate regulamentele urmărite, cu situațiile lor și rezumatul lor automat (content/regulation_summaries.yaml).
+    Procedurile vin din registru numai pentru cele cu o procedură deschisă sau cu măsuri; pentru celelalte
+    pagina dă răspunsul verificării săptămânale și o legătură spre registru."""
+    regs = select_regulations(bulk, day)
+    if summaries:
+        report_untracked(summaries, regs, "content/regulation_summaries.yaml")
+    split = {k: cellar.split_by_celex(bulk.get(k, EMPTY)) for k in ("reg_meta", "reg_titles", "reg_titles_en", "reg_deadline_notes", "reg_measures")}
+    themis_raw = bulk.get("themis_regulations", {})
+    scan = bulk.get("themis_open_scan", {})
+    asked = set(scan.get("asked", [])) if scan.get("rule") == SCAN_RULE else set()
+    asked_on = scan.get("asked_on", {})
+    out = []
+    for celex, reasons in sorted(regs.items()):
+        if celex not in split["reg_meta"]:
+            raise ValueError(f"{celex}: regulament urmărit, fără metadate Cellar")
+        detailed = bool({"open_case", "measures"} & set(reasons))
+        if detailed and celex not in themis_raw:
+            raise ValueError(f"{celex}: regulament cu o procedură deschisă sau cu măsuri, dar fără răspuns Themis arhivat")
+        reg = make_regulation(celex, reasons, {
+            "meta": split["reg_meta"][celex], "title": split["reg_titles"].get(celex, EMPTY),
+            "title_en": split["reg_titles_en"].get(celex), "deadline_notes": split["reg_deadline_notes"].get(celex, EMPTY),
+        }, day)
+        reg.summary = (summaries or {}).get(celex)
+        cases = []
+        if detailed:
+            themis.check_response(themis_raw[celex]["themis_ro"], celex)
+            themis.check_response(themis_raw[celex]["themis_en"], celex)
+            cases = themis.parse_cases(themis_raw[celex]["themis_ro"], themis_raw[celex]["themis_en"])
+            for case in cases:
+                for d in case.decisions:
+                    if d.court_case:
+                        d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
+        measures = cellar.parse_measures(split["reg_measures"].get(celex, EMPTY))
+        scanned = date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None
+        out.append(RegulationReport(
+            regulation=reg, retrieved=day, cases_fetched=detailed, scanned=scanned,
+            statuses=regulation_statuses(reg, measures, cases, day, day if detailed else scanned),
+        ))
+    return out
+
+
+def delegated_with_open_case(bulk: dict[str, dict]) -> list[str]:
+    """Regulamentele delegate pentru care verificarea săptămânală a găsit o procedură deschisă (în afara
+    Regatului Unit). Verificarea săptămânală întreabă și despre toate regulamentele în vigoare: aici contează
+    numai cele din lista Cellar a regulamentelor delegate."""
+    scan = bulk.get("themis_open_scan", {})
+    if scan.get("rule") != SCAN_RULE:
+        return []
+    delegated = set(cellar.parse_delegated(bulk.get("cellar_delegated", EMPTY)))
+    return sorted(c for c, cases in scan.get("cases", {}).items() if c in delegated and themis.has_open_case(cases))
+
+
+def delegated_acts(bulk: dict[str, dict], tracked: set[str], day: date) -> dict[str, list[DelegatedAct]]:
+    """{celex-ul directivei: regulamentele delegate întemeiate pe ea, cele mai noi primele}. Un regulament
+    delegat cu o procedură deschisă, dar fără o directivă urmărită sub care să fie arătat, are numai pagina
+    lui de regulament; raportul rulării îl listează."""
+    acts = cellar.parse_delegated(bulk.get("cellar_delegated", EMPTY))
+    titles = cellar.split_by_celex(bulk.get("cellar_delegated_titles", EMPTY))
+    titles_en = cellar.split_by_celex(bulk.get("cellar_delegated_titles_en", EMPTY))
+    themis_raw = bulk.get("themis_delegated", {})
+    scan = bulk.get("themis_open_scan", {})
+    asked = set(scan.get("asked", [])) if scan.get("rule") == SCAN_RULE else set()
+    asked_on = scan.get("asked_on", {})
+
+    def scanned(celex: str) -> date | None:
+        return date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None
+    out: dict[str, list[DelegatedAct]] = {}
+    for celex in delegated_with_open_case(bulk):
+        if celex not in acts:
+            raise ValueError(f"{celex}: procedură deschisă pe un regulament delegat pe care Cellar nu îl listează")
+        if celex not in themis_raw:
+            raise ValueError(f"{celex}: procedură deschisă pe un regulament delegat, dar fără răspuns Themis arhivat")
+        if not set(acts[celex]["directives"]) & tracked:
+            bases = ", ".join(acts[celex]["directives"]) or "nicio directivă"
+            print(f"{celex}: regulament delegat cu o procedură deschisă (temei: {bases}); nicio directivă urmărită sub care "
+                  "să fie arătat (numai pagina lui de regulament)")
+    for celex, act in sorted(acts.items()):
+        under = [d for d in act["directives"] if d in tracked]
+        if not under:
+            continue
+        cases = []
+        if celex in themis_raw:
+            themis.check_response(themis_raw[celex]["themis_ro"], celex)
+            themis.check_response(themis_raw[celex]["themis_en"], celex)
+            cases = themis.parse_cases(themis_raw[celex]["themis_ro"], themis_raw[celex]["themis_en"])
+        title, english = cellar.parse_title(titles.get(celex, EMPTY), titles_en.get(celex))
+        sources = [
+            Source(label=f"EUR-Lex, textul regulamentului delegat {celex}", url=status_text_url(celex), retrieved=day),
+            Source(label=f"EUR-Lex, informații despre document {celex} (temeiul juridic)",
+                   url=f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{celex}", retrieved=day),
+        ]
+        # Registrul, pentru procedurile lui sau pentru afirmația că nu are niciuna deschisă.
+        sources.append(Source(label=f"Registrul Comisiei Europene, procedurile cu temei juridic {celex}",
+                              url=themis.PUBLIC_SEARCH.format(celex=celex), retrieved=day))
+        for directive in under:
+            out.setdefault(directive, []).append(DelegatedAct(
+                celex=celex, title_ro=title, title_in_english=english, adopted=act["adopted"],
+                in_force=act["in_force"], in_force_from=act["in_force_from"], valid_until=act["valid_until"],
+                scanned=scanned(celex),
+                cases=cases, sources=sources,
+            ))
+    for lst in out.values():
+        lst.sort(key=lambda a: (a.adopted or date.min, a.celex), reverse=True)
+    return out
+
+
+def refile_cases(themis_raw: dict[str, dict[str, dict]], entries: dict[str, dict]) -> dict[str, dict[str, str]]:
+    """Mută procedurile pe care registrul le încadrează la directiva greșită (content/directives.yaml
+    `cases_from`) la cea corectă. Întoarce {celex-ul corect: {numărul cauzei: celex-ul la care o încadrează
+    registrul}}. Eșuează când o procedură din listă nu este în niciuna: registrul s-a schimbat, iar intrarea
+    trebuie revăzută."""
+    moved: dict[str, dict[str, str]] = {}
+    for dst, entry in entries.items():
+        if entry.get("cases_from") and dst not in themis_raw:
+            raise ValueError(f"{dst}: content/directives.yaml mută proceduri la această directivă, dar ea nu mai este urmărită")
+        for src, numbers in (entry.get("cases_from") or {}).items():
+            for number in numbers:
+                if src in themis_raw and any(r["infringementNumber"] == number for r in themis_raw[src]["themis_en"]["records"]):
+                    for lang in ("themis_ro", "themis_en"):
+                        records = themis_raw[src][lang]["records"]
+                        themis_raw[dst][lang]["records"] += [r for r in records if r["infringementNumber"] == number]
+                        themis_raw[src][lang]["records"] = [r for r in records if r["infringementNumber"] != number]
+                        for raw in (themis_raw[src][lang], themis_raw[dst][lang]):
+                            raw["totalRows"] = len(raw["records"])
+                    moved.setdefault(dst, {})[number] = src
+                elif not any(r["infringementNumber"] == number for r in themis_raw[dst]["themis_en"]["records"]):
+                    raise ValueError(f"{dst}: content/directives.yaml mută cauza {number} de la {src}, dar registrul nu o încadrează "
+                                     f"la niciuna dintre cele două")
+    return moved
+
+
+def _has_open_case(raw: dict) -> bool:
+    return any(themis._yes(r["activeInfringementCase"]) and r["memberState"] not in themis.FORMER_MEMBERS for r in raw["themis_ro"]["records"])
+
+
+def per_directive_raw(bulk: dict[str, dict], themis_raw: dict[str, dict[str, dict]], day: date, entries: dict[str, dict] | None = None) -> dict[str, dict[str, dict]]:
+    """Împarte răspunsurile Cellar în bloc în răspunsuri pe directivă (forma pe care o citește make_directive)."""
+    empty = {"results": {"bindings": []}}
+    # cellar_date_notes lipsește din arhivele făcute înainte de 2026-10-05.
+    split = {
+        k: cellar.split_by_celex(bulk.get(k, empty))
+        for k in ("cellar_directives", "cellar_titles", "cellar_titles_en", "cellar_measures", "cellar_date_notes",
+                  "cellar_deadline_notes")
+    }
+    selected = select(bulk, day)
+    missing = [c for c in selected if c not in themis_raw]
+    if missing:
+        raise ValueError(f"{missing[0]}: fără răspuns Themis arhivat")
+    themis_raw = {c: json.loads(json.dumps(themis_raw[c])) for c in selected}  # procedurile mutate rămân în afara arhivei
+    moved = refile_cases(themis_raw, entries or {})
+    sources = {src for e in (entries or {}).values() for src in (e.get("cases_from") or {})}
+    out = {}
+    for celex, reason in selected.items():
+        if reason == "open_case" and not _has_open_case(themis_raw[celex]):
+            why = "urmărită numai prin proceduri încadrate greșit la ea" if celex in sources else "ultima ei procedură deschisă s-a închis după verificarea săptămânală"
+            print(f"{celex}: {why}; nu se urmărește")
+            continue
+        out[celex] = {
+            "cellar_directive": split["cellar_directives"].get(celex, empty),
+            "cellar_title": split["cellar_titles"].get(celex, empty),
+            "cellar_title_en": split["cellar_titles_en"].get(celex, empty),
+            "cellar_measures": split["cellar_measures"].get(celex, empty),
+            "cellar_date_notes": split["cellar_date_notes"].get(celex, empty),
+            "cellar_deadline_notes": split["cellar_deadline_notes"].get(celex, empty),
+            "tracked_reason": reason,
+            "refiled": moved.get(celex, {}),
+            **themis_raw[celex],
+        }
+    return out
+
+
+def report_untracked(summaries: dict, tracked, file: str = "content/summaries.yaml") -> list[str]:
+    """Directivele (sau regulamentele) cu un rezumat automat care nu mai sunt urmărite (ultima lor procedură
+    deschisă s-a închis). Rezumatele lor se păstrează, pentru cazul în care revin; raportul rulării le listează,
+    iar rularea continuă."""
+    out = sorted(set(summaries) - set(tracked))
+    for celex in out:
+        print(f"{celex}: rezumat în {file}; actul nu mai este urmărit")
+    return out
+
+
+def undated_reference(main: date | None, raw: dict, root, record: Source, text_source: Source) -> UndatedReference | None:
+    """Pentru o directivă fără termen principal a cărei singură înregistrare de transpunere din Cellar nu are
+    o dată calendaristică (2019/997): primul articol indicat de ea, citat, ca pagina să poată spune cum
+    stabilește acel articol termenul."""
+    if main is not None:
+        return None
+    articles = cellar.placeholder_articles(raw.get("cellar_date_notes", EMPTY))
+    if not articles:
+        return None
+    quote = texts.paragraph(root, articles[0])
+    return UndatedReference(article=articles[0], quote=quote, sources=[record, text_source] if quote else [record])
+
+
+def deadline_field_transposition(celex: str, raw: dict) -> tuple[date, dict, tuple[str, str]] | None:
+    """Pentru o directivă fără dată de transpunere în Cellar: o dată "deadline" (resource_legal_date_deadline)
+    care este termenul de transpunere. Termenele Cellar sunt mai ales rapoarte și reexaminări (2010/13 art. 33);
+    unul contează numai când nota lui spune „cel târziu” și articolul pe care îl indică, în textul românesc,
+    scrie acea dată în fraza care cere legile naționale (texts.TRANSPOSITION_SENTENCE).
+    2002/49 art. 14 alin. (1) trece; 2001/42 nu: Cellar are 20.07.2004, art. 13 alin. (1) scrie 21 iulie 2004
+    (verificat la 2026-11-21). Cea mai veche care trece; (dată, nota ei, (citat, articol)) sau None."""
+    notes = cellar.parse_date_notes(raw)
+    root = texts.load(TEXTS, celex)
+    for d, note in sorted(notes.items()):
+        if not note["at_latest"] or note["kinds"] == ["application"]:
+            continue
+        for article in note["articles"]:
+            # Numai articolul citat: niciodată articolele la care trimite mai departe.
+            found = texts.quote(root, article, d, follow=False) or texts.quote_flat(root, article, d)
+            if found and texts.TRANSPOSITION_SENTENCE.search(found[0]):
+                return d, note, found
+    return None
+
+
+def make_directive(entry: dict | None, raw: dict[str, dict], day: date, celex: str | None = None,
+                   auto_summary: Summary | None = None) -> Directive:
+    """Construiește o directivă din datele ei din Cellar. `entry` este intrarea ei scrisă de mână din
+    content/directives.yaml, sau None pentru o directivă la care nu a lucrat încă nimeni de mână;
+    `auto_summary` este rezumatul ei din content/summaries.yaml."""
+    celex = entry["celex"] if entry else celex
+    summary = content.summary(entry)
+    if summary and auto_summary:
+        raise ValueError(f"{celex}: un rezumat atât în content/directives.yaml, cât și în content/summaries.yaml")
+    summary = summary or auto_summary
+    meta = cellar.parse_directive(raw["cellar_directive"])
+    dates = meta["transposition_dates"]
+    notes = cellar.parse_date_notes(raw.get("cellar_date_notes", {"results": {"bindings": []}}))
+    report_unparsed(celex, notes)
+    deadline_quote = None  # setat când termenul principal vine din câmpul "deadline" al Cellar
+    if dates:
+        main = (entry or {}).get("main_deadline") or cellar.default_deadline(dates, day, notes)
+        if main not in dates:
+            raise ValueError(f"{celex}: main_deadline {main} nu este una dintre datele înregistrate: {dates}")
+    elif (entry or {}).get("main_deadline"):
+        raise ValueError(f"{celex}: main_deadline în content/directives.yaml, dar Cellar nu înregistrează nicio dată de transpunere")
+    elif found := deadline_field_transposition(celex, raw.get("cellar_deadline_notes", EMPTY)):
+        # Cellar înregistrează termenul de transpunere numai ca "deadline" (decizia proprietarului din 2026-11-21).
+        main, note, deadline_quote = found
+        dates, notes = [main], {main: note}
+        print(f"{celex}: nicio dată de transpunere în Cellar; termenul din Cellar {main} ({texts.article_ro(deadline_quote[1])}) "
+              "stabilește termenul de transpunere, cum scrie în text")
+    else:
+        # Nicio dată de transpunere în Cellar (codificări, reformări, unele directive mai vechi): urmărită prin
+        # procedura ei deschisă și arătată ca un regulament, fără termen (decizia proprietarului din 2026-11-21).
+        main = None
+        print(f"{celex}: nicio dată de transpunere în Cellar; urmărită printr-o procedură deschisă, fără termen")
+        if placeholder := cellar.placeholder_articles(raw.get("cellar_date_notes", EMPTY)):
+            print(f"{celex}: Cellar înregistrează o intrare de transpunere fără dată calendaristică, cu trimitere la "
+                  f"{', '.join(placeholder)}")
+        for d, note in sorted(cellar.parse_date_notes(raw.get("cellar_deadline_notes", EMPTY)).items()):
+            if note["at_latest"] and note["articles"]:
+                print(f"{celex}: termenul din Cellar {d} („cel târziu”, {', '.join(note['articles'])}) nu este folosit: "
+                      "acel articol nu scrie această dată în fraza care cere legile naționale")
+
+    record = Source(
+        label=f"EUR-Lex, informații despre document {celex}",
+        url=f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{celex}",
+        retrieved=day,
+    )
+    milestones = []
+    for d, label in [
+        (meta.get("signed"), "Adoptare (semnare)"),
+        (meta.get("published_oj"), "Publicare în Jurnalul Oficial al UE"),
+        (meta.get("in_force"), "Intrare în vigoare"),
+    ]:
+        if d:
+            milestones.append(Milestone(date=d, label_ro=label, sources=[record]))
+    # Datele din calendar se opresc la termenul principal de transpunere; datele eșalonate anterioare se păstrează.
+    later = content.other_dates(entry, dates, main, record.model_dump()) if dates else []
+    for d in later:
+        if d.date < main:
+            milestones.append(Milestone(date=d.date, label_ro=d.label_ro, sources=d.sources))
+    if main:
+        milestones.append(Milestone(date=main, label_ro="Termen de transpunere", sources=[record]))
+    milestones.sort(key=lambda m: m.date)
+
+    text_source = Source(label=f"EUR-Lex, textul directivei {celex}", url=status_text_url(celex), retrieved=day)
+    root = texts.load(TEXTS, celex)
+    transposition_notes = []
+    corrected = (entry or {}).get("quotes") or {}
+    for d in dates:
+        note = notes.get(d, {"kinds": [], "at_latest": False, "articles": []})
+        if fix := corrected.get(d):
+            # EUR-Lex indică articolul greșit sau un act de modificare a mutat data: se citează locul unde
+            # este stabilită. Într-un act de modificare se ia primul element cu id-ul alineatului; un act
+            # omnibus care înlocuiește același alineat din două directive ar avea nevoie de mai mult
+            # (verificarea datei previne asta).
+            where = fix.get("celex", celex)
+            found = texts.quote(texts.load(TEXTS, where), fix["article"], d)
+            if found is None:
+                raise ValueError(f"{celex}: content/directives.yaml citează data {d} din {where} {fix['article']}, dar textul de "
+                                 "acolo nu o scrie")
+            transposition_notes.append(TranspositionDate(
+                date=d, **note, quote=found[0].strip("„”"), quote_ref_ro=fix["ref_ro"],
+                sources=[record, Source(label=f"EUR-Lex, textul {'regulamentului' if where[5] == 'R' else 'directivei'} {where}", url=status_text_url(where), retrieved=day)],
+            ))
+            continue
+        found = next((q for a in note["articles"] if (q := texts.quote(root, a, d))), None)
+        if deadline_quote and d == main:
+            found = deadline_quote  # citit când a fost acceptat, poate dintr-un text fără id-uri
+        quote, quote_article = found if found else (None, None)
+        transposition_notes.append(TranspositionDate(
+            date=d, **note, quote=quote, sources=[record, text_source] if quote else [record],
+            quote_article=quote_article if quote_article not in note["articles"] else None,
+        ))
+
+    title, english = cellar.parse_title(raw["cellar_title"], raw.get("cellar_title_en"))
+    if english and (printed := texts.title(texts.load(TEXTS, celex))):
+        title, english = printed, False  # titlul românesc din Cellar este în engleză, textul românesc nu (92/13)
+    year, num = celex[1:5], celex[6:].lstrip("0")
+    return Directive(
+        celex=celex,
+        number=f"{year}/{num}",
+        title_ro=title,
+        short_name_ro=(entry or {}).get("short_name_ro") or (cellar.short_name_en(title) if english else cellar.short_name(title)),
+        title_in_english=english,
+        short_name_derived=not (entry or {}).get("short_name_ro"),
+        eli=meta["eli"],
+        signed=meta.get("signed"),
+        published_oj=meta.get("published_oj"),
+        in_force=meta.get("in_force"),
+        summary=summary,
+        areas=cellar.parse_areas(raw["cellar_directive"]),
+        transposition_dates=dates,
+        main_deadline=main,
+        other_dates=later,
+        transposition_notes=transposition_notes,
+        main_deadline_note=content.main_deadline_note(entry) or (LabelledDate(
+            date=main, sources=[record, text_source],
+            label_ro=f"EUR-Lex nu o înregistrează ca dată de transpunere, ci printre termenele directivei, "
+                     f"cu trimitere la {texts.article_ro(deadline_quote[1])}, care o stabilește ca termen pentru legile naționale",
+        ) if deadline_quote else None),
+        tracked_reason=raw.get("tracked_reason", "deadline"),
+        deadline_from_field=deadline_quote is not None,
+        undated_reference=undated_reference(main, raw, root, record, text_source),
+        milestones=milestones,
+        sources=[
+            Source(label=f"EUR-Lex, textul directivei {celex}", url=f"https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:{celex}", retrieved=day),
+            record,
+        ],
+    )
+
+
+def write_regulations(reports: list[RegulationReport]) -> None:
+    """data/processed/regulations/<celex>.json; cele noi sau scoase ajung în raportul rulării (schimbările de
+    stadiu: pipeline/changes.py)."""
+    folder = PROCESSED / "regulations"
+    previous = {p.stem: p for p in folder.glob("3*.json")} if folder.exists() else {}
+    if len(previous) > 1 and len(reports) < len(previous) * MIN_REGULATIONS_SHARE:
+        raise ValueError(f"regulamente la această rulare: {len(reports)}, la cea anterioară: {len(previous)}; "
+                         "datele Cellar par incomplete")
+    folder.mkdir(parents=True, exist_ok=True)
+    current = {r.regulation.celex for r in reports}
+    for celex, path in sorted(previous.items()):
+        if celex not in current:
+            print(f"{celex}: regulamentul nu mai este urmărit; fișierul prelucrat a fost șters")
+            path.unlink()
+    new = 0
+    for r in reports:
+        path = folder / f"{r.regulation.celex}.json"
+        new += not path.exists()
+        path.write_text(r.model_dump_json(indent=1))
+    by = {k: sum(k in r.regulation.tracked for r in reports) for k in ("open_case", "measures", "deadline")}
+    print(f"regulamente: {len(reports)} (cu o procedură deschisă: {by['open_case']}, cu măsuri: {by['measures']}, "
+          f"cu un termen în perioada urmărită: {by['deadline']}); prelucrate pentru prima dată: {new}")
+
+
+def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport],
+                 regulations: list[RegulationReport]) -> StateRecord | None:
+    """Toate procedurile pe care registrul le listează împotriva lui STATE, cele mai noi primele, fiecare cu
+    legătura spre paginile noastre care o arată (după numărul cauzei, din legarea acelor pagini prin
+    legalBasis; niciodată după titlu). None pentru o arhivă făcută înainte de 2026-11-21, care nu are un
+    răspuns pentru tot statul."""
+    raw = bulk.get("themis_state")
+    if raw is None:
+        print("niciun răspuns al registrului pentru tot statul în această arhivă (făcută înainte de 2026-11-21): "
+              "proceduri/ nu se construiește")
+        return None
+    if raw.get("code") != STATE:
+        raise ValueError(f"răspunsul registrului pentru tot statul: așteptat {STATE}, primit {raw.get('code')!r}")
+    themis.check_state_response(raw["themis_ro"], raw["themis_en"], STATE)
+    counts = raw["open_by_state"]
+    if set(counts) != {c.code for c in EU27} or not all(isinstance(n, int) and n >= 0 for n in counts.values()):
+        raise ValueError(f"proceduri deschise pe stat: așteptat câte un număr pentru fiecare dintre cele 27, primit {counts}")
+    cases = themis.parse_cases(raw["themis_ro"], raw["themis_en"])
+
+    pages: dict[str, list[PageLink]] = {}
+    def link(case_number: str, page: PageLink) -> None:
+        if all(x.path != page.path for x in pages.setdefault(case_number, [])):
+            pages[case_number].append(page)
+    for r in reports:
+        d = r.directive
+        here = PageLink(path=f"directiva/{d.celex}/", number=d.number, name=d.short_name_ro, english=d.title_in_english)
+        for s in r.statuses:
+            if s.country == STATE:
+                for c in s.cases:
+                    link(c.number, here)
+        for act in r.delegated:  # arătat pe pagina directivei
+            for c in act.cases:
+                if c.country == STATE:
+                    link(c.number, here)
+    for r in regulations:
+        g = r.regulation
+        here = PageLink(path=f"regulament/{g.celex}/", number=g.number, name=g.short_name_ro, english=g.title_in_english)
+        for s in r.statuses:
+            if s.country == STATE:
+                for c in s.cases:
+                    link(c.number, here)
+    numbers = {c.number for c in cases}
+    if missing := sorted(set(pages) - numbers):
+        print(f"proceduri împotriva statului {STATE} de pe paginile noastre care lipsesc din răspunsul registrului pentru "
+              f"tot statul: {len(missing)} ({', '.join(missing)})")
+
+    undated = [c.number for c in cases if not c.decisions]
+    if undated:
+        raise ValueError(f"proceduri împotriva statului {STATE} fără nicio decizie, deci fără dată de deschidere: {undated}")
+    n_open = sum(c.active for c in cases)
+    if counts[STATE] != n_open:  # cele două răspunsuri au venit la câteva secunde unul de altul; se arată lista completă
+        print(f"proceduri deschise împotriva statului {STATE}: în lista completă: {n_open}, în numărătoare: {counts[STATE]}; "
+              "se folosește cifra din lista completă")
+        counts = {**counts, STATE: n_open}
+    rows = [
+        StateCase(
+            case=c, opened=c.decisions[0].date, pages=pages.get(c.number, []),
+            sources=[Source(label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (cauza {c.number})",
+                            url=themis.PUBLIC_CASE.format(number=c.number), retrieved=day)],
+        )
+        for c in cases
+    ]
+    rows.sort(key=lambda x: (x.opened, x.case.number), reverse=True)
+    return StateRecord(
+        country=STATE, retrieved=day, cases=rows, open_by_state=counts,
+        sources=[Source(label="Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (toate procedurile împotriva României)",
+                        url=themis.PUBLIC_STATE.format(code=STATE), retrieved=day)],
+    )
+
+
+def report_day_changes(day: date, base: dict | None, since: str, latest: dict | None, reports: list[DirectiveReport],
+                       regulations: list[RegulationReport], record: StateRecord | None, bulk: dict) -> None:
+    """Compară această rulare cu cea anterioară (pipeline/changes.py): raportul rulării, fișierul zilei,
+    rezumatul jobului. Un raport pentru cel care întreține proiectul: o eroare aici se tipărește cu
+    traceback-ul ei, iar rularea continuă."""
+    try:
+        (ROOT / changes.ALERT).unlink(missing_ok=True)  # niciodată alerta unei rulări mai vechi
+        links, proposals, titles, relations = watch(bulk)
+        new = changes.snapshot(
+            day, [r.model_dump(mode="json") for r in reports], [r.model_dump(mode="json") for r in regulations],
+            record.model_dump(mode="json") if record else None, links, proposals, titles, relations)
+        # Întâi se păstrează ce lipsește: la a doua rulare din aceeași zi, a cărei monitorizare a eșuat,
+        # monitorizarea zilei (de la prima ei rulare) se compară totuși cu ziua precedentă.
+        changes.carry_over(latest, new)
+        found = changes.diff(base, new)
+        lines = changes.report(found, new, since)  # înainte de salvare: un raport care eșuează nu avansează instantaneul
+        if changes.save(CHANGES, base, new, found, since) is None:
+            print(f"schimbări: {since}")
+            return
+        for line in lines:
+            print(line)
+        changes.step_summary(found, since)
+        # Alerta pe care workflow-ul zilnic o deschide ca issue GitHub (numai când ceva merită unul).
+        if body := changes.alert(found, since, day.isoformat()):
+            (ROOT / changes.ALERT).write_text(body)
+            print(f"alertă: schimbări care merită o alertă: {sum(map(changes.alerting, found))}; scrise în {changes.ALERT}")
+    except Exception:  # noqa: BLE001 - nu oprește niciodată rularea: nimic de pe site nu depinde de el
+        print("raportul schimbărilor a eșuat; site-ul se construiește fără el:")
+        traceback.print_exc(file=sys.stdout)
+
+
+def check_directive_count(n: int) -> None:
+    previous = len(list(PROCESSED.glob("3*.json"))) if PROCESSED.exists() else 0
+    if previous > 1 and n < previous * MIN_SHARE_OF_PREVIOUS:
+        raise ValueError(f"directive la această rulare: {n}, la cea anterioară: {previous}; datele Cellar par incomplete")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline", action="store_true", help="folosește cele mai noi date brute arhivate")
+    parser.add_argument("--no-images", action="store_true", help="fără imaginile de distribuit (PNG): construire locală mai rapidă")
+    args = parser.parse_args()
+
+    entries = {e["celex"]: e for e in yaml.safe_load((CONTENT / "directives.yaml").read_text())}
+    if args.offline:
+        bulk, themis_raw, day = load_latest_raw()
+    else:
+        day = date.today()
+        bulk, themis_raw = fetch_raw(day)
+    raws = per_directive_raw(bulk, themis_raw, day, entries)
+    missing = set(entries) - set(raws)
+    if missing:
+        raise ValueError(f"content/directives.yaml listează directive din afara perioadei urmărite: {sorted(missing)}")
+    check_directive_count(len(raws))
+    auto_summaries = content.load_auto_summaries(CONTENT / "summaries.yaml")
+    report_untracked(auto_summaries, raws)
+
+    # Cu ce se compară această rulare: citit înainte ca fișierele prelucrate să fie rescrise.
+    base, since, latest = changes.load_base(CHANGES, PROCESSED, day)
+    reports = []
+    delegated = delegated_acts(bulk, set(raws), day)
+    print(f"regulamente delegate arătate sub directive: {sum(map(len, delegated.values()))}; directive: {len(delegated)}")
+    rulings = court.parse(bulk.get("cellar_court", EMPTY))
+    # Raportările MAE despre procedurile României: din edițiile verificate din content/mae/, niciodată preluate aici.
+    mae_editions = mae.load_editions(CONTENT / "mae")
+    mae_index, mae_seen, mae_mismatched = mae.claims(mae_editions), set(), {}
+    mae_latest = mae_editions[0].edition if mae_editions else None
+    for celex, raw in raws.items():
+        themis.check_response(raw["themis_ro"], celex)
+        themis.check_response(raw["themis_en"], celex)
+        directive = make_directive(entries.get(celex), raw, day, celex, auto_summaries.get(celex))
+        if directive.tracked_reason == "deadline" and directive.main_deadline and directive.main_deadline < cellar.window(day)[0]:
+            # Un termen general înaintea perioadei urmărite (corectat în content/directives.yaml): urmărită pentru
+            # că o dată ulterioară pentru o parte a directivei cade în perioada urmărită (decizia proprietarului
+            # din 2026-11-01).
+            directive.tracked_reason = "partial"
+        measures = cellar.parse_measures(raw["cellar_measures"])
+        for iso3, celex7 in cellar.no_new_measure_declarations(raw["cellar_measures"]):
+            print(f"{celex}: {iso3} a declarat că nu e nevoie de o măsură nouă ({celex7}); nu se numără ca măsură")
+        for m in measures:
+            if m.journal_date and m.journal_date > day:
+                print(f"{celex}: măsura {m.country} {m.celex} are data publicării în jurnalul oficial după azi ({m.journal_date}); "
+                      "nu se numără ca publicată după directivă")
+        for iso3, celex7 in cellar.contact_data_redactions(raw["cellar_measures"]):
+            print(f"{celex}: titlul unei măsuri {iso3} conține date de contact ({celex7}); eliminate de pe site")
+        cases = themis.parse_cases(raw["themis_ro"], raw["themis_en"])
+        for case in cases:
+            case.filed_under = raw["refiled"].get(case.number)
+            for d in case.decisions:
+                if d.court_case:
+                    d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
+        mae.attach(cases, celex, mae_index, mae_seen, mae_latest, mae_mismatched)
+        reports.append(
+            DirectiveReport(directive=directive, retrieved=day, statuses=all_statuses(directive, measures, cases, day),
+                            delegated=delegated.get(celex, []))
+        )
+
+    for line in mae.report_lines(mae_index, mae_seen, mae_mismatched):
+        print(line)
+
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    current = {r.directive.celex for r in reports}
+    for stale in sorted(p for p in PROCESSED.glob("3*.json") if p.stem not in current):
+        print(f"{stale.stem}: directiva nu mai este urmărită; fișierul prelucrat a fost șters")
+        stale.unlink()
+    first = 0
+    for report in reports:
+        path = PROCESSED / f"{report.directive.celex}.json"
+        first += not path.exists()
+        path.write_text(report.model_dump_json(indent=1))
+    if first:
+        print(f"directive prelucrate pentru prima dată: {first}")
+    print(f"directive: {len(reports)}, preluate la {day}")
+
+    reg_reports = regulation_reports(bulk, day, rulings, content.load_auto_summaries(CONTENT / "regulation_summaries.yaml"))
+    write_regulations(reg_reports)
+
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    sanctions = content.load_sanctions(CONTENT / "sanctiuni.yaml")
+    areas = cellar.parse_area_labels(bulk["cellar_areas"])
+    scan = bulk.get("themis_open_scan", {})
+    # Numai o verificare săptămânală după regula actuală (orice tip de procedură) dă data afirmației de pe
+    # pagina Registru.
+    scanned = date.fromisoformat(scan["scanned"]) if scan.get("rule") == SCAN_RULE else None
+    record = state_record(bulk, day, reports, reg_reports)
+    if record:
+        print(f"proceduri împotriva statului {STATE} în registru: {len(record.cases)}, deschise: "
+              f"{sum(x.case.active for x in record.cases)}, arătate pe paginile noastre de directivă sau de regulament: "
+              f"{sum(bool(x.pages) for x in record.cases)}")
+    report_day_changes(day, base, since, latest, reports, reg_reports, record, bulk)
+    out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record)
+    print(f"site scris în {out}")
+    if not args.no_images:
+        print(f"imagini de distribuit scrise: {images.render(out)}")
+
+
+if __name__ == "__main__":
+    main()

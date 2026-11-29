@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} – {{ site_name }}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="{{ root }}static/style.css?v={{ v }}">
+<script src="{{ root }}static/js.js?v={{ v }}"></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Sari la conținut</a>
+<header class="site-header">
+  <div class="wrap {% block wrap_class %}{% endblock %}">
+    <div class="brand-block">
+      <a class="brand" href="{{ root }}index.html">{{ site_name }}</a>
+      <span class="brand-desc">{{ site_descriptor }}</span>
+      <span class="badge">Prototip</span>
+    </div>
+    <button type="button" class="theme-switch" id="theme" aria-pressed="false" aria-label="Mod întunecat" title="Mod întunecat"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
+    <nav class="site-nav" aria-label="Pagini">
+      <a href="{{ root }}index.html"{% if (active | default("")) == "home" %} aria-current="page"{% endif %}>Unde este România</a>
+      <a href="{{ root }}registru/"{% if (active | default("")) == "registru" %} aria-current="page"{% endif %}>Registrul</a>
+      {% if state_page %}<a href="{{ root }}proceduri/"{% if (active | default("")) == "proceduri" %} aria-current="page"{% endif %}>Proceduri</a>{% endif %}
+      <a href="{{ root }}regulamente/"{% if (active | default("")) == "regulamente" %} aria-current="page"{% endif %}>Regulamente</a>
+      <a href="{{ root }}sanctiuni/"{% if (active | default("")) == "sanctiuni" %} aria-current="page"{% endif %}>Sancțiuni</a>
+      <a href="{{ root }}infografice/"{% if (active | default("")) == "infografice" %} aria-current="page"{% endif %}>Infografice</a>
+      <a href="{{ root }}presa/"{% if (active | default("")) == "presa" %} aria-current="page"{% endif %}>Presă</a>
+      <a href="{{ root }}metodologie/"{% if (active | default("")) == "metodologie" %} aria-current="page"{% endif %}>Metodologie</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap {{ self.wrap_class() }}">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap {{ self.wrap_class() }}">
+    {% block footer %}{% endblock %}
+  </div>
+</footer>
+</body>
+</html>
