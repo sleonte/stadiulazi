@@ -1,0 +1,399 @@
+{
+ "day": "2026-11-26",
+ "since": "2026-11-22",
+ "compared_with": "snapshot of 2026-11-22",
+ "changes": [
+  {
+   "kind": "tracked_added",
+   "act": "32019L0713",
+   "act_kind": "directive",
+   "reason": "open_case",
+   "open_cases": [
+    "BE INFR(2026)2255 formal_notice",
+    "BG INFR(2026)2256 formal_notice",
+    "HR INFR(2026)2257 formal_notice",
+    "PL INFR(2026)2258 formal_notice",
+    "SI INFR(2026)2259 formal_notice"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0713"
+  },
+  {
+   "kind": "tracked_added",
+   "act": "32026L2055",
+   "act_kind": "directive",
+   "reason": "deadline",
+   "open_cases": [],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2055"
+  },
+  {
+   "kind": "tracked_added",
+   "act": "32026R0266",
+   "act_kind": "regulation",
+   "reason": [
+    "open_case"
+   ],
+   "open_cases": [
+    "ES INFR(2026)2264 formal_notice"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R0266"
+  },
+  {
+   "kind": "tracked_added",
+   "act": "32026R2381",
+   "act_kind": "regulation",
+   "reason": [
+    "deadline"
+   ],
+   "open_cases": [],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2381"
+  },
+  {
+   "kind": "court_case",
+   "act": "32013R0952",
+   "country": "SK",
+   "case": "INFR(2025)2021",
+   "date": "2026-10-01",
+   "after": "C-1180/26",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2021"
+  },
+  {
+   "kind": "court_case",
+   "act": "32022L0738",
+   "country": "BG",
+   "case": "INFR(2023)0192",
+   "date": "2026-10-01",
+   "after": "C-1235/26",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)0192"
+  },
+  {
+   "kind": "tracked_reason",
+   "act": "32023R1115",
+   "before": [
+    "deadline"
+   ],
+   "after": [
+    "deadline",
+    "open_case"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023R1115"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1115",
+   "country": "BG",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1115"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023R1115",
+   "country": "BG",
+   "case": "INFR(2026)2243",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-11-19",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2243"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1115",
+   "country": "EL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1115"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023R1115",
+   "country": "EL",
+   "case": "INFR(2026)2241",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-11-19",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2241"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1115",
+   "country": "MT",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1115"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023R1115",
+   "country": "MT",
+   "case": "INFR(2026)2189",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-11-19",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2189"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1115",
+   "country": "PL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1115"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023R1115",
+   "country": "PL",
+   "case": "INFR(2026)2242",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-11-19",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2242"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "AT",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "BE",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "BG",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "CY",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "CZ",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "DE",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "DK",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "EE",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "EL",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "ES",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "FI",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "FR",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "HR",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "HU",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "IE",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "IT",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "LT",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "LU",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "LV",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "MT",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "NL",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "PL",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "PT",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "RO",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "SE",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "SI",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1260",
+   "country": "SK",
+   "before": "not_due",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260"
+  },
+  {
+   "kind": "link_new",
+   "act": "32006R1907",
+   "relation": "amends",
+   "by": "32026R2593",
+   "date": "2026-11-25",
+   "title": "Regulamentul (UE) 2026/2593 al Comisiei din 25 noiembrie 2026 de modificare a anexei XVII la Regulamentul (CE) nr. 1907/2006 al Parlamentului European și al Consiliului în ceea ce privește creozotul și substanțele înrudite cu creozotul",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2593"
+  },
+  {
+   "kind": "link_new",
+   "act": "32022R0126",
+   "relation": "amends",
+   "by": "32026R2095",
+   "date": "2026-09-17",
+   "title": "Regulamentul delegat (UE) 2026/2095 al Comisiei din 17 septembrie 2026 de modificare a Regulamentului delegat (UE) 2022/126 de completare a Regulamentului (UE) 2021/2115 al Parlamentului European și al Consiliului cu cerințe suplimentare referitoare la anumite tipuri de intervenții specificate de statele membre în planurile lor strategice PAC pentru perioada 2023-2027 în temeiul regulamentului respectiv, precum și cu norme privind raportul pentru standardul GAEC 1 (bune condiții agricole și de mediu)",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2095"
+  },
+  {
+   "kind": "link_new",
+   "act": "32026R0382",
+   "relation": "corrects",
+   "by": "32026R0382R(05)",
+   "date": "2026-11-24",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R0382R(05)"
+  }
+ ]
+}

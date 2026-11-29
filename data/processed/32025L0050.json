@@ -1,0 +1,863 @@
+{
+ "directive": {
+  "celex": "32025L0050",
+  "number": "2025/50",
+  "title_ro": "Directiva (UE) 2025/50 a Consiliului din 10 decembrie 2024 privind reducerea mai rapidă și mai sigură a surplusului de impozit reținut la sursă",
+  "short_name_ro": "Reducerea mai rapidă și mai sigură a surplusului de impozit reținut la sursă",
+  "eli": "http://data.europa.eu/eli/dir/2025/50/oj",
+  "signed": null,
+  "published_oj": "2025-01-10",
+  "in_force": "2025-01-30",
+  "title_in_english": false,
+  "short_name_derived": true,
+  "summary": {
+   "text": "Stabilește un cadru comun în UE pentru restituirea mai rapidă și mai sigură a impozitului reținut la sursă în exces la plățile transfrontaliere de dividende și, după caz, de dobânzi. Statele trebuie să emită un certificat digital de rezidență fiscală în 14 zile de la o cerere completă, iar acolo unde se aplică procedurile trebuie să permită reducerea impozitului direct la sursă sau rambursarea rapidă, în 60 de zile de la încheierea perioadei de cerere. Intermediarii financiari certificați verifică documentele contribuabililor, raportează plățile autorităților și răspund pentru pierderile de venituri din impozit.",
+   "checked": "2026-11-01",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Directivei 2025/50",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-01"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "sinteza"
+  },
+  "areas": [
+   "09"
+  ],
+  "transposition_dates": [
+   "2028-12-31",
+   "2030-01-01"
+  ],
+  "main_deadline": "2028-12-31",
+  "other_dates": [
+   {
+    "date": "2030-01-01",
+    "label_ro": "Altă dată de transpunere (EUR-Lex)",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "transposition_notes": [
+   {
+    "date": "2028-12-31",
+    "kinds": [
+     "adoption"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "25.1"
+    ],
+    "amended_by": [],
+    "quote": "(1) Statele membre adoptă și publică, până la 31 decembrie 2028, actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei directive.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2030-01-01",
+    "kinds": [
+     "application"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "25.1"
+    ],
+    "amended_by": [],
+    "quote": "Statele membre aplică actele respective de la 1 ianuarie 2030.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "main_deadline_note": null,
+  "tracked_reason": "deadline",
+  "deadline_from_field": false,
+  "undated_reference": null,
+  "milestones": [
+   {
+    "date": "2025-01-10",
+    "label_ro": "Publicare în Jurnalul Oficial al UE",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-01-30",
+    "label_ro": "Intrare în vigoare",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-12-31",
+    "label_ro": "Termen de transpunere",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0050",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, textul directivei 32025L0050",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0050",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, informații despre document 32025L0050",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0050",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "not_due",
+   "stage_label_ro": "Termen neîmplinit",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": -763,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0050)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0050",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0050)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0050",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ],
+ "delegated": [
+  {
+   "celex": "32026R0110",
+   "title_ro": "Regulamentul delegat (UE) 2026/110 al Comisiei din 16 ianuarie 2026 de completare a Directivei (UE) 2025/50 a Consiliului în ceea ce privește standardele tehnice de reglementare care precizează metodologia de calculare a capitalizării bursiere și a ratei de capitalizare bursieră",
+   "title_in_english": false,
+   "adopted": "2026-01-16",
+   "in_force": true,
+   "in_force_from": "2026-05-11",
+   "valid_until": null,
+   "scanned": "2026-11-26",
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, textul regulamentului delegat 32026R0110",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R0110",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "EUR-Lex, informații despre document 32026R0110 (temeiul juridic)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32026R0110",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32026R0110",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32026R0110",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ]
+}

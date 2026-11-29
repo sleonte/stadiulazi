@@ -1,0 +1,679 @@
+{
+ "regulation": {
+  "celex": "32024R1366",
+  "number": "2024/1366",
+  "official_ro": "Regulamentul delegat (UE) 2024/1366",
+  "title_ro": "Regulamentul delegat (UE) 2024/1366 al Comisiei din 11 martie 2024 de completare a Regulamentului (UE) 2019/943 al Parlamentului European și al Consiliului prin stabilirea unui cod de rețea privind normele sectoriale pentru aspectele legate de securitatea cibernetică a fluxurilor transfrontaliere de energie electrică",
+  "short_name_ro": "Completarea Regulamentului (UE) 2019/943 al Parlamentului European și al Consiliului prin stabilirea unui cod de rețea privind normele sectoriale pentru aspectele legate de securitatea cibernetică a fluxurilor transfrontaliere de energie electrică",
+  "title_in_english": false,
+  "kind": "delegated",
+  "eli": "http://data.europa.eu/eli/reg_del/2024/1366/oj",
+  "adopted": "2024-03-11",
+  "published_oj": "2024-05-24",
+  "in_force": "2024-06-13",
+  "valid_until": null,
+  "in_force_flag": true,
+  "areas": [
+   "12",
+   "13"
+  ],
+  "tracked": [
+   "deadline"
+  ],
+  "text_unavailable": null,
+  "text_too_large": null,
+  "summary": {
+   "text": "Este un regulament delegat al Comisiei care completează Regulamentul (UE) 2019/943 cu un cod de rețea privind securitatea cibernetică a fluxurilor transfrontaliere de energie electrică. Stabilește cerințe minime comune și reguli de planificare, monitorizare, raportare și gestionare a crizelor, inclusiv evaluări ale riscurilor și exerciții de securitate cibernetică. Se aplică entităților identificate ca având impact ridicat sau critic, precum întreprinderile din domeniul energiei electrice, operatorii punctelor de reîncărcare și furnizorii critici de servicii TIC, inclusiv celor din afara Uniunii care furnizează servicii unor entități din Uniune.",
+   "checked": "2026-11-15",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului delegat (UE) 2024/1366",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+     "retrieved": "2026-11-15"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text"
+  },
+  "deadlines": [
+   {
+    "date": "2024-09-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.5"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.5",
+    "amended_by": [],
+    "quote": "(5) Până la 13 septembrie 2024, fiecare autoritate competentă în conformitate cu articolul 4 alineatul (1) furnizează ENTSO pentru energie electrică și entității OSD UE o listă a legislației sale naționale relevante pentru aspectele de securitate cibernetică a fluxurilor transfrontaliere de energie electrică.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2024-10-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.2",
+    "amended_by": [],
+    "quote": "(2) Până la 13 octombrie 2024, ENTSO pentru energie electrică, în cooperare cu entitatea OSD UE, elaborează o recomandare pentru un ECII provizoriu.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2024-12-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.4"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.4",
+    "amended_by": [],
+    "quote": "(4) Până la 13 decembrie 2024, ENTSO pentru energie electrică, în cooperare cu entitatea OSD UE, elaborează o listă provizorie a proceselor cu impact ridicat și a proceselor cu impact critic la nivelul Uniunii.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-02-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.3",
+    "amended_by": [],
+    "quote": "(3) La patru luni de la primirea ECII provizoriu recomandat sau cel târziu până la 13 februarie 2025, autoritățile competente identifică candidații pentru entitățile cu impact ridicat și pentru entitățile cu impact critic din statul lor membru pe baza ECII recomandați și elaborează o listă provizorie a entităților cu impact ridicat și a entităților cu impact critic.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-03-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.3",
+    "amended_by": [],
+    "quote": "Până la 13 martie 2025, autoritățile competente notifică entităților identificate în lista provizorie faptul că au fost identificate ca entități cu impact ridicat sau ca entități cu impact critic.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-06-13",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "48.6"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "48.6",
+    "amended_by": [],
+    "quote": "(6) Până la 13 iunie 2025, ENTSO pentru energie electrică, în cooperare cu entitatea OSD UE, pregătește o listă provizorie a standardelor și controalelor europene și internaționale impuse de legislația națională relevantă pentru aspectele de securitate cibernetică a fluxurilor transfrontaliere de energie electrică, ținând seama de informațiile furnizate de autoritățile competente.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1366",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, informații despre document 32024R1366",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1366",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, textul regulamentului 32024R1366",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1366",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "scanned": "2026-11-26",
+ "cases_fetched": false,
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1366)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1366",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  }
+ ]
+}

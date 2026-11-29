@@ -1,0 +1,1069 @@
+{
+ "regulation": {
+  "celex": "32016R0679",
+  "number": "2016/679",
+  "official_ro": "Regulamentul (UE) 2016/679",
+  "title_ro": "Regulamentul (UE) 2016/679 al Parlamentului European și al Consiliului din 27 aprilie 2016 privind protecția persoanelor fizice în ceea ce privește prelucrarea datelor cu caracter personal și privind libera circulație a acestor date și de abrogare a Directivei 95/46/CE (Regulamentul general privind protecția datelor) (Text cu relevanță pentru SEE)",
+  "short_name_ro": "Protecția persoanelor fizice în ceea ce privește prelucrarea datelor cu caracter personal și privind libera circulație a acestor date",
+  "title_in_english": false,
+  "kind": "regulation",
+  "eli": "http://data.europa.eu/eli/reg/2016/679/oj",
+  "adopted": "2016-04-27",
+  "published_oj": null,
+  "in_force": "2016-05-24",
+  "valid_until": null,
+  "in_force_flag": true,
+  "areas": [
+   "15",
+   "19"
+  ],
+  "tracked": [
+   "open_case"
+  ],
+  "text_unavailable": null,
+  "text_too_large": null,
+  "summary": {
+   "text": "Regulamentul general privind protecția datelor (RGPD) protejează oamenii atunci când datele lor personale sunt prelucrate de sectorul privat și de cea mai mare parte a sectorului public și le dă mai mult control asupra acestor date. Oamenii au, între altele, acces mai ușor la datele lor, dreptul la ștergerea lor și dreptul de a fi anunțați în cazurile de încălcare gravă a datelor lor. Există un singur set de reguli în UE, verificat de autorități de supraveghere independente, care se aplică și firmelor din afara UE ce oferă servicii sau bunuri în UE.",
+   "checked": "2026-11-15",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Regulamentului (UE) 2016/679",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016R0679",
+     "retrieved": "2026-11-15"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "sinteza"
+  },
+  "deadlines": [
+   {
+    "date": "2020-05-25",
+    "at_latest": true,
+    "at_earliest": false,
+    "articles": [
+     "97"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "97",
+    "amended_by": [],
+    "quote": "(1) Până la 25 mai 2020 și, ulterior, la fiecare patru ani, Comisia transmite Parlamentului European și Consiliului un raport privind evaluarea și revizuirea prezentului regulament.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32016R0679",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32016R0679",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32016R0679",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, informații despre document 32016R0679",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32016R0679",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, textul regulamentului 32016R0679",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "scanned": "2026-11-26",
+ "cases_fetched": true,
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2021)4045",
+     "country": "BE",
+     "title": "Lack of independence of the Belgian Data Protection Authority, in breach of the General Data Protection Regulation (GDPR)",
+     "active": false,
+     "kind": "bad_application",
+     "kind_ro": "Aplicarea greșită a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2021-06-09",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_2743",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2021-11-12",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_5342",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2023-02-15",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    },
+    {
+     "number": "INFR(2022)2160",
+     "country": "BE",
+     "title": "Failure to fulfil obligations following from the GDPR and the Charter of Fundamental Rights by Belgium",
+     "active": false,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2023-01-26",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_142",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2025-05-07",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2021)4045, 09.06.2021",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_2743",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2021)4045, 12.11.2021",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_5342",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)2160, 26.01.2023",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_142",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-07-08",
+   "stage_kind": "non_conformity",
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2026)4013",
+     "country": "BG",
+     "title": "Incorrect transposition of the Law Enforcement Directive (EU) 2016/680 in Bulgaria",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-07-08",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)4013, 08.07.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2022-04-06",
+   "stage_kind": "non_conformity",
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2022)2021",
+     "country": "EL",
+     "title": "Non-conformity of Greek legislation with the Law Enforcement Data Protection Directive ",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2022-04-06",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)2021, 06.04.2022",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2022)4010",
+     "country": "FI",
+     "title": "Failure to fulfil obligations following from the General Data Protection Regulation by Finland – effective judicial remedy",
+     "active": false,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2022-04-06",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2023-01-26",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_142",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2024-05-23",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)4010, 06.04.2022",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)4010, 26.01.2023",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_142",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2024-10-03",
+   "stage_kind": "non_conformity",
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2024)2001",
+     "country": "HU",
+     "title": "Hungary’s law on the ‘Defence of National Sovereignty’ contrary to EU law such as the Fundamental Freedoms and the Charter of Fundamental Rights ",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2024-02-07",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_301",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2024-05-23",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_2422",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2024-10-03",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_4561",
+       "court_case": "C-829/24",
+       "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-829/24",
+       "court_ruling": {
+        "celex": "62024CO0829",
+        "kind": "order",
+        "date": "2025-02-12",
+        "ecli": "ECLI:EU:C:2025:166",
+        "outcome_ro": null,
+        "operative_ro": [],
+        "sanctions_ro": [],
+        "sanctions": [],
+        "sources": [
+         {
+          "label": "EUR-Lex, decizia Curții de Justiție în cauza C-829/24",
+          "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62024CO0829",
+          "retrieved": "2026-11-29"
+         }
+        ]
+       },
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2024)2001, 07.02.2024",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_301",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2024)2001, 23.05.2024",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_2422",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2024)2001, 03.10.2024",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_4561",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Curtea de Justiție, cauza C-829/24 (INFR(2024)2001)",
+     "url": "https://curia.europa.eu/juris/liste.jsf?num=C-829/24",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "EUR-Lex, decizia Curții de Justiție în cauza C-829/24",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62024CO0829",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2021-03-31",
+   "stage_kind": "other_law",
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2020)2182",
+     "country": "PL",
+     "title": "VIOLATION OF EU LAW BY THE LEGISLATIVE CHANGES AFFECTING THE JUDICIARY.",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2020-04-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_772",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2020-10-30",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2020-12-03",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_2142",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2021-01-27",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_21_224",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2021-03-31",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_21_1524",
+       "court_case": "C-204/21",
+       "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-204/21",
+       "court_ruling": {
+        "celex": "62021CJ0204",
+        "kind": "judgment",
+        "date": "2023-06-05",
+        "ecli": "ECLI:EU:C:2023:442",
+        "outcome_ro": null,
+        "operative_ro": [],
+        "sanctions_ro": [],
+        "sanctions": [],
+        "sources": [
+         {
+          "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-204/21",
+          "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62021CJ0204",
+          "retrieved": "2026-11-29"
+         }
+        ]
+       },
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    },
+    {
+     "number": "INFR(2023)2088",
+     "country": "PL",
+     "title": "Violation of EU law, including the principle of democracy and the Charter of Fundamental Rights, by the Polish law on the State Committee for Russian influence",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2023-06-08",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_3134",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2020)2182, 29.04.2020",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_772",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2020)2182, 30.10.2020",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2020)2182, 03.12.2020",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_2142",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2020)2182, 27.01.2021",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_21_224",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2020)2182, 31.03.2021",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_21_1524",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Curtea de Justiție, cauza C-204/21 (INFR(2020)2182)",
+     "url": "https://curia.europa.eu/juris/liste.jsf?num=C-204/21",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-204/21",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62021CJ0204",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2023)2088, 08.06.2023",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_3134",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2022)2022",
+     "country": "SE",
+     "title": "Failure to fulfil obligations following from the General Data Protection Regulation by Sweden  – effective judicial remedy",
+     "active": false,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2022-04-06",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2025-10-08",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)2022, 06.04.2022",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_22_1769",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2021)2269",
+     "country": "SI",
+     "title": "Failure to fulfil obligations following from the General Data Protection Regulation 2016/679 (GDPR) by Slovenia",
+     "active": false,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2022-02-09",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_601",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2022-07-15",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_3768",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-07-08",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2021)2269, 09.02.2022",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_601",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2021)2269, 15.07.2022",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_3768",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016R0679)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ]
+}

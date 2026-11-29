@@ -1,0 +1,837 @@
+{
+ "regulation": {
+  "celex": "32019R0943",
+  "number": "2019/943",
+  "official_ro": "Regulamentul (UE) 2019/943",
+  "title_ro": "Regulamentul (UE) 2019/943 al Parlamentului European și al Consiliului din 5 iunie 2019 privind piața internă de energie electrică (reformare) (Text cu relevanță pentru SEE.)",
+  "short_name_ro": "Piața internă de energie electrică",
+  "title_in_english": false,
+  "kind": "regulation",
+  "eli": "http://data.europa.eu/eli/reg/2019/943/oj",
+  "adopted": "2019-06-05",
+  "published_oj": null,
+  "in_force": "2019-07-04",
+  "valid_until": null,
+  "in_force_flag": true,
+  "areas": [
+   "12",
+   "13"
+  ],
+  "tracked": [
+   "open_case",
+   "deadline"
+  ],
+  "text_unavailable": null,
+  "text_too_large": null,
+  "summary": {
+   "text": "Stabilește principiile după care funcționează piața internă de energie electrică din UE, inclusiv formarea liberă a prețurilor pe baza cererii și ofertei și reguli echitabile pentru schimburile transfrontaliere de energie electrică. Statele pot institui mecanisme de capacitate, care plătesc resursele pentru a fi disponibile în perioadele de vârf, dar centralele care emit mai mult de 550 de grame de dioxid de carbon din combustibili fosili pe kWh sunt excluse de la ele, în anumite condiții. Regulamentul creează și centre de coordonare regionale pentru operatorii de sisteme de transport.",
+   "checked": "2026-11-15",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Regulamentului (UE) 2019/943",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019R0943",
+     "retrieved": "2026-11-15"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "sinteza"
+  },
+  "deadlines": [
+   {
+    "date": "2020-01-05",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "22.4",
+     "23.6",
+     "36.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "22.4",
+    "amended_by": [],
+    "quote": "Până la 5 ianuarie 2020, ACER publică un aviz care oferă orientări tehnice privind calcularea valorilor menționate la primul paragraf.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2020-07-05",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "26.11",
+     "35.1",
+     "53.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "26.11",
+    "amended_by": [],
+    "quote": "(11) Până la 5 iulie 2020, ENTSO pentru energie electrică prezintă ACER:",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2021-07-05",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "26.15"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "26.15",
+    "amended_by": [],
+    "quote": "(15) Până la 5 iulie 2021, ENTSO pentru energie electrică creează și utilizează registrul menționat la alineatul (10) litera (a).",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-01-17",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "69.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-04-17",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "69.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-07-01",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "69.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "69.1",
+    "amended_by": [],
+    "quote": "(1) Până la 1 iulie 2025, Comisia reexaminează codurile de rețea existente și orientările pentru a evalua care dintre dispozițiile acestora ar putea fi integrate în mod corespunzător în acte legislative ale Uniunii privind piața internă de energie electrică și modul în care competențele pentru coduri de rețea și pentru orientări stabilite în articolele 59 și 61 ar putea fi revizuite.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2026-06-30",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "69.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-31",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "69.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "69.1",
+    "amended_by": [],
+    "quote": "Dacă este cazul, Comisia prezintă propuneri legislative pe baza evaluării sale până la 31 decembrie 2026.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-12-31",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "68.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32019R0943",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, informații despre document 32019R0943",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32019R0943",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, textul regulamentului 32019R0943",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0943",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "scanned": "2026-11-26",
+ "cases_fetched": true,
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2025-05-07",
+   "stage_kind": "other_law",
+   "measures": [],
+   "cases": [
+    {
+     "number": "INFR(2023)2032",
+     "country": "RO",
+     "title": "Incompatibility of Romanian provisions restricting the export of electricity with Articles 35 and 36 TFEU, Directive (EU) 2019/944 and Regulation (EU) 2019/943",
+     "active": false,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Energie",
+     "decisions": [
+      {
+       "date": "2023-04-19",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_1808",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2024-10-03",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_4561",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2025-05-07",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    },
+    {
+     "number": "INFR(2024)2194",
+     "country": "RO",
+     "title": "Incompatibility of Romanian provisions with EU internal market rules in the electricity and gas sectors",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Energie",
+     "decisions": [
+      {
+       "date": "2024-10-03",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_4561",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2025-05-07",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2023)2032, 19.04.2023",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_1808",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2023)2032, 03.10.2024",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_4561",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2024)2194, 07.05.2025",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32019R0943)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019R0943",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ]
+}

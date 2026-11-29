@@ -1,0 +1,962 @@
+{
+ "regulation": {
+  "celex": "32012R0648",
+  "number": "648/2012",
+  "official_ro": "Regulamentul (UE) nr. 648/2012",
+  "title_ro": "Regulamentul (UE) nr. 648/2012 al Parlamentului European și al Consiliului din 4 iulie 2012 privind instrumentele financiare derivate extrabursiere, contrapărțile centrale și registrele centrale de tranzacții  Text cu relevanță pentru SEE",
+  "short_name_ro": "Instrumentele financiare derivate extrabursiere, contrapărțile centrale și registrele centrale de tranzacții",
+  "title_in_english": false,
+  "kind": "regulation",
+  "eli": "http://data.europa.eu/eli/reg/2012/648/oj",
+  "adopted": "2012-07-04",
+  "published_oj": null,
+  "in_force": "2012-08-16",
+  "valid_until": null,
+  "in_force_flag": true,
+  "areas": [
+   "06"
+  ],
+  "tracked": [
+   "deadline"
+  ],
+  "text_unavailable": null,
+  "text_too_large": null,
+  "summary": {
+   "text": "Stabilește reguli în UE pentru contractele derivate extrabursiere, pentru contrapărțile centrale și pentru registrele centrale de tranzacții, ca să crească transparența pe această piață și să mențină stabilitatea financiară. Cu unele excepții, societățile din UE care încheie contracte derivate trebuie să le raporteze registrelor centrale de tranzacții, iar societățile financiare și cele nefinanciare cu poziții importante trebuie să compenseze contractele derivate standard printr-o contraparte centrală. Autoritatea europeană pentru valori mobiliare și piețe identifică ce contracte trebuie compensate și supraveghează registrele centrale.",
+   "checked": "2026-11-15",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Regulamentului (UE) nr. 648/2012",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012R0648",
+     "retrieved": "2026-11-15"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "sinteza"
+  },
+  "deadlines": [
+   {
+    "date": "2018-08-17",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32019R0834"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2019-06-16",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32019R0834"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2019-12-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2020-05-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.3a"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2020-06-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2020-12-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2021-06-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32019R0834"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2022-01-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "90"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32019R2099"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2022-06-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32021R0962"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2023-06-17",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.1a"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2023-06-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32022R1671"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2024-06-18",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-06-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.12"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-12-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.11"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85",
+     "89"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2027-06-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "89.12"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2027-12-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85",
+     "90"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-12-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.14"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2029-12-25",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "85.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [
+     "32024R2987"
+    ],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32012R0648",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, informații despre document 32012R0648",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32012R0648",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, textul regulamentului 32012R0648",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32012R0648",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "scanned": "2026-11-26",
+ "cases_fetched": false,
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32012R0648)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32012R0648",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  }
+ ]
+}

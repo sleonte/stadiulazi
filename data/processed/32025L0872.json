@@ -1,0 +1,2580 @@
+{
+ "directive": {
+  "celex": "32025L0872",
+  "number": "2025/872",
+  "title_ro": "Directiva (UE) 2025/872 a Consiliului din 14 aprilie 2025 de modificare a Directivei 2011/16/UE privind cooperarea administrativă în domeniul fiscal",
+  "short_name_ro": "Modificarea Directivei 2011/16/UE privind cooperarea administrativă în domeniul fiscal",
+  "eli": "http://data.europa.eu/eli/dir/2025/872/oj",
+  "signed": null,
+  "published_oj": "2025-05-06",
+  "in_force": "2025-05-07",
+  "title_in_english": false,
+  "short_name_derived": true,
+  "summary": {
+   "text": "Modifică Directiva 2011/16/UE privind cooperarea administrativă în domeniul fiscal. Entitatea care depune declarația privind impozitul suplimentar pentru un grup de întreprinderi multinaționale, prevăzută de Directiva (UE) 2022/2523, trebuie să folosească un model standard, iar autoritatea care o primește transmite automat anumite secțiuni din ea statelor membre în care se află entități ale grupului sau care au drepturi de impozitare. Se completează și informațiile despre conturile financiare pe care autoritățile fiscale le schimbă automat, de exemplu tipul contului și dacă titularul a dat o declarație pe propria răspundere.",
+   "checked": "2026-11-01",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Directivei 2025/872",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-01"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text"
+  },
+  "areas": [
+   "09"
+  ],
+  "transposition_dates": [
+   "2025-12-31",
+   "2026-01-01",
+   "2027-12-31",
+   "2028-01-01"
+  ],
+  "main_deadline": "2025-12-31",
+  "other_dates": [
+   {
+    "date": "2026-01-01",
+    "label_ro": "Altă dată de transpunere (EUR-Lex)",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2027-12-31",
+    "label_ro": "Altă dată de transpunere (EUR-Lex)",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-01-01",
+    "label_ro": "Altă dată de transpunere (EUR-Lex)",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "transposition_notes": [
+   {
+    "date": "2025-12-31",
+    "kinds": [
+     "adoption"
+    ],
+    "at_latest": true,
+    "latest_refs": [],
+    "articles": [
+     "2.1"
+    ],
+    "amended_by": [],
+    "quote": "(1) Statele membre adoptă și publică, până la 31 decembrie 2025, actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei directive.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2026-01-01",
+    "kinds": [
+     "application"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "2.1",
+     "2.2"
+    ],
+    "amended_by": [],
+    "quote": "Statele membre aplică dispozițiile respective de la 1 ianuarie 2026.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2027-12-31",
+    "kinds": [
+     "adoption"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "2.3"
+    ],
+    "amended_by": [],
+    "quote": "(3) Prin derogare de la alineatul (1) de la prezentul articol, statele membre adoptă și publică, până la 31 decembrie 2027, actele cu putere de lege și actele administrative necesare pentru a se conforma articolului 1 punctul 8 din prezenta directivă.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-01-01",
+    "kinds": [
+     "application"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "2.3"
+    ],
+    "amended_by": [],
+    "quote": "Statele membre aplică dispozițiile respective de la 1 ianuarie 2028.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "main_deadline_note": null,
+  "tracked_reason": "deadline",
+  "deadline_from_field": false,
+  "undated_reference": null,
+  "milestones": [
+   {
+    "date": "2025-05-06",
+    "label_ro": "Publicare în Jurnalul Oficial al UE",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-05-07",
+    "label_ro": "Intrare în vigoare",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-12-31",
+    "label_ro": "Termen de transpunere",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32025L0872",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, textul directivei 32025L0872",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, informații despre document 32025L0872",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L0872",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "AT",
+     "celex": "72025L0872AUT_202507423",
+     "title": "Bundesgesetz, mit dem das Einkommensteuergesetz 1988, das Körperschaftsteuergesetz 1988, das Mindestbesteuerungsgesetz, das Umsatzsteuergesetz 1994, das Grunderwerbsteuergesetz 1987, das Gebührengesetz 1957, das Konsulargebührengesetz 1992, das Versicherungssteuergesetz 1953, das Kraftfahrzeugsteuergesetz 1992, das Feuerschutzsteuergesetz 1952, das Bodenschätzungsgesetz 1970, das Bewertungsgesetz 1955, die Bundesabgabenordnung, das EU-Amtshilfegesetz, das Kommunalsteuergesetz 1993, das Tabakmonopolgesetz 1996, das Tabaksteuergesetz 2022, das Alkoholsteuergesetz 2022, das Werbeabgabegesetz 2000, das COVID-19-Förderungsprüfungsgesetz und das Transparenzdatenbankgesetz 2012 geändert werden (Abgabenänderungsgesetz 2025 – AbgÄG 2025)",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. I Nr. 97/2025",
+     "notified": "2025-12-30",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "BGBl. I Nr. 97/2025",
+     "journal_date": "2025-12-23",
+     "journal_pages": null
+    },
+    {
+     "country": "AT",
+     "celex": "72025L0872AUT_202607698",
+     "title": "Bundesgesetz, mit dem das Einkommensteuergesetz 1988, das Körperschaftsteuergesetz 1988, das Mindestbesteuerungsgesetz, das Umsatzsteuergesetz 1994, das Grunderwerbsteuergesetz 1987, das Gebührengesetz 1957, das Konsulargebührengesetz 1992, das Versicherungssteuergesetz 1953, das Kraftfahrzeugsteuergesetz 1992, das Feuerschutzsteuergesetz 1952, das Bodenschätzungsgesetz 1970, das Bewertungsgesetz 1955, die Bundesabgabenordnung, das EU-Amtshilfegesetz, das Kommunalsteuergesetz 1993, das Tabakmonopolgesetz 1996, das Tabaksteuergesetz 2022, das Alkoholsteuergesetz 2022, das Werbeabgabegesetz 2000, das COVID-19-Förderungsprüfungsgesetz und das Transparenzdatenbankgesetz 2012 geändert werden (Abgabenänderungsgesetz 2025 – AbgÄG 2025)",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. I Nr. 97/2025",
+     "notified": "2026-10-06",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "BGBl. I Nr. 97/2025",
+     "journal_date": "2025-12-23",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-07-08",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "BE",
+     "celex": "72025L0872BEL_202608157",
+     "title": "FEDERALE OVERHEIDSDIENST FINANCIEN 25 OKTOBER 2026. — Wet tot omzetting van Richtlijn (EU) 2025/872 van de Raad van 14 april 2025 tot wijziging van Richt lijn 2011/16/EU betreffende de administratieve samenwerking op het gebied van de belastingen en tot wijziging van de wet van 19 december 2023 houdende de invoering van een minimumbelasting voor multinationale ondernemingen en omvangrijke binnenlandse groepen",
+     "act_type": "Wet",
+     "local_id": null,
+     "notified": "2026-10-30",
+     "journal": "Belgisches Staatsblatt",
+     "journal_number": null,
+     "journal_date": "2026-10-30",
+     "journal_pages": "58430-58435"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0015",
+     "country": "BE",
+     "title": "Lack of transposition of Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation (DAC9) (first deadline 31 DEC 2025) by Belgium",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-07-08",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0015, 08.07.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-07-08",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "BG",
+     "celex": "72025L0872BGR_202607431",
+     "title": "Закон за изменение  и допълнение на Данъчно-осигурителния процесуален кодекс",
+     "act_type": "Закон",
+     "local_id": null,
+     "notified": "2026-09-24",
+     "journal": "Държавен вестник",
+     "journal_number": "85",
+     "journal_date": "2026-09-15",
+     "journal_pages": null
+    },
+    {
+     "country": "BG",
+     "celex": "72025L0872BGR_202607477",
+     "title": "Закон за корпоративното подоходно облагане",
+     "act_type": "Закон",
+     "local_id": null,
+     "notified": "2026-09-24",
+     "journal": "Държавен вестник",
+     "journal_number": "55",
+     "journal_date": "2026-06-16",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0021",
+     "country": "BG",
+     "title": "Lack of transposition of Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation (DAC9) (first deadline 31 DEC 2025) by Bulgaria",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-07-08",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0021, 08.07.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-07-08",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "CY",
+     "celex": "72025L0872CYP_202605791",
+     "title": "Ο περί Διοικητικής Συνεργασίας στον Τομέα της Φορολογίας (Τροποποιητικός) (Αρ.2) Νόμος του 2026..",
+     "act_type": "Νόμος",
+     "local_id": "Ν.123(Ι)/2026",
+     "notified": "2026-07-22",
+     "journal": "Cyprus Gazette",
+     "journal_number": "5093",
+     "journal_date": "2026-07-17",
+     "journal_pages": "969-1037"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0030",
+     "country": "CY",
+     "title": "Lack of transposition of Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation (DAC9) (first deadline 31 DEC 2025) by Cyprus",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-07-08",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0030, 08.07.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_181638",
+     "title": "Zákon č. 280/2009 Sb., daňový řád",
+     "act_type": "Zákon",
+     "local_id": "280/2009",
+     "notified": "2011-05-12",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2009-09-03",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_206745",
+     "title": "Zákon č. 164/2013 Sb., o mezinárodní spolupráci při správě daní a o změně dalších souvisejících zákonů",
+     "act_type": "Zákon",
+     "local_id": "164/2013",
+     "notified": "2013-06-27",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-06-21",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_212954",
+     "title": "Zákonné opatření Senátu č. 344/2013 Sb., o změně daňových zákonů v souvislosti s rekodifikací soukromého práva a o změně některých zákonů",
+     "act_type": "Zákon",
+     "local_id": "344/2013",
+     "notified": "2014-01-27",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-11-05",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_223922",
+     "title": "Zákon č. 267/2014 Sb., kterým se mění zákon č. 586/1992 Sb., o daních z příjmů, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "267/2014",
+     "notified": "2015-02-27",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2014-11-21",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_236931",
+     "title": "Zákon č. 105/2016 Sb., kterým se mění některé zákony v oblasti mezinárodní spolupráce při správě daní a zrušuje se zákon č. 330/2014 Sb., o výměně informací o finančních účtech se Spojenými státy americkými pro účely správy daní",
+     "act_type": "Zákon",
+     "local_id": "105/2016",
+     "notified": "2016-04-22",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-04-06",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_287291",
+     "title": "Zákon č. 283/2020 Sb., kterým se mění zákon č. 280/2009 Sb., daňový řád, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "283/2020",
+     "notified": "2020-08-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2020-06-26",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_202300066",
+     "title": "Zákon č. 373/2022 Sb., kterým se mění zákon č. 164/2013 Sb., o mezinárodní spolupráci při správě daní a o změně dalších souvisejících zákonů, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "373/2022",
+     "notified": "2023-01-03",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2022-12-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_202400310",
+     "title": "Zákon č. 416/2023 Sb., o dorovnávacích daních pro velké nadnárodní skupiny a velké vnitrostátní skupiny",
+     "act_type": "Zákon",
+     "local_id": "416/2023",
+     "notified": "2024-01-18",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2023-12-14",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72025L0872CZE_202605825",
+     "title": "Vyhláška č. 68/2026 Sb., o formulářových podáních k dorovnávacím daním pro účely zajištění minimální úrovně zdanění velkých nadnárodních skupin a velkých vnitrostátních skupin",
+     "act_type": "Vyhláška",
+     "local_id": "68/2026",
+     "notified": "2026-07-22",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2026-05-20",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0038",
+     "country": "CZ",
+     "title": "Lack of transposition of Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation (DAC9) (first deadline 31 DEC 2025) by Czechia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0038, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "DE",
+     "celex": "72025L0872DEU_202600083",
+     "title": "Gesetz zur Umsetzung der Richtlinie (EU) 2022/2523\ndes Rates zur Gewährleistung einer globalen Mindestbesteuerung und weiterer Begleitmaßnahmen",
+     "act_type": "Gesetz",
+     "local_id": null,
+     "notified": "2026-01-06",
+     "journal": null,
+     "journal_number": "397",
+     "journal_date": "2023-12-27",
+     "journal_pages": "00001-00062"
+    },
+    {
+     "country": "DE",
+     "celex": "72025L0872DEU_202600084",
+     "title": "Gesetz zur Anpassung des Mindeststeuergesetzes und zur Umsetzung weiterer Maßnahmen",
+     "act_type": "Gesetz",
+     "local_id": null,
+     "notified": "2026-01-06",
+     "journal": null,
+     "journal_number": "353",
+     "journal_date": "2025-12-23",
+     "journal_pages": "00001-00021"
+    },
+    {
+     "country": "DE",
+     "celex": "72025L0872DEU_202600085",
+     "title": "Verordnung zur Durchführung des Mindeststeuergesetzes betreffend den Umfang,\ndie Ausgestaltung und den Informationsaustausch von Mindeststeuer-Berichten (Mindeststeuer-Bericht-Verordnung – MinStBV)",
+     "act_type": "Verordnung",
+     "local_id": null,
+     "notified": "2026-01-06",
+     "journal": null,
+     "journal_number": "373",
+     "journal_date": "2025-12-29",
+     "journal_pages": "00001-00004"
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "DK",
+     "celex": "72025L0872DNK_202600337",
+     "title": "Lov om ændring af minimumsbeskatningloven, skattekontrolloven og lov om gensidig bistand ved inddrivelse af fordringer i forbindelse med skatter, afgifter og andre foranstaltninger samt administrativt samarbejde på beskatningsområdet",
+     "act_type": "Lov",
+     "local_id": "Lov nr. 1643 af 16. december 2025",
+     "notified": "2026-01-16",
+     "journal": "Lovtidende A",
+     "journal_number": "1643",
+     "journal_date": "2025-12-17",
+     "journal_pages": null
+    },
+    {
+     "country": "DK",
+     "celex": "72025L0872DNK_202600355",
+     "title": "Bekendtgørelse nr. 1720 af 18. december 2025 om indgivelse af standardskema og meddelelse om minimumsbeskatning",
+     "act_type": "Bekendtgørelse",
+     "local_id": "Bekendtgørelse nr. 1720 af 18. december 2025",
+     "notified": "2026-01-16",
+     "journal": "Lovtidende A",
+     "journal_number": "1720",
+     "journal_date": "2025-12-19",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "EE",
+     "celex": "72025L0872EST_202600594",
+     "title": "Maksualase teabevahetuse seadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-01-20",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 02.05.2024, 9",
+     "journal_date": "2024-05-02",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "EL",
+     "celex": "72025L0872GRC_202603363",
+     "title": "Διοικητική συνεργασία στον τομέα της φορολογίας - Ενσωμάτωση της Οδηγίας (ΕΕ) 2023/2226 του\nΣυμβουλίου της 17ης Οκτωβρίου 2023 και της Οδηγίας (ΕΕ) 2025/872 του Συμβουλίου της 14ης\nΑπριλίου 2025 για την τροποποίηση της οδηγίας 2011/16/ΕΕ σχετικά με τη διοικητική συνεργασία\nστον τομέα της φορολογίας, συνταξιοδοτικές ρυθμίσεις και λοιπές διατάξεις.",
+     "act_type": "Νόμος",
+     "local_id": "5301",
+     "notified": "2026-05-28",
+     "journal": "Εφημερίς της Κυβερνήσεως (ΦΕΚ) (Τεύχος Α)",
+     "journal_number": "74",
+     "journal_date": "2026-05-15",
+     "journal_pages": null
+    },
+    {
+     "country": "EL",
+     "celex": "72025L0872GRC_202603366",
+     "title": "Κώδικας Φορολογικής Διαδικασίας και άλλες\nδιατάξεις.",
+     "act_type": "Νόμος",
+     "local_id": "5104",
+     "notified": "2026-05-28",
+     "journal": "Εφημερίς της Κυβερνήσεως (ΦΕΚ) (Τεύχος Α)",
+     "journal_number": "58",
+     "journal_date": "2024-04-19",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0057",
+     "country": "EL",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) (first deadline 31 DEC 2025) by Greece",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "ES",
+     "celex": "72025L0872ESP_202600582",
+     "title": "Ley 7/2024, de 20 de diciembre, por la que se establecen un Impuesto Complementario para garantizar un nivel mínimo global de imposición para los grupos multinacionales y los grupos nacionales de gran magnitud, un Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras y un Impuesto sobre los líquidos para cigarrillos electrónicos y otros productos relacionados con el tabaco, y se modifican otras normas tributarias.",
+     "act_type": "Ley",
+     "local_id": "7/2024",
+     "notified": "2026-01-19",
+     "journal": "Boletín Oficial del Estado ( B.O.E )",
+     "journal_number": "307",
+     "journal_date": "2024-12-21",
+     "journal_pages": "175680 a 175810"
+    },
+    {
+     "country": "ES",
+     "celex": "72025L0872ESP_202600583",
+     "title": "Real Decreto 252/2025, de 1 de abril, por el que se aprueba el Reglamento del Impuesto Complementario para garantizar un nivel mínimo global de imposición para los grupos multinacionales y los grupos nacionales de gran magnitud.",
+     "act_type": "Real Decreto",
+     "local_id": "252/2025",
+     "notified": "2026-01-19",
+     "journal": "Boletín Oficial del Estado ( B.O.E )",
+     "journal_number": "80",
+     "journal_date": "2025-04-02",
+     "journal_pages": "44791 a 44817"
+    },
+    {
+     "country": "ES",
+     "celex": "72025L0872ESP_202600584",
+     "title": "Orden HAC/1198/2025, de 21 de octubre, por la que se aprueba el modelo 240 «Comunicación de la entidad constitutiva declarante de la declaración informativa del Impuesto Complementario», el modelo 241 «Declaración informativa del Impuesto Complementario», y el modelo 242 «Autoliquidación del Impuesto Complementario» y se establecen las condiciones y el procedimiento para su presentación.",
+     "act_type": "Orden",
+     "local_id": "HAC/1198/2025",
+     "notified": "2026-01-19",
+     "journal": "Boletín Oficial del Estado ( B.O.E )",
+     "journal_number": "260",
+     "journal_date": "2025-10-29",
+     "journal_pages": "140946 a 140969"
+    },
+    {
+     "country": "ES",
+     "celex": "72025L0872ESP_202600586",
+     "title": "Ley 58/2003, de 17 de diciembre, General Tributaria.",
+     "act_type": "Ley",
+     "local_id": "58/2003",
+     "notified": "2026-01-19",
+     "journal": "Boletín Oficial del Estado ( B.O.E )",
+     "journal_number": "302/2003",
+     "journal_date": "2003-12-18",
+     "journal_pages": "44987 a 45065"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600213",
+     "title": "Laki suurten konsernien vähimmäisverosta / Lag om minimiskatt för stora koncerner (1308/2023) 28.12.2023, viimeksi muutettuna ändrad senast genom (917/2024) 19.12.2024",
+     "act_type": "Laki",
+     "local_id": "1308/2023",
+     "notified": "2026-01-09",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1308/2023",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600215",
+     "title": "Verohallinnon päätös suurten konsernien vähimmäisveroon liittyvien ilmoitusten antamisesta / Skatteförvaltningens beslut om deklarationer och anmälningar om minimiskatt för stora koncerner (1249/2025) 17.12.2025",
+     "act_type": "Hallinnolliset toimet",
+     "local_id": "1249/2025",
+     "notified": "2026-01-09",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1249/2025",
+     "journal_date": "2025-12-19",
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600216",
+     "title": "Laki Verohallinnosta / Lag om Skatterförvaltningen (503/2010) 11.6.2010",
+     "act_type": "Laki",
+     "local_id": "503/2010",
+     "notified": "2026-01-09",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "503/2010",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600217",
+     "title": "Laki julkisen hallinnon tiedonhallinnasta / Lag om informationshantering inom den offentliga förvaltningen (906/2019) 9.8.2019",
+     "act_type": "Laki",
+     "local_id": "906/2019",
+     "notified": "2026-01-09",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "906/2019",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600218",
+     "title": "Kirjanpitolaki / Bokföringslag (1336/1997) 30.12.1997, viimeksi muutettuna / ändrad senast genom (1006/2025) 14.11.2025",
+     "act_type": "Laki",
+     "local_id": "1336/1997",
+     "notified": "2026-01-09",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1336/1997",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72025L0872FIN_202600645",
+     "title": "Laki hallinnollisesta yhteistyöstä verotuksen alalla ja direktiivin 77/799/ETY kumoamisesta annetun neuvoston direktiivin lainsäädännön alaan kuuluvien säännösten kansallisesta täytäntöönpanosta ja direktiivin soveltamisesta / Lag om det nationella genomförandet av de bestämmelser som hör till området för lagstiftningen i rådets direktiv om administrativt samarbete i fråga om beskattning och om upphävande av direktiv 77/799/EEG samt om tillämpning av direktivet (185/2013) 15.3.2013, viimeksi muutettuna / ändrad senast genom (1360/2025) 22.12.2025",
+     "act_type": "Laki",
+     "local_id": "185/2013",
+     "notified": "2026-01-21",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "185/2013",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 5,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600437",
+     "title": "Décret n° 2016-1683 du 5 décembre 2016 fixant les règles et procédures concernant l'échange automatique de renseignements relatifs aux comptes financiers, dites « norme commune de déclaration »",
+     "act_type": "Décret",
+     "local_id": "2016-1683",
+     "notified": "2026-01-15",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2016-12-07",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600500",
+     "title": "Article 46 quater-0 ZZG du code général des impôts, annexe III",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZG du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600502",
+     "title": "Article 223 VK du code général des impôts",
+     "act_type": "Code",
+     "local_id": "Article 223 VK du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-02-14",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600503",
+     "title": "Article 223 WW du code général des impôts",
+     "act_type": "Code",
+     "local_id": "Article 223 WW du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-02-16",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600504",
+     "title": "Article 223 WW bis du code général des impôts",
+     "act_type": "Code",
+     "local_id": "Article 223 WW bis du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-02-16",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600505",
+     "title": "Article 46 quater-0 ZZC du code général des impôts, annexe III",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZC du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600506",
+     "title": "Décret n° 2025-1277 du 19 décembre 2025 modifiant le décret n° 2016-1683 du 5 décembre 2016 fixant les règles et procédures concernant l'échange automatique de renseignements relatifs aux comptes financiers, dites « norme commune de déclaration »",
+     "act_type": "Décret",
+     "local_id": "2025-1277",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-12-24",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600507",
+     "title": "Article 46 quater-0 ZZD du code général des impôts, annexe II",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZD du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600508",
+     "title": "Article 46 quater-0 ZZE du code général des impôts, annexe III",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZE du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600509",
+     "title": "Déclaration d’informations au titre de l’imposition minimale mondiale des groupes (Pilier 2) (Article 223 WW-II du Code général des impôts\nFormulaire n°2259-SD)",
+     "act_type": "Mesures administratives",
+     "local_id": null,
+     "notified": "2026-01-16",
+     "journal": "Circulaires et instructions (Site internet http://circulaire.legifrance.gouv.fr/)",
+     "journal_number": null,
+     "journal_date": "2025-11-01",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600510",
+     "title": "Article 46 quater-0 ZZF du code général des impôts, annexe III",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZF du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600511",
+     "title": "Article L102 B du livre des procédures fiscales",
+     "act_type": "Code",
+     "local_id": "Article L102 B du livre des procédures fiscales",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2022-12-30",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600512",
+     "title": "Article 1729 F bis du code général des impôts",
+     "act_type": "Code",
+     "local_id": "Article 1729 F bis du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2023-12-29",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600513",
+     "title": "Décret n° 2024-1126 du 4 décembre 2024 pris pour l'application de l'article 33 de la loi n° 2023-1322 du 29 décembre 2023 de finances pour 2024 relatif à l'imposition minimale mondiale des groupes d'entreprises multinationales et des groupes nationaux",
+     "act_type": "Décret",
+     "local_id": "2024-1126",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-05",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600514",
+     "title": "Article 46 quater-0 ZZB du code général des impôts, annexe III",
+     "act_type": "Code",
+     "local_id": "Article 46 quater-0 ZZB du code général des impôts",
+     "notified": "2026-01-16",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2024-12-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72025L0872FRA_202600516",
+     "title": "Imposition mondiale des groupes - Définitions, champ d’application et territorialité (loi n° 2023-1322 du 29 décembre 2023 de finances pour 2024, art. 33 et loi n° 2025-127 du 14 février 2025 de finances pour 2025, art. 53)",
+     "act_type": "Mesures administratives",
+     "local_id": null,
+     "notified": "2026-01-16",
+     "journal": "Bulletins officiels ministériels (BO)",
+     "journal_number": null,
+     "journal_date": "2025-10-08",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202506630",
+     "title": "Zakon o izmjenama i dopunama Zakona o administrativnoj suradnji u području poreza NN 146/25",
+     "act_type": "Zakon",
+     "local_id": "2167",
+     "notified": "2025-12-15",
+     "journal": "Narodne Novine",
+     "journal_number": "146/25",
+     "journal_date": "2025-12-03",
+     "journal_pages": "2"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507185",
+     "title": "Zakon o izmjenama i dopunama Zakona o administrativnoj suradnji u području poreza NN 151/2022",
+     "act_type": "Zakon",
+     "local_id": "2338",
+     "notified": "2025-12-22",
+     "journal": "Narodne Novine",
+     "journal_number": "151/22",
+     "journal_date": "2022-12-22",
+     "journal_pages": "67"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507186",
+     "title": "Zakon o izmjenama i dopunama Zakona o administrativnoj suradnji u području poreza NN 114/23",
+     "act_type": "Zakon",
+     "local_id": "1616",
+     "notified": "2025-12-22",
+     "journal": "Narodne Novine",
+     "journal_number": "114/23",
+     "journal_date": "2023-10-04",
+     "journal_pages": "18"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507190",
+     "title": "Zakon o izmjenema i dopunama Zakona o administrativnoj suradnji u području poreza NN 121/2019",
+     "act_type": "Zakon",
+     "local_id": "2383",
+     "notified": "2025-12-22",
+     "journal": "Narodne Novine",
+     "journal_number": "121/19",
+     "journal_date": "2019-12-11",
+     "journal_pages": "9"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507260",
+     "title": "Zakon o izmjenama i dopunama Zakona o administrativnoj suradnji u području poreza NN 106/18",
+     "act_type": "Zakon",
+     "local_id": "2066",
+     "notified": "2026-01-01",
+     "journal": "Narodne Novine",
+     "journal_number": "106/18",
+     "journal_date": "2018-11-30",
+     "journal_pages": "88"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507274",
+     "title": "Zakon o izmjenama i dopunama Zakona o administrativnoj suradnji u području poreza NN 130/17",
+     "act_type": "Zakon",
+     "local_id": "2989",
+     "notified": "2026-01-01",
+     "journal": "Narodne Novine",
+     "journal_number": "130/2017",
+     "journal_date": "2017-12-27",
+     "journal_pages": "67"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507276",
+     "title": "Zakon o administrativnoj suradnji u području poreza NN 115/16",
+     "act_type": "Zakon",
+     "local_id": "2522",
+     "notified": "2026-01-01",
+     "journal": "Narodne Novine",
+     "journal_number": "115/2016",
+     "journal_date": "2016-12-09",
+     "journal_pages": "44"
+    },
+    {
+     "country": "HR",
+     "celex": "72025L0872HRV_202507481",
+     "title": "Pravilnik o izmjenama i dopunama Pravilnika o automatskoj razmjeni informacija u području poreza NN 158/25",
+     "act_type": "Pravilnik",
+     "local_id": "2396",
+     "notified": "2026-01-01",
+     "journal": "Narodne Novine",
+     "journal_number": "158/25",
+     "journal_date": "2025-12-31",
+     "journal_pages": "110"
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_204019",
+     "title": "2013. évi XXXVII. törvény az adó- és egyéb közterhekkel kapcsolatos nemzetközi közigazgatási együttműködés egyes szabályairól",
+     "act_type": "Törvény",
+     "local_id": "2013/XXXVII.",
+     "notified": "2013-05-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "49767-49797"
+    },
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_253290",
+     "title": "2017. évi CL. törvény az adózás rendjéről",
+     "act_type": "Törvény",
+     "local_id": "2017/CL.",
+     "notified": "2017-12-04",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "31586-31694"
+    },
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_202207886",
+     "title": "2022. évi XXXIX. törvény az adó- és egyéb közterhekkel kapcsolatos nemzetközi közigazgatási együttműködés egyes szabályairól szóló 2013. évi XXXVII. törvény módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2022/XXXIX.",
+     "notified": "2022-12-20",
+     "journal": "Magyar Közlöny",
+     "journal_number": "180",
+     "journal_date": "2022-11-21",
+     "journal_pages": "7377-7393"
+    },
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_202507271",
+     "title": "2025. évi LXXXVI. törvény az adó- és egyéb közterhekkel kapcsolatos nemzetközi közigazgatási együttműködés egyes szabályairól szóló 2013. évi XXXVII. törvény és egyes adótörvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2025/LXXXVI.",
+     "notified": "2025-12-23",
+     "journal": "Magyar Közlöny",
+     "journal_number": "142",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_202600332",
+     "title": "A nemzetgazdasági miniszter 46/2025. (XII. 23.) NGM rendelete a globális minimum-adószintet biztosító kiegészítő adókkal kapcsolatos adatszolgáltatás részletes szabályairól",
+     "act_type": "Miniszteri rendelet",
+     "local_id": "46/2025.NGM",
+     "notified": "2026-01-13",
+     "journal": "Magyar Közlöny",
+     "journal_number": "157",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72025L0872HUN_202600333",
+     "title": "2025. évi LXXXIII. törvény egyes adótörvények adminisztrációt csökkentő és jogharmonizációs célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2025/LXXXIII.",
+     "notified": "2026-01-13",
+     "journal": "Magyar Közlöny",
+     "journal_number": "135",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 0,
+   "measures_undated": 5,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "IE",
+     "celex": "72025L0872IRL_202600302",
+     "title": "Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Finance Act 2025",
+     "notified": "2026-01-12",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "103 of 2025",
+     "journal_date": "2025-12-26",
+     "journal_pages": "4(1826)"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "IT",
+     "celex": "72025L0872ITA_202600382",
+     "title": "DECRETO 16 ottobre 2025",
+     "act_type": "Decreto ministeriale",
+     "local_id": "DECRETO 16 ottobre 2025",
+     "notified": "2026-01-14",
+     "journal": "Gazzetta Ufficiale della Repubblica Italiana",
+     "journal_number": "252",
+     "journal_date": "2025-10-29",
+     "journal_pages": "16-47"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507452",
+     "title": "Lietuvos Respublikos mokesčių administravimo įstatymas Nr. IX-2112 (suvestinė redakcija nuo 2024-11-01 iki 2025-06-30)",
+     "act_type": "Įstatymas",
+     "local_id": "IX-2112/2004",
+     "notified": "2025-12-31",
+     "journal": "Valstybės žinios",
+     "journal_number": "63-2243/2004",
+     "journal_date": "2004-04-28",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507453",
+     "title": "Lietuvos Respublikos mokesčių administravimo įstatymo Nr. IX-2112 2, 37-1, 38, 39, 40-1, 48, 61-2, 68, 71, 88, 100, 108, 140, 141, 148, 155, 159 straipsnių ir priedo pakeitimo ir Įstatymo papildymo 37-2, 61-5 ir 61-6 straipsniais įstatymas Nr. XV-309",
+     "act_type": "Įstatymas",
+     "local_id": "XV-309/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-11978",
+     "journal_date": "2025-06-30",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507454",
+     "title": "Lietuvos Respublikos administracinių nusižengimų kodeksas Nr. XII-1869 (suvestinė redakcija nuo 2025-05-01 iki 2025-05-14)",
+     "act_type": "Įstatymas",
+     "local_id": "XII-1869/2015",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2015-11216",
+     "journal_date": "2015-07-10",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507455",
+     "title": "Lietuvos Respublikos Vyriausybės 2015 m. rugsėjo 23 d. nutarimas Nr. 1017 „Dėl 2011 m. vasario 15 d. Tarybos direktyvos 2011/16/ES dėl administracinio bendradarbiavimo apmokestinimo srityje ir panaikinančios direktyvą 77/799/EEB ir Lietuvos Respublikos tarptautinių sutarčių ir susitarimų dėl automatinių informacijos apie finansines sąskaitas mainų įgyvendinimo“",
+     "act_type": "Nutarimas",
+     "local_id": "1017/2015",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2015-14224",
+     "journal_date": "2015-09-25",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507456",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2017 m. gegužės 31 d. įsakymas Nr. VA-47 „Dėl Informacijos, būtinos tarptautiniams bendradarbiavimo įsipareigojimams dėl apsikeitimo informacija apie tarptautinių įmonių grupių pateiktas ataskaitas įgyvendinti, pateikimo taisyklių patvirtinimo“ (suvestinė redakcija nuo 2024-11-21)",
+     "act_type": "Įsakymas",
+     "local_id": "VA-47/2017",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2017-09216",
+     "journal_date": "2017-05-31",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507457",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2022 m. gruodžio 23 d. įsakymas Nr. VA-95 „Dėl Informacijos apie platformose vykdomas veiklas teikimo Valstybinei mokesčių inspekcijai taisyklių patvirtinimo“  (suvestinė redakcija nuo 2023-08-11 iki 2025-04-23)",
+     "act_type": "Įsakymas",
+     "local_id": "VA-95/2022",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2022-26730",
+     "journal_date": "2022-12-23",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507458",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2025 m. gruodžio 10 d. įsakymas Nr. VA-120 „Dėl Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2012 m. gruodžio 18 d. įsakymo Nr. VA-114 „Dėl Abipusės pagalbos ir keitimosi mokestine informacija su Europos Sąjungos valstybių narių kompetentingomis institucijomis taisyklių patvirtinimo“ pakeitimo“",
+     "act_type": "Įsakymas",
+     "local_id": "VA-120/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-21132",
+     "journal_date": "2025-12-10",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507459",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2025 m. gruodžio 15 d. įsakymas Nr. VA-124 „Dėl Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2015 m. lapkričio 25 d. įsakymo Nr. VA-102 „Dėl Informacijos, būtinos tarptautiniams bendradarbiavimo įsipareigojimams dėl automatinių informacijos apie finansines sąskaitas mainų įgyvendinti, pateikimo taisyklių patvirtinimo“ pakeitimo“",
+     "act_type": "Įsakymas",
+     "local_id": "VA-124/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-21498",
+     "journal_date": "2025-12-15",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507460",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2025 m. gruodžio 22 d. įsakymas Nr. VA-128 „Dėl Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2019 m. gruodžio 20 d. įsakymo Nr. VA-109 „Dėl Privalomų automatinių apmokestinimo srities informacijos, susijusios su praneštinais tarpvalstybiniais susitarimais, mainų įgyvendinimo ir praneštinus tarpvalstybinius susitarimus identifikuojančių požymių nustatymo taisyklių patvirtinimo“ pakeitimo",
+     "act_type": "Įsakymas",
+     "local_id": "VA-128/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-22359",
+     "journal_date": "2025-12-22",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507461",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2025 m. gruodžio 12 d. įsakymas Nr. VA-122 „Dėl Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2022 m. gruodžio 23 d.  įsakymo Nr. VA-95 „Dėl Informacijos apie platformose vykdomas veiklas teikimo valstybinei mokesčių inspekcijai taisyklių patvirtinimo“ pakeitimo“",
+     "act_type": "Įsakymas",
+     "local_id": "VA-122/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-21342",
+     "journal_date": "2025-12-12",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72025L0872LTU_202507462",
+     "title": "Valstybinės mokesčių inspekcijos prie Lietuvos Respublikos finansų ministerijos viršininko 2025 m. gruodžio 10 d. įsakymas Nr. VA-119 „Dėl duomenų apie praneštinus kriptoturto naudotojus teikimo Valstybinei mokesčių inspekcijai tvarkos aprašo patvirtinimo“",
+     "act_type": "Įsakymas",
+     "local_id": "VA-119/2025",
+     "notified": "2025-12-31",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2025-21129",
+     "journal_date": "2025-12-10",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 6,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "LU",
+     "celex": "72025L0872LUX_202600326",
+     "title": "Loi du 19 décembre 2025 relative à l’échange automatique des déclarations d’information pour l’impôt complémentaire et portant modification de la loi modifiée du 22 décembre 2023 relative à l’imposition minimale effective pour les groupes d’entreprises multinationales et les groupes nationaux de grande envergure en vue de la transposition de la directive (UE) 2025/872 du Conseil du 14 avril 2025 modifiant la directive 2011/16/EU relative à la coopération administrative dans le domaine fiscal.",
+     "act_type": "Loi",
+     "local_id": null,
+     "notified": "2026-01-13",
+     "journal": "Journal officiel du Grand-Duché de Luxembourg – Mémorial A",
+     "journal_number": null,
+     "journal_date": "2025-12-19",
+     "journal_pages": null
+    },
+    {
+     "country": "LU",
+     "celex": "72025L0872LUX_202600327",
+     "title": "Règlement grand-ducal du 19 décembre 2025 établissant le modèle de la déclaration d’information pour l’impôt complémentaire.",
+     "act_type": "Règlement Grand-Ducal",
+     "local_id": null,
+     "notified": "2026-01-13",
+     "journal": "Journal officiel du Grand-Duché de Luxembourg – Mémorial A",
+     "journal_number": null,
+     "journal_date": "2025-12-19",
+     "journal_pages": null
+    },
+    {
+     "country": "LU",
+     "celex": "72025L0872LUX_202607765",
+     "title": "Loi du 19 décembre 2025 relative à l’échange automatique des déclarations d’information pour l’impôt\ncomplémentaire et portant modification de la loi modifiée du 22 décembre 2023 relative à l’imposition\nminimale effective pour les groupes d’entreprises multinationales et les groupes nationaux de grande\nenvergure en vue de la transposition de la directive (UE) 2025/872 du Conseil du 14 avril 2025\nmodifiant la directive 2011/16/EU relative à la coopération administrative dans le domaine fiscal.",
+     "act_type": "Loi",
+     "local_id": null,
+     "notified": "2026-10-08",
+     "journal": "Journal officiel du Grand-Duché de Luxembourg – Mémorial A",
+     "journal_number": null,
+     "journal_date": "2025-12-19",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "LV",
+     "celex": "72025L0872LVA_202507131",
+     "title": "2025. gada 6. novembra likums \"Grozījumi likumā \"Par nodokļiem un nodevām\"\"",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2025-12-18",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "225",
+     "journal_date": "2025-11-21",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "MT",
+     "celex": "72025L0872MLT_202603202",
+     "title": "Cooperation with Other Jurisdictions on Tax Matters (Amendment) Regulations, 2026",
+     "act_type": "Regulation",
+     "local_id": null,
+     "notified": "2026-05-25",
+     "journal": "The Malta government gazette",
+     "journal_number": "21,650",
+     "journal_date": "2026-05-22",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0106",
+     "country": "MT",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) by Malta",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "NL",
+     "celex": "72025L0872NLD_202600597",
+     "title": "Wet implementatieEU-richtlijn gegevensuitwisseling minimumbelasting",
+     "act_type": "Wet",
+     "local_id": "449",
+     "notified": "2026-01-22",
+     "journal": "Staatsblad (Bulletin des Lois et des Décrets royaux)",
+     "journal_number": "449",
+     "journal_date": "2025-12-23",
+     "journal_pages": null
+    },
+    {
+     "country": "NL",
+     "celex": "72025L0872NLD_202603618",
+     "title": "Wet implementatie EU-richtlijn gegevensuitwisseling minimumbelasting",
+     "act_type": "Bekendmaking",
+     "local_id": "https://zoek.officielebekendmakingen.nl/stb-2025-4",
+     "notified": "2026-06-02",
+     "journal": "Staatsblad (Bulletin des Lois et des Décrets royaux)",
+     "journal_number": "stb-2025-449",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "NL",
+     "celex": "72025L0872NLD_202606890",
+     "title": "Wet implementatie EU-richtlijn gegevensuitwisseling minimumbelasting",
+     "act_type": "Wet",
+     "local_id": "Stb 2025,449",
+     "notified": "2026-09-17",
+     "journal": "Staatsblad (Bulletin des Lois et des Décrets royaux)",
+     "journal_number": "2025, 449",
+     "journal_date": "2025-12-23",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 1,
+   "cases": [
+    {
+     "number": "INFR(2026)0113",
+     "country": "NL",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) (first deadline 31 DEC 2025) by Netherlands",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "PL",
+     "celex": "72025L0872POL_202601802",
+     "title": "Ustawa z dnia 13 lutego 2026 r. o zmianie ustawy o wymianie informacji podatkowych z innymi państwami oraz niektórych innych ustaw",
+     "act_type": "Ustawa",
+     "local_id": null,
+     "notified": "2026-03-23",
+     "journal": "Dziennik Ustaw",
+     "journal_number": null,
+     "journal_date": "2026-03-17",
+     "journal_pages": null
+    },
+    {
+     "country": "PL",
+     "celex": "72025L0872POL_202601803",
+     "title": "Ustawa z dnia 16 listopada 2016 r. o Krajowej Administracji Skarbowej",
+     "act_type": "Ustawa",
+     "local_id": null,
+     "notified": "2026-03-23",
+     "journal": "Dziennik Ustaw",
+     "journal_number": null,
+     "journal_date": "2025-08-18",
+     "journal_pages": null
+    },
+    {
+     "country": "PL",
+     "celex": "72025L0872POL_202602498",
+     "title": "Ustawa z dnia 10 września 1999 r. Kodeks karny skarbowy.",
+     "act_type": "Ustawa",
+     "local_id": null,
+     "notified": "2026-04-28",
+     "journal": "Dziennik Urzędowy (Official journal)",
+     "journal_number": null,
+     "journal_date": "2025-05-15",
+     "journal_pages": null
+    },
+    {
+     "country": "PL",
+     "celex": "72025L0872POL_202602499",
+     "title": "Ustawa z dnia 6 listopada 2024 r. o opodatkowaniu wyrównawczym jednostek składowych grup międzynarodowych i krajowych",
+     "act_type": "Ustawa",
+     "local_id": null,
+     "notified": "2026-04-28",
+     "journal": "Dziennik Ustaw",
+     "journal_number": null,
+     "journal_date": "2024-11-19",
+     "journal_pages": null
+    },
+    {
+     "country": "PL",
+     "celex": "72025L0872POL_202602515",
+     "title": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 24 kwietnia 2026 r. w sprawie szczegółowego zakresu danych zawartych w informacji o opodatkowaniu wyrównawczym",
+     "act_type": "Rozporządzenie",
+     "local_id": null,
+     "notified": "2026-04-28",
+     "journal": "Dziennik Ustaw",
+     "journal_number": null,
+     "journal_date": "2026-04-27",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 4,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0120",
+     "country": "PL",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) by Poland",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "PT",
+     "celex": "72025L0872PRT_202603944",
+     "title": "Lei n.º 26/2026, de 3 de junho, Diário da República n.º 107/2026, Série I de 2026-06-03, Transpõe as Diretivas (UE) 2023/2226 e 2025/872, relativas à cooperação administrativa no domínio da fiscalidade, e altera, entre outros diplomas, o Código do Imposto sobre o Rendimento das Pessoas Singulares, o Regime Geral das Infrações Tributárias, o Decreto-Lei n.º 61/2013, de 10 de maio, e o Regime do Imposto Mínimo Global",
+     "act_type": "Lei",
+     "local_id": "26/2026",
+     "notified": "2026-06-08",
+     "journal": "Diaro da Republica I",
+     "journal_number": "107/2026",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "PT",
+     "celex": "72025L0872PRT_202605094",
+     "title": "Lei n.º 26/2026, de 3 de junho, Diário da República n.º 107/2026, Série I de 2026-06-03, Transpõe as Diretivas (UE) 2023/2226 e 2025/872, relativas à cooperação administrativa no domínio da fiscalidade, e altera, entre outros diplomas, o Código do Imposto sobre o Rendimento das Pessoas Singulares, o Regime Geral das Infrações Tributárias, o Decreto-Lei n.º 61/2013, de 10 de maio, e o Regime do Imposto Mínimo Global",
+     "act_type": "Lei",
+     "local_id": "26/2026",
+     "notified": "2026-07-06",
+     "journal": "Diaro da Republica I",
+     "journal_number": "107/2026",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 0,
+   "measures_undated": 2,
+   "cases": [
+    {
+     "number": "INFR(2026)0130",
+     "country": "PT",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) (first deadline 31 DEC 2025) by Portugal",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-06-04",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "RO",
+     "celex": "72025L0872ROU_202600923",
+     "title": "Ordonanța Guvernului nr.1/ 2026 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală",
+     "act_type": "Ordonanţă de Guvern",
+     "local_id": "1/2026",
+     "notified": "2026-02-03",
+     "journal": "Monitorul Oficial al României",
+     "journal_number": "75",
+     "journal_date": "2026-01-30",
+     "journal_pages": null
+    },
+    {
+     "country": "RO",
+     "celex": "72025L0872ROU_202600924",
+     "title": "Ordonanța Guvernului nr.1/ 2026 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală",
+     "act_type": "Ordonanţă de Guvern",
+     "local_id": "1/2026",
+     "notified": "2026-02-03",
+     "journal": "Monitorul Oficial al României",
+     "journal_number": "75",
+     "journal_date": "2026-01-30",
+     "journal_pages": null
+    },
+    {
+     "country": "RO",
+     "celex": "72025L0872ROU_202601394",
+     "title": "Ordinul președintelui Agenției Naționale de Administrare Fiscală nr. 218/2026 privind aprobarea modelului și conținutului formularelor ”Declarație informativă privind impozitul suplimentar” și ”Notificare referitoare la obligația de depunere a declarației informative privind impozitul suplimentar”",
+     "act_type": "Ordin",
+     "local_id": "218/2026",
+     "notified": "2026-02-24",
+     "journal": "Monitorul Oficial al României",
+     "journal_number": "141",
+     "journal_date": "2026-02-24",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0135",
+     "country": "RO",
+     "title": "Lack of transposition of Council Directive (EU) 2025/872 of 14 April 2025 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) (first deadline 31 DEC 2025) by Romania",
+     "active": false,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-06-04",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-07-08",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202601866",
+     "title": "Lag om ändring i lagen (2015:912) om automatiskt utbyte av upplysningar om finansiella konton",
+     "act_type": "Lag",
+     "local_id": "SFS 2025:1387",
+     "notified": "2026-03-20",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2025:1387",
+     "journal_date": "2025-12-03",
+     "journal_pages": "3"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202601867",
+     "title": "Lag om ändring i skatteförfarandelagen (2011:1244)",
+     "act_type": "Lag",
+     "local_id": "SFS 2025:1382",
+     "notified": "2026-03-20",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2025:1382",
+     "journal_date": "2025-12-03",
+     "journal_pages": "18"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202601868",
+     "title": "Lag om ändring i lagen (2012:843) om administrativt samarbete inom Europeiska unionen i fråga om beskattning",
+     "act_type": "Lag",
+     "local_id": "SFS 2025:1384",
+     "notified": "2026-03-20",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2025:1384",
+     "journal_date": "2025-12-03",
+     "journal_pages": "6"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202602161",
+     "title": "Lag om automatiskt utbyte av tilläggsskatterapporter",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:300",
+     "notified": "2026-04-01",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2026:300",
+     "journal_date": "2026-03-31",
+     "journal_pages": "5"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202602163",
+     "title": "Lag om ändring i lagen (2012:843) om administrativt samarbete inom Europeiska unionen i fråga om beskattning",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:304",
+     "notified": "2026-04-01",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2026:304",
+     "journal_date": "2026-03-31",
+     "journal_pages": "1"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202602165",
+     "title": "Förordning om ändring i skatteförfarandeförordningen (2011:1261)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:307",
+     "notified": "2026-04-01",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2026:307",
+     "journal_date": "2026-03-31",
+     "journal_pages": "2"
+    },
+    {
+     "country": "SE",
+     "celex": "72025L0872SWE_202602166",
+     "title": "Förordning om ändring i förordningen (2012:848) om administrativt samarbete inom Europeiska unionen i fråga om beskattning",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:308",
+     "notified": "2026-04-01",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "SFS 2026:308",
+     "journal_date": "2026-03-31",
+     "journal_pages": "1"
+    }
+   ],
+   "measures_after_directive": 7,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0139",
+     "country": "SE",
+     "title": "Lack of transposition of Directive (EU) 2025/872 amending Directive 2011/16/EU on administrative cooperation in the field of taxation (DAC9) by Sweden",
+     "active": false,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-07-08",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "SI",
+     "celex": "72025L0872SVN_202506860",
+     "title": "Zakon o spremembah in dopolnitvah Zakona o davčnem postopku (ZDavP-2P)",
+     "act_type": "Akt",
+     "local_id": "2025-01-3396",
+     "notified": "2025-12-09",
+     "journal": "Uradni list RS",
+     "journal_number": "100/2025",
+     "journal_date": "2025-12-04",
+     "journal_pages": "11497-11510"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 333,
+   "measures": [
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_128758",
+     "title": "Zákon č. 575/2001 Z. z. o organizácii činnosti vlády a organizácii ústrednej štátnej správy",
+     "act_type": "Zákon",
+     "local_id": "575/2001",
+     "notified": "2006-02-21",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "225",
+     "journal_date": "2001-12-29",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_200598",
+     "title": "Zákon č. 442/2012 Z. z. o medzinárodnej pomoci a spolupráci pri správe daní",
+     "act_type": "Zákon",
+     "local_id": "442/2012",
+     "notified": "2013-01-17",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "106",
+     "journal_date": "2012-12-28",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_234016",
+     "title": "Zákon č. 359/2015 Z. z. o automatickej výmene informácií o finančných účtoch na účely správy daní a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "359/2015",
+     "notified": "2016-01-25",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "98",
+     "journal_date": "2015-12-09",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_202400117",
+     "title": "Zákon č. 507/2023 Z.z. o dorovnávacej dani na zabezpečenie minimálnej úrovne zdanenia nadnárodných skupín podnikov a veľkých vnútroštátnych skupín a o doplnení zákona č. 563/2009 Z. z. o správe daní (daňový poriadok) a o zmene a doplnení niektorých zákonov v znení neskorších predpisov",
+     "act_type": "Zákonník",
+     "local_id": "507/2023",
+     "notified": "2024-01-10",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2023-12-23",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_202504219",
+     "title": "Zákon č. 200/2025 Z. z., ktorým sa mení a dopĺňa zákon č. 359/2015 Z. z. o automatickej výmene informácií o finančných účtoch na účely správy daní a o zmene a doplnení niektorých zákonov v znení neskorších predpisov a ktorým sa menia a dopĺňajú niektoré zákony",
+     "act_type": "Zákon",
+     "local_id": "200/2025",
+     "notified": "2025-07-22",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2025-07-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72025L0872SVK_202507127",
+     "title": "Zákon č. 291/2025, ktorým sa mení a dopĺňa zákon č. 507/2023 Z. z. o dorovnávacej dani na zabezpečenie minimálnej úrovne zdanenia nadnárodných skupín podnikov a veľkých vnútroštátnych skupín a o doplnení zákona č. 563/2009 Z. z. o správe daní (daňový poriadok) a o zmene a doplnení niektorých zákonov v znení neskorších predpisov v znení zákona č. 355/2024 Z. z. a ktorým sa mení a dopĺňa zákon č. 442/2012 Z. z. o medzinárodnej pomoci a spolupráci pri správe daní v znení neskorších predpisov",
+     "act_type": "Zákon",
+     "local_id": "291/2025",
+     "notified": "2025-12-18",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2025-11-10",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32025L0872)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L0872",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L0872)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ],
+ "delegated": []
+}

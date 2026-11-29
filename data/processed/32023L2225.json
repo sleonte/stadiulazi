@@ -1,0 +1,3592 @@
+{
+ "directive": {
+  "celex": "32023L2225",
+  "number": "2023/2225",
+  "title_ro": "Directiva (UE) 2023/2225 a Parlamentului European și a Consiliului din 18 octombrie 2023 privind contractele de credit de consum și de abrogare a Directivei 2008/48/CE",
+  "short_name_ro": "Creditele de consum",
+  "eli": "http://data.europa.eu/eli/dir/2023/2225/oj",
+  "signed": "2023-10-18",
+  "published_oj": "2023-10-30",
+  "in_force": "2023-11-19",
+  "title_in_english": false,
+  "short_name_derived": false,
+  "summary": {
+   "text": "Stabilește reguli comune în UE pentru creditele, în general de până la 100.000 de euro, pe care oamenii le iau în nume personal, nu pentru o afacere (nu și pentru creditele ipotecare). Înainte să semnezi, creditorul trebuie să-ți arate clar cât te costă creditul și să verifice dacă îți permiți ratele, iar după semnare poți renunța în 14 zile fără să dai vreun motiv. Statele trebuie să împiedice dobânzile excesive și să se asigure că oamenii care nu își mai pot plăti datoriile au acces la consiliere.",
+   "checked": "2026-11-12",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Directivei (UE) 2023/2225",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-12"
+    }
+   ],
+   "reviewed": "human",
+   "basis": "sinteza"
+  },
+  "areas": [
+   "15"
+  ],
+  "transposition_dates": [
+   "2025-11-20",
+   "2026-11-20"
+  ],
+  "main_deadline": "2025-11-20",
+  "other_dates": [
+   {
+    "date": "2026-11-20",
+    "label_ro": "data de la care statele aplică noile reguli",
+    "sources": [
+     {
+      "label": "EUR-Lex, textul Directivei (UE) 2023/2225, art. 48 alin. (1)",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-12"
+     }
+    ]
+   }
+  ],
+  "transposition_notes": [
+   {
+    "date": "2025-11-20",
+    "kinds": [
+     "adoption"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "48.1"
+    ],
+    "amended_by": [],
+    "quote": "(1) Statele membre adoptă și publică, până la 20 noiembrie 2025, actele cu putere de lege și actele administrative necesare pentru a se conforma prezentei directive.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-20",
+    "kinds": [
+     "application"
+    ],
+    "at_latest": false,
+    "latest_refs": [],
+    "articles": [
+     "48.1"
+    ],
+    "amended_by": [],
+    "quote": "Acestea aplică respectivele dispoziții începând cu 20 noiembrie 2026.",
+    "quote_article": null,
+    "quote_ref_ro": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul directivei 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "main_deadline_note": null,
+  "tracked_reason": "deadline",
+  "deadline_from_field": false,
+  "undated_reference": null,
+  "milestones": [
+   {
+    "date": "2023-10-18",
+    "label_ro": "Adoptare (semnare)",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2023-10-30",
+    "label_ro": "Publicare în Jurnalul Oficial al UE",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2023-11-19",
+    "label_ro": "Intrare în vigoare",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2025-11-20",
+    "label_ro": "Termen de transpunere",
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32023L2225",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, textul directivei 32023L2225",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2225",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, informații despre document 32023L2225",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32023L2225",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "AT",
+     "celex": "72023L2225AUT_202604154",
+     "title": "Bundesgesetz, mit dem das Verbraucherkreditgesetz aufgehoben wird, das Verbraucherkreditgesetz 2026 erlassen wird, das Maklergesetz, das Konsumentenschutzgesetz, das Verbraucherbehördenkooperationsgesetz und das Bankwesengesetz geändert werden (Verbraucherkreditrechts-Änderungsgesetz 2026 – VerKRÄG 2026)",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. I Nr. 36/2026",
+     "notified": "2026-06-11",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "BGBl. I Nr. 36/2026",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "AT",
+     "celex": "72023L2225AUT_202604520",
+     "title": "Gewerbeordnung 1994 – GewO 1994",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. Nr. 194/1994 idF BGBl. I Nr. 33/2026",
+     "notified": "2026-06-23",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "194/1994 idF I 33/2026",
+     "journal_date": "2026-05-19",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0001",
+     "country": "AT",
+     "title": "Lack of transposition of Directive 32023L2225 by Austria",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "BE",
+     "celex": "72023L2225BEL_202606146",
+     "title": "FOD ECONOMIE- Wet tot omzetting van Richtlijn (EU) 2023/2225 van het Europees Parlement en de Raad van 18 oktober 2023 inzake kredietovereenkomsten voor consumenten en tot intrekking van Richtlijn 2008/48/EG en tot wijziging van sommige bepalingen van het Wetboek van economisch recht",
+     "act_type": "Wet",
+     "local_id": "C − 2026/005817",
+     "notified": "2026-08-04",
+     "journal": "Belgisch Staatsblad",
+     "journal_number": "C − 2026/005817",
+     "journal_date": "2026-08-04",
+     "journal_pages": "41629-41663"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0008",
+     "country": "BE",
+     "title": "Lack of transposition of Directive 32023L2225 by Belgium",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0017",
+     "country": "BG",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Bulgaria",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0017, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0023",
+     "country": "CY",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Cyprus",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0023, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_26603",
+     "title": "Zákon č. 229/2002 Sb., o finančním arbitrovi",
+     "act_type": "Zákon",
+     "local_id": "229/2002",
+     "notified": "2004-03-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2002-06-04",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_26511",
+     "title": "Zákon České národní rady č. 6/1993 Sb., o České národní bance",
+     "act_type": "Zákon",
+     "local_id": "6/1993",
+     "notified": "2004-04-23",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "1992-12-31",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_129633",
+     "title": "Zákon č. 57/2006 Sb., o změně zákonů v souvislosti se sjednocením dohledu nad finančním trhem",
+     "act_type": "Zákon",
+     "local_id": "57/2006",
+     "notified": "2006-03-20",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2006-03-08",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_149104",
+     "title": "Zákon č. 160/2007 Sb., kterým se mění některé zákony v oblasti ochrany spotřebitele",
+     "act_type": "Zákon",
+     "local_id": "160/2007",
+     "notified": "2007-09-21",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2007-07-02",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_154156",
+     "title": "Zákon č. 36/2008 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, zákon č. 40/1995 Sb., o regulaci reklamy a o změně a doplnění zákona č. 468/1991 Sb., o provozování rozhlasového a televizního vysílání, ve znění pozdějších předpisů, ve znění pozdějších předpisů, a zákon č. 513/1991 Sb., obchodní zákoník, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "36/2008",
+     "notified": "2008-02-25",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2008-02-12",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_163128",
+     "title": "Zákon č. 198/2009 Sb., o rovném zacházení a o právních prostředcích ochrany před diskriminací a o změně některých zákonů (antidiskriminační zákon)",
+     "act_type": "Zákon",
+     "local_id": "198/2009",
+     "notified": "2009-07-15",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2009-06-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_164655",
+     "title": "Zákon č. 285/2009 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o platebním styku",
+     "act_type": "Zákon",
+     "local_id": "285/2009",
+     "notified": "2009-11-06",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2009-09-04",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_182528",
+     "title": "Zákon č. 139/2011 Sb., kterým se mění zákon č. 284/2009 Sb., o platebním styku, ve znění zákona č. 156/2010 Sb., a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "139/2011",
+     "notified": "2011-06-07",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-05-27",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_208592",
+     "title": "Zákon č. 227/2013 Sb., kterým se mění zákon č. 6/1993 Sb., o České národní bance, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "227/2013",
+     "notified": "2013-08-21",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-08-02",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_234114",
+     "title": "Zákon č. 378/2015 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "378/2015",
+     "notified": "2016-01-27",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2015-12-28",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_240015",
+     "title": "Zákon č. 257/2016 Sb., o spotřebitelském úvěru",
+     "act_type": "Zákon",
+     "local_id": "257/2016",
+     "notified": "2016-08-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-08-05",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_244800",
+     "title": "Zákon č. 258/2016 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o spotřebitelském úvěru",
+     "act_type": "Zákon",
+     "local_id": "258/2016",
+     "notified": "2017-01-30",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-08-05",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_249427",
+     "title": "Zákon č. 183/2017 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o odpovědnosti za přestupky a řízení o nich a zákona o některých přestupcích",
+     "act_type": "Zákon",
+     "local_id": "183/2017",
+     "notified": "2017-07-24",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2017-06-28",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_250160",
+     "title": "Zákon č. 250/2016 Sb., o odpovědnosti za přestupky a řízení o nich",
+     "act_type": "Zákon",
+     "local_id": "250/2016",
+     "notified": "2017-08-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-08-03",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_252527",
+     "title": "Zákon č. 365/2017 Sb., kterým se mění zákon č. 198/2009 Sb., o rovném zacházení a o právních prostředcích ochrany před diskriminací a o změně některých zákonů (antidiskriminační zákon), ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "365/2017",
+     "notified": "2017-11-10",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2017-11-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_267136",
+     "title": "Zákon č. 307/2018 Sb., kterým se mění zákon č. 190/2004 Sb., o dluhopisech, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "307/2018",
+     "notified": "2019-01-07",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2018-12-20",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_273461",
+     "title": "Zákon č. 303/2017 Sb., kterým se mění některé zákony v souvislosti se zrušením statusu veřejné prospěšnosti",
+     "act_type": "Zákon",
+     "local_id": "303/2017",
+     "notified": "2019-06-04",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2017-09-19",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202102017",
+     "title": "Zákon č. 186/2020 Sb., kterým se mění zákon č. 257/2016 Sb., o spotřebitelském úvěru, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "186/2020",
+     "notified": "2021-03-22",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2020-04-24",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202107121",
+     "title": "Zákon č. 353/2021 Sb., kterým se mění zákon č. 21/1992 Sb., o bankách, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "353/2021",
+     "notified": "2021-10-19",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2021-09-30",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202203997",
+     "title": "Zákon č. 129/2022 Sb., kterým se mění zákon č. 370/2017 Sb., o platebním styku, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "129/2022",
+     "notified": "2022-06-27",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2022-05-27",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202207649",
+     "title": "Zákon č. 374/2022 Sb., kterým se mění zákon č. 634/1992 Sb., o ochraně spotřebitele, ve znění pozdějších předpisů, a zákon č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "374/2022",
+     "notified": "2022-12-09",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2022-12-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202400387",
+     "title": "Zákon č. 462/2023 Sb., kterým se mění některé zákony v souvislosti s rozvojem finančního trhu a s podporou zajištění na stáří",
+     "act_type": "Zákon",
+     "local_id": "462/2023",
+     "notified": "2024-01-23",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2023-12-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202401779",
+     "title": "Zákon č. 85/2024, kterým se mění některé zákony v souvislosti s přijetím zákona o trhu s nevýkonnými úvěry",
+     "act_type": "Zákon",
+     "local_id": "85/2024",
+     "notified": "2024-04-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2024-04-11",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72023L2225CZE_202505091",
+     "title": "Zákon č. 280/2025 Sb., kterým se mění některé zákony v oblasti finančního trhu v souvislosti s úpravou činnosti poboček zahraničních bank z jiných než členských států, úpravou některých přestupků a v souvislosti s posílením pravomocí orgánu dohledu a jeho nezávislosti",
+     "act_type": "Zákon",
+     "local_id": "280/2025",
+     "notified": "2025-09-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-08-07",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0031",
+     "country": "CZ",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Czechia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0031, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "DE",
+     "celex": "72023L2225DEU_202603294",
+     "title": "Gesetz zur Umsetzung der Richtlinie (EU) 2023/2225 über Verbraucherkreditverträge und zur Regelung der Förderung klimaneutraler Mobilität",
+     "act_type": "Gesetz",
+     "local_id": null,
+     "notified": "2026-05-27",
+     "journal": null,
+     "journal_number": "139",
+     "journal_date": "2026-05-18",
+     "journal_pages": "00001-00051"
+    },
+    {
+     "country": "DE",
+     "celex": "72023L2225DEU_202608132",
+     "title": "Verordnung zur Umsetzung der Richtlinie (EU) 2023/2225 über Verbraucherkreditverträge im Gewerberecht",
+     "act_type": "Verordnung",
+     "local_id": null,
+     "notified": "2026-10-29",
+     "journal": null,
+     "journal_number": "229",
+     "journal_date": "2026-07-31",
+     "journal_pages": "00001-00013"
+    },
+    {
+     "country": "DE",
+     "celex": "72023L2225DEU_202608133",
+     "title": "Gesetz über den Zugang zu Schuldnerberatungsdiensten für Verbraucher (Schuldnerberatungsdienstegesetz – SchuBerDG)",
+     "act_type": "Gesetz",
+     "local_id": null,
+     "notified": "2026-10-29",
+     "journal": null,
+     "journal_number": "293",
+     "journal_date": "2026-10-15",
+     "journal_pages": "00001-00003"
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0039",
+     "country": "DE",
+     "title": "Lack of transposition of Directive 32023L2225 by Germany",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "DK",
+     "celex": "72023L2225DNK_202506442",
+     "title": "Lov nr. 1322 af 20. november 2025 - Lov om ændring af lov om kreditaftaler, lov om markedsføring, lov om forbrugslånsvirksomheder og forskellige andre love (Gennemførelse af det reviderede forbrugerkreditdirektiv)",
+     "act_type": "Lov",
+     "local_id": "Lov nr. 1322 af 20. november 2025",
+     "notified": "2025-11-21",
+     "journal": "Lovtidende A",
+     "journal_number": "1322",
+     "journal_date": "2025-11-20",
+     "journal_pages": null
+    },
+    {
+     "country": "DK",
+     "celex": "72023L2225DNK_202506489",
+     "title": "Bekendtgørelse om kompetencekrav til forbrugslånsvirksomheder og kreditformidlere",
+     "act_type": "Bekendtgørelse",
+     "local_id": "BEK nr. 1345 af 24/11/2025",
+     "notified": "2025-11-26",
+     "journal": "Lovtidende A",
+     "journal_number": "1345",
+     "journal_date": "2025-11-25",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601214",
+     "title": "Võlaõigusseadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 11.11.2025, 16",
+     "journal_date": "2025-11-11",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601215",
+     "title": "Tarbijakaitseseadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 08.07.2025, 32",
+     "journal_date": "2025-07-08",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601216",
+     "title": "Krediidiandjate ja -vahendajate seadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 11.11.2025, 6",
+     "journal_date": "2025-11-11",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601217",
+     "title": "Finantsinspektsiooni seadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 08.07.2025, 27",
+     "journal_date": "2025-07-08",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601219",
+     "title": "Reklaamiseadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 09.01.2025, 15",
+     "journal_date": "2025-01-09",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601220",
+     "title": "Kindlustustegevuse seadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 11.11.2025, 5",
+     "journal_date": "2025-11-11",
+     "journal_pages": null
+    },
+    {
+     "country": "EE",
+     "celex": "72023L2225EST_202601221",
+     "title": "Võlaõigusseaduse, tsiviilseadustiku üldosa seaduse ja rahvusvahelise eraõiguse seaduse rakendamise seadus",
+     "act_type": "Seadus",
+     "local_id": null,
+     "notified": "2026-02-17",
+     "journal": "Elektrooniline Riigi Teataja",
+     "journal_number": "RT I, 31.12.2024, 50",
+     "journal_date": "2024-12-31",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 7,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0045",
+     "country": "EE",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Estonia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0045, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "EL",
+     "celex": "72023L2225GRC_202605800",
+     "title": "Ενδυνάμωση της προστασίας των καταναλωτών στους τομείς των συμβάσεων πιστώσεων, των\nχρηματοοικονομικών υπηρεσιών και των συμβάσεων που συνάπτονται εξ αποστάσεως, εκτός\nκαταστήματος και ηλεκτρονικά - Ενσωμάτωση των Οδηγιών (ΕΕ) 2017/828, 2023/2225, 2023/2673,\n2024/825, 2024/1799 και 2026/74 και λοιπές διατάξεις.",
+     "act_type": "Νόμος",
+     "local_id": "5317",
+     "notified": "2026-07-22",
+     "journal": "Εφημερίς της Κυβερνήσεως (ΦΕΚ) (Τεύχος Α)",
+     "journal_number": "108",
+     "journal_date": "2026-07-10",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0052",
+     "country": "EL",
+     "title": "Lack of transposition of Directive 32023L2225 by Greece",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0059",
+     "country": "ES",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Spain",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0059, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600927",
+     "title": "Kuluttajansuojalaki / Konsumentskyddslag (38/1978) 20.1.1978, viimeksi muutettuna / ändrad senast genom (31/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "38/1978",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "38/1978",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600928",
+     "title": "Laki eräiden luotonantajien ja luotonvälittäjien rekisteröinnistä / Lag om registrering av vissa kreditgivare och kreditförmedlare (186/2023) 16.2.2023, viimeksi muutettuna / ändrad senast genom (32/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "186/2023",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "186/2023",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600929",
+     "title": "Laki eräiden kuluttajaluottojen välittäjistä / Lag om förmedlare av vissa konsumentkrediter (33/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "33/2026",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "33/2026",
+     "journal_date": "2026-01-21",
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600931",
+     "title": "Laki asunto-omaisuuteen liittyvien kuluttajaluottojen välittäjistä / Lag om förmedlare av konsumentkrediter som har samband med bostadsegendom (852/2016) 14.10.2016, viimeksi muutettuna / ändrad senast genom (34/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "852/2016",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "852/2016",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600932",
+     "title": "Laki kuluttajansuojaviranomaisten eräistä toimivaltuuksista / Lag om vissa befogenheter för konsumentskyddsmyndigheterna (566/2020) 9.7.2020, viimeksi muutettuna / ändrad senast genom (35/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "566/2020",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "566/2020",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600935",
+     "title": "Laki Kilpailu- ja kuluttajavirastosta / Lag om Konkurrens- och konsumentverket (661/2012) 30.11.2012, viimeksi muutettuna / ändrad senast genom (36/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "661/2012",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "661/2012",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600937",
+     "title": "Vakuutussopimuslaki / Lag om försäkringsavtal (543/1994) 28.6.1994, viimeksi muutettuna / ändrad senast genom (37/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "543/1994",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "543/1994",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600938",
+     "title": "Laki vakuutusten tarjoamisesta / Lag om försäkringsdistribution (234/2018) 20.4.2018, viimeksi muutettuna / ändrad senast genom (38/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "234/2018",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "234/2018",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600939",
+     "title": "Laki luottolaitostoiminnasta / Kreditinstitutslag (610/2014) 8.8.2014, viimeksi muutettuna / ändrad senast genom (39/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "610/2014",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "610/2014",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600940",
+     "title": "Laki positiivisesta luottotietorekisteristä / Lag om ett positivt kreditupplysningsregister (739/2022) 8.7.2022, viimeksi muutettuna / ändrad senast genom (40/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "739/2022",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "739/2022",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600941",
+     "title": "Luottotietolaki / Kreditupplysningslag (527/2007) 11.5.2007, viimeksi muutettuna / ändrad senast genom (41/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "527/2007",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "527/2007",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600942",
+     "title": "Laki Finanssivalvonnasta / Lag om Finansinspektionen (878/2008) 19.12.2008, viimeksi muutettuna / ändrad senast genom (42/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "878/2008",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "878/2008",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600943",
+     "title": "Laki Finanssivalvonnan valvontamaksuista / Lag om Finansinspektionens tillsynsavgifter (1209/2023) 21.12.2023, viimeksi muutettuna / ändrad senast genom (43/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "1209/2023",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1209/2023",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600944",
+     "title": "Laki rahanpesun ja terrorismin rahoittamisen estämisestä / Lag om förhindrande av penningtvätt och av finansiering av terrorism (444/2017) 28.6.2017, viimeksi muutettuna, ändrad senast genom (46/2026) 16.1.2026",
+     "act_type": "Laki",
+     "local_id": "444/2017",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "444/2017",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600945",
+     "title": "Laki viranomaisten toiminnan julkisuudesta / Lag om offentlighet i myndigheternas verksamhet (621/1999) 21.5.1999",
+     "act_type": "Laki",
+     "local_id": "621/1999",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "621/1999",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600946",
+     "title": "Laki saatavien perinnästä / Lag om indrivning av fordringar (513/1999) 22.4.1999",
+     "act_type": "Laki",
+     "local_id": "513/1999",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "513/1999",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600947",
+     "title": "Yhdenvertaisuuslaki / Diskrimineringslag (1325/2014) 30.12.2014",
+     "act_type": "Laki",
+     "local_id": "1325/2014",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1325/2014",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600948",
+     "title": "Laki muussa kuin viranomaisessa tapahtuvasta kuluttajariitojen ratkaisemisesta / Lag om lösning av konsumenttvister utanför myndigheter (1696/2015) 30.12.2015",
+     "act_type": "Laki",
+     "local_id": "1696/2015",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1696/2015",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600949",
+     "title": "Laki kuluttajariitalautakunnasta / Lag om konsumenttvistenämnden (8/2007) 12.1.2007",
+     "act_type": "Laki",
+     "local_id": "8/2007",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "8/2007",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600950",
+     "title": "Laki talous- ja velkaneuvonnasta / Lag om ekonomisk rådgivning och skuldrådgivning (813/2017) 1.12.2017",
+     "act_type": "Laki",
+     "local_id": "813/2017",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "813/2017",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600951",
+     "title": "Rikoslaki / Strafflag (39/1889) 19.12.1889",
+     "act_type": "Laki",
+     "local_id": "39/1889",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "39/1889",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202600952",
+     "title": "Oikeusministeriön asetus kuluttajaluoton todellisesta vuosikorosta / Justitieministeriets förordning om den effektiva räntan på konsumentkrediter (1123/2016) 9.12.2016",
+     "act_type": "Ministeriön asetus",
+     "local_id": "1123/2016",
+     "notified": "2026-02-04",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "1123/2016",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202601843",
+     "title": "Valtioneuvoston asetus luotonantajien ja luotonvälittäjien ammatillisista vaatimuksista eräissä kuluttajaluotoissa / Statsrådets förordning om krav på yrkesmässiga kvalifikationer för kreditgivare och kreditförmedlare (164/2026) 12.3.2026",
+     "act_type": "Valtioneuvoston asetus",
+     "local_id": "164/2026",
+     "notified": "2026-03-19",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "164/2026",
+     "journal_date": "2026-03-16",
+     "journal_pages": null
+    },
+    {
+     "country": "FI",
+     "celex": "72023L2225FIN_202601946",
+     "title": "Valtioneuvoston asetus luottosopimuksesta kuluttajalle annettavista tiedoista / Statsrådets förordning om det information som ska lämnas till en konsument om ett kreditavtal (789/2010) 2.9.2010, viimeksi muutettuna / ändrad senast genom (163/2026) 12.3.2026",
+     "act_type": "Valtioneuvoston asetus",
+     "local_id": "789/2010",
+     "notified": "2026-03-24",
+     "journal": "Suomen säädöskokoelma  (SK)",
+     "journal_number": "789/2010",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 22,
+   "cases": [
+    {
+     "number": "INFR(2026)0065",
+     "country": "FI",
+     "title": "Lack of transposition of Directive 32023L2225 by Finland",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202502408",
+     "title": "LOI n° 2025-391 du 30 avril 2025 portant diverses dispositions d'adaptation au droit de l'Union européenne en matière économique, financière, environnementale, énergétique, de transport, de santé et de circulation des personnes",
+     "act_type": "Loi",
+     "local_id": "2025-391",
+     "notified": "2025-05-02",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-05-02",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202506068",
+     "title": "Ordonnance n° 2025-880 du 3 septembre 2025 relative au crédit à la consommation",
+     "act_type": "Ordonnance",
+     "local_id": "2à25-880",
+     "notified": "2025-10-29",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-09-04",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202601223",
+     "title": "Ordonnance n° 2025-1154 du 2 décembre 2025 relative au crédit à la consommation",
+     "act_type": "Ordonnance",
+     "local_id": "2025-1154",
+     "notified": "2026-02-17",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-12-03",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202601743",
+     "title": "Décret n° 2026-105 du 19 février 2026 relatif au crédit à la consommation",
+     "act_type": "Décret",
+     "local_id": "2026-105",
+     "notified": "2026-03-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-02-20",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608538",
+     "title": "Décret n° 2026-719 du 1er août 2026 relatif au crédit à la consommation",
+     "act_type": "Décret",
+     "local_id": "2026-719",
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-08-02",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608539",
+     "title": "Décret n° 2026-861 du 12 septembre 2026 relatif au crédit à la consommation",
+     "act_type": "Décret",
+     "local_id": "2026-861",
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-09-13",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608540",
+     "title": "Arrêté du 7 août 2026 modifiant l'arrêté du 1er mars 2012 relatif aux seuils prévus à l'article R. 519-2 du code monétaire et financier concernant les intermédiaires en opérations de banque et en service de paiement",
+     "act_type": "Arrêté",
+     "local_id": null,
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-08-12",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608541",
+     "title": "Arrêté du 11 août 2026 modifiant l'arrêté du 26 octobre 2010 relatif au fichier national des incidents de remboursement des crédits aux particuliers",
+     "act_type": "Arrêté",
+     "local_id": null,
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-08-23",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608542",
+     "title": "Arrêté du 7 août 2026 modifiant l'arrêté du 24 août 2006 fixant les catégories de prêts servant de base à l'application de l'article L. 314-6 du code de la consommation et de l'article L. 313-5-1 du code monétaire et financier relatifs à l'usure et l'arrêté du 3 décembre 2024 pris en application de l'article L. 312-1-4 du code monétaire et financier",
+     "act_type": "Arrêté",
+     "local_id": null,
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-09-16",
+     "journal_pages": null
+    },
+    {
+     "country": "FR",
+     "celex": "72023L2225FRA_202608543",
+     "title": "Arrêté du 14 août 2026 modifiant l'arrêté du 9 juin 2016 pris pour l'application de l'article D. 313-10-2 du code de la consommation",
+     "act_type": "Arrêté",
+     "local_id": null,
+     "notified": "2026-11-13",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2026-08-23",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 10,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0069",
+     "country": "FR",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by France",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0069, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "HR",
+     "celex": "72023L2225HRV_202606294",
+     "title": "Zakon o potrošačkim kreditima NN 86/2026",
+     "act_type": "Zakon",
+     "local_id": "1071",
+     "notified": "2026-09-25",
+     "journal": "Narodne Novine",
+     "journal_number": "NN 86/2026",
+     "journal_date": "2026-08-07",
+     "journal_pages": "1"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0073",
+     "country": "HR",
+     "title": " Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Croatia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0073, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_170519",
+     "title": "2009. évi CLXII. törvény a fogyasztónak nyújtott hitelről",
+     "act_type": "Törvény",
+     "local_id": "2009/CLXII.",
+     "notified": "2010-07-14",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "49503-49522"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_170520",
+     "title": "A Kormány 83/2010. (III. 25.) Korm. rendelete a teljes hiteldíj mutató meghatározásáról, számításáról és közzétételéről",
+     "act_type": "Kormányrendelet",
+     "local_id": "83/2010.",
+     "notified": "2010-07-14",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "11813-11817"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_187329",
+     "title": "2011. évi CXXII. törvény a központi hitelinformációs rendszerrõl",
+     "act_type": "Törvény",
+     "local_id": "2011/122",
+     "notified": "2011-11-08",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "28669-28679"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_197882",
+     "title": "2012. évi CLI. törvény egyes pénzügyi tárgyú törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2012/CLI.",
+     "notified": "2012-11-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "24226-24270"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_199687",
+     "title": "A Kormány 337/2012. (XII. 4.) Korm. rendelete a teljes hiteldíj mutató meghatározásáról, számításáról és közzétételéről szóló 83/2010. (III. 25.) Korm. rendelet módosításáról",
+     "act_type": "Kormányrendelet",
+     "local_id": "337/2012.",
+     "notified": "2012-12-28",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "26976-26977"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_201478",
+     "title": "A Kormány 361/2009. (XII. 30.) Korm. rendelete a körültekintő lakossági hitelezés feltételeiről és a hitelképesség vizsgálatáról",
+     "act_type": "Kormányrendelet",
+     "local_id": "361/2009.",
+     "notified": "2013-02-15",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "49567-49570"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_212406",
+     "title": "2013. évi CXXXIX. törvény a Magyar Nemzeti Bankról",
+     "act_type": "Törvény",
+     "local_id": "2013/CXXXIX.",
+     "notified": "2014-01-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "67824-87885"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_212408",
+     "title": "2013. évi XCVIII. törvény egyes pénzügyi tárgyú törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2013/XCVIII.",
+     "notified": "2014-01-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "55391-55421"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_215848",
+     "title": "2013. évi CCXXXVII. törvény a hitelintézetekről és a pénzügyi vállalkozásokról",
+     "act_type": "Törvény",
+     "local_id": "2013/CCXXXVII.",
+     "notified": "2014-05-12",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "85961-86081"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_215849",
+     "title": "2013. évi CCXXXVI. törvény egyes pénzügyi tárgyú törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2013/CCXXXVI.",
+     "notified": "2014-05-12",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "85888-85961"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_219543",
+     "title": "2013. évi CXLIII. törvény egyes törvényeknek a Magyar Nemzeti Bankról szóló törvénnyel összefüggő, valamint egyéb célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2013/CXLIII.",
+     "notified": "2014-09-04",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "67906-67938"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_224439",
+     "title": "2014. évi LXXVIII. törvény a fogyasztónak nyújtott hitelről szóló 2009. évi CLXII. törvény és egyes kapcsolódó törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2014/LXXVIII.",
+     "notified": "2015-03-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "18200-18213"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_224445",
+     "title": "A nemzetgazdasági miniszter 56/2014. (XII. 31.) NGM rendelete a fogyasztónak nyújtott hitellel kapcsolatos egyes tájékoztatási szabályokról",
+     "act_type": "Miniszteri rendelet",
+     "local_id": "56/2014.NGM",
+     "notified": "2015-03-09",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "26931-26934"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_228019",
+     "title": "2015. évi LXXXV. törvény egyes törvényeknek a pénzügyi közvetítőrendszer fejlesztésének előmozdítása érdekében történő módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2015/LXXXV.",
+     "notified": "2015-07-03",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "13861-13942"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_233527",
+     "title": "2015. évi CCXV. törvény a pénzügyi közvetítőrendszer egyes szereplőit érintő törvények jogharmonizációs célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2015/CCXV.",
+     "notified": "2016-01-08",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "26601-26650"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_235392",
+     "title": "2011. évi CXLVII. törvény az otthonvédelmi intézkedésekkel kapcsolatos egyes törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2011/CXLVII.",
+     "notified": "2016-03-04",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "32438-32447"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_235417",
+     "title": "A Magyar Nemzeti Bank elnökének 32/2014. (IX. 10.) MNB rendelete a jövedelemarányos törlesztőrészlet és a hitelfedezeti arányok szabályozásáról",
+     "act_type": "Miniszteri rendelet",
+     "local_id": "32/2014.MNB",
+     "notified": "2016-03-05",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "13359-13362"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_238333",
+     "title": "2016. évi LIII. törvény a pénzügyi közvetítőrendszert érintő egyes törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2016/LIII.",
+     "notified": "2016-06-08",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "05786-05830"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_248515",
+     "title": "2017. évi LXIX. törvény a pénzügyi piacok működését és a pénzügyi eszközök kereskedését szabályozó törvények jogharmonizációs célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2017/LXIX.",
+     "notified": "2017-06-22",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "08438-08508"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_257788",
+     "title": "2017. évi CXXX. törvény a polgári perrendtartásról szóló 2016. évi CXXX. törvény hatálybalépésével összefüggő egyes törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2017/CXXX.",
+     "notified": "2018-04-10",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "28569-28628"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_274197",
+     "title": "2018. évi CXXVI. törvény a pénzügyi közvetítőrendszert érintő egyes törvények jogharmonizációs célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2018/CXXVI.",
+     "notified": "2019-06-17",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "36039-36096"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_274200",
+     "title": "2017. évi CXCI. törvény a pénzügyi közvetítőrendszer hatósági felügyeletét érintő egyes törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2017/CXCI.",
+     "notified": "2019-06-17",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "34057-34067"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_282594",
+     "title": "2019. évi XXXIV. törvény az Európai Unió adatvédelmi reformjának végrehajtása érdekében szükséges törvénymódosításokról",
+     "act_type": "Törvény",
+     "local_id": "2019/XXXIV.",
+     "notified": "2020-03-27",
+     "journal": "Magyar Közlöny",
+     "journal_number": null,
+     "journal_date": null,
+     "journal_pages": "02037-02091"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202059010",
+     "title": "2020. évi CX. törvény a pénzügyi közvetítőrendszer egyes elemeit érintő törvények jogharmonizációs célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2020/CX.",
+     "notified": "2020-12-23",
+     "journal": "Magyar Közlöny",
+     "journal_number": "243",
+     "journal_date": null,
+     "journal_pages": "07678-07761"
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202306249",
+     "title": "2023. évi LXXVI. törvény a pénzügyi közvetítő rendszert érintő törvények jogharmonizációs és egyéb célú módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2023/LXXVI.",
+     "notified": "2023-11-30",
+     "journal": "Magyar Közlöny",
+     "journal_number": "169",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202401507",
+     "title": "2022. évi LXXVII. törvény a Magyar Nemzeti Bankról szóló 2013. évi CXXXIX. törvény módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2022/LXXVII.",
+     "notified": "2024-03-28",
+     "journal": "Magyar Közlöny",
+     "journal_number": "211",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202405702",
+     "title": "2023. évi CIX. törvény a hazai gazdasági szereplők versenyképességének erősítésével és a közigazgatás hatékonyságának\nnövelésével összefüggő egyes törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2023/CIX.",
+     "notified": "2024-12-19",
+     "journal": "Magyar Közlöny",
+     "journal_number": "187",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202502830",
+     "title": "2025. évi XII. törvény a nemteljesítő hitelmegállapodások hitelgondozóiról és a nemteljesítő hitelmegállapodások felvásárlóiról",
+     "act_type": "Törvény",
+     "local_id": "2025/XII.",
+     "notified": "2025-05-21",
+     "journal": "Magyar Közlöny",
+     "journal_number": "51",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202507032",
+     "title": "A Kormány 331/2025. (X. 30.) Korm. rendelete egyes pénzügyi tárgyú rendeletek módosításáról és hatályon kívül helyezéséről",
+     "act_type": "Kormányrendelet",
+     "local_id": "331/2025.",
+     "notified": "2025-12-16",
+     "journal": "Magyar Közlöny",
+     "journal_number": "126",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202507106",
+     "title": "2025. évi XCIX. törvény a távollévők között kötött pénzügyi ágazati szolgáltatási szerződésekről",
+     "act_type": "Törvény",
+     "local_id": "2025/XCIX.",
+     "notified": "2025-12-18",
+     "journal": "Magyar Közlöny",
+     "journal_number": "153",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202507107",
+     "title": "2025. évi C. törvény a pénzügyi közvetítőrendszert érintő törvények módosításáról",
+     "act_type": "Törvény",
+     "local_id": "2025/C.",
+     "notified": "2025-12-18",
+     "journal": "Magyar Közlöny",
+     "journal_number": "153",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "HU",
+     "celex": "72023L2225HUN_202507114",
+     "title": "A Kormány 399/2025. (XII. 16.) Korm. rendelete a fogyasztói hitel nyújtásával, közvetítéssel kapcsolatos eljárásra, a hiteltanácsadásra és a foglalkoztatottak szakmai ismereteire vonatkozó szabályokról",
+     "act_type": "Kormányrendelet",
+     "local_id": "399/2025.",
+     "notified": "2025-12-18",
+     "journal": "Magyar Közlöny",
+     "journal_number": "153",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 0,
+   "measures_undated": 32,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506372",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Statutory Instrument (Regulation or Order)",
+     "local_id": "S. I. No 533/2010",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "91/2010",
+     "journal_date": "2010-11-16",
+     "journal_pages": "1719"
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506373",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Statutory Instrument (Regulation or Order)",
+     "local_id": "S.I No 644/2023",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "103/2023",
+     "journal_date": "2023-12-26",
+     "journal_pages": "1681"
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506374",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Statutory Instrument (Regulation or Order)",
+     "local_id": "S.I. No 80/2025",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "24/2025",
+     "journal_date": "2025-03-25",
+     "journal_pages": "403"
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506375",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Credit Reporting Act 2013 (No. 45 of 2013)",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "1 of 2014",
+     "journal_date": "2014-01-03",
+     "journal_pages": "6"
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506376",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Equal Status Act, 2000 (No. 8 of 2000)",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "34/2000",
+     "journal_date": "2000-04-28",
+     "journal_pages": null
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506377",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/E",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Consumer Credit Act 1995 (No. 24 of 1995)",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "61/1995",
+     "journal_date": "1995-08-01",
+     "journal_pages": null
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506424",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Credit Union Act 1997 (No. 15 of 1997)",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "37/1997",
+     "journal_date": "1997-05-05",
+     "journal_pages": null
+    },
+    {
+     "country": "IE",
+     "celex": "72023L2225IRL_202506425",
+     "title": "Directive (EU) 2023/2225 of the European Parliament and of the Council of 18 October 2023 on credit agreements for consumers and repealing Directive 2008/48/EC",
+     "act_type": "Act (Primary Legislation)",
+     "local_id": "Central Bank Act 1942 (No. 22 of 1942)",
+     "notified": "2025-11-20",
+     "journal": "Iris Oifigiúl",
+     "journal_number": "81/1942",
+     "journal_date": null,
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 1,
+   "cases": [
+    {
+     "number": "INFR(2026)0079",
+     "country": "IE",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Ireland",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0079, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "IT",
+     "celex": "72023L2225ITA_202600259",
+     "title": "Decreto legislativo 31 dicembre 2025, n. 212",
+     "act_type": "Decreto legislativo",
+     "local_id": "decreto legislativo 31 dicembre 2025, n. 212",
+     "notified": "2026-01-09",
+     "journal": "Gazzetta Ufficiale della Repubblica Italiana",
+     "journal_number": "6",
+     "journal_date": "2026-01-09",
+     "journal_pages": "13-43"
+    }
+   ],
+   "measures_after_directive": 1,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602208",
+     "title": "Lietuvos Respublikos Lietuvos banko įstatymas Nr. I-678 (suvestinė redakcija nuo 2022-12-01 iki 2023-11-09)",
+     "act_type": "Įstatymas",
+     "local_id": "Nr. I-678/1994",
+     "notified": "2026-04-02",
+     "journal": "Valstybės žinios",
+     "journal_number": "99-1957",
+     "journal_date": "1994-12-23",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602209",
+     "title": "Lietuvos Respublikos vartotojų teisių apsaugos įstatymas Nr. I-657 (suvestinė redakcija nuo 2023-06-25 iki 2023-12-31)",
+     "act_type": "Įstatymas",
+     "local_id": "I-657/1994",
+     "notified": "2026-04-02",
+     "journal": "Valstybės žinios",
+     "journal_number": "94-1833",
+     "journal_date": "1994-12-07",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602210",
+     "title": "Lietuvos Respublikos civilinio kodekso patvirtinimo, įsigaliojimo ir įgyvendinimo įstatymas Nr. VIII-1864 (suvestinė redakcija nuo 2023-05-01 iki 2024-04-30)",
+     "act_type": "Įstatymas",
+     "local_id": "VIII-1864/2000",
+     "notified": "2026-04-02",
+     "journal": "Valstybės žinios",
+     "journal_number": "74-2262",
+     "journal_date": "2000-09-06",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602211",
+     "title": "Lietuvos Respublikos civilinio proceso kodeksas Nr. IX-743 (suvestinė redakcija nuo 2023 01 01 iki 2023 12 31)",
+     "act_type": "Įstatymas",
+     "local_id": "IX-743/2002",
+     "notified": "2026-04-02",
+     "journal": "Valstybės žinios",
+     "journal_number": "36-1340",
+     "journal_date": "2002-04-06",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602212",
+     "title": "Lietuvos banko valdybos 2012 m. lapkričio 29 d. nutarimas Nr. 03-245 \"Dėl bendros vartojimo kredito kainos metinės normos apskaičiavimo tvarkos aprašo patvirtinimo\" (suvestinė redakcija nuo 2016-02-01)",
+     "act_type": "Įsakymas",
+     "local_id": "03-245/2012",
+     "notified": "2026-04-02",
+     "journal": "Valstybės žinios",
+     "journal_number": "140-7230",
+     "journal_date": "2012-12-05",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602747",
+     "title": "Lietuvos Respublikos vartojimo kredito įstatymo Nr. XI-1253 pakeitimo įstatymas Nr. XV-822",
+     "act_type": "Įstatymas",
+     "local_id": "XV-822/2026",
+     "notified": "2026-05-13",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2026-06936",
+     "journal_date": "2026-04-28",
+     "journal_pages": null
+    },
+    {
+     "country": "LT",
+     "celex": "72023L2225LTU_202602928",
+     "title": "Lietuvos banko valdybos 2026 m. gegužės 14 d. nutarimas Nr. 2026/03-53 „Dėl Lietuvos banko valdybos 2012 m. lapkričio 29 d. nutarimo Nr. 03-245 „Dėl Bendros vartojimo kredito kainos metinės normos skaičiavimo taisyklių patvirtinimo“ pakeitimo“",
+     "act_type": "Įsakymas",
+     "local_id": "2026/03-53/2026",
+     "notified": "2026-06-09",
+     "journal": "Teisės aktų registras",
+     "journal_number": "2026-08150",
+     "journal_date": "2026-05-14",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0086",
+     "country": "LT",
+     "title": "Lack of transposition of Directive 32023L2225 by Lithuania",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0088",
+     "country": "LU",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Luxemburg",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0088, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202607745",
+     "title": "Patērētāju tiesību aizsardzības likums",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2026-10-08",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "104/105",
+     "journal_date": "1999-04-01",
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202607752",
+     "title": "Ministru kabineta 2026. gada 15. septembra noteikumi Nr. 543 \"Grozījumi Ministru kabineta 2016. gada 25. oktobra noteikumos Nr. 691 \"Noteikumi par patērētāja kreditēšanu\"\"",
+     "act_type": null,
+     "local_id": "543",
+     "notified": "2026-10-08",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "182",
+     "journal_date": "2026-09-22",
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202607755",
+     "title": "Ministru kabineta 2026. gada 15. septembra noteikumi Nr. 542 \"Grozījumi Ministru kabineta 2016. gada 13. decembra noteikumos Nr. 772 \"Kredīta starpnieku un kredīta starpnieku pārstāvju reģistrācijas noteikumi\"\"",
+     "act_type": null,
+     "local_id": "542",
+     "notified": "2026-10-08",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "182",
+     "journal_date": "2026-09-22",
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202607756",
+     "title": "2026. gada 17. septembra likums \"Grozījumi Patērētāju tiesību aizsardzības likumā\"",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2026-10-08",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "189",
+     "journal_date": "2026-10-01",
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202608273",
+     "title": "Kredītinformācijas biroju likums",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2026-11-04",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "199",
+     "journal_date": "2014-10-08",
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202608274",
+     "title": "Civillikums",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2026-11-04",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "41",
+     "journal_date": null,
+     "journal_pages": null
+    },
+    {
+     "country": "LV",
+     "celex": "72023L2225LVA_202608275",
+     "title": "Patērētāju ārpustiesas strīdu risinātāju likums",
+     "act_type": "Likums",
+     "local_id": null,
+     "notified": "2026-11-04",
+     "journal": "Latvijas Vēstnesis",
+     "journal_number": "127",
+     "journal_date": "2015-07-02",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 3,
+   "measures_undated": 1,
+   "cases": [
+    {
+     "number": "INFR(2026)0096",
+     "country": "LV",
+     "title": " Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Latvia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0096, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "MT",
+     "celex": "72023L2225MLT_202602264",
+     "title": "Conduct of Business Rulebook- Rulebook for Credit Institutions Offering Retail Products and Services",
+     "act_type": "Administrative measures",
+     "local_id": null,
+     "notified": "2026-04-13",
+     "journal": "The Malta government gazette",
+     "journal_number": null,
+     "journal_date": "2025-11-20",
+     "journal_pages": null
+    },
+    {
+     "country": "MT",
+     "celex": "72023L2225MLT_202605154",
+     "title": "Banking Act (Consumer Credit) (Amendment) Regulations, 2026",
+     "act_type": "Regulation",
+     "local_id": null,
+     "notified": "2026-07-08",
+     "journal": "The Malta government gazette",
+     "journal_number": "21,682",
+     "journal_date": "2026-07-03",
+     "journal_pages": null
+    },
+    {
+     "country": "MT",
+     "celex": "72023L2225MLT_202605155",
+     "title": "Financial Institutions Act (Consumer Credit) Regulations, 2026",
+     "act_type": "Regulation",
+     "local_id": null,
+     "notified": "2026-07-08",
+     "journal": "The Malta government gazette",
+     "journal_number": "21,682",
+     "journal_date": "2026-07-03",
+     "journal_pages": null
+    },
+    {
+     "country": "MT",
+     "celex": "72023L2225MLT_202605156",
+     "title": "Consumer Credit Intermediaries (Admission) Regulations, 2026",
+     "act_type": "Regulation",
+     "local_id": null,
+     "notified": "2026-07-08",
+     "journal": "The Malta government gazette",
+     "journal_number": "21,682",
+     "journal_date": "2026-07-03",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 4,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0100",
+     "country": "MT",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Malta",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0100, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0108",
+     "country": "NL",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Netherlands",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0108, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0114",
+     "country": "PL",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Poland",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0114, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0122",
+     "country": "PT",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Portugal",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0122, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [],
+   "measures_after_directive": 0,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0131",
+     "country": "RO",
+     "title": "Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Romania",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": {
+      "edition": "2026-09-30",
+      "row": 15,
+      "claim": "Netranspunere",
+      "note_ro": "Măsurile naționale de transpunere vor fi adoptate.",
+      "stage_ro": "Etapa I a fazei precontencioase – punere în întârziere",
+      "deadline": null,
+      "decided_after": true,
+      "latest_edition": "2026-09-30",
+      "sources": [
+       {
+        "label": "MAE, Anexa nr. 2 la Raportul privind reprezentarea – 30 septembrie 2026",
+        "url": "https://www.mae.ro/sites/default/files/file/2026_files/pdf/raport_reprez_30_septembrie_anexa_2.pdf",
+        "retrieved": "2026-11-11"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0131, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-01-29",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604787",
+     "title": "Konsumenkreditlag (SFS 2026:1011)",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:1011",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1011",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604788",
+     "title": "Lag om ändring i kreditupplysningslagen (1973:1173) (SFS 2026:1056)",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:1056",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1056",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604789",
+     "title": "Lag om ändring i lagen (2005:59) om distansavtal och avtal utanför affärslokaler (SFS 2026:1018)",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:1018",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1018",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604790",
+     "title": "Lag om ändring i lagen (2016:1024) om verksamhet med bostadskrediter (SFS 2026:1022)",
+     "act_type": "Lag",
+     "local_id": "SFS 2026:1022",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1022",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604791",
+     "title": "Förordning om ändring i förordningen (2009:607) med instruktion för Konsumentverket (SFS 2026:1030)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1030",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1030",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604792",
+     "title": "Förordning om ändring i förordningen (2010:1855) om beräkning av effektiv ränta vid konsumentkrediter (SFS 2026:1031)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1031",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1031",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604793",
+     "title": "Förordning om ändring i förordningen (2010:1856) om formulär för förhandsinformation vid konsumentkrediter (SFS 2026:1032)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1032",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1032",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604794",
+     "title": "Förordning om ändring i förordningen (2016:1033) om verksamhet med bostadskrediter (SFS 2026:1034).",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1034",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1034",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604795",
+     "title": "Förordning om ändring i förordningen (2018:479) om näringsidkares upplysningsskyldighet vid marknadsföring av konsumentkrediter (SFS 2026:1036)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1036",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1036",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    },
+    {
+     "country": "SE",
+     "celex": "72023L2225SWE_202604798",
+     "title": "Förordning om ändring i förordningen (2023:910) med instruktion för Finansinspektionen (SFS 2026:1038)",
+     "act_type": "Förordning",
+     "local_id": "SFS 2026:1038",
+     "notified": "2026-06-30",
+     "journal": "Svensk författningssamling (SFS)",
+     "journal_number": "2026:1038",
+     "journal_date": "2026-06-10",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 10,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0136",
+     "country": "SE",
+     "title": "Lack of transposition of Directive 32023L2225 by Sweden",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-10-01",
+   "stage_kind": "non_communication",
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "SI",
+     "celex": "72023L2225SVN_202206742",
+     "title": "Zakon o varstvu potrošnikov",
+     "act_type": "Zakon",
+     "local_id": "2022-01-3083",
+     "notified": "2022-10-21",
+     "journal": "Uradni list RS",
+     "journal_number": "130/2022",
+     "journal_date": "2022-10-11",
+     "journal_pages": "9688-9729"
+    },
+    {
+     "country": "SI",
+     "celex": "72023L2225SVN_202600092",
+     "title": "Zakon o centralnem kreditnem registru (ZCKR-1)",
+     "act_type": "Akt",
+     "local_id": "2025-01-3385",
+     "notified": "2026-01-06",
+     "journal": "Uradni list RS",
+     "journal_number": "100/2025",
+     "journal_date": "2025-12-04",
+     "journal_pages": "11297-11309"
+    },
+    {
+     "country": "SI",
+     "celex": "72023L2225SVN_202608167",
+     "title": "Zakon o potrošniških kreditih (ZPotK-3)",
+     "act_type": "Akt",
+     "local_id": "2026-01-2460",
+     "notified": "2026-10-30",
+     "journal": "Uradni list RS",
+     "journal_number": "1800/2026",
+     "journal_date": "2026-10-29",
+     "journal_pages": "1-95"
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [
+    {
+     "number": "INFR(2026)0141",
+     "country": "SI",
+     "title": " Lack of transposition of Directive on credit agreements for consumers (2023/2225) by Slovenia",
+     "active": true,
+     "kind": "non_communication",
+     "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-01-29",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-10-01",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0141, 01.10.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "days_from_deadline": 374,
+   "measures": [
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_21908",
+     "title": "Zákon č. 483/2001 Z. z. o bankách a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": null,
+     "notified": "2004-01-16",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "193",
+     "journal_date": "2001-11-29",
+     "journal_pages": "5122-5164"
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_21926",
+     "title": "Zákon č. 40/1964 Zb. Občiansky zákonník",
+     "act_type": "Zákon",
+     "local_id": null,
+     "notified": "2004-01-20",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "19",
+     "journal_date": "1964-03-05",
+     "journal_pages": "201-246"
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_22287",
+     "title": "Zákon Národnej rady Slovenskej republiky č. 566/1992 Zb. o Národnej banke Slovenska",
+     "act_type": "Zákon",
+     "local_id": null,
+     "notified": "2004-03-10",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "113",
+     "journal_date": "1992-12-11",
+     "journal_pages": "3322-3329"
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_29642",
+     "title": "Zákon č. 365/2004 Z. z. o rovnakom zaobchádzaní v niektorých oblastiach a o ochrane pred diskrimináciou a o zmene a doplnení niektorých zákonov (antidiskriminačný zákon)",
+     "act_type": "Zákon",
+     "local_id": "365/2004",
+     "notified": "2004-07-07",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "153",
+     "journal_date": "2004-06-24",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_35751",
+     "title": "Zákon č. 747/2004 Z. z. o dohľade nad finančným trhom a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "747/2004",
+     "notified": "2005-03-02",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "304",
+     "journal_date": "2004-12-30",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_162721",
+     "title": "Zákon č. 186/2009 Z. z. o finančnom sprostredkovaní a finančnom poradenstve a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "186/2009",
+     "notified": "2009-06-26",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "71",
+     "journal_date": "2009-05-27",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_165233",
+     "title": "Zákon č. 492/2009 Z. z. o platobných službách a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "492/2009",
+     "notified": "2009-12-09",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "172",
+     "journal_date": "2009-12-01",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_233927",
+     "title": "Zákon č. 391/2015 Z. z. o alternatívnom riešení spotrebiteľských sporov a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "391/2015",
+     "notified": "2016-01-21",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": "107",
+     "journal_date": "2015-12-18",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_202506954",
+     "title": "Zákon č. 311/2025 Z. z. o ochrane spotrebiteľa pri finančných službách na diaľku a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "311/2025",
+     "notified": "2025-12-12",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2025-11-19",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_202507129",
+     "title": "Zákon č. 312/2025 Z. z. o spotrebiteľských úveroch a o iných úveroch a pôžičkách pre spotrebiteľov a o zmene a doplnení niektorých zákonov",
+     "act_type": "Zákon",
+     "local_id": "312/2025",
+     "notified": "2025-12-18",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2025-11-19",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_202507133",
+     "title": "Nariadenie vlády Slovenskej republiky č. 87/1995 Z. z., ktorým sa vykonávajú niektoré ustanovenia Občianskeho zákonníka",
+     "act_type": "Nariadenie",
+     "local_id": "87/1995",
+     "notified": "2025-12-18",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "1995-05-01",
+     "journal_pages": null
+    },
+    {
+     "country": "SK",
+     "celex": "72023L2225SVK_202507134",
+     "title": "Vyhláška Ministerstva financií Slovenskej republiky č. 353/2019 Z. z., ktorou sa ustanovuje vzor formulára s informáciami k sprostredkovaniu spotrebiteľského úveru",
+     "act_type": "Vyhláška",
+     "local_id": "353/2019",
+     "notified": "2025-12-18",
+     "journal": "Zbierka zákonov SR",
+     "journal_number": null,
+     "journal_date": "2019-11-07",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 2,
+   "measures_undated": 0,
+   "cases": [],
+   "sources": [
+    {
+     "label": "EUR-Lex, măsuri naționale de transpunere (32023L2225)",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32023L2225",
+     "retrieved": "2026-11-29"
+    },
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32023L2225)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2225",
+     "retrieved": "2026-11-29"
+    }
+   ]
+  }
+ ],
+ "delegated": []
+}

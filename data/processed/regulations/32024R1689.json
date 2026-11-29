@@ -1,0 +1,703 @@
+{
+ "regulation": {
+  "celex": "32024R1689",
+  "number": "2024/1689",
+  "official_ro": "Regulamentul (UE) 2024/1689",
+  "title_ro": "Regulamentul (UE) 2024/1689 al Parlamentului European și al Consiliului din 13 iunie 2024 de stabilire a unor norme armonizate privind inteligența artificială și de modificare a Regulamentelor (CE) nr. 300/2008, (UE) nr. 167/2013, (UE) nr. 168/2013, (UE) 2018/858, (UE) 2018/1139 și (UE) 2019/2144 și a Directivelor 2014/90/UE, (UE) 2016/797 și (UE) 2020/1828 (Regulamentul privind inteligența artificială) (Text cu relevanță pentru SEE)",
+  "short_name_ro": "Stabilirea unor norme armonizate privind inteligența artificială",
+  "title_in_english": false,
+  "kind": "regulation",
+  "eli": "http://data.europa.eu/eli/reg/2024/1689/oj",
+  "adopted": "2024-06-13",
+  "published_oj": "2024-07-12",
+  "in_force": "2024-08-01",
+  "valid_until": null,
+  "in_force_flag": true,
+  "areas": [
+   "13"
+  ],
+  "tracked": [
+   "deadline"
+  ],
+  "text_unavailable": null,
+  "text_too_large": null,
+  "summary": {
+   "text": "Stabilește reguli comune în UE pentru sistemele de inteligență artificială (IA), cu atât mai stricte cu cât riscul de a aduce prejudicii societății este mai mare. Sunt interzise practicile cu risc inacceptabil, precum generarea de materiale cu abuzuri sexuale asupra copiilor, iar sistemele cu grad ridicat de risc, cum sunt cele pentru recrutare, punctaje de credit sau aplicarea legii, au cerințe speciale. IA concepută să se dea drept om trebuie să informeze omul cu care interacționează, rezultatele IA generative trebuie marcate, iar încălcările se sancționează cu amenzi.",
+   "checked": "2026-11-15",
+   "sources": [
+    {
+     "label": "EUR-Lex, sinteza oficială a Regulamentului (UE) 2024/1689",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024R1689",
+     "retrieved": "2026-11-15"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "sinteza"
+  },
+  "deadlines": [
+   {
+    "date": "2027-08-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "111.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "111.3",
+    "amended_by": [],
+    "quote": "(3) Furnizorii de modele de IA de uz general care au fost introduse pe piață înainte de 2 august 2025 iau măsurile necesare pentru a se conforma obligațiilor prevăzute în prezentul regulament până la 2 august 2027.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2028-08-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "112.2",
+     "112.5",
+     "112.6",
+     "112.7"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "112.2",
+    "amended_by": [],
+    "quote": "(2) Până la 2 august 2028 și, ulterior, o dată la patru ani, Comisia evaluează următoarele aspecte și prezintă Parlamentului European și Consiliului un raport cu privire la acestea:",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2029-08-01",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "97.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2029-08-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "112.3"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "112.3",
+    "amended_by": [],
+    "quote": "(3) Până la 2 august 2029 și, ulterior, o dată la patru ani, Comisia prezintă Parlamentului European și Consiliului un raport privind evaluarea și revizuirea prezentului regulament.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2030-08-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "111.2"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "111.2",
+    "amended_by": [],
+    "quote": "În orice caz, furnizorii și implementatorii sistemelor de IA cu grad ridicat de risc destinate a fi utilizate de autoritățile publice iau măsurile necesare pentru a se conforma cerințelor și obligațiilor din prezentul regulament până la 2 august 2030.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2030-12-31",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "111.1"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "111.1",
+    "amended_by": [],
+    "quote": "(1) Fără a aduce atingere aplicării articolului 5, astfel cum se menționează la articolul 113 alineatul (3) litera (a), până la 31 decembrie 2030 se asigură conformitatea cu prezentul regulament a sistemelor de IA care sunt componente ale sistemelor informatice la scară largă instituite prin actele juridice enumerate în anexa X și care au fost introduse pe piață sau puse în funcțiune înainte de 2 august 2027.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   },
+   {
+    "date": "2031-08-02",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "112.13"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": "112.13",
+    "amended_by": [],
+    "quote": "(13) Până la 2 august 2031, Comisia efectuează o evaluare aplicării prezentului regulament și prezintă un raport referitor la aceasta Parlamentului European, Consiliului și Comitetului Economic și Social European, vizând primii ani de aplicare a prezentului regulament.",
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     },
+     {
+      "label": "EUR-Lex, textul regulamentului 32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+      "retrieved": "2026-11-29"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "EUR-Lex, informații despre document 32024R1689",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R1689",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "label": "EUR-Lex, textul regulamentului 32024R1689",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R1689",
+    "retrieved": "2026-11-29"
+   }
+  ]
+ },
+ "retrieved": "2026-11-29",
+ "scanned": "2026-11-26",
+ "cases_fetched": false,
+ "statuses": [
+  {
+   "country": "AT",
+   "name_ro": "Austria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BE",
+   "name_ro": "Belgia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "BG",
+   "name_ro": "Bulgaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CY",
+   "name_ro": "Cipru",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "CZ",
+   "name_ro": "Cehia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name_ro": "Germania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "DK",
+   "name_ro": "Danemarca",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EE",
+   "name_ro": "Estonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "EL",
+   "name_ro": "Grecia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name_ro": "Spania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FI",
+   "name_ro": "Finlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name_ro": "Franța",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HR",
+   "name_ro": "Croația",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "HU",
+   "name_ro": "Ungaria",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IE",
+   "name_ro": "Irlanda",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name_ro": "Italia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LT",
+   "name_ro": "Lituania",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LU",
+   "name_ro": "Luxemburg",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "LV",
+   "name_ro": "Letonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "MT",
+   "name_ro": "Malta",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name_ro": "Țările de Jos",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PL",
+   "name_ro": "Polonia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "PT",
+   "name_ro": "Portugalia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "RO",
+   "name_ro": "România",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SE",
+   "name_ro": "Suedia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SI",
+   "name_ro": "Slovenia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "country": "SK",
+   "name_ro": "Slovacia",
+   "stage": "due_no_action",
+   "stage_label_ro": "Fără procedură CE deschisă",
+   "stage_date": null,
+   "stage_kind": null,
+   "measures": [],
+   "cases": [],
+   "sources": [
+    {
+     "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024R1689)",
+     "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R1689",
+     "retrieved": "2026-11-26"
+    }
+   ]
+  }
+ ]
+}
