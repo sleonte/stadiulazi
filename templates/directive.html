@@ -239,6 +239,24 @@
           {% endif %}
           <p class="note">Numărul de acte nu decide stadiul: statele notifică și legi mai vechi.</p>
         </div>
+        {% if s.national_acts %}
+        <div class="sp-block" id="acte-mo">
+          <h4>Acte care spun că transpun directiva</h4>
+          <p>{% set n = s.national_acts | length %}{{ n | cate("act publicat", "acte publicate") }} în Monitorul Oficial {% if n == 1 %}spune{% else %}spun{% endif %}, în textul {% if n == 1 %}lui{% else %}lor{% endif %}, că {% if n == 1 %}transpune{% else %}transpun{% endif %} această directivă sau dispoziții ale ei, ori {% if n == 1 %}cuprinde{% else %}cuprind{% endif %} o asemenea frază a altui act. Fraza este citată cuvânt cu cuvânt, de pe Portalul legislativ al Ministerului Justiției.</p>
+          {% if n > 3 %}<details id="acte-mo-lista"><summary>Lista actelor</summary>{% endif %}
+          <ul class="measures national-acts">
+            {% for a in s.national_acts %}
+            <li><span class="muted">{{ a.journal_date | date_short }}</span> {{ a.title }}
+              <span class="journal">Monitorul Oficial al României nr. {{ a.journal_number }} · {% if a.notified %}EUR-Lex listează, pentru această directivă, o măsură notificată publicată în același număr al Monitorului Oficial{% else %}EUR-Lex nu listează, pentru această directivă, o măsură notificată publicată în acest număr al Monitorului Oficial{% endif %}</span>
+              <blockquote class="act-quote">„{{ a.quote }}”</blockquote>
+              <p class="src-line">{% if a.inserted %}Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el. {% endif %}<a href="{{ a.sources[0].url }}">Portalul legislativ</a>, preluat la {{ a.sources[0].retrieved | date_short }}</p>
+            </li>
+            {% endfor %}
+          </ul>
+          {% if n > 3 %}</details>{% endif %}
+          <p class="note">Ce spune un act despre el însuși nu arată dacă legislația României respectă integral și corect directiva; stadiul de mai sus vine numai din registrul Comisiei. Textul oficial este cel publicat în Monitorul Oficial.</p>
+        </div>
+        {% endif %}
         <p class="src-line">Surse: {{ src_links(s.sources) }} (preluate la {{ s.sources[0].retrieved | date_short }})</p>
       </article>
       {% endfor %}

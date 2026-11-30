@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from .models import (
     Case, CaseKind, CountryStatus, CourtRuling, Decision, DelegatedAct, Directive, DirectiveReport, LabelledDate, MaeClaim,
-    Measure, Milestone, Regulation, RegulationDeadline, RegulationReport, RegulationStatus, Sanction, Source, Stage,
+    Measure, NationalAct, Milestone, Regulation, RegulationDeadline, RegulationReport, RegulationStatus, Sanction, Source, Stage,
     Summary, TranspositionDate, UndatedReference,
 )
 
@@ -100,6 +100,7 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (CountryStatus, "measures_after_directive"): "masuri_publicate_de_la_data_reper",
     (CountryStatus, "measures_undated"): "masuri_fara_data_publicarii",
     (CountryStatus, "cases"): "proceduri",
+    (CountryStatus, "national_acts"): "acte_care_declara_transpunerea",
     (CountryStatus, "sources"): "surse",
 
     (Measure, "country"): "stat",
@@ -160,6 +161,17 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (MaeClaim, "decided_after"): "decizie_ce_dupa_editie",
     (MaeClaim, "latest_edition"): "ultima_editie",
     (MaeClaim, "sources"): "surse",
+
+    (NationalAct, "doc_id"): "id_portal_legislativ",
+    (NationalAct, "kind_ro"): "tip_act",
+    (NationalAct, "number"): "numar",
+    (NationalAct, "title"): "titlu",
+    (NationalAct, "journal_number"): "numar_monitor_oficial",
+    (NationalAct, "journal_date"): "data_monitor_oficial",
+    (NationalAct, "quote"): "fraza",
+    (NationalAct, "inserted"): "fraza_altui_act",
+    (NationalAct, "notified"): "acelasi_monitor_ca_o_masura_notificata",
+    (NationalAct, "sources"): "surse",
 
     (DelegatedAct, "celex"): "celex",
     (DelegatedAct, "title_ro"): "titlu",

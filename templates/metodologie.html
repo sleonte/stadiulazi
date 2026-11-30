@@ -21,6 +21,7 @@
       <li><a href="#termene">Termenele</a></li>
       <li><a href="#masuri">Măsurile notificate</a></li>
       <li><a href="#mae">Ce raportează MAE</a></li>
+      <li><a href="#acte-mo">Actele care spun că transpun o directivă</a></li>
       <li><a href="#curte">Curtea de Justiție și sumele</a></li>
       <li><a href="#comparatie">România față de celelalte state</a></li>
       <li><a href="#rezumate">Rezumatele directivelor și ale regulamentelor</a></li>
@@ -59,7 +60,7 @@
 
 <section aria-labelledby="surse">
   <h2 id="surse">De unde vin datele</h2>
-  <p>Datele sunt preluate automat din surse oficiale ale Uniunii Europene, la o rulare programată în fiecare zi. Textele directivelor{% if n_regs %}, ale regulamentelor urmărite{% endif %} și ale deciziilor Curții sunt preluate o singură dată{% if n_regs %} (textele regulamentelor, câte o sută pe zi, până sunt preluate toate){% endif %}. Păstrăm răspunsurile brute ale rulărilor, pentru ca un stadiu publicat să poată fi confruntat cu ce spunea sursa în acea zi.</p>
+  <p>Datele sunt preluate automat din surse oficiale ale Uniunii Europene și, pentru România, de pe Portalul legislativ al Ministerului Justiției, la o rulare programată în fiecare zi. Textele directivelor{% if n_regs %}, ale regulamentelor urmărite{% endif %} și ale deciziilor Curții sunt preluate o singură dată{% if n_regs %} (textele regulamentelor, câte o sută pe zi, până sunt preluate toate){% endif %}. Păstrăm răspunsurile brute ale rulărilor, pentru ca un stadiu publicat să poată fi confruntat cu ce spunea sursa în acea zi.</p>
   <dl class="stage-defs">
     <div>
       <dt><a href="https://publications.europa.eu/webapi/rdf/sparql">EUR-Lex, prin depozitul Cellar</a> al Oficiului pentru Publicații al UE</dt>
@@ -72,6 +73,10 @@
     <div>
       <dt>Deciziile Curții de Justiție a UE, tot din Cellar</dt>
       <dd>Hotărârea sau ordonanța din fiecare cauză sesizată de Comisie: data, identificatorul ECLI și, pentru cauzele României, textul în română al dispozitivului.</dd>
+    </div>
+    <div>
+      <dt><a href="https://legislatie.just.ro/">Portalul legislativ</a> al Ministerului Justiției, prin serviciul lui web</dt>
+      <dd>Numai pentru România: actele publicate în Monitorul Oficial care pomenesc numărul unei directive urmărite, cu titlul, numărul și data Monitorului Oficial; vezi <a href="#acte-mo">mai jos</a>.</dd>
     </div>
   </dl>
   <p>Legăm o procedură de directiva ei prin temeiul juridic din registrul Comisiei, adică prin numărul CELEX al directivei, nu după titlul cauzei. O cauză cu mai multe directive ca temei juridic apare la fiecare dintre ele.{% if n_refiled %} Excepția de la regulă este făcută de mână și semnalată pe pagina directivei: {{ n_refiled | cate("cauză trecută", "cauze trecute") }} în registru la o altă directivă decât cea la care trimit obiectul cauzei sau comunicatul Comisiei.{% endif %}</p>
@@ -145,6 +150,20 @@
   {% if mae %}<p class="src-line">Pe site: raportarea MAE pentru {{ mae.n_cases | cate("procedură", "proceduri") }}, din rapoartele cu situația între {{ mae.first | date_ro }} și {{ mae.latest | date_ro }}. Sursa: <a href="{{ mae.source.url }}">{{ mae.source.label }}</a> (preluat la {{ mae.source.retrieved | date_short }}) și edițiile anterioare, pe <a href="{{ mae.page }}">mae.ro</a>.</p>{% else %}<p class="src-line">Deocamdată paginile directivelor nu arată raportarea MAE.</p>{% endif %}
 </section>
 
+<section aria-labelledby="acte-mo">
+  <h2 id="acte-mo">Actele care spun că transpun o directivă</h2>
+  <p>Pentru fiecare directivă urmărită, căutăm pe Portalul legislativ actele românești al căror text conține numărul directivei, în fiecare formă în care îl scrie Monitorul Oficial (de exemplu „2024/825” și „2024/1.069”, cu punct la mii). În panoul României de pe pagina directivei arătăm numai actele care spun ele însele că o transpun.</p>
+  <ul class="method">
+    <li><strong>Regula.</strong> Arătăm un act când are o frază în care „prezenta” sau „prezentul” (lege, ordonanță, hotărâre, ordin…) este urmat de verbul „transpune” și în care directiva este primul act al Uniunii numit după verb, sau primul dintr-un element al unei liste. O directivă pomenită în același element după alt act („Directiva … de modificare a Directivei …”, „Decizia Consiliului … ca urmare a art. 16 din Directiva …”) nu este cea despre care actul spune că o transpune; nici una dintr-o frază cu „nu transpune”. Semnăturile de la sfârșitul actului nu intră în citat. Deciziile Curții Constituționale, ale Înaltei Curți și alte acte care doar citează legi sunt lăsate deoparte.</li>
+    <li><strong>Citim fraza, nu o interpretăm.</strong> O cităm cuvânt cu cuvânt (cu spațiile comasate; „[…]” unde o scurtăm). Când fraza este între ghilimele, urmează imediat după o formulă de modificare („cu următorul cuprins:”, „va avea următorul cuprins:”, „următoarea mențiune:”, „după cum urmează:”) sau după alta din același paragraf, stă într-un articol introdus între articolele altui act și vorbește despre o parte de act (capitol, titlu, articol…) („Articolul 40^10 … Dispozițiile prezentului capitol”) ori numește alt fel de act decât cel în care apare („Prezenta ordonanță” într-o lege), fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el. Scriem asta lângă citat. „Cu modificările aduse prin prezenta ordonanță” nu face din act subiectul frazei.</li>
+    <li><strong>Nu este o evaluare.</strong> Ce spune un act despre el însuși nu arată dacă legislația României respectă integral și corect directiva; asta o evaluează Comisia. Stadiul vine numai din registrul ei.</li>
+    <li><strong>Comparația cu EUR-Lex.</strong> Lângă fiecare act scriem dacă EUR-Lex listează, pentru acea directivă, o măsură notificată de România publicată în același număr al Monitorului Oficial: același număr (fără să ținem seama de „bis”, pe care portalul nu îl scrie) și aceeași dată, cu o zi diferență îngăduită, cât apare uneori între cele două surse. Comparăm numai numărul Monitorului Oficial, nu actul însuși: într-un număr pot fi publicate mai multe acte. Un act care nu apare acolo poate fi încă nenotificat, notificat pentru altă directivă sau notificat sub altă formă.</li>
+    <li><strong>Absența nu înseamnă nimic.</strong> Când nu găsim niciun act, nu scriem nimic: numărul unei directive poate fi scris în mai multe feluri, iar un act o poate transpune fără să o spună într-o frază pe care regula o recunoaște.</li>
+    <li><strong>Textul oficial este cel din Monitorul Oficial.</strong> Portalul legislativ este o sursă oficială a Ministerului Justiției, dar forma autentică a unui act este cea publicată în Monitorul Oficial.</li>
+    <li><strong>Cât de des.</strong> Directivele urmărite printr-un termen sunt căutate în fiecare zi, cele urmărite numai printr-o procedură deschisă (în general, directive mai vechi, cu multe acte) o dată pe săptămână. O rulare întreabă portalul în jur de 20 de minute: după ele nu mai începe o pagină nouă de rezultate, dar o termină pe cea începută; ce rămâne se întreabă la rularea următoare. Până atunci, ca și când portalul nu răspunde, păstrăm rezultatul anterior, cu ziua lui.</li>
+  </ul>
+</section>
+
 <section aria-labelledby="curte">
   <h2 id="curte">Curtea de Justiție și sumele</h2>
   <p>Când Comisia sesizează Curtea, registrul ei dă numărul cauzei. Cu acest număr căutăm în EUR-Lex decizia Curții: hotărârea, ordonanța sau comunicarea că a fost radiată cauza.</p>
@@ -211,7 +230,7 @@
   <ul class="method">
     <li><strong>Dacă o directivă este transpusă complet și corect.</strong> „{{ labels["due_no_action"] }}” și „{{ labels["case_closed"] }}” nu sunt o confirmare: înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</li>
     <li><strong>Procedurile pe care registrul nu le leagă de o directivă urmărită.</strong> Unele cauze sunt încadrate de Comisie la un regulament, la un articol din tratate sau la un act de modificare.{% if n_regs %} Cele încadrate la un regulament urmărit apar pe pagina regulamentului, nu la vreo directivă. Verificarea săptămânală întreabă registrul doar despre regulamentele în vigoare și cele delegate, așa că o procedură deschisă la un regulament care nu este delegat și nu este marcat în EUR-Lex ca fiind în vigoare (abrogat, încă neintrat în vigoare sau încă nemarcat, în primele zile după publicare) apare numai dacă statele au notificat măsuri naționale pentru el.{% endif %} Fără ca directiva să figureze ca temei juridic, nu le putem atribui automat unei directive decât ghicind după titlu, ceea ce nu facem; singurele excepții sunt corecturile de mână descrise mai sus. De aceea paginile directivelor și ale regulamentelor arată mai puține proceduri ale României decât are registrul în total{% if state_page %}; toate sunt însă pe pagina <a href="{{ root }}proceduri/">Proceduri</a>, fără legătură cu o directivă acolo unde registrul nu o face{% endif %}.</li>
-    <li><strong>Ce se întâmplă în România înainte de notificare.</strong> Proiectele de lege din Parlament și actele adoptate, dar încă necomunicate Comisiei, nu sunt urmărite automat.</li>
+    <li><strong>Ce se întâmplă în România înainte de adoptare.</strong> Proiectele de lege din Parlament și proiectele Guvernului nu sunt urmărite automat. Dintre actele adoptate, dar încă necomunicate Comisiei, arătăm numai pe cele care spun ele însele că transpun directiva (<a href="#acte-mo">mai sus</a>).</li>
     <li><strong>Ce nu a publicat încă sursa.</strong> O decizie a Comisiei sau o măsură notificată apare pe site după ce apare în registrul ei. Data preluării este scrisă pe fiecare pagină.</li>
     <li><strong>Tot ce s-a plătit efectiv.</strong> Nu am găsit o sursă oficială care să publice sistematic plățile pe cauze; arătăm o plată doar unde am găsit o sursă pentru ea.</li>
     <li><strong>Starea cauzelor aflate pe rolul Curții</strong>, pentru care nu avem o sursă pe care să o putem prelua automat.</li>
@@ -236,7 +255,7 @@
 <section aria-labelledby="refolosire">
   <h2 id="refolosire">Date deschise și citare</h2>
   <p>Datele din spatele fiecărei pagini se pot descărca: <a href="{{ root }}date/toate.csv">toate directivele și toate statele (CSV)</a> și, de pe pagina fiecărei directive, fișierul ei CSV și JSON, cu sursele fiecărui stadiu.{% if n_regs %} Pentru regulamente: <a href="{{ root }}date/regulamente.csv">toate regulamentele și toate statele (CSV)</a>, <a href="{{ root }}date/regulamente-termene.csv">toate termenele lor (CSV)</a> și, de pe pagina fiecărui regulament, fișierul lui CSV și JSON.{% endif %}{% if state_page %} Toate procedurile împotriva României: <a href="{{ root }}date/proceduri-romania.csv">CSV</a>.{% endif %} Textele scrise pentru site și datele deschise pot fi refolosite sub licența <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>: cu menționarea sursei și a licenței și cu indicarea modificărilor.</p>
-  <p>Datele provin din EUR-Lex, din registrul Comisiei Europene și din deciziile Curții de Justiție a UE (© Uniunea Europeană), iar raportarea MAE din rapoartele publicate pe mae.ro; toate rămân supuse condițiilor de refolosire ale surselor lor; pentru documentele Comisiei, acestea sunt stabilite prin <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011D0833">Decizia 2011/833/UE</a>. Proiectul este independent: nu este afiliat niciunei instituții a Uniunii Europene și nici Guvernului României.</p>
+  <p>Datele provin din EUR-Lex, din registrul Comisiei Europene și din deciziile Curții de Justiție a UE (© Uniunea Europeană), raportarea MAE din rapoartele publicate pe mae.ro, iar actele românești de pe Portalul legislativ al Ministerului Justiției; toate rămân supuse condițiilor de refolosire ale surselor lor; pentru documentele Comisiei, acestea sunt stabilite prin <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011D0833">Decizia 2011/833/UE</a>. Proiectul este independent: nu este afiliat niciunei instituții a Uniunii Europene și nici Guvernului României.</p>
   <p>Pentru citare, numiți sursa primară și data: „după registrul Comisiei Europene și EUR-Lex, date preluate la {{ retrieved | date_ro }} ({{ site_name }}, {{ "" | site_address }})”. Pe pagina fiecărei directive, tabelul pe state are legătura către sursa fiecărui stadiu. Cifrele principale, în propoziții de citat cu sursa lor, sunt pe pagina <a href="{{ root }}presa/">Pentru presă</a>.</p>
 </section>
 {% endblock %}

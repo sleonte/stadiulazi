@@ -642,3 +642,25 @@ def test_alert_text_breaks_references_and_entities():
     from pipeline import changes
     out = changes._safe("see #12 and &#64;someone")
     assert "#12" not in out and "&#64;" not in out
+
+
+def test_romanian_acts_that_say_they_transpose_are_compared(ccd2):
+    """Actele din Monitorul Oficial (legislatie.py): noi, dispărute, ajunse printre măsurile notificate; numai când
+    ambele rulări au întrebat Portalul legislativ."""
+    act = {"doc_id": "7", "kind_ro": "LEGE", "number": "1", "title": "LEGE nr. 1", "journal_number": "845",
+           "journal_date": "2026-10-07", "quote": "q", "inserted": False, "notified": False,
+           "sources": [{"label": "x", "url": "https://legislatie.just.ro/Public/DetaliiDocument/7", "retrieved": "2026-11-30"}]}
+
+    def snap(acts, asked=("32023L2225",)):
+        r = copy.deepcopy(ccd2)
+        _status(r, "RO")["national_acts"] = acts
+        return changes.snapshot(DAY, [r], [], None, None, None, None, national_asked=list(asked) if asked else None)
+
+    empty, one = snap([]), snap([act])
+    found = changes.diff(empty, one)
+    assert [c["kind"] for c in found] == ["national_act_new"] and changes.alerting(found[0])
+    assert "NU listează nicio măsură notificată" in changes.line(found[0])
+    assert [c["kind"] for c in changes.diff(one, empty)] == ["national_act_gone"]
+    assert [c["kind"] for c in changes.diff(one, snap([{**act, "notified": True}]))] == ["national_act_notified"]
+    # O rulare fără răspunsul portalului nu face actele să pară dispărute.
+    assert changes.diff(one, snap([], asked=None)) == []

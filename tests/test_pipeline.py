@@ -1051,7 +1051,7 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
     # au un rând de sursă (celelalte descriu site-ul însuși).
     anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
-    assert len(anchors) == 13 and all(f'<h2 id="{a}">' in html for a in anchors)
+    assert len(anchors) == 14 and all(f'<h2 id="{a}">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
         section = html.split(f'<h2 id="{a}">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> \((preluat|verificat) la \d\d\.\d\d\.\d{4}\)', section), a
@@ -2697,3 +2697,26 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
     for page in ("presa/index.html", "metodologie/index.html"):
         assert f"({name}, stadiulazi.ro)”" in (site / page).read_text(), page
     assert f"({name}, stadiulazi.ro/presa)." in (site / "presa" / "index.html").read_text()  # textele de copiat
+
+
+def test_directive_page_quotes_romanian_acts_that_say_they_transpose(raw, statuses):
+    """Actele din Monitorul Oficial (legislatie.py): numai în panoul României, cu fraza citată, sursa, comparația cu
+    EUR-Lex și nota că nu decid stadiul; fără acte, blocul lipsește."""
+    from pipeline.models import NationalAct, Source
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    report = _home_report(raw, statuses)
+    render = lambda r: build._env().get_template("directive.html").render(root="../../", **build._context(r, glossary, {}))
+    assert 'id="acte-mo"' not in render(report)
+    ro = next(s for s in report.statuses if s.country == "RO")
+    ro.national_acts = [NationalAct(
+        doc_id="300001", kind_ro="LEGE", number="1", title="LEGE nr. 1 din 2 ianuarie 2026", journal_number="845",
+        journal_date=date(2026, 10, 7), quote="Prezenta lege transpune Directiva (UE) 2023/2225.", inserted=True,
+        sources=[Source(label="Portalul legislativ", url="https://legislatie.just.ro/Public/DetaliiDocument/300001",
+                        retrieved=date(2026, 11, 30))])]
+    html = render(report)
+    block = html.split('id="acte-mo"', 1)[1].split("</article>", 1)[0]
+    assert html.count('id="acte-mo"') == 1 and 'id="stat-RO"' in html.split('id="acte-mo"', 1)[0].rsplit("<article", 1)[1]
+    assert "„Prezenta lege transpune Directiva (UE) 2023/2225.”" in block and "nr. 845" in block
+    assert "EUR-Lex nu listează, pentru această directivă, o măsură notificată publicată în acest număr" in block and "Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el." in block
+    assert 'href="https://legislatie.just.ro/Public/DetaliiDocument/300001"' in block and "preluat la 30.11.2026" in block
+    assert "registrul Comisiei" in block and "transpus" not in block

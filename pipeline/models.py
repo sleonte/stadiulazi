@@ -133,6 +133,23 @@ class MaeClaim(BaseModel):
     sources: Sources
 
 
+class NationalAct(BaseModel):
+    """Un act publicat în Monitorul Oficial care spune, în textul lui, că transpune directiva (pipeline/legislatie.py,
+    Portalul legislativ al Ministerului Justiției). Fraza actului, citată; nu stabilește niciodată stadiul și nu
+    spune că directiva este transpusă."""
+
+    doc_id: str  # numărul documentului pe Portalul legislativ (legislatie.just.ro/Public/DetaliiDocument/<doc_id>)
+    kind_ro: str  # tipul actului, cum îl dă portalul: "LEGE", "ORDONANȚĂ DE URGENȚĂ"
+    number: str
+    title: str  # titlul complet, cum îl dă portalul
+    journal_number: str  # numărul Monitorului Oficial, Partea I: "845", "163 bis"
+    journal_date: date
+    quote: str  # fraza actului, cuvânt cu cuvânt (spațiile comasate; „[…]” unde e scurtată)
+    inserted: bool = False  # fraza este a altui act: actul o introduce în textul aceluia sau o reproduce (legislatie.declarations)
+    notified: bool = False  # o măsură notificată (Cellar) este în același număr al Monitorului Oficial (legislatie.same_journal)
+    sources: Sources
+
+
 class Case(BaseModel):
     number: str  # INFR(2026)0131
     country: str
@@ -303,6 +320,9 @@ class CountryStatus(BaseModel):
     measures_after_directive: int | None = None
     measures_undated: int = 0  # acte pentru care EUR-Lex nu dă nicio dată a publicării
     cases: list[Case]  # toate procedurile statului pentru această directivă, de orice tip, de la cea mai veche
+    # Numai România: actele din Monitorul Oficial care spun că transpun directiva (legislatie.py), după data
+    # Monitorului Oficial. Separate de măsurile notificate; nu decid niciodată stadiul.
+    national_acts: list[NationalAct] = []
     sources: Sources
 
 

@@ -23,7 +23,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from . import build, cellar, changes, content, court, images, mae, texts, themis
+from . import build, cellar, changes, content, court, images, legislatie, mae, texts, themis
 from .countries import EU27
 from .models import (DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
                      Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
@@ -196,10 +196,33 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         if new_rulings:
             print(f"decizii ale Curții arhivate pentru prima dată: {len(new_rulings)}")
 
+        # Actele din Monitorul Oficial care spun că transpun o directivă urmărită (decizia proprietarului din
+        # 2026-11-30): Portalul legislativ. Nu oprește niciodată rularea; ce nu se poate întreba azi își
+        # păstrează rezultatul din arhiva anterioară.
+        try:
+            bulk["legislatie_ro"] = legislatie.fetch(client, select(bulk, day), day, _previous_legislatie())
+        except Exception:  # noqa: BLE001 - fetch nu ridică; aceasta e numai plasa de siguranță
+            print("Portalul legislativ: preluarea a eșuat; actele lui lipsesc din această rulare:")
+            traceback.print_exc(file=sys.stdout)
+
     _write(RAW / day.isoformat() / REGISTRY, bulk)
     for celex, data in per_celex.items():
         _write(RAW / day.isoformat() / celex, data)
     return bulk, per_celex
+
+
+def _previous_legislatie() -> dict | None:
+    """Cea mai nouă arhivă a Portalului legislativ (legislatie.py), oricât de veche."""
+    days = sorted(p for p in RAW.iterdir() if (p / REGISTRY / "legislatie_ro.json").exists()) if RAW.exists() else []
+    for day_dir in reversed(days):  # o arhivă care nu se poate citi se sare: se folosește cea dinaintea ei
+        try:
+            archive = json.loads((day_dir / REGISTRY / "legislatie_ro.json").read_text())
+        except (OSError, ValueError) as e:
+            print(f"{day_dir.name}: arhiva Portalului legislativ nu se poate citi ({type(e).__name__}); se sare")
+            continue
+        if isinstance(archive, dict):
+            return archive
+    return None
 
 
 def _watch_titles(client: httpx.Client, links: dict, proposals: dict, day: date) -> tuple[dict, dict]:
@@ -905,7 +928,8 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         links, proposals, titles, relations = watch(bulk)
         new = changes.snapshot(
             day, [r.model_dump(mode="json") for r in reports], [r.model_dump(mode="json") for r in regulations],
-            record.model_dump(mode="json") if record else None, links, proposals, titles, relations)
+            record.model_dump(mode="json") if record else None, links, proposals, titles, relations,
+            national_asked=legislatie.complete(bulk.get("legislatie_ro")) if bulk.get("legislatie_ro") else None)
         # Întâi se păstrează ce lipsește: la a doua rulare din aceeași zi, a cărei monitorizare a eșuat,
         # monitorizarea zilei (de la prima ei rulare) se compară totuși cu ziua precedentă.
         changes.carry_over(latest, new)
@@ -930,6 +954,25 @@ def check_directive_count(n: int) -> None:
     previous = len(list(PROCESSED.glob("3*.json"))) if PROCESSED.exists() else 0
     if previous > 1 and n < previous * MIN_SHARE_OF_PREVIOUS:
         raise ValueError(f"directive la această rulare: {n}, la cea anterioară: {previous}; datele Cellar par incomplete")
+
+
+def attach_national_acts(celex: str, statuses: list, archive: dict | None) -> None:
+    """Pune pe situația României actele din Monitorul Oficial care spun că transpun directiva (legislatie.py) și
+    tipărește, pentru cel care întreține proiectul, unul publicat într-un număr al Monitorului Oficial în care Cellar nu
+    are nicio măsură notificată pentru directivă."""
+    acts, notes = legislatie.acts(archive, celex)
+    for note in notes:
+        print(note)
+    for status in statuses:
+        if status.country != "RO":
+            continue
+        status.national_acts = acts
+        for act in acts:
+            act.notified = legislatie.notified(act, status.measures)
+            if not act.notified:
+                print(f"{celex}: publicat, fără măsură notificată în același MO: {act.kind_ro} {act.number} (MO nr. "
+                      f"{act.journal_number} din {act.journal_date}) spune că transpune directiva, dar EUR-Lex nu listează "
+                      "pentru ea nicio măsură notificată în acest număr al Monitorului Oficial")
 
 
 def main() -> None:
@@ -987,9 +1030,10 @@ def main() -> None:
                 if d.court_case:
                     d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
         mae.attach(cases, celex, mae_index, mae_seen, mae_latest, mae_mismatched)
+        statuses = all_statuses(directive, measures, cases, day)
+        attach_national_acts(celex, statuses, bulk.get("legislatie_ro"))
         reports.append(
-            DirectiveReport(directive=directive, retrieved=day, statuses=all_statuses(directive, measures, cases, day),
-                            delegated=delegated.get(celex, []))
+            DirectiveReport(directive=directive, retrieved=day, statuses=statuses, delegated=delegated.get(celex, []))
         )
 
     for line in mae.report_lines(mae_index, mae_seen, mae_mismatched):

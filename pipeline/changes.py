@@ -90,6 +90,16 @@ def _act(report: dict, kind: str) -> dict:
                 "stage": s["stage"],
                 "cases": {c["number"]: _case(c) for c in s.get("cases", [])},
                 "measures": sorted(m["celex"] for m in s.get("measures", [])),
+                # Numai România: actele din Monitorul Oficial care spun că transpun directiva (legislatie.py).
+                "national_acts": {
+                    a["doc_id"]: {
+                        "title": a["title"][:200],
+                        "journal": f"{a['journal_number']} din {a['journal_date']}",
+                        "notified": a.get("notified", False),
+                        "url": a["sources"][0]["url"],
+                    }
+                    for a in s.get("national_acts", [])
+                },
             }
             for s in report["statuses"]
         },
@@ -111,11 +121,12 @@ def _delegated(report: dict) -> dict[str, dict]:
 
 def snapshot(day: date, directives: list[dict], regulations: list[dict], state: dict | None,
              links: list[dict] | None, proposals: dict[str, dict] | None, titles: dict[str, str] | None = None,
-             relations: list[str] | None = None) -> dict:
+             relations: list[str] | None = None, national_asked: list[str] | None = None) -> dict:
     """Instantaneul rulării. `directives` și `regulations` sunt rapoarte serializate ca JSON
     (model_dump(mode="json")); `state`, înregistrarea tuturor procedurilor împotriva României, serializată
     la fel; None pentru ce îi lipsește acestei rulări. `relations`: relațiile despre care a întrebat
-    monitorizarea (implicit: cellar.LINK_RELATIONS). Un regulament delegat care are și pagina lui de
+    monitorizarea (implicit: cellar.LINK_RELATIONS). `national_asked`: directivele pentru care există un
+    răspuns al Portalului legislativ (legislatie.py); None când arhiva nu îl are. Un regulament delegat care are și pagina lui de
     regulament se păstrează ca regulament."""
     acts = {r["directive"]["celex"]: _act(r, "directive") for r in directives}
     acts |= {r["regulation"]["celex"]: _act(r, "regulation") for r in regulations}
@@ -140,6 +151,7 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
         # arătate sub o directivă.
         "watch_acts": sorted(c for c, a in acts.items() if a["kind"] != "delegated") if links is not None else None,
         "relations": sorted(cellar.LINK_RELATIONS if relations is None else relations) if links is not None else None,
+        "national_asked": sorted(national_asked) if national_asked is not None else None,
     }
 
 
@@ -345,6 +357,26 @@ def _act_changes(celex: str, old: dict, new: dict, old_known: dict[str, dict], n
     return out
 
 
+def _national_changes(celex: str, old: dict, new: dict) -> list[dict]:
+    out = []
+    for country in sorted(set(old["states"]) | set(new["states"])):
+        o = old["states"].get(country, {}).get("national_acts") or {}
+        n = new["states"].get(country, {}).get("national_acts") or {}
+        for doc in sorted(set(n) - set(o), key=int):
+            a = n[doc]
+            out.append(_change("national_act_new", a["url"], act=celex, country=country, doc=doc, title=a["title"],
+                               journal=a["journal"], notified=a["notified"]))
+        for doc in sorted(set(o) - set(n), key=int):
+            a = o[doc]
+            out.append(_change("national_act_gone", a["url"], act=celex, country=country, doc=doc, title=a["title"],
+                               journal=a["journal"]))
+        for doc in sorted(set(o) & set(n), key=int):
+            if o[doc]["notified"] != n[doc]["notified"]:
+                out.append(_change("national_act_notified", n[doc]["url"], act=celex, country=country, doc=doc,
+                                   title=n[doc]["title"], journal=n[doc]["journal"], notified=n[doc]["notified"]))
+    return out
+
+
 def _open_cases(act: dict) -> list[str]:
     return sorted(f"{country} {number} {c['stage']}" for country, s in act["states"].items()
                   for number, c in s["cases"].items() if c["active"])
@@ -395,6 +427,11 @@ def diff(base: dict | None, new: dict) -> list[dict]:
     both = set(old_acts) & set(new_acts)
     for celex in sorted(both):
         out += _act_changes(celex, old_acts[celex], new_acts[celex], old_known, new_known)
+    # Actele românești care spun că transpun o directivă: numai pentru directivele pentru care ambele rulări au
+    # un răspuns al Portalului legislativ (altfel, o arhivă fără el ar arăta toate actele drept dispărute).
+    asked = set(base.get("national_asked") or []) & set(new.get("national_asked") or [])
+    for celex in sorted(asked & both):
+        out += _national_changes(celex, old_acts[celex], new_acts[celex])
 
     # Toate procedurile împotriva României pe care actele de mai sus nu le acoperă: articole din tratate,
     # acte nelegate, procedurile unui act care intră în listă sau iese din ea azi și o procedură mutată la
@@ -511,6 +548,14 @@ def line(c: dict) -> str:
             return f"{where}: {c['case']} decizia Curții {c['ruling']} este în Cellar{ro}"
         case "court_ruling_gone":
             return f"{where}: {c['case']} decizia Curții {c['ruling']} nu se mai găsește în Cellar{ro}"
+        case "national_act_new":
+            flag = "" if c["notified"] else "; EUR-Lex NU listează nicio măsură notificată în acest număr al MO"
+            return f"{where}: act nou în Monitorul Oficial care spune că transpune directiva: {c['title'][:150]} (MO nr. {c['journal']}){flag}{ro}"
+        case "national_act_gone":
+            return f"{where}: Portalul legislativ nu mai dă actul care spunea că transpune directiva: {c['title'][:150]} (MO nr. {c['journal']}){ro}"
+        case "national_act_notified":
+            state = "listează acum" if c["notified"] else "nu mai listează"
+            return f"{where}: EUR-Lex {state} o măsură notificată în același număr al MO ca actul {c['title'][:150]} (MO nr. {c['journal']}){ro}"
         case "measures_added" | "measures_removed":
             verb = "noi" if c["kind"] == "measures_added" else "eliminate"
             return f"{where}: măsuri notificate {verb}: {c['count']}{ro}"
@@ -545,6 +590,8 @@ GROUPS = [
     ("Comisia și Curtea", {"stage", "case_new", "case_listed", "case_unlisted", "decision", "decision_gone", "court_case", "case_closed",
                            "case_reopened", "case_kind", "case_gone", "court_ruling", "court_ruling_gone"}),
     ("Măsuri notificate", {"measures_added", "measures_removed"}),
+    ("Acte românești care spun că transpun o directivă (Portalul legislativ)",
+     {"national_act_new", "national_act_gone", "national_act_notified"}),
 ]
 assert len(set().union(*(k for _, k in GROUPS))) == sum(len(k) for _, k in GROUPS)
 
@@ -634,7 +681,8 @@ def _safe(text: str) -> str:
 # Singurele legături dintr-o alertă: paginile pe care le construiește acest modul (EUR-Lex, OEIL,
 # registrul Comisiei), fără niciun caracter care ar putea încheia legătura Markdown. Orice altceva se
 # arată fără legătură.
-ALERT_URL = re.compile(r"https://(eur-lex\.europa\.eu|oeil\.europarl\.europa\.eu|ec\.europa\.eu)/[A-Za-z0-9/?=&%:.,_~+-]*")
+ALERT_URL = re.compile(r"https://(eur-lex\.europa\.eu|oeil\.europarl\.europa\.eu|ec\.europa\.eu)/[A-Za-z0-9/?=&%:.,_~+-]*"
+                       r"|https://legislatie\.just\.ro/Public/DetaliiDocument/\d+")
 
 
 def _alert_url(url: str | None) -> str | None:
