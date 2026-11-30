@@ -8,7 +8,7 @@
 // Setările Worker-ului (făcute în panoul Cloudflare; pașii sunt în README.md, „Declanșatorul”):
 //   GITHUB_REPO   variabilă text: proprietarul și numele repo-ului, „<proprietar>/<repo>”
 //   GITHUB_TOKEN  secret: un token fine-grained numai pentru acel repo, cu „Actions: Read and write”
-//   Cron Triggers: „17 3 * * *” și „17 6 * * *” (UTC)
+//   Cron Triggers: „47 11 * * *” și „47 13 * * *” (UTC; de ce la aceste ore: comentariul din daily.yml)
 //
 // Worker-ul nu răspunde la cereri HTTP: nu are handler `fetch`, iar adresele workers.dev și Preview URLs
 // se opresc din setări. Un eșec nu anunță pe nimeni: se vede în Cron Events și în Workers Logs.
