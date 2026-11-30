@@ -29,7 +29,16 @@ on:
     - cron: "17 6 * * *"
     - cron: "17 9 * * *"
     - cron: "17 12 * * *"
+    # Declanșatorul din worker/trigger.js (un Worker Cloudflare cu Cron Trigger, la 03:17 și 06:17 UTC,
+    # adăugat la 2026-11-30) cere pornirea rulării zilei ca rulare manuală cu `scheduled: true`;
+    # programările de mai sus rămân ca rezervă. După mutarea repo-ului, la 2026-11-29, niciuna dintre ele
+    # nu pornise la 2026-11-30 până la 13:18 UTC.
   workflow_dispatch:
+    inputs:
+      scheduled:
+        description: "Tratează rularea ca pe una programată: se oprește dacă datele de azi sunt deja salvate"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -45,10 +54,12 @@ concurrency:
 
 jobs:
   # O rulare programată nu face nimic când datele de azi sunt deja pe ramura `data`: ultimul ei commit
-  # este "Datele din <zi>" de azi, al lui save-state. O rulare manuală rulează mereu, la fel și una
-  # programată când verificarea însăși eșuează. (O rulare manuală în așteptare, pusă la coadă în spatele
-  # uneia care rulează, este înlocuită de o programare ulterioară, fiindcă GitHub ține o singură rulare
-  # în așteptare pe grup de concurență: pornește-o din nou după aceea.)
+  # este "Datele din <zi>" de azi, al lui save-state. La fel o rulare manuală cu `scheduled: true`, cum o
+  # pornește declanșatorul din worker/trigger.js. O rulare manuală fără `scheduled: true` rulează mereu,
+  # la fel și una programată când verificarea însăși eșuează. (O rulare manuală în așteptare, pusă la
+  # coadă în spatele uneia care rulează, este înlocuită de o programare ulterioară sau de o pornire a
+  # declanșatorului, fiindcă GitHub ține o singură rulare în așteptare pe grup de concurență: pornește-o
+  # din nou după aceea.)
   due:
     name: Verifică dacă datele de azi sunt salvate
     runs-on: ubuntu-24.04
@@ -63,9 +74,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
+          SCHEDULED: ${{ inputs.scheduled }}
         run: |
           day=$(date -u +%F)
-          if [ "$EVENT" = schedule ] && [ "$(gh api "repos/$GH_REPO/commits/data" --jq .commit.message)" = "Datele din $day" ]; then
+          if { [ "$EVENT" = schedule ] || [ "$SCHEDULED" = true ]; } && [ "$(gh api "repos/$GH_REPO/commits/data" --jq .commit.message)" = "Datele din $day" ]; then
             echo "datele de azi ($day) sunt deja salvate: nimic de făcut"
             echo "run=false" >> "$GITHUB_OUTPUT"
           else

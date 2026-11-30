@@ -19,7 +19,7 @@ fi
 mkdir -p "$dest"
 
 ALLOW=(
-  pipeline templates static content tests scripts .github
+  pipeline templates static content tests scripts worker/trigger.js .github
   pyproject.toml uv.lock .python-version .gitignore
   README.md PRODUCT.md DESIGN.md .impeccable/design.json
   LICENSE LICENSE-content NOTICE SECURITY.md CONTRIBUTING.md
