@@ -751,14 +751,192 @@ def test_home_data_blob_has_one_record_per_directive(raw, statuses):
     assert text == '{"x":"\\u003cș\\u003e\\u0026"}'  # UTF-8 păstrat, blocul nu se poate închide înainte de vreme
 
 
-def test_home_page_squares_carry_text_and_never_say_transpus(raw, statuses):
-    html = build.render_home(build._env(), [_home_report(raw, statuses)], {})
-    squares = html.split('<a class="sq ')[1:]
-    assert len(squares) == 1 and all('<span class="sr-only">' in sq for sq in squares)
-    assert "Creditele de consum (2023/2225), termen 20.11.2025, România: Aviz motivat" in squares[0]
-    assert 'id="stadiu-reasoned_opinion"' in html and 'href="#stadiu-reasoned_opinion"' in html
-    assert 'id="directive-data"' in html and 'static/frontpage.js' in html
+def test_home_lead_follows_the_four_step_rule():
+    """Articolul principal (redesignul Buletin civic, SPECIFICATIE.md): o decizie din ziua ediției; altfel primul termen
+    din ziua ediției sau de după; altfel cea mai recentă decizie; altfel prezentarea scurtă."""
+    today = date(2026, 11, 30)
+    dec = lambda d: {"date": d, "case": "INFR(2026)0001"}
+    dl = lambda d: {"date": d, "celex": "32024L2831"}
+    assert build.home_lead([dec(today), dec(date(2026, 11, 19))], [dl(today)], today) == ("decision-today", dec(today))
+    assert build.home_lead([dec(date(2026, 11, 19))], [dl(today), dl(date(2026, 12, 2))], today) == ("deadline", dl(today))
+    assert build.home_lead([dec(date(2026, 11, 19))], [], today) == ("decision", dec(date(2026, 11, 19)))
+    assert build.home_lead([], [], today) == ("overview", None)
+
+
+def test_first_sentence_does_not_stop_at_abbreviations():
+    assert build.first_sentence("Directiva stabilește reguli (art. 5). Restul.") == "Directiva stabilește reguli (art. 5)."
+    assert build.first_sentence("Conform nr. 1 din anexă, statele aplică regula. Apoi altceva.") == "Conform nr. 1 din anexă, statele aplică regula."
+    assert build.first_sentence("O singură frază") == "O singură frază"
+    # Ramura prescurtărilor: punct urmat de literă mare, care nu încheie fraza.
+    assert build.first_sentence("Se aplică lit. A din anexă. Restul.") == "Se aplică lit. A din anexă."
+    assert build.first_sentence("Vezi cf. Directivei 2019/1. Restul.") == "Vezi cf. Directivei 2019/1."
+    # Ghilimelele de după punct rămân în frază; „etc.” încheie fraza.
+    assert build.first_sentence("Definește „serviciul.” Urmează alta.") == "Definește „serviciul.”"
+    assert build.first_sentence("Include taxe, amenzi etc. Restul.") == "Include taxe, amenzi etc."
+    # Un punct dintr-un citat încă deschis nu încheie fraza; o frază poate începe cu o cifră.
+    assert build.first_sentence("Definește „serviciul. Public”. Urmează alta.") == "Definește „serviciul. Public”."
+    assert build.first_sentence("Se aplică în 2026. 2027 este an de referință.") == "Se aplică în 2026."
+    assert build.first_sentence("Limita este de max. 5 tone, de la 1 ian. 2027. Restul.") == "Limita este de max. 5 tone, de la 1 ian. 2027."
+    assert build.first_sentence("Definește „serviciul. Public“. Urmează alta.") == "Definește „serviciul. Public“."
+    assert build.first_sentence("Definește „serviciul.“ Urmează alta.") == "Definește „serviciul.“"
+    assert build.first_sentence("Anexa citează «Legea nr. 5, cu titlul “Servicii. Condiții de acces”». Urmează alta.") == \
+        "Anexa citează «Legea nr. 5, cu titlul “Servicii. Condiții de acces”»."
+    # Ghilimele drepte, citat englezesc în citat românesc, inițiale, prescurtări de sume (rundele 4–5).
+    assert build.first_sentence('Anexa citează "Servicii. Condiții de acces". Urmează alta.') == \
+        'Anexa citează "Servicii. Condiții de acces".'
+    assert build.first_sentence("Anexa citează „Titlul “Servicii. Condiții de acces” din registru”. Urmează alta.") == \
+        "Anexa citează „Titlul “Servicii. Condiții de acces” din registru”."
+    assert build.first_sentence("Anexa menționează un contract cu S.C. “Exemplu” S.A. din București. Urmează alta.") == \
+        "Anexa menționează un contract cu S.C. “Exemplu” S.A. din București."
+    assert build.first_sentence("A zis “da. Nu”. Urmează.") == "A zis “da. Nu”."
+    assert build.first_sentence("Alocă 500 mil. EUR statelor. Restul.") == "Alocă 500 mil. EUR statelor."
+    assert build.first_sentence("Vezi cap. III din directivă. Restul.") == "Vezi cap. III din directivă."
+    # Limita cunoscută (docstring): o frază terminată chiar cu o prescurtare se unește cu următoarea, nu se taie.
+    assert build.first_sentence("Termen până la 1 dec. Urmează o evaluare.") == "Termen până la 1 dec. Urmează o evaluare."
+
+
+def test_home_decisions_dedupe_filter_and_sources(raw, statuses):
+    from pipeline.themis import PUBLIC_CASE
+    report = _home_report(raw, statuses)
+    # Aceeași procedură încadrată și la o a doua directivă (CELEX mai mic, pusă a doua): fiecare decizie apare o dată,
+    # sub directiva cu CELEX-ul cel mai mic, oricare ar fi ordinea rapoartelor.
+    twin = report.model_copy(update={"directive": report.directive.model_copy(update={"celex": "32000L0001"})})
+    ro = next(s for s in report.statuses if s.country == "RO")
+    all_dates = sorted(d.date for c in ro.cases for d in c.decisions)
+    until = all_dates[-1]
+    out = build.home_decisions([report, twin], until)
+    assert len(out) == len({(c.number, d.date, d.label_ro) for c in ro.cases for d in c.decisions})
+    assert {x["celex"] for x in out} == {"32000L0001"}
+    assert [x["date"] for x in out] == sorted((x["date"] for x in out), reverse=True)
+    assert all(x["case_url"] == PUBLIC_CASE.format(number=x["case"]) for x in out)
+    memo = {(c.number, d.date, d.label_ro): d.memo_url for c in ro.cases for d in c.decisions}
+    for x in out:
+        m = memo[(x["case"], x["date"], x["stage"])]
+        assert (x["source"], x["source_label"]) == ((str(m), "Comunicatul Comisiei") if m else (x["case_url"], "Registrul Comisiei"))
+    # În aceeași zi: stadiul cel mai avansat întâi, apoi numărul cauzei, apoi (în aceeași cauză) decizia de după.
+    # Două cauze; în fiecare, avizul motivat stă înaintea a două puneri în întârziere cu etichete diferite, ca
+    # severitatea să fie în ordinea inversă poziției, iar cauza și poziția să departajeze ce rămâne.
+    from pipeline.models import Stage
+    same_day = all_dates[0]
+    base = ro.cases[0].decisions[0]
+    decs = [base.model_copy(update={"date": same_day, "stage": st, "label_ro": label, "memo_url": None})
+            for st, label in [(Stage.reasoned_opinion, "Aviz motivat"), (Stage.formal_notice, "Punere în întârziere"),
+                              (Stage.formal_notice, "Punere în întârziere suplimentară")]]
+    cases = [ro.cases[0].model_copy(update={"number": n, "decisions": decs}) for n in ("INFR(2026)0001", "INFR(2026)0002")]
+    flat = report.model_copy(update={"statuses": [s.model_copy(update={"cases": cases}) if s.country == "RO" else s for s in report.statuses]})
+    assert [(x["case"], x["stage"]) for x in build.home_decisions([flat], same_day)] == [
+        ("INFR(2026)0002", "Aviz motivat"), ("INFR(2026)0001", "Aviz motivat"),
+        ("INFR(2026)0002", "Punere în întârziere suplimentară"), ("INFR(2026)0002", "Punere în întârziere"),
+        ("INFR(2026)0001", "Punere în întârziere suplimentară"), ("INFR(2026)0001", "Punere în întârziere"),
+    ]
+    # O decizie de după ziua datelor nu apare.
+    assert all(x["date"] < until for x in build.home_decisions([report], until - timedelta(days=1)))
+
+
+def test_home_deadlines_start_on_the_edition_day():
+    edition = date(2026, 11, 21)
+    row = lambda celex, d: {"celex": celex, "deadline": d, "number": celex[1:], "name": celex, "area_names": ["Energie"], "relative": "x"}
+    rows = [row("3b", date(2026, 12, 2)), row("3a", edition), row("3c", date(2026, 11, 20)), {**row("3d", None)}]
+    out = build.home_deadlines(rows, [], edition)
+    assert [x["celex"] for x in out] == ["3a", "3b"]
+    assert out[0]["source"] == build.eurlex_text("3a") and out[0]["topic"] == "Energie" and not out[0]["summary_auto"]
+
+
+def test_home_deadline_source_is_the_act_that_set_the_date(raw, statuses):
+    # 32024L1760: termenul vine din art. 37 alin. (1), înlocuit prin Directiva (UE) 2026/470: sursa este acel text.
+    from pipeline.models import Source, TranspositionDate
+    report = _home_report(raw, statuses)
+    day = date(2028, 7, 26)
+    src = lambda url: Source(label="EUR-Lex", url=url, retrieved=DAY)
+    own = report.directive.celex
+    note = TranspositionDate(date=day, sources=[src(f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{own}"),
+                                                src("https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470")])
+    amended = report.model_copy(update={"directive": report.directive.model_copy(update={"transposition_notes": [note]})})
+    row = {"celex": own, "deadline": day, "number": "n", "name": "n", "area_names": [], "relative": "x"}
+    out = build.home_deadlines([row], [amended], DAY)
+    assert (out[0]["source"], out[0]["source_label"]) == (
+        "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470", "Textul care stabilește data, pe EUR-Lex")
+    # O notă care citează numai textul directivei înseși păstrează sursa obișnuită.
+    note_own = note.model_copy(update={"sources": [src(build.eurlex_text(own))]})
+    plain = report.model_copy(update={"directive": report.directive.model_copy(update={"transposition_notes": [note_own]})})
+    assert build.home_deadlines([row], [plain], DAY)[0]["source"] == build.eurlex_text(own)
+
+
+def test_home_page_renders_every_lead_branch(raw, statuses):
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    env = build._env()
+    deadline = {"date": DAY, "celex": "32024L1260", "number": "2024/1260", "name": "Confiscarea activelor", "topic": "Justiție",
+                "relative": "azi", "summary": "Prima frază.", "summary_auto": True, "source": build.eurlex_text("32024L1260"),
+                "source_label": "Textul pe EUR-Lex"}
+    for kind, lead, expect in [("deadline", deadline, '<span class="lead-type kicker">Următorul termen</span>'),
+                               ("decision-today", ctx["decisions"][0], '<span class="lead-type kicker">Decizie nouă</span>'),
+                               ("decision", ctx["decisions"][0], '<span class="lead-type kicker">Cea mai recentă decizie</span>'),
+                               ("overview", None, '<h1 id="titlu">Unde este România în raport cu directivele UE?</h1>')]:
+        html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": kind, "lead": lead})
+        story = html.split('class="lead-story', 1)[1].split("</article>", 1)[0] if kind != "overview" else html
+        assert expect in story, kind
+    assert "nu a fost citit încă de un om" in env.get_template("index.html").render(
+        root="", sanctions=None, **{**ctx, "lead_kind": "deadline", "lead": deadline})
+
+
+def test_home_source_link_names_the_number_only_when_the_registry_shows_it(raw, statuses):
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    env = build._env()
+    render = lambda **kw: env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": "overview", "lead": None, **kw})
+    ro = {**ctx["ro_state"], "open": 5}
+    assert '<a href="registru/">Cele 5, cu sursele</a>' in render(ro_state=ro, ro_open=5)
+    # O directivă cu termenul neîmplinit și procedură deschisă: registrul ar arăta 6, cifra panoului 5.
+    html = render(ro_state=ro, ro_open=6)
+    assert "Cele 5, cu sursele" not in html and '<a href="registru/?ro=toate">Toate directivele, cu sursele</a>' in html
+    assert "Cele 1, cu sursele" not in render(ro_state={**ro, "open": 1}, ro_open=1)
+
+
+def test_home_state_list_repeats_the_table_with_every_stage(raw, statuses):
+    # D-002 (varianta B): lista de pe telefon are aceleași state, aceleași totaluri și toate stadiile din tabel.
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    html = build._env().get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": "overview", "lead": None})
+    table, lst = html.split('<table class="eu-table">', 1)[1].split("</table>", 1)
+    lst = lst.split('<div class="eu-list">', 1)[1].split("</div>", 1)[0]
+    assert table.count('<th scope="row">') == lst.count('<p class="eu-list-state">') == 27
+    # Din HTML-ul randat: fiecare rând de tabel și fiecare intrare din listă, cu numele, totalul și stadiile.
+    rows = re.findall(r'<th scope="row">(.*?)</th><td class="num">(\d+)</td><td class="sum">(.*?)</td>', table)
+    items = re.findall(r'<strong>(.*?)</strong> <span><span class="num">(\d+)</span> cu procedură deschisă</span></p>\s*'
+                       r'<ul class="eu-list-stages" role="list">(.*?)</ul>', lst)
+    assert len(rows) == len(items) == 27
+    for (name, total, summary), (lname, ltotal, stages) in zip(rows, items):
+        pairs = re.findall(r'<li><span>(.*?)</span> <span class="num">(\d+)</span></li>', stages)
+        assert len(re.findall(r"<li\b", stages, re.I)) == len(pairs)  # niciun alt rând în listă, cu altă formă
+        assert (lname, ltotal) == (name, total)
+        assert "; ".join(f"{label} {n}" for label, n in pairs) == summary
+        assert sum(int(n) for _, n in pairs) == ctx["n_past"]
+
+
+def test_home_page_leads_with_the_latest_decision_and_never_says_transpus(raw, statuses):
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    # Termenul fixturii (20.11.2025) a trecut la DAY: articolul este cea mai recentă decizie a Comisiei pentru România.
+    assert ctx["lead_kind"] == "decision" and ctx["deadlines"] == []
+    ro = next(s for s in report.statuses if s.country == "RO")
+    latest = max((d for c in ro.cases for d in c.decisions), key=lambda d: d.date)
+    assert ctx["lead"]["date"] == latest.date and ctx["decisions"][0] is ctx["lead"]
+    assert [d["date"] for d in ctx["decisions"]] == sorted((d["date"] for d in ctx["decisions"]), reverse=True)
+    html = build.render_home(build._env(), [report], {})
+    assert '<h1 id="titlu">Creditele de consum</h1>' in html
+    assert f'href="directiva/{report.directive.celex}/"' in html
+    # Ancorele pe care le citează alte pagini și adresele distribuite rămân: #h-next, #h-eu, #explorer, #decizii.
+    for anchor in ("h-next", "h-eu", "explorer", "decizii"):
+        assert f'id="{anchor}"' in html, anchor
+    assert 'static/acasa.js' in html and 'static/frontpage.js' not in html
+    assert html.count('<tr') == 28  # antetul tabelului și cele 27 de state
     assert "transpus" not in html.replace("este „transpusă”", "")  # metoda spune că nu o spunem niciodată
+    # Selectorul de temă (D-001): butonul-icoană numește modul curent, iar panoul are cele trei opțiuni, cu „Sistem”
+    # bifat în HTML (js.js îl corectează după alegerea păstrată; fără script, pagina pornește în Sistem).
+    assert '<details class="theme-picker" data-theme-picker>' in html and 'aria-labelledby="tema-control"' in html
+    assert re.findall(r'<input type="radio" name="tema" id="tema-(\w+)" value="\1"', html) == ["system", "light", "dark"]
+    assert html.count(" checked>") == 1 and 'id="tema-system" value="system" autocomplete="off" checked>' in html
 
 
 def test_termen_rows_cover_every_directive_once():
@@ -2411,7 +2589,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
         assert f'data-text="{escape(f["to_copy"])}"' in page
     assert 'aria-describedby="rezumat-titlu"' in page and '<nav aria-label="Cuprins">' in page
     assert "<built-in" not in page and "transpus" not in page and "amendă" not in page and "în viitor" not in page
-    assert '<a href="../presa/" aria-current="page">Presă</a>' in page
+    assert '<a href="../presa/" aria-current="page">Pentru presă</a>' in page
     assert [f["text"] for f in ctx["brief"]] == [scope, ro_line, open_now, at_stage, sums]
     assert ctx["summary_text"].split("\n")[0] == "România și legile Uniunii Europene, la 4 octombrie 2026"
     assert ctx["summary_text"].count("\n• ") == 5
@@ -2680,7 +2858,7 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
     record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
     site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
 
-    header = re.compile(rf'<a class="brand" href="[^"]*">{name}</a>\s*<span class="brand-desc">{descriptor}</span>')
+    header = re.compile(rf'<a class="wordmark" href="[^"]*">{name}<span aria-hidden="true">.</span></a>\s*<p class="descriptor">{descriptor}</p>')
     band = f"<b>{name}</b><span>{descriptor}</span>"
     pages = sorted(site.rglob("*.html"))
     boards = [p for p in pages if band in p.read_text()]

@@ -1,0 +1,6 @@
+{# Logotipul din antet, într-un singur loc (redesignul „Buletin civic”). Deocamdată este cel tipografic din
+   prototip: numele site-ului (build.SITE_NAME), cu punctul în culoarea accentului. Când vine pachetul de logo
+   aprobat de proprietar, variantele pentru tema luminoasă și cea întunecată se pun aici, iar faviconul în base.html. #}
+{% macro wordmark(root, name) -%}
+<a class="wordmark" href="{{ root }}index.html">{{ name }}<span aria-hidden="true">.</span></a>
+{%- endmacro %}
