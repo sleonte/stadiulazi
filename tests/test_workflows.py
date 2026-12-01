@@ -28,7 +28,7 @@ def test_publica_deploys_only_from_main():
     secrets = [j for j, job in publica["jobs"].items() if "secrets." in yaml.safe_dump(job)]
     assert secrets == ["deploy"]
     assert deploy["concurrency"] == {"group": "pages", "queue": "max"}
-    assert publica["concurrency"]["queue"] == "max" and "cancel-in-progress" not in publica["concurrency"]
+    assert "github.run_id" in publica["concurrency"]["group"]  # pe main, nicio rulare nu o anulează pe alta
 
 
 # scripts/ultima_publicare.sh cu `gh` și `curl` simulate: fiecare cerere este căutată într-o listă de (regex,
@@ -120,3 +120,15 @@ def test_latest_saved_archive(tmp_path):
     r = _run_script(tmp_path, [[r"/commits\?sha=data", commits]], "salvat")
     assert r.returncode == 0, r.stderr
     assert r.stdout.split() == [f"salvat={RAW2}"]
+
+
+def test_deploy_paths_regex_matches_the_trigger_paths():
+    publica = yaml.safe_load((ROOT / ".github/workflows/publica.yml").read_text())
+    on = publica[True]  # YAML 1.1 citește cheia `on` ca True
+    assert on["push"]["paths"] == on["pull_request"]["paths"]
+    step = next(s for s in publica["jobs"]["deploy"]["steps"] if s.get("id") == "latest")
+    regex = re.compile(step["env"]["PATHS"])
+    for glob in on["push"]["paths"]:
+        assert regex.search(glob.replace("**", "a/b.html")), glob
+    for other in ("README.md", "docs/operare.md", "tests/test_pipeline.py", "templatesx/a.html", ".github/workflows/daily.yml"):
+        assert not regex.search(other), other

@@ -230,22 +230,22 @@ jobs:
           wranglerVersion: "4.151.0"
           command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
       # Tot sub blocarea grupului `pages`: publica.yml citește versiune.json de pe site, deci blocarea se
-      # eliberează abia după ce site-ul îl servește exact pe acesta. Un eșec aici nu oprește salvarea stării;
-      # publica.yml nu publică oricum cât timp site-ul nu servește ultimele date salvate.
+      # eliberează abia după ce site-ul îl servește exact pe acesta. Altfel publicarea eșuează, ca la un eșec al
+      # lui wrangler: starea zilei nu se salvează, iar publica.yml nu pleacă de la o publicare nevăzută.
       - name: Așteaptă ca site-ul să servească această publicare
-        continue-on-error: true
         env:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
         run: |
           want=$(jq -cS . site/versiune.json)
-          for _ in $(seq 60); do
+          deadline=$((SECONDS + 300))
+          while [ "$SECONDS" -lt "$deadline" ]; do
             if [ "$(curl -fsS --max-time 10 "$SITE/versiune.json?t=$(date +%s%N)" | jq -cS .)" = "$want" ]; then
               echo "site-ul servește această publicare: $want"
               exit 0
             fi
             sleep 5
           done
-          echo "::warning::site-ul nu servește această publicare după 5 minute: $want"
+          echo "site-ul nu servește această publicare după 5 minute: $want" >&2
           exit 1
 
   archive:

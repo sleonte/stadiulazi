@@ -16,11 +16,13 @@
 #   `versiune.json`: publică numai dacă site-ul servește chiar datele din care s-a construit aici, dacă
 #   acestea sunt și ultimele salvate pe `data` (altfel o publicare zilnică mai nouă încă nu se vede pe site)
 #   și dacă site-ul nu are un cod mai nou decât acesta (de exemplu la repornirea unei rulări vechi a acestui
-#   workflow). Fiecare publicare ține blocarea până când site-ul servește exact `versiune.json`-ul ei. Datele noi au venit de la o
+#   workflow), nici dacă main are după acest commit alte schimbări publicabile (le publică rularea lor).
+#   Fiecare publicare ține blocarea până când site-ul servește exact `versiune.json`-ul ei. Datele noi au venit de la o
 #   rulare zilnică, iar aceasta pornește la rândul ei publica.yml dacă a construit din alt commit decât
 #   main-ul de la sfârșitul ei (jobul `republish` din daily.yml): o rulare zilnică pornită înaintea unui
 #   merge, ori una veche repornită, nu lasă pe site designul vechi.
-# - rulările acestui workflow stau la coadă în grupul `publica`, una după alta.
+# - o publicare care nu ajunge pe site în 5 minute eșuează (vizibil), iar a rulării zilnice nu-și mai
+#   salvează starea: următoarea publicare nu poate pleca de la o publicare trimisă, dar nevăzută.
 #
 # La un pull request se face numai construirea (o verificare că site-ul se construiește cu datele reale),
 # fără publicare. Joburile sunt despărțite ca în daily.yml: `build` citește date în care nu putem avea
@@ -64,11 +66,12 @@ defaults:
   run:
     shell: bash # cu -o pipefail, ca în daily.yml
 
-# Rulările stau la coadă, fără să se anuleze între ele: o rulare veche repornită nu poate anula publicarea
-# unui merge mai nou, iar una mai veche decât codul de pe site nu publică nimic (`deploy`).
+# La un pull request, un push nou anulează construirea celui dinainte. Pe main fiecare rulare are grupul ei:
+# nicio rulare (nici una veche repornită) nu o poate anula pe alta, iar ordinea se face numai la publicare,
+# sub blocarea `pages`, unde una cu un cod mai vechi decât cel de pe site nu publică nimic.
 concurrency:
-  group: publica-${{ github.ref }}
-  queue: max
+  group: publica-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Află ce e publicat și aduce arhiva brută a acelei rulări zilnice în această rulare. Separat de `build`, ca
@@ -241,6 +244,7 @@ jobs:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
           USED: ${{ needs.fetch.outputs.arhiva }}
           SHA: ${{ github.sha }}
+          PATHS: '^(templates|static|pipeline|content)/|^(pyproject\.toml|uv\.lock|\.python-version|scripts/ci_state\.sh|scripts/ultima_publicare\.sh|\.github/workflows/publica\.yml)$'
         run: |
           now=$(tools/scripts/ultima_publicare.sh publicat)
           arhiva=$(sed -n 's/^arhiva=//p' <<< "$now")
@@ -255,8 +259,15 @@ jobs:
           fi
           # Codul de aici față de cel publicat: „ahead” sau „identical” înseamnă că nu e mai vechi.
           status=$(gh api "repos/$GH_REPO/compare/$cod...$SHA" --jq .status)
+          # Și față de main: un commit mai nou care schimbă una dintre căile de sus (PATHS, aceeași listă ca la
+          # `on.push.paths`) are rularea lui, care îl publică (sau eșuează vizibil); aceasta nu-l acoperă.
+          newer=$(gh api "repos/$GH_REPO/compare/$SHA...main" \
+            --jq "[.files[]?.filename | select(test(env.PATHS))] | length")
           if [ "$status" != ahead ] && [ "$status" != identical ]; then
             echo "::notice::site-ul are un cod mai nou ($cod; acesta: $SHA, $status); nu se publică nimic"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$newer" -gt 0 ]; then
+            echo "::notice::main are după $SHA schimbări care se publică în rularea lor; nu se publică nimic"
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -281,7 +292,8 @@ jobs:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
         run: |
           want=$(jq -cS . site/versiune.json)
-          for _ in $(seq 60); do
+          deadline=$((SECONDS + 300))
+          while [ "$SECONDS" -lt "$deadline" ]; do
             if [ "$(curl -fsS --max-time 10 "$SITE/versiune.json?t=$(date +%s%N)" | jq -cS .)" = "$want" ]; then
               echo "site-ul servește această publicare: $want"
               exit 0
