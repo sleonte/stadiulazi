@@ -42,6 +42,7 @@ def summary(entry: dict | None) -> Summary | None:
 
 def load_auto_summaries(path: Path) -> dict[str, Summary]:
     """content/summaries.yaml: rezumatele scrise și verificate afirmație cu afirmație de modele, după CELEX.
+    O intrare cu `reviewed: om` a fost scrisă sau citită de un om față de sursă; `checked` este data acelei citiri.
     Fiecare are nevoie de sursa lui și de data la care recenzenții au căzut de acord asupra lui; o
     directivă apare o singură dată."""
     out: dict[str, Summary] = {}
@@ -52,7 +53,10 @@ def load_auto_summaries(path: Path) -> dict[str, Summary]:
             raise ValueError(f"{s['celex']}: un rezumat din {path.name} nu are sursă")
         if missing := [k for k in ("text", "checked", "basis") if k not in s]:
             raise ValueError(f"{s['celex']}: un rezumat din {path.name} nu are {', '.join(missing)}")
-        out[s["celex"]] = Summary(text=s["text"], checked=s["checked"], reviewed="auto", basis=s["basis"],
+        if s.get("reviewed", "auto") not in ("auto", "om"):
+            raise ValueError(f"{s['celex']}: reviewed este „om” sau lipsește, nu {s['reviewed']!r}")
+        reviewed = "human" if s.get("reviewed") == "om" else "auto"
+        out[s["celex"]] = Summary(text=s["text"], checked=s["checked"], reviewed=reviewed, basis=s["basis"],
                                   sources=_sources(s["sources"], s["checked"]))
     return out
 

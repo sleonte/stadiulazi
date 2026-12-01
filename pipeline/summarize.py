@@ -162,6 +162,8 @@ def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
             acts.append(Act(r["celex"], "regulation", r["official_ro"], r["title_ro"]))
     if redo:
         human = {e["celex"] for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e.get("summary")}
+        human |= {e["celex"] for f in FILES.values() for e in yaml.safe_load(f.read_text()) or []
+                  if e.get("reviewed") == "om"}
         if bad := sorted(set(redo) & human):
             raise ValueError(f"rezumatul scris de mână nu se rescrie automat: {', '.join(bad)}")
         if missing := sorted(set(redo) - {a.celex for a in acts}):

@@ -192,3 +192,13 @@ def test_redo_lists_only_the_named_acts_and_never_a_hand_written_summary(tmp_pat
         {"directive": {"celex": human, "number": "x", "title_ro": "D"}}))
     with pytest.raises(ValueError, match="de mână"):
         summarize.queue(tmp_path, [human])
+
+
+def test_a_summary_read_by_a_person_is_marked_human(tmp_path):
+    path = tmp_path / "regulation_summaries.yaml"
+    path.write_text("- celex: 32026R2376\n  basis: text\n  text: " + GOOD + "\n  checked: '2026-12-01'\n  reviewed: om\n"
+                    "  sources:\n  - label: L\n    url: https://eur-lex.europa.eu/a\n")
+    assert content.load_auto_summaries(path)["32026R2376"].reviewed == "human"
+    path.write_text(path.read_text().replace("reviewed: om", "reviewed: da"))
+    with pytest.raises(ValueError, match="reviewed"):
+        content.load_auto_summaries(path)
