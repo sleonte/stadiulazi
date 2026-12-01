@@ -1385,7 +1385,7 @@ def test_sanctions_page(raw, statuses):
     (pen,) = court.parse_sanctions(landfill, date(2023, 12, 14))
     closed = build._env().get_template("sanctiuni.html").render(
         root="../", **{**ctx, "sheets": [{**sheet, "penalties": [pen], "running": None}]})
-    assert "Nicio penalitate nu mai curge la data ediției" in closed and "nu a stabilit o penalitate" not in closed
+    assert "Procedura Comisiei în care Curtea a stabilit penalitatea figurează închisă în registru la data ediției." in closed and "nu a stabilit o penalitate" not in closed
     assert "600 € <span class=\"fig-unit\">pe depozit de deșeuri și pe zi de întârziere</span>" in closed
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
     assert info.count('<i class="u"></i>') == 30 and "amendă" not in info

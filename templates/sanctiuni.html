@@ -39,7 +39,7 @@
     <p class="sanc-src">Stabilită prin <a href="{{ sh.ruling.sources[0].url }}"><span>hotărârea din {{ sh.ruling.date | date_ro }}, cauza <span class="nw">{{ sh.court_case }}</span></span></a></p>
     {% else %}
     <p class="sanc-fig">niciuna</p>
-    <p class="sanc-sum-l">{% if sheets | selectattr("penalties") | list %}Nicio penalitate nu mai curge la data ediției: procedura Comisiei în care Curtea a stabilit-o figurează închisă în registru.{% else %}Nicio hotărâre nu a stabilit o penalitate pe zi.{% endif %}</p>
+    <p class="sanc-sum-l">{% if sheets | selectattr("penalties") | list %}Procedura Comisiei în care Curtea a stabilit penalitatea figurează închisă în registru la data ediției.{% else %}Nicio hotărâre nu a stabilit o penalitate pe zi.{% endif %}</p>
     {% endfor %}
   </section>
 </div>
