@@ -788,6 +788,14 @@ def entry_checked(entry, today: date) -> date:
     return max([p.checked for p in entry.payments], default=getattr(entry, "checked", None) or today)
 
 
+def _links(sources: list) -> str:
+    """'Legături: <denumire> (<url>) · ...', o dată fiecare adresă, în ordinea surselor; denumirea spune ce
+    este adresa (prima, a Cellar, duce la punctul de interogare, nu la o pagină cu cifra)."""
+    seen = dict.fromkeys(str(_get(s, "url")) for s in sources)
+    named = {str(_get(s, "url")): _get(s, "label") for s in reversed(sources)}
+    return f"{'Legături' if len(seen) > 1 else 'Legătura'}: {' · '.join(f'{named[u]} ({u})' for u in seen)}"
+
+
 def sanction_phrase(sanctions: list, running: dict | None) -> str:
     """'sumă forfetară de 1 500 000 € și 600 € pe depozit și pe zi'."""
     parts = []
@@ -1898,7 +1906,9 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         groups.setdefault(f["group"], []).append(f)
     for i, f in enumerate((f for items in groups.values() for f in items), 1):
         f["id"] = f"cifra-{i}"  # în ordinea de pe pagină
-        f["to_copy"] = f"{f['text']}\nSursa: {f['cite']}, date preluate la {retrieved_days(f['sources'])} ({SITE_NAME}, {address})."
+        # Adresele surselor oficiale merg cu propoziția: cine o lipește poate trimite direct la registru.
+        f["to_copy"] = (f"{f['text']}\nSursa: {f['cite']}, date preluate la {retrieved_days(f['sources'])} ({SITE_NAME}, {address}).\n"
+                        f"{_links(f['sources'])}")
     brief = [f for items in groups.values() for f in items if f["summary"]]
     brief_sources = list({str(_get(s, "url")): s for f in brief for s in f["sources"]}.values())
     # Curtea este numită ca sursă numai unde o hotărâre susține o propoziție: pe pagină, când o are vreo
@@ -1912,6 +1922,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         *(f"• {f['text']}" for f in brief),
         f"Surse: {_si(named)}. Date preluate la {retrieved_days(brief_sources)} ({SITE_NAME}, {address}). "
         "Stadiul procedurilor, nu un verdict juridic.",
+        _links(brief_sources),
     ])
     return {
         "retrieved": day, "n": n, "groups": list(groups.items()), "facts": [f for items in groups.values() for f in items],

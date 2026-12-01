@@ -666,3 +666,70 @@ a.stage:hover { text-decoration: underline; }
   .atlas .tilemap { --t: 44px; }
   .atlas-side { position: static; overflow-x: auto; max-width: 100%; }
 }
+
+/* Pentru presă: cifrele de citat în coloana principală, „Cum citezi” și datele deschise într-un panou alături. */
+main.doc > .page-intro { margin-top: 36px; }
+.press-layout { display: flex; flex-wrap: wrap; gap: 2rem 2.4rem; align-items: flex-start; margin-top: 2.2rem; }
+/* Se rupe după loc, nu după un prag în px: cu textul mărit, panoul trece sub cifre înainte să le strângă. */
+.press-facts { flex: 1.75 1 22rem; min-width: 0; }
+.press-aside { flex: 1 1 15rem; }
+.press-layout > section { margin: 0; }
+.press-facts > h2 { font: 700 clamp(1.45rem, 2.4vw, 1.95rem)/1.1 var(--serif); letter-spacing: -.025em; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+.press-note { margin: .35rem 0 0; color: var(--muted); font-size: .9rem; max-width: 62ch; }
+.press .press-group { display: block; margin: 1.6rem 0 0; color: var(--muted); }
+.press .facts { max-width: none; margin-top: .4rem; border-top: 0; }
+.press .facts > li { display: block; padding: 1rem 0 1.05rem; }
+.press .facts .fact { max-width: 60ch; font: 700 clamp(1.12rem, 1.7vw, 1.3rem)/1.35 var(--serif); letter-spacing: -.008em; }
+.fact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .88rem; }
+.fact-actions a { color: var(--accent); font-weight: 690; }
+.press .facts .src-line { margin-top: .5rem; max-width: 70ch; }
+.press-aside { padding: 1.15rem 1.2rem 1.25rem; background: var(--wash); }
+/* Lipit numai pe ecrane destul de înalte ca tot panoul să încapă: altfel ultimele legături ar rămâne sub ecran. */
+@media (min-height: 820px) { .press-aside { position: sticky; top: 1rem; } }
+.press-aside h2 { font-family: var(--serif); font-size: 1.25rem; line-height: 1.2; }
+.press-aside p { margin: .6rem 0 0; font-size: .92rem; }
+.press-aside .kicker { margin-top: 1.1rem; color: var(--muted); }
+.press-data { list-style: none; margin: .45rem 0 0; padding: 0; border-top: 1px solid var(--rule); font-size: .88rem; }
+.press-data li { padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+.press-data li > a:first-child { display: block; font-weight: 690; }
+.press-data span { color: var(--muted); }
+.press-aside .src-line { font-size: .78rem; }
+/* Fără clipboard: textul de copiat apare selectat, într-un câmp de sub buton. */
+.copy-fallback { flex-basis: 100%; }
+.copy-fallback textarea { display: block; width: 100%; min-height: 5.5rem; margin-top: .35rem; padding: .45rem .55rem; font: inherit; font-size: .86rem; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); resize: vertical; }
+.copy-fallback p { margin: .3rem 0 0; color: var(--muted); font-size: .82rem; }
+/* Cuprinsul presei pe un rând: patru legături, nu o listă care împinge cifrele în jos. */
+.press .press-toc { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; columns: auto; list-style: none; padding: 0; margin-top: .9rem; }
+.press .press-toc li { margin: 0; }
+@media (max-width: 700px) { .press-aside { position: static; } }
+@media (max-width: 640px), (pointer: coarse) {
+  .fact-actions a, .press-toc a { display: inline-flex; align-items: center; min-height: 44px; }
+  .press button[data-text] { min-height: 44px; }
+  .press-data li > a:first-child { display: flex; align-items: center; min-height: 44px; }
+  .press-data span a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Metodologie: cuprinsul într-un panou lipit la stânga, secțiunile la lățimea de citire, despărțite de linii. */
+.met-layout { display: grid; grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); gap: 2rem 2.6rem; align-items: start; margin-top: 1.8rem; }
+.met-toc { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; padding: 1.1rem 1.2rem 1.2rem; background: var(--wash); }
+.met-toc h2 { font-family: var(--serif); font-size: 1.2rem; }
+.met .met-toc-list { list-style: none; columns: auto; margin: .6rem 0 0; padding: 0; max-width: none; font-size: .86rem; counter-reset: none; }
+.met-toc-list li { margin: 0; padding: .45rem 0; border-bottom: 1px solid var(--rule); }
+.met-toc-list li:last-child { border-bottom: 0; }
+.met-toc-list a { color: var(--accent); font-weight: 650; }
+.met-body > section { padding: 1.6rem 0 1.8rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.met-body > section:first-child { padding-top: 0; }
+.met-body > section:last-child { border-bottom: 0; }
+.met-body > section > h2 { font: 700 clamp(1.6rem, 3vw, 2.35rem)/1.08 var(--serif); letter-spacing: -.022em; }
+.met-body > section > p:not(.src-line) { max-width: 70ch; margin: .75rem 0 0; }
+.met-body .method { max-width: 70ch; margin-top: .75rem; }
+.met-body h3 { margin: 1.5rem 0 0; }
+@media (pointer: coarse) { .met-toc-list a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 700px) {
+  .met-layout { grid-template-columns: minmax(0, 1fr); }
+  .met-toc { position: static; max-height: none; }
+  /* Pe ecrane înguste, cuprinsul în două coloane, ca textul să înceapă mai sus. */
+  .met .met-toc-list { columns: 2 9rem; column-gap: 1.2rem; }
+  .met-toc-list li { padding: 0; break-inside: avoid; border-bottom: 0; }
+  .met-toc-list a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.25; }
+}
