@@ -2878,7 +2878,10 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert [f["id"] for f in ctx["facts"]] == [f"cifra-{i}" for i in range(1, len(ctx["facts"]) + 1)]
     for f in ctx["facts"]:
         assert f["sources"] and all((s["label"] if isinstance(s, dict) else s.label) for s in f["sources"])
-        assert f["to_copy"] == f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)."
+        assert f["to_copy"] == (f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa).\n"
+                                f"{build._links(f['sources'])}")  # adresele oficiale, copiate cu propoziția
+        for s in f["sources"]:
+            assert f"{s['label'] if isinstance(s, dict) else s.label} ({s['url'] if isinstance(s, dict) else s.url})" in f["to_copy"]
     by_group = dict(ctx["groups"])
     env = build._env()
     env.globals["state_page"] = True
@@ -2938,8 +2941,10 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert [f["text"] for f in ctx["brief"]] == [scope, ro_line, open_now, at_stage, sums]
     assert ctx["summary_text"].split("\n")[0] == "România și legile Uniunii Europene, la 4 octombrie 2026"
     assert ctx["summary_text"].count("\n• ") == 5
-    assert ctx["summary_text"].endswith("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
-                                        "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
+    *lines, links = ctx["summary_text"].split("\n")
+    assert lines[-1] == ("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
+                         "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
+    assert links == build._links(ctx["brief_sources"]) and links.startswith("Legături: ") and links.count(" (https://") > 1
 
     # O propoziție fără nimic care s-o susțină oprește construirea.
     with pytest.raises(ValueError, match="nicio sursă pentru"):
@@ -3022,8 +3027,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # Surse preluate în zile diferite: rândul copiat și rezumatul numesc fiecare zi, nu ziua rulării.
     later = build.press_context([report.model_copy(update={"retrieved": date(2026, 10, 6)})], {}, sanc, record)
     counted = dict(later["groups"])["Toate procedurile împotriva României"][1]
-    assert counted["to_copy"].endswith("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
-                                       "(Stadiu la zi, stadiulazi.ro/presa).")
+    assert ("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
+            "(Stadiu la zi, stadiulazi.ro/presa).\nLegături: ") in counted["to_copy"]
     assert "Date preluate la 4 octombrie 2026 și 6 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)." in later["summary_text"]
 
     # „La fel” înainte de termen spune puțin (niciun stat nu are încă o procedură): propoziția le numără pe acestea, una sau mai multe.
@@ -3216,6 +3221,10 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
         assert html.count(descriptor) == 1, page
         assert "Stadiu la zi" not in html and "Directive și proceduri UE, stat cu stat" not in html, page  # niciun șablon nu le scrie de mână
         assert "România în UE: la zi" not in html and "România și legile europene" not in html, page
+    # Niciun titlu nu conține etichete (în 4a, închiderile unui bloc au ajuns în <title>).
+    for page in site.rglob("*.html"):
+        title = re.search(r"<title>(.*?)</title>", page.read_text(), re.S)
+        assert title is None or "<" not in title.group(1), page
     # Formula de citare numește site-ul, apoi adresa lui.
     for page in ("presa/index.html", "metodologie/index.html"):
         assert f"({name}, stadiulazi.ro)”" in (site / page).read_text(), page

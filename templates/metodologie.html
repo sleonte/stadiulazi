@@ -2,18 +2,24 @@
 {% set active = "metodologie" %}
 {% block title %}Metodologie: de unde vin datele și cum stabilim fiecare stadiu{% endblock %}
 {% block description %}Ce directive urmărim, din ce registre oficiale luăm datele, cum ajunge un stat la un stadiu, ce verificări opresc publicarea și ce nu poate arăta site-ul.{% endblock %}
-{% block wrap_class %}doc{% endblock %}
+{% block wrap_class %}doc met{% endblock %}
 
 {% macro src(items, verb="preluat") %}<p class="src-line">Surse: {% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> ({{ verb }} la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endmacro %}
 
 {% block content %}
-<section class="intro">
-  <h1>Metodologie</h1>
-  <p class="lead">Site-ul pune pe aceeași pagină două registre oficiale: ce legi au comunicat statele, după EUR-Lex, și ce proceduri a deschis Comisia Europeană. Aici scrie ce directive urmărim, de unde vine fiecare dată, cum ajunge un stat la un stadiu și ce nu poate arăta site-ul.</p>
-  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span><span>{{ n | cate("directivă", "directive") }}, 27 de state</span><span>Actualizare automată, zilnic</span></p>
+<section class="page-intro">
+  <div>
+    <h1>Metodologie</h1>
+    <p class="lead">Site-ul pune pe aceeași pagină două registre oficiale: ce legi au comunicat statele, după EUR-Lex, și ce proceduri a deschis Comisia Europeană. Aici scrie ce directive urmărim, de unde vine fiecare dată, cum ajunge un stat la un stadiu și ce nu poate arăta site-ul.</p>
+  </div>
+  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="#refolosire">Date deschise și citare</a></p>
+</section>
+<p class="stamp"><span>{{ n | cate("directivă", "directive") }}, 27 de state</span><span>Actualizare automată, zilnic</span></p>
 
-  <nav aria-label="Cuprins">
-    <ol class="toc">
+<div class="met-layout">
+<nav class="met-toc" aria-labelledby="cuprins-titlu">
+  <h2 id="cuprins-titlu">Cuprins</h2>
+  <ol class="toc met-toc-list">
       <li><a href="#pe-scurt">Pe scurt</a></li>
       <li><a href="#directive">Ce directive urmărim</a></li>
       <li><a href="#surse">De unde vin datele</a></li>
@@ -26,12 +32,13 @@
       <li><a href="#comparatie">România față de celelalte state</a></li>
       <li><a href="#rezumate">Rezumatele directivelor și ale regulamentelor</a></li>
       {% if n_regs %}<li><a href="#regulamente">Ce regulamente urmărim</a></li>{% endif %}
+      {% if state_page %}<li><a href="#proceduri">Toate procedurile împotriva României</a></li>{% endif %}
       <li><a href="#limite">Ce nu arată site-ul</a></li>
       <li><a href="#verificari">Ce oprește publicarea</a></li>
       <li><a href="#refolosire">Date deschise și citare</a></li>
     </ol>
-  </nav>
-</section>
+</nav>
+<div class="met-body">
 
 <section aria-labelledby="pe-scurt">
   <h2 id="pe-scurt">Pe scurt</h2>
@@ -259,6 +266,8 @@
   <p>Datele provin din EUR-Lex, din registrul Comisiei Europene și din deciziile Curții de Justiție a UE (© Uniunea Europeană), raportarea MAE din rapoartele publicate pe mae.ro, iar actele românești de pe Portalul legislativ al Ministerului Justiției; toate rămân supuse condițiilor de refolosire ale surselor lor; pentru documentele Comisiei, acestea sunt stabilite prin <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011D0833">Decizia 2011/833/UE</a>. Proiectul este independent: nu este afiliat niciunei instituții a Uniunii Europene și nici Guvernului României.</p>
   <p>Pentru citare, numiți sursa primară și data: „după registrul Comisiei Europene și EUR-Lex, date preluate la {{ retrieved | date_ro }} ({{ site_name }}, {{ "" | site_address }})”. Pe pagina fiecărei directive, tabelul pe state are legătura către sursa fiecărui stadiu. Cifrele principale, în propoziții de citat cu sursa lor, sunt pe pagina <a href="{{ root }}presa/">Pentru presă</a>.</p>
 </section>
+</div>
+</div>
 {% endblock %}
 
 {% block footer_extra %}
