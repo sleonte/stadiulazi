@@ -3239,53 +3239,149 @@ def test_directive_page_quotes_romanian_acts_that_say_they_transpose(raw, status
     assert "registrul Comisiei" in block and "transpus" not in block
 
 
-def test_romania_paragraph_only_while_facts_match(raw):
-    from pipeline import romania, run
+def _ro_report(raw):
+    from pipeline import run
     summary = Summary(text="Stabilește reguli pentru stațiile de încărcare. Se aplică în toată Uniunea.", checked=DAY,
                       reviewed="auto", basis="text",
                       sources=[Source(label="EUR-Lex, textul Regulamentului (UE) 2023/1804",
                                       url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023R1804", retrieved=DAY)])
-    report = next(r for r in run.regulation_reports(_reg_bulk(raw, {}), DAY, {}, {"32023R1804": summary})
-                  if r.regulation.celex == "32023R1804")
-    d = report.model_dump(mode="json")
-    text = "Regulamentul se aplică direct și în România. Comisia nu are nicio procedură împotriva României."
-    paragraphs = {"32023R1804": {"celex": "32023R1804", "text": text, "checked": "2026-12-01", "reviewers": ["x"],
-                                 "fingerprint": romania.fingerprint("32023R1804", "regulation", d)}}
+    return next(r for r in run.regulation_reports(_reg_bulk(raw, {}), DAY, {}, {"32023R1804": summary})
+                if r.regulation.celex == "32023R1804")
+
+
+RO_TEXT = "Regulamentul se aplică direct și în România. Comisia nu are nicio procedură împotriva României."
+
+
+def _ro_paragraphs(report, text=RO_TEXT):
+    from pipeline import romania
+    return {"32023R1804": {"celex": "32023R1804", "text": text, "checked": date(2026, 12, 1), "reviewers": ["x"],
+                           "fingerprint": romania.fingerprint("regulation", report.model_dump(mode="json"))}}
+
+
+def test_romania_paragraph_on_page_only_while_facts_match(raw):
+    report = _ro_report(raw)
+    paragraphs = _ro_paragraphs(report)
     para = build.ro_paragraph(report, "regulation", paragraphs)
-    assert para == {"text": text, "checked": date(2026, 12, 1)}
+    assert para == {"text": RO_TEXT, "checked": date(2026, 12, 1)}
     page = build._env().get_template("regulament.html").render(root="../../", romania=para, **build.regulation_context(report, {}))
-    assert f'<p class="ro-impact-text">{text}</p>' in page and 'datetime="2026-12-01"' in page
+    assert f'<p class="ro-impact-text">{RO_TEXT}</p>' in page and 'datetime="2026-12-01"' in page
     assert page.index("ce-inseamna-pentru-romania") < page.index('id="eu-h"')
     assert "Ce înseamnă pentru România" not in build._env().get_template("regulament.html").render(
         root="../../", **build.regulation_context(report, {}))
-    # Comisia deschide o procedură: faptele nu mai corespund, iar pagina nu mai arată paragraful învechit
-    ro = next(s for s in d["statuses"] if s["country"] == "RO")
-    ro["stage"] = "formal_notice"
-    assert romania.current("32023R1804", "regulation", d, paragraphs) is None
-    assert build.ro_paragraph(report, "regulation", {}) is None
-    # registrul întrebat altfel, un termen nou: tot alte fapte
-    for change in ({"cases_fetched": not d.get("cases_fetched")}, {"scanned": "2026-11-30"}):
-        assert romania.fingerprint("32023R1804", "regulation", {**report.model_dump(mode="json"), **change}) != \
-            paragraphs["32023R1804"]["fingerprint"]
-    moved = report.model_dump(mode="json")
-    moved["regulation"]["deadlines"] = [{"date": "2027-01-01"}]
-    assert romania.fingerprint("32023R1804", "regulation", moved) != paragraphs["32023R1804"]["fingerprint"]
-    # un paragraf prea lung sau un act fără rezumat pe pagină: nimic
-    long_ = {"32023R1804": {**paragraphs["32023R1804"], "text": "cuvânt " * 80}}
-    assert build.ro_paragraph(report, "regulation", long_) is None
+    # Comisia deschide o procedură: amprenta paragrafului nu mai corespunde, iar pagina nu îl mai arată
+    ro = next(s for s in report.statuses if s.country == "RO")
+    ro.stage = Stage.formal_notice
+    assert build.ro_paragraph(report, "regulation", paragraphs) is None
+    # alt rezumat pe pagină decât cel din care a fost scris: nimic; fără rezumat: nimic
+    report = _ro_report(raw)
+    report.regulation.summary = report.regulation.summary.model_copy(update={"text": "Alt rezumat. Cu două fraze."})
+    assert build.ro_paragraph(report, "regulation", paragraphs) is None
     report.regulation.summary = None
     assert build.ro_paragraph(report, "regulation", paragraphs) is None
 
 
-def test_romania_file_loads():
+def test_romania_paragraph_shape_checked_on_render(raw):
+    report = _ro_report(raw)
+    words = lambda n: " ".join(["cuvânt"] * (n - 3)) + ". Încă trei cuvinte."  # noqa: E731
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, words(79)))
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, words(80))) is None
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, "Una. Două. Trei. Patru.")) is None
+    # „nr.” și „art.” nu încheie o frază
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(
+        report, "România a comunicat Legea nr. 72/2013. Comisia citează art. 5 alin. (2). Atât."))
+
+
+def test_romania_fingerprint_follows_facts_not_dates(raw):
+    from pipeline import romania
+    d = _ro_report(raw).model_dump(mode="json")
+    base = romania.fingerprint("regulation", d)
+    same = copy.deepcopy(d)
+    same["retrieved"], same["scanned"] = "2026-12-24", "2026-12-20"  # o preluare nouă, aceleași fapte
+    d_scanned = {**copy.deepcopy(d), "scanned": "2026-11-26"}
+    assert romania.fingerprint("regulation", {**same, "scanned": None}) == romania.fingerprint("regulation", {**d, "scanned": None})
+    assert romania.fingerprint("regulation", d_scanned) == romania.fingerprint("regulation", {**d_scanned, "scanned": "2026-12-03"})
+    assert romania.fingerprint("regulation", {**d, "cases_fetched": not d.get("cases_fetched")}) != base
+    moved = copy.deepcopy(d)
+    moved["regulation"]["deadlines"] = [{"date": "2027-01-01"}]
+    assert romania.fingerprint("regulation", moved) != base
+    # o procedură: hotărârea Curții, tipul, comunicatul și raportarea MAE schimbă faptele
+    case = {"number": "INFR(2024)2001", "active": True, "kind": "bad_application", "kind_ro": "Aplicare greșită",
+            "title": "x", "mae": None,
+            "decisions": [{"date": "2025-01-01", "stage": "referred", "label_ro": "Sesizarea Curții", "court_case": "C-1/25",
+                           "court_ruling": None, "memo_url": None}]}
+    with_case = copy.deepcopy(d)
+    romania.ro_status(with_case)["cases"] = [case]
+    prints = {romania.fingerprint("regulation", with_case)}
+    for path, value in ((("decisions", 0, "court_ruling"), {"date": "2026-06-01", "outcome_ro": "Curtea constată",
+                                                            "sanctions_ro": []}),
+                        (("kind_ro",), "Neconformitate"), (("decisions", 0, "memo_url"), "https://ec.europa.eu/x"),
+                        (("mae",), {"edition": "2026-09-30", "stage_ro": "x", "claim": "Transpunere parțială", "note_ro": ""})):
+        changed = copy.deepcopy(with_case)
+        target = romania.ro_status(changed)["cases"][0]
+        for k in path[:-1]:
+            target = target[k]
+        target[path[-1]] = value
+        prints.add(romania.fingerprint("regulation", changed))
+    assert len(prints) == 5
+
+
+def test_romania_measures_deduplicated_without_diacritics():
+    from pipeline import romania
+    ro = {"measures": [{"local_id": "907", "title": "Hotărârea   Guvernului"}, {"local_id": "907", "title": "Hotararea Guvernului"},
+                       {"local_id": "908", "title": "Hotărârea Guvernului"}]}
+    assert [m["local_id"] for m in romania.measures(ro)] == ["907", "908"]
+
+
+def test_romania_material_for_regulations(raw):
+    from pipeline import impact, summarize
+    report = _ro_report(raw)
+    d = report.model_dump(mode="json")
+    act = summarize.Act("32023R1804", "regulation", "Regulamentul (UE) 2023/1804", "x")
+    unchecked = impact.romania_material(act, {**d, "cases_fetched": False, "scanned": None}, None).text
+    assert "Situația României pe site" not in unchecked and "nu a fost încă verificat" in unchecked
+    assert "transpus" not in unchecked and "directiv" not in unchecked.split("### Explicațiile")[1]
+    fetched = impact.romania_material(act, {**d, "cases_fetched": True}, None).text
+    assert "Situația României pe site" in fetched and "ultima preluare completă" in fetched
+
+
+def test_romania_no_case_line_cites_no_retrieval_date():
+    from pipeline import impact
+    for kind, d in (("directive", {"retrieved": "2026-11-21"}), ("regulation", {"retrieved": "2026-11-21", "cases_fetched": True}),
+                    ("regulation", {"retrieved": "2026-11-21", "scanned": "2026-11-19"})):
+        assert impact.no_case_line(kind, d) == impact.no_case_line(kind, {**d, "retrieved": "2026-11-22", "scanned": d.get("scanned") and "2026-11-26"})
+
+
+def test_romania_press_without_body():
+    import httpx
+    from pipeline import impact
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"docuLanguageResource": {"htmlContent": None}})))
+    assert impact.press_passages(client, "https://ec.europa.eu/commission/presscorner/detail/ro/inf_24_5223", "INFR(2024)1") is None
+
+
+def test_romania_write_replaces_entries_in_one_move(tmp_path, monkeypatch, raw):
+    from pipeline import impact, romania, summarize
+    monkeypatch.setattr(romania, "FILE", tmp_path / "romania.yaml")
+    romania.FILE.write_text("# antet\n")
+    report = _ro_report(raw)
+    d = report.model_dump(mode="json")
+    act = summarize.Act("32023R1804", "regulation", "x", "x")
+    reviewer = summarize.Agent("Fable", [])
+    for text in (RO_TEXT, RO_TEXT.replace("direct", "direct, fără legi naționale,")):
+        res = summarize.Result(act, text=text, accepted=True)
+        impact.write([res], {"32023R1804": d}, date(2026, 12, 1), [reviewer])
+    loaded = romania.load(romania.FILE)
+    assert list(loaded) == ["32023R1804"] and "fără legi naționale" in loaded["32023R1804"]["text"]
+    assert romania.FILE.read_text().startswith("# antet") and not romania.FILE.with_suffix(".yaml.tmp").exists()
+    assert build.ro_paragraph(report, "regulation", loaded)
+
+
+def test_romania_file_loads(tmp_path):
     from pipeline import romania
     assert all(e["fingerprint"] and e["text"] for e in romania.load().values())
-
-
-def test_romania_material_cites_no_retrieval_date():
-    from pipeline import impact
-    d = {"retrieved": "2026-11-21", "cases_fetched": True}
-    later = {**d, "retrieved": "2026-11-22"}
-    assert impact.no_case_line("directive", d) == impact.no_case_line("directive", later)
-    assert impact.no_case_line("regulation", d) == impact.no_case_line("regulation", later)
-    assert "30 noiembrie 2026" in impact.no_case_line("regulation", {"retrieved": "2026-12-01", "scanned": "2026-11-30"})
+    bad = tmp_path / "r.yaml"
+    bad.write_text("- celex: X\n  text: a\n  checked: ieri\n  fingerprint: 'ab'\n  reviewers: [x]\n")
+    with pytest.raises(ValueError, match="r.yaml, X: checked nu este o dată"):
+        romania.load(bad)
+    bad.write_text("- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: 1234\n  reviewers: [x]\n")
+    with pytest.raises(ValueError, match="între ghilimele"):
+        romania.load(bad)

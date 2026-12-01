@@ -333,6 +333,8 @@ def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Resu
                 draft = ask(writer, revision_prompt(act, src, text, objections(verdicts)))
     except AgentError as e:
         res.error = str(e)
+    except (AttributeError, KeyError, TypeError, ValueError) as e:  # un răspuns JSON valid, dar cu altă formă
+        res.error = f"răspuns cu formă neașteptată: {type(e).__name__}: {e}"
     return res
 
 

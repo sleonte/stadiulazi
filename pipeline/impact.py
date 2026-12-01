@@ -15,7 +15,9 @@ Paragrafele aprobate ajung, cu --write, în content/romania.yaml, cu amprenta da
 import argparse
 import html
 import json
+import os
 import re
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -24,7 +26,7 @@ import yaml
 
 from pipeline import romania, summarize
 from pipeline.build import date_ro
-from pipeline.romania import mae_rows, summary_of
+from pipeline.romania import summary_of
 from pipeline.summarize import Act, Source
 
 ACCESSION = date(2007, 1, 1)
@@ -34,14 +36,22 @@ MAX_PRESS = 6_000  # caractere din fiecare comunicat
 
 def glossary_notes(kind: str, ro: dict) -> str:
     """Explicațiile din glosarul site-ului pentru stadiile și termenii care apar în material, ca scriitorul să
-    explice jargonul cu cuvintele verificate ale site-ului, nu cu ale lui."""
+    explice jargonul cu cuvintele verificate ale site-ului, nu cu ale lui. Glosarul vorbește despre directive;
+    la un regulament intră numai etapele procedurilor lui, cu „directiva” înlocuit prin „actul”."""
     g = yaml.safe_load((summarize.CONTENT / "glossary.yaml").read_text())
-    stages = [ro["stage"]] + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
-    notes = [f"- {g['stages'][s]['headline'].format(stat='Statul')} {' '.join(g['stages'][s]['explain'].split())}"
+    stages = ([ro["stage"]] if kind == "directive" else []) + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
+
+    def fit(text: str) -> str:
+        text = " ".join(text.split())
+        if kind == "regulation":
+            text = text.replace("această directivă", "acest act").replace("directiva", "actul")
+        return text
+
+    notes = [f"- {fit(g['stages'][s]['headline'].format(stat='Statul'))} {fit(g['stages'][s]['explain'])}"
              for s in dict.fromkeys(stages) if s in g["stages"]]
     terms = (["transposition"] if kind == "directive" else []) + (["measures"] if ro["measures"] else []) + (
         ["case_kinds"] if ro["cases"] else [])
-    notes += [f"- {g['terms'][t]['title']} {' '.join(g['terms'][t]['explain'].split())}" for t in terms]
+    notes += [f"- {g['terms'][t]['title']} {fit(g['terms'][t]['explain'])}" for t in terms]
     return "### Explicațiile site-ului pentru termenii de mai sus (glosarul site-ului)\n\n" + "\n".join(notes)
 
 
@@ -66,6 +76,8 @@ def press_passages(client: httpx.Client, url: str, case: str) -> str | None:
         body = r.json()["docuLanguageResource"]["htmlContent"]
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
+    if not isinstance(body, str):
+        return None
     paras = [html.unescape(re.sub(r"<[^>]+>", " ", p)) for p in re.split(r"</p>|<br\s*/?>", body)]
     paras = [" ".join(p.split()) for p in paras]
     keep = [p for p in paras if case in p]
@@ -87,51 +99,67 @@ def no_case_line(kind: str, d: dict) -> str:
         return ("Registrul Comisiei nu are nicio procedură de încălcare împotriva României pentru acest act, deschisă "
                 "sau închisă, la ultima preluare completă a registrului pentru el.")
     if d.get("scanned"):
-        return (f"Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat "
-                f"membru, la verificarea din {ro_date(d['scanned'])}. Procedurile închise nu au fost preluate.")
+        # fără data verificării săptămânale, din același motiv
+        return ("Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat "
+                "membru, la ultima verificare săptămânală. Procedurile închise nu au fost preluate.")
     return ("Registrul Comisiei nu a fost încă verificat pentru acest regulament: nu se știe dacă există proceduri "
             "împotriva României.")
 
 
+def court_ruling(r: dict) -> str:
+    out = f"hotărârea Curții din {ro_date(r.get('date'))}"
+    if r.get("outcome_ro"):
+        out += f": {r['outcome_ro']}"
+    if r.get("sanctions_ro"):
+        out += "; sancțiuni: " + " ".join(r["sanctions_ro"])
+    return out
+
+
 def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source | None:
     kind = act.kind
-    summ = summary_of(act.celex, kind)
+    summ = summary_of(kind, d)
     if summ is None:
         return None
-    ro = next(s for s in d["statuses"] if s["country"] == "RO")
+    ro = romania.ro_status(d)
     out = [f"### Ce face actul (rezumatul verificat de pe site, după {summ[1]})\n\n{summ[0]}", "### România"]
     if kind == "directive":
-        deadline = d["directive"].get("main_deadline")
-        out.append(f"Termenul principal de transpunere stabilit de directivă pentru statele membre (data până la "
-                   f"care trebuie să adopte legile naționale): {ro_date(deadline) if deadline else 'nu este stabilit'}.")
-        for o in d["directive"].get("other_dates") or []:
+        a = d["directive"]
+        deadline = a.get("main_deadline")
+        if deadline:
+            out.append(f"Termenul principal de transpunere stabilit de directivă pentru statele membre (data până la "
+                       f"care trebuie să adopte legile naționale): {ro_date(deadline)}.")
+        elif (u := a.get("undated_reference")) and u.get("quote"):
+            art, _, par = u["article"].partition(".")
+            out.append(f"Directiva nu are o dată fixă de transpunere: articolul {art}"
+                       f"{f' alineatul ({par})' if par else ''} o stabilește altfel: "
+                       f"„{' '.join(u['quote'].split())}”")
+        else:
+            out.append("EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă.")
+        for o in a.get("other_dates") or []:
             out.append(f"{o['label_ro']}: {ro_date(o['date'])}.")
         if deadline and date.fromisoformat(deadline) < ACCESSION:
             out.append(f"Acest termen a trecut înainte ca România să adere la UE ({date_ro(ACCESSION)}), deci nu "
                        "este termenul României; datele de aici nu spun de când trebuie aplicată directiva în România.")
     else:
-        out.append("Actul este un regulament: se aplică direct în toate statele, fără să fie transpus în legi "
-                   "naționale; statele pot avea totuși de adoptat măsuri de aplicare.")
+        out.append("Actul este un regulament: se aplică direct în toate statele, fără legi naționale care să-l preia; "
+                   "statele pot avea totuși de adoptat măsuri de aplicare.")
         if dates := sorted({t["date"] for t in d["regulation"].get("deadlines") or []}):
             out.append("Termene înregistrate pentru regulament în EUR-Lex (nu se știe cine trebuie să acționeze la ele: "
                        "statele membre, Comisia sau alt organism): " + ", ".join(ro_date(x) for x in dates) + ".")
-    out.append(f"Situația României pe site: {ro['stage_label_ro']}"
-               + (f" (de la {ro_date(ro['stage_date'])})" if ro.get("stage_date") else "") + ".")
-    seen, measures = set(), []
-    for m in ro["measures"]:  # aceeași măsură notificată de două ori apare o singură dată
-        if (key := (m["local_id"], " ".join(m["title"].split()))) not in seen:
-            seen.add(key)
-            measures.append(m)
-    if measures:
+    verified = kind == "directive" or d.get("cases_fetched") or d.get("scanned")
+    if verified:  # un regulament neverificat în registru nu are o situație pe care s-o spună materialul
+        out.append(f"Situația României pe site: {ro['stage_label_ro']}"
+                   + (f" (de la {ro_date(ro['stage_date'])})" if ro.get("stage_date") else "") + ".")
+    if ms := romania.measures(ro):
         out.append("Măsuri naționale pe care România le-a notificat Comisiei pentru acest act (EUR-Lex):\n"
                    + "\n".join(f"- {m['act_type']} nr. {m['local_id']}: {' '.join(m['title'].split())} (Monitorul Oficial nr. "
                                f"{m.get('journal_number') or '?'} din {ro_date(m.get('journal_date'))}; notificată "
-                               f"Comisiei la {ro_date(m.get('notified'))})" for m in measures))
+                               f"Comisiei la {ro_date(m.get('notified'))})" for m in ms))
     else:
         out.append("România nu a notificat Comisiei nicio măsură națională pentru acest act (EUR-Lex).")
     for c in ro["cases"]:
         steps = "\n".join(f"  - {ro_date(x['date'])}: {x['label_ro']}" + (f", cauza {x['court_case']}" if x.get("court_case")
-                          else "") + (f", hotărâre: {x['court_ruling']}" if x.get("court_ruling") else "")
+                          else "") + (f", {court_ruling(x['court_ruling'])}" if x.get("court_ruling") else "")
                           for x in c["decisions"])
         out.append(f"Procedura de încălcare {c['number']} împotriva României ({c['kind_ro']}; "
                    f"{'deschisă' if c['active'] else 'închisă'}): {c['title']}\n{steps}")
@@ -140,13 +168,13 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
             if last.get("memo_url") and (text := press_passages(client, last["memo_url"], c["number"])):
                 out.append(f"Din comunicatul Comisiei din {ro_date(last['date'])}, paragraful despre procedura "
                            f"{c['number']}:\n\n{text}")
+        if m := c.get("mae"):  # raportarea MAE verificată, legată de procedură ca pe pagină (pipeline/mae.py)
+            out.append(f"Raportarea MAE (raportul din {ro_date(m['edition'])}), pentru procedura {c['number']} în "
+                       f"ansamblul ei, nu pentru o anumită lege: etapa „{m['stage_ro']}”; stadiul transpunerii, după "
+                       f"raportarea MAE: „{m.get('claim') or ''}”"
+                       + (f"; observația din raportare: „{m['note_ro']}”" if m.get("note_ro") else "") + ".")
     if not ro["cases"]:
         out.append(no_case_line(kind, d))
-    title, rows = mae_rows(act.celex)
-    for r in rows:
-        out.append(f"Raportarea MAE ({title}), pentru procedura {r['case']} în ansamblul ei, nu pentru o anumită "
-                   f"lege: etapa „{r['stage_ro']}”; stadiul transpunerii, după raportarea MAE: „{r.get('claim') or ''}”"
-                   + (f"; observația din raportare: „{r['note_ro']}”" if r.get("note_ro") else "") + ".")
     out.append(glossary_notes(kind, ro))
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
                   reviewer="impact_recenzent.md", max_words=romania.MAX_WORDS)
@@ -171,7 +199,7 @@ def todo(data: Path, which: str) -> list[str]:
         for p in sorted(folder.glob("*.json")):
             d = json.loads(p.read_text())
             celex = d[key]["celex"]
-            if summary_of(celex, kind) is None or romania.current(celex, kind, d, have):
+            if summary_of(kind, d) is None or romania.current(celex, kind, d, have):
                 continue
             if which == "open" and not any(c["active"] for c in romania.ro_status(d)["cases"]):
                 continue
@@ -181,7 +209,19 @@ def todo(data: Path, which: str) -> list[str]:
 
 def entry(res, d: dict, today: date, reviewers) -> dict:
     return {"celex": res.act.celex, "text": res.text, "checked": today.isoformat(),
-            "reviewers": [r.name for r in reviewers], "fingerprint": romania.fingerprint(res.act.celex, res.act.kind, d)}
+            "reviewers": [r.name for r in reviewers], "fingerprint": romania.fingerprint(res.act.kind, d)}
+
+
+def write(ok: list, facts: dict[str, dict], today: date, reviewers) -> None:
+    """Înlocuiește paragrafele acestor acte în content/romania.yaml dintr-o singură mișcare: scrie o copie și o
+    pune în locul fișierului, ca o oprire la jumătate să nu piardă paragrafele vechi."""
+    romania.FILE.touch()
+    tmp = romania.FILE.with_suffix(".yaml.tmp")
+    shutil.copyfile(romania.FILE, tmp)
+    summarize.remove(tmp, {r.act.celex for r in ok})
+    summarize.insert(tmp, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
+    romania.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
+    os.replace(tmp, romania.FILE)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -196,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true", help="fără comunicatele Comisiei")
     ap.add_argument("--show", action="store_true", help="arată doar materialul, fără modele")
     args = ap.parse_args(argv)
-    celexes = list(args.celex) or (todo(args.data, args.todo) if args.todo else [])
+    celexes = list(dict.fromkeys(args.celex)) or (todo(args.data, args.todo) if args.todo else [])
     if args.todo and args.limit:
         celexes = celexes[: args.limit]
     if not celexes:
@@ -223,9 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     today = date.today()
     if args.write and (ok := [r for r in results if r.accepted]):
-        romania.FILE.touch()
-        summarize.remove(romania.FILE, {r.act.celex for r in ok})
-        summarize.insert(romania.FILE, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
+        write(ok, facts, today, reviewers)
     rep = summarize.report(results, skipped, today).replace(
         "# Runda de rezumate", "# Paragrafele „Ce înseamnă pentru România”", 1)
     rep += "\n\n# Materialul primit de scriitor și recenzenți\n" + "".join(

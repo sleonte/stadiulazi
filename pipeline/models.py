@@ -188,6 +188,14 @@ class Explainer(BaseModel):
     sources: Sources
 
 
+# Prescurtări care se termină cu punct fără să încheie fraza: „Legea nr. 45/2023”, „art. 5 alin. (2) lit. a)”.
+ABBREVIATIONS = re.compile(r"\b(?:nr|art|alin|lit|pct)\.(?=\s)", re.IGNORECASE)
+
+
+def sentence_count(text: str) -> int:
+    return len(re.findall(r"[.!?](\s|$)", ABBREVIATIONS.sub("", text.strip())))
+
+
 class Summary(Explainer):
     # "human": scris de mână și verificat de un om (content/directives.yaml). "auto": scris de un model
     # din sinteza oficială EUR-Lex sau din textul directivei și verificat afirmație cu afirmație de două
@@ -199,7 +207,7 @@ class Summary(Explainer):
     @field_validator("text")
     @classmethod
     def two_or_three_sentences(cls, v: str) -> str:
-        n = len(re.findall(r"[.!?](\s|$)", v.strip()))
+        n = sentence_count(v)
         if not 2 <= n <= 3:
             raise ValueError(f"un rezumat are 2-3 fraze, acesta are {n}")
         return v

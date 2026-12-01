@@ -10,6 +10,8 @@ Cerințe:
 - Prima propoziție spune pe scurt ce face actul în ansamblu, după rezumat, nu doar un exemplu dintre regulile lui.
 - O directivă obligă statele: spune ce trebuie să asigure România (de exemplu „România trebuie să se asigure că apele uzate sunt colectate și tratate”), nu că directiva obligă direct localitățile, autoritățile sau oamenii, decât dacă rezumatul spune exact așa. Un regulament se aplică direct, așa că acolo poți spune cine are obligații.
 - Când vorbești despre o procedură, spune explicit că este „împotriva României”.
+- Când există o procedură, spune în această ordine: ce a decis Comisia și în ce etapă e procedura, apoi legile pe care România le-a comunicat (și cele comunicate după o etapă a procedurii: nu sugera că nu s-a comunicat nimic când datele arată acte notificate), apoi raportarea MAE, dacă există. Nu omite o procedură deschisă și nici raportarea MAE.
+- Spune despre procedură numai ce privește acest act. Un comunicat sau o procedură care numește și alte acte nu face din ele obiectul acestui act: nu atribui actului ce comunicatul spune despre altul.
 - Nu omite un termen de transpunere de care ține o procedură împotriva României.
 - Spune de ce e procedura exact cum o numește registrul (necomunicare, transpunere neconformă, aplicare greșită). Când procedura e pentru aplicare greșită, nu e despre legile lipsă: nu lega legile notificate de ea și nu sugera că lipsesc legi.
 - Fără speculații: nu estima costuri, efecte economice, câți oameni sunt afectați, ce va face Guvernul sau cum se va termina o procedură.
