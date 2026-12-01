@@ -106,15 +106,18 @@ def test_queue_lists_tracked_acts_without_a_summary(tmp_path):
     assert summarize.genitive(acts[1].official_ro) == "Regulamentului (UE) 2099/1"
 
 
-def test_agents_file_names_one_writer_and_three_reviewers():
+def test_agents_file_names_one_writer_and_three_reviewers_with_gemini_set_aside():
     writer, reviewers = summarize.load_agents()
     assert writer.name == "Opus 5.5"
-    assert [r.name for r in reviewers] == ["Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]
+    # Decizia proprietarului (2026-12-01): Gemini este scos temporar din recenzii, fără să fie șters.
+    assert [r.name for r in reviewers] == ["Fable 5.2", "GPT-6.2 Astra"]
+    assert [r.name for r in summarize.load_agents(include_disabled=True)[1]] == [
+        "Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]
 
 
 def test_the_codex_reviewer_is_astra_never_sol():
     # Decizia proprietarului (2026-12-01): GPT-6.2 Astra verifică rezumatele; GPT-6.2 Sol este numai pentru design.
-    _, reviewers = summarize.load_agents()
+    _, reviewers = summarize.load_agents(include_disabled=True)
     codex = [r for r in reviewers if r.command[0] == "codex"]
     assert len(codex) == 1 and "gpt-6.2-astra" in codex[0].command
     assert not any("sol" in part.lower() for r in reviewers for part in r.command)
@@ -126,7 +129,7 @@ def test_prompt_can_be_passed_as_the_last_argument():
     assert summarize.ask(echo, "salut") == {"got": "salut"}
     with pytest.raises(summarize.AgentError):
         summarize.ask(echo, "x" * (summarize.MAX_ARG + 1))
-    gemini = summarize.load_agents()[1][2]
+    gemini = summarize.load_agents(include_disabled=True)[1][2]
     assert gemini.prompt_as_arg and gemini.command[-1] == "-p" and "gemini-4-carbon-medium" in gemini.command
 
 

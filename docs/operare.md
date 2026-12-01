@@ -57,6 +57,7 @@ scripts/rezumate_local.sh --dry-run   # runda, fără commit
 scripts/rezumate_local.sh             # runda; push pe ramura rezumate/<zi>, pentru un PR
 ```
 
-Un model scrie, trei modele-recenzent verifică afirmație cu afirmație față de aceeași sursă; intră numai ce
-aprobă toți trei. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
+Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` verifică afirmație cu afirmație
+față de aceeași sursă; intră numai ce aprobă toți. Gemini 4 Carbon este scos temporar (`enabled = false`), deci
+acum verifică doi: Fable 5.2 și GPT-6.2 Astra. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
 și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.2 Astra; GPT-6.2 Sol este rezervat designului.

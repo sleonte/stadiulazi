@@ -1,5 +1,7 @@
 # Agenții rundei de rezumate (pipeline/summarize.py), aleși de proprietar la 2026-12-01: Opus 5.5 scrie,
-# Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică, toți cu efort medium.
+# Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică, toți cu efort medium. Un recenzent cu `enabled = false`
+# este scos din rundă fără să fie șters: Gemini este scos temporar (decizia proprietarului din 2026-12-01),
+# iar rezumatul intră cu acordul celorlalți doi. Pentru a-l reactiva, șterge rândul `enabled = false`.
 #
 # `command` este comanda pornită pentru fiecare cerere: instrucțiunile și sursa îi intră pe stdin (sau, cu
 # prompt = "arg", ca ultim argument), iar răspunsul (un obiect JSON) se citește de pe stdout. Comenzile pornesc într-un folder temporar gol, nu în
@@ -21,6 +23,7 @@ command = ["codex", "exec", "--model", "gpt-6.2-astra", "-c", "model_reasoning_e
 
 [[reviewers]]
 name = "Gemini 4 Carbon"
+enabled = false
 # agy nu este în PATH și nu citește promptul de pe stdin; efortul face parte din numele modelului
 # (gemini-4-carbon-low/-medium/-high în `agy models`). Verificat la 2026-12-01 cu agy 1.5.20.
 command = ["/Applications/Gemini.app/Contents/Helpers/agy", "--mode", "plan", "--model", "gemini-4-carbon-medium", "-p"]
