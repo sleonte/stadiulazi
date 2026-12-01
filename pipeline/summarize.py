@@ -175,11 +175,13 @@ def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
 
 @dataclass
 class Source:
-    basis: str  # "sinteza" | "text"
+    basis: str  # "sinteza" | "text" | "romania" (pipeline/impact.py)
     text: str
     label: str
     url: str
     amendments: list[tuple[str, str, str]] = field(default_factory=list)  # (eticheta, adresa, textul)
+    writer: str = "scriitor.md"  # instrucțiunile scriitorului (pipeline/prompts/)
+    reviewer: str = "recenzent.md"
 
 
 def amending_label(celex: str) -> str:
@@ -231,7 +233,8 @@ AMENDED = ("Actul a fost modificat după sursa de mai sus, prin actele de modifi
 
 
 def material(act: Act, src: Source) -> str:
-    what = "sinteza oficială EUR-Lex" if src.basis == "sinteza" else "textul actului"
+    what = {"sinteza": "sinteza oficială EUR-Lex", "romania": "datele oficiale despre act și despre România"}.get(
+        src.basis, "textul actului")
     out = f"## Actul\n\n{act.official_ro}: {act.title_ro}\n\n## Sursa ({what})\n\n{src.text}"
     if src.amendments:
         out += f"\n\n## Modificări\n\n{AMENDED}"
@@ -240,7 +243,7 @@ def material(act: Act, src: Source) -> str:
 
 
 def writer_prompt(act: Act, src: Source) -> str:
-    return f"{prompt('scriitor.md')}\n\n{material(act, src)}"
+    return f"{prompt(src.writer)}\n\n{material(act, src)}"
 
 
 def revision_prompt(act: Act, src: Source, text: str, objections: list[dict]) -> str:
@@ -249,7 +252,7 @@ def revision_prompt(act: Act, src: Source, text: str, objections: list[dict]) ->
 
 
 def reviewer_prompt(act: Act, src: Source, text: str) -> str:
-    return f"{prompt('recenzent.md')}\n\n## Rezumatul de verificat\n\n{text}\n\n{material(act, src)}"
+    return f"{prompt(src.reviewer)}\n\n## Rezumatul de verificat\n\n{text}\n\n{material(act, src)}"
 
 
 def passes(verdict: dict) -> bool:
