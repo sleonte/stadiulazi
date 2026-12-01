@@ -415,6 +415,8 @@ jobs:
               echo "Rularea zilnică a eșuat numai la issue-ul de alertă al zilei sau la pornirea lui publica.yml: site-ul, arhiva brută și starea sunt salvate."
             elif [ "$DEPLOY" = success ]; then
               echo "Rularea zilnică a eșuat după publicarea site-ului: site-ul de azi este publicat, dar arhiva brută sau starea salvată pot lipsi. Fără starea salvată, publica.yml nu poate reconstrui site-ul (un merge ajunge pe site abia la următoarea rulare zilnică reușită)."
+            elif [ "$DEPLOY" = skipped ]; then
+              echo "Rularea zilnică a eșuat înainte de publicare; nu s-a publicat nimic, iar ultimul site bun este încă publicat."
             else
               echo "Rularea zilnică a eșuat înainte ca publicarea site-ului să fie confirmată. Dacă wrangler a apucat să publice, site-ul poate avea deja datele de azi, dar starea lor nu e salvată; până la o rulare zilnică reușită, publica.yml nu publică nimic. Următoarea programare din zi reface rularea; altfel, „Re-run failed jobs”."
             fi

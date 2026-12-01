@@ -19,6 +19,9 @@ def test_daily_writes_what_publica_reads():
     jobs = yaml.safe_load(daily)["jobs"]
     assert jobs["deploy"]["concurrency"] == {"group": "pages", "queue": "max"}
     assert "publica.yml/dispatches" in jobs["republish"]["steps"][0]["run"]
+    # scripts/ultima_publicare.sh zilnic caută jobul de publicare după nume
+    assert jobs["deploy"]["name"] == "Publică site-ul"
+    assert '.name == "Publică site-ul"' in (ROOT / "scripts/ultima_publicare.sh").read_text()
 
 
 def test_publica_deploys_only_from_main():
