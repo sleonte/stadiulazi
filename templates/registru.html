@@ -81,7 +81,7 @@
   {% for r in rows %}
   <li class="ledger-row" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
     <div class="ledger-name">
-      <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}{% if r.name | length > 160 %} class="is-long"{% endif %}>{{ r.name }}</a>
+      <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}>{{ r.name }}</a>
       <small><span class="code">{{ r.number }}</span>{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
     </div>
     <div class="ledger-ro">

@@ -673,7 +673,6 @@ table.register { width: 100%; border-collapse: separate; border-spacing: 0; marg
 .register tr[hidden] { display: none; }
 .register .c-name a { font-weight: 600; color: var(--ink); text-decoration: none; text-wrap: pretty; }
 .register .c-name a:hover { color: var(--ro); text-decoration: underline; }
-.register .c-name a.is-long { font-weight: 500; font-size: 0.88rem; line-height: 1.4; }  /* un nume lung, niciodată tăiat, într-o literă mai subțire și mai mică */
 .register .num { display: block; margin-top: 3px; font-size: 0.78rem; color: var(--ink-2); }
 .register .c-deadline { width: 7.5rem; white-space: nowrap; }
 .c-deadline time { display: block; font-weight: 600; }

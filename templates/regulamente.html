@@ -7,7 +7,7 @@
 {# Un rând al listei, la fel în cele trei colecții; a treia coloană și a patra diferă după colecție. #}
 {% macro reg_name(x) -%}
 <div class="ledger-name">
-  <a href="{{ root }}regulament/{{ x.celex }}/"{% if x.english %} lang="en"{% endif %}{% if x.name | length > 160 %} class="is-long"{% endif %}>{{ x.name }}</a>
+  <a href="{{ root }}regulament/{{ x.celex }}/"{% if x.english %} lang="en"{% endif %}>{{ x.name }}</a>
   <small><span class="code">{{ x.number }}</span>{% if x.kind %} · {{ x.kind }}{% endif %}</small>
 </div>
 {%- endmacro %}
