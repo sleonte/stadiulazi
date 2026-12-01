@@ -29,6 +29,9 @@ jobs:
         with:
           enable-cache: false
       - run: uv sync --locked
+      # Chromium headless pentru testele de browser (tests/test_browser_regulamente.py), la versiunea fixată în
+      # uv.lock. Fără el, acele teste s-ar sări. Scenariul bfcache cere Chromium-ul complet și se sare aici.
+      - run: uv run playwright install --with-deps --only-shell chromium
       - run: uv run pytest -q
       # Regulile de securitate ale lui ruff (S, portate din bandit), configurate în pyproject.toml.
       - run: uv run ruff check .

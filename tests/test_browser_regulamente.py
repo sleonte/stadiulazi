@@ -3,7 +3,13 @@
 static/regulamente.js mută focusul pe rândul fișei de unde vine cititorul, iar static/js.js pune colecția în legătura
 „Înapoi la regulamente” (#inapoi-<colecție>). Lista este randată din șablonul real (templates/regulamente.html), cu
 rânduri de probă; fișele au antetul real (base.html) și legătura „Înapoi” copiată din templates/regulament.html.
-Fără Chromium pentru Playwright (de ex. în CI, unde jobul de teste nu îl instalează), testele se sar.
+Fără executabilul Chromium al lui Playwright (`uv run playwright install --only-shell chromium`), testele se sar; orice
+altă eroare la pornirea browserului le face să cadă. CI-ul instalează Chromium în jobul de teste.
+
+Playwright pornește Chromium cu `--disable-back-forward-cache`, deci Înapoi reîncarcă pagina din istoric (ramura
+`back_forward` din focusOrigin). Ramura `pageshow` cu `event.persisted` (pagina restaurată din bfcache) are un scenariu
+al ei, într-un Chromium pornit fără acel argument. Headless shell refuză însă bfcache oricum, deci scenariul cere
+Chromium-ul complet (`uv run playwright install chromium`) și se sare fără el, ca în CI, care instalează numai shell-ul.
 """
 
 import re
@@ -85,16 +91,38 @@ def base(tmp_path_factory):
     server.server_close()
 
 
+def _launch(pw, install, **kw):
+    try:
+        return pw.chromium.launch(**kw)
+    except sync_api.Error as e:
+        # Numai executabilul lipsă înseamnă „fără browser”; orice altă eroare cade cu diagnosticul ei.
+        if "Executable doesn't exist" not in str(e):
+            raise
+        pytest.skip(f"Chromium pentru Playwright nu este instalat: {install}")
+
+
+# Un singur Playwright pe modul: API-ul sincron nu poate porni a doua oară cât timp rulează primul.
 @pytest.fixture(scope="module")
-def browser():
-    with sync_api.sync_playwright() as pw:
-        try:
-            b = pw.chromium.launch()
-        except Exception as e:  # orice eșec la pornire înseamnă „fără browser”
-            pytest.skip(f"Chromium pentru Playwright nu este instalat ({type(e).__name__}); "
-                        "îl instalează: uv run playwright install --only-shell chromium")
-        yield b
-        b.close()
+def pw():
+    with sync_api.sync_playwright() as p:
+        yield p
+
+
+@pytest.fixture(scope="module")
+def browser(pw):
+    b = _launch(pw, "uv run playwright install --only-shell chromium")
+    yield b
+    b.close()
+
+
+# bfcache cere Chromium-ul complet (channel="chromium", noul headless): headless shell îl refuză mereu
+# (BackForwardCacheDisabledForDelegate, văzut la 2026-12-01 prin CDP, Page.backForwardCacheNotUsed).
+@pytest.fixture(scope="module")
+def bfcache_browser(pw):
+    b = _launch(pw, "uv run playwright install chromium (bfcache nu merge în headless shell)",
+                channel="chromium", ignore_default_args=["--disable-back-forward-cache"])
+    yield b
+    b.close()
 
 
 @pytest.fixture
@@ -105,17 +133,22 @@ def page(browser, base):
     context.close()
 
 
-def focused(page):
-    """Rândul (CELEX și colecția) care are focusul, sau eticheta elementului cu focus când nu e un rând."""
-    return page.evaluate("""() => {
-      const a = document.activeElement, li = a && a.closest('.ledger-row');
-      return li ? [li.dataset.celex, li.closest('.reg-group').dataset.group] : a.tagName.toLowerCase();
-    }""")
+def row_link(page, celex, group):
+    return page.locator(f'.reg-group[data-group="{group}"] .ledger-row[data-celex="{celex}"] .ledger-name a')
+
+
+def expect_focus(page, celex, group):
+    """Focusul este chiar pe legătura spre fișă din rândul și colecția așteptate (Enter o redeschide)."""
+    sync_api.expect(row_link(page, celex, group)).to_be_focused()
+
+
+def expect_no_focus(page):
+    assert page.evaluate("document.activeElement === document.body")
 
 
 # Nu expect_navigation: clicul pe un rând face întâi history.replaceState, pe care Playwright îl socotește navigare.
 def open_sheet(page, group, celex):
-    page.click(f'.reg-group[data-group="{group}"] .ledger-row[data-celex="{celex}"] .ledger-name a')
+    row_link(page, celex, group).click()
     page.wait_for_url(f"**/regulament/{celex}/")
 
 
@@ -130,7 +163,7 @@ def test_back_link_focuses_the_row_in_its_collection(page):
     open_sheet(page, "termene", "32022R2065")
     assert page.get_attribute("a.back-link", "href").endswith("/regulamente/#inapoi-termene")
     back_link(page)
-    assert focused(page) == ["32022R2065", "termene"]
+    expect_focus(page, "32022R2065", "termene")
     assert page.url.endswith("/regulamente/")  # fragmentul „#inapoi” nu rămâne în adresă
 
 
@@ -139,7 +172,7 @@ def test_browser_back_keeps_the_search_and_focuses_the_row(page):
     page.goto("/regulamente/?q=cripto")
     open_sheet(page, "proceduri", "32023R1114")
     page.go_back()
-    assert focused(page) == ["32023R1114", "proceduri"]
+    expect_focus(page, "32023R1114", "proceduri")
     assert page.input_value('input[name="q"]') == "cripto"
     assert page.url.endswith("/regulamente/?q=cripto")
 
@@ -149,9 +182,9 @@ def test_reload_does_not_move_focus(page):
     page.goto("/regulamente/")
     open_sheet(page, "proceduri", "32017R0625")
     page.go_back()
-    assert focused(page) == ["32017R0625", "proceduri"]
+    expect_focus(page, "32017R0625", "proceduri")
     page.reload()
-    assert focused(page) == "body"
+    expect_no_focus(page)
 
 
 def test_return_from_another_page_does_not_move_focus(page):
@@ -159,13 +192,13 @@ def test_return_from_another_page_does_not_move_focus(page):
     page.goto("/regulamente/")
     open_sheet(page, "proceduri", "32017R0625")
     page.go_back()
-    assert focused(page) == ["32017R0625", "proceduri"]
+    expect_focus(page, "32017R0625", "proceduri")
     page.click(".masthead details.resources summary")
     page.click('.masthead details.resources a[href$="metodologie/"]')
     page.wait_for_url("**/metodologie/")
     page.go_back()
     assert page.url.endswith("/regulamente/")
-    assert focused(page) == "body"
+    expect_no_focus(page)
 
 
 def test_each_list_entry_remembers_its_own_sheet(page):
@@ -175,12 +208,12 @@ def test_each_list_entry_remembers_its_own_sheet(page):
     back_link(page)
     open_sheet(page, "termene", "32024R1689")
     page.go_back()
-    assert focused(page) == ["32024R1689", "termene"]
+    expect_focus(page, "32024R1689", "termene")
     page.go_back()
     assert page.url.endswith("/regulament/32017R0625/")
     page.go_back()
     assert page.url.endswith("/regulamente/")
-    assert focused(page) == ["32017R0625", "proceduri"]
+    expect_focus(page, "32017R0625", "proceduri")
 
 
 def test_sheet_keeps_the_collection_it_was_opened_from(page):
@@ -189,15 +222,15 @@ def test_sheet_keeps_the_collection_it_was_opened_from(page):
     page.goto("/regulamente/")
     open_sheet(page, "proceduri", "32023R1114")
     back_link(page)
-    assert focused(page) == ["32023R1114", "proceduri"]
+    expect_focus(page, "32023R1114", "proceduri")
     open_sheet(page, "masuri", "32023R1114")
     page.go_back()
-    assert focused(page) == ["32023R1114", "masuri"]
+    expect_focus(page, "32023R1114", "masuri")
     page.go_back()
     assert page.url.endswith("/regulament/32023R1114/")
     assert page.get_attribute("a.back-link", "href").endswith("/regulamente/#inapoi-proceduri")
     back_link(page)
-    assert focused(page) == ["32023R1114", "proceduri"]
+    expect_focus(page, "32023R1114", "proceduri")
 
 
 def test_modified_click_leaves_history_alone(page):
@@ -218,11 +251,11 @@ def test_enter_then_back_and_forward_keeps_focusing_the_row(page):
     page.keyboard.press("Enter")
     page.wait_for_url("**/regulament/32023R1115/")
     page.go_back()
-    assert focused(page) == ["32023R1115", "termene"]
+    expect_focus(page, "32023R1115", "termene")
     page.go_forward()
     assert page.url.endswith("/regulament/32023R1115/")
     page.go_back()
-    assert focused(page) == ["32023R1115", "termene"]
+    expect_focus(page, "32023R1115", "termene")
 
 
 def test_changing_the_collection_keeps_the_opened_sheet(page):
@@ -230,12 +263,35 @@ def test_changing_the_collection_keeps_the_opened_sheet(page):
     page.goto("/regulamente/")
     open_sheet(page, "termene", "32022R2065")
     page.go_back()
-    assert focused(page) == ["32022R2065", "termene"]
+    expect_focus(page, "32022R2065", "termene")
     page.select_option('select[name="colectie"]', "termene")
     assert page.url.endswith("/regulamente/?colectie=termene")
     page.go_forward()
     assert page.url.endswith("/regulament/32022R2065/")
     page.go_back()
     assert page.url.endswith("/regulamente/?colectie=termene")
-    assert focused(page) == ["32022R2065", "termene"]
+    expect_focus(page, "32022R2065", "termene")
     assert page.input_value('select[name="colectie"]') == "termene"
+
+
+def test_return_from_bfcache_focuses_the_row(bfcache_browser, base):
+    # Lista restaurată din bfcache (pageshow cu persisted): scriptul nu mai rulează, deci focusul vine numai din
+    # ascultătorul pageshow. Fișa se deschide cu un clic din script, ca focusul să nu fie deja pe legătură.
+    context = bfcache_browser.new_context(base_url=base)
+    context.add_init_script("addEventListener('pageshow', e => { window.__persisted = e.persisted; });")
+    page = context.new_page()
+    try:
+        page.goto("/regulamente/?q=cripto")
+        expect_no_focus(page)
+        # Golit înainte de plecare: după Înapoi, valoarea vine din pageshow-ul revenirii (true din bfcache, false dintr-o
+        # încărcare nouă), nu din cel al primei încărcări.
+        page.evaluate("window.__persisted = undefined")
+        row_link(page, "32023R1114", "masuri").evaluate("a => a.click()")
+        page.wait_for_url("**/regulament/32023R1114/")
+        page.go_back(wait_until="commit")  # o pagină restaurată din bfcache nu mai dă evenimentul load
+        page.wait_for_function("window.__persisted !== undefined")
+        assert page.evaluate("window.__persisted") is True, "lista nu a fost restaurată din bfcache"
+        expect_focus(page, "32023R1114", "masuri")
+        assert page.input_value('input[name="q"]') == "cripto"
+    finally:
+        context.close()
