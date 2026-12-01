@@ -46,12 +46,12 @@
           {% for code, name in areas %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
         </select>
       </label>
-      <label>Față de majoritatea UE
+      <label>Față de cele mai multe state
         <select name="fata">
           <option value="">Oricum</option>
-          <option value="ahead">Înaintea majorității</option>
-          <option value="same">La fel ca majoritatea</option>
-          <option value="behind">În urma majorității</option>
+          <option value="ahead">Înaintea celor mai multe state</option>
+          <option value="same">La fel ca cele mai multe state</option>
+          <option value="behind">În urma celor mai multe state</option>
         </select>
       </label>
     </div>
@@ -116,7 +116,7 @@
     <li>Intră și directivele cu termen mai vechi, din orice an, pentru care Comisia are încă o procedură deschisă, de orice tip, împotriva cel puțin unui stat. Registrul Comisiei este verificat, de regulă, săptămânal{% if scanned %} (ultima verificare: {{ scanned | date_ro }}){% endif %}, iar directiva iese din listă când ultima procedură se închide. Pentru o directivă veche, termenul arătat este primul ei termen de transpunere. {% if n_undated %}Unele directive nu au nicio dată de transpunere în EUR-Lex și niciun alt termen pe care textul lor să-l confirme ca termen de transpunere: apar fără termen, iar stadiul lor este dat doar de procedurile deschise.{% endif %}</li>
     <li>Lista se deschide cu directivele pentru care Comisia are o procedură deschisă împotriva României. Alege „Orice stadiu” la „Stadiul României” sau apasă „Șterge filtrele” pentru toate directivele; numărul de deasupra listei arată câte sunt afișate din total.</li>
     <li>„State cu procedură deschisă” numără statele, din cele 27, împotriva cărora Comisia are o procedură deschisă pentru directivă; stadiul fiecărui stat, cu sursa lui, este pe pagina directivei.</li>
-    <li>„Față de majoritatea statelor” compară cât de avansată este procedura Comisiei împotriva României cu nivelul cel mai des întâlnit printre cele 27 de state. Înaintea majorității înseamnă o procedură mai puțin avansată sau niciuna.</li>
+    <li>„Față de cele mai multe state” compară cât de avansată este procedura Comisiei împotriva României cu nivelul cel mai des întâlnit printre cele 27 de state. „Înaintea celor mai multe state” înseamnă că procedura României este mai puțin avansată decât acest nivel (inclusiv când România nu are nicio procedură deschisă, iar nivelul cel mai des întâlnit este unul cu procedură deschisă); grupul cel mai mare de state nu este neapărat o majoritate. Când mai multe niveluri sunt la egalitate pe primul loc, „la fel” înseamnă că România este pe unul dintre ele sau între ele.</li>
     <li>Domeniile sunt capitolele Repertoriului legislației UE din EUR-Lex; o directivă poate fi în mai multe. Numele scurte sunt preluate din titlul oficial, cu excepția directivelor pentru care am scris un rezumat.</li>
   </ul>
     </details>
