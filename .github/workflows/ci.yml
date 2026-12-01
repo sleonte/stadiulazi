@@ -1,5 +1,5 @@
-# Testele și o verificare de securitate a workflow-urilor, la fiecare pull request și la fiecare push pe
-# main. Fără secrete, iar tokenul poate doar citi.
+# Testele, o verificare de securitate a workflow-urilor și lista fișierelor publice, la fiecare pull request
+# și la fiecare push pe main. Fără secrete, iar tokenul poate doar citi.
 # Pull request-urile din fork-uri au nevoie de aprobare înainte să ruleze asta (o setare a repo-ului).
 name: ci
 
@@ -43,3 +43,16 @@ jobs:
         with:
           enable-cache: false
       - run: uvx zizmor@1.31.1 --offline .github/workflows
+
+  # Repo-ul ține numai fișierele din scripts/public_files.txt, fără nume personale, căi locale, trimiteri la
+  # fișiere private sau date de autentificare.
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check_public.sh
