@@ -1,0 +1,142 @@
+# Portalul legislativ (legislatie.just.ro), întrebat din România: după fiecare rulare zilnică reușită, pe un
+# runner self-hosted (Mac-ul proprietarului, decizia din 2026-12-01), iar rezultatul ajunge pe ramura `data`.
+#
+# De ce: portalul refuză runner-ele GitHub (IP-uri Microsoft din SUA): conexiunea se închide imediat după
+# TLS, fără niciun răspuns HTTP, cu orice User-Agent (workflow-ul de diagnostic din 2026-12-01). Rularea
+# zilnică nu îl mai întreabă (LEGISLATIE=remote, pipeline/legislatie.py:carry): păstrează rezultatele
+# anterioare și scrie în arhivă lista directivelor urmărite azi, pe care o întreabă jobul de aici. Rularea
+# zilnică următoare găsește rezultatul pe ramura `data` și îl pune pe site.
+#
+# Runner-ul: Settings > Actions > Runners > New self-hosted runner (macOS), cu eticheta `legislatie`, pornit
+# ca serviciu (./svc.sh install && ./svc.sh start). Îi trebuie numai git; uv și Python le aduce jobul. Cât
+# timp Mac-ul este oprit, jobul așteaptă (cel mult o zi: rularea următoare îl înlocuiește), iar site-ul
+# păstrează rezultatele anterioare.
+#
+# Despărțirea drepturilor, ca în daily.yml: jobul de pe Mac citește un serviciu în care nu putem avea
+# încredere, deci tokenul lui poate doar citi și nu vede niciun secret; numai `save`, pe un runner GitHub,
+# poate face push, și numai pe ramura `data`, după ce verifică forma arhivei. Pe Mac rulează numai codul
+# de pe main (workflow_run pornește mereu de pe ramura implicită); o rulare manuală poate fi pornită numai de
+# cine are drept de scriere în repo. Cât timp repo-ul este privat, nimeni din afară nu poate porni un job pe
+# Mac; când devine public, runner-ul trebuie păstrat numai pentru acest workflow (un grup de runner-e cu
+# workflow-uri permise) și pull request-urile din fork-uri nu trebuie să ajungă la el.
+name: legislatie
+
+on:
+  # workflow_run este periculos când folosește ceva din rularea care l-a pornit (codul unui pull request,
+  # artefactele ei); aici nu folosește nimic: pornește de pe main și citește numai ramura `data`.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [daily]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+# O rulare nouă o înlocuiește pe una care așteaptă încă Mac-ul.
+concurrency:
+  group: legislatie
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    name: Întreabă Portalul legislativ (din România)
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, macOS, legislatie]
+    timeout-minutes: 40 # bugetul portalului este de 20 de minute (legislatie.BUDGET_SECONDS)
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: state
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - name: Întreabă portalul pentru directivele din cea mai nouă arhivă
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          latest=$(find state/data/raw -path '*/_registry/legislatie_ro.json' | sort | tail -1)
+          test -n "$latest"
+          echo "arhiva rulării zilnice: ${latest#state/}"
+          mkdir -p out
+          uv run python -m pipeline.legislatie "$latest" out/legislatie_ro.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: legislatie
+          path: out/legislatie_ro.json
+          if-no-files-found: error
+          retention-days: 1
+
+  save:
+    name: Salvează rezultatul pe ramura data
+    needs: fetch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # face push pe ramura `data`; regulile repo-ului (rulesets) îl țin departe de `main`
+    steps:
+      # Artefactul se descarcă în afara checkout-ului (vezi save-state din daily.yml), se citește ca JSON, se
+      # verifică forma lui și numai o copie rescrisă din JSON-ul citit intră în checkout.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: legislatie
+          path: ${{ runner.temp }}/legislatie
+      - name: Verifică arhiva
+        env:
+          INCOMING: ${{ runner.temp }}/legislatie/legislatie_ro.json
+          CHECKED: ${{ runner.temp }}/legislatie_ro.checked.json
+        run: |
+          test -f "$INCOMING"  # rânduri separate: bash -e ignoră un eșec dinaintea lui && într-o listă
+          test ! -L "$INCOMING"
+          python3 -I - <<'EOF'
+          import json, os, re
+          src, dst = os.environ["INCOMING"], os.environ["CHECKED"]
+          assert os.path.getsize(src) < 50_000_000, "arhivă prea mare"
+          a = json.load(open(src, encoding="utf-8"))
+          assert isinstance(a, dict) and a.get("rule") == "transpune-v1", "regulă necunoscută"
+          celex = re.compile(r"^3\d{4}L[0-9A-Z()]{4,12}$")
+          assert isinstance(a.get("celexes"), dict) and all(celex.match(c) for c in a["celexes"]), "listă stricată"
+          assert isinstance(a.get("results"), dict) and set(a["results"]) <= set(a["celexes"]), "rezultate neașteptate"
+          assert all(isinstance(a.get(k), list) for k in ("failed", "postponed")), "liste lipsă"
+          json.dump(a, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print(f"arhivă verificată: {len(a['results'])} directive cu rezultat, {len(a['failed'])} eșuate")
+          EOF
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: state
+          persist-credentials: true # jobul acesta face push
+      # Rezultatul înlocuiește cea mai nouă arhivă a portalului de pe ramură, de unde o ia rularea zilnică
+      # următoare (pipeline/run.py:_previous_legislatie). Commit-ul păstrează mesajul "Datele din <zi>" al
+      # zilei acelei arhive: verificarea `due` din daily.yml se uită la mesajul ultimului commit de pe `data`.
+      - name: Fă commit-ul și push
+        env:
+          CHECKED: ${{ runner.temp }}/legislatie_ro.checked.json
+        working-directory: state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            latest=$(find data/raw -path '*/_registry/legislatie_ro.json' | sort | tail -1)
+            [[ "$latest" =~ ^data/raw/([0-9]{4}-[0-9]{2}-[0-9]{2})/_registry/legislatie_ro\.json$ ]]
+            day=${BASH_REMATCH[1]}
+            cp "$CHECKED" "$latest"
+            git add "$latest"
+            git diff --cached --quiet && { echo "nimic nou"; exit 0; }
+            git commit -qm "Datele din $day" -m "Portalul legislativ, întrebat din România (legislatie.yml)."
+            git push origin HEAD:data && exit 0
+            # O rulare zilnică a salvat între timp: se reia de la ramura nouă.
+            git fetch -q origin data && git reset -q --hard FETCH_HEAD
+            sleep 10
+          done
+          exit 1

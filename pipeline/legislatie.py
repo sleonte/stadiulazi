@@ -22,9 +22,19 @@ dovedește lipsa unui act.
 
 Nu oprește niciodată rularea: o directivă care nu poate fi preluată își păstrează rezultatul anterior, cu
 ziua lui (pe site, în sursă).
+
+Unde se întreabă: portalul refuză runner-ele GitHub (IP-uri Microsoft din SUA: conexiunea se închide imediat
+după TLS, fără niciun răspuns HTTP, cu orice User-Agent; verificat la 2026-12-01), dar răspunde din România.
+Rularea zilnică (LEGISLATIE=remote) nu îl mai întreabă: `carry` păstrează arhiva anterioară pentru directivele
+urmărite azi și le notează în `celexes`. Apoi workflow-ul legislatie.yml, pe un runner self-hosted din România
+(Mac-ul proprietarului, decizia din 2026-12-01), rulează `python -m pipeline.legislatie <arhivă> <ieșire>`, care
+întreabă portalul pentru acele directive, iar rezultatul ajunge pe ramura `data`, de unde îl ia rularea
+zilnică următoare. Actele portalului apar deci pe site cu o zi întârziere.
 """
 
+import json
 import re
+import sys
 import time
 import xml.etree.ElementTree as ET
 from datetime import date
@@ -270,25 +280,46 @@ def due(previous: dict | None, celexes: dict[str, str], day: date) -> list[str]:
     return sorted(out, key=lambda c: (c in known, known.get(c, {}).get("day", ""), celexes[c] == "open_case", c))
 
 
+def _kept(n: int) -> str:
+    return f"se păstrează rezultatele anterioare pentru {n} directive" if n else "nu există încă rezultate anterioare de păstrat"
+
+
+def _known(previous: dict | None) -> dict:
+    """Intrările folosibile ale arhivei anterioare după regula de acum; {} pentru o arhivă care nu se poate citi."""
+    try:
+        known = (previous or {}).get("results", {}) if (previous or {}).get("rule") == RULE else {}
+        return {c: r for c, r in known.items() if _valid(r)}  # o intrare stricată nu se păstrează
+    except Exception as e:  # noqa: BLE001 - o arhivă anterioară cu alt format: se pornește de la zero
+        print(f"arhiva anterioară a Portalului legislativ nu poate fi citită ({type(e).__name__}: {e}); se ignoră")
+        return {}
+
+
+def carry(celexes: dict[str, str], day: date, previous: dict | None) -> dict:
+    """Arhiva zilei fără să fie întrebat portalul (rularea zilnică de pe GitHub, pe care portalul o refuză):
+    rezultatele anterioare ale directivelor urmărite azi, iar în `celexes` lista lor, pe care o întreabă apoi
+    runner-ul din România (`main`)."""
+    known = _known(previous)
+    results = {c: known[c] for c in celexes if c in known}
+    todo = due({"rule": RULE, "results": known}, celexes, day)
+    print(f"Portalul legislativ se întreabă după această rulare, de pe runner-ul din România (legislatie.yml); "
+          f"{_kept(len(results))} ({len(todo)} din {len(celexes)} directive sunt de întrebat)")
+    return {"rule": RULE, "celexes": dict(sorted(celexes.items())), "results": results, "failed": [], "postponed": todo}
+
+
 def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: dict | None,
           budget: float = BUDGET_SECONDS) -> dict:
     """Arhiva zilei: rezultatele proaspete pentru `due`, ale arhivei anterioare pentru celelalte și pentru
     orice directivă care nu a putut fi preluată acum (cu ziua lor). Nu ridică niciodată o excepție."""
-    try:
-        known = (previous or {}).get("results", {}) if (previous or {}).get("rule") == RULE else {}
-        known = {c: r for c, r in known.items() if _valid(r)}  # o intrare stricată nu se păstrează
-        results = {c: known[c] for c in celexes if c in known}
-        todo = due({"rule": RULE, "results": known}, celexes, day)
-    except Exception as e:  # noqa: BLE001 - o arhivă anterioară cu alt format: se pornește de la zero
-        print(f"arhiva anterioară a Portalului legislativ nu poate fi citită ({type(e).__name__}: {e}); se ignoră")
-        known, results, todo = {}, {}, sorted(celexes)
+    known = _known(previous)
+    results = {c: known[c] for c in celexes if c in known}
+    todo = due({"rule": RULE, "results": known}, celexes, day)
+    base = {"rule": RULE, "celexes": dict(sorted(celexes.items()))}
     failed: list[str] = []
     try:
         tok = token(client)
     except Exception as e:  # noqa: BLE001 - o sursă suplimentară: nu oprește niciodată rularea
-        print(f"Portalul legislativ nu răspunde ({type(e).__name__}: {e}); se păstrează rezultatele anterioare "
-              f"pentru {len(results)} directive")
-        return {"rule": RULE, "results": results, "failed": sorted(todo), "postponed": []}
+        print(f"Portalul legislativ nu răspunde ({type(e).__name__}: {e}); {_kept(len(results))}")
+        return {**base, "results": results, "failed": sorted(todo), "postponed": []}
     deadline = time.monotonic() + budget
     for i, celex in enumerate(todo):
         try:
@@ -307,7 +338,7 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
             later = todo[i:]
             print(f"Portalul legislativ: bugetul de {budget / 60:.0f} minute s-a epuizat; {len(later)} directive se întreabă "
                   "la rularea următoare (își păstrează rezultatul anterior, unde există)")
-            return {"rule": RULE, "results": results, "failed": failed, "postponed": later}
+            return {**base, "results": results, "failed": failed, "postponed": later}
         except Exception as e:  # noqa: BLE001
             failed.append(celex)
             print(f"{celex}: Portalul legislativ nu a putut fi întrebat ({type(e).__name__}: {e}); "
@@ -322,7 +353,29 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
                   f"se păstrează rezultatul complet din {known[celex]['day']}")
             continue
         results[celex] = {"day": day.isoformat(), **fresh}
-    return {"rule": RULE, "results": results, "failed": failed, "postponed": []}
+    return {**base, "results": results, "failed": failed, "postponed": []}
+
+
+def main(argv: list[str]) -> int:
+    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire>`, pe runner-ul din România: întreabă
+    portalul pentru directivele din `celexes` ale arhivei (scrise de `carry`) și scrie noua arhivă. Codul de ieșire
+    este 1 numai când arhiva de intrare nu poate fi folosită sau portalul nu a răspuns la nimic."""
+    from .run import USER_AGENT  # aici, nu sus: run importă acest modul
+
+    src, out = argv
+    archive = json.loads(open(src, encoding="utf-8").read())
+    celexes = archive.get("celexes") if isinstance(archive, dict) else None
+    if not isinstance(celexes, dict) or not celexes or not all(isinstance(v, str) for v in celexes.values()):
+        print(f"{src}: arhiva nu are lista directivelor urmărite (`celexes`); nimic de întrebat")
+        return 1
+    with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
+        fresh = fetch(client, celexes, date.today(), archive)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(fresh, f, ensure_ascii=False, indent=1)
+    asked = sum(r.get("day") == date.today().isoformat() for r in fresh["results"].values())
+    print(f"Portalul legislativ: {asked} directive întrebate azi, {len(fresh['failed'])} eșuate, "
+          f"{len(fresh['postponed'])} amânate; {len(fresh['results'])} din {len(celexes)} au un rezultat")
+    return 0 if asked or not (fresh["failed"] or fresh["postponed"]) else 1
 
 
 def _valid(entry) -> bool:
@@ -601,3 +654,7 @@ def same_journal(number, day, other_number, other_day) -> bool:
 def notified(act: NationalAct, measures: list[Measure]) -> bool:
     """O măsură a României din Cellar pentru directivă este în același număr al Monitorului Oficial (same_journal)."""
     return any(same_journal(act.journal_number, act.journal_date, m.journal_number, m.journal_date) for m in measures)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

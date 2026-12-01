@@ -530,3 +530,35 @@ def test_the_caret_rule_needs_a_named_part_of_an_act():
         assert legislatie.declarations(text, "32024L0825", kind=kind)[0][1] is False, kind
     part = "+ Articolul 15^1 Titlu Dispozițiile prezentului titlu transpun Directiva (UE) 2024/825 a Consiliului."
     assert legislatie.declarations(part, "32024L0825", kind="LEGE")[0][1] is True
+
+
+# --- Întrebarea de pe runner-ul din România --------------------------------------------------------------
+
+def test_carry_keeps_old_results_and_lists_what_to_ask(capsys):
+    """Rularea de pe GitHub nu întreabă portalul (îl refuză): păstrează rezultatele și scrie lista de întrebat."""
+    prev = _archive("32008L0048", [], day=date(2026, 11, 28))
+    out = legislatie.carry({"32024L0825": "deadline", "32008L0048": "open_case"}, DAY, prev)
+    assert out["celexes"] == {"32008L0048": "open_case", "32024L0825": "deadline"}
+    assert out["results"] == prev["results"] and out["postponed"] == ["32024L0825"]
+    assert "runner-ul din România" in capsys.readouterr().out
+    assert legislatie.carry({"32024L0825": "deadline"}, DAY, None)["results"] == {}
+    assert "nu există încă rezultate anterioare" in capsys.readouterr().out
+
+
+def test_main_asks_the_portal_for_the_listed_directives(tmp_path, monkeypatch):
+    archive = legislatie.carry({"32024L0825": "deadline"}, DAY, None)
+    src, out = tmp_path / "in.json", tmp_path / "out.json"
+    src.write_text(__import__("json").dumps(archive))
+    asked = []
+
+    def fake_fetch(client, celexes, day, previous, budget=legislatie.BUDGET_SECONDS):
+        asked.append(celexes)
+        return {"rule": legislatie.RULE, "celexes": celexes, "failed": [], "postponed": [],
+                "results": {c: {"day": day.isoformat(), "docs": [], "incomplete": []} for c in celexes}}
+
+    monkeypatch.setattr(legislatie, "fetch", fake_fetch)
+    assert legislatie.main([str(src), str(out)]) == 0
+    assert asked == [{"32024L0825": "deadline"}]
+    assert "32024L0825" in __import__("json").loads(out.read_text())["results"]
+    src.write_text('{"rule": "transpune-v1", "results": {}}')  # o arhivă fără listă: nimic de întrebat
+    assert legislatie.main([str(src), str(out)]) == 1
