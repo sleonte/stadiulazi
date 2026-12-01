@@ -9,7 +9,8 @@
 </head>
 <body>
 <div class="board" style="width:{{ w }}px;height:{{ h }}px">
-<header class="ib-strip"><span class="ib-brand"><b>{{ site_name }}</b><span>{{ site_descriptor }}</span></span>{% set page_path = page_path | default("") %}<a href="{{ site_url }}/{{ page_path }}">{{ page_path | site_address }}</a></header>
+{% import "_logo.html" as logo %}
+<header class="ib-strip"><span class="ib-brand">{{ logo.band(site_name) }}<span>{{ site_descriptor }}</span></span>{% set page_path = page_path | default("") %}<a href="{{ site_url }}/{{ page_path }}">{{ page_path | site_address }}</a></header>
 <div class="ib-body">
 {% block body %}{% endblock %}
 </div>

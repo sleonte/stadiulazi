@@ -8,6 +8,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211a17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{ root }}static/favicon.ico?v={{ v }}" sizes="32x32">
+<link rel="icon" href="{{ root }}static/favicon.svg?v={{ v }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ root }}static/apple-touch-icon.png?v={{ v }}" sizes="180x180">
+<link rel="manifest" href="{{ root }}static/manifest.webmanifest?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}static/style.css?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}static/buletin.css?v={{ v }}">
 <script src="{{ root }}static/js.js?v={{ v }}"></script>
@@ -23,7 +27,7 @@
 <header class="masthead shell{% if not is_home %} is-interior{% endif %}">
   <div class="masthead-top">
     <div class="identity">
-      {{ logo.wordmark(root, site_name) }}
+      {{ logo.wordmark(root, site_name, is_home) }}
       <p class="descriptor">{{ site_descriptor }}</p>
     </div>
     <div class="masthead-issue">
@@ -85,7 +89,21 @@
 </main>
 <footer class="site-footer">
   <div class="wrap {{ self.wrap_class() }}">
-    {% block footer %}{% endblock %}
+    {% block footer %}
+    {# Subsolul comun al paginilor interioare (etapa 2): numele, ediția, apoi legăturile spre date și reguli;
+       sub el, ce ține de pagina curentă (exporturile ei, alte trimiteri), din blocul footer_extra. #}
+    <div class="footer-row">
+      <div>
+        <p><strong>{{ site_name }}</strong>{% if edition %} · Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
+        {% block footer_extra %}{% endblock %}
+      </div>
+      <nav class="footer-nav" aria-label="Date și reguli">
+        <a href="{{ root }}metodologie/">Metodologie</a>
+        <a href="{{ root }}presa/">Pentru presă</a>
+        <a href="{{ root }}date/toate.csv">Date deschise · CSV</a>
+      </nav>
+    </div>
+    {% endblock %}
   </div>
 </footer>
 </body>

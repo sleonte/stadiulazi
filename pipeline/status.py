@@ -28,6 +28,19 @@ def text_url(celex: str) -> str:
     return f"https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:{celex}"
 
 
+def lead_case(cases: list[Case], deadline: date | None) -> Case | None:
+    """Procedura care dă stadiul unui stat pentru o directivă: dintre cele deschise, cea mai avansată (mai multe
+    deschise: termene eșalonate, sau necomunicare și apoi transpunere neconformă); fără una deschisă, dintre
+    cele închise deschise după termenul principal, cea cu ultima decizie cea mai recentă. None fără una.
+    country_status și pagina directivei (dovada din panoul României) o aleg aici, deci aleg aceeași."""
+    cases = sorted(cases, key=lambda c: (c.decisions[0].date if c.decisions else date.max, c.number))
+    active = [c for c in cases if c.active]
+    if active:
+        return max(active, key=lambda c: (list(Stage).index(c.stage), c.decisions[-1].date if c.decisions else date.min))
+    closed = [c for c in cases if not c.active and c.decisions and deadline and c.decisions[0].date > deadline]
+    return max(closed, key=lambda c: c.decisions[-1].date) if closed else None
+
+
 def country_status(
     directive: Directive,
     country_code: str,
@@ -44,17 +57,12 @@ def country_status(
     # 2026-11-21), ca la un regulament: procedurile închise sunt doar istoric și nu există „termen
     # neîmplinit”.
     cases = sorted(cases, key=lambda c: (c.decisions[0].date if c.decisions else date.max, c.number))
-    active = [c for c in cases if c.active]
     deadline = directive.main_deadline
-    closed = [c for c in cases if not c.active and c.decisions and deadline and c.decisions[0].date > deadline]
+    lead = lead_case(cases, deadline)
 
-    if active:
-        # Mai multe proceduri deschise (termene eșalonate, sau necomunicare și apoi transpunere
-        # neconformă): decide cea mai avansată.
-        lead = max(active, key=lambda c: (list(Stage).index(c.stage), c.decisions[-1].date if c.decisions else date.min))
+    if lead and lead.active:
         stage, stage_date, kind = lead.stage, lead.decisions[-1].date if lead.decisions else None, lead.kind
-    elif closed:
-        lead = max(closed, key=lambda c: c.decisions[-1].date)
+    elif lead:
         stage, stage_date, kind = Stage.case_closed, lead.decisions[-1].date, lead.kind
     elif deadline and today <= deadline:
         stage, stage_date, kind = Stage.not_due, None, None

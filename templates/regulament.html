@@ -27,10 +27,6 @@
   {% else %}
   <p class="src-line">Rezumat după {{ src_links(g.summary.sources) }}, verificat la {{ g.summary.checked | date_ro }}.</p>
   {% endif %}
-  {% if romania is defined and romania %}
-  <p class="lead" id="ce-inseamna-pentru-romania"><strong>Ce înseamnă pentru România.</strong> {{ romania.text }}</p>
-  <p class="src-line">Scris automat numai din datele de pe această pagină și verificat de două modele AI independente, care au confirmat fiecare afirmație cu datele, la {{ romania.checked | date_ro }}. Nu a fost citit încă de un om.</p>
-  {% endif %}
   <p class="note">Titlul oficial, după {{ src_links(g.sources[:1]) }}: <span{% if g.title_in_english %} lang="en"{% endif %}>{{ g.title_ro }}</span>. Numele scurt este preluat din el.</p>
   {% else %}
   <p class="lead"{% if g.title_in_english %} lang="en"{% endif %}>{{ g.title_ro }}</p>
@@ -41,6 +37,14 @@
   <p class="note">Îl urmărim pentru că {% for t in why %}{{ t }}{% if not loop.last %}{% if loop.revindex == 2 %} și {% else %}, {% endif %}{% endif %}{% endfor %}.</p>
   <p class="stamp"><span>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}</p>
 </section>
+
+{% if romania is defined and romania %}
+<section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
+  <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
+  <p class="ro-impact-note"><strong>Scris automat</strong> numai din datele acestei fișe. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, două modele AI independente au confirmat fiecare afirmație pe baza acestor date. Nu a fost citit încă de un om.</p>
+  <p class="ro-impact-text">{{ romania.text }}</p>
+</section>
+{% endif %}
 
 <section aria-labelledby="eu-h">
   <h2 id="eu-h">Statele membre și Comisia Europeană</h2>
@@ -158,7 +162,6 @@
 </section>
 {% endblock %}
 
-{% block footer %}
-<p><a href="{{ root }}regulamente/">Toate regulamentele</a> · <a href="{{ root }}registru/?ro=toate">Toate directivele</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
-<p>Prototip. Date actualizate la {{ r.retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+{% block footer_extra %}
+<p>Date din EUR-Lex și din registrul Comisiei Europene privind încălcarea dreptului UE. <a href="{{ root }}regulamente/">Toate regulamentele</a></p>
 {% endblock %}
