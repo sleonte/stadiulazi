@@ -733,3 +733,104 @@ main.doc > .page-intro { margin-top: 36px; }
   .met-toc-list li { padding: 0; break-inside: avoid; border-bottom: 0; }
   .met-toc-list a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.25; }
 }
+
+/* Sancțiuni (etapa 4b): două panouri de totaluri (sumele forfetare pe cărămiziu, penalitatea pe --wash), apoi câte o
+   fișă pe hotărâre ca rând de listă: data și cauza la stânga, suma, drumul cauzei și dispozitivul la dreapta. */
+.sanc .page-intro { margin-top: 36px; }
+.sanc .page-intro h1 { max-width: 19ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.sanc .page-intro .lead { font-size: clamp(1rem, 1.4vw, 1.08rem); }
+.sanc-stamp { margin-top: .7rem; }
+.sanc-sums { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 1.1rem; }
+/* Se rup după loc, nu după un prag: cu textul mărit, al doilea panou trece sub primul înainte să se strângă. */
+.sanc-sum { flex: 1.1 1 20rem; min-width: 0; padding: clamp(1.1rem, 2.4vw, 1.6rem); background: var(--wash); color: var(--ink); }
+.sanc-sum.is-pen { flex-grow: 1; }
+.sanc-sum.is-lump { background: var(--brick); color: var(--brick-ink); }
+.sanc-sum.is-lump a { color: var(--brick-ink); }
+.sanc .sanc-sum > h2 { font: 700 .95rem/1.3 var(--sans); letter-spacing: 0; }
+.sanc-fig { margin: .35rem 0 0; font: 700 min(clamp(2.5rem, 5.6vw, 4.2rem), 13vw)/1 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.sanc .nw { white-space: nowrap; }
+.sanc-unit { margin: .45rem 0 0; font: 700 clamp(1.05rem, 1.6vw, 1.2rem)/1.3 var(--serif); }
+.sanc-sum-l { margin: .55rem 0 0; max-width: 52ch; font-size: .9rem; line-height: 1.5; }
+.sanc-src { margin: .55rem 0 0; font-size: .9rem; }
+.sanc-sum.is-pen .sanc-src a { color: var(--accent); font-weight: 650; }
+.sanc-by { list-style: none; margin: .8rem 0 0; padding: 0; border-top: 1px solid var(--brick-rule); font-size: .9rem; }
+.sanc-by li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .8rem; padding: .45rem 0; border-bottom: 1px solid var(--brick-rule); }
+.sanc-by b { font-variant-numeric: tabular-nums; min-width: 7.5rem; }
+.sanc-by a { font-weight: 650; }
+.sanc-also { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; margin: 0; padding: .8rem 0; border-bottom: 1px solid var(--rule); font-size: .9rem; }
+.sanc-also .kicker { color: var(--muted); letter-spacing: .035em; text-transform: none; }
+.sanc-also b { font: 700 1.35rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.sanc-also > span:not(.kicker) { flex: 1 1 22rem; color: var(--muted); }
+.sanc-also a { color: var(--accent); font-weight: 690; }
+
+.sanc-section { margin-top: clamp(2rem, 4vw, 3rem); }
+.sanc .sanc-section > h2 { padding-bottom: .45rem; border-bottom: 1px solid var(--rule); font: 700 clamp(1.7rem, 3.4vw, 2.5rem)/1.08 var(--serif); letter-spacing: -.025em; }
+.sanc-section > .note, .sanc-section > .prose { max-width: 70ch; }
+/* Fișa unei hotărâri: un rând al listei, nu o casetă. */
+.sanc .sheet { --cal-bg: var(--paper); display: grid; grid-template-columns: minmax(8rem, .5fr) minmax(0, 2.2fr); gap: .4rem clamp(1rem, 3vw, 2.4rem); margin: 0; padding: 1.4rem 0 1.6rem; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+.sanc .note + .sheet { margin-top: .9rem; border-top: 1px solid var(--rule); }
+.sheet-side { min-width: 0; }
+.sheet-date { display: block; color: var(--muted); font: 500 .8rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.sheet-case { margin: .15rem 0 0; font: 700 .86rem/1.4 var(--mono); }
+.sanc .sheet-stage { margin: .7rem 0 0; text-align: left; }
+.sanc .sheet-stage .cal-meta { display: block; margin-top: .3rem; color: var(--muted); font-size: .78rem; }
+.sheet-main { min-width: 0; }
+.sanc .sheet-title { margin: 0; font: 700 clamp(1.3rem, 2.2vw, 1.6rem)/1.15 var(--serif); letter-spacing: -.015em; }
+.sanc .sheet-title a { color: var(--ink); }
+.sanc .sheet-title a:hover { color: var(--accent); }
+.sanc .sheet-ref { margin-top: .3rem; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.sanc .sums { gap: .6rem 2.4rem; margin-top: 1rem; }
+.sanc .fig { font: 700 clamp(1.8rem, 3.4vw, 2.4rem)/1.05 var(--serif); letter-spacing: -.03em; }
+.sanc .fig-unit { font: 700 1rem/1.3 var(--serif); letter-spacing: 0; }
+.sanc .fig-l { color: var(--muted); max-width: 46ch; }
+.sheet-link { margin: .7rem 0 0; }
+.sheet-link a { color: var(--accent); font-size: .9rem; font-weight: 690; }
+.sanc .sheet-about { margin-top: .9rem; max-width: 66ch; }
+.sanc .cal-road { margin-top: 1.2rem; }
+.sanc .cal-road .stage { font-size: .76rem; }
+.sanc .cal-judgment.is-heavy { border-top-color: var(--ink); }
+.sanc .running { margin-top: 1.3rem; padding: 1rem 1.1rem 1.1rem; border-radius: 0; background: var(--wash); }
+.sanc .running-h { font-family: var(--serif); font-size: 1.1rem; }
+.sanc .meter b { font: 700 1.3rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.sanc .meter span, .sanc .band b, .sanc .band s { color: var(--muted); }
+.sanc .band .band-run { background: var(--ink); border-radius: 0; }
+.sanc .band .band-on { border-top-color: var(--strong-rule); }
+.sanc .sheet blockquote { margin-top: .9rem; padding-left: .9rem; border-left: 2px solid var(--accent); font-family: var(--serif); font-size: .98rem; }
+.sanc .sheet blockquote + blockquote { margin-top: .6rem; }
+.sanc .tilemap { margin-top: 1rem; }
+/* Cauzele la Curte: data și cauza într-o coloană îngustă, ca rândurile hotărârilor. */
+.sanc .pend { max-width: none; margin-top: .9rem; }
+.sanc .pend li { grid-template-columns: minmax(8rem, .5fr) minmax(0, 2.2fr); column-gap: clamp(1rem, 3vw, 2.4rem); padding: .75rem 0; }
+.sanc .pend time { color: var(--muted); font: 500 .8rem/1.6 var(--mono); }
+.sanc .pend a { font-weight: 690; }
+.sanc .pend a:hover { color: var(--accent); }
+.sanc .pend .k { margin-top: .15rem; color: var(--muted); }
+.sanc .drawers { margin-top: .4rem; border-top: 0; }
+.sanc .drawers > details { padding: 0; }
+.sanc .drawers > details > summary { display: flex; align-items: center; min-height: 44px; padding: .55rem .15rem; list-style: none; cursor: pointer; font-weight: 690; color: var(--accent); }
+.sanc .drawers > details > summary::-webkit-details-marker { display: none; }
+.sanc .drawers > details > summary::before { content: "▸"; margin-right: .5rem; font-size: .8rem; }
+.sanc .drawers > details[open] > summary::before { content: "▾"; }
+.sanc .drawers > details > :not(summary) { padding-inline: .15rem; }
+.sanc .drawers > details[open] { padding-bottom: 1rem; }
+.sanc .keyfacts { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+.sanc .keyfacts div { border-top-color: var(--ink); }
+.sanc .keyfacts dd { font-family: var(--serif); }
+@media (max-width: 700px) {
+  .sanc .sheet { grid-template-columns: minmax(0, 1fr); }
+  .sheet-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; }
+  .sanc .sheet-stage { flex-basis: 100%; margin-top: .3rem; }
+  .sanc .pend li { grid-template-columns: minmax(0, 1fr); row-gap: .15rem; }
+  .sanc .meter { grid-template-columns: minmax(0, 1fr); }
+  /* Ștampila pe rânduri separate: linia despărțitoare ar rămâne singură la începutul rândului al doilea. */
+  .sanc-stamp { display: grid; gap: .25rem; }
+  .sanc-stamp > * + *::before { display: none; }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .sanc-by a, .sanc-src a, .sanc-also a, .sheet-link a, .sanc .as-of a, .sanc .sheet-title a, .sanc .sheet .src-line a, .sanc .sheet-stage a.stage, .sanc .cal-title a,
+  .sanc .pend a, .sanc .sanc-section > .src-line a, .sanc .drawers .src-line a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .sanc-sum, .sanc .running { border: 1px solid CanvasText; }
+  .sanc .band .band-run { background: CanvasText; }
+}

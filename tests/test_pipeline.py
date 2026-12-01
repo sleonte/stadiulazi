@@ -1314,6 +1314,10 @@ def test_sanction_sums_are_parsed_from_the_operative_part():
     assert (pen.kind, pen.amount_eur, pen.per, pen.unit_ro, pen.from_date) == ("penalty", 600, "day", "depozit de deșeuri", date(2023, 12, 14))
     assert pen.until_ro.startswith("executarea completă a Hotărârii din 18 octombrie 2018")
     assert (lump.kind, lump.amount_eur) == ("lump_sum", 1_500_000) and lump.text_ro == landfills[1]
+    # Unitatea de calcul, cu cuvintele dispozitivului (nu „pe depozit rămas deschis”, pe care nu îl spune).
+    assert build.penalty_per(pen) == "pe depozit de deșeuri și pe zi de întârziere"
+    assert build.sanction_phrase([pen, lump], None) == (
+        f"sumă forfetară de {build.eur(1_500_000)} și {build.eur(600)} pe depozit de deșeuri și pe zi de întârziere")
     with pytest.raises(ValueError, match="nicio sumă"):
         court.parse_sanctions(["Obligă România la plata unei sume forfetare."], date(2023, 12, 14))
     assert build.eur(1_500_000) == "1\u00a0500\u00a0000\u00a0€" and build.zile_nr(1045) == "1\u00a0045 de zile"
@@ -1479,9 +1483,9 @@ def test_pending_first_referral_with_or_without_sums(raw, statuses, labels, firs
 
 
 def test_pending_tile_counts_add_up():
-    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Cauze la Curte acum")[1].split("</small>")[0]
+    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Cauze la Curte acum")[1].split(".</span>")[0]
     from jinja2 import Environment
-    t = Environment().from_string(tile.split("<small>", 1)[1])
+    t = Environment().from_string(tile.split("<span>", 1)[1])
     pending = [{"second": True, "sums_first": False}, {"second": False, "sums_first": True},
                {"second": False, "sums_first": False}, {"second": False, "sums_first": False}]
     assert t.render(pending=pending, pending_first_only=False) == (
@@ -2960,7 +2964,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
 
     # O penalitate care curge: spusă cu registrul care arată procedura încă deschisă; statele cu o procedură de sancționare:
     # România cu celelalte. O sesizare fără număr de la Curte: pagina spune cum să se scrie despre ea.
-    penalty = {"rate": SimpleNamespace(amount_eur=600), "unit_short_ro": "depozit", "from": date(2026, 9, 1), "days": 33}
+    penalty = {"rate": SimpleNamespace(amount_eur=600), "unit_short_ro": "depozit", "per_ro": "pe depozit de deșeuri și pe zi de întârziere", "from": date(2026, 9, 1), "days": 33}
     running = {**sanc, "penalties": [penalty], "n_with": 15, "states_line": build.sanction_states_sentence(15, 1)}
     bare_referral = Decision(date=date(2026, 9, 20), stage=Stage.referred, label_ro="Sesizarea Curții, art. 258 TFUE")
     first = record.cases[0]
@@ -2969,7 +2973,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
         *record.cases[1:]]})
     more = build.press_context([report], {}, running, referred_record)
     _, sums, strip = (f for f in dict(more["groups"])["Sancțiuni"])
-    assert ("Penalitate care curge: 600 € pe depozit și pe zi, din 1 septembrie 2026; procedura Comisiei figurează încă "
+    assert ("Penalitate care curge: 600 € pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă "
             "deschisă în registru. Fiecare sumă") in sums["text"]
     assert sums["cite"].endswith("și registrul Comisiei Europene") and len(sums["sources"]) == len(sanc["sheets"]) + 1
     # Propoziția paginii Sancțiuni, din funcția care o scrie acolo; numai registrul o susține.
@@ -3016,10 +3020,10 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert "Surse: registrul Comisiei Europene și EUR-Lex. Date preluate" in no_sums["summary_text"]
     assert "Curtea de Justiție a UE</span>" in env.get_template("presa.html").render(root="../", **no_sums)
     # Penalități și nicio sumă forfetară: fiecare penalitate în propoziția ei și niciun total.
-    second = {"rate": SimpleNamespace(amount_eur=100), "unit_short_ro": "instalație", "from": date(2026, 9, 2)}
+    second = {"rate": SimpleNamespace(amount_eur=100), "unit_short_ro": "instalație", "per_ro": "pe instalație și pe zi", "from": date(2026, 9, 2)}
     pens = build.press_context([report], {}, {**sanc, "sheets": [{**sanc["sheets"][0], "lumps": []}], "penalties": [penalty, second]})
     assert dict(pens["groups"])["Sancțiuni"][1]["text"] == (
-        f"Penalitate care curge: {build.eur(600)} pe depozit și pe zi, din 1 septembrie 2026; procedura Comisiei figurează încă deschisă "
+        f"Penalitate care curge: {build.eur(600)} pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă deschisă "
         f"în registru. Penalitate care curge: {build.eur(100)} pe instalație și pe zi, din 2 septembrie 2026; procedura Comisiei figurează "
         "încă deschisă în registru. Fiecare sumă este cea din dispozitivul hotărârii.")
     assert "hotărârile Curții de Justiție a UE. Date preluate" in pens["summary_text"]

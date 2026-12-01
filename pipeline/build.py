@@ -797,14 +797,22 @@ def _links(sources: list) -> str:
 
 
 def sanction_phrase(sanctions: list, running: dict | None) -> str:
-    """'sumă forfetară de 1 500 000 € și 600 € pe depozit și pe zi'."""
+    """'sumă forfetară de 1 500 000 € și 600 € pe depozit de deșeuri și pe zi de întârziere'."""
     parts = []
     for x in sorted(sanctions, key=lambda x: x.kind != "lump_sum"):  # întâi suma forfetară
         if x.kind == "lump_sum":
             parts.append(f"sumă forfetară de {eur(x.amount_eur)}")
         else:
-            parts.append(f"{eur(x.amount_eur)} pe {unit_short(x, running)} și pe zi")
+            parts.append(f"{eur(x.amount_eur)} {penalty_per(x)}")
     return " și ".join(parts)
+
+
+def penalty_per(x) -> str:
+    """Unitatea de calcul a penalității, cu cuvintele dispozitivului: 'pe depozit de deșeuri și pe zi de întârziere'
+    (C-109/22, punctul 2). Nu „pe depozit rămas deschis”: dispozitivul nu o spune; motivarea (punctul 70) leagă
+    unitatea de progresele în închiderea depozitelor, iar fișa o explică separat, din `content/sanctiuni.yaml`."""
+    day = "pe zi de întârziere" if re.search(r"\bpe zi de întârziere\b", x.text_ro) else "pe zi"
+    return f"pe {x.unit_ro} și {day}" if x.unit_ro else day
 
 
 def unit_short(x, running: dict | None) -> str:
@@ -858,7 +866,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
         if pens and case.active:
             days = (today - cr.date).days
             running = {**(entry.running or {}), "days": days, "rate": pens[0], "from": cr.date,
-                       "unit_short_ro": unit_short(pens[0], entry.running)}
+                       "unit_short_ro": unit_short(pens[0], entry.running), "per_ro": penalty_per(pens[0])}
             penalties.append(running)
         judgments.append(cr.date)
         earlier = [(d.court_case, d.court_ruling) for d in case.decisions if d.court_ruling and d.court_ruling.date < cr.date]
@@ -950,7 +958,7 @@ def sanctions_summary(ctx: dict) -> dict:
     pen = ctx["penalties"][0] if ctx["penalties"] else None
     return {
         "total": ctx["lump_total"],
-        "penalty": f"și {eur(pen['rate'].amount_eur)} pe {pen['unit_short_ro']} și pe zi, din {pen['from'].year}" if pen else "",
+        "penalty": f"și {eur(pen['rate'].amount_eur)} {pen['per_ro']}, din {pen['from'].year}" if pen else "",
     }
 
 
@@ -1517,6 +1525,7 @@ def _env() -> Environment:
     env.globals["withdrawal"] = withdrawal
     env.filters["zile_nr"] = zile_nr
     env.filters["date_abbr"] = date_abbr
+    env.filters["penalty_per"] = penalty_per
     env.globals["kinds"] = CASE_KIND_RO
     env.globals["tile_map"] = TILE_MAP
     # Adresele resurselor poartă un hash al fișierelor statice, ca o foaie de stiluri sau un script nou să nu
@@ -1856,7 +1865,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
             said.append("Sume forfetare stabilite de Curtea de Justiție a UE pentru România, la directivele urmărite: "
                         f"{_si(lumps)}{f', în total {eur(sanc['lump_total'])}' if len(lumps) > 1 else ''}.")
         for pen in sanc["penalties"]:
-            said.append(f"Penalitate care curge: {eur(pen['rate'].amount_eur)} pe {pen['unit_short_ro']} și pe zi, din "
+            said.append(f"Penalitate care curge: {eur(pen['rate'].amount_eur)} {pen['per_ro']}, din "
                         f"{date_ro(pen['from'])}; procedura Comisiei figurează încă deschisă în registru.")
         if said:
             facts.append(_fact(
