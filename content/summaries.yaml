@@ -3,7 +3,9 @@
 # Rezumatele scrise de mână și verificate de un om rămân în directives.yaml; o directivă este într-un fișier sau în celălalt.
 #
 # basis: "sinteza" = din sinteza oficială EUR-Lex (LSU), "text" = din directiva însăși.
-# checked: data la care cei doi recenzenți au fost de acord. sources: label + url EUR-Lex.
+# checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
+# De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py (scripts/rezumate_local.sh): Opus 5.5 scrie,
+# trei recenzenți (Fable 5.2, GPT-6.2 Astra, Gemini 4 Carbon) verifică; reviewers: cei care au aprobat intrarea.
 
 - celex: 31975L0442
   basis: text

@@ -44,3 +44,19 @@ zilnică; rularea zilnică următoare pune rezultatul pe site.
 `scripts/public_files.txt` listează tot ce poate fi în repo; `scripts/check_public.sh` verifică lista (și
 caută nume, căi locale, trimiteri la fișiere private și date de autentificare) în CI și poate rula ca hook
 pre-commit. `scripts/export_public.sh` copiază numai fișierele listate într-un folder gol.
+
+## Runda de rezumate
+
+Rezumatele actelor urmărite care nu au încă unul (de obicei regulamente și directive noi) le scrie o rundă
+pornită de mână de pe calculatorul proprietarului, unde sunt instalate CLI-urile modelelor:
+
+```sh
+scripts/rezumate_local.sh --check     # fiecare agent din pipeline/prompts/agenti.toml răspunde?
+scripts/rezumate_local.sh --list      # ce este de rezumat
+scripts/rezumate_local.sh --dry-run   # runda, fără commit
+scripts/rezumate_local.sh             # runda; push pe ramura rezumate/<zi>, pentru un PR
+```
+
+Un model scrie, trei modele-recenzent verifică afirmație cu afirmație față de aceeași sursă; intră numai ce
+aprobă toți trei. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
+și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.2 Astra; GPT-6.2 Sol este rezervat designului.

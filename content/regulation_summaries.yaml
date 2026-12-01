@@ -1,7 +1,8 @@
 # Rezumate în limbaj simplu ale regulamentelor, scrise de un model și verificate afirmație cu afirmație de două
 # modele-recenzent independente (Fable și Codex), care au fost de acord asupra fiecărei afirmații; pagina o spune
 # (decizia proprietarului din 2026-11-15). Același format ca summaries.yaml. basis: "sinteza" = din sinteza oficială EUR-Lex,
-# "text" = din regulamentul însuși. checked: data la care cei doi recenzenți au fost de acord. sources: label + url EUR-Lex.
+# "text" = din regulamentul însuși. checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
+# De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py, cu trei recenzenți; reviewers: cei care au aprobat intrarea.
 
 - celex: 31989R1553
   basis: text

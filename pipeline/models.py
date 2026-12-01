@@ -192,7 +192,7 @@ class Summary(Explainer):
     # "human": scris de mână și verificat de un om (content/directives.yaml). "auto": scris de un model
     # din sinteza oficială EUR-Lex sau din textul directivei și verificat afirmație cu afirmație de două
     # modele-recenzent independente, de acord între ele (content/summaries.yaml, decizia proprietarului
-    # din 2026-11-01); pagina spune în care dintre cele două feluri a fost scris rezumatul.
+    # din 2026-11-01; de la 2026-12-01, trei, prin pipeline/summarize.py); pagina spune în care dintre cele două feluri a fost scris rezumatul.
     reviewed: Literal["human", "auto"] = "human"
     basis: Literal["sinteza", "text"] = "sinteza"  # din ce a fost scris
 
