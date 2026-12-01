@@ -146,19 +146,26 @@ def written(kind: str) -> set[str]:
     return out
 
 
-def queue(data: Path) -> list[Act]:
-    """Actele urmărite (data/processed/ al ultimei rulări zilnice) fără rezumat, directivele întâi."""
+def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
+    """Actele urmărite (data/processed/ al ultimei rulări zilnice) fără rezumat, directivele întâi; cu
+    `redo`, numai aceste acte, chiar dacă au deja un rezumat automat (cel scris de mână nu se rescrie)."""
     acts = []
     have = written("directive")
     for p in sorted((data / "processed").glob("3*.json")):
         d = json.loads(p.read_text())["directive"]
-        if d["celex"] not in have:
+        if (d["celex"] in redo) if redo else (d["celex"] not in have):
             acts.append(Act(d["celex"], "directive", f"Directiva {d['number']}", d["title_ro"]))
     have = written("regulation")
     for p in sorted((data / "processed" / "regulations").glob("*.json")):
         r = json.loads(p.read_text())["regulation"]
-        if r["celex"] not in have:
+        if (r["celex"] in redo) if redo else (r["celex"] not in have):
             acts.append(Act(r["celex"], "regulation", r["official_ro"], r["title_ro"]))
+    if redo:
+        human = {e["celex"] for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e.get("summary")}
+        if bad := sorted(set(redo) & human):
+            raise ValueError(f"rezumatul scris de mână nu se rescrie automat: {', '.join(bad)}")
+        if missing := sorted(set(redo) - {a.celex for a in acts}):
+            raise ValueError(f"nu sunt acte urmărite: {', '.join(missing)}")
     return acts
 
 
@@ -168,6 +175,25 @@ class Source:
     text: str
     label: str
     url: str
+    amendments: list[tuple[str, str, str]] = field(default_factory=list)  # (eticheta, adresa, textul)
+
+
+def amending_label(celex: str) -> str:
+    """32026L0470 -> „EUR-Lex, textul Directivei 2026/470”."""
+    kind = {"L": "Directivei", "R": "Regulamentului"}.get(celex[5], "actului")
+    return f"EUR-Lex, textul {kind} {celex[1:5]}/{int(celex[6:])}"
+
+
+def with_amendments(src: Source, data: Path, celexes: list[str]) -> Source:
+    """Adaugă la sursă textul românesc al actelor care au modificat actul de după sursă (o sinteză EUR-Lex
+    nu este rescrisă când actul se modifică)."""
+    for c in celexes:
+        path = data / "raw" / "texts" / f"{c}.ron.xhtml.gz"
+        if not path.exists():
+            raise SourceError(f"textul actului de modificare {c} nu este arhivat")
+        src.amendments.append((amending_label(c), f"https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:{c}",
+                               lsu.text(path)))
+    return src
 
 
 def source(act: Act, data: Path, client: httpx.Client | None) -> Source | None:
@@ -195,9 +221,18 @@ def prompt(name: str) -> str:
     return (PROMPTS / name).read_text().strip()
 
 
+AMENDED = ("Actul a fost modificat după sursa de mai sus, prin actele de modificare de mai jos. Rezumatul descrie "
+           "actul așa cum este după modificare: unde un act de modificare schimbă o regulă din sursă (un prag, "
+           "un termen, cine are o obligație), contează regula modificată, iar cea veche nu se mai menționează.")
+
+
 def material(act: Act, src: Source) -> str:
     what = "sinteza oficială EUR-Lex" if src.basis == "sinteza" else "textul actului"
-    return f"## Actul\n\n{act.official_ro}: {act.title_ro}\n\n## Sursa ({what})\n\n{src.text}"
+    out = f"## Actul\n\n{act.official_ro}: {act.title_ro}\n\n## Sursa ({what})\n\n{src.text}"
+    if src.amendments:
+        out += f"\n\n## Modificări\n\n{AMENDED}"
+        out += "".join(f"\n\n## Act de modificare ({label})\n\n{text}" for label, _, text in src.amendments)
+    return out
 
 
 def writer_prompt(act: Act, src: Source) -> str:
@@ -295,7 +330,20 @@ def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Resu
 def entry(res: Result, today: date, reviewers: list[Agent]) -> dict:
     return {"celex": res.act.celex, "basis": res.source.basis, "text": res.text, "checked": today.isoformat(),
             "reviewers": [r.name for r in reviewers],
-            "sources": [{"label": res.source.label, "url": res.source.url}]}
+            "sources": [{"label": res.source.label, "url": res.source.url},
+                        *({"label": label, "url": url} for label, url, _ in res.source.amendments)]}
+
+
+def remove(path: Path, celexes: set[str]) -> None:
+    """Scoate intrările acestor acte (rândul „- celex:” și tot ce ține de el, până la următoarea intrare
+    sau următorul comentariu de la începutul rândului)."""
+    out, skipping = [], False
+    for line in path.read_text().splitlines(keepends=True):
+        if line.startswith("- ") or line.startswith("#"):
+            skipping = line.startswith("- celex: ") and line[9:].strip().strip("'\"") in celexes
+        if not skipping:
+            out.append(line)
+    path.write_text("".join(out))
 
 
 def insert(path: Path, entries: list[dict]) -> None:
@@ -364,12 +412,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list", action="store_true", help="arată doar ce este de rezumat")
     ap.add_argument("--check", action="store_true", help="o cerere de probă către fiecare agent")
     ap.add_argument("--offline", action="store_true", help="fără Cellar: numai sintezele deja arhivate")
+    ap.add_argument("--redo", nargs="+", default=None, help="rescrie rezumatul automat al acestor CELEX-uri")
+    ap.add_argument("--amended-by", nargs="+", default=[], help="cu --redo: actele care le-au modificat")
     args = ap.parse_args(argv)
+    if args.amended_by and not args.redo:
+        ap.error("--amended-by merge numai cu --redo")
 
     writer, reviewers = load_agents(args.agents)
     if args.check:
         return 0 if check(writer, reviewers) else 1
-    acts = [a for a in queue(args.data) if args.only is None or a.celex in args.only][:args.limit]
+    acts = [a for a in queue(args.data, args.redo) if args.only is None or a.celex in args.only][:args.limit]
     print(f"de rezumat: {len(acts)}" + "".join(f"\n  {a.celex} {a.official_ro}" for a in acts))
     if args.list or not acts:
         return 0
@@ -380,13 +432,15 @@ def main(argv: list[str] | None = None) -> int:
         for act in acts:
             try:
                 src = source(act, args.data, None if args.offline else client)
+                if src is not None and args.amended_by:
+                    src = with_amendments(src, args.data, args.amended_by)
             except SourceError as e:
                 skipped.append((act, str(e)))
                 continue
             if src is None:
                 skipped.append((act, "nicio sinteză în română și niciun text românesc arhivat"))
-            elif len(src.text) > MAX_SOURCE:
-                skipped.append((act, f"sursa are {len(src.text):,} caractere (limita: {MAX_SOURCE:,})"))
+            elif (size := len(material(act, src))) > MAX_SOURCE:
+                skipped.append((act, f"sursa are {size:,} caractere (limita: {MAX_SOURCE:,})"))
             else:
                 print(f"{act.celex}: scriitorul și recenzenții lucrează ({src.basis})...", flush=True)
                 results.append(r := review(act, src, writer, reviewers))
@@ -394,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for kind, path in FILES.items():
         if new := [entry(r, today, reviewers) for r in results if r.accepted and r.act.kind == kind]:
+            remove(path, {e["celex"] for e in new})  # cu --redo, rezumatul vechi lasă locul celui nou
             insert(path, new)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(report(results, skipped, today))

@@ -149,3 +149,46 @@ def test_a_failed_request_is_tried_once_more(tmp_path):
     broken = Agent("stricat", fake("print('limită atinsă'); sys.exit(1)"))
     with pytest.raises(summarize.AgentError, match="limită atinsă"):
         summarize.ask(broken, "x")
+
+
+def test_redo_replaces_the_old_summary_and_cites_the_amending_act(tmp_path):
+    path = tmp_path / "summaries.yaml"
+    old = ("- celex: 32024L1760\n  basis: sinteza\n  text: " + WRONG + "\n  checked: '2026-11-01'\n"
+           "  sources:\n  - label: L\n    url: https://eur-lex.europa.eu/a\n"
+           "# comentariu care rămâne\n- celex: 32099L0001\n  basis: text\n  text: " + GOOD + "\n"
+           "  checked: '2026-11-01'\n  sources:\n  - label: L\n    url: https://eur-lex.europa.eu/b\n")
+    path.write_text(old)
+    texts = tmp_path / "data" / "raw" / "texts"
+    texts.mkdir(parents=True)
+    import gzip
+    (texts / "32026L0470.ron.xhtml.gz").write_bytes(gzip.compress(
+        "<html><p>Pragul de 1 000 de angajați se ridică la 5 000.</p></html>".encode()))
+    act = Act("32024L1760", "directive", "Directiva 2024/1760", "Directiva (UE) 2024/1760")
+    src = summarize.with_amendments(Source("sinteza", "1 000 de angajați", "EUR-Lex, sinteza", "https://eur-lex.europa.eu/s"),
+                                    tmp_path / "data", ["32026L0470"])
+    assert "5 000" in summarize.material(act, src) and summarize.AMENDED in summarize.writer_prompt(act, src)
+    new = summarize.entry(summarize.Result(act, src, GOOD, accepted=True), date(2026, 12, 1), [APPROVE])
+    summarize.remove(path, {"32024L1760"})
+    summarize.insert(path, [new])
+    entries = yaml.safe_load(path.read_text())
+    assert [e["celex"] for e in entries] == ["32024L1760", "32099L0001"] and entries[0]["text"] == GOOD
+    assert entries[0]["sources"][1] == {"label": "EUR-Lex, textul Directivei 2026/470",
+                                        "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470"}
+    assert "# comentariu care rămâne" in path.read_text()
+    with pytest.raises(summarize.SourceError):
+        summarize.with_amendments(src, tmp_path / "data", ["32026L9999"])
+
+
+def test_redo_lists_only_the_named_acts_and_never_a_hand_written_summary(tmp_path):
+    (tmp_path / "processed" / "regulations").mkdir(parents=True)
+    auto = yaml.safe_load(summarize.FILES["directive"].read_text())[0]["celex"]
+    for celex in (auto, "32099L0001"):
+        (tmp_path / "processed" / f"{celex}.json").write_text(json.dumps(
+            {"directive": {"celex": celex, "number": "x", "title_ro": "D"}}))
+    assert [a.celex for a in summarize.queue(tmp_path, [auto])] == [auto]
+    human = next(e["celex"] for e in yaml.safe_load((summarize.CONTENT / "directives.yaml").read_text())
+                 if e.get("summary"))
+    (tmp_path / "processed" / f"{human}.json").write_text(json.dumps(
+        {"directive": {"celex": human, "number": "x", "title_ro": "D"}}))
+    with pytest.raises(ValueError, match="de mână"):
+        summarize.queue(tmp_path, [human])
