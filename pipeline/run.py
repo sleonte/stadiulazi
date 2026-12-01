@@ -201,8 +201,8 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         # 2026-11-30): Portalul legislativ. Nu oprește niciodată rularea; ce nu se poate întreba azi își
         # păstrează rezultatul din arhiva anterioară.
         try:
-            # Pe GitHub (LEGISLATIE=remote), portalul refuză conexiunea: îl întreabă după rulare runner-ul din
-            # România (.github/workflows/legislatie.yml), iar aici se păstrează rezultatele lui anterioare.
+            # Pe GitHub (LEGISLATIE=remote), portalul refuză conexiunea: îl întreabă proprietarul, din România
+            # (scripts/legislatie_local.sh), iar aici se păstrează rezultatele lui anterioare.
             if os.environ.get("LEGISLATIE") == "remote":
                 bulk["legislatie_ro"] = legislatie.carry(select(bulk, day), day, _previous_legislatie())
             else:

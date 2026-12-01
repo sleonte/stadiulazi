@@ -26,10 +26,10 @@ ziua lui (pe site, în sursă).
 Unde se întreabă: portalul refuză runner-ele GitHub (IP-uri Microsoft din SUA: conexiunea se închide imediat
 după TLS, fără niciun răspuns HTTP, cu orice User-Agent; verificat la 2026-12-01), dar răspunde din România.
 Rularea zilnică (LEGISLATIE=remote) nu îl mai întreabă: `carry` păstrează arhiva anterioară pentru directivele
-urmărite azi și le notează în `celexes`. Apoi workflow-ul legislatie.yml, pe un runner self-hosted din România
-(Mac-ul proprietarului, decizia din 2026-12-01), rulează `python -m pipeline.legislatie <arhivă> <ieșire>`, care
-întreabă portalul pentru acele directive, iar rezultatul ajunge pe ramura `data`, de unde îl ia rularea
-zilnică următoare. Actele portalului apar deci pe site cu o zi întârziere.
+urmărite azi și le notează în `celexes`. Portalul îl întreabă proprietarul, de pe calculatorul lui, când
+vrea (decizia din 2026-12-01: nimic din afară nu pornește cod pe calculatorul lui): scripts/legislatie_local.sh
+ia cea mai nouă arhivă de pe ramura `data`, rulează `python -m pipeline.legislatie <arhivă> <ieșire>` pentru
+acele directive și face push cu rezultatul pe ramura `data`, de unde îl ia rularea zilnică următoare.
 """
 
 import json
@@ -297,11 +297,11 @@ def _known(previous: dict | None) -> dict:
 def carry(celexes: dict[str, str], day: date, previous: dict | None) -> dict:
     """Arhiva zilei fără să fie întrebat portalul (rularea zilnică de pe GitHub, pe care portalul o refuză):
     rezultatele anterioare ale directivelor urmărite azi, iar în `celexes` lista lor, pe care o întreabă apoi
-    runner-ul din România (`main`)."""
+    proprietarul de pe calculatorul lui (`main`, prin scripts/legislatie_local.sh)."""
     known = _known(previous)
     results = {c: known[c] for c in celexes if c in known}
     todo = due({"rule": RULE, "results": known}, celexes, day)
-    print(f"Portalul legislativ se întreabă după această rulare, de pe runner-ul din România (legislatie.yml); "
+    print(f"Portalul legislativ nu se întreabă de aici (îl întreabă scripts/legislatie_local.sh, din România); "
           f"{_kept(len(results))} ({len(todo)} din {len(celexes)} directive sunt de întrebat)")
     return {"rule": RULE, "celexes": dict(sorted(celexes.items())), "results": results, "failed": [], "postponed": todo}
 
@@ -357,7 +357,7 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
 
 
 def main(argv: list[str]) -> int:
-    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire>`, pe runner-ul din România: întreabă
+    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire>`, din România (scripts/legislatie_local.sh): întreabă
     portalul pentru directivele din `celexes` ale arhivei (scrise de `carry`) și scrie noua arhivă. Codul de ieșire
     este 1 numai când arhiva de intrare nu poate fi folosită sau portalul nu a răspuns la nimic."""
     from .run import USER_AGENT  # aici, nu sus: run importă acest modul

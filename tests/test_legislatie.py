@@ -532,7 +532,7 @@ def test_the_caret_rule_needs_a_named_part_of_an_act():
     assert legislatie.declarations(part, "32024L0825", kind="LEGE")[0][1] is True
 
 
-# --- Întrebarea de pe runner-ul din România --------------------------------------------------------------
+# --- Întrebarea din România (scripts/legislatie_local.sh) -------------------------------------------------
 
 def test_carry_keeps_old_results_and_lists_what_to_ask(capsys):
     """Rularea de pe GitHub nu întreabă portalul (îl refuză): păstrează rezultatele și scrie lista de întrebat."""
@@ -540,7 +540,7 @@ def test_carry_keeps_old_results_and_lists_what_to_ask(capsys):
     out = legislatie.carry({"32024L0825": "deadline", "32008L0048": "open_case"}, DAY, prev)
     assert out["celexes"] == {"32008L0048": "open_case", "32024L0825": "deadline"}
     assert out["results"] == prev["results"] and out["postponed"] == ["32024L0825"]
-    assert "runner-ul din România" in capsys.readouterr().out
+    assert "scripts/legislatie_local.sh" in capsys.readouterr().out
     assert legislatie.carry({"32024L0825": "deadline"}, DAY, None)["results"] == {}
     assert "nu există încă rezultate anterioare" in capsys.readouterr().out
 

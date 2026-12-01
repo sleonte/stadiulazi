@@ -131,8 +131,8 @@ jobs:
       - run: uv run python -m pipeline.run 2>&1 | tee run.log
         env:
           PYTHONUNBUFFERED: "1" # arată progresul pe loc, nu la sfârșit
-          # Portalul legislativ refuză runner-ele GitHub: îl întreabă după această rulare legislatie.yml, de pe
-          # runner-ul din România; aici se păstrează rezultatele lui anterioare.
+          # Portalul legislativ refuză runner-ele GitHub: îl întreabă proprietarul, din România
+          # (scripts/legislatie_local.sh); aici se păstrează rezultatele lui anterioare.
           LEGISLATIE: remote
       # Ziua rulării este cel mai nou folder data/raw/<zi> scris de pipeline.run, nu un al doilea ceas: o
       # rulare manuală pornită chiar înainte de miezul nopții UTC ar căuta altfel un folder care nu există.
