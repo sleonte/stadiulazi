@@ -9,7 +9,7 @@
 
 {% block content %}
 <div class="frontpage">
-  <article class="lead-story" aria-labelledby="titlu">
+  <article class="lead-story{% if lead_kind in ("decision-today", "decision") %} is-decision{% endif %}" aria-labelledby="titlu">
     {% if lead %}
     <div class="lead-meta">
       <span class="lead-type kicker">{{ {"decision-today": "Decizie nouă", "deadline": "Următorul termen", "decision": "Cea mai recentă decizie"}[lead_kind] }}</span>
@@ -20,7 +20,7 @@
     <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.number }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.number }}{% endif %}</p>
     <div class="lead-links">
       <a class="lead-main-link" href="{{ root }}directiva/{{ lead.celex }}/">Fișa directivei</a>
-      {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}">Registrul Comisiei · {{ lead.case }}</a>{% else %}<a class="lead-source" href="{{ lead.source }}">{{ lead.source_label }}</a>{% endif %}
+      {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{{ lead.case }}</span></span></a>{% else %}<a class="lead-source" href="{{ lead.source }}">{{ lead.source_label }}</a>{% endif %}
     </div>
     {% if lead.summary %}<p class="lead-abstract">{{ lead.summary }}</p>
     <p class="lead-note">{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}</p>{% endif %}
@@ -44,7 +44,8 @@
       <li><div class="briefing-meta"><span>Următorul termen</span> {% if deadlines %}{{ day(deadlines[0].date, True) }}{% endif %}</div>
         {%- if not deadlines %}<p class="briefing-empty">Niciun termen principal de la data ediției</p>
         {%- elif lead_kind == "deadline" and lead == deadlines[0] %}<p class="briefing-empty">În articolul principal</p>
-        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{{ deadlines[0].name }}</a>{% endif %}</li>
+        {#- D-004: când termenul e la actul deciziei din articol, titlul articolului numește deja actul; aici, numai numărul. #}
+        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{% if lead_kind in ("decision-today", "decision") and lead.celex == deadlines[0].celex %}Directiva {{ deadlines[0].number }}{% else %}{{ deadlines[0].name }}{% endif %}</a>{% endif %}</li>
     </ul>
   </section>
   {% endif %}
