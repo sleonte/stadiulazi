@@ -3,6 +3,7 @@
 # (decizia proprietarului din 2026-11-15). Același format ca summaries.yaml. basis: "sinteza" = din sinteza oficială EUR-Lex,
 # "text" = din regulamentul însuși. checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
 # De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py, cu recenzenții activi din agenti.toml; reviewers: cei care au aprobat intrarea.
+# reviewed: om = rezumat scris sau aprobat de un om (fără reviewers); checked este data aprobării.
 
 - celex: 31989R1553
   basis: text
@@ -9792,6 +9793,21 @@
   sources:
   - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2346
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2346
+- celex: 32026R2376
+  basis: text
+  text: 'Modifică regulile pentru plasticul reciclat care vine în contact cu alimentele: în etapele de comercializare, altele
+    decât vânzarea cu amănuntul, firmele trebuie să prezinte o declarație de conformitate, dar firmele din sectorul alimentar
+    care ambalează alimente în plastic reciclat nu sunt obligate, în anumite condiții, să o dea comercianților cu amănuntul
+    și distribuitorilor care îi aprovizionează pe aceștia, ci doar la cerere. Reciclatorii trebuie să își înregistreze instalațiile
+    de decontaminare într-un sistem electronic care nu este public, iar unele produse cu plastic reciclat pot fi puse în liberă
+    circulație în Uniune numai dacă documentația cerută este prezentată la vamă. Produsele conforme cu regulile anterioare
+    pot fi introduse pe piață până la 18 februarie 2027 chiar dacă declarațiile lor nu respectă noile reguli, iar cele pentru
+    care regulamentul cere acum declarațiile C sau P, până la 18 mai 2027 și fără ele.'
+  checked: '2026-12-01'
+  reviewed: om
+  sources:
+  - label: EUR-Lex, textul Regulamentului (UE) 2026/2376
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2376
 - celex: 32026R2381
   basis: text
   text: Stabilește reguli comune pentru accelerarea procedurilor de autorizare a proiectelor de pregătire pentru

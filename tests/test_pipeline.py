@@ -2346,7 +2346,7 @@ def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatc
 def test_regulation_summary_on_page(raw):
     from pipeline import content, run
     auto = content.load_auto_summaries(Path(__file__).parent.parent / "content" / "regulation_summaries.yaml")
-    assert all(s.reviewed == "auto" and s.sources for s in auto.values())  # fișierul real se încarcă și se validează
+    assert all(s.reviewed in ("auto", "human") and s.sources for s in auto.values())  # fișierul real se încarcă și se validează
     summary = Summary(text="Stabilește reguli pentru stațiile de încărcare. Se aplică în toată Uniunea.", checked=DAY,
                       reviewed="auto", basis="text",
                       sources=[Source(label="EUR-Lex, textul Regulamentului (UE) 2023/1804",
