@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_daily_writes_what_publica_reads():
     daily = (ROOT / ".github/workflows/daily.yml").read_text()
     assert "site/versiune.json" in daily
-    assert '-m "Rularea: $RULARE"' in daily and "--allow-empty" in daily
+    assert '"Arhiva: $ARHIVA"' in daily and "--allow-empty" in daily
     jobs = yaml.safe_load(daily)["jobs"]
     assert jobs["deploy"]["concurrency"] == {"group": "pages", "queue": "max"}
     assert "publica.yml/dispatches" in jobs["republish"]["steps"][0]["run"]
@@ -53,6 +53,7 @@ sys.exit(f"cerere neașteptată: {endpoint}")
 '''
 
 SHA, OLD = "a" * 40, "b" * 40
+RAW, RAW2 = "1" * 64, "2" * 64
 SITE = "https://site.test"
 
 
@@ -71,41 +72,42 @@ def _run_script(tmp_path, routes, *args):
     return subprocess.run([script, *args], env=env, capture_output=True, text=True)  # noqa: S603 - scriptul din repo
 
 
-def _commit(sha, run):
-    return {"sha": sha, "commit": {"message": f"Datele din 2026-12-02\n\nRularea: {run}"}}
+def _commit(sha, raw):
+    return {"sha": sha, "commit": {"message": f"Datele din 2026-12-02\n\nRularea: 7\nArhiva: {raw}"}}
 
 
 def test_published_version_comes_from_the_site(tmp_path):
-    routes = [[r"/versiune\.json\?t=", {"date": 7, "cod": SHA, "publicare": "daily", "rulare": 7}]]
-    r = _run_script(tmp_path, routes, "publicat")
+    version = {"rulare_date": 7, "arhiva": RAW, "cod": SHA, "publicare": "daily", "rulare": 7}
+    r = _run_script(tmp_path, [[r"/versiune\.json\?t=", version]], "publicat")
     assert r.returncode == 0, r.stderr
-    assert r.stdout.split() == ["date=7", f"cod={SHA}"]
+    assert r.stdout.split() == ["rulare_date=7", f"arhiva={RAW}", f"cod={SHA}"]
 
 
 def test_site_without_a_valid_version_stops(tmp_path):
-    for body in (None, {"cod": SHA}, {"date": "7; rm", "cod": SHA}, {"date": 7, "cod": "x"}):
+    good = {"rulare_date": 7, "arhiva": RAW, "cod": SHA}
+    for body in (None, {"cod": SHA}, good | {"rulare_date": "7; rm"}, good | {"cod": "x"}, good | {"arhiva": "1"}):
         r = _run_script(tmp_path, [[r"versiune", body]], "publicat")
-        assert r.returncode != 0 and "date=" not in r.stdout, body
+        assert r.returncode != 0 and "arhiva=" not in r.stdout, body
 
 
-def test_state_is_the_commit_marked_with_the_run(tmp_path):
-    commits = [_commit(OLD, 8), {"sha": "c" * 40, "commit": {"message": "Datele din 2026-12-02"}},
-               _commit(SHA, 7), _commit("d" * 40, 77)]
-    routes = [[r"/commits\?sha=data", commits], [r"/runs/7/artifacts", {"artifacts": [{"expired": False}]}]]
-    r = _run_script(tmp_path, routes, "arhiva", "7")
+def test_state_is_the_commit_marked_with_the_archive(tmp_path):
+    commits = [_commit(OLD, RAW2), {"sha": "c" * 40, "commit": {"message": "Datele din 2026-12-02"}},
+               _commit(SHA, RAW), _commit("d" * 40, RAW)]
+    r = _run_script(tmp_path, [[r"/commits\?sha=data&per_page=100&page=1$", commits]], "stare", RAW)
     assert r.returncode == 0, r.stderr
     assert r.stdout.split() == [f"state={SHA}"]
 
 
-def test_missing_state_or_expired_archive_stops(tmp_path):
-    routes = [[r"/commits\?sha=data", [_commit(OLD, 8)]], [r"/artifacts", {"artifacts": [{"expired": False}]}]]
-    r = _run_script(tmp_path, routes, "arhiva", "7")
-    assert r.returncode == 1 and "Rularea: 7" in r.stderr
-    routes = [[r"/commits\?sha=data", [_commit(SHA, 7)]], [r"/artifacts", {"artifacts": [{"expired": True}]}]]
-    r = _run_script(tmp_path, routes, "arhiva", "7")
-    assert r.returncode == 1 and "a expirat" in r.stderr
+def test_state_on_a_later_page(tmp_path):
+    filler = [{"sha": "e" * 40, "commit": {"message": "Datele din 2026-12-01"}}] * 100
+    routes = [[r"page=1$", filler], [r"page=2$", [_commit(SHA, RAW)]]]
+    r = _run_script(tmp_path, routes, "stare", RAW)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == [f"state={SHA}"]
 
 
-def test_api_error_stops(tmp_path):
-    r = _run_script(tmp_path, [[r".", None]], "arhiva", "7")
+def test_missing_state_or_api_error_stops(tmp_path):
+    r = _run_script(tmp_path, [[r"/commits", [_commit(OLD, RAW2)]]], "stare", RAW)
+    assert r.returncode == 1 and f"Arhiva: {RAW}" in r.stderr
+    r = _run_script(tmp_path, [[r".", None]], "stare", RAW)
     assert r.returncode != 0 and "state=" not in r.stdout

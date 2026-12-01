@@ -18,12 +18,16 @@ este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
 `.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
 CSS-ul, JS-ul, pipeline-ul sau conținutul editorial (`content/`), fără să aștepte rularea zilnică. Nu întreabă
 nicio sursă și nu scrie pe ramura `data`. Fiecare publicare scrie în site `versiune.json` (rularea zilnică ale
-cărei date le are și commit-ul de cod); `publica.yml` îl citește, ia arhiva brută a acelei rulări și starea
-salvată de ea pe `data` (commit-ul marcat „Rularea: <id>”), reconstruiește site-ul cu `pipeline.run --offline` și
-îl publică. Cele două publicări stau la coadă în același grup de concurență, iar o rulare zilnică construită din
-alt commit decât main-ul de la sfârșitul ei pornește singură `publica.yml`. La un pull request se face numai
-construirea, fără publicare. Arhiva brută se păstrează 7 zile: după o săptămână fără o rulare zilnică reușită,
-publicarea eșuează până la următoarea rulare zilnică.
+cărei date le are, sha256-ul arhivei ei brute, commit-ul de cod); `publica.yml` îl citește, ia arhiva brută a
+acelei rulări și starea salvată de ea pe `data` (commit-ul marcat „Arhiva: <sha256>”), reconstruiește site-ul cu
+`pipeline.run --offline` și îl publică. Cele două publicări stau la coadă în același grup de concurență, iar o
+rulare zilnică construită din alt commit decât main-ul de la sfârșitul ei pornește singură `publica.yml`. La un
+pull request se face numai construirea, fără publicare.
+
+`publica.yml` eșuează (fără să publice nimic) când nu are din ce reconstrui: arhiva brută a datelor publicate a
+expirat (după 7 zile), starea lor nu s-a salvat, ori site-ul nu are `versiune.json` (publicat de o rulare zilnică
+dinaintea acestui mecanism, inclusiv una veche repornită). Următoarea rulare zilnică reușită îl repune pe
+picioare; până atunci, un merge ajunge pe site cu ea.
 
 ## Declanșatorul
 

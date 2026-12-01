@@ -4,15 +4,18 @@
 # numai schimbările de pe main pe site fără să le aștepte.
 #
 # Ce e publicat acum spune site-ul însuși: fiecare publicare scrie `versiune.json`, cu rularea zilnică ale cărei
-# date le are și commit-ul de cod (scripts/ultima_publicare.sh). De acolo se iau arhiva brută a acelei rulări
-# (artefactul `raw`, păstrat 7 zile) și starea salvată de ea pe `data` (commit-ul marcat „Rularea: <id>”), iar
-# `pipeline.run --offline` le prelucrează exact ca rularea zilnică: site-ul are aceleași date, cu codul nou.
+# date le are, sha256-ul arhivei ei brute și commit-ul de cod (scripts/ultima_publicare.sh). De acolo se iau
+# arhiva brută a acelei rulări (artefactul `raw`, păstrat 7 zile, verificat după sha256) și starea salvată de ea
+# pe `data` (commit-ul marcat „Arhiva: <sha256>”), iar `pipeline.run --offline` le prelucrează exact ca rularea
+# zilnică: site-ul are aceleași date, cu codul nou.
 #
 # Ordinea față de rularea zilnică:
 # - jobul de publicare de aici și cel din daily.yml stau în același grup de concurență, `pages`, cu
 #   `queue: max`: unul singur publică odată, iar unul care așteaptă nu îl înlocuiește pe celălalt (cu valoarea
 #   implicită, `single`, GitHub ar anula o publicare în așteptare). Sub această blocare, `deploy` citește din nou
-#   `versiune.json`: dacă între timp s-au publicat alte date, nu publică nimic. Datele noi au venit de la o
+#   `versiune.json`: dacă între timp s-au publicat alte date, ori un cod mai nou decât acesta (de exemplu la
+#   repornirea unei rulări vechi a acestui workflow), nu publică nimic. Fiecare publicare ține blocarea până
+#   când site-ul servește noul `versiune.json`. Datele noi au venit de la o
 #   rulare zilnică, iar aceasta pornește la rândul ei publica.yml dacă a construit din alt commit decât
 #   main-ul de la sfârșitul ei (jobul `republish` din daily.yml): o rulare zilnică pornită înaintea unui
 #   merge, ori una veche repornită, nu lasă pe site designul vechi.
@@ -70,13 +73,16 @@ jobs:
   # tokenul care poate citi artefactele altor rulări să nu stea lângă codul care citește datele.
   fetch:
     name: Află datele publicate
+    # Rulările fără variabilele repo-ului (pull request-urile Dependabot) nu au adresa site-ului.
+    if: vars.CF_PAGES_PROJECT != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read
     outputs:
-      date: ${{ steps.pick.outputs.date }}
+      rulare_date: ${{ steps.pick.outputs.rulare_date }}
+      arhiva: ${{ steps.pick.outputs.arhiva }}
       state: ${{ steps.pick.outputs.state }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,14 +95,23 @@ jobs:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
         run: |
           published=$(scripts/ultima_publicare.sh publicat)
-          date=$(sed -n 's/^date=//p' <<< "$published")
-          { echo "$published"; scripts/ultima_publicare.sh arhiva "$date"; } | tee -a "$GITHUB_OUTPUT"
+          arhiva=$(sed -n 's/^arhiva=//p' <<< "$published")
+          { echo "$published"; scripts/ultima_publicare.sh stare "$arhiva"; } | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: raw
           path: raw
-          run-id: ${{ steps.pick.outputs.date }}
+          run-id: ${{ steps.pick.outputs.rulare_date }}
           github-token: ${{ github.token }}
+      # Arhiva trebuie să fie exact cea publicată (o rulare repornită poate avea alta).
+      - name: Verifică arhiva după sha256
+        env:
+          ARHIVA: ${{ steps.pick.outputs.arhiva }}
+        run: |
+          shopt -s nullglob
+          archives=(raw/raw-*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          echo "$ARHIVA  ${archives[0]}" | sha256sum -c -
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raw
@@ -175,12 +190,13 @@ jobs:
           PYTHONUNBUFFERED: "1"
       - name: Scrie versiune.json
         env:
-          DATE: ${{ needs.fetch.outputs.date }}
+          RULARE_DATE: ${{ needs.fetch.outputs.rulare_date }}
+          ARHIVA: ${{ needs.fetch.outputs.arhiva }}
           COD: ${{ github.sha }}
           RULARE: ${{ github.run_id }}
         run: |
-          jq -n --argjson date "$DATE" --arg cod "$COD" --argjson rulare "$RULARE" \
-            '{date: $date, cod: $cod, publicare: "publica", rulare: $rulare}' > site/versiune.json
+          jq -n --argjson date "$RULARE_DATE" --arg arhiva "$ARHIVA" --arg cod "$COD" --argjson rulare "$RULARE" \
+            '{rulare_date: $date, arhiva: $arhiva, cod: $cod, publicare: "publica", rulare: $rulare}' > site/versiune.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -216,18 +232,27 @@ jobs:
           sparse-checkout: scripts/ultima_publicare.sh
           sparse-checkout-cone-mode: false
       - id: latest
-        name: Verifică că datele sunt încă cele publicate
+        name: Verifică că datele și main sunt încă aceleași
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
-          USED: ${{ needs.fetch.outputs.date }}
+          USED: ${{ needs.fetch.outputs.arhiva }}
+          SHA: ${{ github.sha }}
         run: |
           now=$(tools/scripts/ultima_publicare.sh publicat)
-          date=$(sed -n 's/^date=//p' <<< "$now")
-          if [ "$date" = "$USED" ]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::între timp s-au publicat datele rulării zilnice $date (aici: $USED); nu se publică nimic"
+          arhiva=$(sed -n 's/^arhiva=//p' <<< "$now")
+          cod=$(sed -n 's/^cod=//p' <<< "$now")
+          # Codul de aici față de cel publicat: „ahead” sau „identical” înseamnă că nu e mai vechi.
+          status=$(gh api "repos/$GH_REPO/compare/$cod...$SHA" --jq .status)
+          if [ "$arhiva" != "$USED" ]; then
+            echo "::notice::între timp s-au publicat alte date (arhiva $arhiva, aici $USED); nu se publică nimic"
             echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$status" != ahead ] && [ "$status" != identical ]; then
+            echo "::notice::site-ul are un cod mai nou ($cod; acesta: $SHA, $status); nu se publică nimic"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.latest.outputs.publish == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -242,3 +267,19 @@ jobs:
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.151.0"
           command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
+      # Blocarea se eliberează abia după ce site-ul servește noul versiune.json (vezi comentariul de sus).
+      - if: steps.latest.outputs.publish == 'true'
+        name: Așteaptă ca site-ul să servească această publicare
+        env:
+          SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
+          RULARE: ${{ github.run_id }}
+        run: |
+          for _ in $(seq 24); do
+            if [ "$(curl -fsS --max-time 10 "$SITE/versiune.json?t=$(date +%s%N)" | jq -r .rulare)" = "$RULARE" ]; then
+              echo "site-ul servește publicarea rulării $RULARE"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "site-ul nu servește încă publicarea rulării $RULARE după 2 minute" >&2
+          exit 1
