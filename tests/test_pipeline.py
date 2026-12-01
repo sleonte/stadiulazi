@@ -3183,6 +3183,37 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
     for page in ("presa/index.html", "metodologie/index.html"):
         assert f"({name}, stadiulazi.ro)”" in (site / page).read_text(), page
     assert f"({name}, stadiulazi.ro/presa)." in (site / "presa" / "index.html").read_text()  # textele de copiat
+    # Pictogramele: faviconul și la rădăcină, manifestul cu numele din SITE_NAME, legăturile din antet relative la root.
+    assert (site / "favicon.ico").read_bytes() == (build.ROOT / "static" / "favicon.ico").read_bytes()
+    assert json.loads((site / "static" / "manifest.webmanifest").read_text())["name"] == name
+    for page, root in (("index.html", ""), ("registru/index.html", "../"), ("404.html", "/")):
+        html = (site / page).read_text()
+        for asset in ("favicon.ico", "favicon.svg", "apple-touch-icon.png", "manifest.webmanifest"):
+            assert f'href="{root}static/{asset}?v=' in html, (page, asset)
+
+
+def test_drawn_logo_carries_the_name_and_the_icons(tmp_path):
+    """Logotipul desenat (D-006 B): numele accesibil este textul legăturii, desenele sunt ascunse cititoarelor de ecran,
+    Acasă are completul și compactul, paginile interioare numai compactul, banda planșelor compactul. Manifestul ia
+    numele din SITE_NAME, iar pictogramele lui există în static/."""
+    env = build._env()
+    t = env.from_string('{% import "_logo.html" as logo %}{{ logo.wordmark("", name, home) }}|{{ logo.band(name) }}')
+    home, band = t.render(name=build.LOGO_NAME, home=True).split("|")
+    interior = t.render(name=build.LOGO_NAME, home=False).split("|")[0]
+    assert f'<span class="sr-only">{build.LOGO_NAME}</span>' in home and f'<span class="ib-sr">{build.LOGO_NAME}</span>' in band
+    assert home.count("<svg") == 2 and home.index("logo-full") < home.index("logo-compact")
+    assert interior.count("<svg") == 1 and "logo-compact" in interior and "logo-full" not in interior
+    assert band.count("<svg") == 1 and "logo-compact" in band
+    for html in (home, interior, band):
+        assert html.count('aria-hidden="true" focusable="false"') == html.count("<svg") and html.count('class="logo-dot"') == html.count("<svg")
+    other = t.render(name="Alt nume", home=True)
+    assert "<svg" not in other and '<a class="wordmark" href="index.html">Alt nume<span aria-hidden="true">.</span></a>' in other
+    manifest = build.web_manifest()
+    assert manifest["name"] == build.SITE_NAME and manifest["start_url"] == "../"
+    for icon in manifest["icons"]:
+        assert (build.ROOT / "static" / icon["src"]).exists(), icon
+    for asset in ("favicon.ico", "favicon.svg", "apple-touch-icon.png"):
+        assert (build.ROOT / "static" / asset).exists(), asset
 
 
 def test_directive_page_quotes_romanian_acts_that_say_they_transpose(raw, statuses):

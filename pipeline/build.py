@@ -33,6 +33,9 @@ SITE_URL = os.environ.get("SITE_URL", "https://stadiulazi.ro").rstrip("/")
 # distribuit, <title> și formula de citare le iau de aici.
 SITE_NAME = "Stadiu la zi"
 SITE_DESCRIPTOR = "Directive și proceduri UE, stat cu stat"
+# Numele pe care îl desenează logotipul (templates/_logo-*.svg, D-006 B). Când SITE_NAME este altul, antetul scrie
+# numele ca text, ca desenul să nu spună un nume pe care site-ul nu îl mai poartă.
+LOGO_NAME = "Stadiu la zi"
 
 MONTHS_RO = [
     "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
@@ -1480,6 +1483,7 @@ def _env() -> Environment:
     env.globals["site_url"] = SITE_URL
     env.globals["site_name"] = SITE_NAME
     env.globals["site_descriptor"] = SITE_DESCRIPTOR
+    env.globals["logo_name"] = LOGO_NAME
     env.globals["regs"] = None  # build_site îl setează când există pagini de regulament
     env.globals["state_page"] = False
     env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
@@ -1501,6 +1505,26 @@ def render_not_found(env: Environment) -> str:
     este publicat într-un folder)."""
     root = urlsplit(SITE_URL).path.rstrip("/") + "/"
     return external_links_in_new_tab(env.get_template("404.html").render(root=root))
+
+
+def web_manifest() -> dict:
+    """Manifestul aplicației web, pentru pictogramele de pe ecranul de start (Android). Adresele sunt relative la
+    manifest (static/), deci site-ul poate sta și într-un folder. Nu face din site o aplicație: se deschide în browser."""
+    return {
+        "name": SITE_NAME,
+        "short_name": SITE_NAME,
+        "description": SITE_DESCRIPTOR,
+        "lang": "ro",
+        "start_url": "../",
+        "scope": "../",
+        "display": "browser",
+        "background_color": "#f7f2e8",
+        "theme_color": "#f7f2e8",
+        "icons": [
+            {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        ],
+    }
 
 
 # Antetele HTTP de securitate pentru Cloudflare Pages (`_headers`; GitHub Pages ignoră fișierul). Rulează
@@ -1885,6 +1909,8 @@ def build_site(
     (SITE / "static").mkdir(parents=True)
     for asset in (ROOT / "static").iterdir():
         shutil.copy(asset, SITE / "static" / asset.name)
+    shutil.copy(ROOT / "static" / "favicon.ico", SITE / "favicon.ico")  # browserele o cer de la rădăcină
+    (SITE / "static" / "manifest.webmanifest").write_text(json.dumps(web_manifest(), ensure_ascii=False, indent=2))
     (SITE / "_headers").write_text(HEADERS)
     (SITE / ".well-known").mkdir()
     (SITE / ".well-known" / "security.txt").write_text(SECURITY_TXT.format(expires=date.today() + timedelta(days=180)))

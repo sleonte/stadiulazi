@@ -1,6 +1,16 @@
-{# Logotipul din antet, într-un singur loc (redesignul „Buletin civic”). Deocamdată este cel tipografic din
-   prototip: numele site-ului (build.SITE_NAME), cu punctul în culoarea accentului. Când vine pachetul de logo
-   aprobat de proprietar, variantele pentru tema luminoasă și cea întunecată se pun aici, iar faviconul în base.html. #}
-{% macro wordmark(root, name) -%}
+{# Logotipul (D-006, direcția B): numele desenat cu contururile Libre Baskerville Bold (SIL OFL 1.1), literele în
+   currentColor, punctul (.logo-dot) în culoarea accentului. Pe Acasă vin amândouă desenele, iar CSS-ul alege:
+   completul de la 646 px, compactul sub acest prag; paginile interioare au numai compactul. Desenul spune
+   „Stadiu la zi” (build.LOGO_NAME): construit cu alt nume (build.SITE_NAME), antetul scrie numele ca text. #}
+{% macro wordmark(root, name, home=false) -%}
+{% if name == logo_name -%}
+<a class="wordmark is-drawn" href="{{ root }}index.html"><span class="sr-only">{{ name }}</span>{% if home %}{% include "_logo-complet.svg" %}{% endif %}{% include "_logo-compact.svg" %}</a>
+{%- else -%}
 <a class="wordmark" href="{{ root }}index.html">{{ name }}<span aria-hidden="true">.</span></a>
+{%- endif %}
+{%- endmacro %}
+
+{# Banda planșelor de distribuit: compactul, într-o singură culoare. #}
+{% macro band(name) -%}
+{% if name == logo_name %}<b class="ib-logo"><span class="ib-sr">{{ name }}</span>{% include "_logo-compact.svg" %}</b>{% else %}<b>{{ name }}</b>{% endif %}
 {%- endmacro %}
