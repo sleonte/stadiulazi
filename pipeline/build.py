@@ -16,9 +16,10 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
 from . import open_data, texts
-from .themis import PUBLIC_STATE_OPEN
+from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
+from .status import lead_case
 from .content import UNEXPLAINED_DATE, Sanctions
 from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord
 
@@ -238,10 +239,53 @@ def case_deadline(case) -> str:
     return f"privind {ORDINAL_RO[m.group(1).lower()]} termen de transpunere" if m else ""
 
 
+def earlier_closed_cases(ro, deadline) -> list:
+    """Procedurile închise ale României care nu dau stadiul arătat (status.lead_case): în cronologie, fiecare
+    stă într-un sertar al ei, la sfârșit (D-005); o clasare care dă stadiul rămâne pe axa principală."""
+    lead = lead_case(ro.cases, deadline)
+    return [c for c in ro.cases if not c.active and c is not lead and c.decisions]
+
+
+def court_title(cr, court_case) -> str:
+    """„Hotărârea …” pentru o hotărâre (CJ), „Ordonanța …” pentru o ordonanță (CO) sau comunicarea unei decizii
+    nepublicate (CB, de obicei radierea), ca pe pagina regulamentului."""
+    return f"{'Hotărârea' if cr.kind == 'judgment' else 'Ordonanța'} Curții de Justiție, cauza {court_case}"
+
+
+def stage_decision(dec) -> bool:
+    """Decizia este chiar trecerea în stadiul ei (punere în întârziere, aviz motivat, sesizare, clasare), deci eticheta
+    ei poate trimite la definiția stadiului. Nu și o retragere a acțiunii, o amânare sau o ajustare a sancțiunilor:
+    acolo stadiul este cel în care rămâne sau revine procedura și se arată separat."""
+    return dec.label_ro.split()[0] in {"Punere", "Aviz", "Sesizarea", "Clasarea", "A", "Scrisoare"}
+
+
+def case_events(case) -> list[dict]:
+    """Deciziile unei proceduri și deciziile Curții din ea, în ordinea datelor, pentru sertarul ei."""
+    out = []
+    for dec in case.decisions:
+        out.append({"date": dec.date, "kind": "ce", "stage": dec.stage, "title": dec.label_ro, "stage_decision": stage_decision(dec), "stage_label": STAGE_LABEL_RO[dec.stage],
+                    "closed_end": not case.active and dec is case.decisions[-1],
+                    "court_case": dec.court_case, "court_url": dec.court_url,
+                    "link": (str(dec.memo_url), "comunicatul Comisiei") if dec.memo_url else None})
+        if dec.court_ruling:
+            cr = dec.court_ruling
+            out.append({"date": cr.date, "kind": "court", "stage": None,
+                        "title": court_title(cr, dec.court_case),
+                        "meta": [x for x in [cr.outcome_ro, cr.ecli] if x], "points": cr.operative_ro,
+                        "sanctions": cr.sanctions_ro, "link": (str(cr.sources[0].url), "textul pe EUR-Lex")})
+    for e in out:
+        for key, default in (("meta", []), ("points", []), ("sanctions", []), ("court_case", None), ("court_url", None),
+                             ("stage_decision", False), ("stage_label", ""), ("closed_end", False)):
+            e.setdefault(key, default)
+    out.sort(key=lambda e: e["date"])
+    return out
+
+
 def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
     """Datele directivei (se opresc la termenul principal), actele notificate de România după data la
-    care le-a publicat Monitorul Oficial, deciziile Comisiei în toate procedurile României privind
-    directiva, de orice tip, și ziua de azi, în ordinea datelor."""
+    care le-a publicat Monitorul Oficial, deciziile Comisiei în procedurile României privind directiva, de
+    orice tip, și ziua de azi, în ordinea datelor. Procedurile închise care nu dau stadiul nu sunt pe axă:
+    fiecare are sertarul ei sub cronologie (earlier_closed_cases)."""
     d, today, deadline = report.directive, report.retrieved, report.directive.main_deadline
     rows: list[dict] = []
     # Fiecare dată de transpunere înregistrată de EUR-Lex are rândul ei (nu se taie la termenul
@@ -268,6 +312,9 @@ def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
             "date": td, "kind": "deadline" if main else "td", "title": title[:1].upper() + title[1:],
             "meta": [x for x in meta if x],
             "quote": note.quote if note else None,
+            # Citatul poate fi din actul de modificare (2024/1760, din 2026/470): sursa lui e a doua a notei.
+            "quote_src": note.sources[1] if note and note.quote and len(note.sources) > 1 else None,
+            "record": note.sources[0] if note else (d.sources[1] if len(d.sources) > 1 else d.sources[0]),
             "quote_ref": note.quote_ref_ro if note and note.quote_ref_ro else (
                 f"{' și '.join(texts.article_ro(a) for a in note.articles)}, care trimite la {texts.article_ro(note.quote_article)}"
                 if note and note.quote_article else " și ".join(texts.article_ro(a) for a in note.articles) if note else ""
@@ -333,27 +380,29 @@ def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
                 "acts": [_act_item(m, deadline) | ({"meta": _act_item(m, deadline)["meta"][:-1]} if deadline else {}) for m in ms],
             })
 
-    for case in ro.cases:
+    drawn = {c.number for c in earlier_closed_cases(ro, report.directive.main_deadline)}
+    for case in (c for c in ro.cases if c.number not in drawn):
         for i, dec in enumerate(case.decisions):
             # Prima decizie a procedurii îi deschide ramura și spune ce procedură este; cele următoare stau
             # pe aceeași ramură și numesc doar procedura și, când titlul Comisiei numește unul, termenul.
             about = [f"procedură pentru {CASE_KIND_RO[case.kind]}"] if i == 0 else []
             about += filter(None, [case_deadline(case)])
             rows.append({
-                "date": dec.date, "kind": "ce", "stage": dec.stage, "title": dec.label_ro.split(",")[0],
-                "case": case.number, "case_first": i == 0,
-                "meta": [
-                    f"Comisia Europeană, cauza {case.number}" if i == 0 else f"cauza {case.number}", *about,
-                    *([f"Curtea de Justiție, cauza {dec.court_case}"] if dec.court_case else []),
-                ],
+                "date": dec.date, "kind": "ce", "stage": dec.stage, "title": dec.label_ro,
+                "stage_decision": stage_decision(dec), "stage_label": STAGE_LABEL_RO[dec.stage],
+                "closed_end": not case.active and i == len(case.decisions) - 1,
+                "case": case.number, "case_first": i == 0, "case_url": PUBLIC_CASE.format(number=case.number),
+                "case_label": "Comisia Europeană, cauza" if i == 0 else "cauza",
+                "meta": [*about, *([f"Curtea de Justiție, cauza {dec.court_case}"] if dec.court_case else [])],
                 "link": (str(dec.memo_url), "comunicatul Comisiei") if dec.memo_url else None,
             })
             if dec.court_ruling:
                 cr = dec.court_ruling
                 rows.append({
                     "date": cr.date, "kind": "court", "case": case.number,
-                    "title": f"{'Hotărârea' if cr.kind == 'judgment' else 'Decizia'} Curții de Justiție, cauza {dec.court_case}",
-                    "meta": [x for x in [cr.outcome_ro, f"cauza Comisiei {case.number}", cr.ecli] if x],
+                    "title": court_title(cr, dec.court_case),
+                    "case_url": PUBLIC_CASE.format(number=case.number), "case_label": "cauza Comisiei",
+                    "meta": [x for x in [cr.outcome_ro, cr.ecli] if x],
                     "points": cr.operative_ro, "sanctions": cr.sanctions_ro,
                     "link": (str(cr.sources[0].url), "textul pe EUR-Lex"),
                 })
@@ -364,7 +413,9 @@ def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
     for prev, row in zip([None, *rows], rows):
         for key, default in (("date_text", date_short(row["date"])), ("meta", []), ("stage", None),
                              ("acts", None), ("collapsed", False), ("link", None), ("rest", ""),
-                             ("quote", None), ("quote_ref", ""), ("points", []), ("sanctions", [])):
+                             ("quote", None), ("quote_ref", ""), ("points", []), ("sanctions", []),
+                             ("quote_src", None), ("record", None), ("case_url", None), ("case_label", ""),
+                             ("stage_decision", False), ("stage_label", ""), ("closed_end", False)):
             row.setdefault(key, default)
         row["future"] = row["date"] > today
         gap = (row["date"] - prev["date"]).days if prev and prev["kind"] != "ro-old" else 0
@@ -2026,6 +2077,12 @@ def _context(report: DirectiveReport, glossary: Glossary, areas: dict[str, str])
         "recent": {s.country: bool(s.stage_date and (report.retrieved - s.stage_date).days <= RECENT_DAYS) for s in report.statuses},
         "vband": validity_band(report.directive.signed, report.directive.main_deadline, report.retrieved) if report.directive.main_deadline else None,
         "calendar": calendar_rows(report, ro),
+        # D-005: procedura care dă stadiul României (dovada din panoul de sub titlu) și procedurile ei închise
+        # care nu îl dau, fiecare într-un sertar sub cronologie.
+        "ro_lead": (lead := lead_case(ro.cases, report.directive.main_deadline)),
+        "ro_lead_url": PUBLIC_CASE.format(number=lead.number) if lead else None,
+        "closed_cases": [(c, PUBLIC_CASE.format(number=c.number), case_events(c)) for c in earlier_closed_cases(ro, report.directive.main_deadline)],
+        "mae_reports": list({str(c.mae.sources[0].url): c.mae for c in ro.cases if c.mae}.values()),
         "ro_open_cases": sum(c.active for c in ro.cases),
         # Spune „câte una pentru fiecare termen” numai când titlurile procedurilor Comisiei o spun pentru fiecare
         # procedură deschisă.
