@@ -87,7 +87,19 @@ def parse_json(out: str) -> dict:
     raise AgentError(f"răspunsul nu este un obiect JSON: {out[:300]!r}")
 
 
-def ask(agent: Agent, prompt: str) -> dict:
+def ask(agent: Agent, prompt: str, tries: int = 2) -> dict:
+    """Răspunsul agentului; o cerere care eșuează (un cod de ieșire, un răspuns fără JSON) se mai încearcă
+    o dată, ca o eroare de moment să nu piardă un act întreg."""
+    for attempt in range(tries):
+        try:
+            return _ask_once(agent, prompt)
+        except AgentError:
+            if attempt == tries - 1:
+                raise
+    raise AssertionError("unreachable")
+
+
+def _ask_once(agent: Agent, prompt: str) -> dict:
     if agent.prompt_as_arg:
         if len(prompt.encode()) > MAX_ARG:
             raise AgentError(f"{agent.name}: cererea are {len(prompt.encode()):,} octeți, prea mult pentru un argument")
@@ -101,7 +113,8 @@ def ask(agent: Agent, prompt: str) -> dict:
         except (OSError, subprocess.TimeoutExpired) as e:
             raise AgentError(f"{agent.name}: {e}") from e
     if done.returncode != 0:
-        raise AgentError(f"{agent.name}: codul {done.returncode}: {done.stderr.strip()[-300:]}")
+        said = (done.stderr.strip() or done.stdout.strip())[-300:]
+        raise AgentError(f"{agent.name}: codul {done.returncode}: {said}")
     try:
         return parse_json(done.stdout)
     except AgentError as e:
@@ -243,11 +256,21 @@ class Result:
     error: str | None = None
 
 
+def reshape(act: Act, src: Source, writer: Agent, draft: dict) -> dict:
+    """Un rezumat care nu are forma cerută (2-3 fraze) se întoarce o dată la scriitor înainte să-l vadă
+    recenzenții; corectura de formă nu consumă runda de corectură pe fond."""
+    text = " ".join(str(draft.get("text") or "").split())
+    if problem := shape_problem(text):
+        return ask(writer, revision_prompt(act, src, text, [{"obiectie_de_ansamblu": problem}]))
+    return draft
+
+
 def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Result:
     res = Result(act, src)
     try:
         draft = ask(writer, writer_prompt(act, src))
         for attempt in (1, 2):
+            draft = reshape(act, src, writer, draft)
             text = " ".join(str(draft.get("text") or "").split())
             res.text, res.claims = text, draft.get("claims") or []
             if problem := shape_problem(text):

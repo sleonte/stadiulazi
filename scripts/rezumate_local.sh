@@ -7,6 +7,7 @@
 #   scripts/rezumate_local.sh --list         arată doar ce este de rezumat
 #   scripts/rezumate_local.sh [--limit N]    runda: commit și push pe ramura rezumate/<zi>
 #   scripts/rezumate_local.sh --dry-run      runda, fără commit și push (diferența rămâne în worktree, afișată)
+#   scripts/rezumate_local.sh --only CELEX…  numai aceste acte (de exemplu, reluarea celor care au dat eroare)
 #
 # Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu pornește cod pe
 # calculatorul lui), la fel ca scripts/legislatie_local.sh. Lucrează în două worktree-uri temporare (`main`
@@ -21,7 +22,8 @@ while [ $# -gt 0 ]; do
     --dry-run) dry_run=true ;;
     --check|--list) args+=("$1") ;;
     --limit) args+=("$1" "$2"); shift ;;
-    *) echo "folosire: $0 [--check | --list | --dry-run] [--limit N]" >&2; exit 2 ;;
+    --only) args+=("$1"); while [ $# -gt 1 ] && [[ "$2" != --* ]]; do args+=("$2"); shift; done ;;
+    *) echo "folosire: $0 [--check | --list | --dry-run] [--limit N] [--only CELEX…]" >&2; exit 2 ;;
   esac
   shift
 done
@@ -33,12 +35,19 @@ cleanup() {
   git worktree remove --force "$work/main" 2>/dev/null || true
   git worktree remove --force "$work/data" 2>/dev/null || true
   rm -rf "$work"
+  git worktree prune
 }
 trap cleanup EXIT
 
 day=$(date +%Y-%m-%d)
-branch="rezumate/$day"
-report="$root/data/review/rezumate-$day.md"
+# A doua rundă din aceeași zi primește rezumate/<zi>-2 și așa mai departe, la fel și raportul.
+suffix=""
+n=1
+while git ls-remote --exit-code -q origin "refs/heads/rezumate/$day$suffix" >/dev/null 2>&1; do
+  n=$((n + 1)); suffix="-$n"
+done
+branch="rezumate/$day$suffix"
+report="$root/data/review/rezumate-$day$suffix.md"
 mkdir -p "$root/data/review"
 
 git fetch -q origin main data
