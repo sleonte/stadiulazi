@@ -96,11 +96,11 @@ h1 { margin: 0; font-size: 50px; line-height: 1.08; font-weight: 720; letter-spa
 {% set run = penalties[0] %}
 <div class="pen">
   <div class="pen-head">
-    <p class="rate">+ {{ run.rate.amount_eur | eur }} pe {{ run.unit_short_ro }} și pe zi</p>
+    <p class="rate">+ {{ run.rate.amount_eur | eur }} {{ run.per_ro }}</p>
     <p class="what">penalitate cu titlu cominatoriu, din aceeași hotărâre</p>
   </div>
   <div class="three">
-    <div><b>{{ run.rate.amount_eur | eur }}</b>pe {{ run.unit_short_ro }} și pe zi, stabiliți de Curte</div>
+    <div><b>{{ run.rate.amount_eur | eur }}</b>{{ run.per_ro }}, stabiliți de Curte</div>
     <div><b>{{ run.units | cate(run.unit_short_ro, run.unit_plural_ro) }}</b>{{ run.units_label_short }}</div>
     <div><b>{{ run.days | zile_nr }}</b>de la hotărâre până azi, {{ retrieved | date_ro }}</div>
   </div>
