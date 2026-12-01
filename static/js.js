@@ -1,22 +1,30 @@
 // Încărcat în <head>, înainte ca pagina să fie desenată: paginile își stilizează părțile interactive
 // sub .js, ca cititorii fără JavaScript să aibă toate panourile deschise, iar la ceilalți să nu clipească nimic.
-// Tema urmează sistemul, dacă cititorul nu a ales una cu comutatorul din antet; alegerea se păstrează numai
-// în acest browser (localStorage) și se aplică aici, înainte de desenare, ca pagina să nu clipească niciodată.
+// Tema urmează sistemul, dacă cititorul nu a ales Luminos sau Întunecat în antet; alegerea se păstrează numai în
+// acest browser (localStorage, cheia „tema”, aceeași de dinaintea redesignului) și se aplică aici, înainte de
+// desenare, ca pagina să nu clipească niciodată.
 (function () {
   "use strict";
   var root = document.documentElement;
   root.classList.add("js");
   var KEY = "tema";
+  var canPersist = false;
   try {
     var saved = localStorage.getItem(KEY);
     if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    canPersist = true;
   } catch (e) { /* stocare blocată: urmează sistemul */ }
 
-  var system = window.matchMedia("(prefers-color-scheme: dark)");
-  function isDark() {
-    var t = root.getAttribute("data-theme");
-    return t ? t === "dark" : system.matches;
+  // Culoarea barei browserului urmează tema aleasă; fără alegere, fiecare meta își păstrează schema din media.
+  function updateThemeColor() {
+    var chosen = root.getAttribute("data-theme");
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (meta) {
+      var scheme = chosen || ((meta.getAttribute("media") || "").indexOf("dark") !== -1 ? "dark" : "light");
+      meta.content = scheme === "dark" ? "#211a17" : "#f7f2e8";
+    });
   }
+  updateThemeColor();
+
 
   // Previzualizările imaginilor de distribuit sunt pagini întregi în ramă, micșorate: fiecare ia lățimea ramei,
   // ca o ramă sub cei 324 px ai galeriei (un telefon de 320 px) să arate toată imaginea. Cardul de distribuit al
@@ -33,45 +41,72 @@
     });
   });
 
-  // Până la 860 px lățime, legăturile antetului sunt un rând derulat pe orizontală (style.css). O legătură care
-  // primește focusul tastaturii cât e parțial ascunsă rămâne așa în Chromium, tăiată de marginea ecranului și
-  // de săgeata rândului: o aducem întreagă. Fără script, orice legătură e accesibilă și rândul tot se derulează.
+  // Meniul „Resurse” din antet (un <details>): se închide la Escape (cu focusul înapoi pe titlul lui, dacă focusul era
+  // în meniu), când focusul iese din el și la un clic în afara lui. Fără script, se deschide și se închide numai din titlu.
   document.addEventListener("DOMContentLoaded", function () {
-    var nav = document.querySelector(".site-nav");
-    if (!nav) return;
-    nav.addEventListener("focusin", function (e) {
-      var link = e.target;
-      try { if (!link.matches("a:focus-visible")) return; } catch (err) { /* fără :focus-visible: orice focus */ }
-      link.scrollIntoView({ block: "nearest", inline: "nearest" });
+    var menu = document.querySelector(".masthead details.resources");
+    if (!menu) return;
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !menu.open || e.defaultPrevented) return;
+      var inside = menu.contains(document.activeElement);
+      menu.open = false;
+      if (inside) { e.preventDefault(); menu.querySelector("summary").focus(); }
+    });
+    menu.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  });
+
+  // Un singur panou deschis în antet: deschiderea meniului Resurse îl închide pe al temei și invers.
+  document.addEventListener("DOMContentLoaded", function () {
+    var panels = document.querySelectorAll(".masthead details");
+    Array.prototype.forEach.call(panels, function (d) {
+      d.addEventListener("toggle", function () {
+        if (!d.open) return;
+        Array.prototype.forEach.call(panels, function (o) { if (o !== d) o.open = false; });
+      });
     });
   });
 
+  // Selectorul de temă din antet (D-001): un <details> cu butonul-icoană și panoul Sistem / Luminos / Întunecat.
+  // „Sistem” șterge alegerea păstrată, ca tema să urmeze din nou dispozitivul. Fără stocare, alegerea ține cât pagina,
+  // iar panoul o spune. Fără script, butoanele radio schimbă culorile tot din CSS (:has), numai pentru pagina deschisă.
+  // Panoul se închide la Escape (cu focusul înapoi pe buton), când focusul iese din el și la un clic în afara lui
+  // (focusul rămâne unde l-a dus clicul).
   document.addEventListener("DOMContentLoaded", function () {
-    var button = document.getElementById("theme");
-    if (!button) return;
-    function sync() { button.setAttribute("aria-pressed", String(isDark())); }
-    button.addEventListener("click", function () {
-      var next = isDark() ? "light" : "dark";
-      // Înapoi la tema sistemului când alegerea e aceeași, ca o schimbare ulterioară a sistemului să mai aibă efect.
-      if ((next === "dark") === system.matches) {
-        root.removeAttribute("data-theme");
-        try { localStorage.removeItem(KEY); } catch (e) { /* nimic de uitat */ }
-      } else {
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem(KEY, next); } catch (e) { /* numai această pagină */ }
-      }
-      sync();
+    var picker = document.querySelector("[data-theme-picker]");
+    if (!picker) return;
+    var trigger = picker.querySelector("summary");
+    if (canPersist) picker.setAttribute("data-theme-persistence", "");
+    var current = root.getAttribute("data-theme") || "system";
+    Array.prototype.forEach.call(picker.querySelectorAll('input[name="tema"]'), function (r) {
+      r.checked = r.value === current;
+      r.addEventListener("change", function () {
+        if (!r.checked) return;
+        if (r.value === "light" || r.value === "dark") root.setAttribute("data-theme", r.value);
+        else root.removeAttribute("data-theme");
+        updateThemeColor();
+        try {
+          if (r.value === "system") localStorage.removeItem(KEY);
+          else localStorage.setItem(KEY, r.value);
+          picker.setAttribute("data-theme-persistence", "");
+        } catch (e) {
+          picker.removeAttribute("data-theme-persistence");
+        }
+      });
     });
-    // O schimbare a sistemului care face de prisos alegerea păstrată o șterge, cum ar face un clic.
-    function onSystem() {
-      if (root.getAttribute("data-theme") === (system.matches ? "dark" : "light")) {
-        root.removeAttribute("data-theme");
-        try { localStorage.removeItem(KEY); } catch (e) { /* nimic de uitat */ }
-      }
-      sync();
-    }
-    if (system.addEventListener) system.addEventListener("change", onSystem);
-    else if (system.addListener) system.addListener(onSystem);  // Safari 13 și mai vechi
-    sync();
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !picker.open || e.defaultPrevented) return;
+      var inside = picker.contains(document.activeElement);
+      picker.open = false;
+      if (inside) { e.preventDefault(); trigger.focus(); }
+    });
+    picker.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !picker.contains(e.relatedTarget)) picker.open = false;
+    });
+    document.addEventListener("click", function (e) {
+      if (picker.open && !picker.contains(e.target)) picker.open = false;
+    });
   });
 })();

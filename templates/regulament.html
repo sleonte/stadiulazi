@@ -15,7 +15,7 @@
 {% macro src_links(sources) %}{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
 {% macro pill(stage, label) %}<span class="pill st-{{ stage.value }}">{{ label }}</span>{% endmacro %}
 
-{% set active = "regulamente" %}
+{% set section = "regulamente" %}
 {% block content %}
 <section class="dhead" aria-labelledby="h-title">
   <p class="num-line">{% if g.title_in_english and not g.official_ro.startswith("Regulamentul") %}<span lang="en">{{ g.official_ro }}</span>{% else %}{{ g.official_ro }}{% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %}</p>
@@ -151,6 +151,6 @@
 {% endblock %}
 
 {% block footer %}
-<p><a href="{{ root }}regulamente/">Toate regulamentele</a> · <a href="{{ root }}index.html">Directivele</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
+<p><a href="{{ root }}regulamente/">Toate regulamentele</a> · <a href="{{ root }}registru/?ro=toate">Toate directivele</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
 <p>Prototip. Date actualizate la {{ r.retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
 {% endblock %}

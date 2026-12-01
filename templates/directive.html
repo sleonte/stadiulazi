@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set section = "registru" %}
 {% from "_tiles.html" import at %}
 {% macro after_clause(s, d) -%}
 {#- Ce urmează după totalul actelor notificate: câte au fost publicate în jurnalul oficial al statului la data
@@ -159,7 +160,7 @@
           {% endfor %}
         </ol>
         {% endif %}
-        <p class="sp-peers">{% if peers > 0 %}Încă {{ peers | cate("stat", "state") }} {% if peers == 1 %}este{% else %}sunt{% endif %} la același stadiu.{% else %}Singurul stat la acest stadiu.{% endif %}{% if is_ro %} <a href="{{ root }}index.html#explorer">România la toate directivele</a>{% endif %}</p>
+        <p class="sp-peers">{% if peers > 0 %}Încă {{ peers | cate("stat", "state") }} {% if peers == 1 %}este{% else %}sunt{% endif %} la același stadiu.{% else %}Singurul stat la acest stadiu.{% endif %}{% if is_ro %} <a href="{{ root }}registru/?ro=toate">România la toate directivele</a>{% endif %}</p>
 
         {% if is_ro %}
         {% if ro_open_cases > 1 %}<p>Comisia Europeană are {{ ro_open_cases }} proceduri deschise împotriva României pentru această directivă ({% for c in ro.cases if c.active %}{{ c.number }}{% if not loop.last %}, {% endif %}{% endfor %}){% if ro_cases_per_deadline %}, câte una pentru fiecare termen de transpunere{% endif %}; stadiul arătat este al celei mai avansate.</p>{% endif %}
@@ -439,7 +440,7 @@
 {% endblock %}
 
 {% block footer %}
-<p><a href="{{ root }}index.html">Toate directivele</a> · <a href="{{ root }}registru/">Registrul</a> · <a href="{{ root }}infografice/">Infografice</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
+<p><a href="{{ root }}index.html">Acasă</a> · <a href="{{ root }}registru/?ro=toate">Toate directivele</a> · <a href="{{ root }}infografice/">Infografice</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
 <p>Prototip. Date actualizate la {{ r.retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
 <p>Date deschise (CC BY 4.0): <a href="{{ root }}date/{{ d.celex }}.csv">CSV</a> · <a href="{{ root }}date/{{ d.celex }}.json">JSON</a></p>
 {% endblock %}

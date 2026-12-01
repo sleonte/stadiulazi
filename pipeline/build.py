@@ -622,6 +622,7 @@ def state_bars(rows: list[dict], names: dict[str, str]) -> list[dict]:
             "open": sum(counts[st] for st in OPEN_STAGES),
             "segments": [(st, STAGE_LABEL_RO[st], counts[st]) for st in WAFFLE_ORDER if st != Stage.not_due and counts[st]],
             "summary": "; ".join(f"{STAGE_LABEL_RO[st]} {counts[st]}" for st in WAFFLE_ORDER if counts[st]),
+            "stages": [(STAGE_LABEL_RO[st], counts[st]) for st in WAFFLE_ORDER if counts[st]],  # lista de pe telefon (D-002)
         })
     return out
 
@@ -1096,6 +1097,140 @@ def overview_context(reports: list[DirectiveReport], areas: dict[str, str], glos
     }
 
 
+# --- Prima pagină: articolul principal și actualizările (redesignul „Buletin civic”, etapa 1) ---------------
+# Deciziile vin din registrul Comisiei (procedurile României la directivele urmărite), termenele din EUR-Lex.
+# Textul articolului principal nu este scris de mână: titlul este numele scurt al directivei, rezumatul este
+# prima frază a rezumatului ei verificat (content/summaries.yaml sau directives.yaml).
+
+HOME_DECISIONS = 6  # rândurile din „Decizii recente”
+# Punctul final poate fi urmat de ghilimelele care închid un citat („… «serviciul.» Urmează…”), păstrate în frază.
+_SENTENCE_END = re.compile(r"[.!?][”“\"»]?\s+(?=[„“\"«A-ZĂÂÎȘȚ0-9])")
+# „etc.” lipsește: încheie de obicei o frază. O singură literă (nu cifră) urmată de punct este o inițială („S.A.”, „lit. a.”).
+_ABBREVIATIONS = {"art", "alin", "lit", "pct", "nr", "pag", "p", "ex", "cf", "resp", "aprox", "dl", "dna", "max", "min", "cca",
+                  "mil", "mld", "cap", "ian", "feb", "mar", "apr", "iun", "iul", "aug", "sept", "oct", "nov", "dec"}
+
+
+def _quotes_open(text: str) -> bool:
+    """Dacă la sfârșitul lui `text` un citat a rămas deschis. Perechile se urmăresc în ordine: „…” sau „…“
+    (românesc), «…», “…” (englezesc), "…". “ și " deschid după un spațiu, o paranteză sau la început; altfel
+    închid citatul deschis cel mai recent („serviciul.“, “Servicii”)."""
+    stack = []
+    for i, ch in enumerate(text):
+        after_space = i == 0 or text[i - 1] in " ([«„“"
+        if ch in "„«":
+            stack.append(ch)
+        elif ch in "“\"":
+            if after_space:
+                stack.append(ch)
+            elif stack and stack[-1] in ("„“" if ch == "“" else "\""):
+                stack.pop()
+        elif ch == "”":
+            if stack and stack[-1] in "„“":
+                stack.pop()
+        elif ch == "»":
+            if stack and stack[-1] == "«":
+                stack.pop()
+    return bool(stack)
+
+
+def first_sentence(text: str) -> str:
+    """Prima frază a unui rezumat: până la primul punct (sau ! ?), cu ghilimelele care îl urmează, urmat de spațiu
+    și de o literă mare, o cifră sau ghilimele, afară de punctul unei prescurtări din listă („lit. A”, „art. 5”),
+    al unei inițiale („S.C. ”) și de cel dintr-un citat încă deschis („„serviciul. Public”.”).
+
+    Este o euristică pentru rezumatele noastre, nu un analizor de fraze, și are limite în ambele sensuri:
+    - dă mai mult text când o frază se termină chiar cu o prescurtare din listă sau cu o inițială („… până la
+      1 dec.”, „… anexa B.”) ori are ghilimele desperecheate: se unește cu următoarea;
+    - taie fraza oriunde un „.”, „!” sau „?” urmat de spațiu și de majusculă, cifră sau ghilimele nu încheie
+      fraza și nu intră în excepțiile de mai sus: o prescurtare care nu e în listă, un număr de enumerare
+      („Lista cuprinde: 1. Energie”), un „!”/„?” dintr-un nume sau dintr-un titlu citat („„Cine plătește?”
+      Comisia…”), o paranteză care conține un sfârșit de frază (parantezele nu sunt urmărite), un citat ale
+      cărui ghilimele nu urmează regula din `_quotes_open`.
+    Pe rezumatele de azi (1.188 la 2026-12-01) niciun caz din a doua categorie nu apare."""
+    text = " ".join(text.split())
+    for m in _SENTENCE_END.finditer(text):
+        word = re.search(r"(\w+)$", text[:m.start()])
+        if text[m.start()] == "." and word and ((len(word.group(1)) == 1 and word.group(1).isalpha()) or word.group(1).lower() in _ABBREVIATIONS):
+            continue
+        if _quotes_open(text[:m.end()]):
+            continue
+        return text[:m.end()].rstrip()
+    return text
+
+
+def eurlex_text(celex: str) -> str:
+    return f"https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:{celex}"
+
+
+def home_decisions(reports: list[DirectiveReport], until: date) -> list[dict]:
+    """Deciziile Comisiei din procedurile României la directivele urmărite, cele mai noi primele, până la ziua
+    datelor. O procedură încadrată la mai multe directive apare o singură dată pentru fiecare decizie, sub prima
+    directivă după CELEX. În aceeași zi, decizia din stadiul cel mai avansat vine întâi. `source` este comunicatul
+    Comisiei când registrul îl dă (în listă); `case_url` este procedura în registru (sursa articolului principal)."""
+    from .themis import PUBLIC_CASE
+    seen, out = set(), []
+    for r in sorted(reports, key=lambda r: r.directive.celex):
+        d = r.directive
+        for s in r.statuses:
+            if s.country != "RO":
+                continue
+            for c in s.cases:
+                for pos, dec in enumerate(c.decisions):
+                    key = (c.number, dec.date, dec.label_ro)
+                    if dec.date > until or key in seen:
+                        continue
+                    seen.add(key)
+                    case_url = PUBLIC_CASE.format(number=c.number)
+                    out.append({
+                        "date": dec.date, "celex": d.celex, "number": d.number, "name": d.short_name_ro,
+                        "stage": dec.label_ro, "case": c.number, "kind_ro": c.kind_ro,
+                        "summary": first_sentence(d.summary.text) if d.summary else "",
+                        "summary_auto": bool(d.summary and d.summary.reviewed == "auto"),
+                        "source": str(dec.memo_url) if dec.memo_url else case_url, "case_url": case_url,
+                        "source_label": "Comunicatul Comisiei" if dec.memo_url else "Registrul Comisiei",
+                        "_rank": (SEVERITY[dec.stage], c.number, pos),  # pos: în aceeași cauză și zi, cea de după întâi
+                    })
+    out.sort(key=lambda x: (x["date"], x["_rank"]), reverse=True)
+    for x in out:
+        del x["_rank"]
+    return out
+
+
+def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: date) -> list[dict]:
+    """Termenele principale din ziua datelor sau de după, cele mai apropiate primele. Sursa este textul directivei,
+    afară de cazul în care nota EUR-Lex a datei citează textul altui act, care a stabilit data (32024L1760: art. 37
+    alin. (1), înlocuit prin Directiva (UE) 2026/470); atunci sursa este acel text."""
+    directives = {r.directive.celex: r.directive for r in reports}
+    out = []
+    for r in sorted((r for r in rows if r["deadline"] and r["deadline"] >= edition), key=lambda r: (r["deadline"], r["celex"])):
+        d = directives.get(r["celex"])
+        s = d.summary if d else None
+        source, label = eurlex_text(r["celex"]), "Textul pe EUR-Lex"
+        note = next((n for n in d.transposition_notes if n.date == r["deadline"]), None) if d else None
+        other = [x for x in (note.sources if note else []) if "/TXT/" in str(x.url) and not str(x.url).endswith(r["celex"])]
+        if other:
+            source, label = str(other[0].url), "Textul care stabilește data, pe EUR-Lex"
+        out.append({
+            "date": r["deadline"], "celex": r["celex"], "number": r["number"], "name": r["name"],
+            "topic": r["area_names"][0] if r["area_names"] else "", "relative": r["relative"],
+            "summary": first_sentence(s.text) if s else "", "summary_auto": bool(s and s.reviewed == "auto"),
+            "source": source, "source_label": label,
+        })
+    return out
+
+
+def home_lead(decisions: list[dict], deadlines: list[dict], edition: date) -> tuple[str, dict | None]:
+    """Articolul principal, după regula din specificația redesignului: o decizie din ziua ediției; altfel primul
+    termen din ziua ediției sau de după; altfel cea mai recentă decizie; altfel prezentarea scurtă (None)."""
+    if decisions and decisions[0]["date"] == edition:
+        return "decision-today", decisions[0]
+    if deadlines:
+        return "deadline", deadlines[0]
+    if decisions:
+        return "decision", decisions[0]
+    return "overview", None
+
+
 def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
     rows = register_rows(reports, areas)
     for i, r in enumerate(rows):
@@ -1106,7 +1241,15 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
     n_past = sum(r["due"] != "future" for r in rows)  # ca la state_bars: și cele fără dată
     states = state_bars(rows, names)
     ro_state = states[0]
+    decisions = home_decisions(reports, retrieved)
+    deadlines = home_deadlines(rows, reports, retrieved)
+    lead_kind, lead = home_lead(decisions, deadlines, retrieved)
     return {
+        "edition": retrieved,
+        "lead_kind": lead_kind,
+        "lead": lead,
+        "decisions": decisions[:HOME_DECISIONS],
+        "deadlines": deadlines[:NEXT_DEADLINES],
         "rows": rows,
         "retrieved": retrieved,
         "window": window(retrieved),
@@ -1276,6 +1419,7 @@ def _env() -> Environment:
     env.globals["site_descriptor"] = SITE_DESCRIPTOR
     env.globals["regs"] = None  # build_site îl setează când există pagini de regulament
     env.globals["state_page"] = False
+    env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
     env.filters["site_address"] = site_address
     return env
 
@@ -1504,7 +1648,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         f"La {_cele(n, 'directivă urmărită', 'directive urmărite')}, stadiul României este: {_si(at_stage)}."
         + (f" {_si(quiet)} înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă."
            if quiet else ""),
-        both, registers, ("Unde este România: directivele, după stadiu", "index.html#explorer")))
+        both, registers, ("Registru: directivele, după stadiul României", "registru/?ro=toate")))
 
     # Regula este cea a metodologiei ("România față de celelalte state"), întreagă: fără scară și fără
     # egalitate, cele trei numere nu pot fi citite.
@@ -1519,7 +1663,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         "România este pe unul dintre ele sau între ele, rezultatul este „la fel”."
         + ("" if not same_future else " Directiva „la fel” are termenul principal neîmplinit." if cmp["same"] == 1
            else f" Dintre directivele „la fel”, {same_future} {'are' if same_future == 1 else 'au'} termenul principal neîmplinit."),
-        # Metodologia spune cele trei numere într-o propoziție; prima pagină le arată numai cu scriptul ei.
+        # Metodologia spune cele trei numere într-o propoziție; registrul le arată cu filtrul „Față de majoritatea UE”.
         both, registers, ("Metodologie: România față de celelalte state", "metodologie/#comparatie")))
 
     sc = None
@@ -1671,6 +1815,7 @@ def build_site(
         "ro_open": sum(any(c.active for s in r.statuses if s.country == "RO" for c in s.cases) for r in regulations),
     } if regulations else None
     env.globals["state_page"] = state is not None  # meniul are legătura spre proceduri/ numai când pagina e construită
+    env.globals["edition"] = max(r.retrieved for r in reports)
     sanc = sanctions_context(reports, areas, sanctions)
     if SITE.exists():
         shutil.rmtree(SITE)

@@ -6,33 +6,81 @@
 <title>{% block title %}{% endblock %} – {{ site_name }}</title>
 <meta name="description" content="{% block description %}{% endblock %}">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211a17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{{ root }}static/style.css?v={{ v }}">
+<link rel="stylesheet" href="{{ root }}static/buletin.css?v={{ v }}">
 <script src="{{ root }}static/js.js?v={{ v }}"></script>
 {% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">Sari la conținut</a>
-<header class="site-header">
-  <div class="wrap {% block wrap_class %}{% endblock %}">
-    <div class="brand-block">
-      <a class="brand" href="{{ root }}index.html">{{ site_name }}</a>
-      <span class="brand-desc">{{ site_descriptor }}</span>
-      <span class="badge">Prototip</span>
+{% import "_logo.html" as logo %}
+{% set is_home = (active | default("")) == "home" %}
+{# active = pagina curentă (aria-current="page"); section = secțiunea din care face parte o fișă (directiva → Registru,
+   regulamentul → Regulamente; aria-current="true"). #}
+{% macro current(key) %}{% if (active | default("")) == key %} aria-current="page"{% elif (section | default("")) == key %} aria-current="true"{% endif %}{% endmacro %}
+<header class="masthead shell{% if not is_home %} is-interior{% endif %}">
+  <div class="masthead-top">
+    <div class="identity">
+      {{ logo.wordmark(root, site_name) }}
+      <p class="descriptor">{{ site_descriptor }}</p>
     </div>
-    <button type="button" class="theme-switch" id="theme" aria-pressed="false" aria-label="Mod întunecat" title="Mod întunecat"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
-    <nav class="site-nav" aria-label="Pagini">
-      <a href="{{ root }}index.html"{% if (active | default("")) == "home" %} aria-current="page"{% endif %}>Unde este România</a>
-      <a href="{{ root }}registru/"{% if (active | default("")) == "registru" %} aria-current="page"{% endif %}>Registrul</a>
-      {% if state_page %}<a href="{{ root }}proceduri/"{% if (active | default("")) == "proceduri" %} aria-current="page"{% endif %}>Proceduri</a>{% endif %}
-      <a href="{{ root }}regulamente/"{% if (active | default("")) == "regulamente" %} aria-current="page"{% endif %}>Regulamente</a>
-      <a href="{{ root }}sanctiuni/"{% if (active | default("")) == "sanctiuni" %} aria-current="page"{% endif %}>Sancțiuni</a>
-      <a href="{{ root }}infografice/"{% if (active | default("")) == "infografice" %} aria-current="page"{% endif %}>Infografice</a>
-      <a href="{{ root }}presa/"{% if (active | default("")) == "presa" %} aria-current="page"{% endif %}>Presă</a>
-      <a href="{{ root }}metodologie/"{% if (active | default("")) == "metodologie" %} aria-current="page"{% endif %}>Metodologie</a>
-    </nav>
+    <div class="masthead-issue">
+      {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date">{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span></p>{% endif %}
+      <details class="theme-picker" data-theme-picker>
+        <summary class="theme-trigger" aria-labelledby="tema-control" title="Alege tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <g class="theme-system"><rect x="3" y="4.5" width="18" height="12" rx="1"/><path d="M12 16.5v3m-4 0h8"/></g>
+            <g class="theme-light"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.2-6.7-1.4 1.4M6.7 17.3l-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/></g>
+            <g class="theme-dark"><path d="M20.5 15.3A8.8 8.8 0 0 1 8.7 3.5a8.8 8.8 0 1 0 11.8 11.8Z"/></g>
+          </svg>
+          <span class="sr-only" id="tema-control">Temă: <span class="theme-system">Sistem</span><span class="theme-light">Luminos</span><span class="theme-dark">Întunecat</span></span>
+        </summary>
+        <div class="theme-panel">
+          <p class="theme-current">Temă curentă: <strong><span class="theme-system">Sistem</span><span class="theme-light">Luminos</span><span class="theme-dark">Întunecat</span></strong></p>
+          <fieldset>
+            <legend class="sr-only">Alege tema</legend>
+            <label><input type="radio" name="tema" id="tema-system" value="system" autocomplete="off" checked>Sistem</label>
+            <label><input type="radio" name="tema" id="tema-light" value="light" autocomplete="off">Luminos</label>
+            <label><input type="radio" name="tema" id="tema-dark" value="dark" autocomplete="off">Întunecat</label>
+          </fieldset>
+          <p class="theme-note">Alegerea se aplică doar pe această pagină.</p>
+        </div>
+      </details>
+    </div>
   </div>
+  {% if is_home %}
+  <nav class="primary-nav" aria-label="Navigare principală">
+    <div class="nav-links">
+      <a href="{{ root }}index.html" aria-current="page">Acasă</a>
+      <a href="#decizii">Decizii</a>
+      <a href="#h-next">Termene</a>
+      <a href="#romania-ue">România în UE</a>
+    </div>
+    <a class="nav-register" href="{{ root }}registru/">Registrul directivelor</a>
+  </nav>
+  {% else %}
+  {% set resources = [("sanctiuni", "Sancțiuni"), ("infografice", "Infografice"), ("presa", "Pentru presă"), ("metodologie", "Metodologie")] %}
+  {% set in_resources = (active | default("")) in resources | map("first") | list %}
+  <nav class="primary-nav" aria-label="Navigare principală">
+    <div class="nav-links">
+      <a href="{{ root }}index.html">Acasă</a>
+      <a href="{{ root }}registru/"{{ current("registru") }}>Registru</a>
+      {% if state_page %}<a href="{{ root }}proceduri/"{{ current("proceduri") }}>Proceduri</a>{% endif %}
+      <a href="{{ root }}regulamente/"{{ current("regulamente") }}>Regulamente</a>
+      <a href="{{ root }}index.html#h-eu">România în UE</a>
+      <details class="resources"{% if in_resources %} data-active="true"{% endif %}>
+        <summary>Resurse{% if in_resources %}<span class="sr-only"> · secțiunea curentă</span>{% endif %}</summary>
+        <ul>
+          {% for key, label in resources %}<li><a href="{{ root }}{{ key }}/"{% if (active | default("")) == key %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+        </ul>
+      </details>
+    </div>
+  </nav>
+  {% endif %}
 </header>
-<main id="main" tabindex="-1" class="wrap {{ self.wrap_class() }}">
+<main id="main" tabindex="-1" class="wrap {% block wrap_class %}{% endblock %}">
 {% block content %}{% endblock %}
 </main>
 <footer class="site-footer">
