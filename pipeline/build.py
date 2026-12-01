@@ -19,7 +19,7 @@ from . import open_data, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
-from .status import lead_case
+from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
 from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord
 
@@ -689,6 +689,31 @@ def state_bars(rows: list[dict], names: dict[str, str]) -> list[dict]:
     return out
 
 
+# „România în UE” (etapa 3, SPECIFICAȚIE, „Comparație și semantică”): graficul pornește de la aceste state,
+# plus statul ales; statul comparat implicit este Bulgaria. Toate cele 27 rămân în tabelul de sub grafic.
+CHART_BASE = ("RO", "DE", "PL", "ES", "DK")
+PEER_DEFAULT = "BG"
+CHART_STEP = 25
+
+
+def compare_chart(states: list[dict]) -> dict:
+    """Barele celor 27 de state (directive cu procedură deschisă, aceeași măsură ca tabelul), descrescător, la
+    egalitate în ordinea tabelului; axa merge până la primul multiplu de CHART_STEP care cuprinde cea mai mare valoare."""
+    top = max(s["open"] for s in states)
+    axis = max(CHART_STEP, -(-top // CHART_STEP) * CHART_STEP)
+    order = {s["code"]: i for i, s in enumerate(states)}
+    bars = sorted(states, key=lambda s: (-s["open"], order[s["code"]]))
+    return {
+        "axis": axis, "ticks": list(range(0, axis + 1, CHART_STEP)),
+        "bars": [{"code": s["code"], "name": s["name"], "open": s["open"], "width": round(100 * s["open"] / axis, 2),
+                  "base": s["code"] in CHART_BASE} for s in bars],
+        "base_codes": list(CHART_BASE),
+        "base_names": [next(s["name"] for s in states if s["code"] == c) for c in CHART_BASE],
+        "peers": sorted((s for s in states if s["code"] != "RO"), key=lambda s: _fold(s["name"])),
+        "peer": next(s for s in states if s["code"] == PEER_DEFAULT),
+    }
+
+
 # --- Pagina Sancțiuni: ce a decis Curtea că trebuie să plătească România ---------------------------
 # Fiecare cifră vine din dispozitivul unei hotărâri (court.parse_sanctions) sau din
 # content/sanctiuni.yaml, cu sursa ei; aici nu se înmulțește nimic.
@@ -1352,6 +1377,7 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "n_more": sum(s["open"] > ro_state["open"] for s in states),
         "n_fewer": sum(s["open"] < ro_state["open"] for s in states),
         "n_same": sum(s["open"] == ro_state["open"] for s in states) - 1,
+        "chart": compare_chart(states),
         "bar_legend": [(st, STAGE_LABEL_RO[st]) for st in WAFFLE_ORDER if st != Stage.not_due],
         "matrix_order": MATRIX_ORDER,
         "names": names,
@@ -2269,6 +2295,14 @@ def regulation_context(report: RegulationReport, areas: dict[str, str]) -> dict:
         "any_status": any(s.cases or s.measures for s in report.statuses),
         "n_open": sum(any(c.active for c in s.cases) for s in report.statuses),
         "ro_open": any(c.active for c in ro.cases),
+        # Procedura deschisă care dă stadiul României (un regulament nu are termen: niciodată una închisă).
+        "ro_lead": (lead := lead_case(ro.cases, None)),
+        "ro_lead_url": PUBLIC_CASE.format(number=lead.number) if lead else None,
+        "ro_open_cases": sum(c.active for c in ro.cases),
+        # Statele a căror procedură care ar da stadiul nu are nicio decizie în registru: stadiul ei nu are dovadă.
+        "undecided": {s.country for s in report.statuses if (c := lead_case(s.cases, None)) and not c.decisions},
+        "measures_url": nim_url(g.celex),
+        "text_url": text_url(g.celex),
         "n_measures": sum(bool(s.measures) for s in report.statuses),
         "n_unquoted": sum(t.quote is None for t in g.deadlines),
         "has_text": texts.path(TEXTS_DIR, g.celex).exists(),
@@ -2287,10 +2321,14 @@ def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
         return {
             "celex": g.celex, "number": g.number, "kind": REG_KIND_SHORT[g.kind], "name": g.short_name_ro,
             "english": g.title_in_english, "ro": ro, "ro_open": any(c.active for c in ro.cases),
+            # Procedura care ar da stadiul nu are nicio decizie în registru: stadiul ei nu are dovadă (ca pe fișă).
+            "ro_undecided": bool((lead := lead_case(ro.cases, None)) and not lead.decisions),
             "n_open": sum(any(c.active for c in s.cases) for s in r.statuses),
             "n_measures": sum(bool(s.measures) for s in r.statuses),
             "n_deadlines": len(g.deadlines), "next": min(future) if future else None,
             "last": max((t.date for t in g.deadlines), default=None), "tracked": g.tracked,
+            # Ce caută filtrul paginii: numele, numărul, CELEX și titlul oficial, fără diacritice (ca în Registru).
+            "search": _fold(" ".join([g.short_name_ro, g.number, g.celex, g.title_ro, REG_KIND_SHORT[g.kind]])),
         }
     rows = [row(r) for r in regulations]
     return {
@@ -2300,6 +2338,8 @@ def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
         "measure_rows": sorted((x for x in rows if "measures" in x["tracked"]), key=lambda x: -x["n_measures"]),
         "deadline_rows": sorted((x for x in rows if "deadline" in x["tracked"]), key=lambda x: (x["next"] or date.max, x["number"])),
         "total": len(rows),
+        # Numitorul căutării: regulamentele din cele trei liste (unul numai în nota „închise între timp” nu este în ele).
+        "listed": len({x["celex"] for x in rows if x["n_open"] or "measures" in x["tracked"] or "deadline" in x["tracked"]}),
     }
 
 

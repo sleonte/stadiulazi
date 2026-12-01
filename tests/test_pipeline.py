@@ -2384,14 +2384,29 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     assert "nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la 1 octombrie 2026" in html
     assert "art. 5 alin. (1)" in html and "nu se transpune" in html and "Procedurile închise nu sunt preluate" in html
     assert "Stadiu CE" not in html  # niciun tabel al statelor fără o procedură sau măsuri
+    assert "Nicio procedură deschisă împotriva României." in html and "la verificarea din 04.10.2026" not in html
+    # Antetul panoului poartă ziua în care registrul a fost întrebat, nu ziua ediției.
+    assert 'verificat la <time datetime="2026-10-01">01.10.2026</time>' in html and '<time datetime="2026-10-04">04.10.2026</time></span></div>' not in html
     html = env.get_template("regulament.html").render(root="../../", **build.regulation_context(impl, {}))
     assert "Stadiu CE" in html and "Regulamentul de punere în aplicare (UE) 2019/317" in html and "INFR(2026)0001" in html
+    # Fișa urmează fișa directivei (etapa 3): întoarcerea la listă, panoul României cu dovada, cifrele, cuprinsul.
+    assert "Înapoi la regulamente" in html and 'class="ro-status"' in html and 'class="file-facts"' in html and 'class="file-nav"' in html
+    assert "România: <span class=\"stage\" data-stage=\"reasoned_opinion\">Aviz motivat</span>" in html and "#caz-INFR-2026-0131" in html and 'id="caz-INFR-2026-0131"' in html
+    bare = impl.model_copy(deep=True)
+    lead = next(c for c in next(x for x in bare.statuses if x.country == "RO").cases if c.active)
+    lead.decisions = []  # o procedură deschisă fără nicio decizie în registru nu oprește construirea fișei
+    page = env.get_template("regulament.html").render(root="../../", **build.regulation_context(bare, {}))
+    assert "registrul Comisiei nu listează nicio decizie" in page and "România: procedură deschisă." in page
+    assert "Procedură deschisă, fără decizii în registru" in page and "deschisă, fără decizii în registru</p>" in page
+    assert "State cu procedură deschisă</dt><dd>23 din 27" in html and "legal-content/RO/NIM/?uri=CELEX:32019R0317\">EUR-Lex" in html
     build.validate_regulation_links(impl)
     rows = build.regulation_rows(list(reports.values()), DAY)
     assert [x["celex"] for x in rows["deadline_rows"]] == ["32023R1804"] and rows["deadline_rows"][0]["next"] == date(2027, 1, 1)  # DAY este 4.10.2026
     assert {x["celex"] for x in rows["open_rows"]} == {"32019R0317", "32023R1114"} and [x["celex"] for x in rows["measure_rows"]] == ["32023R1114"]
     listing = env.get_template("regulamente.html").render(root="../", retrieved=DAY, window=cellar.window(DAY), **rows)
-    assert "Cu proceduri deschise ale Comisiei (2)" in listing and "Cu termene în EUR-Lex (1)" in listing
+    assert 'Cu proceduri deschise ale Comisiei <span class="reg-group-n" data-total="2">(2)</span>' in listing and 'Cu termene în EUR-Lex <span class="reg-group-n" data-total="1">(1)</span>' in listing
+    # Filtrul paginii: fiecare rând poartă CELEX-ul (un regulament din mai multe colecții se numără o dată) și textul căutat.
+    assert listing.count('data-celex="32023R1114"') == 2 and 'id="regfinder"' in listing and "Caută în toate colecțiile" in listing
     # Sursa registrului poartă data la care a fost întrebat: a verificării săptămânale pentru AFIR, a zilei pentru procedurile preluate.
     assert {s.sources[-1].retrieved for s in afir.statuses} == {date(2026, 10, 1)}
     assert next(x for x in at.sources if "registrul" in x.label).retrieved == DAY
@@ -2403,6 +2418,7 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     assert "între timp s-a închis" in build.regulation_why(impl)[0]
     rows = build.regulation_rows(list(reports.values()), DAY)
     assert {x["celex"] for x in rows["open_rows"]} == {"32023R1114"} and [x["celex"] for x in rows["closed_rows"]] == ["32019R0317"]
+    assert rows["listed"] == rows["total"] - 1  # numai în nota „închise între timp”: nu intră în numitorul căutării
 
 
 def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
@@ -3258,3 +3274,14 @@ def test_directive_page_quotes_romanian_acts_that_say_they_transpose(raw, status
     assert "EUR-Lex nu listează, pentru această directivă, o măsură notificată publicată în acest număr" in block and "Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el." in block
     assert 'href="https://legislatie.just.ro/Public/DetaliiDocument/300001"' in block and "preluat la 30.11.2026" in block
     assert "registrul Comisiei" in block and "transpus" not in block
+
+
+def test_compare_chart_starts_from_the_base_states_and_keeps_all_27():
+    names = {c: c for c in build.MATRIX_ORDER}
+    states = [{"code": c, "name": names[c], "open": i} for i, c in enumerate(build.MATRIX_ORDER)]
+    chart = build.compare_chart(states)
+    assert len(chart["bars"]) == 27 and chart["axis"] == 50 and chart["ticks"] == [0, 25, 50]
+    assert [b["open"] for b in chart["bars"]] == sorted((b["open"] for b in chart["bars"]), reverse=True)
+    assert {b["code"] for b in chart["bars"] if b["base"]} == set(build.CHART_BASE)
+    assert chart["peer"]["code"] == build.PEER_DEFAULT and "RO" not in {s["code"] for s in chart["peers"]}
+    assert build.compare_chart([{**s, "open": 0} for s in states])["axis"] == build.CHART_STEP  # niciodată o axă de lungime zero

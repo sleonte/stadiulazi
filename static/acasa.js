@@ -103,3 +103,53 @@
     window.addEventListener("load", function () { if (!moved && indexFor(location.hash) === start) section.scrollIntoView(); });
   }
 })();
+
+// România în UE: statul comparat cu România (?peer=, implicit cel ales de pagină). O valoare necunoscută
+// lasă comparația implicită; înapoi/înainte refac alegerea din adresă.
+(function () {
+  var form = document.getElementById("eu-peer");
+  if (!form) return;
+  var select = form.elements.peer, fallback = select.value;
+  var bars = Array.prototype.slice.call(document.querySelectorAll(".eu-bars > li[data-code]"));
+  // Statul ales este marcat și în tabelul celor 27 (desktop) și în lista de pe telefon (D-002), cu text, nu doar cu culoare.
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".eu-table tr[data-code], .eu-list > ol > li[data-code]"));
+  var name = document.querySelector("[data-peer-name]"), count = document.querySelector("[data-peer-count]");
+  var note = document.querySelector("[data-chart-note]");
+  function valid(code) { return !!select.querySelector('option[value="' + CSS.escape(code) + '"]'); }
+  function show(code) {
+    select.value = code;
+    rows.forEach(function (row) {
+      var peer = row.getAttribute("data-code") === code;
+      if (row.getAttribute("data-code") !== "RO") row.classList.toggle("is-peer", peer);
+      row.querySelector("[data-peer-mark]").hidden = !peer;
+    });
+    bars.forEach(function (li) {
+      var peer = li.getAttribute("data-code") === code;
+      li.hidden = !(li.hasAttribute("data-base") || peer);
+      if (li.getAttribute("data-code") !== "RO") li.classList.toggle("is-peer", peer);
+      li.querySelector("[data-peer-mark]").hidden = !peer;
+      if (peer) {
+        var n = li.querySelector(".eu-bar-name").firstChild.textContent, c = li.querySelector("strong").textContent;
+        if (name.textContent !== n) name.textContent = n;
+        if (count.textContent !== c) count.textContent = c;
+        var base = note.getAttribute("data-base-names");
+        note.textContent = base + (li.hasAttribute("data-base") ? "" : " și statul ales (" + name.textContent + ")") + ". Toate cele 27, mai jos.";
+      }
+    });
+  }
+  function fromUrl() {
+    var code = new URLSearchParams(location.search).get("peer");
+    show(code && valid(code) ? code : fallback);
+  }
+  form.hidden = false;
+  fromUrl();
+  select.addEventListener("change", function () {
+    var params = new URLSearchParams(location.search);
+    if (select.value === fallback) params.delete("peer"); else params.set("peer", select.value);
+    var q = params.toString();
+    history.pushState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    show(select.value);
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  window.addEventListener("popstate", fromUrl);
+})();

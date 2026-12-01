@@ -240,6 +240,42 @@ a { color: var(--accent); }
 /* Comparația celor 27 de state (`#h-eu`): tabelul complet; graficul și statul comparat vin în etapa 3. */
 .eu-compare { padding: 1.75rem 0 1rem; }
 .eu-compare .prose { margin-top: .6rem; max-width: 70ch; color: var(--muted); }
+/* Etapa 3: România și statul ales, apoi graficul (SPECIFICAȚIE, „Comparație și semantică”). */
+.eu-compare-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(1rem, 3vw, 2.2rem); align-items: start; margin-top: 1rem; }
+.eu-pair-box { background: var(--wash); padding: clamp(1rem, 2.4vw, 1.4rem); }
+.eu-pair-box p { margin: .7rem 0 0; font-size: .88rem; }
+.eu-peer label { display: grid; gap: .35rem; font-weight: 690; font-size: .85rem; }
+.eu-peer select { min-height: 44px; padding: 0 .6rem; font: inherit; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--strong-rule); border-radius: 0; }
+.eu-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
+.eu-pair p { margin: 0; padding: .7rem .75rem; background: var(--paper); border-top: 3px solid var(--rule); }
+.eu-pair p.is-ro { border-top-color: var(--accent); }
+.eu-pair span { display: block; font-size: .8rem; font-weight: 690; }
+.eu-pair strong { display: block; margin-top: .2rem; font: 700 2rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.eu-pair small { display: block; margin-top: .25rem; color: var(--muted); font-size: .76rem; }
+.eu-pair-box .eu-pair-note { color: var(--muted); font-size: .8rem; }
+.eu-pair-box a { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-weight: 690; }
+.eu-chart { margin: 0; min-width: 0; }
+.eu-chart figcaption { font-size: .82rem; color: var(--muted); }
+.eu-chart figcaption strong { display: block; color: var(--ink); font: 700 1.15rem/1.25 var(--serif); margin-bottom: .2rem; }
+.eu-scale { position: relative; height: 1.3rem; margin: .7rem 2.6rem 0 9.5rem; font: 500 .7rem/1 var(--mono); color: var(--muted); }
+.eu-scale span { position: absolute; top: .3rem; transform: translateX(-50%); }
+.eu-bars { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.eu-bars li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 2.6rem; align-items: center; min-height: 2.4rem; border-bottom: 1px solid var(--rule); }
+.eu-bars li[hidden] { display: none; }
+.eu-bar-name { font-size: .86rem; font-weight: 600; padding-right: .6rem; }
+.eu-bar-name small { color: var(--muted); font-weight: 600; }
+.eu-track { height: .7rem; background: var(--wash); }
+.eu-track i { display: block; height: 100%; background: var(--muted); }
+.eu-bars li strong { text-align: right; font: 700 .86rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.eu-bars li.is-ro .eu-bar-name { color: var(--accent); font-weight: 750; }
+.eu-bars li.is-ro .eu-track i { background: var(--accent); }
+.eu-bars li.is-peer .eu-track i { background: var(--ink); }
+.eu-bars li.is-peer .eu-track { outline: 1px solid var(--ink); outline-offset: 1px; }
+@media (max-width: 820px) {
+  .eu-compare-top { grid-template-columns: minmax(0, 1fr); }
+  .eu-scale { margin-left: 7.2rem; }
+  .eu-bars li { grid-template-columns: 7.2rem minmax(0, 1fr) 2.6rem; }
+}
 .eu-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .88rem; }
 .eu-table caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: .5rem; caption-side: top; }
 .eu-table th, .eu-table td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
@@ -254,6 +290,9 @@ a { color: var(--accent); }
 .eu-list-caption { color: var(--muted); font-size: .82rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
 .eu-list ol { list-style: none; margin: 0; padding: 0; }
 .eu-list ol > li { padding: .6rem 0; border-bottom: 1px solid var(--rule); }
+.eu-table tr.is-peer th { box-shadow: inset 3px 0 0 var(--ink); padding-left: .5rem; }
+.eu-table th small, .eu-list-state small { color: var(--muted); font-weight: 600; font-size: .78rem; }
+.eu-list ol > li.is-peer { box-shadow: inset 3px 0 0 var(--ink); padding-inline: .5rem; }
 .eu-list ol > li.is-ro { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); padding-inline: .5rem; }
 .eu-list-state { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem .8rem; flex-wrap: wrap; font-size: .9rem; }
 .eu-list-state > span { color: var(--muted); font-size: .8rem; }
@@ -398,6 +437,18 @@ a { color: var(--accent); }
 .ledger-row time { display: block; font-size: .8rem; font-weight: 600; }
 .eu-number { font-size: .86rem; font-weight: 650; }
 .reg-aside { margin-top: 1.5rem; }
+/* Regulamente: trei colecții cu aceeași listă, trei coloane; un regulament poate fi în mai multe. */
+.ledger-head.ledger-3, .ledger-3 > .ledger-row { grid-template-columns: minmax(0, 2fr) minmax(9.2rem, .9fr) minmax(6.6rem, .6fr); }
+.reg-group { margin-top: 2rem; }
+.reg-group[hidden] { display: none; }
+.reg-group > h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+.reg-group-n { color: var(--muted); font-weight: 400; font-family: var(--sans); font-size: .8em; }
+.reg-group > .prose { margin-top: .4rem; max-width: 68ch; color: var(--muted); }
+.reg-filter-row-2 { grid-template-columns: minmax(0, 2fr) minmax(min(100%, 13rem), 1fr); padding-top: 0; align-items: end; }
+@media (max-width: 645px) {
+  .reg-filter-row-2 { grid-template-columns: minmax(0, 1fr); }
+  .ledger-3 > .ledger-row { grid-template-columns: minmax(0, 1fr) minmax(0, .84fr); }
+}
 
 @media (max-width: 820px) {
   .ledger-head, .ledger-row { grid-template-columns: minmax(0, 1.5fr) minmax(7.3rem, .86fr) minmax(5.9rem, .62fr) minmax(3.2rem, .37fr); gap: .45rem .65rem; }
@@ -479,6 +530,8 @@ main > .dhead { margin-top: .9rem; }
 .dhead .num-line .code { color: var(--muted); font-weight: 600; }
 .dhead h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.028em; max-width: 30ch; }
 .dhead h1.is-long { max-width: 44ch; }
+.file-text-link { margin: .35rem 0 0; }
+.file-text-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .88rem; font-weight: 690; }
 .file-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); margin-block: 1.25rem .4rem; }
 .ro-status { color: var(--brick-ink); background: var(--brick); padding: clamp(1rem, 2.6vw, 1.5rem); min-width: 0; }
 .ro-status a { color: var(--brick-ink); }
@@ -518,8 +571,8 @@ main section[aria-labelledby] > h2 { font-family: var(--serif); font-weight: 700
 .states-drawer { margin-top: 1.4rem; border-block: 1px solid var(--rule); }
 .states-drawer > summary { padding: .75rem .15rem; min-height: 44px; cursor: pointer; font-weight: 690; }
 .states-drawer > summary::marker { color: var(--accent); }
-.states-drawer .cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.states-drawer .stage, .spanel .stage, .cal .stage, .glossary .stage { text-decoration: none; }
+.states-drawer .cell-label, .states-block .cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.states-drawer .stage, .states-block .stage, .spanel .stage, .cal .stage, .glossary .stage { text-decoration: none; }
 a.stage:hover { text-decoration: underline; }
 
 /* Stadiile: tonuri ale hârtiei pentru „fără procedură”, ale cărămizii pentru procedurile deschise, tot mai închise pe
@@ -559,14 +612,16 @@ a.stage:hover { text-decoration: underline; }
 
 @media (max-width: 820px) {
   .file-layout { grid-template-columns: minmax(0, 1fr); }
-  .states-drawer table.states, .states-drawer thead, .states-drawer tbody, .states-drawer tr, .states-drawer th, .states-drawer td { display: block; }
-  .states-drawer thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .states-drawer tr { padding: .6rem .15rem; border-bottom: 1px solid var(--rule); }
-  .states-drawer tr.is-ro { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); padding-inline: .5rem; }
-  .states-drawer th[scope="row"] { font-family: var(--serif); font-size: 1.05rem; padding: 0 0 .25rem; border: 0; }
-  .states-drawer td { padding: .3rem 0; border: 0; text-align: left; }
-  .states-drawer .cell-label { display: block; position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; color: var(--muted); font-size: .8rem; }
-  .states-drawer .cell-value { display: block; }
+  .states-drawer table.states, .states-drawer thead, .states-drawer tbody, .states-drawer tr, .states-drawer th, .states-drawer td,
+  .states-block table.states, .states-block thead, .states-block tbody, .states-block tr, .states-block th, .states-block td { display: block; }
+  .states-drawer thead, .states-block thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .states-drawer tr, .states-block tr { padding: .6rem .15rem; border-bottom: 1px solid var(--rule); }
+  .states-drawer tr.is-ro, .states-block tr.is-ro { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); padding-inline: .5rem; }
+  .states-drawer th[scope="row"], .states-block th[scope="row"] { font-family: var(--serif); font-size: 1.05rem; padding: 0 0 .25rem; border: 0; }
+  .states-drawer td, .states-block td { padding: .3rem 0; border: 0; text-align: left; }
+  .states-drawer td.num, .states-block td.num { text-align: left; }
+  .states-drawer .cell-label, .states-block .cell-label { display: block; position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; color: var(--muted); font-size: .8rem; }
+  .states-drawer .cell-value, .states-block .cell-value { display: block; }
   /* Cronologia pe telefon: un singur fir, data deasupra evenimentului, fără ramurile procedurilor (numărul cauzei e în text). */
   .cal, .cal.cal-tree { --lanes: 0; --cal-date: 0px; --cal-gap: 10px; }
   .cal > li { grid-template-columns: var(--cal-col) minmax(0, 1fr); column-gap: var(--cal-gap); }
