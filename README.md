@@ -1,13 +1,58 @@
-# Stadiu la zi (prototip)
+# Stadiu la zi
 
-Site static: situația transpunerii în cele 27 de state ale UE pentru fiecare directivă, cu România evidențiată și o sursă pentru fiecare situație.
-Ce acoperă: fiecare directivă cu un termen de adoptare a legilor naționale (sau cu o dată de transpunere fără tip) între 2024-01-01 și 31 decembrie al celui de-al cincilea an de după data rulării; datele pe care EUR-Lex le marchează doar ca date de aplicare nu contează; termenul principal al unei directive este termenul ei general, așa că una cu termenul înainte de 2024 rămâne urmărită printr-o dată ulterioară, pentru o parte din ea (`content/directives.yaml` stabilește termenul general și dă etichete datelor parțiale); plus orice directivă mai veche cât timp Comisia are deschisă pentru ea o procedură de orice tip, găsită prin verificarea săptămânală a registrului pentru fiecare directivă din Cellar. O directivă pentru care Cellar nu înregistrează nicio dată de transpunere (codificări precum 2009/147, reformări precum 2008/106, unele directive mai vechi) este urmărită la fel. Dacă Cellar trece termenul ei de transpunere numai printre datele de tip „deadline” (2002/49), acea dată este termenul ei principal, dar numai când Cellar o marchează „cel târziu” și alineatul citat însuși (nu un articol la care trimite mai departe, nici articolul lui în locul unui alineat care lipsește) scrie exact acea dată în fraza care cere legile naționale necesare pentru conformarea cu întreaga directivă (`run.deadline_field_transposition`, `texts.TRANSPOSITION_SENTENCE`: niciun articol, alineat sau anexă numit înainte de "prezentei directive"); 2001/42 nu îndeplinește condiția (Cellar: 20.07.2004, textul: 21 iulie 2004). Altfel, nu are termen principal și este arătată ca un regulament: fără termen, stadiul unui stat este cel al celei mai avansate proceduri deschise a lui, procedurile închise sunt doar istoric și nu există „Termen neîmplinit”. Când singura înregistrare de transpunere din Cellar are drept dată valoarea fictivă 1001-01-01 (2019/997, art. 19 alin. (1): 24 de luni după un act ulterior), pagina spune că EUR-Lex nu înregistrează nicio dată calendaristică și citează alineatul pe care îl indică EUR-Lex (`Directive.undated_reference`). Comparația celor 27 de pe prima pagină numără directivele fără termen principal împreună cu cele cu termenul trecut și spune câte sunt. Pagina fiecărei directive listează și regulamentele delegate ale Comisiei întemeiate pe ea (relația „based on” din Cellar), cu procedurile lor, când aceeași verificare săptămânală, care întreabă despre fiecare regulament delegat din Cellar, găsește una deschisă; aceste proceduri nu stabilesc niciodată un stadiu. Regulamentele au paginile lor (`regulament/<celex>/`, listate pe `regulamente/`): orice regulament pentru care verificarea săptămânală (care întreabă și despre fiecare regulament în vigoare) găsește o procedură deschisă, orice regulament cu măsuri naționale notificate în Cellar și orice regulament în vigoare cu un termen Cellar în perioada urmărită. Stadiul unui stat la un regulament este cel al celei mai avansate proceduri deschise a lui; procedurile închise sunt istoric; măsurile sunt detaliu. Pentru regulamentele urmărite numai printr-un termen, registrul nu este preluat zilnic: pagina dă răspunsul verificării săptămânale și trimite la registru. Textele regulamentelor sunt preluate o singură dată, cel mult 100 la o rulare, pentru fraza care stabilește fiecare termen; un text pe care Cellar nu îl are deloc este înregistrat în `data/raw/texts/unavailable.json` și cerut din nou după 30 de zile. Paginile regulamentelor au un card de distribuit și date deschise (`date/regulamente/`, `date/regulamente.csv`, `date/regulamente-termene.csv`). Toate procedurile pe care registrul Comisiei le listează împotriva României, oricare ar fi actul în cauză (o directivă, un regulament, un articol din tratate), sunt pe o singură pagină (`proceduri/`), cele mai noi primele, după data primei decizii, fiecare cu legătura spre pagina de directivă sau de regulament care o arată, acolo unde există una (după numărul cauzei, niciodată după titlu), și cu numărul de proceduri deschise pe care îl are fiecare dintre cele 27 de state în aceeași zi. Prima pagină citește registrul ca pe o imagine (banda stadiilor României, care filtrează câte un pătrat pentru fiecare directivă, următoarele termene, harta cu pătrate a celor 27 de state); tabelul complet este pagina Registru (`registru/`); fiecare directivă are pagina ei. CCD2 (32023L2225) are un rezumat scris de mână; celelalte au unul scris automat (din sinteza oficială EUR-Lex în română, acolo unde există una, altfel din textul directivei), verificat de două modele AI independente și marcat pe pagină ca necitit încă de un om. Paginile regulamentelor au același fel de rezumat (`content/regulation_summaries.yaml`), acolo unde textul pe care îl are Cellar îl permite; o pagină fără rezumat spune că rezumatul nu este scris încă. Planul și notele de cercetare ale celui care întreține proiectul sunt păstrate private.
+[![ci](https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml/badge.svg)](https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml)
+
+Un site gratuit, în română, care arată unde este fiecare stat al UE cu transpunerea directivelor europene, cu
+România evidențiată și o sursă oficială pentru fiecare situație. Datele se iau zilnic din EUR-Lex, din
+registrul Comisiei privind încălcarea dreptului UE, de la Curtea de Justiție și din Monitorul Oficial.
+
+- **Site-ul:** [stadiulazi.ro](https://stadiulazi.ro)
+- **Pentru jurnaliști:** [stadiulazi.ro/presa/](https://stadiulazi.ro/presa/), cifrele de citat, fiecare cu sursa ei
+- **Cum stabilim fiecare stadiu:** [stadiulazi.ro/metodologie/](https://stadiulazi.ro/metodologie/)
+- **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/date/](https://stadiulazi.ro/date/)
+
+Proiectul este în faza de prototip: site-ul este public și se actualizează zilnic, iar ce acoperă și cum arată
+se pot încă schimba.
+
+## Ce face
+
+- Urmărește fiecare directivă cu termen de transpunere din 2024 încolo, plus orice directivă mai veche pentru
+  care Comisia are o procedură deschisă, și regulamentele cu proceduri, măsuri notificate sau termene.
+- Pentru fiecare arată situația celor 27 de state, după cea mai avansată procedură a Comisiei, măsurile
+  notificate în EUR-Lex și, pentru România, actele din Monitorul Oficial care spun că o transpun.
+- Adună pe o pagină toate procedurile împotriva României și, pe alta, sancțiunile financiare ale Curții.
+- Spune ce înregistrează sursele, nu dă opinii juridice: nu scrie niciodată despre o directivă că este
+  „transpusă”.
+
+Regulile exacte, cu numele din cod: [`docs/acoperire.md`](docs/acoperire.md).
+
+## Primii pași
+
+Cerințe: Python 3.12 și [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync
+uv run playwright install --only-shell chromium   # Chromium headless pentru imaginile de distribuit (PNG)
+uv run pytest                                     # testele, pe răspunsuri arhivate ale surselor
+```
+
+Datele nu sunt în git. O primă rulare le preia de la surse; ca să nu preia din nou textele tuturor actelor,
+se pornește de la starea salvată de rularea zilnică pe ramura `data`:
+
+```sh
+git fetch origin data
+git worktree add ../stadiulazi-data origin/data
+scripts/ci_state.sh restore ../stadiulazi-data
+LEGISLATIE=remote uv run python -m pipeline.run --no-images
+python3 -m http.server -d site 8000               # http://localhost:8000
+```
+
+`LEGISLATIE=remote` păstrează rezultatele arhivate ale Portalului legislativ în loc să-l întrebe (portalul
+răspunde numai din România și o întrebare durează în jur de 20 de minute). `--no-images` sare peste PNG-uri.
 
 ## Rulare
 
 ```sh
-uv sync
-uv run playwright install --only-shell chromium   # Chromium headless pentru imaginile de distribuit (PNG); din nou când uv.lock schimbă versiunea playwright
 uv run python -m pipeline.run             # preia datele de la surse, le arhivează, construiește site-ul
 uv run python -m pipeline.run --offline   # reconstruiește din cele mai recente date arhivate
 uv run python -m pipeline.run --offline --no-images   # la fel, fără PNG-uri (cu circa 30 s mai repede)
@@ -17,12 +62,17 @@ uv run python -m pipeline.mae_sheet       # fișa de verificare, rând cu rând,
 python3 -m http.server -d site 8000       # de văzut la http://localhost:8000 (acest server răspunde la o adresă necunoscută cu propria lui pagină de eroare; a site-ului este la /404.html)
 ```
 
+Din nou `uv run playwright install --only-shell chromium` când `uv.lock` schimbă versiunea playwright.
+
 ## Structura
 
 | Cale | Ce este |
 |---|---|
 | `content/directives.yaml` | Corecturi scrise de mână: termenul principal, un rezumat simplu de 2-3 fraze (cu sursă), etichetele celorlalte date, alineatul (sau actul de modificare) din care vine citatul unei date acolo unde trimiterea EUR-Lex induce în eroare, procedurile pe care registrul le încadrează la o directivă greșită. Directivele care nu sunt listate primesc un nume extras din titlul oficial (obiectul lui, niciodată tăiat) și rezumatul lor automat din `content/summaries.yaml` |
 | `content/glossary.yaml` | Explicația în limbaj simplu a fiecărui stadiu și a fiecărui termen al Comisiei, cu surse |
+| `pipeline/run.py` | Rularea: preluare, arhivare brută, citire și validare, situație, JSON prelucrat, site (`--offline`, `--no-images`) |
+| `pipeline/models.py` | Modelul datelor (pydantic): fiecare situație și fiecare fapt publicat are cel puțin o sursă |
+| `pipeline/countries.py` | Cele 27 de state membre și numele pe care le folosește fiecare sursă pentru ele |
 | `pipeline/content.py` | Încarcă și validează conținutul scris de mână |
 | `pipeline/cellar.py` | Datele EUR-Lex prin Cellar SPARQL: datele calendaristice și notele lor (adoptare/aplicare, articol), titlul românesc, măsurile notificate |
 | `content/summaries.yaml` | Rezumatele simple automate: câte unul pentru fiecare directivă, cu baza lui (`sinteza`, sinteza oficială, sau `text`, directiva), sursa lui și data la care amândoi recenzenții au căzut de acord asupra lui. O directivă cu rezumat în ambele fișiere oprește rularea |
@@ -38,6 +88,7 @@ python3 -m http.server -d site 8000       # de văzut la http://localhost:8000 (
 | `content/sanctiuni.yaml` | Fapte consemnate și actualizate de mână pentru pagina Sancțiuni: formularea simplă a fiecărei cauze, fapte citate din motivarea hotărârilor, cu numerele punctelor, plățile de îndată ce o sursă oficială le publică (sursa este obligatorie), parametrii anuali ai Comisiei |
 | `pipeline/status.py` | O singură situație pentru fiecare stat: decide cea mai avansată procedură deschisă, de orice tip; numărul măsurilor nu decide niciodată; fără un termen în Cellar, procedurile închise sunt doar istoric |
 | `pipeline/build.py` | Paginile Jinja2 (prima pagină, tabelul Registru, câte o pagină pentru fiecare directivă, pagina Metodologie, pagina Pentru presă, pagina pentru o adresă care nu există), blocul de date al primei pagini, SVG generat pe server, datele deschise CSV/JSON, verificarea formatului legăturilor EUR-Lex |
+| `pipeline/open_data.py` | Numele românești ale câmpurilor și ale valorilor-cod din datele deschise publicate în `date/` (`FIELD_RO`, `CODE_RO`) |
 | `pipeline/images.py` | Imaginile de distribuit, ca PNG: fiecare pagină de infografic deschisă în Chromium headless (Playwright; cererile de rețea sunt refuzate, cererile de fișiere sunt permise numai în interiorul `site/`) și planșa ei salvată lângă ea, ca `.png` |
 | `templates/` | `index.html` prima pagină, `registru.html` tabelul cu toate directivele, `directive.html` o directivă (cu cardul ei, legăturile de distribuire și `og:image`), `sanctiuni.html` sancțiunile financiare ale Curții, `regulament.html` un regulament (cu cardul lui), `regulamente.html` lista regulamentelor, `proceduri.html` toate procedurile împotriva României, `infografic-*.html` imaginile de distribuit (pagini de mărime fixă pe scheletul `_infografic.html` și `static/infografic.css`, completate din aceleași date la fiecare rulare, salvate ca PNG de `pipeline/images.py`: `scurt` 1080×1080, `card` 1200×630 pentru fiecare directivă (cele 27 grupate după stadiu, România prima în grupul ei), `regulament` 1200×630 pentru fiecare regulament (aceeași grupare când un stat are o procedură sau măsuri, altfel termenele lui), `stadii` și `intarziere` 1080×1440, `proceduri` 1080×2700, `sanctiuni` 1080×1440), `infografice.html` galeria lor, `metodologie.html` pagina Metodologie (regulile în proză; numerele, datele, etichetele de stadiu și explicațiile stadiilor vin din date și din `content/glossary.yaml`), `presa.html` pagina Pentru presă (`build.press_context`: cifrele pe care le arată prima pagină și paginile `proceduri/` și `sanctiuni/`, ca propoziții de citat, fiecare cu sursa ei, ziua în care a fost preluată și pagina care o arată în întregime; un rezumat de lipit; cum se citează; datele deschise), `404.html` pagina pentru o adresă pe care site-ul nu o are (`build.render_not_found`; este servită la orice adâncime, așa că legăturile ei pornesc de la rădăcina site-ului, calea din `SITE_URL`, în loc să fie relative, ca ale tuturor celorlalte pagini), `base.html` scheletul |
 | `static/frontpage.js` | Prima pagină: regrupează și filtrează pătratele din blocul JSON al paginii, le filtrează după zona de stadiu sau după stadiul ales din bandă, le compară cu celelalte state, deschide cardul directivei și arată detaliile statului selectat lângă hartă; vederea se păstrează în adresă (`?vedere=…`, `?stadiu=…`). Fără el, pagina arată gruparea implicită, cu fiecare pătrat o legătură |
@@ -54,29 +105,13 @@ python3 -m http.server -d site 8000       # de văzut la http://localhost:8000 (
 | `pipeline/changes.py` | Ce s-a schimbat de la ultima rulare: instantaneul compact al fiecărei rulări (stadii, proceduri și decizii, deciziile Curții, termene, măsuri, toate procedurile împotriva României, actele din Monitorul Oficial care spun că transpun o directivă și monitorizarea Cellar), comparat cu cel anterior. Monitorizarea privește actele ulterioare pe care Cellar le leagă de fiecare act urmărit (relațiile din `cellar.LINK_RELATIONS`: modificat, rectificat, abrogat, înlocuit, suspendat, cu derogări, cu valabilitatea sau aplicarea prelungită, interpretat, eliminat parțial) și propunerile de modificare a unui astfel de act, cu situația fiecărei proceduri (în curs, adoptată, retrasă), așa cum o marchează Cellar. Fiecare diferență ajunge în raportul rulării, în `data/processed/changes/<zi>.json` (fiecare cu adresa sursei ei) și, în Actions, în rezumatul jobului (monitorizarea prima, cel mult 150 de rânduri pe grupă). Doar pentru întreținere: nu stabilește nicio situație și nicio dată și nu oprește niciodată rularea (o eroare în el sau la preluarea monitorizării este tipărită; o parte nepreluată o păstrează pe cea din instantaneul anterior). O parte fără nimic cu care să fie comparată înregistrează un punct de plecare |
 | `data/processed/changes/` | `snapshot.json` (al ultimei rulări), `snapshot-before.json` (al rulării dinainte: o a doua rulare din aceeași zi se compară cu el), `<zi>.json` (schimbările din acea zi) |
 | `scripts/ci_state.sh` | Mută starea pipeline-ului (datele prelucrate, textele, ultima verificare a procedurilor deschise, ultima arhivă a Portalului legislativ) între arborele de lucru și ramura `data`, în CI |
-| `worker/trigger.js` | Declanșatorul rulării zilnice: un Worker Cloudflare cu Cron Trigger care cere API-ului GitHub pornirea lui `daily.yml` (vezi „Declanșatorul”) |
+| `worker/trigger.js` | Declanșatorul rulării zilnice: un Worker Cloudflare cu Cron Trigger care cere API-ului GitHub pornirea lui `daily.yml` (vezi `docs/operare.md`) |
 | `scripts/legislatie_local.sh` | Întreabă Portalul legislativ de pe calculatorul proprietarului, pornit numai de mână (portalul refuză runner-ele GitHub): ia cea mai nouă arhivă a portalului de pe ramura `data`, întreabă directivele listate de rularea zilnică și face push cu rezultatul pe `data`; rularea zilnică următoare îl pune pe site. `--dry-run` arată ce s-ar schimba, fără push |
 | `scripts/export_public.sh` | Copiază fișierele din `scripts/public_files.txt` într-un folder gol și le verifică cu `scripts/check_public.sh` |
 | `scripts/check_public.sh`, `scripts/public_files.txt` | Lista fișierelor permise în repo și verificarea ei, care rulează în CI: eșuează la un fișier urmărit care nu este în listă și la nume, căi locale, trimiteri la fișiere private și date de autentificare |
-| `.github/workflows/` | `daily.yml` rularea zilnică (cerută la 11:47 și 13:47 UTC de declanșatorul din `worker/trigger.js`, după ce hotărârile Curții din acea zi au ajuns de obicei în Cellar, plus patru programări GitHub de rezervă, între 11:47 și 14:47 UTC, fiindcă GitHub le-a pornit cu ore de întârziere, iar după mutarea repo-ului, la 2026-11-29, niciuna nu pornise la 2026-11-30 până la 13:18 UTC; o rulare programată, ori una pornită de declanșator, se oprește imediat când ultimul commit de pe ramura `data` este "Datele din <zi>" de azi; construire fără secrete, publicare pe Cloudflare Pages, arhiva brută .tar.gz în R2, starea pe ramura `data`, un issue "Schimbări <zi>" când schimbările zilei cuprind una care merită o alertă (`changes.alerting`: orice privește România; o procedură nouă, un stadiu nou sau o decizie a Curții, la orice stat; un act ulterior care modifică, abrogă, înlocuiește, suspendă sau prelungește un act urmărit, nu rectificările sau derogările; o propunere nouă, dispărută sau care își schimbă situația; un termen principal sau datele de transpunere; un act care intră în listă sau iese din ea), un issue la eșec); `ci.yml` testele, regulile de securitate ale lui ruff (`S`), vulnerabilitățile cunoscute ale dependențelor din `uv.lock` (pip-audit), secretele din tot istoricul ramurii (gitleaks) și o verificare cu zizmor a workflow-urilor |
+| `.github/workflows/` | `daily.yml` rularea zilnică: preluare, construire fără secrete, publicare pe Cloudflare Pages, arhiva brută .tar.gz în R2, starea pe ramura `data`, un issue "Schimbări <zi>" când schimbările zilei cuprind una care merită o alertă (`changes.alerting`: orice privește România; o procedură nouă, un stadiu nou sau o decizie a Curții, la orice stat; un act ulterior care modifică, abrogă, înlocuiește, suspendă sau prelungește un act urmărit, nu rectificările sau derogările; o propunere nouă, dispărută sau care își schimbă situația; un termen principal sau datele de transpunere; un act care intră în listă sau iese din ea), un issue la eșec; când și cum pornește: `docs/operare.md`. `ci.yml` testele, regulile de securitate ale lui ruff (`S`), vulnerabilitățile cunoscute ale dependențelor din `uv.lock` (pip-audit), secretele din tot istoricul ramurii (gitleaks), o verificare cu zizmor a workflow-urilor și lista fișierelor publice |
 | `site/` | Site-ul generat (nu se editează de mână): `_headers` (antetele de securitate pentru Cloudflare Pages), `index.html`, `404.html` (ce răspunde Cloudflare Pages, cu codul 404, pentru o adresă pe care site-ul nu o are; fără un asemenea fișier în rădăcină, răspunde cu prima pagină și codul 200), `registru/`, `metodologie/`, `sanctiuni/` (pagina, `infografic.html` și `.png`), `infografice/` (galeria și patru imagini de distribuit, fiecare `.html` și `.png`), `directiva/<celex>/` (pagina, `infografic.html` și `infografic.png`, cardul ei), `regulament/<celex>/` (la fel, pentru un regulament), `regulamente/`, `proceduri/` (toate procedurile împotriva României), `presa/` (pagina Pentru presă), `date/` (cu `date/regulamente/` și `date/proceduri-romania.csv`; în fișierele JSON publicate acolo câmpurile au nume românești, din `pipeline/open_data.py`, iar codul și `data/processed/` le păstrează pe cele englezești; tot acolo, valorile-cod publicate, în JSON și în CSV, sunt românești, din `open_data.CODE_RO` (`punere_in_intarziere`, nu `formal_notice`), iar booleenii din CSV se scriu `da`/`nu`), `static/` |
-
-## Declanșatorul
-
-Programările din GitHub Actions au pornit cu 8-9 h întârziere în noiembrie 2026, iar după mutarea repo-ului, la 2026-11-29, niciuna nu pornise la 2026-11-30 până la 13:18 UTC. De aceea rularea zilei o cere un Worker Cloudflare, `worker/trigger.js` (adăugat la 2026-11-30), cu un Cron Trigger la 11:47 și unul la 13:47 UTC (după ce hotărârile Curții din acea zi au ajuns de obicei în Cellar; amănunte în comentariul din `daily.yml`): el cere API-ului GitHub o rulare manuală a lui `daily.yml` pe `main`, cu `scheduled` pus pe `true`, iar jobul `due` o tratează ca pe una programată (se oprește dacă datele zilei sunt deja salvate; numai programările GitHub sunt oprite și când ajung la el înainte de 11:00 UTC). Programările GitHub rămân ca rezervă. Worker-ul nu are cod de construit și nu are handler `fetch`; se pune în contul Cloudflare din panou.
-
-**Înainte de toate:** `daily.yml` cu inputul `scheduled` trebuie să fie pe `main` înainte de primul cron. Altfel GitHub refuză pornirea (HTTP 422, input necunoscut), iar Worker-ul o raportează ca eroare.
-
-1. **Tokenul GitHub.** Pe GitHub, în contul care deține repo-ul: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Resource owner: contul repo-ului; Expiration: o dată de expirare (de notat când trebuie înlocuit); Repository access: Only select repositories, numai repo-ul site-ului; Permissions → Repository permissions → Actions: Read and write (Metadata: Read-only se adaugă singur). Nimic altceva.
-2. **Worker-ul.** În Cloudflare: Workers & Pages → Create → Worker → Start with Hello World, cu numele `declansator-zilnic` → Deploy → Edit code: se înlocuiește tot codul cu `worker/trigger.js` → Deploy.
-3. **Setările lui** (Settings):
-   - Variables and Secrets → Add: tip Text, `GITHUB_REPO` = `<proprietar>/<repo>`; tip Secret, `GITHUB_TOKEN` = tokenul de la pasul 1. Deploy.
-   - Observability: Workers Logs pornit (ca mesajul unei erori să rămână în Logs).
-   - Domains & Routes: se dezactivează `workers.dev` și Preview URLs.
-   - Trigger Events → Add → Cron Triggers: `47 11 * * *`, apoi încă unul, `47 13 * * *`. Un cron adăugat sau schimbat poate avea nevoie de până la 15 minute ca să intre în vigoare: adăugat cu mai puțin de 20 de minute înaintea orei lui, poate rata prima execuție (și rulează abia a doua zi).
-4. **Proba.** Panoul nu are un buton care să pornească pe loc un cron publicat: se adaugă temporar un Cron Trigger la cel puțin 20 de minute în viitor (de ex. `45 14 * * *` pentru 14:45 UTC, adăugat cel târziu la 14:25), se așteaptă să apară pe GitHub o rulare `daily` nouă, de tip `workflow_dispatch`, care se oprește la `due` dacă datele zilei sunt deja salvate, apoi se șterge acel cron. Dacă nu apare: Settings → Trigger Events → View events arată ultimele 100 de execuții și dacă au reușit (la un Worker nou, apariția evenimentelor poate dura până la 30 de minute), iar Logs arată mesajul erorii.
-
-Un eșec al declanșatorului nu anunță pe nimeni: când tokenul expiră, fiecare cron eșuează (HTTP 401) până la înlocuirea lui (pasul 1, apoi secretul de la pasul 3), iar rularea zilei depinde atunci de programările GitHub.
+| `docs/` | `acoperire.md` regulile după care un act intră în site; `operare.md` rularea zilnică, declanșatorul, Portalul legislativ |
 
 ## Ce oprește rularea
 
@@ -105,6 +140,15 @@ Un eșec al declanșatorului nu anunță pe nimeni: când tokenul expiră, fieca
 - O propoziție de pe pagina Pentru presă fără text, fără o sursă de numit sau cu o sursă fără denumire, legătură ori dată (`build.check_facts`).
 - O pagină de imagine de distribuit pe care construirea nu a scris-o, una care nu poate fi randată ca PNG (nu are planșă sau Chromium depășește timpul) ori una al cărei text iese din planșă (dincolo de subsol, în afara coloanei lui sau un cuvânt mai lat decât caseta lui); se omite cu `--no-images`.
 
+## Contribuții
+
+Corecturile și codul sunt binevenite. Regulile (o sursă oficială pentru fiecare fapt, textul în română,
+teste pentru fiecare regulă nouă) sunt în [`CONTRIBUTING.md`](CONTRIBUTING.md). Problemele de securitate nu se
+raportează într-un issue public: vezi [`SECURITY.md`](SECURITY.md). Cum rulează site-ul zilnic:
+[`docs/operare.md`](docs/operare.md).
+
+Planul și notele de cercetare ale celui care întreține proiectul sunt păstrate private.
+
 ## Licență
 
-Codul: EUPL-1.2 (`LICENSE`). Conținutul scris de mână și datele deschise: CC BY 4.0 (`LICENSE-content`). Sursele datelor și condițiile lor de reutilizare: `NOTICE`. Raportarea problemelor de securitate: `SECURITY.md`.
+Codul: EUPL-1.2 (`LICENSE`). Conținutul scris de mână și datele deschise: CC BY 4.0 (`LICENSE-content`). Sursele datelor și condițiile lor de reutilizare: `NOTICE`.

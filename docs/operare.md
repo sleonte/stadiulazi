@@ -1,0 +1,46 @@
+# Operare
+
+Ce trebuie știut ca site-ul să ruleze zilnic. Interesează numai pe cine întreține proiectul; pentru a lucra
+la cod ajunge `README.md`.
+
+## Rularea zilnică
+
+`.github/workflows/daily.yml` preia datele, construiește site-ul fără secrete, îl publică pe Cloudflare Pages,
+pune arhiva brută a zilei (.tar.gz) în R2 și salvează starea pe ramura `data` (`scripts/ci_state.sh`). Când
+schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
+un eșec, deschide un issue de eșec.
+
+O rulare programată, ori una pornită de declanșator, se oprește imediat când ultimul commit de pe ramura `data`
+este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
+
+## Declanșatorul
+
+Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De aceea rularea zilei o cere un Worker
+Cloudflare, `worker/trigger.js`, cu un Cron Trigger la 11:47 și unul la 13:47 UTC (după ce hotărârile Curții
+din acea zi au ajuns de obicei în Cellar; amănunte în comentariul din `daily.yml`). El cere API-ului GitHub o
+rulare manuală a lui `daily.yml` pe `main`, cu `scheduled` pus pe `true`, iar jobul `due` o tratează ca pe una
+programată (se oprește dacă datele zilei sunt deja salvate; numai programările GitHub sunt oprite și când ajung
+la el înainte de 11:00 UTC). Patru programări GitHub, între 11:47 și 14:47 UTC, rămân ca rezervă. Worker-ul nu
+are cod de construit și nu are handler `fetch`; se pune în contul Cloudflare din panou.
+
+Configurarea conturilor (Cloudflare, GitHub) și a datelor de acces nu este descrisă în repo.
+
+## Portalul legislativ
+
+Portalul legislativ (legislatie.just.ro) refuză conexiunile de pe runner-ele GitHub, așa că rularea zilnică
+(`LEGISLATIE=remote`) doar păstrează rezultatele anterioare. Le aduce la zi `scripts/legislatie_local.sh`,
+pornit de mână de pe un calculator din România:
+
+```sh
+scripts/legislatie_local.sh --dry-run   # arată ce s-ar schimba, fără push
+scripts/legislatie_local.sh             # întreabă portalul și face push cu rezultatul pe ramura data
+```
+
+Scriptul ia cea mai nouă arhivă a portalului de pe ramura `data` și întreabă directivele listate de rularea
+zilnică; rularea zilnică următoare pune rezultatul pe site.
+
+## Ce rămâne privat
+
+`scripts/public_files.txt` listează tot ce poate fi în repo; `scripts/check_public.sh` verifică lista (și
+caută nume, căi locale, trimiteri la fișiere private și date de autentificare) în CI și poate rula ca hook
+pre-commit. `scripts/export_public.sh` copiază numai fișierele listate într-un folder gol.
