@@ -1186,6 +1186,7 @@ def home_decisions(reports: list[DirectiveReport], until: date) -> list[dict]:
                         "stage": dec.label_ro, "case": c.number, "kind_ro": c.kind_ro,
                         "summary": first_sentence(d.summary.text) if d.summary else "",
                         "summary_auto": bool(d.summary and d.summary.reviewed == "auto"),
+                        "summary_source": summary_source(d.summary)[0], "summary_source_label": summary_source(d.summary)[1],
                         "source": str(dec.memo_url) if dec.memo_url else case_url, "case_url": case_url,
                         "source_label": "Comunicatul Comisiei" if dec.memo_url else "Registrul Comisiei",
                         "_rank": (SEVERITY[dec.stage], c.number, pos),  # pos: în aceeași cauză și zi, cea de după întâi
@@ -1194,6 +1195,16 @@ def home_decisions(reports: list[DirectiveReport], until: date) -> list[dict]:
     for x in out:
         del x["_rank"]
     return out
+
+
+def summary_source(s) -> tuple[str, str]:
+    """Sursa rezumatului, la un clic de articolul principal: adresa și un nume scurt (fiecare rezumat are una)."""
+    if not s:
+        return "", ""
+    url = str(s.sources[0].url)
+    label = ("sinteza EUR-Lex" if "/LSU/" in url else "textul de pe EUR-Lex" if "eur-lex.europa.eu" in url
+             else s.sources[0].label)
+    return url, label
 
 
 def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: date) -> list[dict]:
@@ -1214,6 +1225,7 @@ def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: da
             "date": r["deadline"], "celex": r["celex"], "number": r["number"], "name": r["name"],
             "topic": r["area_names"][0] if r["area_names"] else "", "relative": r["relative"],
             "summary": first_sentence(s.text) if s else "", "summary_auto": bool(s and s.reviewed == "auto"),
+            "summary_source": summary_source(s)[0], "summary_source_label": summary_source(s)[1],
             "source": source, "source_label": label,
         })
     return out

@@ -862,13 +862,31 @@ def test_home_deadline_source_is_the_act_that_set_the_date(raw, statuses):
     assert build.home_deadlines([row], [plain], DAY)[0]["source"] == build.eurlex_text(own)
 
 
+def _lead_story(env, ctx, **kw):
+    html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, **kw})
+    return html.split('class="lead-story', 1)[1].split("</article>", 1)[0]
+
+
+def _in_order(text, parts):
+    pos = [text.index(x) for x in parts]
+    return pos == sorted(pos)
+
+
+LSU = "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1260"
+
+
+def _deadline_lead(**kw):
+    return {"date": DAY, "celex": "32024L1260", "number": "2024/1260", "name": "Confiscarea activelor", "topic": "Justiție",
+            "relative": "azi", "summary": "Prima frază.", "summary_auto": True, "summary_source": LSU,
+            "summary_source_label": "sinteza EUR-Lex", "source": build.eurlex_text("32024L1260"),
+            "source_label": "Textul pe EUR-Lex", **kw}
+
+
 def test_home_page_renders_every_lead_branch(raw, statuses):
     report = _home_report(raw, statuses)
     ctx = build.home_context([report], {})
     env = build._env()
-    deadline = {"date": DAY, "celex": "32024L1260", "number": "2024/1260", "name": "Confiscarea activelor", "topic": "Justiție",
-                "relative": "azi", "summary": "Prima frază.", "summary_auto": True, "source": build.eurlex_text("32024L1260"),
-                "source_label": "Textul pe EUR-Lex"}
+    deadline = _deadline_lead()
     for kind, lead, expect in [("deadline", deadline, '<span class="lead-type kicker">Următorul termen</span>'),
                                ("decision-today", ctx["decisions"][0], '<span class="lead-type kicker">Decizie nouă</span>'),
                                ("decision", ctx["decisions"][0], '<span class="lead-type kicker">Cea mai recentă decizie</span>'),
@@ -876,8 +894,108 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
         html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": kind, "lead": lead})
         story = html.split('class="lead-story', 1)[1].split("</article>", 1)[0] if kind != "overview" else html
         assert expect in story, kind
-    assert "nu a fost citit încă de un om" in env.get_template("index.html").render(
-        root="", sanctions=None, **{**ctx, "lead_kind": "deadline", "lead": deadline})
+    # D-003 (varianta B): faptul pe scurt, fișa și dovada, apoi prima frază a rezumatului cu sursa ei și nota.
+    story = _lead_story(env, ctx, lead_kind="deadline", lead=deadline)
+    assert _in_order(story, ['class="lead-summary">Termen principal de transpunere · Directiva 2024/1260</p>',
+                             '<a class="lead-main-link" href="directiva/32024L1260/">Fișa directivei</a>',
+                             f'<a class="lead-source" href="{build.eurlex_text("32024L1260")}">Textul pe EUR-Lex</a>',
+                             '<p class="lead-abstract">Prima frază.</p>',
+                             f'<p class="lead-note">Rezumat automat după <a href="{LSU}">sinteza EUR-Lex</a>, '
+                             'verificat de modele AI. Rezumatul nu a fost încă citit de un om.</p>'])
+    # Rezumat scris de om: aceeași ordine, numai sursa, fără nota rezumatului automat.
+    story = _lead_story(env, ctx, lead_kind="deadline", lead=_deadline_lead(summary_auto=False))
+    assert _in_order(story, ['class="lead-source"', '<p class="lead-abstract">Prima frază.</p>',
+                             f'<p class="lead-note">Rezumat după <a href="{LSU}">sinteza EUR-Lex</a>.</p>'])
+    assert "verificat de modele AI" not in story
+    # Fără rezumat, articolul se încheie după legături.
+    story = _lead_story(env, ctx, lead_kind="deadline", lead=_deadline_lead(summary=""))
+    assert "lead-abstract" not in story and "lead-note" not in story
+    # Decizia: stadiul oficial, tipul procedurii, România legată de procedură, directiva; dovada este cauza din registru.
+    dec = ctx["decisions"][0]
+    for kind in ("decision-today", "decision"):
+        story = _lead_story(env, ctx, lead_kind=kind, lead=dec)
+        fact = (f'class="lead-summary">Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · '
+                f'Directiva {dec["number"]}</p>')
+        assert _in_order(story, [fact, f'<a class="lead-main-link" href="directiva/{dec["celex"]}/">Fișa directivei</a>',
+                                 f'<a class="lead-source" href="{escape(dec["case_url"])}">Registrul Comisiei · {dec["case"]}</a>']), kind
+        assert dec["case_url"] == themis.PUBLIC_CASE.format(number=dec["case"])
+
+
+def _briefing_items(env, ctx, **kw):
+    html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, **kw})
+    b = html.split('<section class="mobile-briefing"', 1)[1].split("</section>", 1)[0]
+    assert '<ul role="list">' in b
+    return re.findall(r"<li>(.*?)</li>", b, re.S)
+
+
+def test_home_briefing_does_not_repeat_the_lead(raw, statuses):
+    # D-003: reperul care este chiar evenimentul articolului principal păstrează eticheta și data și spune „În articolul
+    # principal”, fără titlu și legătură; un reper lipsă are starea lui; identitatea e a evenimentului, nu a directivei.
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    env = build._env()
+    dec = ctx["decisions"][0]
+    day = lambda d: f'<time datetime="{d.isoformat()}" title="{build.date_ro(d)}">'
+    same = '<p class="briefing-empty">În articolul principal</p>'
+    link = f'<a href="directiva/{dec["celex"]}/">{dec["name"]}</a>'
+    # Contextul fixturii, construit de home_context: articolul este decizia, fără termene.
+    assert ctx["lead_kind"] == "decision"
+    first, second = _briefing_items(env, ctx)
+    assert "<span>Ultima decizie</span> " + day(dec["date"]) in first and same in first and link not in first
+    assert "<span>Următorul termen</span> </div>" in second and "Niciun termen principal de la data ediției" in second
+    # Același act, două evenimente: termenul este în articol, decizia rămâne reper, cu legătura ei.
+    deadline = _deadline_lead(celex=dec["celex"], number=dec["number"], name=dec["name"])
+    first, second = _briefing_items(env, ctx, lead_kind="deadline", lead=deadline, deadlines=[dict(deadline)])
+    assert day(dec["date"]) in first and link in first and same not in first
+    assert "<span>Următorul termen</span> " + day(DAY) in second and same in second and link not in second
+    # Același eveniment în alt obiect (o copie): tot „În articolul principal”.
+    _, second = _briefing_items(env, ctx, lead_kind="deadline", lead=deadline, deadlines=[{**deadline}])
+    assert same in second
+    first, _ = _briefing_items(env, ctx, lead_kind="deadline", lead=deadline, deadlines=[deadline], decisions=[])
+    assert "<span>Ultima decizie</span> </div>" in first and "Nicio decizie disponibilă până la data ediției" in first
+    assert 'class="mobile-briefing"' not in env.get_template("index.html").render(
+        root="", sanctions=None, **{**ctx, "lead_kind": "overview", "lead": None, "decisions": [], "deadlines": []})
+
+
+def test_home_lead_end_to_end_from_the_data(raw, statuses):
+    # Ramurile articolului principal construite din date (home_context și render_home), nu injectate: dovada, faptul
+    # și sursa rezumatului vin din raport. Prioritatea deciziei din ziua ediției față de un termen: test_home_lead_*.
+    from pipeline.models import Source, Summary
+    report = _home_report(raw, statuses)
+    summ = Summary(text="Prima frază a rezumatului. A doua frază.", checked=DAY, reviewed="auto",
+                   sources=[Source(label="EUR-Lex, sinteza oficială", url=LSU, retrieved=DAY)])
+    d = report.directive.model_copy(update={"summary": summ})
+    env = build._env()
+    latest = build.home_context([report.model_copy(update={"directive": d})], {})["decisions"][0]["date"]
+    r = report.model_copy(update={"directive": d, "retrieved": latest})
+    ctx = build.home_context([r], {})
+    assert ctx["lead_kind"] == "decision-today"
+    dec = ctx["lead"]
+    story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
+    assert _in_order(story, [f'Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · Directiva {d.number}',
+                             f'href="{escape(themis.PUBLIC_CASE.format(number=dec["case"]))}">Registrul Comisiei · {dec["case"]}</a>',
+                             '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
+    # Termen: o ediție de dinaintea termenului principal; dovada e actul care a stabilit data, când nota EUR-Lex îl citează.
+    from pipeline.models import TranspositionDate
+    other = "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470"
+    note = TranspositionDate(date=d.main_deadline, sources=[Source(label="EUR-Lex", url=other, retrieved=DAY)])
+    d2 = d.model_copy(update={"transposition_notes": [note]})
+    r = report.model_copy(update={"directive": d2, "retrieved": d.main_deadline - timedelta(days=10)})
+    ctx = build.home_context([r], {})
+    assert ctx["lead_kind"] == "deadline"
+    story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
+    assert _in_order(story, [f'Termen principal de transpunere · Directiva {d.number}', f'href="directiva/{d.celex}/">Fișa directivei</a>',
+                             f'href="{escape(other)}">Textul care stabilește data, pe EUR-Lex</a>',
+                             '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
+
+
+def test_home_lead_summary_source_is_the_summary_s_own():
+    s = type("S", (), {})()
+    s.sources = [type("Src", (), {"url": LSU, "label": "EUR-Lex, sinteza oficială"})()]
+    assert build.summary_source(s) == (LSU, "sinteza EUR-Lex")
+    s.sources = [type("Src", (), {"url": build.eurlex_text("32024L1260"), "label": "x"})()]
+    assert build.summary_source(s) == (build.eurlex_text("32024L1260"), "textul de pe EUR-Lex")
+    assert build.summary_source(None) == ("", "")
 
 
 def test_home_source_link_names_the_number_only_when_the_registry_shows_it(raw, statuses):
