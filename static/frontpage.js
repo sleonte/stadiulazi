@@ -31,7 +31,7 @@
     none: { label: "Fără procedură deschisă", stages: ["due_no_action", "case_closed"] },
     open: { label: "Cu procedură deschisă", stages: ["formal_notice", "reasoned_opinion", "referred", "fines"] }
   };
-  var CMP_LABEL = { ahead: "Înaintea majorității", same: "La fel ca majoritatea", behind: "În urma majorității" };
+  var CMP_LABEL = { ahead: "Înaintea celor mai multe state", same: "La fel ca cele mai multe state", behind: "În urma celor mai multe state" };
   // Rândurile Termen: "Până în 2009", "2010–2017", câte un rând pe an, apoi un singur interval pentru coada rară.
   // Aceeași regulă ca build.termen_rows, cu aceleași constante.
   var TERMEN_CUTS = [2009, 2017], TERMEN_TAIL_MIN = 5;
@@ -118,7 +118,7 @@
   function onStageKey(e) { if (e.key === " " && e.target.closest("[data-stage], [data-zone]")) { e.preventDefault(); onStage(e); } }
   [bar, zones].forEach(function (el) { el.addEventListener("click", onStage); el.addEventListener("keydown", onStageKey); });
 
-  // ---- România față de majoritate ----
+  // ---- România față de cele mai multe state ----
   var cmpCtl = document.getElementById("cmp");
   cmpCtl.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -314,7 +314,7 @@
     if (state.open === d.i) { closeCard(); return; }
     closeCard();
     var row = sq.closest(".row");
-    var cmpText = { ahead: "înaintea majorității statelor", same: "la fel ca majoritatea statelor", behind: "în urma majorității statelor" }[d.compare];
+    var cmpText = { ahead: "înaintea celor mai multe state", same: "la fel ca cele mai multe state", behind: "în urma celor mai multe state" }[d.compare];
     var card = h("article", { class: "dcard", "aria-label": "Directiva " + d.n }, [
       h("div", { class: "dcard-main" }, [
       h("h3", { text: d.s }),

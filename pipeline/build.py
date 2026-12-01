@@ -537,7 +537,7 @@ RECENT_DAYS = 30
 
 OPEN_STAGES = {Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fines}
 
-# Cât de departe a ajuns procedura Comisiei pentru un stat, pentru „România față de majoritatea UE”.
+# Cât de departe a ajuns procedura Comisiei pentru un stat, pentru „România față de cele mai multe state”.
 # Lipsa unei proceduri deschise (termen netrecut, trecut fără procedură sau procedură închisă) contează ca 0.
 SEVERITY = {
     Stage.not_due: 0, Stage.due_no_action: 0, Stage.case_closed: 0,
@@ -1352,8 +1352,8 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
 def compare_with_majority(report: DirectiveReport) -> str:
     """'ahead' / 'same' / 'behind': procedura României față de cea mai frecventă dintre cele 27.
 
-    Majoritatea este nivelul de gravitate cel mai frecvent. La egalitate, România contează ca 'same' când
-    este pe unul dintre nivelurile la egalitate; altfel este comparată cu cel mai apropiat dintre ele.
+    „Cele mai multe state” = nivelul de gravitate cel mai frecvent (nu neapărat o majoritate). La egalitate pe primul loc, România
+    este 'ahead' sub cel mai mic dintre nivelurile la egalitate, 'behind' peste cel mai mare și 'same' pe oricare dintre ele sau între ele.
     """
     levels = Counter(SEVERITY[s.stage] for s in report.statuses)
     top = max(levels.values())
@@ -1719,14 +1719,14 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
     same_future = sum(r["due"] == "future" and r["compare"] == "same" for r in home["rows"])
     facts.append(_fact(
         "Directive",
-        f"Față de majoritatea statelor, România este „înainte” la {cmp['ahead']} din {_cele(n, 'directivă urmărită', 'directive urmărite')}, "
+        f"Față de cele mai multe state, România este „înainte” la {cmp['ahead']} din {_cele(n, 'directivă urmărită', 'directive urmărite')}, "
         f"„la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}. Se compară nivelul României cu cel mai des întâlnit printre cele 27 "
         "de state, pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare. "
-        "„Înainte” înseamnă sub nivelul majorității, iar „în urmă”, peste el. Când mai multe niveluri sunt la egalitate pe primul loc și "
+        "„Înainte” înseamnă sub acest nivel, iar „în urmă”, peste el. Când mai multe niveluri sunt la egalitate pe primul loc și "
         "România este pe unul dintre ele sau între ele, rezultatul este „la fel”."
         + ("" if not same_future else " Directiva „la fel” are termenul principal neîmplinit." if cmp["same"] == 1
            else f" Dintre directivele „la fel”, {same_future} {'are' if same_future == 1 else 'au'} termenul principal neîmplinit."),
-        # Metodologia spune cele trei numere într-o propoziție; registrul le arată cu filtrul „Față de majoritatea UE”.
+        # Metodologia spune cele trei numere într-o propoziție; registrul le arată cu filtrul „Față de cele mai multe state”.
         both, registers, ("Metodologie: România față de celelalte state", "metodologie/#comparatie")))
 
     sc = None
@@ -1970,7 +1970,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "n": len(reports),
         "window": window(day),
         "scanned": scanned,
-        # România față de majoritatea celor 27, directivă cu directivă: numerele pe care le poartă filtrul primei
+        # România față de cele mai multe dintre cele 27, directivă cu directivă: numerele pe care le poartă filtrul primei
         # pagini (home_context), spuse aici într-o propoziție, unde se citesc fără script.
         "compare_counts": Counter(compare_with_majority(r) for r in reports),
         # Cum a ajuns fiecare directivă să fie urmărită: "deadline", "partial" (o dată ulterioară pentru o parte

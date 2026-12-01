@@ -2860,6 +2860,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert stages == "La singura directivă urmărită, stadiul României este: „Sesizarea Curții de Justiție” la 1."
     cmp = home["compare_counts"]
     assert f"„înainte” la {cmp['ahead']} din singura directivă urmărită, „la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}." in majority
+    # Se compară cu nivelul cel mai des întâlnit, care poate fi al unui grup sub jumătate din state: nu „majoritatea”.
+    assert majority.startswith("Față de cele mai multe state, România este") and "majorit" not in majority
     assert "pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare." in majority
     assert "sunt la egalitate pe primul loc și România este pe unul dintre ele sau între ele, rezultatul este „la fel”." in majority
     assert "„la fel”, " not in majority  # aici nimic nu are termenul mai târziu: niciun număr al celor cu termen neîmplinit

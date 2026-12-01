@@ -10,7 +10,7 @@
   var active = top.querySelector("[data-active]");
   var empty = document.querySelector("[data-empty]");
   var fields = ["q", "ro", "termen", "domeniu", "fata"];
-  var labels = { ro: "Stadiul României", termen: "Termen", domeniu: "Domeniu", fata: "Față de majoritatea UE" };
+  var labels = { ro: "Stadiul României", termen: "Termen", domeniu: "Domeniu", fata: "Față de cele mai multe state" };
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
   // Registrul se deschide pe procedurile deschise ale României (decizia proprietarului din 2026-10-13):
   // opțiunea "selected" din șablon. "toate" (orice stadiu) e valoare reală, ca adresa distribuită s-o poată spune.
