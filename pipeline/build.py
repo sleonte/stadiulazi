@@ -1950,6 +1950,8 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "n_regs": len(regulations or []),
         "regs_by": Counter(t for r in (regulations or []) for t in r.regulation.tracked),
         "n_reg_summaries": sum(r.regulation.summary is not None for r in (regulations or [])),
+        "n_reg_human": sum(r.regulation.summary is not None and r.regulation.summary.reviewed == "human"
+                           for r in (regulations or [])),
         "sources": {
             "registers": registers,
             "glossary": list(seen.values()),
