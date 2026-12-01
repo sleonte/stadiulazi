@@ -3312,17 +3312,38 @@ def test_romania_fingerprint_follows_facts_not_dates(raw):
     with_case = copy.deepcopy(d)
     romania.ro_status(with_case)["cases"] = [case]
     prints = {romania.fingerprint("regulation", with_case)}
-    for path, value in ((("decisions", 0, "court_ruling"), {"date": "2026-06-01", "outcome_ro": "Curtea constată",
-                                                            "sanctions_ro": []}),
-                        (("kind_ro",), "Neconformitate"), (("decisions", 0, "memo_url"), "https://ec.europa.eu/x"),
-                        (("mae",), {"edition": "2026-09-30", "stage_ro": "x", "claim": "Transpunere parțială", "note_ro": ""})):
+    changes = ((("decisions", 0, "court_ruling"), {"kind": "judgment", "date": "2026-06-01", "outcome_ro": "Curtea constată",
+                                                   "sanctions_ro": []}),
+               (("kind",), "non_conformity"), (("kind_ro",), "Neconformitate"), (("title",), "y"),
+               (("decisions", 0, "label_ro"), "Aviz"), (("decisions", 0, "court_case"), "C-2/25"),
+               (("decisions", 0, "memo_url"), "https://ec.europa.eu/commission/presscorner/detail/ro/inf_25_1"),
+               (("mae",), {"edition": "2026-09-30", "latest_edition": "2026-09-30", "stage_ro": "x",
+                           "claim": "Transpunere parțială", "note_ro": ""}))
+    for path, value in changes:
         changed = copy.deepcopy(with_case)
         target = romania.ro_status(changed)["cases"][0]
         for k in path[:-1]:
             target = target[k]
         target[path[-1]] = value
         prints.add(romania.fingerprint("regulation", changed))
-    assert len(prints) == 5
+    assert len(prints) == len(changes) + 1
+    # aceeași adresă de comunicat scrisă altfel, o ediție MAE nouă cu aceeași raportare: aceleași fapte
+    a, b = copy.deepcopy(with_case), copy.deepcopy(with_case)
+    romania.ro_status(a)["cases"][0]["decisions"][0]["memo_url"] = "https://ec.europa.eu/commission/presscorner/detail/ro/inf_25_1"
+    romania.ro_status(b)["cases"][0]["decisions"][0]["memo_url"] = "https://ec.europa.eu/commission/presscorner/detail/RO/INF_25_1"
+    for x, edition in ((a, "2026-09-30"), (b, "2026-10-31")):
+        romania.ro_status(x)["cases"][0]["mae"] = {"edition": edition, "latest_edition": edition, "stage_ro": "x", "claim": "c", "note_ro": ""}
+    assert romania.fingerprint("regulation", a) == romania.fingerprint("regulation", b)
+    # procedura dispare din cel mai nou raport MAE: alt fapt
+    romania.ro_status(b)["cases"][0]["mae"]["latest_edition"] = "2026-11-30"
+    assert romania.fingerprint("regulation", a) != romania.fingerprint("regulation", b)
+    # cu procedurile preluate complet, prima verificare săptămânală nu schimbă nimic
+    fetched = {**copy.deepcopy(d), "cases_fetched": True, "scanned": None}
+    assert romania.fingerprint("regulation", fetched) == romania.fingerprint("regulation", {**fetched, "scanned": "2026-11-26"})
+    # o măsură nouă
+    more = copy.deepcopy(d)
+    romania.ro_status(more)["measures"].append({"act_type": "Lege", "local_id": "1", "title": "Legea 1"})
+    assert romania.fingerprint("regulation", more) != base
 
 
 def test_romania_measures_deduplicated_without_diacritics():
@@ -3333,15 +3354,25 @@ def test_romania_measures_deduplicated_without_diacritics():
 
 
 def test_romania_material_for_regulations(raw):
-    from pipeline import impact, summarize
+    from pipeline import impact, romania, summarize
     report = _ro_report(raw)
     d = report.model_dump(mode="json")
     act = summarize.Act("32023R1804", "regulation", "Regulamentul (UE) 2023/1804", "x")
     unchecked = impact.romania_material(act, {**d, "cases_fetched": False, "scanned": None}, None).text
     assert "Situația României pe site" not in unchecked and "nu a fost încă verificat" in unchecked
-    assert "transpus" not in unchecked and "directiv" not in unchecked.split("### Explicațiile")[1]
+    assert "transpus" not in unchecked and "### Explicațiile" not in unchecked
     fetched = impact.romania_material(act, {**d, "cases_fetched": True}, None).text
     assert "Situația României pe site" in fetched and "ultima preluare completă" in fetched
+    # cu o procedură: glosarul (scris pentru directive) nu intră, iar o ordonanță a Curții nu e numită hotărâre
+    with_case = copy.deepcopy({**d, "cases_fetched": True})
+    romania.ro_status(with_case)["cases"] = [{
+        "number": "INFR(2020)2001", "active": False, "kind": "bad_application", "kind_ro": "Aplicare greșită", "title": "x",
+        "decisions": [{"date": "2020-01-01", "stage": "referred", "label_ro": "Sesizarea Curții", "court_case": "C-1/20",
+                       "court_ruling": {"kind": "order", "date": "2021-01-01", "outcome_ro": "Cauza a fost radiată",
+                                        "sanctions_ro": []}}]}]
+    text = impact.romania_material(act, with_case, None).text
+    assert "### Explicațiile" not in text and "transpu" not in text.lower() and "directiv" not in text.lower()
+    assert "ordonanța Curții din 1 ianuarie 2021: Cauza a fost radiată" in text and "hotărârea" not in text
 
 
 def test_romania_no_case_line_cites_no_retrieval_date():
@@ -3373,15 +3404,44 @@ def test_romania_write_replaces_entries_in_one_move(tmp_path, monkeypatch, raw):
     assert list(loaded) == ["32023R1804"] and "fără legi naționale" in loaded["32023R1804"]["text"]
     assert romania.FILE.read_text().startswith("# antet") and not romania.FILE.with_suffix(".yaml.tmp").exists()
     assert build.ro_paragraph(report, "regulation", loaded)
+    # o copie care nu s-ar încărca nu înlocuiește fișierul și nu rămâne pe disc
+    before = romania.FILE.read_text()
+    monkeypatch.setattr(romania, "load", lambda path=None: (_ for _ in ()).throw(ValueError("stricat")))
+    with pytest.raises(ValueError, match="stricat"):
+        impact.write([summarize.Result(act, text=RO_TEXT, accepted=True)], {"32023R1804": d}, date(2026, 12, 2), [reviewer])
+    assert romania.FILE.read_text() == before and list(tmp_path.iterdir()) == [romania.FILE]
+
+
+def test_report_survives_malformed_verdicts():
+    from pipeline import summarize
+    res = summarize.Result(summarize.Act("X", "directive", "Directiva X", "x"), text="a",
+                           rounds=[{"text": "a", "verdicts": {"Astra": "nu știu", "Fable": {"claims": ["ok"], "pass": True}}}])
+    rep = summarize.report([res], [], date(2026, 12, 1))
+    assert "Astra: răspuns cu formă neașteptată" in rep and "Fable:" in rep
+
+
+def test_sentence_count():
+    from pipeline.models import sentence_count
+    assert sentence_count("Firma S.A. depune raportul. Statul îl verifică. Comisia decide.") == 3
+    assert sentence_count("România a comunicat Legea nr. 72/2013. Comisia citează art. 5 alin. (2). Atât.") == 3
+    assert sentence_count("A zis „nu.” Apoi a plecat.") == 2
+    assert sentence_count("Sistemul e unic. eCall transmite date.") == 2
 
 
 def test_romania_file_loads(tmp_path):
     from pipeline import romania
     assert all(e["fingerprint"] and e["text"] for e in romania.load().values())
     bad = tmp_path / "r.yaml"
-    bad.write_text("- celex: X\n  text: a\n  checked: ieri\n  fingerprint: 'ab'\n  reviewers: [x]\n")
-    with pytest.raises(ValueError, match="r.yaml, X: checked nu este o dată"):
-        romania.load(bad)
-    bad.write_text("- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: 1234\n  reviewers: [x]\n")
-    with pytest.raises(ValueError, match="între ghilimele"):
+    good = "- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: '0123456789abcdef'\n  reviewers: [Fable]\n"
+    bad.write_text(good)
+    assert romania.load(bad)["X"]["checked"] == date(2026, 12, 1)
+    for old, new, message in (("2026-12-01", "ieri", "checked nu este o dată"),
+                              ("2026-12-01", "2026-12-01 10:00:00", "checked nu este o dată"),
+                              ("'0123456789abcdef'", "1234", "între ghilimele"), ("'0123456789abcdef'", "'ab'", "16 caractere"),
+                              ("[Fable]", "Fable", "listă de nume"), ("- celex: X\n", "- \n", "lipsește celex")):
+        bad.write_text(good.replace(old, new))
+        with pytest.raises(ValueError, match=message):
+            romania.load(bad)
+    bad.write_text("- doar un text\n")
+    with pytest.raises(ValueError, match="r.yaml, intrarea 1: nu este o intrare"):
         romania.load(bad)

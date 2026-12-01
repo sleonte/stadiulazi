@@ -386,8 +386,16 @@ def report(results: list[Result], skipped: list[tuple[Act, str]], today: date) -
         for n, rnd in enumerate(r.rounds, 1):
             out += [f"Runda {n}: {rnd['text']}", ""]
             for name, v in rnd["verdicts"].items():
-                bad = [c for c in v.get("claims") or [] if c.get("verdict") != "sustinuta"]
-                line = f"- {name}: {'aprobă' if passes(v) else 'nu aprobă'}"
+                if not isinstance(v, dict) or not isinstance(v.get("claims") or [], list):
+                    out.append(f"- {name}: răspuns cu formă neașteptată: {str(v)[:300]}")
+                    continue
+                bad = [c for c in v.get("claims") or [] if not isinstance(c, dict) or c.get("verdict") != "sustinuta"]
+                bad = [c if isinstance(c, dict) else {"verdict": "?", "text": str(c)} for c in bad]
+                try:
+                    verdict = "aprobă" if passes(v) else "nu aprobă"
+                except (AttributeError, TypeError):
+                    verdict = "răspuns cu formă neașteptată"
+                line = f"- {name}: {verdict}"
                 if overall := str(v.get("overall_objection") or "").strip():
                     line += f"; de ansamblu: {overall}"
                 out.append(line)

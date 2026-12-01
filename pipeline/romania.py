@@ -9,8 +9,9 @@ procedură la etapa următoare, amprenta nu mai corespunde, paragraful nu mai ap
 
 import hashlib
 import json
+import re
 import unicodedata
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import yaml
@@ -54,7 +55,25 @@ def measures(ro: dict) -> list[dict]:
 
 
 def ruling(r: dict | None) -> list | None:
-    return [r.get("date"), r.get("outcome_ro"), r.get("sanctions_ro") or []] if r else None
+    return [r.get("kind"), r.get("date"), r.get("outcome_ro"), r.get("sanctions_ro") or []] if r else None
+
+
+def mae_claim(c: dict) -> dict | None:
+    """Raportarea MAE a procedurii, legată ca pe pagină (pipeline/mae.py), fără data ediției: o ediție nouă cu
+    aceeași raportare nu schimbă nimic din ce spune paragraful. `listed`: cel mai nou raport verificat o mai listează."""
+    m = c.get("mae")
+    if not m:
+        return None
+    return {"stage_ro": m.get("stage_ro"), "claim": m.get("claim"), "note_ro": m.get("note_ro") or "",
+            "listed": m.get("latest_edition") in (None, m.get("edition"))}
+
+
+def press_key(url: str | None) -> str | None:
+    """Comunicatul citat de material (numai cel al ultimei decizii), după referința lui, nu după forma adresei."""
+    if not url:
+        return None
+    m = re.search(r"((?:inf|memo|ip)_\d+_\d+)/?$", url, re.I)
+    return m.group(1).lower() if m else url.lower()
 
 
 def facts(kind: str, d: dict) -> dict:
@@ -64,22 +83,23 @@ def facts(kind: str, d: dict) -> dict:
     ro, act = ro_status(d), act_of(kind, d)
     undated = act.get("undated_reference")
     return {
-        "summary": (summary_of(kind, d) or ("", ""))[0],
-        "deadline": [act.get("main_deadline"), (act.get("main_deadline_note") or {}).get("date"),
-                     (undated or {}).get("quote")],
+        "summary": list(summary_of(kind, d) or ["", ""]),
+        "title": act.get("title_ro"),
+        "deadline": [act.get("main_deadline"), (undated or {}).get("article"), (undated or {}).get("quote")],
         "other_dates": sorted(([o["date"], o.get("label_ro")] for o in act.get("other_dates") or []), key=str),
-        "deadlines": sorted(str(t["date"]) for t in act.get("deadlines") or []),
+        "deadlines": sorted({str(t["date"]) for t in act.get("deadlines") or []}),
         "stage": [ro["stage"], ro.get("stage_label_ro"), ro.get("stage_date")],
         "measures": sorted(([m.get("act_type"), m.get("local_id"), plain(m.get("title")), m.get("journal_number"),
                             m.get("journal_date"), m.get("notified")] for m in measures(ro)), key=str),
         "cases": [[c["number"], c["active"], c.get("kind"), c.get("kind_ro"), c.get("title"),
-                   [[x["date"], x["stage"], x.get("label_ro"), x.get("court_case"), ruling(x.get("court_ruling")),
-                     x.get("memo_url")] for x in c["decisions"]],
-                   [c["mae"].get("edition"), c["mae"].get("stage_ro"), c["mae"].get("claim"), c["mae"].get("note_ro")]
-                   if c.get("mae") else None] for c in ro["cases"]],
+                   [[x["date"], x["stage"], x.get("label_ro"), x.get("court_case"), ruling(x.get("court_ruling"))]
+                    for x in c["decisions"]],
+                   press_key(c["decisions"][-1].get("memo_url")) if c["decisions"] else None,
+                   mae_claim(c)] for c in ro["cases"]],
         # acoperirea registrului: „nicio procedură” înseamnă altceva după o preluare completă, după o verificare
-        # săptămânală sau fără nicio verificare; data verificării nu contează
-        "coverage": [bool(d.get("cases_fetched")), d.get("scanned") is not None],
+        # săptămânală sau fără nicio verificare; data verificării nu contează. Cu procedurile preluate complet,
+        # verificarea săptămânală nu mai adaugă nimic.
+        "coverage": [bool(d.get("cases_fetched")), bool(d.get("cases_fetched")) or d.get("scanned") is not None],
     }
 
 
@@ -88,21 +108,32 @@ def fingerprint(kind: str, d: dict) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
+FINGERPRINT = re.compile(r"[0-9a-f]{16}")
+
+
 def load(path: Path = FILE) -> dict[str, dict]:
     if not path.exists():
         return {}
     out: dict[str, dict] = {}
-    for e in yaml.safe_load(path.read_text()) or []:
-        where = f"{path.name}, {e.get('celex')}"
+    for i, e in enumerate(yaml.safe_load(path.read_text()) or [], 1):
+        where = f"{path.name}, intrarea {i}" + (f" ({e.get('celex')})" if isinstance(e, dict) else "")
+        if not isinstance(e, dict):
+            raise ValueError(f"{where}: nu este o intrare celex/text/checked/fingerprint/reviewers")
+        if missing := [k for k in ("celex", "text", "checked", "fingerprint", "reviewers") if not e.get(k)]:
+            raise ValueError(f"{where}: lipsește {', '.join(missing)}")
         if e["celex"] in out:
             raise ValueError(f"{where}: apare de două ori")
-        if missing := [k for k in ("text", "checked", "fingerprint", "reviewers") if not e.get(k)]:
-            raise ValueError(f"{where}: lipsește {', '.join(missing)}")
-        if not isinstance(e["text"], str) or not isinstance(e["fingerprint"], str):
-            raise ValueError(f"{where}: text și fingerprint sunt texte (fingerprint între ghilimele)")
+        if not isinstance(e["text"], str):
+            raise ValueError(f"{where}: text nu este un text")
+        if not isinstance(e["fingerprint"], str) or not FINGERPRINT.fullmatch(e["fingerprint"]):
+            raise ValueError(f"{where}: fingerprint are 16 caractere hexazecimale, între ghilimele")
+        if not isinstance(e["reviewers"], list) or not all(isinstance(r, str) and r for r in e["reviewers"]):
+            raise ValueError(f"{where}: reviewers este o listă de nume")
+        if isinstance(e["checked"], datetime) or not isinstance(e["checked"], date | str):
+            raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}")
         try:
             e["checked"] = e["checked"] if isinstance(e["checked"], date) else date.fromisoformat(e["checked"])
-        except (TypeError, ValueError):
+        except ValueError:
             raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}") from None
         out[e["celex"]] = e
     return out

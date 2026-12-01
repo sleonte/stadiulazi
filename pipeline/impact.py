@@ -1,7 +1,7 @@
 """Paragraful „Ce înseamnă pentru România”: o explicație pe înțelesul oricui a ce înseamnă un act
 al UE pentru România, scrisă numai din date oficiale și verificată ca rezumatele (pipeline/summarize.py).
 
-Sursa scriitorului și a recenzenților este rezumatul verificat al actului (content/) și ce știe site-ul despre
+Sursa scriitorului și a recenzenților este rezumatul verificat de pe pagina actului și ce știe site-ul despre
 România: termenul, măsurile naționale notificate Comisiei (EUR-Lex), procedurile de încălcare, rândul din
 raportul MAE și, unde se pot prelua, pasajele despre România din comunicatele Comisiei.
 
@@ -17,7 +17,7 @@ import html
 import json
 import os
 import re
-import shutil
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -36,22 +36,17 @@ MAX_PRESS = 6_000  # caractere din fiecare comunicat
 
 def glossary_notes(kind: str, ro: dict) -> str:
     """Explicațiile din glosarul site-ului pentru stadiile și termenii care apar în material, ca scriitorul să
-    explice jargonul cu cuvintele verificate ale site-ului, nu cu ale lui. Glosarul vorbește despre directive;
-    la un regulament intră numai etapele procedurilor lui, cu „directiva” înlocuit prin „actul”."""
+    explice jargonul cu cuvintele verificate ale site-ului, nu cu ale lui. Glosarul este scris pentru directive
+    (transpunere, legi necomunicate): un regulament nu primește nimic de aici, iar scriitorul numește atunci
+    etapele fără să le explice."""
+    if kind != "directive":
+        return ""
     g = yaml.safe_load((summarize.CONTENT / "glossary.yaml").read_text())
-    stages = ([ro["stage"]] if kind == "directive" else []) + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
-
-    def fit(text: str) -> str:
-        text = " ".join(text.split())
-        if kind == "regulation":
-            text = text.replace("această directivă", "acest act").replace("directiva", "actul")
-        return text
-
-    notes = [f"- {fit(g['stages'][s]['headline'].format(stat='Statul'))} {fit(g['stages'][s]['explain'])}"
+    stages = [ro["stage"]] + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
+    notes = [f"- {g['stages'][s]['headline'].format(stat='Statul')} {' '.join(g['stages'][s]['explain'].split())}"
              for s in dict.fromkeys(stages) if s in g["stages"]]
-    terms = (["transposition"] if kind == "directive" else []) + (["measures"] if ro["measures"] else []) + (
-        ["case_kinds"] if ro["cases"] else [])
-    notes += [f"- {g['terms'][t]['title']} {fit(g['terms'][t]['explain'])}" for t in terms]
+    terms = ["transposition"] + (["measures"] if ro["measures"] else []) + (["case_kinds"] if ro["cases"] else [])
+    notes += [f"- {g['terms'][t]['title']} {' '.join(g['terms'][t]['explain'].split())}" for t in terms]
     return "### Explicațiile site-ului pentru termenii de mai sus (glosarul site-ului)\n\n" + "\n".join(notes)
 
 
@@ -107,7 +102,7 @@ def no_case_line(kind: str, d: dict) -> str:
 
 
 def court_ruling(r: dict) -> str:
-    out = f"hotărârea Curții din {ro_date(r.get('date'))}"
+    out = f"{'ordonanța' if r.get('kind') == 'order' else 'hotărârea'} Curții din {ro_date(r.get('date'))}"
     if r.get("outcome_ro"):
         out += f": {r['outcome_ro']}"
     if r.get("sanctions_ro"):
@@ -129,9 +124,9 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
             out.append(f"Termenul principal de transpunere stabilit de directivă pentru statele membre (data până la "
                        f"care trebuie să adopte legile naționale): {ro_date(deadline)}.")
         elif (u := a.get("undated_reference")) and u.get("quote"):
-            art, _, par = u["article"].partition(".")
-            out.append(f"Directiva nu are o dată fixă de transpunere: articolul {art}"
-                       f"{f' alineatul ({par})' if par else ''} o stabilește altfel: "
+            m = re.fullmatch(r"(\d+)\.(\d+)", u["article"])
+            ref = f"articolul {m[1]} alineatul ({m[2]})" if m else f"trimiterea EUR-Lex {u['article']}"
+            out.append(f"Directiva nu are o dată fixă de transpunere: {ref} o stabilește altfel: "
                        f"„{' '.join(u['quote'].split())}”")
         else:
             out.append("EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă.")
@@ -168,14 +163,18 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
             if last.get("memo_url") and (text := press_passages(client, last["memo_url"], c["number"])):
                 out.append(f"Din comunicatul Comisiei din {ro_date(last['date'])}, paragraful despre procedura "
                            f"{c['number']}:\n\n{text}")
-        if m := c.get("mae"):  # raportarea MAE verificată, legată de procedură ca pe pagină (pipeline/mae.py)
-            out.append(f"Raportarea MAE (raportul din {ro_date(m['edition'])}), pentru procedura {c['number']} în "
-                       f"ansamblul ei, nu pentru o anumită lege: etapa „{m['stage_ro']}”; stadiul transpunerii, după "
-                       f"raportarea MAE: „{m.get('claim') or ''}”"
-                       + (f"; observația din raportare: „{m['note_ro']}”" if m.get("note_ro") else "") + ".")
+        if m := romania.mae_claim(c):  # raportarea MAE verificată, legată de procedură ca pe pagină (pipeline/mae.py)
+            if m["listed"]:
+                out.append(f"Raportarea MAE (cel mai nou raport verificat), pentru procedura {c['number']} în ansamblul ei, "
+                           f"nu pentru o anumită lege: etapa „{m['stage_ro']}”; stadiul transpunerii, după raportarea MAE: "
+                           f"„{m['claim'] or ''}”" + (f"; observația din raportare: „{m['note_ro']}”" if m["note_ro"] else "") + ".")
+            else:
+                out.append(f"Procedura {c['number']} nu mai figurează în cel mai nou raport MAE verificat; nu cita o "
+                           "raportare MAE pentru ea.")
     if not ro["cases"]:
         out.append(no_case_line(kind, d))
-    out.append(glossary_notes(kind, ro))
+    if notes := glossary_notes(kind, ro):
+        out.append(notes)
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
                   reviewer="impact_recenzent.md", max_words=romania.MAX_WORDS)
 
@@ -213,15 +212,20 @@ def entry(res, d: dict, today: date, reviewers) -> dict:
 
 
 def write(ok: list, facts: dict[str, dict], today: date, reviewers) -> None:
-    """Înlocuiește paragrafele acestor acte în content/romania.yaml dintr-o singură mișcare: scrie o copie și o
-    pune în locul fișierului, ca o oprire la jumătate să nu piardă paragrafele vechi."""
-    romania.FILE.touch()
-    tmp = romania.FILE.with_suffix(".yaml.tmp")
-    shutil.copyfile(romania.FILE, tmp)
-    summarize.remove(tmp, {r.act.celex for r in ok})
-    summarize.insert(tmp, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
-    romania.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
-    os.replace(tmp, romania.FILE)
+    """Înlocuiește paragrafele acestor acte în content/romania.yaml dintr-o singură mișcare: scrie o copie alături,
+    o verifică și o pune în locul fișierului, ca o oprire la jumătate să nu piardă paragrafele vechi."""
+    ok = [r for r in ok if romania.well_formed(r.text)]
+    fd, name = tempfile.mkstemp(prefix=".romania-", suffix=".yaml", dir=romania.FILE.parent)
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(romania.FILE.read_text() if romania.FILE.exists() else "")
+        summarize.remove(tmp, {r.act.celex for r in ok})
+        summarize.insert(tmp, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
+        romania.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
+        os.replace(tmp, romania.FILE)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -262,14 +266,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.show:
         return 0
     today = date.today()
-    if args.write and (ok := [r for r in results if r.accepted]):
-        write(ok, facts, today, reviewers)
     rep = summarize.report(results, skipped, today).replace(
         "# Runda de rezumate", "# Paragrafele „Ce înseamnă pentru România”", 1)
     rep += "\n\n# Materialul primit de scriitor și recenzenți\n" + "".join(
         f"\n## {r.act.celex}\n\n{summarize.material(r.act, r.source)}\n" for r in results)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(rep)
+    args.report.write_text(rep)  # raportul întâi: o scriere refuzată nu pierde runda
+    if args.write and (ok := [r for r in results if r.accepted]):
+        write(ok, facts, today, reviewers)
     print(f"aprobate: {sum(r.accepted for r in results)} din {len(results)}; raportul: {args.report}")
     return 0
 

@@ -192,8 +192,13 @@ class Explainer(BaseModel):
 ABBREVIATIONS = re.compile(r"\b(?:nr|art|alin|lit|pct)\.(?=\s)", re.IGNORECASE)
 
 
+# Sfârșitul unei fraze: punct, semn de întrebare sau de exclamare, eventual urmat de ghilimele sau paranteză,
+# apoi sfârșitul textului sau o literă mare (sau ghilimele deschise, sau un nume ca „eCall”) după spațiu. „S.A. depune” nu se numără.
+SENTENCE_END = re.compile(r"[.!?][\"”»)]*(?=\s+[„\"«(]?(?:[A-ZĂÂÎȘȚŞŢ0-9]|[a-z]+[A-Z])|\s*$)")
+
+
 def sentence_count(text: str) -> int:
-    return len(re.findall(r"[.!?](\s|$)", ABBREVIATIONS.sub("", text.strip())))
+    return len(SENTENCE_END.findall(ABBREVIATIONS.sub("", text.strip())))
 
 
 class Summary(Explainer):
