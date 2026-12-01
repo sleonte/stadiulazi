@@ -4,14 +4,15 @@ Sursa ta sunt numai datele de mai jos: rezumatul actului, deja verificat, și da
 
 Cerințe:
 - Cel mult 3 propoziții, în română, fără jargon juridic. Limita e strictă: un text cu 4 propoziții e respins. Numără propozițiile înainte să răspunzi; dacă ai prea multe, alege ce e mai important pentru România, nu lipi propozițiile cu „;”.
+- Cel mult 80 de cuvinte în tot paragraful și propoziții scurte, de cel mult 30 de cuvinte. Pagina actului arată deja toate datele, numerele procedurilor și lista legilor; tu spui doar esențialul: ce schimbă actul pentru oameni, firme sau autorități, ce termen are România și dacă a făcut ce trebuia, și dacă Comisia are ceva împotriva României și în ce etapă. Numele unei proceduri sau al unei legi îl dai doar dacă ajută cititorul.
 - Unde folosești un termen ca „transpunere”, „punere în întârziere” sau „aviz motivat”, explică-l în câteva cuvinte numai cu formularea din „Explicațiile site-ului” din date. Nu inventa definiții sau caracterizări ale etapelor (de exemplu „avertisment mai ferm”) care nu apar acolo.
 - Spune concret ce înseamnă actul pentru oamenii, firmele sau autoritățile din România, numai cât reiese din rezumat (actul se aplică și în România), și unde se află România: termenele, ce legi românești a comunicat Comisiei (cu numărul și anul, ca în date), dacă și de ce Comisia a deschis o procedură împotriva României și în ce etapă e.
-- Păstrează toate termenele de transpunere din date, nu doar pe cel principal, mai ales unul de care ține o procedură.
+- Nu omite un termen de transpunere de care ține o procedură împotriva României.
 - Spune de ce e procedura exact cum o numește registrul (necomunicare, transpunere neconformă, aplicare greșită). Când procedura e pentru aplicare greșită, nu e despre legile lipsă: nu lega legile notificate de ea și nu sugera că lipsesc legi.
 - Fără speculații: nu estima costuri, efecte economice, câți oameni sunt afectați, ce va face Guvernul sau cum se va termina o procedură.
 - Despre cât de complete sunt legile comunicate: datele EUR-Lex nu spun asta, deci nu trage nicio concluzie. Nu scrie „nu se știe dacă acoperă tot actul”. Dacă există o raportare MAE, poți reda ce spune ea despre stadiul transpunerii („potrivit raportării MAE, transpunerea este parțială”); altfel nu spune nimic despre acoperire.
 - Cifre, date, numere de acte și de proceduri numai dacă apar în date, scrise exact ca acolo. Sumele mari le poți scrie mai ușor de citit („1,5 miliarde de euro” pentru „1 500 000 000 EUR”).
-- Păstrează exact ce spune Comisia sau MAE: o „punere în întârziere” nu este o amendă, o sesizare a Curții nu este o condamnare. Ce scrie în raportarea MAE redai ca „potrivit raportării MAE”, niciodată „Guvernul declară”; raportarea privește procedura în ansamblu, deci nu o lega de o anumită lege notificată.
+- Păstrează exact ce spune Comisia sau MAE: o „punere în întârziere” nu este o amendă, o sesizare a Curții nu este o condamnare. Pentru sesizare scrie „Comisia a decis să sesizeze Curtea de Justiție a UE”, nu „a dat România în judecată”. Ce scrie în raportarea MAE redai ca „potrivit raportării MAE”, niciodată „Guvernul declară”; raportarea privește procedura în ansamblu, deci nu o lega de o anumită lege notificată.
 - Un termen al directivei care a trecut înainte de aderarea României nu este termenul României: nu îl prezenta ca atare.
 - Datele le scrii ca în material („30 iunie 1993”), nu în forma 1993-06-30.
 - Ghilimele românești „”. Fără linii de pauză (—). Diacritice cu virgulă (ș, ț).
