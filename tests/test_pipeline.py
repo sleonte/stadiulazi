@@ -1329,6 +1329,8 @@ def _sanctions_report(raw, statuses):
     d = make_directive(ENTRY, raw, DAY)
     ro = statuses["RO"]
     case = ro.cases[0].model_copy(deep=True)
+    # Deciziile Comisiei înaintea sesizării, ca în registru (cronologia fișei le ordonează după dată).
+    case.decisions = [d.model_copy(update={"date": date(2025, 12, 1 + 7 * i)}) for i, d in enumerate(case.decisions)]
     points = ["Prin neadoptarea actelor necesare, România nu și-a îndeplinit obligațiile.",
               "Obligă România la plata către Comisia Europeană a unei sume forfetare de 3000000 de euro.",
               "Obligă România la plata cheltuielilor de judecată."]
@@ -1387,6 +1389,22 @@ def test_sanctions_page(raw, statuses):
         root="../", **{**ctx, "sheets": [{**sheet, "penalties": [pen], "running": None}]})
     assert "Procedura Comisiei în care Curtea a stabilit penalitatea figurează închisă în registru la data ediției." in closed and "nu a stabilit o penalitate" not in closed
     assert "600 € <span class=\"fig-unit\">pe depozit de deșeuri și pe zi de întârziere</span>" in closed
+    # Fără penalitate care curge, titlul panoului rămâne adevărat; fișa unei proceduri închise nu spune „curge”.
+    assert '<h2 id="h-pen">Penalitate pe zi</h2>' in closed and "Penalitate care curge" not in closed
+    assert "stabilită pe zi în dispozitiv; procedura Comisiei figurează închisă în registru" in closed
+    fig = closed.split('<span class="fig-unit">', 1)[1].split("</div>", 1)[0]
+    assert "curge" not in fig
+    # Cronologia: o plată datată stă la data ei, înaintea clasării de după ea; numai rândul fără dată rămâne ultimul.
+    from pipeline.content import Payment
+    closure = Decision(date=date(2026, 12, 1), stage=Stage.case_closed, label_ro="Clasarea cauzei")
+    paid = case.model_copy(deep=True, update={"active": False})
+    paid.decisions.append(closure)
+    pay = Payment(case="C-1/26", date=date(2026, 10, 15), amount_eur=3_000_000, what_ro="Plătită",
+                  source=Source(label="Ministerul Finanțelor", url="https://mfinante.gov.ro/x", retrieved=DAY), checked=DAY)
+    entry = sanctions.cases[0].model_copy(update={"payments": [pay]})
+    road = build._road(paid, entry, report.directive, paid.decisions[-2], DAY, None)
+    assert [r["kind"] for r in road][-3:] == ["judgment", "pay", "ce"] and [r["date"] for r in road] == sorted(r["date"] for r in road)
+    assert [r["kind"] for r in build._road(case, sanctions.cases[0], report.directive, case.decisions[-1], DAY, None)][-1] == "pay"
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
     assert info.count('<i class="u"></i>') == 30 and "amendă" not in info
     assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271"})()) == "Directiva 91/271/CEE"
@@ -1489,6 +1507,14 @@ def test_pending_first_referral_with_or_without_sums(raw, statuses, labels, firs
     ctx = build.sanctions_context([report], {}, _sanctions(case))
     assert [(p["court_case"], p["date"]) for p in ctx["pending"]] == [("C-2/26", date(2026, 3, 2))]
     assert ctx["pending_first_only"] is first_only and [p["sums_first"] for p in ctx["pending"]] == [not first_only]
+    # Data rândului este decizia Comisiei de sesizare; numărul cauzei poartă legătura din registru, când o are.
+    env = build._env()
+    assert ctx["pending"][0]["court_url"] is None
+    html = env.get_template("sanctiuni.html").render(root="../", **ctx)
+    assert "<span>Comisia a decis sesizarea Curții</span>" in html and 'cauza <span class="code">C-2/26</span>' in html
+    linked = {**ctx, "pending": [{**ctx["pending"][0], "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-2/26"}]}
+    assert ('cauza <a class="ext-nw" href="https://curia.europa.eu/juris/liste.jsf?num=C-2/26"><span class="nw code">C-2/26</span></a>'
+            in env.get_template("sanctiuni.html").render(root="../", **linked))
 
 
 def test_pending_tile_counts_add_up():

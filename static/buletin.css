@@ -91,7 +91,9 @@ a { color: var(--accent); }
 .masthead-issue { display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; text-align: right; padding-bottom: 2px; }
 .issue { margin: 0; display: flex; flex-direction: column; align-items: flex-end; }
 .issue .kicker { color: var(--accent); }
-.issue-date { color: var(--muted); white-space: nowrap; font-size: .82rem; }
+.issue-date { color: var(--muted); font-size: .82rem; }
+/* Data ediției se rupe numai când nu încape (text mărit); altfel rămâne pe un rând, ca înainte. */
+.issue { max-width: 100%; min-width: 0; }
 /* Selectorul de temă (D-001, revizia 1.1): un buton de 44 px cu icoana modului curent, care deschide un panou cu
    cele trei opțiuni. Un <details> nativ: fără script se deschide și se închide din buton, iar butoanele radio schimbă
    culorile prin :has(). Icoana și numele modului urmează opțiunea bifată. */
@@ -739,7 +741,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .sanc .page-intro { margin-top: 36px; }
 .sanc .page-intro h1 { max-width: 19ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
 .sanc .page-intro .lead { font-size: clamp(1rem, 1.4vw, 1.08rem); }
-.sanc-stamp { margin-top: .7rem; }
+.sanc-stamp { display: block; margin-top: .7rem; }
 .sanc-sums { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 1.1rem; }
 /* Se rup după loc, nu după un prag: cu textul mărit, al doilea panou trece sub primul înainte să se strângă. */
 .sanc-sum { flex: 1.1 1 20rem; min-width: 0; padding: clamp(1.1rem, 2.4vw, 1.6rem); background: var(--wash); color: var(--ink); }
@@ -801,7 +803,9 @@ main.doc > .page-intro { margin-top: 36px; }
 /* Cauzele la Curte: data și cauza într-o coloană îngustă, ca rândurile hotărârilor. */
 .sanc .pend { max-width: none; margin-top: .9rem; }
 .sanc .pend li { grid-template-columns: minmax(8rem, .5fr) minmax(0, 2.2fr); column-gap: clamp(1rem, 3vw, 2.4rem); padding: .75rem 0; }
+.sanc .pend-when { margin: 0; display: grid; align-content: start; gap: .1rem; }
 .sanc .pend time { color: var(--muted); font: 500 .8rem/1.6 var(--mono); }
+.sanc .pend-when span { color: var(--muted); font-size: .78rem; line-height: 1.35; }
 .sanc .pend a { font-weight: 690; }
 .sanc .pend a:hover { color: var(--accent); }
 .sanc .pend .k { margin-top: .15rem; color: var(--muted); }
@@ -822,9 +826,6 @@ main.doc > .page-intro { margin-top: 36px; }
   .sanc .sheet-stage { flex-basis: 100%; margin-top: .3rem; }
   .sanc .pend li { grid-template-columns: minmax(0, 1fr); row-gap: .15rem; }
   .sanc .meter { grid-template-columns: minmax(0, 1fr); }
-  /* Ștampila pe rânduri separate: linia despărțitoare ar rămâne singură la începutul rândului al doilea. */
-  .sanc-stamp { display: grid; gap: .25rem; }
-  .sanc-stamp > * + *::before { display: none; }
 }
 @media (max-width: 640px), (pointer: coarse) {
   .sanc-by a, .sanc-src a, .sanc-also a, .sheet-link a, .sanc .as-of a, .sanc .sheet-title a, .sanc .sheet .src-line a, .sanc .sheet-stage a.stage, .sanc .cal-title a,
@@ -855,3 +856,12 @@ main.doc > .page-intro { margin-top: 36px; }
 @media (max-width: 640px), (pointer: coarse) {
   .sanc-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Săgeata unei legături externe legată de ultimul cuvânt (.nw), ca să nu rămână singură pe rând. */
+.sanc a.ext-nw[target="_blank"]::after { content: none; }
+.sanc a.ext-nw[target="_blank"] .nw::after {
+  content: "\2197";
+  content: "\2197" / " (se deschide într-o filă nouă)";
+  display: inline-block; margin-left: 0.15em; font-size: 0.8em; text-decoration: none;
+}
+.sanc .pend .k a { color: var(--accent); font-weight: 650; }

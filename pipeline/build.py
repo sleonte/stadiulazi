@@ -778,6 +778,10 @@ def _road(case, entry, directive, ruling_dec, today: date, running: dict | None)
     else:
         rows.append({"date": None, "date_text": "plata", "kind": "pay",
                      "title": f"Nicio sursă oficială publicată, verificat la {date_ro(entry_checked(entry, today))}", "meta": [entry.payment_note]})
+    # Rândurile datate în ordine cronologică (o plată poate veni înaintea clasării: C-549/18, plătită la 10.12.2020,
+    # clasată la 9.06.2021); numai rândul „plata” fără dată rămâne ultimul. Sortarea e stabilă: la aceeași dată,
+    # ordinea de mai sus (decizia, apoi hotărârea, apoi ziua de azi).
+    rows = sorted((r for r in rows if r["date"]), key=lambda r: r["date"]) + [r for r in rows if not r["date"]]
     for row in rows:
         row.setdefault("date_text", date_short(row["date"]) if row["date"] else "")
         row["meta"] = [m for m in row["meta"] if m]
@@ -911,7 +915,8 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
                 pending.append({
                     "date": ref.date, "directive": r.directive, "number": official_number(r.directive),
                     "name": r.directive.short_name_ro + words.get("name_suffix", ""),
-                    "court_case": ref.court_case, "note": words.get("note", ""), "kind": CASE_KIND_RO[case.kind],
+                    "court_case": ref.court_case, "court_url": str(ref.court_url) if ref.court_url else None,
+                    "note": words.get("note", ""), "kind": CASE_KIND_RO[case.kind],
                     "second": ref.stage == Stage.fines,
                     # O primă sesizare care cere deja sume (necomunicare, art. 258 + art. 260 alin. (3)).
                     "sums_first": ref.stage == Stage.referred and "260" in ref.label_ro,
