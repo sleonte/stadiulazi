@@ -128,3 +128,24 @@ def test_prompt_can_be_passed_as_the_last_argument():
         summarize.ask(echo, "x" * (summarize.MAX_ARG + 1))
     gemini = summarize.load_agents()[1][2]
     assert gemini.prompt_as_arg and gemini.command[-1] == "-p" and "gemini-4-carbon-medium" in gemini.command
+
+
+def test_a_summary_of_the_wrong_shape_is_fixed_before_the_reviewers_see_it():
+    # Scriitorul dă întâi o singură frază; corectura de formă nu consumă runda de corectură pe fond.
+    shaped = Agent("forma", fake(
+        f"text = {GOOD!r} if 'obiectie_de_ansamblu' in prompt else 'O singură frază.'\n"
+        "print(json.dumps({'text': text}))"))
+    res = summarize.review(ACT, SRC, shaped, [APPROVE])
+    assert res.accepted and len(res.rounds) == 1
+
+
+def test_a_failed_request_is_tried_once_more(tmp_path):
+    flag = tmp_path / "seen"
+    flaky = Agent("instabil", fake(
+        f"import pathlib\nflag = pathlib.Path({str(flag)!r})\n"
+        "if not flag.exists():\n    flag.write_text('1'); print('limită atinsă'); sys.exit(1)\n"
+        "print(json.dumps({'ok': True}))"))
+    assert summarize.ask(flaky, "x") == {"ok": True}
+    broken = Agent("stricat", fake("print('limită atinsă'); sys.exit(1)"))
+    with pytest.raises(summarize.AgentError, match="limită atinsă"):
+        summarize.ask(broken, "x")
