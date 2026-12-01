@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runda de rezumate (pipeline/summarize.py), pornită de mână pe calculatorul proprietarului: scrie rezumatele
-# actelor urmărite care nu au încă unul, le verifică cu trei modele-recenzent și pune ce au aprobat toți trei
+# actelor urmărite care nu au încă unul, le verifică cu modelele-recenzent active din agenti.toml și pune ce au aprobat toate
 # pe o ramură nouă, `rezumate/<zi>`, pentru un PR. Raportul (și ce nu a trecut) ajunge în data/review/.
 #
 #   scripts/rezumate_local.sh --check        o cerere de probă către fiecare agent (pipeline/prompts/agenti.toml)
@@ -76,7 +76,7 @@ if $dry_run; then
 fi
 git switch -q -c "$branch"
 git add content
-git commit -qm "Rezumate verificate de trei modele-recenzent ($day$suffix)" \
+git commit -qm "Rezumate verificate de modelele-recenzent ($day$suffix)" \
   -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/."
 git push -q -u origin "$branch"
 echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $report"

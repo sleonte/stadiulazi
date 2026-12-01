@@ -5,7 +5,7 @@
 # basis: "sinteza" = din sinteza oficială EUR-Lex (LSU), "text" = din directiva însăși.
 # checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
 # De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py (scripts/rezumate_local.sh): Opus 5.5 scrie,
-# trei recenzenți (Fable 5.2, GPT-6.2 Astra, Gemini 4 Carbon) verifică; reviewers: cei care au aprobat intrarea.
+# recenzenții activi (Fable 5.2, GPT-6.2 Astra; Gemini 4 Carbon e scos temporar) verifică; reviewers: cei care au aprobat intrarea.
 
 - celex: 31975L0442
   basis: text

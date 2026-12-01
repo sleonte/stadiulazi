@@ -2,10 +2,11 @@
 în content/summaries.yaml (directive) sau content/regulation_summaries.yaml (regulamente).
 
 Un model scrie rezumatul numai din sursă (sinteza oficială EUR-Lex în română, altfel textul românesc al
-actului), iar trei modele-recenzent independente verifică fiecare afirmație față de aceeași sursă. Un rezumat
-intră numai dacă toți trei îl aprobă; altfel scriitorul are o singură rundă de corectură, cu obiecțiile lor,
+actului), iar modelele-recenzent active din agenti.toml verifică independent fiecare afirmație față de aceeași
+sursă. Un rezumat intră numai dacă toți recenzenții activi îl aprobă; altfel scriitorul are o singură rundă de corectură, cu obiecțiile lor,
 și o a doua verificare. Ce nu trece rămâne doar în raport, pentru proprietar (decizia lui din 2026-12-01:
-Opus 5.5 scrie; Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică). Recenzenții nu văd verdictele
+Opus 5.5 scrie; Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică; Gemini este scos temporar din
+2026-12-01). Recenzenții nu văd verdictele
 celorlalți, nici notele scriitorului despre de unde vine fiecare afirmație.
 
 Instrucțiunile agenților sunt în pipeline/prompts/ (scriitor.md, scriitor_revizie.md, recenzent.md), iar
@@ -62,12 +63,13 @@ class Agent:
     prompt_as_arg: bool = False  # promptul se adaugă la sfârșitul comenzii, nu pe stdin (agy -p nu citește stdin)
 
 
-def load_agents(path: Path = PROMPTS / "agenti.toml") -> tuple[Agent, list[Agent]]:
+def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = False) -> tuple[Agent, list[Agent]]:
+    """Scriitorul și recenzenții activi (cei fără `enabled = false`)."""
     raw = tomllib.loads(path.read_text())
     def agent(a: dict) -> Agent:
         return Agent(a["name"], list(a["command"]), a.get("prompt") == "arg")
     writer = agent(raw["writer"])
-    reviewers = [agent(r) for r in raw["reviewers"]]
+    reviewers = [agent(r) for r in raw["reviewers"] if include_disabled or r.get("enabled", True)]
     if len({r.name for r in reviewers}) != len(reviewers) or not reviewers:
         raise ValueError(f"{path.name}: recenzenții trebuie să existe și să aibă nume diferite")
     return writer, reviewers
@@ -162,6 +164,8 @@ def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
             acts.append(Act(r["celex"], "regulation", r["official_ro"], r["title_ro"]))
     if redo:
         human = {e["celex"] for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e.get("summary")}
+        human |= {e["celex"] for f in FILES.values() for e in yaml.safe_load(f.read_text()) or []
+                  if e.get("reviewed") == "om"}
         if bad := sorted(set(redo) & human):
             raise ValueError(f"rezumatul scris de mână nu se rescrie automat: {', '.join(bad)}")
         if missing := sorted(set(redo) - {a.celex for a in acts}):
