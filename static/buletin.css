@@ -739,7 +739,7 @@ main.doc > .page-intro { margin-top: 36px; }
 /* Sancțiuni (etapa 4b): două panouri de totaluri (sumele forfetare pe cărămiziu, penalitatea pe --wash), apoi câte o
    fișă pe hotărâre ca rând de listă: data și cauza la stânga, suma, drumul cauzei și dispozitivul la dreapta. */
 .sanc .page-intro { margin-top: 36px; }
-.sanc .page-intro h1 { max-width: 19ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.sanc .page-intro h1 { max-width: 19ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .sanc .page-intro .lead { font-size: clamp(1rem, 1.4vw, 1.08rem); }
 .sanc-stamp { display: block; margin-top: .7rem; }
 .sanc-sums { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 1.1rem; }
