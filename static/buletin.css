@@ -170,12 +170,13 @@ a { color: var(--accent); }
 .lead-type { color: var(--accent); }
 .lead-meta time { color: var(--muted); font-weight: 650; font-size: .84rem; }
 .home .lead-story h1 { font: 700 clamp(2.7rem, 6.15vw, 5.55rem)/.93 var(--serif); letter-spacing: -.038em; text-wrap: wrap; max-width: 18ch; overflow-wrap: anywhere; }
-.home .lead-summary { color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.55; max-width: 55ch; margin-top: 1.18rem; }
+.home .lead-summary { color: var(--ink); font-size: clamp(1rem, 1.5vw, 1.15rem); font-weight: 620; line-height: 1.45; max-width: 55ch; margin-top: 1.18rem; }
+.home .lead-abstract { color: var(--muted); font-size: clamp(.98rem, 1.4vw, 1.08rem); line-height: 1.55; max-width: 55ch; margin-top: 1.2rem; }
 .lead-links { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.3rem; margin-top: 1.35rem; }
 .home .lead-main-link { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 44px; padding: .55rem .82rem; background: var(--ink); color: var(--paper); text-decoration: none; font-size: .88rem; font-weight: 720; }
 .lead-main-link:hover { text-decoration: underline; }
 .lead-main-link:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
-.home .lead-source { color: var(--accent); font-size: .83rem; font-weight: 680; }
+.home .lead-source { color: var(--accent); font-size: .83rem; font-weight: 680; text-decoration: underline; text-underline-offset: .18em; }
 
 .mobile-briefing { display: none; }
 .mobile-briefing ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: .75rem; }
@@ -183,6 +184,7 @@ a { color: var(--accent); }
 .briefing-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; margin-bottom: .28rem; font-size: .75rem; }
 .briefing-meta span { color: var(--accent); font-weight: 750; }
 .briefing-meta time { color: var(--muted); white-space: nowrap; }
+.briefing-empty { color: var(--muted); font-size: .84rem; line-height: 1.35; }
 .mobile-briefing a { display: inline-flex; align-items: center; font-size: .88rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 
 .snapshot { position: relative; color: var(--brick-ink); background: var(--brick); padding: clamp(1.15rem, 3.25vw, 2.15rem); display: flex; flex-direction: column; justify-content: start; min-width: 0; }
@@ -273,8 +275,14 @@ a { color: var(--accent); }
   .shell, .wrap.home { width: calc(100% - 32px); }
   .frontpage, .below-fold, .further { grid-template-columns: minmax(0, 1fr); }
   .home .lead-story h1 { max-width: 17ch; font-size: clamp(2.65rem, 8.2vw, 4rem); }
-  .home .lead-summary { max-width: 52ch; margin-top: .8rem; }
-  .lead-links { margin-top: .92rem; }
+  .home .lead-summary { max-width: 52ch; margin-top: .65rem; }
+  .lead-links { margin-top: .7rem; }
+  .frontpage { row-gap: 12px; padding-top: 1rem; }
+  .lead-meta { margin-bottom: .65rem; }
+  .mobile-briefing li { padding-top: .45rem; }
+  .briefing-meta { margin-bottom: .2rem; }
+  .home .lead-abstract { margin-top: .75rem; font-size: .95rem; line-height: 1.48; }
+  .mobile-briefing a { font-size: .84rem; line-height: 1.3; }
   .mobile-briefing { display: block; }
   .snapshot { padding: 1.12rem 1.25rem; }
   .snapshot-number { font-size: clamp(4.4rem, 14vw, 6.5rem); }
@@ -307,7 +315,7 @@ a { color: var(--accent); }
 
 /* Saltul la „Actualizări” sau la „România în UE” lasă puțin aer deasupra titlului. */
 .updates, .eu-context { scroll-margin-block-start: 1rem; }
-.home .lead-note { margin-top: .6rem; max-width: 55ch; color: var(--muted); font-size: .8rem; }
+.home .lead-note { margin-top: .5rem; max-width: 55ch; color: var(--muted); font-size: .8rem; }
 /* „Explorează datele” urmează direct după actualizări (style.css dă oricărei secțiuni din main 64 px deasupra). */
 .wrap.home > .further { margin-top: 0; }
 /* style.css ascunde conturul titlurilor focalizabile; #h-eu este destinația „România în UE” din antetul interior. */

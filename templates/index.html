@@ -16,12 +16,14 @@
       {{ day(lead.date) }}
     </div>
     <h1 id="titlu">{{ lead.name }}</h1>
-    <p class="lead-summary">{% if lead_kind == "deadline" %}Termenul principal de transpunere al Directivei {{ lead.number }}{% if lead.topic %} ({{ lead.topic }}){% endif %}.{% else %}Comisia Europeană: „{{ lead.stage }}”, în procedura {{ lead.case }} împotriva României ({{ lead.kind_ro | lower }}), privind Directiva {{ lead.number }}.{% endif %}{% if lead.summary %} {{ lead.summary }}{% endif %}</p>
-    {% if lead.summary and lead.summary_auto %}<p class="lead-note">Descrierea directivei este prima frază a rezumatului ei, scris automat și verificat de modele AI; rezumatul nu a fost citit încă de un om.</p>{% endif %}
+    {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul automat). #}
+    <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.number }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.number }}{% endif %}</p>
     <div class="lead-links">
       <a class="lead-main-link" href="{{ root }}directiva/{{ lead.celex }}/">Fișa directivei</a>
       {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}">Registrul Comisiei · {{ lead.case }}</a>{% else %}<a class="lead-source" href="{{ lead.source }}">{{ lead.source_label }}</a>{% endif %}
     </div>
+    {% if lead.summary %}<p class="lead-abstract">{{ lead.summary }}</p>
+    <p class="lead-note">{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}</p>{% endif %}
     {% else %}
     <div class="lead-meta"><span class="lead-type kicker">Situația la zi</span></div>
     <h1 id="titlu">Unde este România în raport cu directivele UE?</h1>
@@ -31,10 +33,18 @@
   </article>
 
   {% if decisions or deadlines %}
+  {# D-003: un reper care este chiar evenimentul articolului principal nu își repetă titlul și legătura (comparat după
+     valoare, nu după obiect). role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
   <section class="mobile-briefing" aria-label="Decizia recentă și următorul termen">
-    <ul>
-      {% if decisions %}<li><div class="briefing-meta"><span>Ultima decizie</span>{{ day(decisions[0].date, True) }}</div><a href="{{ root }}directiva/{{ decisions[0].celex }}/">{{ decisions[0].name }}</a></li>{% endif %}
-      {% if deadlines %}<li><div class="briefing-meta"><span>Următorul termen</span>{{ day(deadlines[0].date, True) }}</div><a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{{ deadlines[0].name }}</a></li>{% endif %}
+    <ul role="list">
+      <li><div class="briefing-meta"><span>Ultima decizie</span> {% if decisions %}{{ day(decisions[0].date, True) }}{% endif %}</div>
+        {%- if not decisions %}<p class="briefing-empty">Nicio decizie disponibilă până la data ediției</p>
+        {%- elif lead_kind in ("decision-today", "decision") and lead == decisions[0] %}<p class="briefing-empty">În articolul principal</p>
+        {%- else %}<a href="{{ root }}directiva/{{ decisions[0].celex }}/">{{ decisions[0].name }}</a>{% endif %}</li>
+      <li><div class="briefing-meta"><span>Următorul termen</span> {% if deadlines %}{{ day(deadlines[0].date, True) }}{% endif %}</div>
+        {%- if not deadlines %}<p class="briefing-empty">Niciun termen principal de la data ediției</p>
+        {%- elif lead_kind == "deadline" and lead == deadlines[0] %}<p class="briefing-empty">În articolul principal</p>
+        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{{ deadlines[0].name }}</a>{% endif %}</li>
     </ul>
   </section>
   {% endif %}
