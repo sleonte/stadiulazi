@@ -17,9 +17,11 @@ este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
 
 `.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
 CSS-ul, JS-ul, pipeline-ul sau conținutul editorial (`content/`), fără să aștepte rularea zilnică. Nu întreabă
-nicio sursă și nu scrie pe ramura `data`: reconstruiește site-ul cu `pipeline.run --offline` din arhiva brută a
-ultimei rulări zilnice care a publicat site-ul și din starea ei de pe `data`, apoi îl publică. Așteaptă o rulare
-zilnică în curs și nu publică peste una mai nouă (`scripts/ultima_publicare.sh`). La un pull request face numai
+nicio sursă și nu scrie pe ramura `data`. Fiecare publicare scrie în site `versiune.json` (rularea zilnică ale
+cărei date le are și commit-ul de cod); `publica.yml` îl citește, ia arhiva brută a acelei rulări și starea
+salvată de ea pe `data` (commit-ul marcat „Rularea: <id>”), reconstruiește site-ul cu `pipeline.run --offline` și
+îl publică. Cele două publicări stau la coadă în același grup de concurență, iar o rulare zilnică construită din
+alt commit decât main-ul de la sfârșitul ei pornește singură `publica.yml`. La un pull request se face numai
 construirea, fără publicare. Arhiva brută se păstrează 7 zile: după o săptămână fără o rulare zilnică reușită,
 publicarea eșuează până la următoarea rulare zilnică.
 

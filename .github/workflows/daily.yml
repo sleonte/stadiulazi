@@ -91,7 +91,7 @@ jobs:
           if [ "$EVENT" = schedule ] && [ "$(date -u +%H)" -lt 11 ]; then
             echo "programare GitHub ajunsă la verificare înainte de 11:00 UTC ($(date -u +%H:%M)): nimic de făcut"
             echo "run=false" >> "$GITHUB_OUTPUT"
-          elif { [ "$EVENT" = schedule ] || [ "$SCHEDULED" = true ]; } && [ "$(gh api "repos/$GH_REPO/commits/data" --jq .commit.message)" = "Datele din $day" ]; then
+          elif { [ "$EVENT" = schedule ] || [ "$SCHEDULED" = true ]; } && [ "$(gh api "repos/$GH_REPO/commits/data" --jq '.commit.message | split("\n")[0]')" = "Datele din $day" ]; then
             echo "datele de azi ($day) sunt deja salvate: nimic de făcut"
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
@@ -134,6 +134,15 @@ jobs:
           # Portalul legislativ refuză runner-ele GitHub: îl întreabă proprietarul, din România
           # (scripts/legislatie_local.sh); aici se păstrează rezultatele lui anterioare.
           LEGISLATIE: remote
+      # Ce date și ce cod are site-ul publicat: publica.yml citește fișierul de pe site
+      # (scripts/ultima_publicare.sh) ca să reconstruiască din aceleași date.
+      - name: Scrie versiune.json
+        env:
+          COD: ${{ github.sha }}
+          RULARE: ${{ github.run_id }}
+        run: |
+          jq -n --arg cod "$COD" --argjson rulare "$RULARE" \
+            '{date: $rulare, cod: $cod, publicare: "daily", rulare: $rulare}' > site/versiune.json
       # Ziua rulării este cel mai nou folder data/raw/<zi> scris de pipeline.run, nu un al doilea ceas: o
       # rulare manuală pornită chiar înainte de miezul nopții UTC ar căuta altfel un folder care nu există.
       - id: day
@@ -282,15 +291,44 @@ jobs:
           fi
           test ! -e data
           mv "$INCOMING/data" data
+      # Commit-ul poartă rularea („Rularea: <id>”), chiar și fără schimbări (--allow-empty): publica.yml ia
+      # starea rulării ale cărei date sunt publicate după acest marcaj (scripts/ultima_publicare.sh).
       - name: Fă commit-ul datelor zilei
         env:
           DAY: ${{ needs.build.outputs.day }}
+          RULARE: ${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f data  # -f: altfel, o regulă de ignorare de pe această ramură ar lăsa starea pe dinafară, fără niciun mesaj
-          git diff --cached --quiet || git commit -qm "Datele din $DAY"
+          git commit -q --allow-empty -m "Datele din $DAY" -m "Rularea: $RULARE"
           git push origin HEAD:data
+
+  # O rulare construită din alt commit decât main-ul de acum (pornită înaintea unui merge, ori una veche
+  # repornită) a publicat codul vechi: publica.yml îl reconstruiește din datele ei, cu main-ul de acum. Așa
+  # un merge făcut în timpul rulării zilnice nu dispare de pe site până mâine.
+  republish:
+    name: Republică cu main-ul de acum
+    needs: [deploy, save-state]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # numai pornirea lui publica.yml
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILT: ${{ github.sha }}
+        run: |
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$head" = "$BUILT" ]; then
+            echo "site-ul are main-ul de acum ($head)"
+          else
+            echo "construit din $BUILT, main este acum $head: pornesc publica.yml"
+            gh api -X POST "repos/$GH_REPO/actions/workflows/publica.yml/dispatches" -f ref=main
+          fi
 
   # Un issue pe zi cu schimbările care merită o alertă; o a doua rulare în aceeași zi îl actualizează.
   # GitHub le trimite un e-mail celor care urmăresc repo-ul despre un issue nou. Corpul este textul
@@ -326,7 +364,7 @@ jobs:
 
   report-failure:
     name: Raportează o rulare eșuată
-    needs: [due, build, deploy, archive, save-state, alert]
+    needs: [due, build, deploy, archive, save-state, republish, alert]
     if: failure()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -348,7 +386,7 @@ jobs:
         run: |
           {
             if [ "$DEPLOY" = success ] && [ "$SAVED" = success ] && [ "$ARCHIVED" = success ]; then
-              echo "Rularea zilnică a eșuat numai la issue-ul de alertă al zilei: site-ul, arhiva brută și starea sunt salvate."
+              echo "Rularea zilnică a eșuat numai la issue-ul de alertă al zilei sau la pornirea lui publica.yml: site-ul, arhiva brută și starea sunt salvate."
             elif [ "$DEPLOY" = success ]; then
               echo "Rularea zilnică a eșuat după publicarea site-ului: site-ul de azi este publicat, dar arhiva brută sau starea salvată pot lipsi."
             else

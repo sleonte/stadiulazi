@@ -1,23 +1,21 @@
 # Publicarea fără preluare: reconstruiește site-ul cu codul, șabloanele, CSS-ul, JS-ul și conținutul editorial
-# (content/) de pe main, din datele ultimei rulări zilnice care a publicat site-ul, și îl publică pe
-# Cloudflare Pages. Nu întreabă nicio sursă externă și nu scrie nimic pe ramura `data`: datele rămân ale
-# rulării zilnice (daily.yml), iar aceasta aduce numai schimbările de pe main pe site fără să le aștepte.
+# (content/) de pe main, din datele publicate acum, și îl publică pe Cloudflare Pages. Nu întreabă nicio sursă
+# externă și nu scrie nimic pe ramura `data`: datele rămân ale rulării zilnice (daily.yml), iar aceasta aduce
+# numai schimbările de pe main pe site fără să le aștepte.
 #
-# Datele: arhiva brută (artefactul `raw`, păstrat 7 zile) a celei mai noi rulări zilnice al cărei job
-# „Publică site-ul” a reușit, plus starea de pe ramura `data` (textele, verificarea săptămânală, ...).
-# `pipeline.run --offline` le prelucrează exact ca rularea zilnică, deci site-ul are aceleași date ca
-# cel publicat, cu designul nou.
+# Ce e publicat acum spune site-ul însuși: fiecare publicare scrie `versiune.json`, cu rularea zilnică ale cărei
+# date le are și commit-ul de cod (scripts/ultima_publicare.sh). De acolo se iau arhiva brută a acelei rulări
+# (artefactul `raw`, păstrat 7 zile) și starea salvată de ea pe `data` (commit-ul marcat „Rularea: <id>”), iar
+# `pipeline.run --offline` le prelucrează exact ca rularea zilnică: site-ul are aceleași date, cu codul nou.
 #
-# Ordinea față de rularea zilnică (scripts/ultima_publicare.sh):
-# - `fetch` așteaptă întâi orice rulare zilnică neterminată: pornită înaintea merge-ului, ar publica
-#   șabloanele vechi după noi; construim după ea, cu datele ei și cu starea salvată de ea (commit-ul ei de
-#   pe `data`, nu vârful ramurii).
+# Ordinea față de rularea zilnică:
 # - jobul de publicare de aici și cel din daily.yml stau în același grup de concurență, `pages`, cu
-#   `queue: max`: unul singur publică odată, iar unul care așteaptă nu îl înlocuiește pe celălalt (cu
-#   valoarea implicită, `single`, GitHub ar anula o publicare zilnică în așteptare). Sub această blocare,
-#   `deploy` verifică din nou că publicarea zilnică aleasă este încă ultima. Dacă între timp a publicat alta,
-#   se oprește: fără eroare dacă acea rulare are acest main (a pornit după merge, deci are și designul nou,
-#   verificat prin `compare`), cu eroare altfel (de exemplu, o rulare veche repornită).
+#   `queue: max`: unul singur publică odată, iar unul care așteaptă nu îl înlocuiește pe celălalt (cu valoarea
+#   implicită, `single`, GitHub ar anula o publicare în așteptare). Sub această blocare, `deploy` citește din nou
+#   `versiune.json`: dacă între timp s-au publicat alte date, nu publică nimic. Datele noi au venit de la o
+#   rulare zilnică, iar aceasta pornește la rândul ei publica.yml dacă a construit din alt commit decât
+#   main-ul de la sfârșitul ei (jobul `republish` din daily.yml): o rulare zilnică pornită înaintea unui
+#   merge, ori una veche repornită, nu lasă pe site designul vechi.
 # - un merge nou anulează publicarea celui dinainte (grupul `publica`), deci contează cel mai nou main.
 #
 # La un pull request se face numai construirea (o verificare că site-ul se construiește cu datele reale),
@@ -53,6 +51,7 @@ on:
       - "scripts/ci_state.sh"
       - "scripts/ultima_publicare.sh"
       - ".github/workflows/publica.yml"
+  # Pornit și de jobul `republish` din daily.yml.
   workflow_dispatch:
 
 permissions: {}
@@ -67,18 +66,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Alege rularea zilnică ale cărei date le folosim și îi aduce arhiva brută în această rulare. Separat de
-  # `build`, ca tokenul care poate citi artefactele altor rulări să nu stea lângă codul care citește datele.
+  # Află ce e publicat și aduce arhiva brută a acelei rulări zilnice în această rulare. Separat de `build`, ca
+  # tokenul care poate citi artefactele altor rulări să nu stea lângă codul care citește datele.
   fetch:
-    name: Alege datele publicate
+    name: Află datele publicate
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
     outputs:
-      run: ${{ steps.pick.outputs.run }}
-      deploy_job: ${{ steps.pick.outputs.deploy_job }}
+      date: ${{ steps.pick.outputs.date }}
       state: ${{ steps.pick.outputs.state }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,16 +86,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
+          SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
         run: |
-          # La un PR nu se publică nimic, deci nu are de ce să aștepte.
-          if [ "$EVENT" != pull_request ]; then scripts/ultima_publicare.sh asteapta; fi
-          scripts/ultima_publicare.sh arhiva | tee -a "$GITHUB_OUTPUT"
+          published=$(scripts/ultima_publicare.sh publicat)
+          date=$(sed -n 's/^date=//p' <<< "$published")
+          { echo "$published"; scripts/ultima_publicare.sh arhiva "$date"; } | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: raw
           path: raw
-          run-id: ${{ steps.pick.outputs.run }}
+          run-id: ${{ steps.pick.outputs.date }}
           github-token: ${{ github.token }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -133,10 +131,9 @@ jobs:
           name: raw
           path: ${{ runner.temp }}/raw
       # Arhiva are un singur folder, <zi>/, cu fișiere și foldere obișnuite. Înlocuiește în întregime folderul
-      # acelei zile din starea restaurată, deci datele zilei sunt exact ale rulării zilnice. Starea trebuie
-      # să fie a aceleiași zile (instantaneul schimbărilor): altfel textele preluate pentru prima dată în
-      # acea zi ar putea lipsi. Starea vine din commit-ul rulării alese, deci un folder de zi mai nou nu ar
-      # trebui să existe; dacă există, se șterge, ca pipeline.run --offline să nu-l ia.
+      # acelei zile din starea restaurată, deci datele zilei sunt exact ale rulării zilnice. Starea vine din
+      # commit-ul acelei rulări, deci instantaneul schimbărilor trebuie să fie din aceeași zi, iar un folder de
+      # zi mai nou nu ar trebui să existe (dacă există, se șterge, ca pipeline.run --offline să nu-l ia).
       - name: Despachetează arhiva brută
         env:
           INCOMING: ${{ runner.temp }}/raw
@@ -176,6 +173,14 @@ jobs:
       - run: uv run python -m pipeline.run --offline 2>&1 | tee run.log
         env:
           PYTHONUNBUFFERED: "1"
+      - name: Scrie versiune.json
+        env:
+          DATE: ${{ needs.fetch.outputs.date }}
+          COD: ${{ github.sha }}
+          RULARE: ${{ github.run_id }}
+        run: |
+          jq -n --argjson date "$DATE" --arg cod "$COD" --argjson rulare "$RULARE" \
+            '{date: $date, cod: $cod, publicare: "publica", rulare: $rulare}' > site/versiune.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -201,7 +206,6 @@ jobs:
       queue: max
     permissions:
       contents: read
-      actions: read
     steps:
       # Numai scriptul, într-un folder separat: wrangler rulează din rădăcina jobului, unde nu trebuie să
       # ajungă fișiere din repo.
@@ -214,27 +218,16 @@ jobs:
       - id: latest
         name: Verifică că datele sunt încă cele publicate
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          USED: ${{ needs.fetch.outputs.deploy_job }}
-          SHA: ${{ github.sha }}
+          SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
+          USED: ${{ needs.fetch.outputs.date }}
         run: |
-          now=$(tools/scripts/ultima_publicare.sh alege)
-          latest=$(sed -n 's/^run=//p' <<< "$now")
-          job=$(sed -n 's/^deploy_job=//p' <<< "$now")
-          if [ "$job" = "$USED" ]; then
+          now=$(tools/scripts/ultima_publicare.sh publicat)
+          date=$(sed -n 's/^date=//p' <<< "$now")
+          if [ "$date" = "$USED" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          head=$(gh api "repos/$GH_REPO/actions/runs/$latest" --jq .head_sha)
-          status=$(gh api "repos/$GH_REPO/compare/$SHA...$head" --jq .status)
-          if [ "$status" = ahead ] || [ "$status" = identical ]; then
-            echo "::notice::rularea zilnică $latest a publicat între timp, cu acest main; nu se publică nimic"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            echo "rularea zilnică $latest a publicat între timp, dar fără acest main ($status);" \
-              "pornește din nou publica.yml" >&2
-            exit 1
+            echo "::notice::între timp s-au publicat datele rulării zilnice $date (aici: $USED); nu se publică nimic"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.latest.outputs.publish == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
