@@ -96,7 +96,10 @@
     fields.forEach(function (f) {
       var el = form.elements[f], val = params.get(f);
       if (!val) { el.value = f === "ro" ? defaults.ro : ""; return; }
-      if (el.tagName === "SELECT" && !el.querySelector('option[value="' + CSS.escape(val) + '"]:not([disabled])')) {
+      // Un stadiu al României fără nicio directivă în ediția de azi are opțiunea dezactivată, dar o adresă distribuită
+      // când avea directive îl păstrează: lista arată zero, nu vederea implicită (care ar fi alte directive).
+      var opt = el.tagName === "SELECT" && el.querySelector('option[value="' + CSS.escape(val) + '"]');
+      if (el.tagName === "SELECT" && (!opt || (opt.disabled && f !== "ro"))) {
         el.value = f === "ro" ? defaults.ro : "";  // o valoare necunoscută: implicitul paginii, nu ce rămăsese în formular
         return;
       }

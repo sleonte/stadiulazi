@@ -2,6 +2,33 @@
 // alta, iar legăturile #decizii și #h-next duc la ele. Cu script, o filă se alege din clic, din săgețile stânga/dreapta,
 // Home și End, din adresă (#decizii, #h-next) și din legăturile antetului către ele. Un salt la o filă aduce în
 // vedere titlul „Actualizări” și filele (nu numai lista) și, din antet, mută focusul pe fila aleasă.
+// Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
+// Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
+// atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
+(function () {
+  "use strict";
+  var p = new URLSearchParams(location.search);
+  var STAGES = ["not_due", "due_no_action", "case_closed", "formal_notice", "reasoned_opinion", "referred", "fines"];
+  var ZONES = ["future", "none", "open"];
+  // Numai valorile pe care exploratorul vechi le aplica; una necunoscută sau goală lasă adresa pe Acasă, ca atunci.
+  var stadiu = p.get("stadiu"), q = (p.get("q") || "").trim(), fata = p.get("fata"), termen = p.get("termen");
+  if (STAGES.indexOf(stadiu) < 0 && ZONES.indexOf(stadiu) < 0) stadiu = null;
+  if (fata !== "ahead" && fata !== "same" && fata !== "behind") fata = null;
+  if (!stadiu && !q && !fata && termen !== "viitor") return;
+  var out = new URLSearchParams();
+  if (q) out.set("q", q);
+  // Zonele benzii vechi: „future” = termen neîmplinit, „open” = orice procedură deschisă, „none” = fără o
+  // procedură deschisă (două stadii, fără un filtru unic în Registru: se arată toate directivele).
+  if (stadiu === "future" || termen === "viitor") out.set("ro", "not_due");
+  else if (stadiu === "open") out.set("ro", "open");
+  else if (STAGES.indexOf(stadiu) >= 0) out.set("ro", stadiu);
+  else out.set("ro", "toate");
+  if (fata) out.set("fata", fata);
+  var root = document.querySelector('link[rel="stylesheet"][href*="static/buletin.css"]');
+  var base = root ? root.getAttribute("href").split("static/")[0] : "";
+  location.replace(base + "registru/?" + out.toString());
+})();
+
 (function () {
   "use strict";
   var list = document.querySelector(".feed-tabs");

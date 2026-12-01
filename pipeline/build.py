@@ -78,6 +78,14 @@ def cate(n: int, singular: str, plural: str) -> str:
     return f"{n} {plural}" if n == 0 or 0 < n % 100 < 20 else f"{n} de {plural}"
 
 
+FEMININE_NUMBERS_RO = {2: "două", 3: "trei", 4: "patru", 5: "cinci"}
+
+
+def number_word_f(n: int) -> str:
+    """Un număr mic în litere, la feminin („două modele”, „trei modele”); altfel cifra."""
+    return FEMININE_NUMBERS_RO.get(n, str(n))
+
+
 def date_short(d: date | None) -> str:
     return f"{d:%d.%m.%Y}" if d else "—"
 
@@ -1465,6 +1473,7 @@ def _env() -> Environment:
     env.filters["pages"] = pages
     env.filters["case_deadline"] = case_deadline
     env.filters["cate"] = cate
+    env.filters["in_litere"] = number_word_f
     env.filters["country_name"] = lambda code: BY_CODE[code].name_ro
     env.filters["act_number"] = act_number
     env.filters["article_ro"] = texts.article_ro

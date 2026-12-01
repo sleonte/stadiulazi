@@ -23,7 +23,7 @@
   {% if g.summary %}
   <p class="lead">{{ g.summary.text }}</p>
   {% if g.summary.reviewed == "auto" %}
-  <p class="src-line">Rezumat scris automat după {{ src_links(g.summary.sources) }} și verificat de două modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ g.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
+  <p class="src-line">Rezumat scris automat după {{ src_links(g.summary.sources) }} și verificat de {{ g.summary.reviewer_count | in_litere }} modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ g.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
   {% else %}
   <p class="src-line">Rezumat după {{ src_links(g.summary.sources) }}, verificat la {{ g.summary.checked | date_ro }}.</p>
   {% endif %}
