@@ -593,7 +593,8 @@ GROUPS = [
     ("Acte românești care spun că transpun o directivă (Portalul legislativ)",
      {"national_act_new", "national_act_gone", "national_act_notified"}),
 ]
-assert len(set().union(*(k for _, k in GROUPS))) == sum(len(k) for _, k in GROUPS)
+if len(set().union(*(k for _, k in GROUPS))) != sum(len(k) for _, k in GROUPS):  # nu assert: python -O l-ar sări
+    raise AssertionError("un tip de schimbare apare în mai multe grupuri")
 
 
 def _groups(found: list[dict]):

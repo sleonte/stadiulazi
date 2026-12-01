@@ -10,11 +10,13 @@ comprimat în data/raw/texts/. Articolele și alineatele au id-uri stabile: id="
 import gzip
 import json
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # numai tipurile și ParseError; textul se citește cu defusedxml
 from datetime import date
 from pathlib import Path
 
 import httpx
+from defusedxml import DefusedXmlException
+from defusedxml.ElementTree import fromstring as safe_fromstring
 
 from . import cellar
 
@@ -91,8 +93,8 @@ def strip_images(content: bytes) -> bytes:
     if thin == content:
         return content
     try:
-        ET.fromstring(thin)
-    except ET.ParseError:
+        safe_fromstring(thin)
+    except (ET.ParseError, DefusedXmlException):
         return content
     return thin
 
@@ -161,8 +163,8 @@ def load(folder: Path, celex: str) -> ET.Element | None:
     if not target.exists():
         return None
     try:
-        return ET.fromstring(gzip.decompress(target.read_bytes()))
-    except ET.ParseError:
+        return safe_fromstring(gzip.decompress(target.read_bytes()))
+    except (ET.ParseError, DefusedXmlException):
         return None
 
 
