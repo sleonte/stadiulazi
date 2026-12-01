@@ -194,6 +194,11 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    # Un singur job publică odată pe Pages, acesta sau cel din publica.yml; `queue: max` le ține pe toate la
+    # coadă (cu `single`, implicit, GitHub ar anula unul aflat în așteptare).
+    concurrency:
+      group: pages
+      queue: max
     timeout-minutes: 20
     permissions:
       contents: read
