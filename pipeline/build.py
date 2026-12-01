@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import open_data, texts
+from . import open_data, romania, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
@@ -1962,11 +1962,13 @@ def build_site(
     (SITE / ".well-known" / "security.txt").write_text(SECURITY_TXT.format(expires=date.today() + timedelta(days=180)))
 
     template = env.get_template("directive.html")
+    paragraphs = romania.load()
     for report in reports:
         validate_links(report, glossary)
         page = SITE / "directiva" / report.directive.celex
         page.mkdir(parents=True)
-        (page / "index.html").write_text(external_links_in_new_tab(template.render(root="../../", **_context(report, glossary, areas))))
+        (page / "index.html").write_text(external_links_in_new_tab(template.render(
+            root="../../", romania=ro_paragraph(report, "directive", paragraphs), **_context(report, glossary, areas))))
         write_open_data(report, SITE / "date")
     write_register_data(reports, SITE / "date")
 
@@ -2430,14 +2432,24 @@ def write_regulation_open_data(regulations: list[RegulationReport], out: Path) -
                              " ".join(str(x.url) for x in t.sources), r.retrieved.isoformat()])
 
 
+def ro_paragraph(report: DirectiveReport | RegulationReport, kind: str, paragraphs: dict[str, dict]) -> dict | None:
+    """Paragraful „Ce înseamnă pentru România” (content/romania.yaml), numai dacă a fost scris din datele de acum."""
+    act = report.directive if kind == "directive" else report.regulation
+    if act.celex not in paragraphs or act.summary is None:  # paragraful se sprijină pe rezumatul de pe pagină
+        return None
+    return romania.current(act.celex, kind, report.model_dump(mode="json"), paragraphs)
+
+
 def write_regulations(env: Environment, regulations: list[RegulationReport], areas: dict[str, str], retrieved: date) -> None:
     template = env.get_template("regulament.html")
     card = env.get_template("infografic-regulament.html")
+    paragraphs = romania.load()
     for report in regulations:
         validate_regulation_links(report)
         page = SITE / "regulament" / report.regulation.celex
         page.mkdir(parents=True)
-        (page / "index.html").write_text(external_links_in_new_tab(template.render(root="../../", **regulation_context(report, areas))))
+        (page / "index.html").write_text(external_links_in_new_tab(template.render(
+            root="../../", romania=ro_paragraph(report, "regulation", paragraphs), **regulation_context(report, areas))))
         (page / "infografic.html").write_text(card.render(root="../../", **regulation_card_context(report, areas)))
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)

@@ -43,6 +43,19 @@ MAX_CASES_PER_DIRECTIVE = 2000
 RETRIES = 4  # serverul închide uneori o conexiune în mijlocul verificării săptămânale (văzut la 2026-10-07)
 
 
+PRESS = "https://ec.europa.eu/commission/presscorner/detail/RO/"
+# Registrul dă uneori o adresă lipită de alta, cu „/” înlocuit de „_”:
+# „…/detail/RO/https:__ec.europa.eu_commission_presscorner_detail_EN_inf_26_1834”.
+MANGLED_PRESS = re.compile(r"https?:__ec\.europa\.eu_commission_presscorner_detail_[A-Za-z]{2}_((?:inf|memo|ip|mex)_\d+_\d+)$", re.I)
+
+
+def press_url(url: str | None) -> str | None:
+    """Adresa comunicatului, refăcută când registrul a lipit două adrese; altfel cum o dă registrul."""
+    if url and (m := MANGLED_PRESS.search(url)):
+        return PRESS + m.group(1).lower()
+    return url or None
+
+
 def _post(client: httpx.Client, body: dict) -> dict:
     for attempt in range(RETRIES):
         try:
@@ -267,7 +280,7 @@ def parse_cases(raw_ro: dict, raw_en: dict) -> list[Case]:
                     stage=stage,
                     # Comisia nu traduce fiecare tip de decizie; se arată formularea ei în engleză.
                     label_ro=d_ro["decisionType"] or f"{d_en['decisionType']} (formularea Comisiei, în engleză)",
-                    memo_url=d_ro.get("memoURL") or d_ro.get("pressReleaseURL"),
+                    memo_url=press_url(d_ro.get("memoURL") or d_ro.get("pressReleaseURL")),
                     court_case=d_en.get("normalCuriaReference") or None,
                     court_url=d_en.get("normalCuriaReferenceURL") or None,
                     withdraws_referral=back,

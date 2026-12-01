@@ -207,6 +207,11 @@ def test_a_summary_read_by_a_person_is_marked_human(tmp_path):
         content.load_auto_summaries(path)
 
 
+def test_shape_problem_word_limit():
+    text = "Prima propoziție are câteva cuvinte. A doua propoziție are și ea câteva cuvinte."
+    assert summarize.shape_problem(text) is None and summarize.shape_problem(text, 79) is None
+    assert "limita este 5" in summarize.shape_problem(text, 5)
+
 def test_one_active_reviewer_stops_before_any_summary_is_written(tmp_path):
     # content.load_auto_summaries respinge un rezumat automat cu un singur recenzent; generatorul se oprește înainte.
     agents = tmp_path / "agenti.toml"

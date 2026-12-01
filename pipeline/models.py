@@ -188,6 +188,39 @@ class Explainer(BaseModel):
     sources: Sources
 
 
+# Prescurtări după care punctul nu încheie fraza când urmează un număr, o paranteză sau o siglă: „Legea nr. 45/2023”,
+# „art. 5 alin. (2)”, „O.U.G. 57/2019”, „5 mil. EUR”. Urmate de un cuvânt cu majusculă („are 5 art. Comisia”), o încheie.
+ABBREVIATION = re.compile(r"(?:\b(?:nr|art|alin|lit|pct|mil|mld|ex|cf|resp|aprox|max|min)|(?:\b[^\W\d_]\.)+[^\W\d_])$", re.IGNORECASE)
+# Punct, semn de întrebare sau de exclamare, puncte de suspensie, eventual urmate de ghilimele sau paranteză.
+SENTENCE_MARK = re.compile(r"[.!?…][\"”»)]*")
+# Ce poate deschide fraza următoare înaintea primei litere: ghilimele, paranteză, linie de dialog.
+OPENING = re.compile(r"\s+[„\"«(–—-]*\s*")
+
+
+def sentence_count(text: str) -> int:
+    """Frazele unui text: un semn de sfârșit urmat de sfârșitul textului sau, după spațiu, de o frază nouă (literă
+    mare, cifră sau un nume ca „eCall”). Literă mică după punct („S.A. depune”, „O.U.G. nr. 5”) nu începe frază."""
+    text, n = text.strip(), 0
+    for m in SENTENCE_MARK.finditer(text):
+        rest = text[m.end():]
+        if not rest:
+            n += 1
+            continue
+        if not (o := OPENING.match(rest)) or o.end() == len(rest):
+            continue
+        word = re.match(r"\w+", rest[o.end():])
+        if not word:
+            continue
+        w = word.group()
+        starts = w[0].isupper() or w[0].isdigit() or any(c.isupper() for c in w[1:])
+        if starts and text[m.start()] == "." and ABBREVIATION.search(text[:m.start()]):
+            # după prescurtare: un număr o continuă („nr. 5”), o siglă la fel („mil. EUR”); „A”, „O” sau un cuvânt
+            # obișnuit cu majusculă încep fraza următoare
+            starts = w[0].isupper() and (len(w) == 1 or not w.isupper())
+        n += starts
+    return n
+
+
 class Summary(Explainer):
     # "human": scris de mână și verificat de un om (content/directives.yaml). "auto": scris de un model
     # din sinteza oficială EUR-Lex sau din textul directivei și verificat afirmație cu afirmație de două
@@ -206,7 +239,7 @@ class Summary(Explainer):
     @field_validator("text")
     @classmethod
     def two_or_three_sentences(cls, v: str) -> str:
-        n = len(re.findall(r"[.!?](\s|$)", v.strip()))
+        n = sentence_count(v)
         if not 2 <= n <= 3:
             raise ValueError(f"un rezumat are 2-3 fraze, acesta are {n}")
         return v

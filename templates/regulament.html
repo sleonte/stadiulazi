@@ -85,6 +85,13 @@
   {% endif %}
 </section>
 
+{% if romania is defined and romania %}
+<section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
+  <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
+  <p class="ro-impact-note"><strong>Scris automat</strong> numai din datele acestei fișe. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, două modele AI independente au confirmat fiecare afirmație pe baza acestor date. Nu a fost citit încă de un om.</p>
+  <p class="ro-impact-text">{{ romania.text }}</p>
+</section>
+{% endif %}
 <nav class="file-nav" aria-label="În această fișă">
   <a href="#eu-h">Statele membre</a>
   <a href="#dl-h">Termene</a>
