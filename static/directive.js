@@ -23,7 +23,7 @@
   var panels = Array.prototype.slice.call(wrap.querySelectorAll(".spanel"));
   var tiles = Array.prototype.slice.call(map.querySelectorAll(".tile"));
   var byCode = {}; panels.forEach(function (p, i) { byCode[p.dataset.c] = i; });
-  var phone = window.matchMedia("(max-width: 760px)");
+  var phone = window.matchMedia("(max-width: 760px)");  // același prag ca foaia din style.css
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var current = null, opener = null;
   document.documentElement.classList.add("has-picker");
@@ -54,7 +54,7 @@
     if (focus !== null) history.replaceState(null, "", "#stat-" + code);
     var panel = panels[byCode[code]];
     if (phone.matches) { if (focus) openSheet(); }
-    else if (focus !== false) {
+    else if (focus) {  // la încărcare (focus null), pagina rămâne sus: răspunsul e sub titlu (D-005)
       var top = panel.getBoundingClientRect().top;
       if (top < 0 || top > window.innerHeight * 0.6) panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
@@ -97,6 +97,7 @@
 
   map.addEventListener("click", function (e) {
     var t = e.target.closest(".tile"); if (!t) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;  // filă nouă: a browserului
     e.preventDefault();
     opener = t;
     show(t.dataset.c, phone.matches || e.detail === 0);
@@ -104,6 +105,13 @@
 
   // ---- Legenda stadiilor: estompează fiecare stat din afara stadiului ----
   var key = document.getElementById("stage-key"), keyStage = null;
+  // Fără script, legenda e text; cu script, fiecare rând devine un buton care estompează celelalte stadii.
+  Array.prototype.forEach.call(key.querySelectorAll("span.k[data-stage]"), function (k) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.stage = k.dataset.stage; b.setAttribute("aria-pressed", "false");
+    while (k.firstChild) b.appendChild(k.firstChild);
+    k.parentNode.replaceChild(b, k);
+  });
   key.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-stage]"); if (!b) return;
     keyStage = keyStage === b.dataset.stage ? null : b.dataset.stage;
@@ -111,15 +119,41 @@
     tiles.forEach(function (t) { t.classList.toggle("dim", !!keyStage && t.dataset.stage !== keyStage); });
   });
 
-  // ---- Legături spre sertare închise: definiția unui stadiu, actele notificate ale unui stat ----
-  function follow(hash) {
+  // ---- Legături spre sertare închise: definiția unui stadiu, actele notificate ale unui stat, tabelul pe state ----
+  // click: true când cititorul a ales legătura în pagină (atunci panoul statului se arată și primește focusul);
+  // la încărcarea unei adrese cu fragment, derularea o face browserul.
+  function reveal(el) {
+    if (phone.matches) openSheet();
+    var det = el.closest("details"); if (det) det.open = true;
+    el.scrollIntoView({ block: "start" });
+  }
+  function follow(hash, click) {
     var m = /^#(stat|masuri)-([A-Z]{2})$/.exec(hash);
     if (m) {
-      show(m[2], false);
+      show(m[2], m[1] === "stat" && click ? true : false);
       if (m[1] === "masuri") {
         var d = document.getElementById("masuri-" + m[2]);
-        if (d) { if (phone.matches) openSheet(); d.open = true; history.replaceState(null, "", hash); d.scrollIntoView({ block: "start" }); }
+        if (d) { reveal(d); history.replaceState(null, "", hash); if (click) d.querySelector("summary").focus({ preventScroll: true }); }
       }
+      return true;
+    }
+    if (hash === "#acte-mo") {  // stă în panoul României, ascuns când e ales alt stat
+      var a = document.getElementById("acte-mo");
+      if (a) {
+        show("RO", false); reveal(a); history.replaceState(null, "", hash);
+        if (click) { var h = a.querySelector("h4") || a; h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      }
+      return true;
+    }
+    if (hash === "#tabel-state") {
+      var t = document.getElementById("tabel-state");
+      if (!t) return false;
+      t.open = true;
+      if (!click) return false;  // la încărcare, saltul îl face browserul
+      closeSheet(false);
+      history.pushState(null, "", hash);
+      t.scrollIntoView({ block: "start" });
+      t.querySelector("summary").focus({ preventScroll: true });
       return true;
     }
     if (/^#stadiu-[a-z_]+$/.test(hash)) {
@@ -131,9 +165,11 @@
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a || map.contains(a)) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var href = a.getAttribute("href");
     if (/^#stadiu-/.test(href)) closeSheet(false);
-    if (follow(href)) {
+    if (follow(href, true)) {
+      if (wrap.classList.contains("is-sheet")) opener = a;  // la închiderea foii, focusul revine la legătură
       e.preventDefault();
       if (/^#stadiu-/.test(href)) {
         history.pushState(null, "", href);

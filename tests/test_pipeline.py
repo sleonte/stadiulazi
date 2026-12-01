@@ -1490,8 +1490,8 @@ def test_pending_tile_counts_add_up():
 
 
 def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
-    """Răspunsul vine înaintea rezumatului (pe telefon, secțiunea celor 27 de state începe cam cu un ecran mai jos) și
-    nu se mai spune o dată deasupra hărții: o propoziție, stadiul României și câte state îl au."""
+    """Răspunsul vine înaintea rezumatului, o propoziție: stadiul României și câte state îl au. D-005 o reia, la fel,
+    la începutul secțiunii celor 27 de state (cronologia o desparte acum de antet), cu legătura spre tabel."""
     glossary = content.load_glossary(CONTENT / "glossary.yaml")
     report = _home_report(raw, statuses)
     html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
@@ -1501,14 +1501,120 @@ def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
     ro = statuses["RO"]
     peers = sum(s.stage == ro.stage for s in statuses.values()) - 1
     assert peers > 0 and sentence == f"România: {ro.stage_label_ro}, împreună cu încă {build.cate(peers, 'stat', 'state')}."
-    assert '<p class="prose">Apasă un stat pe hartă' in html and '<p class="prose">România:' not in html
+    eu = html[html.index('id="eu-h"'):html.index('<section', html.index('id="eu-h"'))]
+    prose = re.sub(r"<[^>]+>", "", re.search(r'<p class="prose">(.*?)</p>', eu, re.S)[1])
+    assert prose.startswith(sentence[:-1] + ". Apasă un stat pe hartă") and 'href="#tabel-state"' in eu
+    assert 'id="tabel-state"' in eu  # tabelul pe state stă în secțiunea celor 27, nu în „Despre date”
     # Singură la stadiul ei: cealaltă formulare, tot o propoziție.
     alone = report.model_copy(update={"statuses": [s if s.country == "RO" else s.model_copy(update={"stage": Stage.not_due})
                                                     for s in report.statuses]})
     assert ro.stage != Stage.not_due  # datele de test: România are o procedură deschisă, celelalte sunt mutate în altă parte
     html = build._env().get_template("directive.html").render(root="../../", **build._context(alone, glossary, {}))
     sentence = re.sub(r"<[^>]+>", "", re.search(r'<p class="ro-now">(.*?)</p>', html, re.S)[1])
-    assert sentence == f"România: {ro.stage_label_ro}, singurul stat în această situație."
+    assert sentence == f"România: {ro.stage_label_ro}, singurul stat în acest stadiu."
+    assert "singurul stat în acest stadiu. Apasă" in re.sub(r"<[^>]+>", "", html)
+
+
+def test_lead_case_is_the_case_that_gives_the_stage():
+    """status.lead_case: aceeași procedură pentru stadiu (country_status) și pentru dovada din panoul României."""
+    from pipeline.status import lead_case
+    deadline = date(2020, 1, 1)
+
+    def case(n, active, *decs, stage=Stage.formal_notice):
+        return Case(number=f"INFR(20{n:02d})0001", country="RO", title="t", active=active, kind=CaseKind.non_communication,
+                    kind_ro="x", stage=stage, decisions=[Decision(date=d, stage=st, label_ro=label) for d, st, label in decs])
+    fn = (Stage.formal_notice, "Punere în întârziere, art. 258 TFUE")
+    closed = (Stage.case_closed, "Clasarea cauzei")
+    # Două proceduri închise în aceeași zi: contează numai cea deschisă după termenul principal.
+    before = case(18, False, (date(2018, 1, 1), *fn), (date(2021, 5, 1), *closed), stage=Stage.case_closed)
+    after = case(20, False, (date(2020, 3, 1), *fn), (date(2021, 5, 1), *closed), stage=Stage.case_closed)
+    assert lead_case([before, after], deadline) is after and lead_case([after, before], deadline) is after
+    assert lead_case([before], deadline) is None and lead_case([after], None) is None
+    # O procedură deschisă fără decizii stabilește stadiul și o arată și panoul.
+    bare = case(21, True)
+    assert lead_case([after, bare], deadline) is bare
+    # Mai multe deschise: cea mai avansată.
+    ro_ = case(22, True, (date(2022, 1, 1), *fn), (date(2022, 6, 1), Stage.reasoned_opinion, "Aviz motivat, art. 258 TFUE"),
+               stage=Stage.reasoned_opinion)
+    assert lead_case([bare, ro_, case(23, True, (date(2023, 1, 1), *fn))], deadline) is ro_
+
+
+def test_directive_file_panel_timeline_and_drawers(raw, statuses):
+    """D-005 B: panoul spune eticheta reală a ultimei decizii (o retragere nu e o clasare), fiecare decizie de pe axă
+    trimite la fișa cauzei, iar o procedură închisă care nu dă stadiul stă în sertarul ei, nu pe axă."""
+    from pipeline.models import DirectiveReport
+    from pipeline.status import country_status
+    from pipeline.themis import PUBLIC_CASE
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    d = make_directive(ENTRY, raw, DAY)
+    assert d.main_deadline == date(2025, 11, 20)
+
+    def case(number, *decs):
+        return Case(number=number, country="RO", title="t", active=False, kind=CaseKind.non_communication, kind_ro="x",
+                    stage=Stage.case_closed, decisions=[Decision(date=dd, stage=st, label_ro=label) for dd, st, label in decs])
+    lead = case("INFR(2025)0101", (date(2026, 1, 28), Stage.formal_notice, "Punere în întârziere, art. 258 TFUE"),
+                (date(2026, 6, 1), Stage.reasoned_opinion, "Desistare"))
+    other = case("INFR(2025)0102", (date(2026, 1, 29), Stage.formal_notice, "Punere în întârziere, art. 258 TFUE"),
+                 (date(2026, 3, 1), Stage.case_closed, "Clasarea cauzei"))
+    ro = country_status(d, "RO", [], [lead, other], DAY)
+    assert ro.stage == Stage.case_closed and ro.stage_date == date(2026, 6, 1)
+    rep = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+    ctx = build._context(rep, glossary, {})
+    assert ctx["ro_lead"] is not None and ctx["ro_lead"].number == lead.number
+    assert [c.number for c, _, _ in ctx["closed_cases"]] == [other.number]
+    html = build._env().get_template("directive.html").render(root="../../", **ctx)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html))
+    assert "Clasarea din" not in text
+    assert "Procedură închisă. Ultima decizie în registrul Comisiei: Desistare, 1 iunie 2026" in text
+    assert f'href="{escape(PUBLIC_CASE.format(number=lead.number))}">{lead.number} în registrul Comisiei' in html
+    # Axa: deciziile procedurii care dă stadiul, fiecare cu legătura spre fișa cauzei; retragerea nu e o etichetă de stadiu.
+    axis = _timeline_axis(html)
+    assert axis.count(f'href="{escape(PUBLIC_CASE.format(number=lead.number))}">{lead.number}</a>') == 2
+    assert other.number not in axis
+    assert '<span class="cal-dec">Desistare</span>' in axis and "procedura s-a închis" in axis
+    # Sertarul: cealaltă procedură, cu toate deciziile ei și fișa din registru.
+    drawer = html[html.index('class="closed-cases"'):html.index('</section>', html.index('class="closed-cases"'))]
+    assert "Altă procedură, închisă" in drawer and "Proceduri anterioare" not in html
+    assert drawer.count("Punere în întârziere, art. 258 TFUE") == 1 and "Clasarea cauzei" in drawer
+    assert f"Fișa cauzei {other.number} în registrul Comisiei" in drawer
+    # Ordinea fișei (D-005 B).
+    order = ['class="back-link"', 'id="h-title"', 'id="h-ro-status"', 'class="file-facts"', 'class="file-nav"',
+             'id="tl-h"', 'id="eu-h"', 'id="tabel-state"', 'id="share-h"', 'id="about-h"']
+    assert [html.index(x) for x in order] == sorted(html.index(x) for x in order)
+
+
+def test_decision_and_court_labels_on_the_timeline():
+    """Eticheta trimite la definiția stadiului numai când decizia este trecerea în el; o ordonanță e numită ordonanță."""
+    from pipeline.models import CourtRuling
+    lab = lambda label, st=Stage.reasoned_opinion: build.stage_decision(Decision(date=DAY, stage=st, label_ro=label))  # noqa: E731
+    assert lab("Aviz motivat, art. 258 TFUE") and lab("A doua punere în întârziere suplimentară, art. 258 TFUE")
+    assert lab("Punere în întârziere, art. 260 TFUE", Stage.fines) and lab("Clasarea cauzei", Stage.case_closed)
+    assert not lab("Desistare") and not lab("Referral to Court Art. 258-260(3) TFEU Deferral (formularea Comisiei, în engleză)")
+    assert not lab("Adaptarea sancțiunilor financiare", Stage.referred) and not lab("Partial withdrawal", Stage.referred)
+    src = [Source(label="x", url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62022CO0069", retrieved=DAY)]
+    order = CourtRuling(celex="62022CO0069", kind="order", date=DAY, ecli=None, outcome_ro=None, operative_ro=[],
+                        sanctions_ro=[], sources=src)
+    assert build.court_title(order, "C-69/22") == "Ordonanța Curții de Justiție, cauza C-69/22"
+    assert build.court_title(order.model_copy(update={"kind": "judgment"}), "C-69/22").startswith("Hotărârea")
+
+
+def _timeline_axis(html):
+    """Axa cronologiei, fără sertarele procedurilor închise: de la lista ei până la sertare sau la sfârșitul secțiunii
+    (listele imbricate, ca dispozitivul unei hotărâri, rămân înăuntru)."""
+    start = html.index('<ol class="cal')
+    ends = [html.index(x, start) for x in ('class="closed-cases"', '</section>') if x in html[start:]]
+    return html[start:min(ends)]
+
+
+def test_court_ruling_appears_once_on_the_timeline(raw, statuses):
+    """Hotărârea Curții dintr-o procedură a României stă o singură dată pe axă, cu legătura spre fișa cauzei Comisiei."""
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+    axis = _timeline_axis(html)
+    assert axis.count("Hotărârea Curții de Justiție, cauza C-1/26") == 1
+    row = axis[axis.index("Hotărârea Curții de Justiție, cauza C-1/26"):]
+    assert f">{case.number}</a>" in row[:row.index("</li>")]
 
 
 def test_withdrawn_referral_reads_as_withdrawn_on_the_directive_page(raw, statuses):
