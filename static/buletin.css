@@ -430,10 +430,14 @@ a { color: var(--accent); }
 .ledger-head, .ledger-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(9.2rem, .93fr) minmax(6.6rem, .6fr) minmax(4.5rem, .44fr); gap: .6rem 1.25rem; align-items: baseline; padding: .8rem .2rem; border-bottom: 1px solid var(--rule); }
 .ledger-head { margin-top: .4rem; padding-block: .4rem; border-bottom: 0; color: var(--muted); font-size: .76rem; font-weight: 710; }
 .ledger-row[hidden] { display: none; }
-.ledger-name > a { display: inline-block; color: var(--ink); font: 700 1.2rem/1.3 var(--serif); letter-spacing: -.01em; text-decoration-color: var(--rule); text-wrap: pretty; }
+/* Titlul rămâne în linie, nu inline-block: un inline-block are linia de bază pe ultimul rând, iar rândul grilei
+   aliniat la linia de bază îl împingea în sus, peste rândul de deasupra (văzut în Safari la titlurile pe trei-cinci rânduri).
+   Așa, celelalte coloane se aliniază cu primul rând al titlului. */
+.ledger-name { line-height: 1.3; text-wrap: pretty; }
+.ledger-name > a { display: inline; color: var(--ink); font: 700 1.2rem/1.3 var(--serif); letter-spacing: -.01em; text-decoration-color: var(--rule); }
 .ledger-name > a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .ledger-name > a.is-long { font-size: 1rem; font-weight: 600; }  /* un nume lung, niciodată tăiat, într-o literă mai mică */
-.ledger-row small { display: block; margin-top: .28rem; color: var(--muted); font-size: .76rem; }
+.ledger-row small { display: block; margin-top: .28rem; color: var(--muted); font-size: .76rem; line-height: 1.55; }
 .ledger-row time { display: block; font-size: .8rem; font-weight: 600; }
 .eu-number { font-size: .86rem; font-weight: 650; }
 .reg-aside { margin-top: 1.5rem; }
