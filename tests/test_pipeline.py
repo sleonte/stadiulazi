@@ -1732,10 +1732,31 @@ def test_auto_summaries_load_and_reject_bad_entries(tmp_path):
     s = content.load_auto_summaries(f)["32023L2225"]
     assert s.reviewed == "auto" and s.basis == "sinteza" and s.checked == date(2026, 11, 1)
     for bad, why in (([AUTO, AUTO], "de două ori"), ([{**AUTO, "sources": []}], "nu are sursă"),
-                     ([{k: v for k, v in AUTO.items() if k != "basis"}], "nu are basis")):
+                     ([{k: v for k, v in AUTO.items() if k != "basis"}], "nu are basis"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2"]}], "cel puțin doi recenzenți"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", "Fable 5.2"]}], "de două ori"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", " Fable 5.2 "]}], "de două ori"),
+                     ([{**AUTO, "reviewers": False}], "listă de nume"),
+                     ([{**AUTO, "reviewers": []}], "cel puțin doi recenzenți"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", ""]}], "listă de nume"),
+                     ([{**AUTO, "reviewed": "om", "reviewers": ["Fable 5.2", "GPT-6.2 Astra"]}], "citit de un om")):
         f.write_text(yaml.safe_dump(bad))
         with pytest.raises(ValueError, match=why):
             content.load_auto_summaries(f)
+
+
+def test_summary_note_counts_its_own_reviewers(tmp_path):
+    """„Verificat de N modele AI”: N vine din recenzenții fiecărui rezumat; cele mai vechi, fără listă, au avut doi."""
+    f = tmp_path / "summaries.yaml"
+    f.write_text(yaml.safe_dump([AUTO]))
+    assert content.load_auto_summaries(f)["32023L2225"].reviewer_count == 2
+    f.write_text(yaml.safe_dump([{**AUTO, "reviewers": ["Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]}]))
+    three = content.load_auto_summaries(f)["32023L2225"]
+    assert three.reviewer_count == 3 and three.reviewers[0] == "Fable 5.2"
+    assert [build.number_word_f(n) for n in (2, 3, 7)] == ["două", "trei", "7"]
+    for name in ("directive.html", "regulament.html"):
+        src = (CONTENT.parent / "templates" / name).read_text()
+        assert "verificat de două modele" not in src and "reviewer_count | in_litere }} modele AI" in src, name
 
 
 def test_the_content_files_no_other_test_opens_load():

@@ -87,7 +87,7 @@
   {% if d.summary %}
   <p class="lead">{{ d.summary.text }}</p>
   {% if d.summary.reviewed == "auto" %}
-  <p class="src-line">Rezumat scris automat după {{ src_links(d.summary.sources) }} și verificat de două modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ d.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
+  <p class="src-line">Rezumat scris automat după {{ src_links(d.summary.sources) }} și verificat de {{ d.summary.reviewer_count | in_litere }} modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ d.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
   {% else %}
   <p class="src-line">Rezumat după {{ src_links(d.summary.sources) }}, verificat la {{ d.summary.checked | date_ro }}.</p>
   {% endif %}

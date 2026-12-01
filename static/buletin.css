@@ -23,7 +23,7 @@
 }
 /* Întunecat: ales în antet (data-theme, pus de js.js înainte de desenare) sau „Sistem” pe un dispozitiv în modul
    întunecat. Regulile cu :has() (alegerea fără script) sunt separate, ca un browser fără :has() să le sară numai pe
-   ele, și aduc și tokenurile vechi pe care style.css le schimbă după temă (stadiile, --dim), ca paginile nerefăcute
+   ele, și aduc și tokenul vechi pe care style.css îl schimbă după temă (--dim), ca paginile nerefăcute
    să urmeze și ele alegerea făcută fără script. */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -42,16 +42,12 @@
   --paper: #211a17; --ink: #f8eadc; --muted: #cfb9a9; --rule: #685247; --wash: #392a24; --accent: #f39b84;
   --brick: #842f23; --brick-rule: #bc7566; --bar: #51271e; --soft: #51332a; --strong-rule: #a68070;
   --dim: 0.28;
-  --st-not_due: #34404f; --st-due_no_action: #48443d; --st-case_closed: #3d7666; --st-formal_notice: #c39d3a;
-  --st-reasoned_opinion: #c97832; --st-referred: #b5532f; --st-fines: #a53a3a; --st-ink: #ffffff; --st-ink-warm: #10151c;
 }
 :root:has(#tema-light:checked) {
   color-scheme: light;
   --paper: #f7f2e8; --ink: #251c17; --muted: #66574e; --rule: #cdbeb0; --wash: #eee4d4; --accent: #a13622;
   --brick: #9d3222; --brick-rule: #cf8a78; --bar: #743022; --soft: #ead4c4; --strong-rule: #9a8172;
   --dim: 0.2;
-  --st-not_due: #dde4ed; --st-due_no_action: #e2ded6; --st-case_closed: #a6cdbf; --st-formal_notice: #f1cd5f;
-  --st-reasoned_opinion: #e68f3a; --st-referred: #b44d2a; --st-fines: #8c2828; --st-ink: #121c28; --st-ink-warm: #121c28;
 }
 
 /* Compatibilitate: numele vechi trimit la tokenurile noi, în ambele teme (specificitatea întrece regulile din style.css). */
@@ -526,31 +522,32 @@ main section[aria-labelledby] > h2 { font-family: var(--serif); font-weight: 700
 .states-drawer .stage, .spanel .stage, .cal .stage, .glossary .stage { text-decoration: none; }
 a.stage:hover { text-decoration: underline; }
 
-/* Stadiile pe hartă, în legendă și în cronologie: tonuri ale hârtiei pentru „fără procedură”, ale cărămizii pentru
-   procedurile deschise, tot mai închise pe măsură ce procedura înaintează; textul și forma spun și ele stadiul. */
-.atlas, .cal, .stage-key, .closed-cases {
+/* Stadiile: tonuri ale hârtiei pentru „fără procedură”, ale cărămizii pentru procedurile deschise, tot mai închise pe
+   măsură ce procedura înaintează; textul și forma spun și ele stadiul. Pe toate paginile site-ului (planșele de
+   distribuit au paleta lor, în infografic.css). Specificitatea întrece tokenurile vechi din style.css, în ambele teme. */
+:root:root:root {
   --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
   --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
   --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;
 }
-:root[data-theme="dark"] :is(.atlas, .cal, .stage-key, .closed-cases) {
+:root:root:root[data-theme="dark"] {
   --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
   --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
   --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.atlas, .cal, .stage-key, .closed-cases) {
+  :root:root:root:not([data-theme="light"]) {
     --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
     --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
     --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
   }
 }
-:root:has(#tema-dark:checked) :is(.atlas, .cal, .stage-key, .closed-cases) {
+:root:root:root:has(#tema-dark:checked) {
   --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
   --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
   --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
 }
-:root:has(#tema-light:checked) :is(.atlas, .cal, .stage-key, .closed-cases) {  /* „Luminos” ales fără script, pe un sistem întunecat */
+:root:root:root:has(#tema-light:checked) {  /* „Luminos” ales fără script, pe un sistem întunecat */
   --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
   --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
   --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;

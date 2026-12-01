@@ -424,3 +424,11 @@ def test_a_false_boolean_is_written_nu_in_the_regulation_csvs(full_reports, tmp_
         head, rows = _cells(tmp_path / name)
         assert rows and all(row[head.index(c)] == "nu" for row in rows for c in columns), name
         assert not {"True", "False"} & {cell for row in rows for cell in row}, name
+
+
+def test_summary_reviewers_are_published_as_recenzenti(full_reports):
+    report = full_reports[0].model_copy(deep=True)
+    report.directive.summary = report.directive.summary.model_copy(update={"reviewers": ["Fable 5.2", "gpt-6.2-astra"]})
+    published = open_data.published(report)
+    directive = published[open_data.FIELD_RO[(DirectiveReport, "directive")]]
+    assert directive["rezumat"]["recenzenti"] == ["Fable 5.2", "gpt-6.2-astra"]

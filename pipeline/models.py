@@ -195,6 +195,13 @@ class Summary(Explainer):
     # din 2026-11-01; de la 2026-12-01, trei, prin pipeline/summarize.py); pagina spune în care dintre cele două feluri a fost scris rezumatul.
     reviewed: Literal["human", "auto"] = "human"
     basis: Literal["sinteza", "text"] = "sinteza"  # din ce a fost scris
+    # Modelele-recenzent care au aprobat un rezumat "auto" (summarize.py le scrie de la 2026-12-01). Lipsesc la cele
+    # mai vechi, verificate de două modele; pagina spune câte au fost (`reviewer_count`), nu un număr scris de mână.
+    reviewers: list[str] = []
+
+    @property
+    def reviewer_count(self) -> int:
+        return len(self.reviewers) or 2
 
     @field_validator("text")
     @classmethod

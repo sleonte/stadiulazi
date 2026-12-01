@@ -56,8 +56,18 @@ def load_auto_summaries(path: Path) -> dict[str, Summary]:
         if s.get("reviewed", "auto") not in ("auto", "om"):
             raise ValueError(f"{s['celex']}: reviewed este „om” sau lipsește, nu {s['reviewed']!r}")
         reviewed = "human" if s.get("reviewed") == "om" else "auto"
+        reviewers = s.get("reviewers", [])
+        if not isinstance(reviewers, list) or not all(isinstance(r, str) and r.strip() for r in reviewers):
+            raise ValueError(f"{s['celex']}: reviewers este o listă de nume, nu {reviewers!r}")
+        reviewers = [r.strip() for r in reviewers]
+        if len(set(reviewers)) != len(reviewers):
+            raise ValueError(f"{s['celex']}: un recenzent apare de două ori în {reviewers}")
+        if reviewed == "human" and reviewers:
+            raise ValueError(f"{s['celex']}: un rezumat citit de un om nu are recenzenți-model")
+        if reviewed == "auto" and "reviewers" in s and len(reviewers) < 2:
+            raise ValueError(f"{s['celex']}: un rezumat automat are cel puțin doi recenzenți, nu {len(reviewers)}")
         out[s["celex"]] = Summary(text=s["text"], checked=s["checked"], reviewed=reviewed, basis=s["basis"],
-                                  sources=_sources(s["sources"], s["checked"]))
+                                  reviewers=reviewers, sources=_sources(s["sources"], s["checked"]))
     return out
 
 
