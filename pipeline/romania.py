@@ -68,12 +68,19 @@ def mae_claim(c: dict) -> dict | None:
             "listed": m.get("latest_edition") in (None, m.get("edition"))}
 
 
+PRESS_REF = re.compile(r"(?<![a-z])((?:inf|memo|ip|mex)_\d+_\d+)/?$", re.I)
+
+
+def press_ref(url: str | None) -> str | None:
+    """Referința comunicatului din adresa lui („inf_26_1834”), oricum ar fi scrisă adresa; aceeași pentru material
+    (pipeline/impact.py, care îl preia după referință) și pentru amprentă."""
+    m = PRESS_REF.search(url or "")
+    return m.group(1).lower() if m else None
+
+
 def press_key(url: str | None) -> str | None:
     """Comunicatul citat de material (numai cel al ultimei decizii), după referința lui, nu după forma adresei."""
-    if not url:
-        return None
-    m = re.search(r"((?:inf|memo|ip)_\d+_\d+)/?$", url, re.I)
-    return m.group(1).lower() if m else url.lower()
+    return press_ref(url) or (url.lower() if url else None)
 
 
 def facts(kind: str, d: dict) -> dict:
@@ -109,18 +116,28 @@ def fingerprint(kind: str, d: dict) -> str:
 
 
 FINGERPRINT = re.compile(r"[0-9a-f]{16}")
+CELEX = re.compile(r"[0-9A-Z()]+")
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def load(path: Path = FILE) -> dict[str, dict]:
     if not path.exists():
         return {}
     out: dict[str, dict] = {}
-    for i, e in enumerate(yaml.safe_load(path.read_text()) or [], 1):
+    entries = yaml.safe_load(path.read_text())
+    if entries is None:
+        return out
+    if not isinstance(entries, list):
+        raise ValueError(f"{path.name}: nu este o listă de intrări celex/text/checked/fingerprint/reviewers")
+    for i, e in enumerate(entries, 1):
         where = f"{path.name}, intrarea {i}" + (f" ({e.get('celex')})" if isinstance(e, dict) else "")
         if not isinstance(e, dict):
             raise ValueError(f"{where}: nu este o intrare celex/text/checked/fingerprint/reviewers")
-        if missing := [k for k in ("celex", "text", "checked", "fingerprint", "reviewers") if not e.get(k)]:
+        if missing := [k for k in ("celex", "text", "checked", "fingerprint", "reviewers")
+                       if not e.get(k) or (isinstance(e[k], str) and not e[k].strip())]:
             raise ValueError(f"{where}: lipsește {', '.join(missing)}")
+        if not isinstance(e["celex"], str) or not CELEX.fullmatch(e["celex"]):
+            raise ValueError(f"{where}: celex nu este un număr CELEX: {e['celex']!r}")
         if e["celex"] in out:
             raise ValueError(f"{where}: apare de două ori")
         if not isinstance(e["text"], str):
@@ -129,7 +146,8 @@ def load(path: Path = FILE) -> dict[str, dict]:
             raise ValueError(f"{where}: fingerprint are 16 caractere hexazecimale, între ghilimele")
         if not isinstance(e["reviewers"], list) or not all(isinstance(r, str) and r for r in e["reviewers"]):
             raise ValueError(f"{where}: reviewers este o listă de nume")
-        if isinstance(e["checked"], datetime) or not isinstance(e["checked"], date | str):
+        if isinstance(e["checked"], datetime) or not isinstance(e["checked"], date | str) or (
+                isinstance(e["checked"], str) and not ISO_DATE.fullmatch(e["checked"])):
             raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}")
         try:
             e["checked"] = e["checked"] if isinstance(e["checked"], date) else date.fromisoformat(e["checked"])

@@ -3402,7 +3402,8 @@ def test_romania_write_replaces_entries_in_one_move(tmp_path, monkeypatch, raw):
         impact.write([res], {"32023R1804": d}, date(2026, 12, 1), [reviewer])
     loaded = romania.load(romania.FILE)
     assert list(loaded) == ["32023R1804"] and "fără legi naționale" in loaded["32023R1804"]["text"]
-    assert romania.FILE.read_text().startswith("# antet") and not romania.FILE.with_suffix(".yaml.tmp").exists()
+    assert romania.FILE.read_text().startswith("# antet") and list(tmp_path.iterdir()) == [romania.FILE]
+    assert romania.FILE.stat().st_mode & 0o777 == 0o644
     assert build.ro_paragraph(report, "regulation", loaded)
     # o copie care nu s-ar încărca nu înlocuiește fișierul și nu rămâne pe disc
     before = romania.FILE.read_text()
@@ -3417,7 +3418,8 @@ def test_report_survives_malformed_verdicts():
     res = summarize.Result(summarize.Act("X", "directive", "Directiva X", "x"), text="a",
                            rounds=[{"text": "a", "verdicts": {"Astra": "nu știu", "Fable": {"claims": ["ok"], "pass": True}}}])
     rep = summarize.report([res], [], date(2026, 12, 1))
-    assert "Astra: răspuns cu formă neașteptată" in rep and "Fable:" in rep
+    assert "- Astra: răspuns cu formă neașteptată: nu știu" in rep
+    assert "- Fable: răspuns cu formă neașteptată\n  - ?: ok ()" in rep
 
 
 def test_sentence_count():
@@ -3426,11 +3428,32 @@ def test_sentence_count():
     assert sentence_count("România a comunicat Legea nr. 72/2013. Comisia citează art. 5 alin. (2). Atât.") == 3
     assert sentence_count("A zis „nu.” Apoi a plecat.") == 2
     assert sentence_count("Sistemul e unic. eCall transmite date.") == 2
+    # sigle și prescurtări urmate de număr sau de siglă nu încheie fraza; urmate de un cuvânt cu majusculă, da
+    assert sentence_count("România a adoptat O.U.G. nr. 57/2019. Comisia a decis.") == 2
+    assert sentence_count("O.U.G. 12/2020 a fost adoptată. Atât.") == 2
+    assert sentence_count("Costă 5 mil. EUR. Atât.") == 2
+    assert sentence_count("Doar o frază cu H.G. 5/2020.") == 1
+    assert sentence_count("Legea are 5 art. Comisia a decis. Atât.") == 3
+    # o frază care începe cu linie de dialog sau cu o majusculă din altă limbă
+    assert sentence_count("Prima. – A doua.") == 2
+    assert sentence_count("Prima. Übung e aici.") == 2
+
+
+def test_press_reference_same_for_material_and_fingerprint():
+    from pipeline import impact, romania, themis
+    mangled = "https://ec.europa.eu/commission/presscorner/detail/RO/https:__ec.europa.eu_commission_presscorner_detail_EN_inf_26_1834"
+    for url in ("https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_1834",
+                "https://ec.europa.eu/commission/presscorner/detail/RO/INF_26_1834/", mangled):
+        assert impact.press_reference(url) == "INF/26/1834" and romania.press_key(url) == "inf_26_1834"
+    assert themis.press_url(mangled) == "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834"
+    assert themis.press_url("https://ec.europa.eu/commission/presscorner/detail/ro/ip_24_1") == \
+        "https://ec.europa.eu/commission/presscorner/detail/ro/ip_24_1"
+    assert themis.press_url("") is None and romania.press_key("https://x.eu/altceva") == "https://x.eu/altceva"
 
 
 def test_romania_file_loads(tmp_path):
     from pipeline import romania
-    assert all(e["fingerprint"] and e["text"] for e in romania.load().values())
+    assert romania.load() and all(e["fingerprint"] and e["text"] for e in romania.load().values())
     bad = tmp_path / "r.yaml"
     good = "- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: '0123456789abcdef'\n  reviewers: [Fable]\n"
     bad.write_text(good)
@@ -3438,9 +3461,16 @@ def test_romania_file_loads(tmp_path):
     for old, new, message in (("2026-12-01", "ieri", "checked nu este o dată"),
                               ("2026-12-01", "2026-12-01 10:00:00", "checked nu este o dată"),
                               ("'0123456789abcdef'", "1234", "între ghilimele"), ("'0123456789abcdef'", "'ab'", "16 caractere"),
+                              ("2026-12-01", "'20261201'", "checked nu este o dată"),
+                              ("celex: X", "celex: 32023", "celex nu este"), ("celex: X", "celex: [X]", "celex nu este"),
+                              ("text: a", "text: '  '", "lipsește text"),
                               ("[Fable]", "Fable", "listă de nume"), ("- celex: X\n", "- \n", "lipsește celex")):
         bad.write_text(good.replace(old, new))
         with pytest.raises(ValueError, match=message):
+            romania.load(bad)
+    for top in ("false\n", "celex: X\n", "un text\n"):
+        bad.write_text(top)
+        with pytest.raises(ValueError, match="r.yaml: nu este o listă"):
             romania.load(bad)
     bad.write_text("- doar un text\n")
     with pytest.raises(ValueError, match="r.yaml, intrarea 1: nu este o intrare"):

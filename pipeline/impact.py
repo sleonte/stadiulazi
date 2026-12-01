@@ -51,8 +51,8 @@ def glossary_notes(kind: str, ro: dict) -> str:
 
 
 def press_reference(url: str) -> str | None:
-    m = re.search(r"/((?:inf|memo|ip)_\d+_\d+)$", url, re.I)
-    return m.group(1).upper().replace("_", "/") if m else None
+    ref = romania.press_ref(url)
+    return ref.upper().replace("_", "/") if ref else None
 
 
 def ro_date(iso: str | None) -> str:
@@ -223,6 +223,7 @@ def write(ok: list, facts: dict[str, dict], today: date, reviewers) -> None:
         summarize.remove(tmp, {r.act.celex for r in ok})
         summarize.insert(tmp, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
         romania.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
+        tmp.chmod(0o644)  # mkstemp face fișierul 0600; content/romania.yaml rămâne citibil ca celelalte
         os.replace(tmp, romania.FILE)
     finally:
         tmp.unlink(missing_ok=True)

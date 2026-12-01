@@ -188,17 +188,35 @@ class Explainer(BaseModel):
     sources: Sources
 
 
-# Prescurtări care se termină cu punct fără să încheie fraza: „Legea nr. 45/2023”, „art. 5 alin. (2) lit. a)”.
-ABBREVIATIONS = re.compile(r"\b(?:nr|art|alin|lit|pct)\.(?=\s)", re.IGNORECASE)
-
-
-# Sfârșitul unei fraze: punct, semn de întrebare sau de exclamare, eventual urmat de ghilimele sau paranteză,
-# apoi sfârșitul textului sau o literă mare (sau ghilimele deschise, sau un nume ca „eCall”) după spațiu. „S.A. depune” nu se numără.
-SENTENCE_END = re.compile(r"[.!?][\"”»)]*(?=\s+[„\"«(]?(?:[A-ZĂÂÎȘȚŞŢ0-9]|[a-z]+[A-Z])|\s*$)")
+# Prescurtări după care punctul nu încheie fraza când urmează un număr, o paranteză sau o siglă: „Legea nr. 45/2023”,
+# „art. 5 alin. (2)”, „O.U.G. 57/2019”, „5 mil. EUR”. Urmate de un cuvânt cu majusculă („are 5 art. Comisia”), o încheie.
+ABBREVIATION = re.compile(r"(?:\b(?:nr|art|alin|lit|pct|mil|mld|ex|cf|resp|aprox|max|min)|(?:\b\w\.)+\w)$", re.IGNORECASE)
+# Punct, semn de întrebare sau de exclamare, eventual urmat de ghilimele sau paranteză.
+SENTENCE_MARK = re.compile(r"[.!?][\"”»)]*")
+# Ce poate deschide fraza următoare înaintea primei litere: ghilimele, paranteză, linie de dialog.
+OPENING = re.compile(r"\s+[„\"«(–—-]*\s*")
 
 
 def sentence_count(text: str) -> int:
-    return len(SENTENCE_END.findall(ABBREVIATIONS.sub("", text.strip())))
+    """Frazele unui text: un semn de sfârșit urmat de sfârșitul textului sau, după spațiu, de o frază nouă (literă
+    mare, cifră sau un nume ca „eCall”). Literă mică după punct („S.A. depune”, „O.U.G. nr. 5”) nu începe frază."""
+    text, n = text.strip(), 0
+    for m in SENTENCE_MARK.finditer(text):
+        rest = text[m.end():]
+        if not rest:
+            n += 1
+            continue
+        if not (o := OPENING.match(rest)) or o.end() == len(rest):
+            continue
+        word = re.match(r"\w+", rest[o.end():])
+        if not word:
+            continue
+        w = word.group()
+        starts = w[0].isupper() or w[0].isdigit() or any(c.isupper() for c in w[1:])
+        if starts and text[m.start()] == "." and ABBREVIATION.search(text[:m.start()]):
+            starts = w[0].isupper() and not w.isupper() and not w[0].isdigit()
+        n += starts
+    return n
 
 
 class Summary(Explainer):
