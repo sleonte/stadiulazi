@@ -478,7 +478,8 @@ TILE_MAP = {
     "PT": (0, 5), "ES": (1, 5), "IT": (2, 5), "SI": (3, 5), "HR": (4, 5), "BG": (5, 5),
     "MT": (2, 6), "EL": (5, 6), "CY": (6, 6),
 }
-assert sorted(TILE_MAP) == sorted(PROTOCOL_ORDER)
+if sorted(TILE_MAP) != sorted(PROTOCOL_ORDER):  # nu assert: python -O l-ar sări
+    raise AssertionError("TILE_MAP și PROTOCOL_ORDER nu au aceleași state")
 
 # O decizie a Comisiei atât de recentă păstrează un semn "nou" pe pătratul directivei și pe cel al hărții.
 RECENT_DAYS = 30
@@ -1231,7 +1232,8 @@ def json_data(value) -> Markup:
     """JSON pentru un bloc <script type="application/json">: UTF-8 ca atare (jumătate din mărimea textului
     scăpat), cu cele trei caractere care ar putea încheia blocul scăpate."""
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    return Markup(text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+    # Sigur: JSON-ul nu poate ieși din blocul <script>, fiindcă <, > și & sunt scăpate.
+    return Markup(text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))  # noqa: S704
 
 
 def site_address(path: str = "") -> str:

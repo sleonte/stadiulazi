@@ -1,5 +1,6 @@
-# Testele și o verificare de securitate a workflow-urilor, la fiecare pull request și la fiecare push pe
-# main. Fără secrete, iar tokenul poate doar citi.
+# Testele, regulile de securitate ale lui ruff, vulnerabilitățile dependențelor (pip-audit), secretele din
+# istoric (gitleaks) și o verificare de securitate a workflow-urilor (zizmor), la fiecare pull request și la
+# fiecare push pe main. Fără secrete, iar tokenul poate doar citi.
 # Pull request-urile din fork-uri au nevoie de aprobare înainte să ruleze asta (o setare a repo-ului).
 name: ci
 
@@ -29,6 +30,8 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       - run: uv run pytest -q
+      # Regulile de securitate ale lui ruff (S, portate din bandit), configurate în pyproject.toml.
+      - run: uv run ruff check .
 
   workflows:
     runs-on: ubuntu-24.04
@@ -43,3 +46,44 @@ jobs:
         with:
           enable-cache: false
       - run: uvx zizmor@1.31.1 --offline .github/workflows
+
+  # Vulnerabilitățile cunoscute (baza PyPI/OSV) ale tuturor dependențelor Python fixate în uv.lock, cu
+  # hash-urile lor. Dependabot propune actualizări, dar nu spune care versiune fixată este vulnerabilă.
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: uv export --frozen --all-groups --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
+      - run: uvx pip-audit@2.10.0 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip --progress-spinner off
+
+  # Secrete (chei, tokenuri) în tot istoricul ramurii, nu numai în ultimul commit: un secret șters rămâne în
+  # istoric. Binarul gitleaks este fixat pe versiune și verificat după sha256.
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Instalează gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      - run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'
