@@ -67,6 +67,10 @@
   {% else %}
   <p class="src-line">Rezumat după {{ src_links(d.summary.sources) }}, verificat la {{ d.summary.checked | date_ro }}.</p>
   {% endif %}
+  {% if romania is defined and romania %}
+  <p class="lead" id="ce-inseamna-pentru-romania"><strong>Ce înseamnă pentru România.</strong> {{ romania.text }}</p>
+  <p class="src-line">Scris automat numai din datele de pe această pagină și verificat de două modele AI independente, care au confirmat fiecare afirmație cu datele, la {{ romania.checked | date_ro }}. Nu a fost citit încă de un om.</p>
+  {% endif %}
   {% else %}
   <p class="lead"{% if d.title_in_english %} lang="en"{% endif %}>{{ d.title_ro }}</p>
   <p class="src-line">Titlul oficial, după {{ src_links(d.sources[1:]) }}. Rezumatul în limbaj simplu nu este scris încă{% if d.short_name_derived %}; numele scurt este preluat din titlul oficial{% endif %}.</p>

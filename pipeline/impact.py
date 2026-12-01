@@ -1,12 +1,15 @@
-"""Proba pentru paragraful „Ce înseamnă pentru România”: o explicație pe înțelesul oricui a ce înseamnă un act
+"""Paragraful „Ce înseamnă pentru România”: o explicație pe înțelesul oricui a ce înseamnă un act
 al UE pentru România, scrisă numai din date oficiale și verificată ca rezumatele (pipeline/summarize.py).
 
 Sursa scriitorului și a recenzenților este rezumatul verificat al actului (content/) și ce știe site-ul despre
 România: termenul, măsurile naționale notificate Comisiei (EUR-Lex), procedurile de încălcare, rândul din
-raportul MAE și, unde se pot prelua, pasajele despre România din comunicatele Comisiei. Proba scrie numai un
-raport; nu schimbă content/.
+raportul MAE și, unde se pot prelua, pasajele despre România din comunicatele Comisiei.
 
-    uv run python -m pipeline.impact --data <ramura data>/data --report data/review/impact.md CELEX...
+    uv run python -m pipeline.impact --data <ramura data>/data --todo open --limit 20 --write
+    uv run python -m pipeline.impact --data <ramura data>/data CELEX...   (numai raportul)
+
+Paragrafele aprobate ajung, cu --write, în content/romania.yaml, cu amprenta datelor din care au fost scrise
+(pipeline/romania.py); pagina unui act îl arată numai cât timp amprenta corespunde datelor de acum.
 """
 
 import argparse
@@ -19,24 +22,14 @@ from pathlib import Path
 import httpx
 import yaml
 
-from pipeline import content, summarize
+from pipeline import romania, summarize
 from pipeline.build import date_ro
+from pipeline.romania import mae_rows, summary_of
 from pipeline.summarize import Act, Source
 
 ACCESSION = date(2007, 1, 1)
 PRESS_API = "https://ec.europa.eu/commission/presscorner/api/documents"
 MAX_PRESS = 6_000  # caractere din fiecare comunicat
-
-
-def summary_of(celex: str, kind: str) -> tuple[str, str] | None:
-    """Rezumatul de pe site (textul și sursa lui): cel scris de mână are întâietate la directive."""
-    if kind == "directive":
-        for e in yaml.safe_load((summarize.CONTENT / "directives.yaml").read_text()):
-            if e["celex"] == celex and e.get("summary"):
-                s = e["summary"]
-                return s["text"], s["sources"][0]["label"]
-    s = content.load_auto_summaries(summarize.FILES[kind]).get(celex)
-    return (s.text, s.sources[0].label) if s else None
 
 
 def glossary_notes(kind: str, ro: dict) -> str:
@@ -50,13 +43,6 @@ def glossary_notes(kind: str, ro: dict) -> str:
         ["case_kinds"] if ro["cases"] else [])
     notes += [f"- {g['terms'][t]['title']} {' '.join(g['terms'][t]['explain'].split())}" for t in terms]
     return "### Explicațiile site-ului pentru termenii de mai sus (glosarul site-ului)\n\n" + "\n".join(notes)
-
-
-def mae_rows(celex: str) -> tuple[str, list[dict]]:
-    """Rândurile actului din cea mai nouă ediție a Anexei 2 MAE."""
-    path = sorted((summarize.CONTENT / "mae").glob("*.yaml"))[-1]
-    edition = yaml.safe_load(path.read_text())
-    return edition["title"], [r for r in edition["rows"] if r.get("celex") == celex]
 
 
 def press_reference(url: str) -> str | None:
@@ -87,11 +73,14 @@ def press_passages(client: httpx.Client, url: str, case: str) -> str | None:
     return text[:MAX_PRESS] or None
 
 
-def romania_material(act: Act, data: Path, client: httpx.Client | None) -> Source | None:
-    kind = act.kind
-    path = (data / "processed" / f"{act.celex}.json") if kind == "directive" else (
+def processed(act: Act, data: Path) -> dict:
+    path = (data / "processed" / f"{act.celex}.json") if act.kind == "directive" else (
         data / "processed" / "regulations" / f"{act.celex}.json")
-    d = json.loads(path.read_text())
+    return json.loads(path.read_text())
+
+
+def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source | None:
+    kind = act.kind
     summ = summary_of(act.celex, kind)
     if summ is None:
         return None
@@ -155,21 +144,54 @@ def act_of(celex: str, data: Path) -> Act:
     return Act(celex, "regulation", r["official_ro"], r["title_ro"])
 
 
+def todo(data: Path, which: str) -> list[str]:
+    """Actele cu rezumat al căror paragraf lipsește sau a fost scris din alte date decât cele de acum.
+    `open`: numai cele cu o procedură deschisă împotriva României; `all`: toate."""
+    have = romania.load()
+    out = []
+    for kind, folder, key in (("directive", data / "processed", "directive"),
+                              ("regulation", data / "processed" / "regulations", "regulation")):
+        for p in sorted(folder.glob("*.json")):
+            d = json.loads(p.read_text())
+            celex = d[key]["celex"]
+            if summary_of(celex, kind) is None or romania.current(celex, kind, d, have):
+                continue
+            if which == "open" and not any(c["active"] for c in romania.ro_status(d)["cases"]):
+                continue
+            out.append(celex)
+    return out
+
+
+def entry(res, d: dict, today: date, reviewers) -> dict:
+    return {"celex": res.act.celex, "text": res.text, "checked": today.isoformat(),
+            "reviewers": [r.name for r in reviewers], "fingerprint": romania.fingerprint(res.act.celex, res.act.kind, d)}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m pipeline.impact")
-    ap.add_argument("celex", nargs="+")
+    ap.add_argument("celex", nargs="*")
     ap.add_argument("--data", type=Path, default=summarize.ROOT / "data")
     ap.add_argument("--agents", type=Path, default=summarize.PROMPTS / "agenti.toml")
     ap.add_argument("--report", type=Path, default=summarize.ROOT / "data" / "review" / "impact.md")
+    ap.add_argument("--todo", choices=["open", "all"], help="actele fără paragraf sau cu paragraf învechit")
+    ap.add_argument("--limit", type=int, help="cel mult atâtea acte din --todo")
+    ap.add_argument("--write", action="store_true", help="scrie paragrafele aprobate în content/romania.yaml")
     ap.add_argument("--offline", action="store_true", help="fără comunicatele Comisiei")
     ap.add_argument("--show", action="store_true", help="arată doar materialul, fără modele")
     args = ap.parse_args(argv)
+    celexes = list(args.celex) or (todo(args.data, args.todo) if args.todo else [])
+    if args.todo and args.limit:
+        celexes = celexes[: args.limit]
+    if not celexes:
+        print("niciun act de făcut")
+        return 0
     writer, reviewers = summarize.load_agents(args.agents)
-    results, skipped = [], []
+    results, skipped, facts = [], [], {}
     with httpx.Client() as client:
-        for celex in args.celex:
+        for celex in celexes:
             act = act_of(celex, args.data)
-            src = romania_material(act, args.data, None if args.offline else client)
+            d = facts[celex] = processed(act, args.data)
+            src = romania_material(act, d, None if args.offline else client)
             if src is None:
                 skipped.append((act, "actul nu are încă un rezumat pe site"))
                 continue
@@ -182,8 +204,13 @@ def main(argv: list[str] | None = None) -> int:
             results.append(res)
     if args.show:
         return 0
-    rep = summarize.report(results, skipped, date.today()).replace(
-        "# Runda de rezumate", "# Proba „Ce înseamnă pentru România”", 1)
+    today = date.today()
+    if args.write and (ok := [r for r in results if r.accepted]):
+        romania.FILE.touch()
+        summarize.remove(romania.FILE, {r.act.celex for r in ok})
+        summarize.insert(romania.FILE, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
+    rep = summarize.report(results, skipped, today).replace(
+        "# Runda de rezumate", "# Paragrafele „Ce înseamnă pentru România”", 1)
     rep += "\n\n# Materialul primit de scriitor și recenzenți\n" + "".join(
         f"\n## {r.act.celex}\n\n{summarize.material(r.act, r.source)}\n" for r in results)
     args.report.parent.mkdir(parents=True, exist_ok=True)

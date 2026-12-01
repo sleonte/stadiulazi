@@ -3084,3 +3084,33 @@ def test_directive_page_quotes_romanian_acts_that_say_they_transpose(raw, status
     assert "EUR-Lex nu listează, pentru această directivă, o măsură notificată publicată în acest număr" in block and "Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el." in block
     assert 'href="https://legislatie.just.ro/Public/DetaliiDocument/300001"' in block and "preluat la 30.11.2026" in block
     assert "registrul Comisiei" in block and "transpus" not in block
+
+
+def test_romania_paragraph_only_while_facts_match(raw):
+    from pipeline import romania, run
+    summary = Summary(text="Stabilește reguli pentru stațiile de încărcare. Se aplică în toată Uniunea.", checked=DAY,
+                      reviewed="auto", basis="text",
+                      sources=[Source(label="EUR-Lex, textul Regulamentului (UE) 2023/1804",
+                                      url="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023R1804", retrieved=DAY)])
+    report = next(r for r in run.regulation_reports(_reg_bulk(raw, {}), DAY, {}, {"32023R1804": summary})
+                  if r.regulation.celex == "32023R1804")
+    d = report.model_dump(mode="json")
+    text = "Regulamentul se aplică direct și în România. Comisia nu are nicio procedură împotriva României."
+    paragraphs = {"32023R1804": {"celex": "32023R1804", "text": text, "checked": "2026-12-01", "reviewers": ["x"],
+                                 "fingerprint": romania.fingerprint("32023R1804", "regulation", d)}}
+    para = build.ro_paragraph(report, "regulation", paragraphs)
+    assert para == {"text": text, "checked": date(2026, 12, 1)}
+    page = build._env().get_template("regulament.html").render(root="../../", romania=para, **build.regulation_context(report, {}))
+    assert f"<strong>Ce înseamnă pentru România.</strong> {text}" in page and "1 decembrie 2026" in page
+    assert "Ce înseamnă pentru România" not in build._env().get_template("regulament.html").render(
+        root="../../", **build.regulation_context(report, {}))
+    # Comisia deschide o procedură: faptele nu mai corespund, iar pagina nu mai arată paragraful învechit
+    ro = next(s for s in d["statuses"] if s["country"] == "RO")
+    ro["stage"] = "formal_notice"
+    assert romania.current("32023R1804", "regulation", d, paragraphs) is None
+    assert build.ro_paragraph(report, "regulation", {}) is None
+
+
+def test_romania_file_loads():
+    from pipeline import romania
+    assert all(e["fingerprint"] and e["text"] for e in romania.load().values())

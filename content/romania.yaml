@@ -1,0 +1,7 @@
+# Paragrafele „Ce înseamnă pentru România”, scrise de pipeline/impact.py numai din datele oficiale ale site-ului
+# (rezumatul verificat al actului, termenele, măsurile notificate, procedurile Comisiei, raportarea MAE) și verificate
+# afirmație cu afirmație de modelele-recenzent active, ca rezumatele.
+#
+# fingerprint: amprenta faptelor din care a fost scris paragraful (pipeline/romania.py). Când datele se schimbă,
+#   pagina nu mai arată paragraful până când nu e rescris: uv run python -m pipeline.impact --todo all --write
+# checked: data la care recenzenții au fost de acord. reviewers: cei care l-au aprobat.
