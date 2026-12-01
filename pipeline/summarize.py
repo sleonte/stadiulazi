@@ -52,16 +52,22 @@ class SourceError(Exception):
     pass
 
 
+MAX_ARG = 900_000  # octeți: un prompt dat ca argument trebuie să încapă în ARG_MAX (1.048.576 pe macOS)
+
+
 @dataclass
 class Agent:
     name: str
     command: list[str]
+    prompt_as_arg: bool = False  # promptul se adaugă la sfârșitul comenzii, nu pe stdin (agy -p nu citește stdin)
 
 
 def load_agents(path: Path = PROMPTS / "agenti.toml") -> tuple[Agent, list[Agent]]:
     raw = tomllib.loads(path.read_text())
-    writer = Agent(raw["writer"]["name"], list(raw["writer"]["command"]))
-    reviewers = [Agent(r["name"], list(r["command"])) for r in raw["reviewers"]]
+    def agent(a: dict) -> Agent:
+        return Agent(a["name"], list(a["command"]), a.get("prompt") == "arg")
+    writer = agent(raw["writer"])
+    reviewers = [agent(r) for r in raw["reviewers"]]
     if len({r.name for r in reviewers}) != len(reviewers) or not reviewers:
         raise ValueError(f"{path.name}: recenzenții trebuie să existe și să aibă nume diferite")
     return writer, reviewers
@@ -82,9 +88,15 @@ def parse_json(out: str) -> dict:
 
 
 def ask(agent: Agent, prompt: str) -> dict:
+    if agent.prompt_as_arg:
+        if len(prompt.encode()) > MAX_ARG:
+            raise AgentError(f"{agent.name}: cererea are {len(prompt.encode()):,} octeți, prea mult pentru un argument")
+        command, stdin = [*agent.command, prompt], ""
+    else:
+        command, stdin = agent.command, prompt
     with tempfile.TemporaryDirectory() as empty:  # agentul nu pornește în repo
         try:
-            done = subprocess.run(agent.command, input=prompt, capture_output=True, text=True,  # noqa: S603
+            done = subprocess.run(command, input=stdin, capture_output=True, text=True,  # noqa: S603
                                   timeout=TIMEOUT, cwd=empty, check=False)
         except (OSError, subprocess.TimeoutExpired) as e:
             raise AgentError(f"{agent.name}: {e}") from e

@@ -118,3 +118,13 @@ def test_the_codex_reviewer_is_astra_never_sol():
     codex = [r for r in reviewers if r.command[0] == "codex"]
     assert len(codex) == 1 and "gpt-6.2-astra" in codex[0].command
     assert not any("sol" in part.lower() for r in reviewers for part in r.command)
+
+
+def test_prompt_can_be_passed_as_the_last_argument():
+    echo = Agent("arg", [sys.executable, "-c", "import json, sys; print(json.dumps({'got': sys.argv[-1]}))"],
+                 prompt_as_arg=True)
+    assert summarize.ask(echo, "salut") == {"got": "salut"}
+    with pytest.raises(summarize.AgentError):
+        summarize.ask(echo, "x" * (summarize.MAX_ARG + 1))
+    gemini = summarize.load_agents()[1][2]
+    assert gemini.prompt_as_arg and gemini.command[-1] == "-p" and "gemini-4-carbon-medium" in gemini.command

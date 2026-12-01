@@ -1,8 +1,8 @@
 # Agenții rundei de rezumate (pipeline/summarize.py), aleși de proprietar la 2026-12-01: Opus 5.5 scrie,
 # Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică, toți cu efort medium.
 #
-# `command` este comanda pornită pentru fiecare cerere: instrucțiunile și sursa îi intră pe stdin, iar
-# răspunsul (un obiect JSON) se citește de pe stdout. Comenzile pornesc într-un folder temporar gol, nu în
+# `command` este comanda pornită pentru fiecare cerere: instrucțiunile și sursa îi intră pe stdin (sau, cu
+# prompt = "arg", ca ultim argument), iar răspunsul (un obiect JSON) se citește de pe stdout. Comenzile pornesc într-un folder temporar gol, nu în
 # repo. `uv run python -m pipeline.summarize --check` trimite fiecăruia o cerere de probă: rulează-l după
 # orice schimbare de aici.
 
@@ -14,10 +14,14 @@ command = ["claude", "-p", "--model", "claude-opus-5-5", "--effort", "medium", "
 name = "Fable 5.2"
 command = ["claude", "-p", "--model", "claude-fable-5-2", "--effort", "medium", "--output-format", "text"]
 
+# Astra, nu Sol (Sol este rezervat designului); `gpt-6.2-astra` este în catalogul codex-cli 0.172.0 (2026-12-01).
 [[reviewers]]
 name = "GPT-6.2 Astra"
 command = ["codex", "exec", "--model", "gpt-6.2-astra", "-c", "model_reasoning_effort=medium", "--sandbox", "read-only", "--skip-git-repo-check", "-"]
 
 [[reviewers]]
 name = "Gemini 4 Carbon"
-command = ["agy", "-p", "--model", "gemini-4-carbon", "--effort", "medium"]
+# agy nu este în PATH și nu citește promptul de pe stdin; efortul face parte din numele modelului
+# (gemini-4-carbon-low/-medium/-high în `agy models`). Verificat la 2026-12-01 cu agy 1.5.20.
+command = ["/Applications/Gemini.app/Contents/Helpers/agy", "--mode", "plan", "--model", "gemini-4-carbon-medium", "-p"]
+prompt = "arg"
