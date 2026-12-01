@@ -9,7 +9,8 @@ altă eroare la pornirea browserului le face să cadă. CI-ul instalează Chromi
 Playwright pornește Chromium cu `--disable-back-forward-cache`, deci Înapoi reîncarcă pagina din istoric (ramura
 `back_forward` din focusOrigin). Ramura `pageshow` cu `event.persisted` (pagina restaurată din bfcache) are un scenariu
 al ei, într-un Chromium pornit fără acel argument. Headless shell refuză însă bfcache oricum, deci scenariul cere
-Chromium-ul complet (`uv run playwright install chromium`) și se sare fără el, ca în CI, care instalează numai shell-ul.
+Chromium-ul complet (`uv run playwright install chromium`; CI-ul îl instalează) și se sare acolo unde
+există numai shell-ul.
 """
 
 import re
