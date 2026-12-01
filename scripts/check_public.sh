@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Verifică dacă un folder ține numai ce poate fi public.
+#
+#   scripts/check_public.sh [folder]   (implicit: rădăcina repo-ului)
+#
+# Într-un repo git verifică fișierele urmărite (git ls-files), deci fișierele private excluse local nu contează;
+# într-un folder fără git, ca exportul făcut de scripts/export_public.sh, verifică toate fișierele. Eșuează la
+# un fișier care nu este în scripts/public_files.txt și la nume personale, căi absolute, trimiteri la fișiere
+# private și orice seamănă cu date de autentificare. Rulează în CI (ci.yml, jobul `public`).
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+dir=${1:-$here/..}
+allow_file="$here/public_files.txt"
+cd "$dir"
+
+allow=()
+while IFS= read -r line; do
+  [ -z "$line" ] || [ "${line:0:1}" = "#" ] || allow+=("$line")
+done < "$allow_file"
+
+files=()
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ "$(git rev-parse --show-toplevel)" = "$(pwd -P)" ]; then
+  while IFS= read -r -d '' f; do files+=("$f"); done < <(git ls-files -z)
+else
+  while IFS= read -r -d '' f; do files+=("${f#./}"); done < <(find . -type f -print0)
+fi
+
+fail=0
+for f in "${files[@]}"; do
+  ok=0
+  for a in "${allow[@]}"; do
+    if [ "$f" = "$a" ] || [ "${f#"$a"/}" != "$f" ]; then ok=1; break; fi
+  done
+  if [ "$ok" -eq 0 ]; then
+    echo "EȘEC: fișier în afara listei permise (scripts/public_files.txt): $f" >&2
+    fail=1
+  fi
+done
+
+# Textele licențelor, uv.lock și acest script (care ține tiparele) nu se caută.
+scan=()
+for f in "${files[@]}"; do
+  case "$f" in LICENSE|LICENSE-content|uv.lock|scripts/check_public.sh) ;; *) scan+=("$f") ;; esac
+done
+
+check() {  # check <descriere> <tipar grep -E> [text permis, scos din fiecare potrivire înainte de retestare]
+  local hits
+  hits=$(printf '%s\0' "${scan[@]}" | xargs -0 grep -nIHE "$2" -- \
+    | sed -E "s#${3:-^\$}##g" | grep -E "$2" || true)
+  if [ -n "$hits" ]; then
+    echo "EȘEC: $1" >&2
+    echo "$hits" | cut -c1-200 >&2
+    fail=1
+  fi
+}
+# Prenumele scris cu „Ș”: cele patru forme ale literei, date ca octeți UTF-8 ($'…'), ca tiparul să nu
+# depindă de cum e salvat fișierul și ca o normalizare a diacriticelor să nu le poată contopi: cu virgulă,
+# U+0218 (c8 98) și U+0219 (c8 99); cu sedilă, U+015E (c5 9e) și U+015F (c5 9f). Sunt alternative între
+# șiruri întregi, nu o clasă între paranteze drepte: în localizarea C, grep citește o asemenea clasă octet
+# cu octet și prinde și alte litere care se termină cu același octet.
+check "nume personale" $'[Ss]tefan|\xc8\x98tefan|\xc8\x99tefan|\xc5\x9etefan|\xc5\x9ftefan|[Ll]eonte' 'github\.com/sleonte/stadiulazi'
+check "căi locale absolute" '/Users/|/private/tmp|/home/[a-z]'
+check "adrese de e-mail personale" '[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|proton)\.'
+check "trimiteri la fișiere private" '(PLAN|CLAUDE)\.md|research/0|research/raw|design/prima-pagina/prototip|\.impeccable/questions'
+check "date de autentificare" '(api[_-]?key|secret|token|passw(or)?d)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'${}]{8,}|ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY'
+check "date de contact în teste sau în conținut" 'mcesr\.etat\.lu'
+
+if [ "$fail" -ne 0 ]; then
+  echo "verificările au eșuat ($dir)" >&2
+  exit 1
+fi
+echo "fișiere verificate: ${#files[@]}; verificările au trecut"
