@@ -3285,3 +3285,52 @@ def test_compare_chart_starts_from_the_base_states_and_keeps_all_27():
     assert {b["code"] for b in chart["bars"] if b["base"]} == set(build.CHART_BASE)
     assert chart["peer"]["code"] == build.PEER_DEFAULT and "RO" not in {s["code"] for s in chart["peers"]}
     assert build.compare_chart([{**s, "open": 0} for s in states])["axis"] == build.CHART_STEP  # niciodată o axă de lungime zero
+
+
+def test_validity_band_separates_near_deadline_and_today():
+    """D-008 B: la cel mult 6 puncte procentuale pe axă, termenul și azi se despart pe verticală; în aceeași zi,
+    un singur reper. Pragul se compară înainte de rotunjire, în ambele sensuri."""
+    from datetime import date, timedelta
+    today = date(2026, 11, 21)
+    day = lambda n: today + timedelta(days=n)  # noqa: E731
+    mode = lambda signed, deadline: build.validity_band(signed, deadline, today)["mode"]  # noqa: E731
+    assert mode(day(-500), today) == "same"
+    # termen viitor: axa ține 940 + 60 = 1000 de zile, deci 60 de zile = exact 6 puncte
+    assert mode(day(-940), day(2)) == "near"
+    assert mode(day(-940), day(60)) == "near"
+    assert mode(day(-940), day(61)) == "apart"
+    # termen trecut: axa ține 1000 de zile până azi, deci 60 de zile în urmă = exact 6 puncte
+    assert mode(day(-1000), day(-3)) == "near"
+    assert mode(day(-1000), day(-60)) == "near"
+    assert mode(day(-1000), day(-61)) == "apart"
+    # fără dată de adoptare: originea convențională, cu un an înainte
+    assert mode(None, day(3)) == "near"
+    assert mode(None, day(400)) == "apart"
+
+
+def test_validity_band_renders_near_and_same_day(raw):
+    """D-008 B pe fișă: în `near`, două linii scurte și ambele repere; în aceeași zi, un singur reper „termen și azi”,
+    cu ambele roluri în numele accesibil."""
+    from pipeline.models import DirectiveReport
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    d = make_directive(ENTRY, raw, DAY)
+
+    def render(deadline, signed=d.signed):
+        dd = d.model_copy(update={"main_deadline": deadline, "signed": signed})
+        report = DirectiveReport(directive=dd, retrieved=DAY, statuses=all_statuses(dd, [], [], DAY))
+        return build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+
+    near = render(date(2026, 10, 6))
+    assert 'class="validity is-near"' in near and near.count('class="v-stem') == 2
+    assert 'v-dot is-today' in near and "termen 06.10.2026" in near and "Până la termen mai sunt 2 zile." in near
+    same = render(DAY)
+    assert 'class="validity is-same"' in same and "v-stem" not in same and 'v-dot is-today' not in same
+    assert "termen și azi 04.10.2026" in same and "Termenul este azi." in same
+    assert "termen pentru legile naționale 4 octombrie 2026; azi 4 octombrie 2026" in same
+    assert near.count('v-dot is-deadline') == 1 and same.count('v-dot is-deadline') == 1
+    # adoptată, termen și azi în aceeași zi: axa are o singură zi, iar eticheta adoptării rămâne
+    one = render(DAY, signed=DAY)
+    assert 'class="validity is-same"' in one and "adoptată 04.10.2026" in one
+    # azi la începutul axei, cu termenul departe: o singură etichetă de jos, de la adoptare, pe toată lățimea
+    both = render(date(2030, 1, 1), signed=date(2026, 9, 1))
+    assert 'is-both" style="left:0">adoptată 01.09.2026, azi 04.10.2026' in both
