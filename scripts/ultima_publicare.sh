@@ -13,14 +13,19 @@
 #                                                  `data` (cel mai nou commit marcat „Arhiva: ...”). Rularea
 #                                                  zilnică salvează starea numai după ce a publicat, deci
 #                                                  acestea sunt cele mai noi date publicate de ea
+#   scripts/ultima_publicare.sh zilnic             scrie zilnic=<concluzie>: cum s-a încheiat cea mai recentă
+#                                                  publicare a rulării zilnice (jobul „Publică site-ul” din
+#                                                  daily.yml, din ultimele 20 de rulări, după momentul încheierii;
+#                                                  o repornire contează după momentul ei). Altceva decât
+#                                                  `success` înseamnă o publicare eșuată sau neconfirmată
 #
 # Ieșirea are forma lui $GITHUB_OUTPUT. Cere SITE (adresa site-ului publicat, fără / la sfârșit) pentru
-# `publicat`, GH_TOKEN (contents: read) și GH_REPO pentru `stare` și `salvat`. Orice eroare oprește scriptul cu un cod
+# `publicat`, GH_TOKEN (contents: read; actions: read pentru `zilnic`) și GH_REPO pentru celelalte. Orice eroare oprește scriptul cu un cod
 # nenul. Site-urile publicate înainte de versiune.json (rulări zilnice din cod mai vechi) dau 404: atunci
 # publica.yml eșuează până la următoarea rulare zilnică.
 set -euo pipefail
 
-mode=${1:?publicat, stare sau salvat}
+mode=${1:?publicat, stare, salvat sau zilnic}
 RETRY_SECONDS=${RETRY_SECONDS:-10}
 
 retry() {  # o comandă cu până la 3 încercări; eșuează dacă toate eșuează
@@ -73,6 +78,21 @@ case "$mode" in
       exit 1
     fi
     if [ "$mode" = stare ]; then echo "state=$state"; else echo "salvat=$arhiva"; fi
+    ;;
+  zilnic)
+    : "${GH_REPO:?GH_REPO lipsește}"
+    runs=$(retry gh api "repos/$GH_REPO/actions/workflows/daily.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[].id')
+    jobs=""
+    for id in $runs; do
+      [[ "$id" =~ ^[0-9]+$ ]] || { echo "id de rulare greșit: $id" >&2; exit 1; }
+      jobs+=$(retry gh api "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" \
+        --jq '.jobs[] | select(.name == "Publică site-ul" and .status == "completed" and .conclusion != "skipped")
+              | "\(.completed_at) \(.conclusion)"')$'\n'
+    done
+    last=$(grep -v '^$' <<< "$jobs" | sort | tail -n 1 || true)
+    conclusion=${last#* }
+    [[ "$conclusion" =~ ^[a-z_]+$ ]] || { echo "nu găsesc nicio publicare încheiată a rulării zilnice" >&2; exit 1; }
+    echo "zilnic=$conclusion"
     ;;
   *)
     echo "mod necunoscut: $mode" >&2

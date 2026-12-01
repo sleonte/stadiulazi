@@ -227,6 +227,7 @@ jobs:
       queue: max
     permissions:
       contents: read
+      actions: read # starea publicărilor zilnice
     steps:
       # Numai scriptul, într-un folder separat: wrangler rulează din rădăcina jobului, unde nu trebuie să
       # ajungă fișiere din repo.
@@ -250,6 +251,14 @@ jobs:
           arhiva=$(sed -n 's/^arhiva=//p' <<< "$now")
           cod=$(sed -n 's/^cod=//p' <<< "$now")
           salvat=$(tools/scripts/ultima_publicare.sh salvat | sed -n 's/^salvat=//p')
+          zilnic=$(tools/scripts/ultima_publicare.sh zilnic | sed -n 's/^zilnic=//p')
+          if [ "$zilnic" != success ]; then
+            # Ultima publicare zilnică a eșuat ori nu s-a confirmat: poate deveni vizibilă oricând, deci nu
+            # publicăm peste ea până nu o clarifică o rulare zilnică reușită.
+            echo "::notice::ultima publicare zilnică s-a încheiat cu „$zilnic”; nu se publică nimic până la o rulare zilnică reușită"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$arhiva" != "$USED" ] || [ "$salvat" != "$USED" ]; then
             # O rulare zilnică a publicat alte date; dacă le-a construit din alt cod decât main, jobul ei
             # `republish` pornește din nou acest workflow.
@@ -260,9 +269,11 @@ jobs:
           # Codul de aici față de cel publicat: „ahead” sau „identical” înseamnă că nu e mai vechi.
           status=$(gh api "repos/$GH_REPO/compare/$cod...$SHA" --jq .status)
           # Și față de main: un commit mai nou care schimbă una dintre căile de sus (PATHS, aceeași listă ca la
-          # `on.push.paths`) are rularea lui, care îl publică (sau eșuează vizibil); aceasta nu-l acoperă.
-          newer=$(gh api "repos/$GH_REPO/compare/$SHA...main" \
-            --jq "[.files[]?.filename | select(test(env.PATHS))] | length")
+          # `on.push.paths`) are rularea lui, care îl publică (sau eșuează vizibil); aceasta nu-l acoperă. Contează
+          # și calea veche a unui fișier mutat; o listă de 300 de fișiere (limita API-ului) poate fi trunchiată,
+          # deci se socotește ca o schimbare.
+          newer=$(gh api "repos/$GH_REPO/compare/$SHA...main" --jq \
+            'if (.files | length) >= 300 then 1 else [.files[] | .filename, (.previous_filename // empty) | select(test(env.PATHS))] | length end')
           if [ "$status" != ahead ] && [ "$status" != identical ]; then
             echo "::notice::site-ul are un cod mai nou ($cod; acesta: $SHA, $status); nu se publică nimic"
             echo "publish=false" >> "$GITHUB_OUTPUT"

@@ -28,7 +28,10 @@ pull request se face numai construirea, fără publicare.
 expirat (după 7 zile), starea lor nu s-a salvat, ori site-ul nu are `versiune.json` (publicat de o rulare zilnică
 dinaintea acestui mecanism, inclusiv una veche repornită, al cărei build construiește din codul ei vechi).
 Următoarea rulare zilnică reușită îl repune pe picioare; până atunci, un merge ajunge pe site cu ea. Nu publică
-nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site.
+nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site. Nu publică
+nici după o publicare zilnică eșuată sau neconfirmată (site-ul nu a servit noul `versiune.json` în 5 minute),
+fiindcă ea poate deveni vizibilă oricând; o rezolvă următoarea programare din zi, care reface rularea, ori
+„Re-run failed jobs” pe rularea zilnică.
 
 ## Declanșatorul
 

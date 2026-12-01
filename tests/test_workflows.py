@@ -132,3 +132,48 @@ def test_deploy_paths_regex_matches_the_trigger_paths():
         assert regex.search(glob.replace("**", "a/b.html")), glob
     for other in ("README.md", "docs/operare.md", "tests/test_pipeline.py", "templatesx/a.html", ".github/workflows/daily.yml"):
         assert not regex.search(other), other
+
+
+def _deploy_job(completed, conclusion, name="Publică site-ul"):
+    return {"name": name, "status": "completed", "conclusion": conclusion, "completed_at": completed}
+
+
+def test_latest_daily_deploy_by_completion_time(tmp_path):
+    runs = {"workflow_runs": [{"id": 9}, {"id": 8}, {"id": 7}]}
+    routes = [
+        [r"/workflows/daily\.yml/runs\?branch=main", runs],
+        [r"/runs/9/jobs", {"jobs": [_deploy_job(None, "skipped")]}],
+        # rularea 8 a fost repornită după rularea 7, deci publicarea ei e cea mai recentă
+        [r"/runs/8/jobs", {"jobs": [_deploy_job("2026-12-02T12:30:00Z", "failure"),
+                                    _deploy_job("2026-12-02T12:40:00Z", "success", "Preia, validează, construiește")]}],
+        [r"/runs/7/jobs", {"jobs": [_deploy_job("2026-12-02T12:10:00Z", "success")]}],
+    ]
+    r = _run_script(tmp_path, routes, "zilnic")
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == ["zilnic=failure"]
+    routes[2] = [r"/runs/8/jobs", {"jobs": [_deploy_job("2026-12-02T11:30:00Z", "failure")]}]
+    r = _run_script(tmp_path, routes, "zilnic")
+    assert r.stdout.split() == ["zilnic=success"]
+
+
+def test_no_daily_deploy_stops(tmp_path):
+    routes = [[r"/runs\?", {"workflow_runs": [{"id": 9}]}], [r"/runs/9/jobs", {"jobs": []}]]
+    r = _run_script(tmp_path, routes, "zilnic")
+    assert r.returncode == 1 and "zilnic=" not in r.stdout
+
+
+def test_newer_changes_count_renames_and_truncated_lists():
+    publica = yaml.safe_load((ROOT / ".github/workflows/publica.yml").read_text())
+    step = next(s for s in publica["jobs"]["deploy"]["steps"] if s.get("id") == "latest")
+    expr = re.search(r"--jq \\\n\s+'([^']+)'", step["run"]).group(1)
+
+    def newer(files):
+        env = os.environ | {"PATHS": step["env"]["PATHS"]}
+        out = subprocess.run(["jq", expr], input=json.dumps({"files": files}), env=env,  # noqa: S603, S607
+                             capture_output=True, text=True, check=True)
+        return int(out.stdout)
+
+    assert newer([{"filename": "docs/vechi.html", "previous_filename": "templates/vechi.html"}]) == 1
+    assert newer([{"filename": "README.md"}, {"filename": "docs/a.md"}]) == 0
+    assert newer([{"filename": "templates/a.html"}]) == 1
+    assert newer([{"filename": f"docs/{i}.md"} for i in range(300)]) == 1
