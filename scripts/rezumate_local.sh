@@ -34,6 +34,7 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 work=$(mktemp -d)
 cleanup() {
+  cd "$root"
   git worktree remove --force "$work/main" 2>/dev/null || true
   git worktree remove --force "$work/data" 2>/dev/null || true
   rm -rf "$work"
@@ -42,10 +43,12 @@ cleanup() {
 trap cleanup EXIT
 
 day=$(date +%Y-%m-%d)
-# A doua rundă din aceeași zi primește rezumate/<zi>-2 și așa mai departe, la fel și raportul.
+# A doua rundă din aceeași zi primește rezumate/<zi>-2 și așa mai departe, la fel și raportul. Sufixul sare
+# și peste rapoartele care există deja local, ca să nu fie suprascris raportul unei runde fără ramură.
 suffix=""
 n=1
-while git ls-remote --exit-code -q origin "refs/heads/rezumate/$day$suffix" >/dev/null 2>&1; do
+while git ls-remote --exit-code -q origin "refs/heads/rezumate/$day$suffix" >/dev/null 2>&1 \
+    || [ -e "$root/data/review/rezumate-$day$suffix.md" ]; do
   n=$((n + 1)); suffix="-$n"
 done
 branch="rezumate/$day$suffix"
