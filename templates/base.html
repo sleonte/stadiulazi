@@ -85,7 +85,21 @@
 </main>
 <footer class="site-footer">
   <div class="wrap {{ self.wrap_class() }}">
-    {% block footer %}{% endblock %}
+    {% block footer %}
+    {# Subsolul comun al paginilor interioare (etapa 2): numele, ediția, apoi legăturile spre date și reguli;
+       sub el, ce ține de pagina curentă (exporturile ei, alte trimiteri), din blocul footer_extra. #}
+    <div class="footer-row">
+      <div>
+        <p><strong>{{ site_name }}</strong>{% if edition %} · Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
+        {% block footer_extra %}{% endblock %}
+      </div>
+      <nav class="footer-nav" aria-label="Date și reguli">
+        <a href="{{ root }}metodologie/">Metodologie</a>
+        <a href="{{ root }}presa/">Pentru presă</a>
+        <a href="{{ root }}date/toate.csv">Date deschise · CSV</a>
+      </nav>
+    </div>
+    {% endblock %}
   </div>
 </footer>
 </body>
