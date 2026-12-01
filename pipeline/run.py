@@ -13,6 +13,7 @@ Structura datelor brute pentru fiecare zi de rulare:
 
 import argparse
 import json
+import os
 import re
 import sys
 import traceback
@@ -200,7 +201,12 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         # 2026-11-30): Portalul legislativ. Nu oprește niciodată rularea; ce nu se poate întreba azi își
         # păstrează rezultatul din arhiva anterioară.
         try:
-            bulk["legislatie_ro"] = legislatie.fetch(client, select(bulk, day), day, _previous_legislatie())
+            # Pe GitHub (LEGISLATIE=remote), portalul refuză conexiunea: îl întreabă proprietarul, din România
+            # (scripts/legislatie_local.sh), iar aici se păstrează rezultatele lui anterioare.
+            if os.environ.get("LEGISLATIE") == "remote":
+                bulk["legislatie_ro"] = legislatie.carry(select(bulk, day), day, _previous_legislatie())
+            else:
+                bulk["legislatie_ro"] = legislatie.fetch(client, select(bulk, day), day, _previous_legislatie())
         except Exception:  # noqa: BLE001 - fetch nu ridică; aceasta e numai plasa de siguranță
             print("Portalul legislativ: preluarea a eșuat; actele lui lipsesc din această rulare:")
             traceback.print_exc(file=sys.stdout)
