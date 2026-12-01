@@ -8,6 +8,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211a17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{ root }}static/favicon.ico?v={{ v }}" sizes="32x32">
+<link rel="icon" href="{{ root }}static/favicon.svg?v={{ v }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ root }}static/apple-touch-icon.png?v={{ v }}" sizes="180x180">
+<link rel="manifest" href="{{ root }}static/manifest.webmanifest?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}static/style.css?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}static/buletin.css?v={{ v }}">
 <script src="{{ root }}static/js.js?v={{ v }}"></script>
@@ -23,7 +27,7 @@
 <header class="masthead shell{% if not is_home %} is-interior{% endif %}">
   <div class="masthead-top">
     <div class="identity">
-      {{ logo.wordmark(root, site_name) }}
+      {{ logo.wordmark(root, site_name, is_home) }}
       <p class="descriptor">{{ site_descriptor }}</p>
     </div>
     <div class="masthead-issue">
