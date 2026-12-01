@@ -19,6 +19,7 @@ from . import content
 
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 FILE = CONTENT / "romania.yaml"
+MAX_WORDS = 79  # regula aprobată: sub 80 de cuvinte; verificată la scriere și la randare
 SUMMARIES = {"directive": CONTENT / "summaries.yaml", "regulation": CONTENT / "regulation_summaries.yaml"}
 
 
@@ -66,6 +67,10 @@ def facts(celex: str, kind: str, d: dict) -> dict:
         "stage": [ro["stage"], ro.get("stage_date")],
         "measures": sorted({f"{m.get('act_type')} {m.get('local_id')} {m.get('journal_number')}" for m in ro["measures"]}),
         "cases": [[c["number"], c["active"], [[x["date"], x["stage"]] for x in c["decisions"]]] for c in ro["cases"]],
+        "deadlines": sorted(str(t["date"]) for t in act.get("deadlines") or []),
+        # acoperirea registrului: „nicio procedură” înseamnă altceva după o preluare completă, după verificarea
+        # săptămânală sau fără nicio verificare
+        "coverage": [d.get("cases_fetched"), d.get("scanned")],
         "mae": [[r["case"], r.get("stage_ro"), r.get("claim"), r.get("note_ro")] for r in mae_rows(celex)[1]],
     }
 
@@ -91,7 +96,9 @@ def load(path: Path = FILE) -> dict[str, dict]:
 def current(celex: str, kind: str, d: dict, paragraphs: dict[str, dict]) -> dict | None:
     """Paragraful actului, dacă există și a fost scris din datele de acum; altfel None (pagina nu îl arată)."""
     e = paragraphs.get(celex)
-    if not e or e["fingerprint"] != fingerprint(celex, kind, d):
+    if not e or len(e["text"].split()) > MAX_WORDS or summary_of(celex, kind) is None:
+        return None
+    if e["fingerprint"] != fingerprint(celex, kind, d):
         return None
     checked = e["checked"] if isinstance(e["checked"], date) else date.fromisoformat(e["checked"])
     return {"text": e["text"], "checked": checked}

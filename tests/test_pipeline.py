@@ -3263,6 +3263,18 @@ def test_romania_paragraph_only_while_facts_match(raw):
     ro["stage"] = "formal_notice"
     assert romania.current("32023R1804", "regulation", d, paragraphs) is None
     assert build.ro_paragraph(report, "regulation", {}) is None
+    # registrul întrebat altfel, un termen nou: tot alte fapte
+    for change in ({"cases_fetched": not d.get("cases_fetched")}, {"scanned": "2026-11-30"}):
+        assert romania.fingerprint("32023R1804", "regulation", {**report.model_dump(mode="json"), **change}) != \
+            paragraphs["32023R1804"]["fingerprint"]
+    moved = report.model_dump(mode="json")
+    moved["regulation"]["deadlines"] = [{"date": "2027-01-01"}]
+    assert romania.fingerprint("32023R1804", "regulation", moved) != paragraphs["32023R1804"]["fingerprint"]
+    # un paragraf prea lung sau un act fără rezumat pe pagină: nimic
+    long_ = {"32023R1804": {**paragraphs["32023R1804"], "text": "cuvânt " * 80}}
+    assert build.ro_paragraph(report, "regulation", long_) is None
+    report.regulation.summary = None
+    assert build.ro_paragraph(report, "regulation", paragraphs) is None
 
 
 def test_romania_file_loads():

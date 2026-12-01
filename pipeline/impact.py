@@ -79,6 +79,19 @@ def processed(act: Act, data: Path) -> dict:
     return json.loads(path.read_text())
 
 
+def no_case_line(kind: str, d: dict) -> str:
+    """Ce se poate spune când nu există nicio procedură împotriva României, după cât de complet a fost întrebat
+    registrul Comisiei."""
+    if kind == "directive" or d.get("cases_fetched"):
+        return (f"Registrul Comisiei nu are nicio procedură de încălcare împotriva României pentru acest act, deschisă "
+                f"sau închisă, la {ro_date(d['retrieved'])}.")
+    if d.get("scanned"):
+        return (f"Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat "
+                f"membru, la verificarea din {ro_date(d['scanned'])}. Procedurile închise nu au fost preluate.")
+    return ("Registrul Comisiei nu a fost încă verificat pentru acest regulament: nu se știe dacă există proceduri "
+            "împotriva României.")
+
+
 def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source | None:
     kind = act.kind
     summ = summary_of(act.celex, kind)
@@ -98,6 +111,9 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
     else:
         out.append("Actul este un regulament: se aplică direct în toate statele, fără să fie transpus în legi "
                    "naționale; statele pot avea totuși de adoptat măsuri de aplicare.")
+        if dates := sorted({t["date"] for t in d["regulation"].get("deadlines") or []}):
+            out.append("Termene înregistrate pentru regulament în EUR-Lex (nu se știe cine trebuie să acționeze la ele: "
+                       "statele membre, Comisia sau alt organism): " + ", ".join(ro_date(x) for x in dates) + ".")
     out.append(f"Situația României pe site: {ro['stage_label_ro']}"
                + (f" (de la {ro_date(ro['stage_date'])})" if ro.get("stage_date") else "") + ".")
     seen, measures = set(), []
@@ -124,7 +140,7 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
                 out.append(f"Din comunicatul Comisiei din {ro_date(last['date'])}, paragraful despre procedura "
                            f"{c['number']}:\n\n{text}")
     if not ro["cases"]:
-        out.append("În registrul Comisiei nu apare nicio procedură de încălcare împotriva României pentru acest act.")
+        out.append(no_case_line(kind, d))
     title, rows = mae_rows(act.celex)
     for r in rows:
         out.append(f"Raportarea MAE ({title}), pentru procedura {r['case']} în ansamblul ei, nu pentru o anumită "
@@ -132,7 +148,7 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
                    + (f"; observația din raportare: „{r['note_ro']}”" if r.get("note_ro") else "") + ".")
     out.append(glossary_notes(kind, ro))
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
-                  reviewer="impact_recenzent.md")
+                  reviewer="impact_recenzent.md", max_words=romania.MAX_WORDS)
 
 
 def act_of(celex: str, data: Path) -> Act:

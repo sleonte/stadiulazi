@@ -2367,7 +2367,7 @@ def write_regulation_open_data(regulations: list[RegulationReport], out: Path) -
 def ro_paragraph(report: DirectiveReport | RegulationReport, kind: str, paragraphs: dict[str, dict]) -> dict | None:
     """Paragraful „Ce înseamnă pentru România” (content/romania.yaml), numai dacă a fost scris din datele de acum."""
     act = report.directive if kind == "directive" else report.regulation
-    if act.celex not in paragraphs:
+    if act.celex not in paragraphs or act.summary is None:  # paragraful se sprijină pe rezumatul de pe pagină
         return None
     return romania.current(act.celex, kind, report.model_dump(mode="json"), paragraphs)
 

@@ -182,6 +182,7 @@ class Source:
     amendments: list[tuple[str, str, str]] = field(default_factory=list)  # (eticheta, adresa, textul)
     writer: str = "scriitor.md"  # instrucțiunile scriitorului (pipeline/prompts/)
     reviewer: str = "recenzent.md"
+    max_words: int | None = None  # o limită de cuvinte peste cea de 2-3 fraze (pipeline/impact.py: 79)
 
 
 def amending_label(celex: str) -> str:
@@ -277,13 +278,16 @@ def objections(verdicts: dict[str, dict]) -> list[dict]:
     return out
 
 
-def shape_problem(text: str) -> str | None:
-    """Ce validează pipeline-ul pentru orice rezumat (2-3 fraze), înainte să-l vadă recenzenții."""
+def shape_problem(text: str, max_words: int | None = None) -> str | None:
+    """Ce validează pipeline-ul pentru orice rezumat (2-3 fraze, plus limita de cuvinte a sursei, dacă are),
+    înainte să-l vadă recenzenții."""
     try:
         Summary(text=text, checked=date.today(),
                 sources=[{"label": "x", "url": "https://eur-lex.europa.eu/", "retrieved": date.today()}])
     except ValidationError as e:
         return "; ".join(err["msg"] for err in e.errors())
+    if max_words and (n := len(text.split())) > max_words:
+        return f"textul are {n} de cuvinte; limita este {max_words}"
     return None
 
 
@@ -302,7 +306,7 @@ def reshape(act: Act, src: Source, writer: Agent, draft: dict) -> dict:
     """Un rezumat care nu are forma cerută (2-3 fraze) se întoarce o dată la scriitor înainte să-l vadă
     recenzenții; corectura de formă nu consumă runda de corectură pe fond."""
     text = " ".join(str(draft.get("text") or "").split())
-    if problem := shape_problem(text):
+    if problem := shape_problem(text, src.max_words):
         return ask(writer, revision_prompt(act, src, text, [{"obiectie_de_ansamblu": problem}]))
     return draft
 
@@ -315,7 +319,7 @@ def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Resu
             draft = reshape(act, src, writer, draft)
             text = " ".join(str(draft.get("text") or "").split())
             res.text, res.claims = text, draft.get("claims") or []
-            if problem := shape_problem(text):
+            if problem := shape_problem(text, src.max_words):
                 verdicts = {"pipeline": {"claims": [], "overall_objection": problem, "pass": False}}
             else:
                 with ThreadPoolExecutor(len(reviewers)) as pool:

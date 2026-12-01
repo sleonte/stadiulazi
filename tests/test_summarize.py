@@ -205,3 +205,9 @@ def test_a_summary_read_by_a_person_is_marked_human(tmp_path):
     path.write_text(path.read_text().replace("reviewed: om", "reviewed: da"))
     with pytest.raises(ValueError, match="reviewed"):
         content.load_auto_summaries(path)
+
+
+def test_shape_problem_word_limit():
+    text = "Prima propoziție are câteva cuvinte. A doua propoziție are și ea câteva cuvinte."
+    assert summarize.shape_problem(text) is None and summarize.shape_problem(text, 79) is None
+    assert "limita este 5" in summarize.shape_problem(text, 5)
