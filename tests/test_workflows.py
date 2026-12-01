@@ -28,6 +28,7 @@ def test_publica_deploys_only_from_main():
     secrets = [j for j, job in publica["jobs"].items() if "secrets." in yaml.safe_dump(job)]
     assert secrets == ["deploy"]
     assert deploy["concurrency"] == {"group": "pages", "queue": "max"}
+    assert publica["concurrency"]["queue"] == "max" and "cancel-in-progress" not in publica["concurrency"]
 
 
 # scripts/ultima_publicare.sh cu `gh` și `curl` simulate: fiecare cerere este căutată într-o listă de (regex,
@@ -111,3 +112,11 @@ def test_missing_state_or_api_error_stops(tmp_path):
     assert r.returncode == 1 and f"Arhiva: {RAW}" in r.stderr
     r = _run_script(tmp_path, [[r".", None]], "stare", RAW)
     assert r.returncode != 0 and "state=" not in r.stdout
+
+
+def test_latest_saved_archive(tmp_path):
+    commits = [{"sha": "f" * 40, "commit": {"message": "Datele din 2026-12-03\n\nPortalul legislativ"}},
+               _commit(SHA, RAW2), _commit(OLD, RAW)]
+    r = _run_script(tmp_path, [[r"/commits\?sha=data", commits]], "salvat")
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == [f"salvat={RAW2}"]

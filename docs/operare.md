@@ -26,8 +26,9 @@ pull request se face numai construirea, fără publicare.
 
 `publica.yml` eșuează (fără să publice nimic) când nu are din ce reconstrui: arhiva brută a datelor publicate a
 expirat (după 7 zile), starea lor nu s-a salvat, ori site-ul nu are `versiune.json` (publicat de o rulare zilnică
-dinaintea acestui mecanism, inclusiv una veche repornită). Următoarea rulare zilnică reușită îl repune pe
-picioare; până atunci, un merge ajunge pe site cu ea.
+dinaintea acestui mecanism, inclusiv una veche repornită, al cărei build construiește din codul ei vechi).
+Următoarea rulare zilnică reușită îl repune pe picioare; până atunci, un merge ajunge pe site cu ea. Nu publică
+nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site.
 
 ## Declanșatorul
 

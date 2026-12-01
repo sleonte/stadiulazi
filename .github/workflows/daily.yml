@@ -230,21 +230,22 @@ jobs:
           wranglerVersion: "4.151.0"
           command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
       # Tot sub blocarea grupului `pages`: publica.yml citește versiune.json de pe site, deci blocarea se
-      # eliberează abia după ce site-ul o servește pe aceasta. Un eșec aici nu oprește salvarea stării.
+      # eliberează abia după ce site-ul îl servește exact pe acesta. Un eșec aici nu oprește salvarea stării;
+      # publica.yml nu publică oricum cât timp site-ul nu servește ultimele date salvate.
       - name: Așteaptă ca site-ul să servească această publicare
         continue-on-error: true
         env:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
-          RULARE: ${{ github.run_id }}
         run: |
-          for _ in $(seq 24); do
-            if [ "$(curl -fsS --max-time 10 "$SITE/versiune.json?t=$(date +%s%N)" | jq -r .rulare)" = "$RULARE" ]; then
-              echo "site-ul servește publicarea rulării $RULARE"
+          want=$(jq -cS . site/versiune.json)
+          for _ in $(seq 60); do
+            if [ "$(curl -fsS --max-time 10 "$SITE/versiune.json?t=$(date +%s%N)" | jq -cS .)" = "$want" ]; then
+              echo "site-ul servește această publicare: $want"
               exit 0
             fi
             sleep 5
           done
-          echo "::warning::site-ul nu servește încă publicarea rulării $RULARE după 2 minute"
+          echo "::warning::site-ul nu servește această publicare după 5 minute: $want"
           exit 1
 
   archive:
@@ -322,6 +323,7 @@ jobs:
           RULARE: ${{ github.run_id }}
           ARHIVA: ${{ needs.build.outputs.arhiva }}
         run: |
+          [[ "$ARHIVA" =~ ^[0-9a-f]{64}$ ]]  # vine din build, care citește date în care nu putem avea încredere
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f data  # -f: altfel, o regulă de ignorare de pe această ramură ar lăsa starea pe dinafară, fără niciun mesaj
