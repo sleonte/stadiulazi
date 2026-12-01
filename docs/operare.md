@@ -13,6 +13,26 @@ un eșec, deschide un issue de eșec.
 O rulare programată, ori una pornită de declanșator, se oprește imediat când ultimul commit de pe ramura `data`
 este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
 
+## Publicarea fără preluare
+
+`.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
+CSS-ul, JS-ul, pipeline-ul sau conținutul editorial (`content/`), fără să aștepte rularea zilnică. Nu întreabă
+nicio sursă și nu scrie pe ramura `data`. Fiecare publicare scrie în site `versiune.json` (rularea zilnică ale
+cărei date le are, sha256-ul arhivei ei brute, commit-ul de cod); `publica.yml` îl citește, ia arhiva brută a
+acelei rulări și starea salvată de ea pe `data` (commit-ul marcat „Arhiva: <sha256>”), reconstruiește site-ul cu
+`pipeline.run --offline` și îl publică. Cele două publicări stau la coadă în același grup de concurență, iar o
+rulare zilnică construită din alt commit decât main-ul de la sfârșitul ei pornește singură `publica.yml`. La un
+pull request se face numai construirea, fără publicare.
+
+`publica.yml` eșuează (fără să publice nimic) când nu are din ce reconstrui: arhiva brută a datelor publicate a
+expirat (după 7 zile), starea lor nu s-a salvat, ori site-ul nu are `versiune.json` (publicat de o rulare zilnică
+dinaintea acestui mecanism, inclusiv una veche repornită, al cărei build construiește din codul ei vechi).
+Următoarea rulare zilnică reușită îl repune pe picioare; până atunci, un merge ajunge pe site cu ea. Nu publică
+nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site. Nu publică
+nici după o publicare zilnică eșuată sau neconfirmată (site-ul nu a servit noul `versiune.json` în 5 minute),
+fiindcă ea poate deveni vizibilă oricând; o rezolvă următoarea programare din zi, care reface rularea, ori
+„Re-run failed jobs” pe rularea zilnică.
+
 ## Declanșatorul
 
 Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De aceea rularea zilei o cere un Worker

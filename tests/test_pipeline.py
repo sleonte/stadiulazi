@@ -1732,10 +1732,31 @@ def test_auto_summaries_load_and_reject_bad_entries(tmp_path):
     s = content.load_auto_summaries(f)["32023L2225"]
     assert s.reviewed == "auto" and s.basis == "sinteza" and s.checked == date(2026, 11, 1)
     for bad, why in (([AUTO, AUTO], "de două ori"), ([{**AUTO, "sources": []}], "nu are sursă"),
-                     ([{k: v for k, v in AUTO.items() if k != "basis"}], "nu are basis")):
+                     ([{k: v for k, v in AUTO.items() if k != "basis"}], "nu are basis"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2"]}], "cel puțin doi recenzenți"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", "Fable 5.2"]}], "de două ori"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", " Fable 5.2 "]}], "de două ori"),
+                     ([{**AUTO, "reviewers": False}], "listă de nume"),
+                     ([{**AUTO, "reviewers": []}], "cel puțin doi recenzenți"),
+                     ([{**AUTO, "reviewers": ["Fable 5.2", ""]}], "listă de nume"),
+                     ([{**AUTO, "reviewed": "om", "reviewers": ["Fable 5.2", "GPT-6.2 Astra"]}], "citit de un om")):
         f.write_text(yaml.safe_dump(bad))
         with pytest.raises(ValueError, match=why):
             content.load_auto_summaries(f)
+
+
+def test_summary_note_counts_its_own_reviewers(tmp_path):
+    """„Verificat de N modele AI”: N vine din recenzenții fiecărui rezumat; cele mai vechi, fără listă, au avut doi."""
+    f = tmp_path / "summaries.yaml"
+    f.write_text(yaml.safe_dump([AUTO]))
+    assert content.load_auto_summaries(f)["32023L2225"].reviewer_count == 2
+    f.write_text(yaml.safe_dump([{**AUTO, "reviewers": ["Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]}]))
+    three = content.load_auto_summaries(f)["32023L2225"]
+    assert three.reviewer_count == 3 and three.reviewers[0] == "Fable 5.2"
+    assert [build.number_word_f(n) for n in (2, 3, 7)] == ["două", "trei", "7"]
+    for name in ("directive.html", "regulament.html"):
+        src = (CONTENT.parent / "templates" / name).read_text()
+        assert "verificat de două modele" not in src and "reviewer_count | in_litere }} modele AI" in src, name
 
 
 def test_the_content_files_no_other_test_opens_load():
@@ -2363,14 +2384,29 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     assert "nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la 1 octombrie 2026" in html
     assert "art. 5 alin. (1)" in html and "nu se transpune" in html and "Procedurile închise nu sunt preluate" in html
     assert "Stadiu CE" not in html  # niciun tabel al statelor fără o procedură sau măsuri
+    assert "Nicio procedură deschisă împotriva României." in html and "la verificarea din 04.10.2026" not in html
+    # Antetul panoului poartă ziua în care registrul a fost întrebat, nu ziua ediției.
+    assert 'verificat la <time datetime="2026-10-01">01.10.2026</time>' in html and '<time datetime="2026-10-04">04.10.2026</time></span></div>' not in html
     html = env.get_template("regulament.html").render(root="../../", **build.regulation_context(impl, {}))
     assert "Stadiu CE" in html and "Regulamentul de punere în aplicare (UE) 2019/317" in html and "INFR(2026)0001" in html
+    # Fișa urmează fișa directivei (etapa 3): întoarcerea la listă, panoul României cu dovada, cifrele, cuprinsul.
+    assert "Înapoi la regulamente" in html and 'class="ro-status"' in html and 'class="file-facts"' in html and 'class="file-nav"' in html
+    assert "România: <span class=\"stage\" data-stage=\"reasoned_opinion\">Aviz motivat</span>" in html and "#caz-INFR-2026-0131" in html and 'id="caz-INFR-2026-0131"' in html
+    bare = impl.model_copy(deep=True)
+    lead = next(c for c in next(x for x in bare.statuses if x.country == "RO").cases if c.active)
+    lead.decisions = []  # o procedură deschisă fără nicio decizie în registru nu oprește construirea fișei
+    page = env.get_template("regulament.html").render(root="../../", **build.regulation_context(bare, {}))
+    assert "registrul Comisiei nu listează nicio decizie" in page and "România: procedură deschisă." in page
+    assert "Procedură deschisă, fără decizii în registru" in page and "deschisă, fără decizii în registru</p>" in page
+    assert "State cu procedură deschisă</dt><dd>23 din 27" in html and "legal-content/RO/NIM/?uri=CELEX:32019R0317\">EUR-Lex" in html
     build.validate_regulation_links(impl)
     rows = build.regulation_rows(list(reports.values()), DAY)
     assert [x["celex"] for x in rows["deadline_rows"]] == ["32023R1804"] and rows["deadline_rows"][0]["next"] == date(2027, 1, 1)  # DAY este 4.10.2026
     assert {x["celex"] for x in rows["open_rows"]} == {"32019R0317", "32023R1114"} and [x["celex"] for x in rows["measure_rows"]] == ["32023R1114"]
     listing = env.get_template("regulamente.html").render(root="../", retrieved=DAY, window=cellar.window(DAY), **rows)
-    assert "Cu proceduri deschise ale Comisiei (2)" in listing and "Cu termene în EUR-Lex (1)" in listing
+    assert 'Cu proceduri deschise ale Comisiei <span class="reg-group-n" data-total="2">(2)</span>' in listing and 'Cu termene în EUR-Lex <span class="reg-group-n" data-total="1">(1)</span>' in listing
+    # Filtrul paginii: fiecare rând poartă CELEX-ul (un regulament din mai multe colecții se numără o dată) și textul căutat.
+    assert listing.count('data-celex="32023R1114"') == 2 and 'id="regfinder"' in listing and "Caută în toate colecțiile" in listing
     # Sursa registrului poartă data la care a fost întrebat: a verificării săptămânale pentru AFIR, a zilei pentru procedurile preluate.
     assert {s.sources[-1].retrieved for s in afir.statuses} == {date(2026, 10, 1)}
     assert next(x for x in at.sources if "registrul" in x.label).retrieved == DAY
@@ -2382,6 +2418,7 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     assert "între timp s-a închis" in build.regulation_why(impl)[0]
     rows = build.regulation_rows(list(reports.values()), DAY)
     assert {x["celex"] for x in rows["open_rows"]} == {"32023R1114"} and [x["celex"] for x in rows["closed_rows"]] == ["32019R0317"]
+    assert rows["listed"] == rows["total"] - 1  # numai în nota „închise între timp”: nu intră în numitorul căutării
 
 
 def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
@@ -2841,7 +2878,10 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert [f["id"] for f in ctx["facts"]] == [f"cifra-{i}" for i in range(1, len(ctx["facts"]) + 1)]
     for f in ctx["facts"]:
         assert f["sources"] and all((s["label"] if isinstance(s, dict) else s.label) for s in f["sources"])
-        assert f["to_copy"] == f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)."
+        assert f["to_copy"] == (f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa).\n"
+                                f"{build._links(f['sources'])}")  # adresele oficiale, copiate cu propoziția
+        for s in f["sources"]:
+            assert f"{s['label'] if isinstance(s, dict) else s.label} ({s['url'] if isinstance(s, dict) else s.url})" in f["to_copy"]
     by_group = dict(ctx["groups"])
     env = build._env()
     env.globals["state_page"] = True
@@ -2901,8 +2941,10 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert [f["text"] for f in ctx["brief"]] == [scope, ro_line, open_now, at_stage, sums]
     assert ctx["summary_text"].split("\n")[0] == "România și legile Uniunii Europene, la 4 octombrie 2026"
     assert ctx["summary_text"].count("\n• ") == 5
-    assert ctx["summary_text"].endswith("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
-                                        "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
+    *lines, links = ctx["summary_text"].split("\n")
+    assert lines[-1] == ("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
+                         "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
+    assert links == build._links(ctx["brief_sources"]) and links.startswith("Legături: ") and links.count(" (https://") > 1
 
     # O propoziție fără nimic care s-o susțină oprește construirea.
     with pytest.raises(ValueError, match="nicio sursă pentru"):
@@ -2985,8 +3027,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # Surse preluate în zile diferite: rândul copiat și rezumatul numesc fiecare zi, nu ziua rulării.
     later = build.press_context([report.model_copy(update={"retrieved": date(2026, 10, 6)})], {}, sanc, record)
     counted = dict(later["groups"])["Toate procedurile împotriva României"][1]
-    assert counted["to_copy"].endswith("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
-                                       "(Stadiu la zi, stadiulazi.ro/presa).")
+    assert ("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
+            "(Stadiu la zi, stadiulazi.ro/presa).\nLegături: ") in counted["to_copy"]
     assert "Date preluate la 4 octombrie 2026 și 6 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)." in later["summary_text"]
 
     # „La fel” înainte de termen spune puțin (niciun stat nu are încă o procedură): propoziția le numără pe acestea, una sau mai multe.
@@ -3179,6 +3221,10 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
         assert html.count(descriptor) == 1, page
         assert "Stadiu la zi" not in html and "Directive și proceduri UE, stat cu stat" not in html, page  # niciun șablon nu le scrie de mână
         assert "România în UE: la zi" not in html and "România și legile europene" not in html, page
+    # Niciun titlu nu conține etichete (în 4a, închiderile unui bloc au ajuns în <title>).
+    for page in site.rglob("*.html"):
+        title = re.search(r"<title>(.*?)</title>", page.read_text(), re.S)
+        assert title is None or "<" not in title.group(1), page
     # Formula de citare numește site-ul, apoi adresa lui.
     for page in ("presa/index.html", "metodologie/index.html"):
         assert f"({name}, stadiulazi.ro)”" in (site / page).read_text(), page
@@ -3481,3 +3527,62 @@ def test_romania_file_loads(tmp_path):
     bad.write_text("- doar un text\n")
     with pytest.raises(ValueError, match="r.yaml, intrarea 1: nu este o intrare"):
         romania.load(bad)
+
+def test_compare_chart_starts_from_the_base_states_and_keeps_all_27():
+    names = {c: c for c in build.MATRIX_ORDER}
+    states = [{"code": c, "name": names[c], "open": i} for i, c in enumerate(build.MATRIX_ORDER)]
+    chart = build.compare_chart(states)
+    assert len(chart["bars"]) == 27 and chart["axis"] == 50 and chart["ticks"] == [0, 25, 50]
+    assert [b["open"] for b in chart["bars"]] == sorted((b["open"] for b in chart["bars"]), reverse=True)
+    assert {b["code"] for b in chart["bars"] if b["base"]} == set(build.CHART_BASE)
+    assert chart["peer"]["code"] == build.PEER_DEFAULT and "RO" not in {s["code"] for s in chart["peers"]}
+    assert build.compare_chart([{**s, "open": 0} for s in states])["axis"] == build.CHART_STEP  # niciodată o axă de lungime zero
+
+
+def test_validity_band_separates_near_deadline_and_today():
+    """D-008 B: la cel mult 6 puncte procentuale pe axă, termenul și azi se despart pe verticală; în aceeași zi,
+    un singur reper. Pragul se compară înainte de rotunjire, în ambele sensuri."""
+    from datetime import date, timedelta
+    today = date(2026, 11, 21)
+    day = lambda n: today + timedelta(days=n)  # noqa: E731
+    mode = lambda signed, deadline: build.validity_band(signed, deadline, today)["mode"]  # noqa: E731
+    assert mode(day(-500), today) == "same"
+    # termen viitor: axa ține 940 + 60 = 1000 de zile, deci 60 de zile = exact 6 puncte
+    assert mode(day(-940), day(2)) == "near"
+    assert mode(day(-940), day(60)) == "near"
+    assert mode(day(-940), day(61)) == "apart"
+    # termen trecut: axa ține 1000 de zile până azi, deci 60 de zile în urmă = exact 6 puncte
+    assert mode(day(-1000), day(-3)) == "near"
+    assert mode(day(-1000), day(-60)) == "near"
+    assert mode(day(-1000), day(-61)) == "apart"
+    # fără dată de adoptare: originea convențională, cu un an înainte
+    assert mode(None, day(3)) == "near"
+    assert mode(None, day(400)) == "apart"
+
+
+def test_validity_band_renders_near_and_same_day(raw):
+    """D-008 B pe fișă: în `near`, două linii scurte și ambele repere; în aceeași zi, un singur reper „termen și azi”,
+    cu ambele roluri în numele accesibil."""
+    from pipeline.models import DirectiveReport
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    d = make_directive(ENTRY, raw, DAY)
+
+    def render(deadline, signed=d.signed):
+        dd = d.model_copy(update={"main_deadline": deadline, "signed": signed})
+        report = DirectiveReport(directive=dd, retrieved=DAY, statuses=all_statuses(dd, [], [], DAY))
+        return build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+
+    near = render(date(2026, 10, 6))
+    assert 'class="validity is-near"' in near and near.count('class="v-stem') == 2
+    assert 'v-dot is-today' in near and "termen 06.10.2026" in near and "Până la termen mai sunt 2 zile." in near
+    same = render(DAY)
+    assert 'class="validity is-same"' in same and "v-stem" not in same and 'v-dot is-today' not in same
+    assert "termen și azi 04.10.2026" in same and "Termenul este azi." in same
+    assert "termen pentru legile naționale 4 octombrie 2026; azi 4 octombrie 2026" in same
+    assert near.count('v-dot is-deadline') == 1 and same.count('v-dot is-deadline') == 1
+    # adoptată, termen și azi în aceeași zi: axa are o singură zi, iar eticheta adoptării rămâne
+    one = render(DAY, signed=DAY)
+    assert 'class="validity is-same"' in one and "adoptată 04.10.2026" in one
+    # azi la începutul axei, cu termenul departe: o singură etichetă de jos, de la adoptare, pe toată lățimea
+    both = render(date(2030, 1, 1), signed=date(2026, 9, 1))
+    assert 'is-both" style="left:0">adoptată 01.09.2026, azi 04.10.2026' in both

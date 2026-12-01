@@ -61,6 +61,7 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (Summary, "sources"): "surse",
     (Summary, "reviewed"): "mod_redactare",
     (Summary, "basis"): "scris_dupa",
+    (Summary, "reviewers"): "recenzenti",
 
     (Source, "label"): "eticheta",
     (Source, "url"): "url",

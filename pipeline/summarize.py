@@ -70,8 +70,10 @@ def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = F
         return Agent(a["name"], list(a["command"]), a.get("prompt") == "arg")
     writer = agent(raw["writer"])
     reviewers = [agent(r) for r in raw["reviewers"] if include_disabled or r.get("enabled", True)]
-    if len({r.name for r in reviewers}) != len(reviewers) or not reviewers:
-        raise ValueError(f"{path.name}: recenzenții trebuie să existe și să aibă nume diferite")
+    names = {r.name.strip() for r in reviewers}
+    if len(names) != len(reviewers) or "" in names or len(reviewers) < 2:
+        # content.load_auto_summaries respinge un rezumat automat cu mai puțin de doi recenzenți: aici, înainte de generare.
+        raise ValueError(f"{path.name}: trebuie cel puțin doi recenzenți activi, cu nume diferite")
     return writer, reviewers
 
 

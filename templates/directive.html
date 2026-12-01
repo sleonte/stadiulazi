@@ -87,7 +87,7 @@
   {% if d.summary %}
   <p class="lead">{{ d.summary.text }}</p>
   {% if d.summary.reviewed == "auto" %}
-  <p class="src-line">Rezumat scris automat după {{ src_links(d.summary.sources) }} și verificat de două modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ d.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
+  <p class="src-line">Rezumat scris automat după {{ src_links(d.summary.sources) }} și verificat de {{ d.summary.reviewer_count | in_litere }} modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ d.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
   {% else %}
   <p class="src-line">Rezumat după {{ src_links(d.summary.sources) }}, verificat la {{ d.summary.checked | date_ro }}.</p>
   {% endif %}
@@ -109,7 +109,7 @@
   {% endif %}
 
   {% if vband %}
-  <div class="validity" role="img" aria-label="{% if vband.signed %}Adoptată la {{ vband.signed | date_ro }}; {% endif %}termen pentru legile naționale {{ d.main_deadline | date_ro }}; azi {{ r.retrieved | date_ro }}">
+  <div class="validity{% if vband.mode == 'near' %} is-near{% elif vband.mode == 'same' %} is-same{% endif %}" role="img" aria-label="{% if vband.signed %}Adoptată la {{ vband.signed | date_ro }}; {% endif %}termen pentru legile naționale {{ d.main_deadline | date_ro }}; azi {{ r.retrieved | date_ro }}">
     <i class="v-line"></i>
     {% if vband.future %}
     <i class="v-run" style="left:0;width:{{ vband.today }}%"></i>
@@ -118,10 +118,15 @@
     <i class="v-run" style="left:0;width:{{ vband.today }}%"></i>
     {% endif %}
     {% if vband.signed %}<span class="v-dot is-start" style="left:0"></span>{% if vband.today >= 15 %}<span class="v-lab is-below is-start" style="left:0">adoptată {{ vband.signed | date_short }}</span>{% endif %}{% endif %}
+    {% if vband.mode == 'near' %}<i class="v-stem is-deadline" style="left:{{ vband.deadline }}%"></i><i class="v-stem is-today" style="left:{{ vband.today }}%"></i>{% endif %}
     <span class="v-dot is-deadline" style="left:{{ vband.deadline }}%"></span>
-    <span class="v-lab is-above is-deadline{% if vband.deadline > 70 %} is-end{% elif vband.deadline < 15 %} is-start{% endif %}" style="left:{{ vband.deadline }}%">termen {{ d.main_deadline | date_short }}</span>
+    <span class="v-lab is-above is-deadline{% if vband.deadline > 70 %} is-end{% elif vband.deadline < 15 %} is-start{% endif %}" style="left:{{ vband.deadline }}%;--at:{{ vband.deadline }}">{% if vband.mode == 'same' %}termen și azi{% else %}termen{% endif %} {{ d.main_deadline | date_short }}</span>
+    {% if vband.mode != 'same' %}
     <span class="v-dot is-today" style="left:{{ vband.today }}%"></span>
-    <span class="v-lab is-below is-today{% if vband.today > 70 %} is-end{% elif vband.today < 15 %} is-start{% endif %}" style="left:{{ vband.today }}%">{% if vband.signed and vband.today < 15 %}adoptată {{ vband.signed | date_short }}, {% endif %}azi {{ r.retrieved | date_short }}</span>
+    <span class="v-lab is-below is-today{% if vband.today > 70 %} is-end{% elif vband.today < 15 %} is-start{% endif %}{% if vband.signed and vband.today < 15 %} is-both{% endif %}" style="{% if vband.signed and vband.today < 15 %}left:0{% else %}left:{{ vband.today }}%;--at:{{ vband.today }}{% endif %}">{% if vband.signed and vband.today < 15 %}adoptată {{ vband.signed | date_short }}, {% endif %}azi {{ r.retrieved | date_short }}</span>
+    {% elif vband.signed and vband.today < 15 %}{# aceeași zi la începutul axei (adoptată chiar azi, cu termenul azi): eticheta adoptării nu mai vine de sus #}
+    <span class="v-lab is-below is-start" style="left:0">adoptată {{ vband.signed | date_short }}</span>
+    {% endif %}
   </div>
   <p class="v-say">{% if days > 0 %}Termenul a trecut acum {{ days | zile }}.{% elif days == 0 %}Termenul este azi.{% else %}Până la termen mai sunt {{ days | abs | zile }}.{% endif %}</p>
   {% endif %}

@@ -211,3 +211,16 @@ def test_shape_problem_word_limit():
     text = "Prima propoziție are câteva cuvinte. A doua propoziție are și ea câteva cuvinte."
     assert summarize.shape_problem(text) is None and summarize.shape_problem(text, 79) is None
     assert "limita este 5" in summarize.shape_problem(text, 5)
+
+def test_one_active_reviewer_stops_before_any_summary_is_written(tmp_path):
+    # content.load_auto_summaries respinge un rezumat automat cu un singur recenzent; generatorul se oprește înainte.
+    agents = tmp_path / "agenti.toml"
+    agents.write_text('[writer]\nname = "W"\ncommand = ["w"]\n\n'
+                      '[[reviewers]]\nname = "A"\ncommand = ["a"]\n\n'
+                      '[[reviewers]]\nname = "B"\ncommand = ["b"]\nenabled = false\n')
+    with pytest.raises(ValueError, match="cel puțin doi recenzenți"):
+        summarize.load_agents(agents)
+    assert len(summarize.load_agents(agents, include_disabled=True)[1]) == 2
+    agents.write_text(agents.read_text().replace("enabled = false\n", "").replace('"B"', '"   "'))
+    with pytest.raises(ValueError, match="cel puțin doi recenzenți"):
+        summarize.load_agents(agents)

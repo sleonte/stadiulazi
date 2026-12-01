@@ -2,6 +2,33 @@
 // alta, iar legăturile #decizii și #h-next duc la ele. Cu script, o filă se alege din clic, din săgețile stânga/dreapta,
 // Home și End, din adresă (#decizii, #h-next) și din legăturile antetului către ele. Un salt la o filă aduce în
 // vedere titlul „Actualizări” și filele (nu numai lista) și, din antet, mută focusul pe fila aleasă.
+// Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
+// Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
+// atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
+(function () {
+  "use strict";
+  var p = new URLSearchParams(location.search);
+  var STAGES = ["not_due", "due_no_action", "case_closed", "formal_notice", "reasoned_opinion", "referred", "fines"];
+  var ZONES = ["future", "none", "open"];
+  // Numai valorile pe care exploratorul vechi le aplica; una necunoscută sau goală lasă adresa pe Acasă, ca atunci.
+  var stadiu = p.get("stadiu"), q = (p.get("q") || "").trim(), fata = p.get("fata"), termen = p.get("termen");
+  if (STAGES.indexOf(stadiu) < 0 && ZONES.indexOf(stadiu) < 0) stadiu = null;
+  if (fata !== "ahead" && fata !== "same" && fata !== "behind") fata = null;
+  if (!stadiu && !q && !fata && termen !== "viitor") return;
+  var out = new URLSearchParams();
+  if (q) out.set("q", q);
+  // Zonele benzii vechi: „future” = termen neîmplinit, „open” = orice procedură deschisă, „none” = fără o
+  // procedură deschisă (două stadii, fără un filtru unic în Registru: se arată toate directivele).
+  if (stadiu === "future" || termen === "viitor") out.set("ro", "not_due");
+  else if (stadiu === "open") out.set("ro", "open");
+  else if (STAGES.indexOf(stadiu) >= 0) out.set("ro", stadiu);
+  else out.set("ro", "toate");
+  if (fata) out.set("fata", fata);
+  var root = document.querySelector('link[rel="stylesheet"][href*="static/buletin.css"]');
+  var base = root ? root.getAttribute("href").split("static/")[0] : "";
+  location.replace(base + "registru/?" + out.toString());
+})();
+
 (function () {
   "use strict";
   var list = document.querySelector(".feed-tabs");
@@ -75,4 +102,54 @@
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { window.addEventListener(t, mark, { once: true, passive: true }); });
     window.addEventListener("load", function () { if (!moved && indexFor(location.hash) === start) section.scrollIntoView(); });
   }
+})();
+
+// România în UE: statul comparat cu România (?peer=, implicit cel ales de pagină). O valoare necunoscută
+// lasă comparația implicită; înapoi/înainte refac alegerea din adresă.
+(function () {
+  var form = document.getElementById("eu-peer");
+  if (!form) return;
+  var select = form.elements.peer, fallback = select.value;
+  var bars = Array.prototype.slice.call(document.querySelectorAll(".eu-bars > li[data-code]"));
+  // Statul ales este marcat și în tabelul celor 27 (desktop) și în lista de pe telefon (D-002), cu text, nu doar cu culoare.
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".eu-table tr[data-code], .eu-list > ol > li[data-code]"));
+  var name = document.querySelector("[data-peer-name]"), count = document.querySelector("[data-peer-count]");
+  var note = document.querySelector("[data-chart-note]");
+  function valid(code) { return !!select.querySelector('option[value="' + CSS.escape(code) + '"]'); }
+  function show(code) {
+    select.value = code;
+    rows.forEach(function (row) {
+      var peer = row.getAttribute("data-code") === code;
+      if (row.getAttribute("data-code") !== "RO") row.classList.toggle("is-peer", peer);
+      row.querySelector("[data-peer-mark]").hidden = !peer;
+    });
+    bars.forEach(function (li) {
+      var peer = li.getAttribute("data-code") === code;
+      li.hidden = !(li.hasAttribute("data-base") || peer);
+      if (li.getAttribute("data-code") !== "RO") li.classList.toggle("is-peer", peer);
+      li.querySelector("[data-peer-mark]").hidden = !peer;
+      if (peer) {
+        var n = li.querySelector(".eu-bar-name").firstChild.textContent, c = li.querySelector("strong").textContent;
+        if (name.textContent !== n) name.textContent = n;
+        if (count.textContent !== c) count.textContent = c;
+        var base = note.getAttribute("data-base-names");
+        note.textContent = base + (li.hasAttribute("data-base") ? "" : " și statul ales (" + name.textContent + ")") + ". Toate cele 27, mai jos.";
+      }
+    });
+  }
+  function fromUrl() {
+    var code = new URLSearchParams(location.search).get("peer");
+    show(code && valid(code) ? code : fallback);
+  }
+  form.hidden = false;
+  fromUrl();
+  select.addEventListener("change", function () {
+    var params = new URLSearchParams(location.search);
+    if (select.value === fallback) params.delete("peer"); else params.set("peer", select.value);
+    var q = params.toString();
+    history.pushState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    show(select.value);
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  window.addEventListener("popstate", fromUrl);
 })();
