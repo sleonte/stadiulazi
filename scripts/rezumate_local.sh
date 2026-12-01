@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Runda de rezumate (pipeline/summarize.py), pornită de mână pe calculatorul proprietarului: scrie rezumatele
+# actelor urmărite care nu au încă unul, le verifică cu trei modele-recenzent și pune ce au aprobat toți trei
+# pe o ramură nouă, `rezumate/<zi>`, pentru un PR. Raportul (și ce nu a trecut) ajunge în data/review/.
+#
+#   scripts/rezumate_local.sh --check        o cerere de probă către fiecare agent (pipeline/prompts/agenti.toml)
+#   scripts/rezumate_local.sh --list         arată doar ce este de rezumat
+#   scripts/rezumate_local.sh [--limit N]    runda: commit și push pe ramura rezumate/<zi>
+#   scripts/rezumate_local.sh --dry-run      runda, fără commit și push (diferența rămâne în worktree, afișată)
+#
+# Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu pornește cod pe
+# calculatorul lui), la fel ca scripts/legislatie_local.sh. Lucrează în două worktree-uri temporare (`main`
+# pentru conținut, `data` pentru actele urmărite și textele lor), deci nu atinge arborele de lucru și nici
+# ramura pe care ești.
+set -euo pipefail
+
+dry_run=false
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) dry_run=true ;;
+    --check|--list) args+=("$1") ;;
+    --limit) args+=("$1" "$2"); shift ;;
+    *) echo "folosire: $0 [--check | --list | --dry-run] [--limit N]" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+work=$(mktemp -d)
+cleanup() {
+  git worktree remove --force "$work/main" 2>/dev/null || true
+  git worktree remove --force "$work/data" 2>/dev/null || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+day=$(date +%Y-%m-%d)
+branch="rezumate/$day"
+report="$root/data/review/rezumate-$day.md"
+mkdir -p "$root/data/review"
+
+git fetch -q origin main data
+git worktree add -q --detach "$work/main" origin/main
+git worktree add -q --detach "$work/data" origin/data
+cd "$work/main"
+uv run python -m pipeline.summarize --data "$work/data/data" --report "$report" "${args[@]+"${args[@]}"}"
+if [ ${#args[@]} -gt 0 ] && { [ "${args[0]}" = --check ] || [ "${args[0]}" = --list ]; }; then
+  exit 0
+fi
+
+if git diff --quiet -- content; then
+  echo "niciun rezumat nou aprobat; raportul: $report"
+  exit 0
+fi
+git diff --stat -- content
+if $dry_run; then
+  git diff -- content
+  echo "--dry-run: fără commit și push; raportul: $report"
+  exit 0
+fi
+git switch -q -c "$branch"
+git add content
+git commit -qm "Rezumate noi, verificate de trei modele-recenzent ($day)" \
+  -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/."
+git push -q -u origin "$branch"
+echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $report"

@@ -42,7 +42,7 @@ def summary(entry: dict | None) -> Summary | None:
 
 def load_auto_summaries(path: Path) -> dict[str, Summary]:
     """content/summaries.yaml: rezumatele scrise și verificate afirmație cu afirmație de modele, după CELEX.
-    Fiecare are nevoie de sursa lui și de data la care ambii recenzenți au căzut de acord asupra lui; o
+    Fiecare are nevoie de sursa lui și de data la care recenzenții au căzut de acord asupra lui; o
     directivă apare o singură dată."""
     out: dict[str, Summary] = {}
     for s in yaml.safe_load(path.read_text()) or []:
