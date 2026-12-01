@@ -26,10 +26,11 @@ ziua lui (pe site, în sursă).
 
 import re
 import time
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # numai tipurile; textul se citește cu defusedxml
 from datetime import date
 
 import httpx
+from defusedxml.ElementTree import fromstring as safe_fromstring
 
 from .models import Measure, NationalAct, Source
 from .texts import MONTHS_RO
@@ -134,7 +135,7 @@ def _soap(client: httpx.Client, action: str, body: str) -> ET.Element:
     r.raise_for_status()
     if b"<!DOCTYPE" in r.content or b"<!ENTITY" in r.content:  # un răspuns SOAP nu are niciuna
         raise ValueError("răspuns al Portalului legislativ cu DOCTYPE sau ENTITY; refuzat")
-    return ET.fromstring(r.content)
+    return safe_fromstring(r.content)
 
 
 def token(client: httpx.Client) -> str:
