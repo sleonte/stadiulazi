@@ -109,4 +109,23 @@
       if (picker.open && !picker.contains(e.target)) picker.open = false;
     });
   });
+  // „Înapoi la …” de pe o fișă: când cititorul a venit chiar din lista la care duce legătura, se întoarce la ea cu
+  // căutarea și filtrele pe care le avea (SPECIFICAȚIE: starea se păstrează la revenirea din fișă). Fragmentul
+  // „#inapoi” spune listei că revenirea vine de aici (lista Regulamentelor mută atunci focusul pe rândul fișei).
+  document.addEventListener("DOMContentLoaded", function () {
+    var back = document.querySelector("a.back-link");
+    if (!back || !document.referrer) return;
+    try {
+      var from = new URL(document.referrer), to = new URL(back.href);
+      if (from.origin !== to.origin || from.pathname !== to.pathname) return;
+      // Fișa unui regulament își ține în propria intrare din istoric colecția din care a fost deschisă (pusă de
+      // regulamente.js la clic, citită o singură dată), ca o revenire ulterioară să ducă tot la acel rând.
+      var din = history.state && history.state.din, m = /\/regulament\/([0-9A-Z()]+)\/?$/.exec(location.pathname);
+      if (m && !din) {
+        try { din = sessionStorage.getItem("regulamente-din:" + m[1]); sessionStorage.removeItem("regulamente-din:" + m[1]); } catch (e1) { /* stocare blocată */ }
+        if (din) history.replaceState({ din: din }, "", location.href);
+      }
+      back.href = from.pathname + from.search + "#inapoi" + (din && /^[a-z]+$/.test(din) ? "-" + din : "");
+    } catch (e) { /* adresă de proveniență ilizibilă: legătura rămâne cum este */ }
+  });
 })();

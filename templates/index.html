@@ -155,6 +155,38 @@
 <section class="eu-compare" aria-labelledby="h-eu">
   <h2 id="h-eu" tabindex="-1">România printre cele 27 de state</h2>
   <p class="prose">Dintre cele {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}, România are cel puțin o procedură deschisă la {{ ro_state.open }}; {{ n_more | cate("stat are", "state au") }} mai multe, {{ n_fewer | cate("stat are", "state au") }} mai puține{% if n_same %}, {{ n_same | cate("stat are", "state au") }} tot {{ ro_state.open }}{% endif %}.</p>
+  {% set c = chart %}
+  {# Etapa 3: România și un stat ales (?peer=, implicit Bulgaria), cu numitorul lângă fiecare valoare; graficul
+     pornește de la statele din CHART_BASE plus cel ales. Fără script rămâne comparația implicită; toate cele 27
+     sunt în tabelul de dedesubt. #}
+  <div class="eu-compare-top">
+    <div class="eu-pair-box">
+      <form class="eu-peer" id="eu-peer" hidden>
+        <label>Compară România cu
+          <select name="peer">{% for s in c.peers %}<option value="{{ s.code }}"{% if s.code == c.peer.code %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+        </label>
+      </form>
+      <div class="eu-pair">
+        <p class="is-ro"><span>România</span> <strong>{{ ro_state.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
+        <p data-peer-box aria-live="polite"><span data-peer-name>{{ c.peer.name }}</span> <strong data-peer-count>{{ c.peer.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
+      </div>
+      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele. Date la {{ edition | date_ro }}. <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
+      <p><a href="{{ root }}registru/?ro=open">Directivele României cu procedură deschisă, în registru</a></p>
+    </div>
+    <figure class="eu-chart">
+      <figcaption><strong>Directive cu procedură deschisă</strong> <span data-chart-note data-base-names="{{ c.base_names | join(", ") }}">{{ c.base_names | join(", ") }}{% if c.peer.code not in c.base_codes %} și statul ales ({{ c.peer.name }}){% endif %}. Toate cele 27, mai jos.</span></figcaption>
+      <div class="eu-scale" aria-hidden="true">{% for t in c.ticks %}<span style="left:{{ (100 * t / c.axis) | round(2) }}%">{{ t }}</span>{% endfor %}</div>
+      <ul class="eu-bars" role="list">
+        {% for b in c.bars %}
+        <li data-code="{{ b.code }}"{% if b.code == "RO" %} class="is-ro"{% elif b.code == c.peer.code %} class="is-peer"{% endif %}{% if not b.base and b.code != c.peer.code %} hidden{% endif %}{% if b.base %} data-base{% endif %}>
+          <span class="eu-bar-name">{{ b.name }}<small data-peer-mark{% if b.code != c.peer.code %} hidden{% endif %}> · statul ales</small></span>
+          <span class="eu-track" aria-hidden="true"><i style="width:{{ b.width }}%"></i></span>
+          <strong>{{ b.open }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+    </figure>
+  </div>
   {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}. Date la {{ edition | date_ro }}.{% endset %}
   {# D-002 (varianta B): peste 820 px tabelul, până la 820 px lista; una singură este afișată, deci nici cititorul de ecran nu le vede pe amândouă.
      role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
@@ -163,7 +195,7 @@
     <thead><tr><th scope="col">Stat</th><th scope="col" class="num">Cu procedură deschisă</th><th scope="col" class="sum">Stadiile, la aceleași directive</th></tr></thead>
     <tbody>
       {% for s in states %}
-      <tr{% if s.code == "RO" %} class="is-ro"{% endif %}><th scope="row">{{ s.name }}</th><td class="num">{{ s.open }}</td><td class="sum">{{ s.summary }}</td></tr>
+      <tr data-code="{{ s.code }}"{% if s.code == "RO" %} class="is-ro"{% elif s.code == chart.peer.code %} class="is-peer"{% endif %}><th scope="row">{{ s.name }}<small data-peer-mark{% if s.code != chart.peer.code %} hidden{% endif %}> · statul ales</small></th><td class="num">{{ s.open }}</td><td class="sum">{{ s.summary }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -171,8 +203,8 @@
     <p class="eu-list-caption" id="eu-list-caption">{{ eu_caption }}</p>
     <ol role="list" aria-labelledby="eu-list-caption">
       {% for s in states %}
-      <li{% if s.code == "RO" %} class="is-ro"{% endif %}>
-        <p class="eu-list-state"><strong>{{ s.name }}</strong> <span><span class="num">{{ s.open }}</span> cu procedură deschisă</span></p>
+      <li data-code="{{ s.code }}"{% if s.code == "RO" %} class="is-ro"{% elif s.code == chart.peer.code %} class="is-peer"{% endif %}>
+        <p class="eu-list-state"><strong>{{ s.name }}<small data-peer-mark{% if s.code != chart.peer.code %} hidden{% endif %}> · statul ales</small></strong> <span><span class="num">{{ s.open }}</span> cu procedură deschisă</span></p>
         <ul class="eu-list-stages" role="list">{% for label, count in s.stages %}<li><span>{{ label }}</span> <span class="num">{{ count }}</span></li>{% endfor %}</ul>
       </li>
       {% endfor %}
