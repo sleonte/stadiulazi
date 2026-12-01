@@ -398,17 +398,43 @@ a.zone:focus-visible { outline: 2px solid var(--ro); outline-offset: 2px; }
 .validity { position: relative; margin: 28px 0 0; max-width: 760px; height: 58px; }
 .validity .v-line { position: absolute; top: 27px; left: 0; right: 0; height: 2px; background: var(--rule); }
 .validity .v-run { position: absolute; top: 26px; height: 4px; background: var(--ink); border-radius: 2px; }
-.validity .v-ahead { position: absolute; top: 27px; height: 0; border-top: 2px dashed var(--edge); }
+.validity .v-ahead { position: absolute; top: 27px; height: 0; border-top: 2px dashed var(--edge); background: var(--ground); } /* golurile liniuțelor acoperă axa */
 .v-dot { position: absolute; top: 28px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ground); border: 2px solid var(--ink); }
 .v-dot.is-start { margin-left: 0; }
 .v-dot.is-deadline { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--ink); }
 .v-dot.is-today { border-color: var(--ink-2); }
 .v-lab { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.v-lab.is-above { top: 0; }
+.v-lab.is-above { bottom: calc(100% - 15px); } /* ancorată jos: la text mărit crește în sus, nu peste reper */
 .v-lab.is-below { top: 40px; }
 .v-lab.is-start { transform: none; }
 .v-lab.is-end { transform: translateX(-100%); }
 .v-lab.is-deadline { color: var(--ink); font-weight: 650; }
+/* D-008, varianta B: termenul și azi la cel mult 6 puncte procentuale pe axă. Termenul stă deasupra axei, azi dedesubt,
+   fiecare legat de data lui printr-o linie scurtă; banda crește cu 22px. */
+.validity.is-near { height: 80px; }
+.validity.is-near .v-line { top: 38px; }
+.validity.is-near .v-run { top: 37px; }
+.validity.is-near .v-ahead { top: 38px; }
+.validity.is-near .v-dot.is-start { top: 39px; }
+.validity.is-near .v-dot.is-deadline { top: 28px; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.validity.is-near .v-dot.is-today { top: 50px; }
+.validity.is-near .v-lab.is-below { top: 62px; }
+.v-stem { position: absolute; width: 2px; height: 11px; margin-left: -1px; background: var(--ink); }
+.v-stem.is-deadline { top: 28px; }
+.v-stem.is-today { top: 39px; background: var(--ink-2); }
+@media (forced-colors: active) {
+  .validity .v-line, .validity .v-run, .v-stem, .v-stem.is-today { forced-color-adjust: none; background: CanvasText; }
+  .validity .v-ahead { forced-color-adjust: none; border-top-color: CanvasText; background: Canvas; }
+  .v-dot, .v-dot.is-today { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .v-dot.is-deadline { background: CanvasText; }
+}
+/* Text mărit (de ex. 320 sau 390px la 200%): etichetele de sub axă curg pe două rânduri numai când nu încap în
+   jumătatea lor de bandă; la text normal rămân pe un rând (max-content). Sub bandă rămâne loc pentru două rânduri
+   de etichetă (2 × 0,8rem × 1,2), socotit în rem, deci crește odată cu textul, la orice lățime. */
+.v-lab.is-below { white-space: normal; width: max-content; max-width: calc(50% - 4px); }
+.v-lab.is-below.is-end { text-align: right; }
+.v-lab.is-below.is-both { max-width: 100%; } /* „adoptată …, azi …”: pornește de la adoptare (left: 0) și e singura etichetă de jos */
+.validity { margin-bottom: max(0px, calc(1.92rem - 18px)); }
 .v-say { margin: 4px 0 0; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Cele 27 de state: harta este selectorul, panoul spune totul despre statul ales. */

@@ -2113,13 +2113,21 @@ def _register_sources(day: date) -> list[dict]:
     ]
 
 
+NEAR_POINTS = 6  # D-008: pragul, în puncte procentuale ale axei, sub care termenul și azi se despart pe verticală
+
+
 def validity_band(signed: date | None, deadline: date, today: date) -> dict:
     """Unde stau adoptarea, termenul și ziua de azi pe banda de pe pagina directivei, în % din lățimea ei.
     Fără dată de adoptare, banda începe cu un an înainte de cea mai timpurie dintre termen și ziua de azi."""
     start = signed or min(deadline, today) - timedelta(days=365)
     span = max((max(deadline, today) - start).days, 1)
     x = lambda d: round(100 * (d - start).days / span, 2)  # noqa: E731
-    return {"signed": signed, "deadline": x(deadline), "today": x(today), "future": deadline > today}
+    # D-008: când termenul și ziua de azi sunt la cel mult NEAR_POINTS puncte procentuale pe axă, reperele se despart
+    # pe verticală (termenul deasupra axei, azi dedesubt); în aceeași zi rămâne un singur reper. Comparația se face
+    # înainte de rotunjire.
+    delta = (deadline - today).days
+    mode = "same" if delta == 0 else "near" if 100 * abs(delta) <= NEAR_POINTS * span else "apart"
+    return {"signed": signed, "deadline": x(deadline), "today": x(today), "future": deadline > today, "mode": mode}
 
 
 def _context(report: DirectiveReport, glossary: Glossary, areas: dict[str, str]) -> dict:
