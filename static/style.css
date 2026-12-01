@@ -394,34 +394,43 @@ a.zone:focus-visible { outline: 2px solid var(--ro); outline-offset: 2px; }
 .ro-now .pill { font-size: 1rem; padding: 3px 10px; white-space: normal; max-width: calc(100% - 0.5em); vertical-align: 1px; }
 .ro-now > span { display: inline-block; }
 /* Banda valabilității: de la adoptarea directivei la termenul ei și până azi. Termenul este numit deasupra
-   liniei, adoptarea și ziua de azi sub ea, ca datele apropiate să nu se suprapună niciodată. */
-.validity { position: relative; margin: 28px 0 0; max-width: 760px; height: 58px; }
-.validity .v-line { position: absolute; top: 27px; left: 0; right: 0; height: 2px; background: var(--rule); }
-.validity .v-run { position: absolute; top: 26px; height: 4px; background: var(--ink); border-radius: 2px; }
-.validity .v-ahead { position: absolute; top: 27px; height: 0; border-top: 2px dashed var(--edge); background: var(--ground); } /* golurile liniuțelor acoperă axa */
-.v-dot { position: absolute; top: 28px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ground); border: 2px solid var(--ink); }
+   liniei, adoptarea și ziua de azi sub ea, ca datele apropiate să nu se suprapună niciodată.
+   Înălțimile și pozițiile verticale sunt în rem (1rem = 16px la text normal), ca banda să crească odată cu textul mărit
+   din browser; grosimea liniilor și cercurile rămân în px. --axis este marginea de sus a axei (2px grosime): bara
+   parcursă (4px) începe cu 1px mai sus, cercurile au centrul pe mijlocul axei (+1px). */
+.validity { --axis: 1.6875rem; position: relative; margin: 1.75rem 0 0; max-width: 760px; height: 3.625rem; }
+.validity .v-line { position: absolute; top: var(--axis); left: 0; right: 0; height: 2px; background: var(--rule); }
+.validity .v-run { position: absolute; top: calc(var(--axis) - 1px); height: 4px; background: var(--ink); border-radius: 2px; }
+.validity .v-ahead { position: absolute; top: var(--axis); height: 0; border-top: 2px dashed var(--edge); background: var(--ground); } /* golurile liniuțelor acoperă axa */
+.v-dot { position: absolute; top: calc(var(--axis) + 1px); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ground); border: 2px solid var(--ink); }
 .v-dot.is-start { margin-left: 0; }
 .v-dot.is-deadline { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--ink); }
 .v-dot.is-today { border-color: var(--ink-2); }
-.v-lab { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.v-lab.is-above { bottom: calc(100% - 15px); } /* ancorată jos: la text mărit crește în sus, nu peste reper */
-.v-lab.is-below { top: 40px; }
-.v-lab.is-start { transform: none; }
-.v-lab.is-end { transform: translateX(-100%); }
+/* Eticheta stă centrată pe reperul ei (--at, poziția lui pe axă, în procente), lipită de el la capete (is-start, is-end),
+   dar niciodată în afara benzii: când textul mărit o face mai lată decât locul de până la margine, alunecă spre
+   interior (cqw: lățimea benzii; regulile din @supports de mai jos). La text normal, cât timp încape, rămâne exact pe
+   reper. Fără cqw rămân transformările simple: o declarație cu var() și o unitate necunoscută ar trece de parsare și
+   ar deveni `none` la calcul, deci nu poate sta ca a doua declarație lângă rezervă. */
+.v-lab { --at: 0; --anchor: -50%; position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.v-lab.is-above { bottom: calc(100% - 0.9375rem); } /* ancorată jos: la text mărit crește în sus, nu peste reper */
+.v-lab.is-below { top: 2.5rem; }
+.v-lab.is-start { --anchor: 0%; transform: none; }
+.v-lab.is-end { --anchor: -100%; transform: translateX(-100%); }
+@supports (width: 1cqw) {
+  .validity { container-type: inline-size; }
+  .v-lab, .v-lab.is-start, .v-lab.is-end { transform: translateX(clamp(calc(var(--at) * -1cqw), var(--anchor), calc((100 - var(--at)) * 1cqw - 100%))); }
+}
 .v-lab.is-deadline { color: var(--ink); font-weight: 650; }
 /* D-008, varianta B: termenul și azi la cel mult 6 puncte procentuale pe axă. Termenul stă deasupra axei, azi dedesubt,
-   fiecare legat de data lui printr-o linie scurtă; banda crește cu 22px. */
-.validity.is-near { height: 80px; }
-.validity.is-near .v-line { top: 38px; }
-.validity.is-near .v-run { top: 37px; }
-.validity.is-near .v-ahead { top: 38px; }
-.validity.is-near .v-dot.is-start { top: 39px; }
-.validity.is-near .v-dot.is-deadline { top: 28px; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
-.validity.is-near .v-dot.is-today { top: 50px; }
-.validity.is-near .v-lab.is-below { top: 62px; }
-.v-stem { position: absolute; width: 2px; height: 11px; margin-left: -1px; background: var(--ink); }
-.v-stem.is-deadline { top: 28px; }
-.v-stem.is-today { top: 39px; background: var(--ink-2); }
+   fiecare legat de data lui printr-o linie scurtă; banda crește cu 1,375rem (22px la text normal). Liniile scurte merg
+   de la centrul cercului până la mijlocul axei. */
+.validity.is-near { --axis: 2.375rem; height: 5rem; }
+.validity.is-near .v-dot.is-deadline { top: 1.75rem; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.validity.is-near .v-dot.is-today { top: 3.125rem; }
+.validity.is-near .v-lab.is-below { top: 3.875rem; }
+.v-stem { position: absolute; width: 2px; margin-left: -1px; background: var(--ink); }
+.v-stem.is-deadline { top: 1.75rem; height: calc(var(--axis) + 1px - 1.75rem); }
+.v-stem.is-today { top: calc(var(--axis) + 1px); height: calc(3.125rem - var(--axis) - 1px); background: var(--ink-2); }
 @media (forced-colors: active) {
   .validity .v-line, .validity .v-run, .v-stem, .v-stem.is-today { forced-color-adjust: none; background: CanvasText; }
   .validity .v-ahead { forced-color-adjust: none; border-top-color: CanvasText; background: Canvas; }
@@ -430,12 +439,12 @@ a.zone:focus-visible { outline: 2px solid var(--ro); outline-offset: 2px; }
 }
 /* Text mărit (de ex. 320 sau 390px la 200%): etichetele de sub axă curg pe două rânduri numai când nu încap în
    jumătatea lor de bandă; la text normal rămân pe un rând (max-content). Sub bandă rămâne loc pentru două rânduri
-   de etichetă (2 × 0,8rem × 1,2), socotit în rem, deci crește odată cu textul, la orice lățime. */
+   de etichetă (2 × 0,8rem × 1,2), socotit în rem ca banda, deci crește odată cu textul, la orice lățime. */
 .v-lab.is-below { white-space: normal; width: max-content; max-width: calc(50% - 4px); }
 .v-lab.is-below.is-end { text-align: right; }
 .v-lab.is-below.is-both { max-width: 100%; } /* „adoptată …, azi …”: pornește de la adoptare (left: 0) și e singura etichetă de jos */
-.validity { margin-bottom: max(0px, calc(1.92rem - 18px)); }
-.v-say { margin: 4px 0 0; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.validity { margin-bottom: 0.795rem; } /* 2,5rem + 1,92rem − 3,625rem: la fel în is-near (3,875rem + 1,92rem − 5rem) */
+.v-say { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Cele 27 de state: harta este selectorul, panoul spune totul despre statul ales. */
 .atlas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 36px; align-items: start; margin-top: 18px; }

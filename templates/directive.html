@@ -120,10 +120,10 @@
     {% if vband.signed %}<span class="v-dot is-start" style="left:0"></span>{% if vband.today >= 15 %}<span class="v-lab is-below is-start" style="left:0">adoptată {{ vband.signed | date_short }}</span>{% endif %}{% endif %}
     {% if vband.mode == 'near' %}<i class="v-stem is-deadline" style="left:{{ vband.deadline }}%"></i><i class="v-stem is-today" style="left:{{ vband.today }}%"></i>{% endif %}
     <span class="v-dot is-deadline" style="left:{{ vband.deadline }}%"></span>
-    <span class="v-lab is-above is-deadline{% if vband.deadline > 70 %} is-end{% elif vband.deadline < 15 %} is-start{% endif %}" style="left:{{ vband.deadline }}%">{% if vband.mode == 'same' %}termen și azi{% else %}termen{% endif %} {{ d.main_deadline | date_short }}</span>
+    <span class="v-lab is-above is-deadline{% if vband.deadline > 70 %} is-end{% elif vband.deadline < 15 %} is-start{% endif %}" style="left:{{ vband.deadline }}%;--at:{{ vband.deadline }}">{% if vband.mode == 'same' %}termen și azi{% else %}termen{% endif %} {{ d.main_deadline | date_short }}</span>
     {% if vband.mode != 'same' %}
     <span class="v-dot is-today" style="left:{{ vband.today }}%"></span>
-    <span class="v-lab is-below is-today{% if vband.today > 70 %} is-end{% elif vband.today < 15 %} is-start{% endif %}{% if vband.signed and vband.today < 15 %} is-both{% endif %}" style="left:{% if vband.signed and vband.today < 15 %}0{% else %}{{ vband.today }}%{% endif %}">{% if vband.signed and vband.today < 15 %}adoptată {{ vband.signed | date_short }}, {% endif %}azi {{ r.retrieved | date_short }}</span>
+    <span class="v-lab is-below is-today{% if vband.today > 70 %} is-end{% elif vband.today < 15 %} is-start{% endif %}{% if vband.signed and vband.today < 15 %} is-both{% endif %}" style="{% if vband.signed and vband.today < 15 %}left:0{% else %}left:{{ vband.today }}%;--at:{{ vband.today }}{% endif %}">{% if vband.signed and vband.today < 15 %}adoptată {{ vband.signed | date_short }}, {% endif %}azi {{ r.retrieved | date_short }}</span>
     {% elif vband.signed and vband.today < 15 %}{# aceeași zi la începutul axei (adoptată chiar azi, cu termenul azi): eticheta adoptării nu mai vine de sus #}
     <span class="v-lab is-below is-start" style="left:0">adoptată {{ vband.signed | date_short }}</span>
     {% endif %}
