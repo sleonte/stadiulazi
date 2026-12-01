@@ -2554,7 +2554,11 @@ def test_undated_directive_in_the_register_open_data_and_state_comparison(raw, t
         n_past=1, years=[2025], n_undated=1, areas=[], ro_stages=[], ro_open=1, legend=[], matrix_order=build.MATRIX_ORDER,
         names={s.country: s.name_ro for s in undated.statuses}, sources=[])
     assert '<option value="none">Fără dată de transpunere în EUR-Lex</option>' in register
-    assert 'data-year=""' in register and "None" not in register.split("<tbody")[1].split("</tbody>")[0]
+    assert 'data-year=""' in register and "None" not in register.split('<ul class="ledger register"')[1].split("</ul>")[0]
+    # Vederea implicită: procedurile deschise ale României; rândul spune câte alte state sunt în același stadiu.
+    assert '<option value="open" selected>' in register and '<option value="toate">Orice stadiu</option>' in register
+    row = register.split('data-q=', 1)[1].split("</li>", 1)[0]
+    assert "în acest stadiu</small>" in row and "/27" in row
 
 
 def test_a_cellar_deadline_needs_the_cited_article_and_the_whole_directive(raw, tmp_path, monkeypatch):
@@ -2701,6 +2705,16 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert '<span lang="">Failure to comply with Article 49 TFEU</span> <span class="muted">(titlul din registru, netradus)</span>' in html
     assert 'href="../directiva/32023L2225/"' in html and "iar Bulgaria are tot 1" in html
     assert html.index("INFR(2026)0131") < html.index("INFR(2015)2001")
+    # Structura de care depind scriptul, ancorele citate din alte pagini (presa/ trimite la #h-state) și sursa fiecărui rând.
+    for anchor in ("an-2026", "an-2016", "h-ani", "h-state"):
+        assert f'id="{anchor}"' in html
+    assert '<details open>\n      <summary id="h-state">' in html  # legătura „Cifrele fiecărui stat” ajunge la tabel deschis
+    assert html.count("data-year-link=") == 2 and 'href="../proceduri/#an-2016"' in html and '<section class="case-year" data-year="2016"' in html
+    assert f'<a href="{escape(str(treaty.sources[0].url))}">Fișa cauzei INFR(2015)2001 în registrul Comisiei</a>' in html
+    assert '<a class="case-action" href="../directiva/32023L2225/"><span>Deschide directiva <span>2023/2225</span></span></a>' in html
+    assert "Numărul fiecărei proceduri duce" not in html  # instrucțiunea rândului vechi
+    single = build._env().get_template("proceduri.html").render(root="../", **{**ctx, "total": 1, "n_open": 1})
+    assert "1 procedură de constatare a neîndeplinirii obligațiilor deschisă împotriva României" in single
     build.write_state_data(record, tmp_path)
     rows = list(csv.reader((tmp_path / "proceduri-romania.csv").open()))
     assert rows[0][:3] == ["numar", "prima_decizie", "tip"] and [r[0] for r in rows[1:]] == ["INFR(2026)0131", "INFR(2015)2001"]

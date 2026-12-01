@@ -75,7 +75,6 @@
 </section>
 {% endblock %}
 
-{% block footer %}
-<p><a href="{{ root }}index.html">Acasă</a> · <a href="{{ root }}registru/?ro=toate">Toate directivele</a> · <a href="{{ root }}metodologie/">Metodologie</a></p>
-<p>Prototip. Date actualizate la {{ retrieved | date_ro }} din EUR-Lex și registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+{% block footer_extra %}
+<p>Date din EUR-Lex și din registrul Comisiei Europene privind încălcarea dreptului UE, sub licența CC BY 4.0.</p>
 {% endblock %}
