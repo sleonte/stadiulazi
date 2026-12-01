@@ -1,6 +1,6 @@
 # Testele, regulile de securitate ale lui ruff, vulnerabilitățile dependențelor (pip-audit), secretele din
-# istoric (gitleaks) și o verificare de securitate a workflow-urilor (zizmor), la fiecare pull request și la
-# fiecare push pe main. Fără secrete, iar tokenul poate doar citi.
+# istoric (gitleaks), o verificare de securitate a workflow-urilor (zizmor) și lista fișierelor publice, la
+# fiecare pull request și la fiecare push pe main. Fără secrete, iar tokenul poate doar citi.
 # Pull request-urile din fork-uri au nevoie de aprobare înainte să ruleze asta (o setare a repo-ului).
 name: ci
 
@@ -87,3 +87,16 @@ jobs:
           echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
       - run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'
+
+  # Repo-ul ține numai fișierele din scripts/public_files.txt, fără nume personale, căi locale, trimiteri la
+  # fișiere private sau date de autentificare.
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check_public.sh
