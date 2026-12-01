@@ -8,6 +8,8 @@
 #   scripts/rezumate_local.sh [--limit N]    runda: commit și push pe ramura rezumate/<zi>
 #   scripts/rezumate_local.sh --dry-run      runda, fără commit și push (diferența rămâne în worktree, afișată)
 #   scripts/rezumate_local.sh --only CELEX…  numai aceste acte (de exemplu, reluarea celor care au dat eroare)
+#   scripts/rezumate_local.sh --redo CELEX… [--amended-by CELEX…]
+#                                            rescrie un rezumat automat existent, de exemplu după o modificare a actului
 #
 # Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu pornește cod pe
 # calculatorul lui), la fel ca scripts/legislatie_local.sh. Lucrează în două worktree-uri temporare (`main`
@@ -22,8 +24,8 @@ while [ $# -gt 0 ]; do
     --dry-run) dry_run=true ;;
     --check|--list) args+=("$1") ;;
     --limit) args+=("$1" "$2"); shift ;;
-    --only) args+=("$1"); while [ $# -gt 1 ] && [[ "$2" != --* ]]; do args+=("$2"); shift; done ;;
-    *) echo "folosire: $0 [--check | --list | --dry-run] [--limit N] [--only CELEX…]" >&2; exit 2 ;;
+    --only|--redo|--amended-by) args+=("$1"); while [ $# -gt 1 ] && [[ "$2" != --* ]]; do args+=("$2"); shift; done ;;
+    *) echo "folosire: $0 [--check | --list | --dry-run] [--limit N] [--only CELEX…] [--redo CELEX… [--amended-by CELEX…]]" >&2; exit 2 ;;
   esac
   shift
 done
@@ -71,7 +73,7 @@ if $dry_run; then
 fi
 git switch -q -c "$branch"
 git add content
-git commit -qm "Rezumate noi, verificate de trei modele-recenzent ($day)" \
+git commit -qm "Rezumate verificate de trei modele-recenzent ($day$suffix)" \
   -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/."
 git push -q -u origin "$branch"
 echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $report"
