@@ -1378,6 +1378,15 @@ def test_sanctions_page(raw, statuses):
     for marker in ('<article class="sheet"', 'class="states tilemap"', '<ol class="pend">', 'class="keyfacts params"'):
         block = html.split(marker, 1)[1].split("</section>", 1)[0]
         assert 'class="src-line"' in block, marker
+    assert "Nicio hotărâre nu a stabilit o penalitate pe zi." in html
+    # O penalitate stabilită într-o procedură închisă între timp: fișa păstrează hotărârea, panoul spune că nu mai curge.
+    landfill = ["Obligă România la plata către Comisia Europeană a unei penalități cu titlu cominatoriu în cuantum de 600 de euro "
+                "pe depozit de deșeuri și pe zi de întârziere, începând de la data pronunțării prezentei hotărâri."]
+    (pen,) = court.parse_sanctions(landfill, date(2023, 12, 14))
+    closed = build._env().get_template("sanctiuni.html").render(
+        root="../", **{**ctx, "sheets": [{**sheet, "penalties": [pen], "running": None}]})
+    assert "Nicio penalitate nu mai curge la data ediției" in closed and "nu a stabilit o penalitate" not in closed
+    assert "600 € <span class=\"fig-unit\">pe depozit de deșeuri și pe zi de întârziere</span>" in closed
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
     assert info.count('<i class="u"></i>') == 30 and "amendă" not in info
     assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271"})()) == "Directiva 91/271/CEE"

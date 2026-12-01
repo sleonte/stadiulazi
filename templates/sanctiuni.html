@@ -39,7 +39,7 @@
     <p class="sanc-src">Stabilită prin <a href="{{ sh.ruling.sources[0].url }}"><span>hotărârea din {{ sh.ruling.date | date_ro }}, cauza <span class="nw">{{ sh.court_case }}</span></span></a></p>
     {% else %}
     <p class="sanc-fig">niciuna</p>
-    <p class="sanc-sum-l">nicio hotărâre nu a stabilit o penalitate pe zi</p>
+    <p class="sanc-sum-l">{% if sheets | selectattr("penalties") | list %}Nicio penalitate nu mai curge la data ediției: procedura Comisiei în care Curtea a stabilit-o figurează închisă în registru.{% else %}Nicio hotărâre nu a stabilit o penalitate pe zi.{% endif %}</p>
     {% endfor %}
   </section>
 </div>
@@ -165,5 +165,5 @@
 {% endblock %}
 
 {% block footer_extra %}
-<p>Date din EUR-Lex, din registrul Comisiei Europene și din hotărârile Curții de Justiție. <a href="infografic.html">Imagine de distribuit</a> · <a href="{{ root }}infografice/">Infografice</a></p>
+<p class="sanc-footer">Date din EUR-Lex, din registrul Comisiei Europene și din hotărârile Curții de Justiție. <a href="infografic.html">Imagine de distribuit</a> · <a href="{{ root }}infografice/">Infografice</a></p>
 {% endblock %}

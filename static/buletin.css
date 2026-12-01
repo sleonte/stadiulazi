@@ -834,3 +834,24 @@ main.doc > .page-intro { margin-top: 36px; }
   .sanc-sum, .sanc .running { border: 1px solid CanvasText; }
   .sanc .band .band-run { background: CanvasText; }
 }
+
+/* Text mărit (recenzia etapei 4b), pe toate paginile: titlul unui rând de cronologie are interlinia cel puțin pe
+   măsura literei (la 100% rămâne rândul de 22 px, aliniat cu marcajul); rândurile hărții cresc odată cu textul. */
+.cal-title { line-height: max(calc(var(--cal-mid) * 2), 1.3em); }
+.tilemap { grid-auto-rows: minmax(var(--t), auto); }
+/* Banda penalității: când nu încape pe un rând (ecran îngust sau text mare), etichetele trec pe rânduri proprii,
+   sub și deasupra barei, în loc să stea poziționate peste ea. */
+.running { container-type: inline-size; }
+@container (max-width: 34em) {
+  .band { display: grid; grid-template-columns: 78fr 22fr; align-items: center; gap: .3rem 0; height: auto; }
+  .band > :is(b, s, i) { position: static; }
+  .band .band-start { grid-column: 1 / -1; grid-row: 1; white-space: normal; }
+  .band .band-run { grid-column: 1; grid-row: 2; width: auto; height: 10px; }
+  .band .band-on { grid-column: 2; grid-row: 2; width: auto; }
+  .band .band-days { grid-column: 1; grid-row: 3; justify-self: start; }
+  .band .band-today { grid-column: 2; grid-row: 3; justify-self: start; transform: none; }
+  .band .band-until { grid-column: 1 / -1; grid-row: 4; justify-self: end; white-space: normal; text-align: right; }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .sanc-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}
