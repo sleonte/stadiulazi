@@ -3280,3 +3280,12 @@ def test_romania_paragraph_only_while_facts_match(raw):
 def test_romania_file_loads():
     from pipeline import romania
     assert all(e["fingerprint"] and e["text"] for e in romania.load().values())
+
+
+def test_romania_material_cites_no_retrieval_date():
+    from pipeline import impact
+    d = {"retrieved": "2026-11-21", "cases_fetched": True}
+    later = {**d, "retrieved": "2026-11-22"}
+    assert impact.no_case_line("directive", d) == impact.no_case_line("directive", later)
+    assert impact.no_case_line("regulation", d) == impact.no_case_line("regulation", later)
+    assert "30 noiembrie 2026" in impact.no_case_line("regulation", {"retrieved": "2026-12-01", "scanned": "2026-11-30"})

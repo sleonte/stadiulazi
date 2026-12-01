@@ -83,8 +83,9 @@ def no_case_line(kind: str, d: dict) -> str:
     """Ce se poate spune când nu există nicio procedură împotriva României, după cât de complet a fost întrebat
     registrul Comisiei."""
     if kind == "directive" or d.get("cases_fetched"):
-        return (f"Registrul Comisiei nu are nicio procedură de încălcare împotriva României pentru acest act, deschisă "
-                f"sau închisă, la {ro_date(d['retrieved'])}.")
+        # fără data preluării: ea se schimbă la fiecare rulare și nu intră în amprentă (pipeline/romania.py)
+        return ("Registrul Comisiei nu are nicio procedură de încălcare împotriva României pentru acest act, deschisă "
+                "sau închisă, la ultima preluare completă a registrului pentru el.")
     if d.get("scanned"):
         return (f"Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat "
                 f"membru, la verificarea din {ro_date(d['scanned'])}. Procedurile închise nu au fost preluate.")

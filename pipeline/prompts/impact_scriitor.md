@@ -17,6 +17,7 @@ Cerințe:
 - Cifre, date, numere de acte și de proceduri numai dacă apar în date, scrise exact ca acolo. Sumele mari le poți scrie mai ușor de citit („1,5 miliarde de euro” pentru „1 500 000 000 EUR”).
 - Păstrează exact ce spune Comisia sau MAE: o „punere în întârziere” nu este o amendă, o sesizare a Curții nu este o condamnare. Pentru sesizare scrie „Comisia a decis să sesizeze Curtea de Justiție a UE”, nu „a dat România în judecată”. Ce scrie în raportarea MAE redai ca „potrivit raportării MAE”, niciodată „Guvernul declară”; raportarea privește procedura în ansamblu, deci nu o lega de o anumită lege notificată.
 - Un termen al directivei care a trecut înainte de aderarea României nu este termenul României: nu îl prezenta ca atare.
+- Nu scrie data la care au fost preluate datele sau la care a fost verificat registrul; pagina o arată deja.
 - Datele le scrii ca în material („30 iunie 1993”), nu în forma 1993-06-30.
 - Ghilimele românești „”. Fără linii de pauză (—). Diacritice cu virgulă (ș, ț).
 

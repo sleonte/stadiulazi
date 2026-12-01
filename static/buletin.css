@@ -510,6 +510,7 @@ main section.ro-impact[aria-labelledby] > h2 { font-family: var(--serif); font-s
 .ro-impact-note { margin-top: 5px; font-family: var(--sans); font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .ro-impact-note strong { color: var(--ink); font-weight: 700; }
 .ro-impact .ro-impact-text { margin-top: 10px; font-family: var(--sans); font-size: 1rem; line-height: 1.55; }
+.ro-impact + .file-nav { margin-top: 0; }
 .ro-impact + section[aria-labelledby="eu-h"] { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--rule); }
 @media (max-width: 640px) { .ro-impact { margin-top: 16px; } }
 .file-nav { display: flex; flex-wrap: wrap; gap: .3rem 1.15rem; margin: 1.3rem 0 0; padding-block: .4rem; border-block: 1px solid var(--rule); }
