@@ -917,7 +917,7 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
         fact = (f'class="lead-summary">Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · '
                 f'Directiva {dec["number"]}</p>')
         assert _in_order(story, [fact, f'<a class="lead-main-link" href="directiva/{dec["celex"]}/">Fișa directivei</a>',
-                                 f'<a class="lead-source" href="{escape(dec["case_url"])}">Registrul Comisiei · {dec["case"]}</a>']), kind
+                                 f'<a class="lead-source" href="{escape(dec["case_url"])}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{dec["case"]}</span></span></a>']), kind
         assert dec["case_url"] == themis.PUBLIC_CASE.format(number=dec["case"])
 
 
@@ -973,7 +973,7 @@ def test_home_lead_end_to_end_from_the_data(raw, statuses):
     dec = ctx["lead"]
     story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
     assert _in_order(story, [f'Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · Directiva {d.number}',
-                             f'href="{escape(themis.PUBLIC_CASE.format(number=dec["case"]))}">Registrul Comisiei · {dec["case"]}</a>',
+                             f'href="{escape(themis.PUBLIC_CASE.format(number=dec["case"]))}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{dec["case"]}</span></span></a>',
                              '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
     # Termen: o ediție de dinaintea termenului principal; dovada e actul care a stabilit data, când nota EUR-Lex îl citează.
     from pipeline.models import TranspositionDate
@@ -987,6 +987,74 @@ def test_home_lead_end_to_end_from_the_data(raw, statuses):
     assert _in_order(story, [f'Termen principal de transpunere · Directiva {d.number}', f'href="directiva/{d.celex}/">Fișa directivei</a>',
                              f'href="{escape(other)}">Textul care stabilește data, pe EUR-Lex</a>',
                              '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
+
+
+def _render_parts(html):
+    story = html.split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
+    b = html.split('<section class="mobile-briefing"', 1)[1].split("</section>", 1)[0]
+    return story, re.findall(r"<li>(.*?)</li>", b, re.S)
+
+
+def test_home_decision_lead_cases_from_the_data(raw, statuses):
+    # D-004: cazurile de acceptare construite din date (home_context și render_home). Cu o decizie în frunte, articolul
+    # are clasa is-decision (titlul pe toată lățimea, legăturile alăturate pe telefon) și numărul cauzei într-un span
+    # care nu se rupe; data apare în articol și în fiecare reper al buletinului.
+    report = _home_report(raw, statuses)
+    env = build._env()
+    stamp = lambda d: f'<time datetime="{d.isoformat()}"'
+    latest = build.home_context([report], {})["decisions"][0]["date"]
+    # Decizie din ziua ediției și termen principal în aceeași zi, la același act: articolul este decizia, iar
+    # termenul rămâne reper distinct în buletin, cu legătura la fișă.
+    d = report.directive.model_copy(update={"main_deadline": latest})
+    r = report.model_copy(update={"directive": d, "retrieved": latest})
+    ctx = build.home_context([r], {})
+    assert ctx["lead_kind"] == "decision-today" and ctx["deadlines"][0]["date"] == latest
+    story, (first, second) = _render_parts(build.render_home(env, [r], {}))
+    assert story.startswith(' is-decision"') and "Decizie nouă" in story and stamp(latest) in story
+    assert (f'href="{escape(ctx["lead"]["case_url"])}"><span class="lead-source-text">Registrul Comisiei · '
+            f'<span class="lead-case">{ctx["lead"]["case"]}</span></span></a>') in story
+    assert "Ultima decizie" in first and stamp(latest) in first and "În articolul principal" in first and "href=" not in first
+    assert "Următorul termen" in second and stamp(latest) in second and "În articolul principal" not in second
+    # La același act, reperul numește actul numai prin număr: titlul articolului îi dă deja numele.
+    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["number"]}</a>' in second
+    assert d.short_name_ro not in second
+    # La fel cu un termen ulterior, la același act; cu alt act, numele întreg.
+    d = report.directive.model_copy(update={"main_deadline": latest + timedelta(days=2)})
+    r = report.model_copy(update={"directive": d, "retrieved": latest})
+    ctx = build.home_context([r], {})
+    assert ctx["deadlines"][0]["celex"] == ctx["lead"]["celex"]
+    second = _render_parts(build.render_home(env, [r], {}))[1][1]
+    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["number"]}</a>' in second
+    assert stamp(latest + timedelta(days=2)) in second and stamp(latest) not in second  # data termenului, nu a deciziei
+    other = {**ctx["deadlines"][0], "celex": "32099L0001", "name": "Alt act, numele întreg"}
+    html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "deadlines": [other]})
+    assert 'href="directiva/32099L0001/">Alt act, numele întreg</a>' in _render_parts(html)[1][1]
+    # Decizie anterioară, într-o ediție fără termene (contextul fixturii): „Cea mai recentă decizie”.
+    ctx = build.home_context([report], {})
+    assert ctx["lead_kind"] == "decision" and ctx["deadlines"] == []
+    story, (first, second) = _render_parts(build.render_home(env, [report], {}))
+    assert story.startswith(' is-decision"') and "Cea mai recentă decizie" in story and stamp(ctx["lead"]["date"]) in story
+    assert stamp(ctx["lead"]["date"]) in first and "În articolul principal" in first
+    assert "Niciun termen principal de la data ediției" in second and "<time" not in second
+    # Un termen în frunte și prezentarea păstrează aspectul D-003.
+    r = report.model_copy(update={"retrieved": report.directive.main_deadline - timedelta(days=10)})
+    assert build.home_context([r], {})["lead_kind"] == "deadline"
+    html = build.render_home(env, [r], {})
+    assert '<article class="lead-story" aria-labelledby="titlu">' in html and "lead-case" not in html.split("</article>", 1)[0]
+    overview = env.get_template("index.html").render(root="", sanctions=None, **{
+        **build.home_context([report], {}), "lead_kind": "overview", "lead": None})
+    assert '<article class="lead-story" aria-labelledby="titlu">' in overview
+
+
+def test_home_decision_layout_stays_on_phones():
+    # D-004: regulile is-decision stau numai în blocul de până la 645 px (peste el, aspectul D-003).
+    css = (Path(build.__file__).parent.parent / "static" / "buletin.css").read_text()
+    block = css.split("@media (max-width: 645px) {", 1)[1].split("\n}\n", 1)[0]
+    outside = css.replace(block, "")
+    for rule in (".home .lead-story.is-decision h1", ".lead-story.is-decision .lead-links",
+                 ".home .lead-story.is-decision .lead-source", ".lead-case",
+                 '.home .lead-story.is-decision .lead-source[target="_blank"] .lead-source-text::after'):
+        assert rule in block and rule not in outside, rule
 
 
 def test_home_lead_summary_source_is_the_summary_s_own():
