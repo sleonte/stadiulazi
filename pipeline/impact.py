@@ -39,6 +39,19 @@ def summary_of(celex: str, kind: str) -> tuple[str, str] | None:
     return (s.text, s.sources[0].label) if s else None
 
 
+def glossary_notes(kind: str, ro: dict) -> str:
+    """Explicațiile din glosarul site-ului pentru stadiile și termenii care apar în material, ca scriitorul să
+    explice jargonul cu cuvintele verificate ale site-ului, nu cu ale lui."""
+    g = yaml.safe_load((summarize.CONTENT / "glossary.yaml").read_text())
+    stages = [ro["stage"]] + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
+    notes = [f"- {g['stages'][s]['headline'].format(stat='Statul')} {' '.join(g['stages'][s]['explain'].split())}"
+             for s in dict.fromkeys(stages) if s in g["stages"]]
+    terms = (["transposition"] if kind == "directive" else []) + (["measures"] if ro["measures"] else []) + (
+        ["case_kinds"] if ro["cases"] else [])
+    notes += [f"- {g['terms'][t]['title']} {' '.join(g['terms'][t]['explain'].split())}" for t in terms]
+    return "### Explicațiile site-ului pentru termenii de mai sus (glosarul site-ului)\n\n" + "\n".join(notes)
+
+
 def mae_rows(celex: str) -> tuple[str, list[dict]]:
     """Rândurile actului din cea mai nouă ediție a Anexei 2 MAE."""
     path = sorted((summarize.CONTENT / "mae").glob("*.yaml"))[-1]
@@ -128,6 +141,7 @@ def romania_material(act: Act, data: Path, client: httpx.Client | None) -> Sourc
         out.append(f"Raportarea MAE ({title}), pentru procedura {r['case']} în ansamblul ei, nu pentru o anumită "
                    f"lege: etapa „{r['stage_ro']}”; stadiul transpunerii, după raportarea MAE: „{r.get('claim') or ''}”"
                    + (f"; observația din raportare: „{r['note_ro']}”" if r.get("note_ro") else "") + ".")
+    out.append(glossary_notes(kind, ro))
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
                   reviewer="impact_recenzent.md")
 

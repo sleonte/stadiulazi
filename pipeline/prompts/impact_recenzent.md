@@ -7,7 +7,7 @@ Pașii:
    - "imprecisa": ideea este în date, dar paragraful schimbă ceva care contează (o dată, un număr, etapa unei proceduri, cine a afirmat ceva, o condiție);
    - "nesustinuta": datele nu spun asta, inclusiv orice estimare, previziune sau efect care nu reiese din date;
    - "contrazisa": datele spun altceva.
-3. Verifică în mod special: datele și numerele de acte, etapa procedurii (punere în întârziere, aviz motivat, sesizarea Curții, amenzi), diferența dintre ce a declarat Guvernul (MAE) și ce a constatat Comisia, și orice concluzie despre cât de bine a transpus România.
+3. Verifică în mod special: datele și numerele de acte, etapa procedurii (punere în întârziere, aviz motivat, sesizarea Curții, amenzi), diferența dintre ce a declarat Guvernul (MAE) și ce a constatat Comisia, orice concluzie despre cât de bine a transpus România și tipul procedurii (necomunicare, transpunere neconformă, aplicare greșită). Explicațiile etapelor și termenilor sunt susținute numai de secțiunea „Explicațiile site-ului” din date. O sumă scrisă mai ușor de citit („1,5 miliarde de euro” pentru „1 500 000 000 EUR”) e susținută dacă valoarea e aceeași.
 4. Verifică și paragraful în ansamblu: lasă o impresie greșită despre situația României prin ce omite? Dacă da, scrie asta ca obiecție de ansamblu, cu pasajul din date.
 
 Nu judeca stilul sau formularea dacă nu schimbă sensul. Nu propune un paragraf nou.
