@@ -13,6 +13,16 @@ un eșec, deschide un issue de eșec.
 O rulare programată, ori una pornită de declanșator, se oprește imediat când ultimul commit de pe ramura `data`
 este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
 
+## Publicarea fără preluare
+
+`.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
+CSS-ul, JS-ul, pipeline-ul sau conținutul editorial (`content/`), fără să aștepte rularea zilnică. Nu întreabă
+nicio sursă și nu scrie pe ramura `data`: reconstruiește site-ul cu `pipeline.run --offline` din arhiva brută a
+ultimei rulări zilnice care a publicat site-ul și din starea ei de pe `data`, apoi îl publică. Așteaptă o rulare
+zilnică în curs și nu publică peste una mai nouă (`scripts/ultima_publicare.sh`). La un pull request face numai
+construirea, fără publicare. Arhiva brută se păstrează 7 zile: după o săptămână fără o rulare zilnică reușită,
+publicarea eșuează până la următoarea rulare zilnică.
+
 ## Declanșatorul
 
 Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De aceea rularea zilei o cere un Worker

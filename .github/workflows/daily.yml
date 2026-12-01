@@ -187,6 +187,8 @@ jobs:
           path: run.log
           retention-days: 30
 
+  # Numele acestui job și al lui save-state le caută scripts/ultima_publicare.sh (publica.yml): o redenumire
+  # se face în ambele locuri (tests/test_workflows.py).
   deploy:
     name: Publică site-ul
     needs: build
