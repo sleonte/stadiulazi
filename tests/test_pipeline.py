@@ -3437,6 +3437,12 @@ def test_sentence_count():
     # o frază care începe cu linie de dialog sau cu o majusculă din altă limbă
     assert sentence_count("Prima. – A doua.") == 2
     assert sentence_count("Prima. Übung e aici.") == 2
+    # zecimalele nu sunt sigle; după o siglă sau prescurtare, „A”/„O” încep fraza
+    for text in ("Versiunea este 2.5. UE o acceptă.", "Crește cu 2.5. A doua zi scade.",
+                 "Termenul a fost la 1.1. A urmat procedura.", "Durata este de 5 min. A început votul.",
+                 "Actul este o O.U.G. A fost adoptată în 2019.", "Firma este o S.A. O decizie urmează.",
+                 "A ezitat… A plecat."):
+        assert sentence_count(text) == 2, text
 
 
 def test_press_reference_same_for_material_and_fingerprint():

@@ -190,9 +190,9 @@ class Explainer(BaseModel):
 
 # Prescurtări după care punctul nu încheie fraza când urmează un număr, o paranteză sau o siglă: „Legea nr. 45/2023”,
 # „art. 5 alin. (2)”, „O.U.G. 57/2019”, „5 mil. EUR”. Urmate de un cuvânt cu majusculă („are 5 art. Comisia”), o încheie.
-ABBREVIATION = re.compile(r"(?:\b(?:nr|art|alin|lit|pct|mil|mld|ex|cf|resp|aprox|max|min)|(?:\b\w\.)+\w)$", re.IGNORECASE)
-# Punct, semn de întrebare sau de exclamare, eventual urmat de ghilimele sau paranteză.
-SENTENCE_MARK = re.compile(r"[.!?][\"”»)]*")
+ABBREVIATION = re.compile(r"(?:\b(?:nr|art|alin|lit|pct|mil|mld|ex|cf|resp|aprox|max|min)|(?:\b[^\W\d_]\.)+[^\W\d_])$", re.IGNORECASE)
+# Punct, semn de întrebare sau de exclamare, puncte de suspensie, eventual urmate de ghilimele sau paranteză.
+SENTENCE_MARK = re.compile(r"[.!?…][\"”»)]*")
 # Ce poate deschide fraza următoare înaintea primei litere: ghilimele, paranteză, linie de dialog.
 OPENING = re.compile(r"\s+[„\"«(–—-]*\s*")
 
@@ -214,7 +214,9 @@ def sentence_count(text: str) -> int:
         w = word.group()
         starts = w[0].isupper() or w[0].isdigit() or any(c.isupper() for c in w[1:])
         if starts and text[m.start()] == "." and ABBREVIATION.search(text[:m.start()]):
-            starts = w[0].isupper() and not w.isupper() and not w[0].isdigit()
+            # după prescurtare: un număr o continuă („nr. 5”), o siglă la fel („mil. EUR”); „A”, „O” sau un cuvânt
+            # obișnuit cu majusculă încep fraza următoare
+            starts = w[0].isupper() and (len(w) == 1 or not w.isupper())
         n += starts
     return n
 
