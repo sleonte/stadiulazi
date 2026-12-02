@@ -101,6 +101,7 @@
   <dl class="infog-facts">
     <div><dt>Stadiul României</dt><dd><span class="stage" data-stage="{{ s.ro.stage.value }}">{{ s.ro.stage_label_ro }}</span>{% if s.ro.stage_date %}<small>decizia Comisiei din {{ s.ro.stage_date | date_ro }}</small>{% endif %}</dd></div>
     <div><dt>Alte state în aceeași situație</dt><dd>{{ s.peers }}</dd></div>
+    <div><dt>State cu procedură deschisă</dt><dd>{{ s.with_open }} din {{ s.n_states }}</dd></div>
     <div><dt>Termen principal</dt><dd>{% if s.d.main_deadline %}<time datetime="{{ s.d.main_deadline.isoformat() }}">{{ s.d.main_deadline | date_ro }}</time>{% else %}fără dată de transpunere în EUR-Lex{% endif %}</dd></div>
     {% if s.open_cases %}<div><dt>{{ "Procedura deschisă" if s.open_cases | length == 1 else "Procedurile deschise" }} împotriva României</dt><dd>{% for number, url in s.open_cases %}<a href="{{ url }}">{{ number }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
   </dl>

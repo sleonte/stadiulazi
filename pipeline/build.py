@@ -2265,7 +2265,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]
     sheets.append(_sheet(
         "durata-procedurilor", "Cât durează procedurile",
-        "De la prima decizie a Comisiei la clasarea cauzei sau la data ediției.",
+        "De la prima decizie a Comisiei la închiderea procedurii sau la data ediției.",
         f"La {date_ro(day)}, pentru directivele urmărite, registrul Comisiei Europene arată "
         f"{cate(n_cases, 'procedură', 'proceduri')} împotriva României cu prima decizie din {procs['years'][0][0]} încoace: "
         f"{n_closed} {'închisă' if n_closed == 1 else 'închise'}"
@@ -2275,7 +2275,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         "registrul Comisiei Europene", registers[1:], "infografice/proceduri.html", 1080, 2700,
         f"Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru {tracked}; o procedură "
         "care privește mai multe directive se numără o singură dată.",
-        {"value": "De la decizie la clasare", "line": "cum se măsoară durata unei proceduri",
+        {"value": "De la decizie la închidere", "line": "cum se măsoară durata unei proceduri",
          "source": "Registrul Comisiei", "tone": ""},
         kind="proceduri", n_cases=n_cases, n_closed=n_closed, n_open=n_open, median_closed=procs["median_closed"],
         open_parts=procs["open_parts"], longest=longest if longest["number"] else None,
@@ -2303,17 +2303,20 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     report = next((r for r in reports if r.directive.celex == _example_card(reports)["celex"]))
     card = card_context(report)
     d, ro, peers = card["d"], card["ro"], card["peers"]
+    with_open = sum(len(members) for st, _, members in card["groups"] if st in OPEN_STAGES)
+    n_states = sum(len(members) for _, _, members in card["groups"])
     sheets.append(_sheet(
         "cardul-directivei", "Cardul unei directive",
         "Un exemplu: stadiul României și al celorlalte 26 de state pentru o directivă.",
         f"La {date_ro(day)}, stadiul României pentru Directiva {d.number} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
         + (f"încă {cate(peers, 'stat era', 'state erau')} în aceeași situație." if peers > 0
-           else "niciun alt stat nu era în această situație."),
+           else "niciun alt stat nu era în această situație.")
+        + f" {cate(with_open, 'stat', 'state')} din {n_states} {'avea' if with_open == 1 else 'aveau'} o procedură deschisă a Comisiei.",
         both, [*ro.sources, *registers], f"directiva/{d.celex}/infografic.html", 1200, 630,
         f"Cele 27 de state membre, pentru Directiva {d.number}. Fiecare dintre {_cele(n, 'pagină de directivă', 'pagini de directivă')} "
         "are cardul ei, arătat pe pagina directivei.",
         {"value": d.short_name_ro, "line": f"România · {ro.stage_label_ro}", "source": f"Directiva {d.number}", "tone": "dark"},
-        kind="card", d=d, ro=ro, peers=peers, groups=card["groups"],
+        kind="card", d=d, ro=ro, peers=peers, with_open=with_open, n_states=n_states, groups=card["groups"],
         open_cases=[(c.number, PUBLIC_CASE.format(number=c.number)) for c in ro.cases if c.active],
         eurlex=eurlex_text(d.celex)))
     return sheets

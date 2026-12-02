@@ -2,7 +2,7 @@
 {% block title %}Infografic 5: cât durează procedurile{% endblock %}
 {% block body %}
 <h1>Cât durează procedurile Comisiei împotriva României</h1>
-<p class="lead" style="font-size:22px;max-width:none">{{ cases | length | cate("procedură", "proceduri") }} pentru directivele urmărite, din {{ years[0][0] }} până azi, de toate tipurile. Fiecare linie începe la prima decizie a Comisiei și se termină la clasarea cauzei sau, dacă procedura e încă deschisă, azi.</p>
+<p class="lead" style="font-size:22px;max-width:none">{{ cases | length | cate("procedură", "proceduri") }} pentru directivele urmărite, din {{ years[0][0] }} până azi, de toate tipurile. Fiecare linie începe la prima decizie a Comisiei și se termină la ultima decizie a procedurii închise sau, dacă procedura e încă deschisă, azi.</p>
 <div class="figs">
   <div><b>{{ n_closed }}</b>închise; jumătate au durat {{ median_closed | zile }} sau mai mult</div>
   <div><b>{{ n_open }}</b>deschise azi: {{ open_parts | join(", ") }}</div>
