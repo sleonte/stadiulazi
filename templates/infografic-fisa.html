@@ -65,6 +65,15 @@
     {% for label, sub, count in s.buckets %}<div><dt>{{ label }}{% if sub %}<small>{{ sub }}</small>{% endif %}</dt><dd>{{ count | cate("directivă", "directive") }}</dd></div>
     {% endfor %}
   </dl>
+  {% if s.example %}{% set e = s.example %}
+  <h3 class="infog-h">Un exemplu: cel mai recent prim act publicat după termen</h3>
+  <dl class="infog-facts">
+    <div><dt>Directiva</dt><dd><a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a><small>Directiva {{ e.number }}</small></dd></div>
+    <div><dt>Termenul principal</dt><dd><time datetime="{{ e.deadline.isoformat() }}">{{ e.deadline | date_ro }}</time></dd></div>
+    <div><dt>Primul act românesc publicat de la adoptare</dt><dd><time datetime="{{ e.published.isoformat() }}">{{ e.published | date_ro }}</time><small>{{ e.act }}</small></dd></div>
+    <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
+  </dl>
+  {% endif %}
   <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte. Pe planșă, culoarea fiecărui pătrat este stadiul României la data ediției.</p>
 
   {% elif s.kind == "proceduri" %}
@@ -78,6 +87,15 @@
     <p class="infog-value">{{ s.longest.days | zile_nr }}</p>
     <figcaption>Cea mai lungă procedură deschisă: {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
   </figure>
+  {% endif %}
+  {% if s.recent_closed %}{% set c = s.recent_closed %}
+  <h3 class="infog-h">Un exemplu: procedura închisă cel mai recent</h3>
+  <dl class="infog-facts">
+    <div><dt>Procedura</dt><dd><a href="{{ s.recent_url }}">{{ c.number }}</a><small><a href="{{ root }}directiva/{{ c.celex }}/">{{ c.name }}</a></small></dd></div>
+    <div><dt>Prima decizie</dt><dd><time datetime="{{ c.first.isoformat() }}">{{ c.first | date_ro }}</time></dd></div>
+    <div><dt>Ultima decizie</dt><dd><time datetime="{{ c.last.isoformat() }}">{{ c.last | date_ro }}</time></dd></div>
+    <div><dt>Durata</dt><dd>{{ c.days | zile_nr }}</dd></div>
+  </dl>
   {% endif %}
   <p class="infog-note"><b>Cum se măsoară.</b> Fiecare durată începe la prima decizie a Comisiei din procedură. O procedură închisă se termină la ultima ei decizie; una deschisă, la data ediției.</p>
   {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Toate procedurile împotriva României</a></p>{% endif %}

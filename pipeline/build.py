@@ -1126,7 +1126,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
     buckets = {k: {"key": k, "label": lb, "sub": sub, "rows": []} for k, lb, sub, _ in TIMING_BUCKETS}
     buckets["none"] = {"key": "none", "label": "Niciun act publicat de la adoptare",
                        "sub": "EUR-Lex nu arată niciun act românesc publicat începând cu data adoptării directivei", "rows": []}
-    latest_late = 0
+    latest_late, example = 0, None
     chosen = [r for r in reports if r.directive.tracked_reason == "deadline" and r.directive.main_deadline < today]
     for report in chosen:
         d, ro = report.directive, _ro(report)
@@ -1140,6 +1140,11 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
             buckets["none"]["rows"].append(row)
             continue
         late = (min(dates) - d.main_deadline).days
+        # Exemplul fișei: cel mai recent prim act publicat după termen (o regulă fixă, nu o alegere de mână).
+        if late > 0 and (example is None or min(dates) > example["published"]):
+            act = min((m for m in ro.measures if m.journal_date == min(dates)), key=lambda m: m.title)
+            example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "act": act.title,
+                       "published": min(dates), "deadline": d.main_deadline, "days": late}
         key = next(k for k, _, _, bound in TIMING_BUCKETS if bound is None or late <= bound)
         buckets[key]["rows"].append(row)
         latest_late = max(latest_late, late)
@@ -1149,7 +1154,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
         b["rows"].sort(key=lambda r: WAFFLE_ORDER.index(r["ro"].stage))
     present = {r["ro"].stage for b in buckets.values() for r in b["rows"]}
     return {
-        "w": 1080, "h": 1440, "retrieved": today, "total": len(chosen),
+        "w": 1080, "h": 1440, "retrieved": today, "total": len(chosen), "example": example,
         "first_year": min((r.directive.main_deadline.year for r in chosen), default=today.year),
         "buckets": list(buckets.values()),
         "legend": [(st, STAGE_LABEL_RO[st]) for st in WAFFLE_ORDER if st in present],
@@ -1170,7 +1175,7 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
     span = (end - start).days
     x = lambda d: round(100 * (d - start).days / span, 2)  # noqa: E731
     n = max(len(items), 1)
-    cases, closed_days, open_stages, longest = [], [], Counter(), None
+    cases, closed_days, open_stages, longest, recent = [], [], Counter(), None, None
     for i, (c, d) in enumerate(items):
         first = c.decisions[0].date
         last = today if c.active else c.decisions[-1].date
@@ -1181,6 +1186,10 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
                 longest = {"first": first, "days": (today - first).days, "name": d.short_name_ro, "number": c.number}
         else:
             closed_days.append((last - first).days)
+            # Exemplul fișei: procedura închisă cel mai recent.
+            if recent is None or (last, c.number) > (recent["last"], recent["number"]):
+                recent = {"first": first, "last": last, "days": (last - first).days, "name": d.short_name_ro,
+                          "number": c.number, "celex": d.celex}
         cases.append({"stage": stage, "x0": x(first), "w": max(round(x(last) - x(first), 2), 0.3), "y": round(100 * i / n, 3)})
     closed_days.sort()
     return {
@@ -1190,6 +1199,7 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
         "median_closed": closed_days[len(closed_days) // 2] if closed_days else 0,
         "open_parts": [f"{open_stages[st]} la „{STAGE_LABEL_RO[st]}”" for st in LADDER if open_stages[st]],
         "longest": longest or {"days": 0, "name": "", "number": ""},
+        "recent_closed": recent,
         "legend": [(Stage.case_closed, "închisă (Clasarea cauzei)")]
                   + [(st, f"deschisă, la „{STAGE_LABEL_RO[st]}”") for st in LADDER if open_stages[st]],
     }
@@ -2259,7 +2269,8 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         "actele fără dată de publicare în EUR-Lex nu se iau în calcul.",
         {"value": "Termen și publicare", "line": "primul act românesc, față de termenul directivei",
          "source": "EUR-Lex · măsuri naționale", "tone": "dark"},
-        kind="intarziere", buckets=[(b["label"], b["sub"], len(b["rows"])) for b in timing["buckets"]], total=total))
+        kind="intarziere", buckets=[(b["label"], b["sub"], len(b["rows"])) for b in timing["buckets"]], total=total,
+        example=timing["example"]))
 
     longest = procs["longest"]
     n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]
@@ -2278,6 +2289,8 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         {"value": "De la decizie la închidere", "line": "cum se măsoară durata unei proceduri",
          "source": "Registrul Comisiei", "tone": ""},
         kind="proceduri", n_cases=n_cases, n_closed=n_closed, n_open=n_open, median_closed=procs["median_closed"],
+        recent_closed=procs["recent_closed"],
+        recent_url=PUBLIC_CASE.format(number=procs["recent_closed"]["number"]) if procs["recent_closed"] else None,
         open_parts=procs["open_parts"], longest=longest if longest["number"] else None,
         longest_url=PUBLIC_CASE.format(number=longest["number"]) if longest["number"] else None))
 

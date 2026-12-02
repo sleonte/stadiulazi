@@ -1476,6 +1476,15 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
         return next(build._get(s, "retrieved") for s in sheets[slug]["sources"] if "implementing-eu-law" in str(build._get(s, "url")))
     assert register("cele-sapte-stadii") == register("romania-pe-scurt") == report.retrieved
     assert any("glossary" in str(build._get(s, "url")) for s in sheets["cele-sapte-stadii"]["sources"])
+    # Exemplele fișelor: cifrele lor se recalculează din date.
+    ex = build.timing_context([report], report.retrieved)["example"]
+    if ex:
+        assert ex["days"] == (ex["published"] - ex["deadline"]).days > 0
+        assert ex["act"] in (site / "infografice" / "legile-fata-de-termen" / "index.html").read_text()
+    rc = build.procedures_context([report], report.retrieved)["recent_closed"]
+    if rc:
+        assert rc["days"] == (rc["last"] - rc["first"]).days
+        assert rc["number"] in (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
     # Cifrele: aceleași ca pe planșe.
     overview = build.overview_context([report], {}, glossary)
     scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()
