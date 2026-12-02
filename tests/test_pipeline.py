@@ -1432,6 +1432,54 @@ def test_infographics_render_from_the_data(raw, statuses):
     assert html.count('class="step"') == 7
 
 
+def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
+    """Etapa 4c: galeria are o legătură descriptivă spre fiecare fișă; fiecare fișă are afirmația, valorile, sfera,
+    ziua, sursele, butonul „Copiază cu sursa” cu afirmația și sursele în text, apoi PNG-ul publicat cu dimensiunile și
+    licența. Planșele rămân la adresele lor, iar cifrele fișelor sunt cele ale planșelor."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    gallery = (site / "infografice" / "index.html").read_text()
+    slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
+             "cardul-directivei"]
+    assert re.findall(r'<h2><a href="([^"]+)/">', gallery) == slugs
+    assert "<iframe" not in gallery and 'aria-current="page"' in gallery
+    boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
+              "legile-fata-de-termen": "infografice/intarziere", "durata-procedurilor": "infografice/proceduri",
+              "sanctiunile-curtii": "sanctiuni/infografic", "cardul-directivei": f"directiva/{report.directive.celex}/infografic"}
+    for slug in slugs:
+        html = (site / "infografice" / slug / "index.html").read_text()
+        assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei
+        assert f'href="../../{boards[slug]}.png" download' in html and f'src="../../{boards[slug]}.png"' in html, slug
+        assert re.search(r"PNG · \d+ × \d+ px · <a [^>]*>CC BY 4.0</a>", html), slug
+        assert 'id="afirmatia"' in html and "<b>Sfera.</b>" in html and 'class="infog-src"' in html, slug
+        assert 'aria-current="true"' in html and 'href="../">Înapoi la infografice</a>' in html, slug
+        assert 'src="../../static/presa.js' in html and 'id="copy-status"' in html, slug
+        claim = html.split('id="afirmatia">', 1)[1].split("</p>", 1)[0]
+        button = html.split("data-text=\"", 1)[1].split('"', 1)[0]
+        assert button.startswith(claim) and "Sursa: " in button and "https://" in button, slug
+        assert "transpus" not in html, slug
+        assert not re.search(r'href="/(?!/)', html), slug  # legăturile rămân relative
+    stadii = (site / "infografice" / "cele-sapte-stadii" / "index.html").read_text()
+    assert 'href="../../metodologie/#stadiu"' in stadii and stadii.count('class="infog-track"') == len(Stage)
+    assert 'id="stadiu"' in (site / "metodologie" / "index.html").read_text()
+    # Cifrele: aceleași ca pe planșe.
+    overview = build.overview_context([report], {}, glossary)
+    scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()
+    assert f'{overview["ro_open"]} <span>din {overview["n"]}</span>' in scurt
+    assert scurt.count('class="is-on"') == overview["ro_open"]
+    sanc = (site / "infografice" / "sanctiunile-curtii" / "index.html").read_text()
+    lump = sum(x.amount_eur for x in build.sanctions_context([report], {}, _sanctions(case))["sheets"][0]["lumps"])
+    assert build.eur(lump) in sanc
+    card = (site / "infografice" / "cardul-directivei" / "index.html").read_text()
+    assert card.count("<b>România</b>") == 1 and f"Directiva {report.directive.number}" in card
+
+
 def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     report, _ = _sanctions_report(raw, statuses)
     glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")

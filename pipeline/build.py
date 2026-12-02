@@ -2173,8 +2173,143 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     card = env.get_template("infografic-card.html")
     for report in reports:
         (SITE / "directiva" / report.directive.celex / "infografic.html").write_text(card.render(root="../../", **card_context(report)))
+    sheets = infographic_sheets(reports, overview, pages[2][2], pages[3][2], sanc)
+    fisa = env.get_template("infografic-fisa.html")
+    for s in sheets:
+        (out / s["slug"]).mkdir()
+        (out / s["slug"] / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../", s=s, retrieved=today)))
     (out / "index.html").write_text(env.get_template("infografice.html").render(
-        root="../", retrieved=today, n=len(reports), sanctions=bool(sanc["sheets"]), example=_example_card(reports)))
+        root="../", retrieved=today, n=len(reports), sheets=sheets))
+
+
+# --- Fișele infograficelor (redesignul „Buletin civic”, etapa 4c) ----------------------------------------------
+# O pagină HTML pentru fiecare imagine de distribuit, care se înțelege fără imagine: afirmația, valorile ca text,
+# sfera, ziua și sursele, apoi PNG-ul publicat. Planșele (paginile de mărime fixă din care se face PNG-ul) rămân
+# la adresele lor: pagina directivei le arată într-un cadru, iar adresele au fost deja distribuite. Fiecare cifră
+# vine din contextul planșei ei: o fișă nu numără nimic nou.
+
+def _sheet(slug: str, title: str, about: str, claim: str, cite: str, sources: list, board: str, w: int, h: int,
+           scope: str, plate: dict, **kind) -> dict:
+    """O fișă: `board` este calea planșei față de rădăcina site-ului; PNG-ul stă lângă ea, cu același nume."""
+    sources = list({str(_get(s, "url")): s for s in sources}.values())
+    check_facts([_fact(title, claim, cite, sources, ("", ""))])
+    address = site_address(f"infografice/{slug}/")
+    return {
+        "slug": slug, "title": title, "about": about, "claim": claim, "cite": cite, "sources": sources,
+        "board": board, "png": board.removesuffix(".html") + ".png", "w": w, "h": h, "scope": scope, "plate": plate,
+        "to_copy": (f"{claim}\nSursa: {cite}, date preluate la {retrieved_days(sources)} ({SITE_NAME}, {address}).\n"
+                    f"{_links(sources)}"),
+        **kind,
+    }
+
+
+def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: dict, procs: dict, sanc: dict) -> list[dict]:
+    """Fișele din galerie, în ordinea ei: România pe scurt, stadiile, legile față de termen, durata procedurilor,
+    sancțiunile Curții (când există o hotărâre) și cardul unei directive (exemplul galeriei)."""
+    day, n = overview["retrieved"], overview["n"]
+    registers = overview["sources"]  # EUR-Lex (Cellar), apoi registrul Comisiei
+    both = "registrul Comisiei Europene și EUR-Lex"
+    w0, w1 = overview["window"]
+    tracked = _cele(n, "directivă urmărită", "directive urmărite")
+    sheets = []
+
+    ro_open = overview["ro_open"]
+    sheets.append(_sheet(
+        "romania-pe-scurt", "România pe scurt",
+        "Câte dintre directivele urmărite au o procedură deschisă a Comisiei împotriva României.",
+        f"La {date_ro(day)}, Comisia Europeană avea o procedură deschisă împotriva României pentru {ro_open} din {tracked}.",
+        both, registers, "infografice/scurt.html", 1080, 1080,
+        f"Directivele cu termen de transpunere din {w0.year} până în {w1.year} și cele mai vechi pentru care Comisia "
+        "are încă o procedură deschisă împotriva cel puțin unui stat.",
+        {"value": f"{ro_open} din {n}", "line": "directive urmărite cu o procedură deschisă pentru România",
+         "source": "Registrul Comisiei", "tone": "edge"},
+        kind="scurt", n=n, ro_open=ro_open, zones=overview["zones"], band=overview["band"], open_stages=OPEN_STAGES,
+        ro_state=overview["ro_state"], n_past=overview["n_past"], undated_note=overview["undated_note"]))
+
+    at_stage = [f"„{label}” la {k}" for _, label, k in overview["band"] if k]
+    sheets.append(_sheet(
+        "cele-sapte-stadii", "Cele șapte stadii",
+        "Ce înseamnă fiecare stadiu și la câte directive se află România.",
+        f"La {date_ro(day)}, la {tracked}, stadiul României era: {_si(at_stage)}.",
+        both, registers, "infografice/stadii.html", 1080, 1440,
+        f"Fiecare dintre {tracked}, cu un singur stadiu pentru România.",
+        {"value": "Șapte stadii", "line": "de la termenul neîmplinit la sancționare",
+         "source": f"Stadiul României · {cate(n, 'directivă', 'directive')}", "tone": ""},
+        kind="stadii", n=n, stages=[(st, label, k, round(100 * k / n, 2) if n else 0, overview["g"][st].explain)
+                               for st, label, k in overview["band"]]))
+
+    by_key = {b["key"]: b for b in timing["buckets"]}
+    total, ontime, none = timing["total"], len(by_key["ontime"]["rows"]), len(by_key["none"]["rows"])
+    sheets.append(_sheet(
+        "legile-fata-de-termen", "Legile față de termen",
+        "Când a apărut primul act românesc de la adoptarea fiecărei directive, față de termenul ei.",
+        f"La {date_ro(day)}, {cate(total, 'directivă urmărită avea', 'directive urmărite aveau')} termenul trecut, cu termen din "
+        f"{timing['first_year']} încoace. La {ontime} dintre ele, primul act românesc notificat Comisiei și publicat de la "
+        f"adoptarea directivei a apărut până la termen; la {none}, EUR-Lex nu arată niciun act românesc publicat de la adoptare.",
+        "EUR-Lex (măsurile naționale notificate) și registrul Comisiei Europene", registers, "infografice/intarziere.html", 1080, 1440,
+        f"Directivele urmărite printr-un termen din {timing['first_year']} încoace, al căror termen principal a trecut. "
+        "Se ia primul act notificat, publicat de la adoptarea directivei (semnarea sau, în lipsa ei, intrarea în vigoare); "
+        "actele fără dată de publicare în EUR-Lex nu se iau în calcul.",
+        {"value": "Termen și publicare", "line": "primul act românesc, față de termenul directivei",
+         "source": "EUR-Lex · măsuri naționale", "tone": "dark"},
+        kind="intarziere", buckets=[(b["label"], b["sub"], len(b["rows"])) for b in timing["buckets"]], total=total))
+
+    longest = procs["longest"]
+    n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]
+    sheets.append(_sheet(
+        "durata-procedurilor", "Cât durează procedurile",
+        "De la prima decizie a Comisiei la clasarea cauzei sau la data ediției.",
+        f"La {date_ro(day)}, pentru directivele urmărite, registrul Comisiei Europene arată "
+        f"{cate(n_cases, 'procedură', 'proceduri')} împotriva României cu prima decizie din {procs['years'][0][0]} încoace: "
+        f"{n_closed} {'închisă' if n_closed == 1 else 'închise'}"
+        + (f", dintre care jumătate au durat peste {zile(procs['median_closed'])}" if n_closed > 1 else "")
+        + f", și {n_open} {'deschisă' if n_open == 1 else 'deschise'}"
+        + (f" ({_si(procs['open_parts'])})" if procs["open_parts"] else "") + ".",
+        "registrul Comisiei Europene", registers[1:], "infografice/proceduri.html", 1080, 2700,
+        f"Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru {tracked}; o procedură "
+        "care privește mai multe directive se numără o singură dată.",
+        {"value": "De la decizie la clasare", "line": "cum se măsoară durata unei proceduri",
+         "source": "Registrul Comisiei", "tone": ""},
+        kind="proceduri", n_cases=n_cases, n_closed=n_closed, n_open=n_open, median_closed=procs["median_closed"],
+        open_parts=procs["open_parts"], longest=longest if longest["number"] else None,
+        longest_url=PUBLIC_CASE.format(number=longest["number"]) if longest["number"] else None))
+
+    if sanc["sheets"]:
+        rulings = [s for sh in sanc["sheets"] for s in sh["ruling"].sources[:1]]
+        pens = sanc["penalties"]
+        claim = (f"Pentru directivele urmărite, până la {date_ro(day)}, Curtea de Justiție a Uniunii Europene a obligat România "
+                 f"să plătească Comisiei Europene {sanc['n_cases_ro']}: {sanc['lead']}.")
+        sheets.append(_sheet(
+            "sanctiunile-curtii", "Sancțiunile Curții",
+            "Sumele forfetare și penalitățile pe care Curtea de Justiție le-a stabilit în hotărâri.",
+            claim, "hotărârile Curții de Justiție a UE, pe EUR-Lex" + (" și registrul Comisiei Europene" if pens else ""),
+            [*rulings, *(registers[1:] if pens else [])], "sanctiuni/infografic.html", 1080, 1440,
+            "Hotărârile Curții de Justiție în cauzele privind directivele urmărite. Sumele sunt cele din dispozitivul "
+            "hotărârilor; nu calculăm sume pe care Curtea sau Comisia nu le-au stabilit.",
+            {"value": eur(sanc["lump_total"]), "line": f"sume forfetare stabilite în {sanc['judgments_ro']}",
+             "source": "Curtea de Justiție a UE", "tone": "edge"},
+            kind="sanctiuni", lump_total=sanc["lump_total"], judgments_ro=sanc["judgments_ro"],
+            lumps=[(x.amount_eur, sh["ruling"].date, sh["court_case"], str(sh["ruling"].sources[0].url),
+                    sh["directive"].short_name_ro) for sh in sanc["sheets"] for x in sh["lumps"]],
+            penalties=pens))
+
+    report = next((r for r in reports if r.directive.celex == _example_card(reports)["celex"]))
+    card = card_context(report)
+    d, ro, peers = card["d"], card["ro"], card["peers"]
+    sheets.append(_sheet(
+        "cardul-directivei", "Cardul unei directive",
+        "Un exemplu: stadiul României și al celorlalte 26 de state pentru o directivă.",
+        f"La {date_ro(day)}, stadiul României pentru Directiva {d.number} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
+        + (f"încă {cate(peers, 'stat era', 'state erau')} în aceeași situație." if peers > 0
+           else "niciun alt stat nu era în această situație."),
+        both, [*ro.sources, *registers], f"directiva/{d.celex}/infografic.html", 1200, 630,
+        f"Cele 27 de state membre, pentru Directiva {d.number}. Fiecare dintre {_cele(n, 'pagină de directivă', 'pagini de directivă')} "
+        "are cardul ei, arătat pe pagina directivei.",
+        {"value": d.short_name_ro, "line": f"România · {ro.stage_label_ro}", "source": f"Directiva {d.number}", "tone": "dark"},
+        kind="card", d=d, ro=ro, peers=peers, groups=card["groups"],
+        open_cases=[(c.number, PUBLIC_CASE.format(number=c.number)) for c in ro.cases if c.active],
+        eurlex=eurlex_text(d.celex)))
+    return sheets
 
 
 def _example_card(reports: list[DirectiveReport]) -> dict:

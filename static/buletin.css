@@ -876,3 +876,97 @@ main.doc > .page-intro { margin-top: 36px; }
   display: inline-block; margin-left: 0.15em; font-size: 0.8em; text-decoration: none;
 }
 .sanc .pend .k a { color: var(--accent); font-weight: 650; }
+
+/* Infografice (etapa 4c): galeria, cu o plăcuță de text pentru fiecare imagine (banda închisă cu logotipul monocrom și
+   ediția, valoarea, sursa) și legătura spre fișă; fișa, cu afirmația, valorile ca text, sfera și sursele în coloana
+   principală, iar citarea și PNG-ul publicat într-un panou alături. */
+.infog > .page-intro:first-child, .infog-back { margin-top: 36px; }
+.infog-back { margin-bottom: 0; font-size: .85rem; }
+.infog-back a { display: inline-flex; align-items: center; min-height: 37px; color: var(--accent); font-weight: 690; }
+.infog-back + .page-intro { margin-top: 0; padding-top: .4rem; }
+.infog-stamp { margin-top: .7rem; }
+.infog-gallery { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.6rem 1.2rem; }
+.infog-gallery li { min-width: 0; padding-bottom: .9rem; border-bottom: 1px solid var(--rule); }
+.infog-gallery h2 { margin: .7rem 0 .25rem; font: 700 1.45rem/1.12 var(--serif); letter-spacing: -.02em; }
+.infog-gallery h2 a { color: var(--ink); }
+.infog-gallery h2 a:hover { color: var(--accent); }
+.infog-gallery li > p { margin: 0; color: var(--muted); font-size: .88rem; }
+.infog-meta { color: var(--muted); font: 500 .78rem/1.45 var(--mono); font-variant-numeric: tabular-nums; }
+.infog-gallery .infog-meta { margin-top: .35rem; }
+.infog-art { display: flex; flex-direction: column; gap: .75rem; min-height: 11.5rem; padding-bottom: .8rem; background: var(--wash); color: var(--ink); border-block: 1px solid var(--strong-rule); }
+.infog-art > p { margin: 0; }
+.infog-art-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .7rem; padding: .5rem .75rem; background: #121c28; color: #f3f5f8; font: 550 .69rem/1.35 var(--mono); }
+.infog-art-band .logo-compact { display: block; width: 130px; min-width: 0; max-width: 100%; height: auto; }
+.infog-art-band .logo .logo-dot { fill: currentColor; }
+.infog-art-value { padding-inline: .9rem; }
+.infog-art-value strong { display: block; font: 700 clamp(1.7rem, 3vw, 2.5rem)/.98 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.infog-art-value small { display: block; margin-top: .4rem; font-size: .8rem; line-height: 1.35; }
+.infog-art > .infog-art-source { margin: auto .9rem 0; padding-top: .45rem; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: .74rem; }
+.infog-art.is-edge { background: var(--brick); color: var(--brick-ink); border-color: var(--brick-rule); }
+.infog-art.is-dark { background: #2b221e; color: #fff3e2; border-color: #705544; }
+.infog-after { margin-top: 1.4rem; color: var(--muted); }
+
+.infog-layout { display: flex; flex-wrap: wrap; gap: 2rem 2.4rem; align-items: flex-start; margin-top: 1.6rem; }
+/* Se rupe după loc, nu după un prag: cu textul mărit, panoul trece sub fișă înainte să o strângă. */
+.infog-data { flex: 1.85 1 24rem; min-width: 0; }
+.infog .infog-data > h2.infog-kicker { color: var(--muted); font: 650 .76rem/1.35 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.infog-claim { margin: .45rem 0 0; max-width: 58ch; font: 700 clamp(1.15rem, 2.1vw, 1.42rem)/1.35 var(--serif); letter-spacing: -.008em; }
+.infog-figure { margin: 1.1rem 0 0; padding: clamp(.9rem, 2.6vw, 1.5rem); background: var(--wash); border-top: 1px solid var(--strong-rule); }
+.infog-figure.is-edge { background: var(--brick); color: var(--brick-ink); border-color: var(--brick-rule); }
+.infog-figure.is-edge a { color: var(--brick-ink); }
+.infog-value { margin: 0; font: 700 clamp(2.2rem, 6vw, 3.8rem)/.95 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.infog-value span { font-size: .5em; letter-spacing: -.01em; }
+.infog-figure figcaption { margin-top: .6rem; max-width: 62ch; font-size: .88rem; }
+.infog-figure figcaption a { font-weight: 690; }
+.infog-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(9px, 1fr)); gap: 2px; margin-top: .9rem; }
+.infog-ticks i { aspect-ratio: 1; background: currentColor; opacity: .25; }
+.infog-ticks i.is-on { opacity: .95; }
+.infog .infog-h { margin: 1.5rem 0 0; font: 700 1.12rem/1.25 var(--serif); letter-spacing: -.01em; }
+.infog-facts { margin: .5rem 0 0; border-block: 1px solid var(--rule); }
+.infog-facts > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .25rem .9rem; align-items: start; padding: .6rem .15rem; }
+.infog-facts > div + div { border-top: 1px solid var(--rule); }
+.infog-facts dt { color: var(--muted); font-size: .88rem; }
+.infog-facts dd { margin: 0; font-weight: 680; font-variant-numeric: tabular-nums; }
+.infog-facts small { display: block; margin-top: .15rem; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
+.infog-facts dd small a { color: var(--accent); font-weight: 650; }
+.infog-facts dd > a { color: var(--accent); }
+.infog-groups > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+.infog-groups dd { font-weight: 400; }
+.infog-groups dd b { font-weight: 750; }
+.infog-stages { list-style: none; margin: 1rem 0 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.infog-stages li { padding: .75rem 0; border-top: 1px solid var(--rule); }
+.infog-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .8rem; }
+.infog .infog-stages h3 { margin: 0; font: inherit; font-size: 1rem; }
+.infog-count { font: 650 .84rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.infog-track { display: block; height: .5rem; margin: .45rem 0; background: var(--rule); }
+.infog-track > span { display: block; height: 100%; background: var(--muted); }
+.infog-stages li:has(.stage:is([data-stage="formal_notice"], [data-stage="reasoned_opinion"], [data-stage="referred"], [data-stage="fines"])) .infog-track > span { background: var(--accent); }
+.infog-stages p { margin: 0; max-width: 70ch; color: var(--muted); font-size: .88rem; }
+.infog-note { margin: .9rem 0 0; max-width: 70ch; font-size: .9rem; }
+.infog-note a, .infog-links a, .infog-meta a { color: var(--accent); font-weight: 690; }
+.infog-scope { margin: 1.4rem 0 0; padding-top: .7rem; border-top: 1px solid var(--rule); max-width: 70ch; font-size: .9rem; }
+.infog-src { list-style: none; max-width: 70ch; margin: .4rem 0 0; padding: 0; border-top: 1px solid var(--rule); font-size: .86rem; }
+.infog-src li { padding: .4rem 0; border-bottom: 1px solid var(--rule); }
+.infog-src a { color: var(--accent); font-weight: 650; }
+.infog-src span { color: var(--muted); white-space: nowrap; }
+.infog-verdict { color: var(--muted); }
+.infog-aside { flex: 1 1 15rem; min-width: 0; padding: 1.15rem 1.2rem 1.25rem; background: var(--wash); border-top: 1px solid var(--accent); }
+.infog .infog-aside > h2 { font: 700 1.3rem/1.2 var(--serif); letter-spacing: -.015em; }
+.infog-aside h3 { margin: 1.2rem 0 0; padding-top: .8rem; border-top: 1px solid var(--rule); font: 700 1.1rem/1.25 var(--serif); }
+.infog-hint { margin: .5rem 0 0; color: var(--muted); font-size: .86rem; }
+.infog-aside .fact-actions { margin-top: .7rem; }
+.infog-png { display: block; max-height: 24rem; margin-top: .7rem; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+.infog-png img { display: block; width: 100%; height: auto; }
+.infog-png:hover, .infog-png:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.infog-aside .infog-meta { margin: .5rem 0 0; }
+.infog-links { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .9rem; }
+.infog-links li { padding: .2rem 0; }
+@media (max-width: 640px), (pointer: coarse) {
+  .infog-back a, .infog-note a, .infog-links a, .infog-facts a, .infog-gallery h2 a, .infog .as-of a, .infog-src a, .infog-meta a,
+  .infog-figure figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+  .infog button[data-text] { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .infog-art, .infog-figure, .infog-aside { border: 1px solid CanvasText; }
+  .infog-ticks i, .infog-track > span { background: CanvasText; }
+}
