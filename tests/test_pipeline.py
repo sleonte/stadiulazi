@@ -3625,3 +3625,46 @@ def test_validity_band_renders_near_and_same_day(raw):
     # azi la începutul axei, cu termenul departe: o singură etichetă de jos, de la adoptare, pe toată lățimea
     both = render(date(2030, 1, 1), signed=date(2026, 9, 1))
     assert 'is-both" style="left:0">adoptată 01.09.2026, azi 04.10.2026' in both
+
+
+def test_search_engines_get_a_sitemap_and_one_address_per_page(raw, statuses, tmp_path, monkeypatch):
+    """Pentru indexare: fiecare pagină (index.html) are un singur canonical, spre adresa ei din SITE_URL, și este în
+    sitemap.xml; planșele de imagine au noindex și lipsesc din sitemap; 404.html nu primește canonical; robots.txt
+    arată sitemap-ul. Adresele de previzualizare (stadiulazi.pages.dev) trimit astfel la stadiulazi.ro."""
+    from xml.etree import ElementTree
+
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    regulations = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
+    site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
+
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    listed = [e.text for e in ElementTree.parse(site / "sitemap.xml").getroot().findall("s:url/s:loc", ns)]
+    assert len(listed) == len(set(listed)) and listed[0] == "https://stadiulazi.ro/"
+    celex = report.directive.celex
+    for path in ("registru/", "regulamente/", "proceduri/", "sanctiuni/", "infografice/", "metodologie/", "presa/",
+                 f"directiva/{celex}/", "regulament/32019R0317/"):
+        assert f"https://stadiulazi.ro/{path}" in listed, path
+
+    pages = sorted(site.rglob("*.html"))
+    assert len(pages) >= 15
+    for page in pages:
+        html = page.read_text()
+        canonical = re.findall(r'<link rel="canonical" href="([^"]*)">', html)
+        if page.name == "index.html":
+            assert canonical == [build.page_url(site, page)] and canonical[0] in listed, page
+            assert "noindex" not in html, page
+        else:  # planșele de imagine și 404.html
+            assert canonical == [] and html.count('<meta name="robots" content="noindex">') == 1, page
+    assert len(listed) == sum(p.name == "index.html" for p in pages)
+
+    assert (site / "robots.txt").read_text().splitlines()[-1] == "Sitemap: https://stadiulazi.ro/sitemap.xml"
+    assert "Disallow" not in (site / "robots.txt").read_text()
