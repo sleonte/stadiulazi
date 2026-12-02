@@ -4,6 +4,7 @@ import copy
 import csv
 import json
 import re
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -3805,13 +3806,23 @@ def test_acronyms_file_is_valid_and_sourced():
     acronyms = content.load_acronyms(CONTENT / "acronyms.yaml")
     assert len(acronyms) >= 9 and acronyms["32022L2555"].text == "NIS 2"
     for celex, a in acronyms.items():
-        assert re.fullmatch(r"3\d{4}L\d{4}", celex) and a.text in a.quote and len(a.reviewers) >= 2, celex
+        assert re.fullmatch(r"3\d{4}L\d{4}", celex) and content._whole_word_in(a.text, a.quote), celex
+        assert len({unicodedata.normalize("NFC", r).casefold() for r in a.reviewers}) >= 2, celex
+
+
+def test_whole_acronym_accepts_equivalent_unicode_forms_and_edges():
+    assert content._whole_word_in("\u0218A", "(S\u0326A)") and content._whole_word_in("DAC7", "DAC7")
+    assert content._whole_word_in("anti-SLAPP", "Directiva anti-SLAPP adoptată") and content._whole_word_in("DAC7", "DAC70 și DAC7")
+    assert not content._whole_word_in("DAC7", "漢DAC7") and not content._whole_word_in("DAC7", "DAC7٣")
 
 
 @pytest.mark.parametrize("reviewers, quote", [
     (["Ana", "Ana"], "(DAC7)"), (["Ana", " "], "(DAC7)"), (["Ana"], "(DAC7)"), (["Ana", "Bogdan"], "Directiva DAC70"),
     (["GPT-6.2 Astra", "gpt-6.2 astra"], "(DAC7)"), ("Ana, Bogdan", "(DAC7)"),
-    (["Ana", "Bogdan"], "anti-DAC7"), (["Ana", "Bogdan"], "\u0219DAC7"), (["Ana", "Bogdan"], "s\u0326DAC7"),
+    (["Ștefănescu", "ȘTEFĂNESCU"], "(DAC7)"), (["\u0218erban", "S\u0326erban"], "(DAC7)"),
+    (["Ana", "Bogdan"], "anti-DAC7"), (["Ana", "Bogdan"], "anti\u2011DAC7"), (["Ana", "Bogdan"], "anti\u2010DAC7"),
+    (["Ana", "Bogdan"], "\u0219DAC7"), (["Ana", "Bogdan"], "s\u0326DAC7"),
+    (["Ana", "Bogdan"], "DAC7\u0301"), (["Ana", "Bogdan"], "DAC7\u1ab0"),
 ])
 def test_acronym_needs_two_distinct_reviewers_and_the_whole_acronym_in_the_quote(tmp_path, reviewers, quote):
     entry = {"celex": "32021L0514", "acronym": "DAC7", "checked": DAY, "reviewers": reviewers, "quote": quote,

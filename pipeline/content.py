@@ -42,6 +42,22 @@ def summary(entry: dict | None) -> Summary | None:
     return Summary(text=s["text"], checked=s["checked"], sources=_sources(s.get("sources"), s["checked"]))
 
 
+def _joins(ch: str) -> bool:
+    """Un caracter lipit de acronim îl continuă: literă, cifră, semn combinant, orice cratimă sau „_”."""
+    return ch == "_" or unicodedata.category(ch)[0] in "LNM" or unicodedata.category(ch) == "Pd"
+
+
+def _whole_word_in(word: str, text: str) -> bool:
+    """`word` apare în `text` ca formă întreagă, după NFC: „(DAC7)” da; „DAC70”, „anti-SLAPP” pentru „SLAPP”
+    sau „DAC7” urmat de un semn combinant, nu."""
+    word, text = unicodedata.normalize("NFC", word), unicodedata.normalize("NFC", text)
+    for m in re.finditer(re.escape(word), text):
+        before, after = text[m.start() - 1 : m.start()], text[m.end() : m.end() + 1]
+        if not (before and _joins(before)) and not (after and _joins(after)):
+            return True
+    return False
+
+
 def load_acronyms(path: Path) -> dict[str, Acronym]:
     """content/acronyms.yaml: acronimele verificate, după CELEX; o directivă apare o singură dată."""
     out: dict[str, Acronym] = {}
@@ -56,9 +72,7 @@ def load_acronyms(path: Path) -> dict[str, Acronym]:
         if len(names) < 2 or len(names) != len(reviewers):
             raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
         # acronimul apare în citat ca formă întreagă: „(DAC7)” da, „DAC70” sau „anti-SLAPP” pentru „SLAPP” nu
-        acronym, quote = (unicodedata.normalize("NFC", x) for x in (a["acronym"], a["quote"]))
-        edge = r"[\w\-\u0300-\u036f]"  # litere, cifre, cratimă și semne diacritice combinante
-        if not re.search(f"(?<!{edge})" + re.escape(acronym) + f"(?!{edge})", quote):
+        if not _whole_word_in(a["acronym"], a["quote"]):
             raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
         out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=reviewers, quote=a["quote"],
                                   sources=_sources(a.get("sources"), a["checked"]))
