@@ -4,6 +4,7 @@ import copy
 import csv
 import json
 import re
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -3822,3 +3823,87 @@ def test_indexing_escapes_addresses(tmp_path, monkeypatch):
     parser = Canonical()
     parser.feed((tmp_path / "directiva" / "X" / "index.html").read_text())
     assert parser.href == f"{base}/directiva/X/"
+
+
+def test_acronyms_file_is_valid_and_sourced():
+    """content/acronyms.yaml: fiecare acronim apare în citatul din sursa lui, are cel puțin doi recenzenți și o
+    sursă cu adresă; o directivă apare o singură dată."""
+    acronyms = content.load_acronyms(CONTENT / "acronyms.yaml")
+    assert len(acronyms) >= 9 and acronyms["32022L2555"].text == "NIS 2"
+    for celex, a in acronyms.items():
+        assert re.fullmatch(r"3\d{4}L\d{4}", celex) and content._whole_word_in(a.text, a.quote), celex
+        assert len({unicodedata.normalize("NFC", r).casefold() for r in a.reviewers}) >= 2, celex
+
+
+def test_whole_acronym_accepts_equivalent_unicode_forms_and_edges():
+    assert content._whole_word_in("\u0218A", "(S\u0326A)") and content._whole_word_in("DAC7", "DAC7")
+    assert content._whole_word_in("anti-SLAPP", "Directiva anti-SLAPP adoptată") and content._whole_word_in("DAC7", "DAC70 și DAC7")
+    assert not content._whole_word_in("DAC7", "漢DAC7") and not content._whole_word_in("DAC7", "DAC7٣")
+    assert content._whole_word_in("A/A", "anti-A/A/A")  # a doua apariție, suprapusă, e întreagă
+    assert not content._whole_word_in("DAC7", "anti\u00adDAC7") and not content._whole_word_in("DAC7", "DAC7\u200d")
+    assert not content._whole_word_in("", "( )")
+
+
+@pytest.mark.parametrize("reviewers, quote", [
+    (["Ana", "Ana"], "(DAC7)"), (["Ana", " "], "(DAC7)"), (["Ana"], "(DAC7)"), (["Ana", "Bogdan"], "Directiva DAC70"),
+    (["GPT-6.2 Astra", "gpt-6.2 astra"], "(DAC7)"), ("Ana, Bogdan", "(DAC7)"),
+    (["Ștefănescu", "ȘTEFĂNESCU"], "(DAC7)"), (["\u0218erban", "S\u0326erban"], "(DAC7)"),
+    (["Ana", "Bogdan"], "anti-DAC7"), (["Ana", "Bogdan"], "anti\u2011DAC7"), (["Ana", "Bogdan"], "anti\u2010DAC7"),
+    (["Ana", "Bogdan"], "\u0219DAC7"), (["Ana", "Bogdan"], "s\u0326DAC7"),
+    (["Ana", "Bogdan"], "DAC7\u0301"), (["Ana", "Bogdan"], "DAC7\u1ab0"),
+])
+def test_acronym_needs_two_distinct_reviewers_and_the_whole_acronym_in_the_quote(tmp_path, reviewers, quote):
+    entry = {"celex": "32021L0514", "acronym": "DAC7", "checked": DAY, "reviewers": reviewers, "quote": quote,
+             "sources": [{"label": "ANAF", "url": "https://www.anaf.ro/"}]}
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump([entry]))
+    with pytest.raises(ValueError):
+        content.load_acronyms(tmp_path / "a.yaml")
+    entry.update(reviewers=["Ana", "Bogdan"], quote="(DAC7)")
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump([entry]))
+    assert content.load_acronyms(tmp_path / "a.yaml")["32021L0514"].reviewers == ["Ana", "Bogdan"]
+
+
+def test_directive_title_puts_number_acronym_and_romania_first():
+    """<title>-ul fișei: numărul, acronimul verificat sau numele scurt și România; un nume scurt prea lung cade."""
+    from pipeline.models import Acronym
+
+    class D:
+        number, short_name_ro, acronym, title_in_english = "2023/2225", "Creditele de consum", None, False
+
+    assert build.directive_title(D()) == "Directiva 2023/2225 în România – Creditele de consum"
+    D.title_in_english = True  # numele scurt vine din titlul englezesc; nu intră într-un titlu românesc
+    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    D.title_in_english = False
+    D.short_name_ro = "Cerințele de raportare în domeniul produselor și ingredientelor alimentare"
+    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    D.number, D.acronym = "2022/2555", Acronym(text="NIS 2", checked=DAY, reviewers=["a", "b"], quote="(Directiva NIS 2)",
+                                              sources=[{"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/", "retrieved": DAY}])
+    assert build.directive_title(D()) == "Directiva 2022/2555 (NIS 2) – transpunere în România"
+
+
+def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, tmp_path, monkeypatch):
+    """Acronimul apare după număr pe fișă și în Registru, în <title>, cu sursa lui printre surse, și intră în
+    căutarea Registrului și în forma lipită („nis2”)."""
+    from pipeline import run
+    from pipeline.models import Acronym
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    report.directive.acronym = Acronym(
+        text="NIS 2", checked=DAY, reviewers=["Fable 5.2", "GPT-6.2 Astra"], quote="(Directiva NIS 2)",
+        sources=[{"label": "EUR-Lex, titlul oficial", "url": "https://eur-lex.europa.eu/acronim", "retrieved": DAY}])
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    d = report.directive
+    page = (site / "directiva" / d.celex / "index.html").read_text()
+    assert f"<title>Directiva {d.number} (NIS 2) – transpunere în România – Stadiu la zi</title>" in page
+    assert f'<p class="num-line">Directiva {d.number} (NIS 2)' in page
+    assert 'href="https://eur-lex.europa.eu/acronim">EUR-Lex, titlul oficial</a><small>Sursa acronimului NIS 2' in page
+    register = (site / "registru" / "index.html").read_text()
+    assert f'<span class="code">{d.number}</span> (NIS 2)' in register
+    q = re.search(r'data-q="([^"]*)"', register).group(1)
+    assert "nis 2" in q and "nis2" in q
+    assert "<title>Transpunerea directivelor UE în România – Stadiu la zi</title>" in register

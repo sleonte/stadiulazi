@@ -15,7 +15,7 @@
 {%- if s.measures_undated %}{% if s.measures_after_directive is not none %}; pentru {{ s.measures_undated }}, EUR-Lex nu indică data publicării{% else %}, dintre care {{ s.measures_undated }} fără data publicării în EUR-Lex{% endif %}{% endif -%}
 {%- endif -%}
 {%- endmacro %}
-{% block title %}{{ d.short_name_ro }}: ce prevede și unde suntem{% endblock %}
+{% block title %}{{ d | directive_title }}{% endblock %}
 {% block description %}{{ d.summary.text if d.summary else d.title_ro }}{% endblock %}
 {% block head %}<script src="{{ root }}static/directive.js?v={{ v }}" defer></script>
 <meta property="og:type" content="article">
@@ -61,7 +61,7 @@
 {%- set deadline_src = d.main_deadline_note.sources[0] if d.main_deadline_note else (d.sources[1] if d.sources | length > 1 else d.sources[0]) %}
 <a class="back-link" href="{{ root }}registru/">Înapoi la registrul directivelor</a>
 <section class="dhead" aria-labelledby="h-title">
-  <p class="num-line">Directiva {{ d.number }}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ d.celex }}</span></p>
+  <p class="num-line">Directiva {{ d.number }}{% if d.acronym %} ({{ d.acronym.text }}){% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ d.celex }}</span></p>
   <h1 id="h-title"{% if d.title_in_english %} lang="en"{% endif %}{% if d.short_name_ro | length > 200 %} class="is-longer"{% elif d.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ d.short_name_ro }}</h1>
 
   <div class="file-layout">
@@ -472,6 +472,7 @@
   <ul class="evidence">
     <li><a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a><small>Directiva {{ d.number }} · textul oficial în română{% if d.title_in_english %} nu există; EUR-Lex îl are în engleză{% endif %} · preluat la {{ d.sources[0].retrieved | date_ro }}.</small></li>
     {% for s in (d.summary.sources if d.summary else []) if "/LSU/" in s.url | string %}<li><a href="{{ s.url }}">Sinteza oficială pe EUR-Lex</a><small>Sursa rezumatului de mai sus · preluată la {{ s.retrieved | date_ro }}.</small></li>{% endfor %}
+    {% if d.acronym %}<li><a href="{{ d.acronym.sources[0].url }}">{{ d.acronym.sources[0].label }}</a><small>Sursa acronimului {{ d.acronym.text }} · verificată la {{ d.acronym.checked | date_ro }}.</small></li>{% endif %}
     <li><a href="{{ ro.sources[0].url }}">Acte naționale notificate, pe EUR-Lex</a><small>România: {{ ro.measures | length | cate("înregistrare", "înregistrări") }}{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %}, {{ na | cate("act distinct", "acte distincte") }}{% endif %} · preluat la {{ ro.sources[0].retrieved | date_ro }}.</small></li>
     <li><a href="{{ ro.sources[1].url }}">Deciziile Comisiei pentru această directivă</a><small>Registrul Comisiei Europene, căutare după temeiul juridic · preluat la {{ ro.sources[1].retrieved | date_ro }}.</small></li>
     {% if ro_lead %}<li><a href="{{ ro_lead_url }}">Fișa cauzei {{ ro_lead.number }}</a><small>Procedura care dă stadiul României · preluată la {{ ro.sources[1].retrieved | date_ro }}.</small></li>{% endif %}

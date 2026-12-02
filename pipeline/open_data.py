@@ -20,6 +20,7 @@ from functools import cache
 from pydantic import BaseModel
 
 from .models import (
+    Acronym,
     Case, CaseKind, CountryStatus, CourtRuling, Decision, DelegatedAct, Directive, DirectiveReport, LabelledDate, MaeClaim,
     Measure, NationalAct, Milestone, Regulation, RegulationDeadline, RegulationReport, RegulationStatus, Sanction, Source, Stage,
     Summary, TranspositionDate, UndatedReference,
@@ -44,6 +45,12 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (Directive, "title_in_english"): "titlu_in_engleza",
     (Directive, "short_name_derived"): "nume_scurt_din_titlu",
     (Directive, "summary"): "rezumat",
+    (Directive, "acronym"): "acronim",
+    (Acronym, "text"): "text",
+    (Acronym, "checked"): "verificat_la",
+    (Acronym, "reviewers"): "recenzenti",
+    (Acronym, "quote"): "citat",
+    (Acronym, "sources"): "surse",
     (Directive, "areas"): "domenii",
     (Directive, "transposition_dates"): "date_transpunere",
     (Directive, "main_deadline"): "termen_principal",

@@ -1000,6 +1000,9 @@ def main() -> None:
     check_directive_count(len(raws))
     auto_summaries = content.load_auto_summaries(CONTENT / "summaries.yaml")
     report_untracked(auto_summaries, raws)
+    acronyms = content.load_acronyms(CONTENT / "acronyms.yaml")
+    for celex in sorted(set(acronyms) - set(raws)):
+        print(f"{celex}: acronim în content/acronyms.yaml; directiva nu mai este urmărită")
 
     # Cu ce se compară această rulare: citit înainte ca fișierele prelucrate să fie rescrise.
     base, since, latest = changes.load_base(CHANGES, PROCESSED, day)
@@ -1015,6 +1018,7 @@ def main() -> None:
         themis.check_response(raw["themis_ro"], celex)
         themis.check_response(raw["themis_en"], celex)
         directive = make_directive(entries.get(celex), raw, day, celex, auto_summaries.get(celex))
+        directive.acronym = acronyms.get(celex)
         if directive.tracked_reason == "deadline" and directive.main_deadline and directive.main_deadline < cellar.window(day)[0]:
             # Un termen general înaintea perioadei urmărite (corectat în content/directives.yaml): urmărită pentru
             # că o dată ulterioară pentru o parte a directivei cade în perioada urmărită (decizia proprietarului

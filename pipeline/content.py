@@ -4,12 +4,13 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 """
 
 from datetime import date
+import unicodedata
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, Field
 
-from .models import Glossary, LabelledDate, Source, Summary
+from .models import Acronym, Glossary, LabelledDate, Source, Summary
 
 
 def _sources(items: list[dict], checked: date) -> list[dict]:
@@ -40,6 +41,48 @@ def summary(entry: dict | None) -> Summary | None:
     if not s:
         return None
     return Summary(text=s["text"], checked=s["checked"], sources=_sources(s.get("sources"), s["checked"]))
+
+
+def _joins(ch: str) -> bool:
+    """Un caracter lipit de acronim îl continuă: literă, cifră, semn combinant, orice cratimă, un caracter
+    invizibil de formatare (cratima moale, U+200D) sau „_”."""
+    return ch == "_" or unicodedata.category(ch)[0] in "LNM" or unicodedata.category(ch) in ("Pd", "Cf")
+
+
+def _whole_word_in(word: str, text: str) -> bool:
+    """`word` apare în `text` ca formă întreagă, după NFC: „(DAC7)” da; „DAC70”, „anti-SLAPP” pentru „SLAPP”
+    sau „DAC7” urmat de un semn combinant, nu."""
+    word, text = unicodedata.normalize("NFC", word), unicodedata.normalize("NFC", text)
+    if not word:
+        return False
+    i = text.find(word)
+    while i >= 0:  # și aparițiile care se suprapun: „A/A” în „anti-A/A/A”
+        before, after = text[i - 1 : i], text[i + len(word) : i + len(word) + 1]
+        if not (before and _joins(before)) and not (after and _joins(after)):
+            return True
+        i = text.find(word, i + 1)
+    return False
+
+
+def load_acronyms(path: Path) -> dict[str, Acronym]:
+    """content/acronyms.yaml: acronimele verificate, după CELEX; o directivă apare o singură dată."""
+    out: dict[str, Acronym] = {}
+    for a in yaml.safe_load(path.read_text()) or []:
+        if a["celex"] in out:
+            raise ValueError(f"{a['celex']}: apare de două ori în {path.name}")
+        reviewers = a.get("reviewers") or []
+        if not isinstance(reviewers, list) or not all(isinstance(r, str) and r.strip() for r in reviewers):
+            raise ValueError(f"{a['celex']}: reviewers este o listă de nume, nu {reviewers!r}")
+        reviewers = [r.strip() for r in reviewers]
+        names = {unicodedata.normalize("NFC", r).casefold() for r in reviewers}  # „Astra” și „astra” sunt unul
+        if len(names) < 2 or len(names) != len(reviewers):
+            raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
+        # acronimul apare în citat ca formă întreagă: „(DAC7)” da, „DAC70” sau „anti-SLAPP” pentru „SLAPP” nu
+        if not _whole_word_in(a["acronym"], a["quote"]):
+            raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
+        out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=reviewers, quote=a["quote"],
+                                  sources=_sources(a.get("sources"), a["checked"]))
+    return out
 
 
 def load_auto_summaries(path: Path) -> dict[str, Summary]:
