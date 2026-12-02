@@ -3841,6 +3841,11 @@ def test_structured_data(raw, statuses, tmp_path, monkeypatch):
         assert ds["license"] == "https://creativecommons.org/licenses/by/4.0/" and ds["isAccessibleForFree"] is True
         assert ds["creator"]["name"] == "Stadiu la zi" and ds["dateModified"] == DAY.isoformat()
         assert len(ds["distribution"]) == n_files, path
+        if n_files == 2 and path.count("/") == 2:  # fișele: CSV-ul și JSON-ul actului, fiecare cu tipul lui
+            base = ds["url"].replace("https://stadiulazi.ro/", "https://stadiulazi.ro/date/").replace("directiva/", "")
+            base = base.replace("regulament/", "regulamente/").rstrip("/")
+            assert {(f["contentUrl"], f["encodingFormat"]) for f in ds["distribution"]} == {
+                (f"{base}.csv", "text/csv"), (f"{base}.json", "application/json")}, path
         for f in ds["distribution"]:
             assert f["contentUrl"].startswith("https://stadiulazi.ro/date/"), path
             assert (site / f["contentUrl"].removeprefix("https://stadiulazi.ro/")).is_file(), f
@@ -3852,12 +3857,47 @@ def test_structured_data(raw, statuses, tmp_path, monkeypatch):
             assert all(i["item"] in listed for i in items) and items[-1]["item"] == ds["url"]
             assert ds["about"]["@type"] == "Legislation" and ds["about"]["url"].startswith("http")
 
+    reg = next(r for r in regulations if r.regulation.celex == "32019R0317")
+    no_eli = reg.model_copy(update={"regulation": reg.regulation.model_copy(update={"eli": None, "adopted": None})})
+    law = build.regulation_ld(no_eli)[1]["about"]
+    assert law["url"] == "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0317"
+    assert law["legislationIdentifier"] == "CELEX:32019R0317" and "legislationDate" not in law
+    assert "regulamente UE" in build.regulation_ld(reg)[1]["keywords"]
+
     nodes, _ = graph("index.html")
     assert {n["@type"] for n in nodes} == {"WebSite", "Organization"}
     assert next(n for n in nodes if n["@type"] == "WebSite")["name"] == "Stadiu la zi"
     for path in ("metodologie/index.html", "presa/index.html", "sanctiuni/index.html", "404.html",
                  f"directiva/{celex}/infografic.html"):
         assert graph(path)[0] == [], path
+
+
+def test_structured_data_survives_hostile_titles():
+    """Un titlu cu „&”, ghilimele și „</script>” nu poate închide blocul JSON-LD și ajunge exact în JSON; descrierea
+    primește punct numai dacă nu se termină cu unul (și după ghilimele), iar o descriere goală doar fraza fixă."""
+    from markupsafe import escape as html_escape
+
+    env = build._env()
+    page = env.from_string(
+        '{% extends "base.html" %}{% block title %}{{ t }}{% endblock %}{% block description %}{{ d }}{% endblock %}')
+    hostile = 'A & „B” "C" </script><b>x</b> <!--'
+    graph = build.register_ld(DAY)
+    html = page.render(root="", t=hostile, d="Text.”", ld=graph)
+    assert html.count('<script type="application/ld+json">') == 1 and html.count("</head>") == 1
+    block = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
+    (ds,) = json.loads(block)["@graph"]
+    assert ds["name"] == hostile and ds["description"].startswith("Text.” Date deschise:")
+    assert json.loads(str(build.ld_json(graph, html_escape("T"), "")))["@graph"][0]["description"].startswith("Date deschise:")
+    assert "@graph" not in page.render(root="", t="T", d="D", ld=[])
+    for end in ("!", "?", "…", "»", ")"):
+        desc = json.loads(str(build.ld_json(graph, "T", "Text" + end)))["@graph"][0]["description"]
+        assert desc.startswith("Text" + end + ("." if end in "»)" else "") + " Date deschise:"), end
+    long = json.loads(str(build.ld_json(graph, "T", "cuvânt " * 1000)))["@graph"][0]["description"]
+    assert len(long) <= 5000 and "… Date deschise:" in long and long.endswith("în CSV.")
+
+    law = build._ld_legislation("Directive X", "31990L0001", "directive", "https://e", None, True)
+    assert law["inLanguage"] == "en" and "legislationDate" not in law
+    assert build.state_ld(DAY)[0]["spatialCoverage"]["name"] == "România"
 
 
 def test_indexing_escapes_addresses(tmp_path, monkeypatch):

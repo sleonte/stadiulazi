@@ -2170,8 +2170,9 @@ def write_indexing(site: Path) -> list[str]:
 # - Adresele sunt cele din SITE_URL, ca și canonicalul.
 
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
-LD_KEYWORDS = ["transpunere", "directive UE", "proceduri de constatare a neîndeplinirii obligațiilor", "România",
-               "state membre UE"]
+LD_KEYWORDS = ["proceduri de constatare a neîndeplinirii obligațiilor", "România", "state membre UE"]
+LD_TOPIC = {"directive": ["transpunere", "directive UE"], "regulation": ["regulamente UE"], "state": ["încălcarea dreptului UE"]}
+LD_DESCRIPTION_MAX = 5000  # Google ignoră descrierile mai lungi
 LD_LEGISLATION_TYPE = {"directive": "Directivă", "regulation": "Regulament", "delegated": "Regulament delegat",
                        "implementing": "Regulament de punere în aplicare"}
 LD_FORMAT = {"csv": "text/csv", "json": "application/json"}
@@ -2190,15 +2191,16 @@ def home_ld() -> list[dict]:
     ]
 
 
-def _ld_dataset(path: str, about_files: str, files: list[str], modified: date, about: dict | None = None) -> dict:
+def _ld_dataset(path: str, about_files: str, files: list[str], modified: date, about: dict | None = None,
+                coverage: str = "Uniunea Europeană", topic: str = "directive") -> dict:
     """Dataset-ul paginii de la `path` ('registru/'); `about_files` este fraza adăugată la descrierea paginii,
     `files` sunt căile de sub date/."""
     url = f"{SITE_URL}/{path}"
     node = {
         "@type": "Dataset", "@id": f"{url}#date", "url": url, "description": about_files, "inLanguage": "ro",
-        "keywords": LD_KEYWORDS, "isAccessibleForFree": True, "license": LICENSE_URL,
+        "keywords": LD_TOPIC[topic] + LD_KEYWORDS, "isAccessibleForFree": True, "license": LICENSE_URL,
         "creator": _ld_editor(), "publisher": _ld_editor(), "dateModified": modified.isoformat(),
-        "spatialCoverage": {"@type": "Place", "name": "Uniunea Europeană"},
+        "spatialCoverage": {"@type": "Place", "name": coverage},
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": LD_FORMAT[f.rsplit(".", 1)[1]], "contentUrl": f"{SITE_URL}/date/{f}"}
             for f in files
@@ -2217,9 +2219,10 @@ def _ld_breadcrumb(*items: tuple[str, str]) -> dict:
     ]}
 
 
-def _ld_legislation(name: str, celex: str, kind: str, url: str, adopted: date | None) -> dict:
-    node = {"@type": "Legislation", "name": name, "legislationIdentifier": f"CELEX:{celex}",
-            "legislationType": LD_LEGISLATION_TYPE[kind], "url": url}
+def _ld_legislation(name: str, celex: str, kind: str, url: str, adopted: date | None, english: bool) -> dict:
+    node = {"@type": "Legislation", "name": name, "inLanguage": "en" if english else "ro",
+            "legislationIdentifier": f"CELEX:{celex}", "legislationType": LD_LEGISLATION_TYPE[kind],
+            "legislationJurisdiction": "Uniunea Europeană", "url": url}
     if adopted:
         node["legislationDate"] = adopted.isoformat()
     return node
@@ -2233,7 +2236,7 @@ def directive_ld(report: DirectiveReport) -> list[dict]:
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii Comisiei, "
                     "măsurile naționale notificate și sursele, în CSV și JSON.",
                     [f"{d.celex}.csv", f"{d.celex}.json"], report.retrieved,
-                    _ld_legislation(d.title_ro, d.celex, "directive", str(d.eli), d.signed)),
+                    _ld_legislation(d.title_ro, d.celex, "directive", str(d.eli), d.signed, d.title_in_english)),
     ]
 
 
@@ -2245,7 +2248,9 @@ def regulation_ld(report: RegulationReport) -> list[dict]:
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, procedurile Comisiei și măsurile "
                     "naționale notificate, cu sursele, în CSV și JSON.",
                     [f"regulamente/{g.celex}.csv", f"regulamente/{g.celex}.json"], report.retrieved,
-                    _ld_legislation(g.title_ro, g.celex, g.kind, str(g.eli) if g.eli else eurlex_text(g.celex), g.adopted)),
+                    topic="regulation", about=_ld_legislation(
+                        g.title_ro, g.celex, g.kind, str(g.eli) if g.eli else eurlex_text(g.celex), g.adopted,
+                        g.title_in_english)),
     ]
 
 
@@ -2257,12 +2262,12 @@ def register_ld(retrieved: date) -> list[dict]:
 def regulations_ld(retrieved: date) -> list[dict]:
     return [_ld_dataset("regulamente/", "Date deschise: câte un rând pentru fiecare regulament și fiecare stat, cu "
                         "stadiul și sursele, și termenele fiecărui regulament, în CSV.",
-                        ["regulamente.csv", "regulamente-termene.csv"], retrieved)]
+                        ["regulamente.csv", "regulamente-termene.csv"], retrieved, topic="regulation")]
 
 
 def state_ld(retrieved: date) -> list[dict]:
     return [_ld_dataset("proceduri/", "Date deschise: câte un rând pentru fiecare procedură, cu stadiul, datele "
-                        "deciziilor și sursa, în CSV.", ["proceduri-romania.csv"], retrieved)]
+                        "deciziilor și sursa, în CSV.", ["proceduri-romania.csv"], retrieved, coverage="România", topic="state")]
 
 
 def _plain(text) -> str:
@@ -2274,12 +2279,15 @@ def ld_json(graph: list[dict], title, description) -> Markup:
     """Blocul JSON-LD al unei pagini: fiecare Dataset primește ca nume titlul paginii și ca descriere descrierea ei,
     urmată de fraza lui despre fișiere."""
     title, description = _plain(title), _plain(description)
-    if not description.endswith((".", "!", "?", "…")):  # descrierea fără rezumat este titlul oficial, fără punct
-        description += "."
-    nodes = [
-        {**n, "name": title, "description": f"{description} {n['description']}"} if n["@type"] == "Dataset" else n
-        for n in graph
-    ]
+    if description and not description.rstrip("”\"»)").endswith((".", "!", "?", "…")):
+        description += "."  # descrierea fără rezumat este titlul oficial, fără punct
+    def full(files_note: str) -> str:
+        # fraza despre fișiere rămâne întreagă; un text al paginii prea lung (un titlu oficial lung) se scurtează
+        room = LD_DESCRIPTION_MAX - len(files_note) - 1
+        text = description if len(description) <= room else description[:room - 1].rsplit(" ", 1)[0] + "…"
+        return " ".join(filter(None, (text, files_note)))
+
+    nodes = [{**n, "name": title, "description": full(n["description"])} if n["@type"] == "Dataset" else n for n in graph]
     return json_data({"@context": "https://schema.org", "@graph": nodes})
 
 
@@ -2876,5 +2884,5 @@ def write_regulations(env: Environment, regulations: list[RegulationReport], are
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)
     (SITE / "regulamente" / "index.html").write_text(external_links_in_new_tab(env.get_template("regulamente.html").render(
-        root="../", retrieved=retrieved, window=window(retrieved), ld=regulations_ld(retrieved),
+        root="../", retrieved=retrieved, window=window(retrieved), ld=regulations_ld(max((r.retrieved for r in regulations), default=retrieved)),
         **regulation_rows(regulations, retrieved))))
