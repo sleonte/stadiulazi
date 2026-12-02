@@ -1476,15 +1476,6 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
         return next(build._get(s, "retrieved") for s in sheets[slug]["sources"] if "implementing-eu-law" in str(build._get(s, "url")))
     assert register("cele-sapte-stadii") == register("romania-pe-scurt") == report.retrieved
     assert any("glossary" in str(build._get(s, "url")) for s in sheets["cele-sapte-stadii"]["sources"])
-    # Exemplele fișelor: cifrele lor se recalculează din date.
-    ex = build.timing_context([report], report.retrieved)["example"]
-    if ex:
-        assert ex["days"] == (ex["published"] - ex["deadline"]).days > 0
-        assert ex["act"] in (site / "infografice" / "legile-fata-de-termen" / "index.html").read_text()
-    rc = build.procedures_context([report], report.retrieved)["recent_closed"]
-    if rc:
-        assert rc["days"] == (rc["last"] - rc["first"]).days
-        assert rc["number"] in (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
     # Cifrele: aceleași ca pe planșe.
     overview = build.overview_context([report], {}, glossary)
     scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()
@@ -1495,6 +1486,31 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     assert build.eur(lump) in sanc
     card = (site / "infografice" / "cardul-directivei" / "index.html").read_text()
     assert card.count("<b>România</b>") == 1 and f"Directiva {report.directive.number}" in card
+
+
+def test_infographic_sheet_examples(raw, statuses):
+    """Exemplele fișelor „Legile față de termen” și „Cât durează procedurile”, după reguli fixe: cel mai recent
+    prim act publicat după termen (la aceeași zi, după CELEX) și procedura închisă cel mai recent."""
+    from pipeline.models import Measure
+    report, case = _sanctions_report(raw, statuses)
+    d = report.directive
+    ro = next(s for s in report.statuses if s.country == "RO")
+    after = d.main_deadline + timedelta(days=40)
+    old = Measure(country="RO", celex="72023L2225ROU_1", title="Legea veche", journal_date=d.main_deadline - timedelta(days=4000))
+    first = Measure(country="RO", celex="72023L2225ROU_2", title="Legea de probă", journal_date=after)
+    later = Measure(country="RO", celex="72023L2225ROU_3", title="Ordinul ulterior", journal_date=after + timedelta(days=30))
+    closed = case.model_copy(update={"number": "INFR(2025)9999", "active": False})
+    ro2 = ro.model_copy(update={"measures": [old, later, first], "cases": [case, closed]})
+    rep = report.model_copy(update={"statuses": [ro2 if s.country == "RO" else s for s in report.statuses]})
+    today = after + timedelta(days=100)
+    ex = build.timing_context([rep], today)["example"]
+    assert (ex["act"], ex["published"], ex["deadline"], ex["days"]) == ("Legea de probă", after, d.main_deadline, 40)
+    rc = build.procedures_context([rep], today)["recent_closed"]
+    assert rc["number"] == "INFR(2025)9999"
+    assert rc["days"] == (closed.decisions[-1].date - closed.decisions[0].date).days
+    # Fără act după termen și fără procedură închisă, fișele nu au exemplu.
+    assert build.timing_context([report], today)["example"] is None or build.timing_context([report], today)["example"]["days"] > 0
+    assert build.procedures_context([report], today)["recent_closed"] is None
 
 
 def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
