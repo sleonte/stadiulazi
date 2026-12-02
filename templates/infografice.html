@@ -24,7 +24,7 @@
     </div>
     <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
     <p>{{ s.about }}</p>
-    <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }}.</p>
+    <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
     <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px</p>
   </li>
   {% endfor %}

@@ -107,7 +107,7 @@
   </figure>
   <h3 class="infog-h">Valorile</h3>
   <dl class="infog-facts">
-    {% for amount, when, court_case, url, name in s.lumps %}<div><dt>{{ name }}<small>sumă forfetară</small></dt><dd>{{ amount | eur }}<small><a href="{{ url }}">hotărârea din {{ when | date_ro }}, cauza {{ court_case }}</a></small></dd></div>
+    {% for amount, when, court_case, url, name in s.lumps %}<div><dt>{{ name }}<small>sumă forfetară</small></dt><dd>{{ amount | eur }}<small><a href="{{ url }}">hotărârea din {{ when | date_ro }}, cauza <span class="nw">{{ court_case }}</span></a></small></dd></div>
     {% endfor %}
     {% for pen in s.penalties %}<div><dt>Penalitate cu titlu cominatoriu<small>curge din {{ pen["from"] | date_ro }}</small></dt><dd>{{ pen.rate.amount_eur | eur }}<small>{{ pen.per_ro }}</small></dd></div>
     {% endfor %}

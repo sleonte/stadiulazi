@@ -914,7 +914,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-figure { margin: 1.1rem 0 0; padding: clamp(.9rem, 2.6vw, 1.5rem); background: var(--wash); border-top: 1px solid var(--strong-rule); }
 .infog-figure.is-edge { background: var(--brick); color: var(--brick-ink); border-color: var(--brick-rule); }
 .infog-figure.is-edge a { color: var(--brick-ink); }
-.infog-value { margin: 0; font: 700 clamp(2.2rem, 6vw, 3.8rem)/.95 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.infog-value { margin: 0; font: 700 clamp(2.2rem, 6vw, 3.8rem)/.95 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .infog-value span { font-size: .5em; letter-spacing: -.01em; }
 .infog-figure figcaption { margin-top: .6rem; max-width: 62ch; font-size: .88rem; }
 .infog-figure figcaption a { font-weight: 690; }
@@ -923,14 +923,19 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-ticks i.is-on { opacity: .95; }
 .infog .infog-h { margin: 1.5rem 0 0; font: 700 1.12rem/1.25 var(--serif); letter-spacing: -.01em; }
 .infog-facts { margin: .5rem 0 0; border-block: 1px solid var(--rule); }
-.infog-facts > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .25rem .9rem; align-items: start; padding: .6rem .15rem; }
+/* Flex cu baze în rem, nu grilă: cu textul mărit, valoarea trece sub etichetă înainte să se rupă în mijlocul cuvintelor. */
+.infog-facts > div { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: flex-start; padding: .6rem .15rem; }
+.infog-facts dt { flex: 1.4 1 11rem; min-width: 0; }
+.infog-facts dd { flex: 1 1 9rem; min-width: 0; }
 .infog-facts > div + div { border-top: 1px solid var(--rule); }
 .infog-facts dt { color: var(--muted); font-size: .88rem; }
-.infog-facts dd { margin: 0; font-size: 1rem; font-weight: 680; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.infog-facts dd { margin: 0; font-size: 1rem; font-weight: 680; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .infog-facts small { display: block; margin-top: .15rem; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
 .infog-facts dd small a { color: var(--accent); font-weight: 650; }
+.infog-facts .nw { white-space: nowrap; }
 .infog-facts dd > a { color: var(--accent); }
-.infog-groups > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+.infog-groups dt { flex: 1 1 9rem; }
+.infog-groups dd { flex: 1.7 1 13rem; }
 .infog-groups dd { font-weight: 400; }
 .infog-groups dd b { font-weight: 750; }
 .infog-stages { list-style: none; margin: 1rem 0 0; padding: 0; border-bottom: 1px solid var(--rule); }
