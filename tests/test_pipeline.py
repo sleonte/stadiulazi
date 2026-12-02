@@ -1550,11 +1550,11 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
     # au un rând de sursă (celelalte descriu site-ul însuși).
     anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
-    assert len(anchors) == 14 and all(f'<h2 id="{a}">' in html for a in anchors)
+    assert len(anchors) == 14 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
-        section = html.split(f'<h2 id="{a}">', 1)[1].split("</section>", 1)[0]
+        section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> \((preluat|verificat) la \d\d\.\d\d\.\d{4}\)', section), a
-    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu">', 1)[1].split("<h3>", 1)[0]
+    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu" tabindex="-1">', 1)[1].split("<h3>", 1)[0]
     # România față de majoritate: cele trei numere ale primei pagini într-o propoziție care se citește fără script.
     cmp = build.home_context([report], {})["compare_counts"]
     assert ctx["compare_counts"] == cmp and sum(cmp.values()) == 1

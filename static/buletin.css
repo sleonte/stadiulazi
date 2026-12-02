@@ -1024,3 +1024,7 @@ main.doc > .page-intro { margin-top: 36px; }
   .atlas .tile[aria-current="true"]:focus-visible { border: 2px solid Highlight; }
   .atlas .tile.is-ro[aria-current="true"]:focus-visible { border-style: double; border-width: 3px; }
 }
+/* Salturile din cuprinsul Metodologiei și spre „La Curte acum”: titlul primește focusul (decizia din 2026-12-02,
+   varianta A), cu contur vizibil, fără să captureze clicurile. */
+:is(.met-body h2[tabindex="-1"], .sanc #h-pend) { scroll-margin-block-start: 1rem; }
+:is(.met-body h2[tabindex="-1"], .sanc #h-pend):focus { outline: 2px solid currentColor; outline-offset: 4px; }
