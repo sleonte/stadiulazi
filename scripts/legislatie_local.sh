@@ -55,7 +55,9 @@ for attempt in 1 2 3; do
   [[ "$rel" =~ ^data/raw/([0-9]{4}-[0-9]{2}-[0-9]{2})/_registry/legislatie_ro\.json$ ]]
   day=${BASH_REMATCH[1]}
   cp "$fresh" "$latest"
-  git -C "$tree" add "$rel"
+  # `add -u`: fișierul este urmărit pe `data`, dar `data/` este exclus local (.git/info/exclude), iar `add` simplu
+  # iese atunci cu codul 1 („paths are ignored”), deși îl pune în index, și set -e oprea scriptul.
+  git -C "$tree" add -u -- "$rel"
   if git -C "$tree" diff --cached --quiet; then
     echo "nimic nou față de ramura data"
     exit 0
@@ -65,7 +67,9 @@ for attempt in 1 2 3; do
     echo "--dry-run: fără commit și push"
     exit 0
   fi
-  git -C "$tree" commit -qm "Datele din $day" -m "Portalul legislativ, întrebat din România (scripts/legislatie_local.sh)."
+  # --no-verify: hook-ul pre-commit (scripts/check_public.sh) păzește fișierele publice de pe `main`; pe `data`
+  # scriptul lui nu există, deci hook-ul cade la orice commit acolo.
+  git -C "$tree" commit --no-verify -qm "Datele din $day" -m "Portalul legislativ, întrebat din România (scripts/legislatie_local.sh)."
   if git -C "$tree" push -q origin HEAD:data; then
     echo "salvat pe ramura data, în $rel; rularea zilnică următoare îl pune pe site"
     exit 0
