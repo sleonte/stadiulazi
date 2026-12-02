@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Registrul directivelor UE{% endblock %}
+{% block title %}Transpunerea directivelor UE în România{% endblock %}
 {% block description %}{{ rows | length | cate("directivă", "directive") }} cu termen de transpunere între {{ window[0] | date_ro }} și {{ window[1] | date_ro }} sau cu proceduri ale Comisiei încă deschise: stadiul României și câte state au o procedură deschisă, după registrul Comisiei Europene și EUR-Lex; fișa fiecărei directive are cele 27 de state.{% endblock %}
 {% block head %}<script src="{{ root }}static/filter.js?v={{ v }}" defer></script>{% endblock %}
 {% block wrap_class %}{% endblock %}
@@ -17,7 +17,7 @@
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează directivele" hidden>
   <p class="reg-scope">Cauți în {{ rows | length | cate("directivă urmărită", "directive urmărite") }}, dintre care {{ n_past }} cu termenul trecut.{% if regs %} Regulamentele au <a href="{{ root }}regulamente/">lista lor</a>.{% endif %}</p>
   <label class="reg-search">Caută o directivă
-    <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="nume sau număr, ex. energie, 2024/1275 sau 32024L1275">
+    <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="nume sau număr, ex. energie, 2024/1275 sau NIS 2">
   </label>
   <div class="reg-filter-row">
     <label>Stadiul României
@@ -82,7 +82,7 @@
   <li class="ledger-row" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
     <div class="ledger-name">
       <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}>{{ r.name }}</a>
-      <small><span class="code">{{ r.number }}</span>{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
+      <small><span class="code">{{ r.number }}</span>{% if r.acronym %} ({{ r.acronym }}){% endif %}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
     </div>
     <div class="ledger-ro">
       <span class="cell-label">Stadiul României</span>

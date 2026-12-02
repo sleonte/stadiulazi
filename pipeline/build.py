@@ -1474,7 +1474,10 @@ def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list
             "area_names": [areas.get(a, a) for a in d.areas],
             "tracked_reason": d.tracked_reason,
             "compare": compare_with_majority(r),
-            "search": _fold(" ".join([d.short_name_ro, d.number, d.celex, d.title_ro, *(areas.get(a, "") for a in d.areas)])),
+            "acronym": d.acronym.text if d.acronym else None,
+            # Acronimul și forma lui lipită („NIS 2” și „NIS2”), ca oricare să găsească directiva.
+            "search": _fold(" ".join([d.short_name_ro, d.number, d.celex, d.title_ro, *(areas.get(a, "") for a in d.areas),
+                                      *((d.acronym.text, re.sub(r"[\s-]", "", d.acronym.text)) if d.acronym else ())])),
         })
     rows.sort(key=lambda x: (x["deadline"] or date.min, x["celex"]))  # cele fără termen primele
     return rows
@@ -1556,7 +1559,20 @@ def _env() -> Environment:
     env.globals["state_page"] = False
     env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
     env.filters["site_address"] = site_address
+    env.filters["directive_title"] = directive_title
     return env
+
+
+TITLE_MAX = 60  # caracterele dinaintea „ – Stadiu la zi” din <title>; Google taie titlurile mai lungi
+
+
+def directive_title(d) -> str:
+    """<title>-ul fișei unei directive, fără numele site-ului (decizia de design din 2026-12-02): numărul întâi,
+    apoi acronimul verificat sau numele scurt, și România; cu numele scurt prea lung, fără el."""
+    if d.acronym:
+        return f"Directiva {d.number} ({d.acronym.text}) – transpunere în România"
+    title = f"Directiva {d.number} în România – {d.short_name_ro}"
+    return title if len(title) <= TITLE_MAX else f"Directiva {d.number} – transpunere în România"
 
 
 def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None) -> str:

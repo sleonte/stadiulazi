@@ -1,0 +1,92 @@
+# Acronimele directivelor, în forma în care le folosește o sursă oficială în limba română (EUR-Lex, o
+# instituție a UE în română, Guvernul sau o autoritate română), pentru exact acea directivă (decizia
+# proprietarului din 2026-12-02: forma autorității române, de ex. DSP2, nu PSD2). Arătate pe fișa directivei
+# lângă număr, în <title> și în Registru, unde intră și în căutare (decizia de design din 2026-12-02).
+#
+# Fiecare intrare are sursa, citatul copiat din ea și data la care a fost citită. Un acronim intră numai cu
+# acordul recenzenților (`reviewers`), care verifică citatul: că acronimul numește chiar această directivă
+# (nu un pachet, un sistem sau alt act din aceeași familie), forma exactă și că un cititor român îl înțelege
+# așa. La orice dubiu directiva rămâne fără acronim. Respinse la 2026-12-02: CRD IV (2013/36, citatul numește
+# pachetul), BRRD (2014/59, legătura doar dedusă), DAC8 (2023/2226, eticheta compusă „DAC8/CARF”), ESAP
+# (2023/2864, punctul de acces din Regulamentul 2023/2859), ETS (2023/959, sistemul, nu directiva).
+
+- celex: 32010L0013
+  acronym: "DSMAV"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "Directiva serviciilor mass-media audiovizuale (DSMAV) ... Directiva a fost codificată în 2010 și redenumită DSMAV."
+  sources:
+    - label: "Parlamentul European, fișa descriptivă „Politica în domeniul audiovizualului și al mass-mediei”"
+      url: "https://www.europarl.europa.eu/factsheets/ro/sheet/138/politica-in-domeniul-audiovizualului-si-al-mass-mediei"
+
+- celex: 32014L0065
+  acronym: "MiFID II"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "Directivei 2014/65/UE a Parlamentului European si a Consiliului privind piețele instrumentelor financiare si de modificare a Directivei 2002/92/CE si a Directivei 2011/61/UE (MiFID II)"
+  sources:
+    - label: "ASF, „Implementarea cerințelor pachetului legislativ MiFID II / MiFIR”"
+      url: "https://asfromania.ro/en/a/1959/implementarea-cerintelor-pachetului-legislativ-mifid-ii-"
+
+- celex: 32016L0097
+  acronym: "IDD"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "DIRECTIVA (UE) 2016/97 PRIVIND DISTRIBUȚIA DE ASIGURĂRI - IDD - REFORMARE"
+  sources:
+    - label: "ASF, pagina „DIRECTIVA (UE) 2016/97 privind distribuția de asigurări - IDD - reformare”"
+      url: "https://asfromania.ro/app.php/en/a/1553/directiva-%28ue%29-2016/97-privind-distribu%C8%9Bia-de-asigur%C4%83ri---idd---reformare"
+
+- celex: 32016L1164
+  acronym: "ATAD"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "Directivei 2016/1164/UE a Consiliului din 12 iulie 2016 de stabilire a normelor împotriva practicilor de evitare a obligațiilor fiscale care au incidență directă asupra funcționării pieței interne (ATAD)"
+  sources:
+    - label: "Guvernul României, nota de fundamentare a OUG nr. 79/2017"
+      url: "https://www.gov.ro/ro/guvernul/procesul-legislativ/note-de-fundamentare/nota-de-fundamentare-oug-nr-79-08-11-2017&page=1"
+
+- celex: 32021L0514
+  acronym: "DAC7"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "Directiva (UE) 2021/514 a Consiliului de modificare a Directivei 2011/16/UE privind cooperarea administrativã în domeniul fiscal (DAC7)"
+  sources:
+    - label: "ANAF, pagina DAC7 (Schimbul automat de informații)"
+      url: "https://www.anaf.ro/anaf/internet/ANAF/asistenta_contribuabili/AEOI/directiva_dac7/"
+
+- celex: 32022L2464
+  acronym: "CSRD"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "cerințelor de raportare cuprinse în Directiva Europeană privind Raportarea Corporativă în materie de Sustenabilitate (CSRD)"
+  sources:
+    - label: "Departamentul pentru Dezvoltare Durabilă (Guvernul României), „Pachetul Omnibus”"
+      url: "https://dezvoltaredurabila.gov.ro/pachetul-omnibus-simplificarea-raportrii-sustenabilitii-pentru-actorii-economici-din-uniunea-european"
+
+- celex: 32022L2555
+  acronym: "NIS 2"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "... de abrogare a Directivei (UE) 2016/1148 (Directiva NIS 2) (Text cu relevanță pentru SEE)"
+  sources:
+    - label: "EUR-Lex, titlul oficial al Directivei (UE) 2022/2555"
+      url: "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2555"
+
+- celex: 32024L1069
+  acronym: "anti-SLAPP"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "5. Directiva anti-SLAPP La 11 aprilie 2024 a fost adoptată o directivă privind protecția împotriva cererilor vădit neîntemeiate sau a procedurilor judiciare abuzive"
+  sources:
+    - label: "Parlamentul European, fișa descriptivă „Politica în domeniul audiovizualului și al mass-mediei”"
+      url: "https://www.europarl.europa.eu/factsheets/ro/sheet/138/politica-in-domeniul-audiovizualului-si-al-mass-mediei"
+
+- celex: 32025L0872
+  acronym: "DAC9"
+  checked: 2026-12-02
+  reviewers: ["Fable 5.2", "GPT-6.2 Astra"]
+  quote: "Directiva (UE) 2025/872 DAC9 – Pilonul II"
+  sources:
+    - label: "ANAF, pagina DAC7 (meniul Schimbul automat de informații)"
+      url: "https://www.anaf.ro/anaf/internet/ANAF/asistenta_contribuabili/AEOI/directiva_dac7/"

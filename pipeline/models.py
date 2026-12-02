@@ -290,6 +290,16 @@ class Glossary(BaseModel):
         return self
 
 
+class Acronym(BaseModel):
+    """Acronimul unei directive (content/acronyms.yaml), în forma unei surse oficiale în limba română, cu citatul
+    din ea și recenzenții care au căzut de acord asupra lui."""
+    text: str = Field(min_length=2)
+    checked: date
+    reviewers: list[str] = Field(min_length=1)
+    quote: str = Field(min_length=1)
+    sources: Sources
+
+
 class Directive(BaseModel):
     celex: str
     number: str  # 2023/2225
@@ -302,6 +312,7 @@ class Directive(BaseModel):
     title_in_english: bool = False  # nicio versiune românească în Cellar (directive abrogate înainte de 2007)
     short_name_derived: bool = False  # True: derivat din titlul oficial, nu scris de mână
     summary: Summary | None  # de mână (content/directives.yaml) sau automat (content/summaries.yaml): `reviewed`
+    acronym: Acronym | None = None  # content/acronyms.yaml; cele mai multe directive nu au
     areas: list[str] = []  # capitolele de prim nivel din Repertoriul EUR-Lex ("15")
     # Gol, cu main_deadline None, pentru o directivă pentru care Cellar nu înregistrează nicio dată de
     # transpunere (o codificare precum 2009/147, o reformare precum 2008/106): urmărită numai printr-o

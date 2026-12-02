@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field
 
-from .models import Glossary, LabelledDate, Source, Summary
+from .models import Acronym, Glossary, LabelledDate, Source, Summary
 
 
 def _sources(items: list[dict], checked: date) -> list[dict]:
@@ -38,6 +38,21 @@ def summary(entry: dict | None) -> Summary | None:
     if not s:
         return None
     return Summary(text=s["text"], checked=s["checked"], sources=_sources(s.get("sources"), s["checked"]))
+
+
+def load_acronyms(path: Path) -> dict[str, Acronym]:
+    """content/acronyms.yaml: acronimele verificate, după CELEX; o directivă apare o singură dată."""
+    out: dict[str, Acronym] = {}
+    for a in yaml.safe_load(path.read_text()) or []:
+        if a["celex"] in out:
+            raise ValueError(f"{a['celex']}: apare de două ori în {path.name}")
+        if len(a.get("reviewers") or []) < 2:
+            raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți")
+        if a["acronym"] not in a["quote"]:
+            raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
+        out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=a["reviewers"], quote=a["quote"],
+                                  sources=_sources(a.get("sources"), a["checked"]))
+    return out
 
 
 def load_auto_summaries(path: Path) -> dict[str, Summary]:

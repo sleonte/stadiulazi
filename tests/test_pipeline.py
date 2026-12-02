@@ -3797,3 +3797,55 @@ def test_indexing_escapes_addresses(tmp_path, monkeypatch):
     parser = Canonical()
     parser.feed((tmp_path / "directiva" / "X" / "index.html").read_text())
     assert parser.href == f"{base}/directiva/X/"
+
+
+def test_acronyms_file_is_valid_and_sourced():
+    """content/acronyms.yaml: fiecare acronim apare în citatul din sursa lui, are cel puțin doi recenzenți și o
+    sursă cu adresă; o directivă apare o singură dată."""
+    acronyms = content.load_acronyms(CONTENT / "acronyms.yaml")
+    assert len(acronyms) >= 9 and acronyms["32022L2555"].text == "NIS 2"
+    for celex, a in acronyms.items():
+        assert re.fullmatch(r"3\d{4}L\d{4}", celex) and a.text in a.quote and len(a.reviewers) >= 2, celex
+
+
+def test_directive_title_puts_number_acronym_and_romania_first():
+    """<title>-ul fișei: numărul, acronimul verificat sau numele scurt și România; un nume scurt prea lung cade."""
+    from pipeline.models import Acronym
+
+    class D:
+        number, short_name_ro, acronym = "2023/2225", "Creditele de consum", None
+
+    assert build.directive_title(D()) == "Directiva 2023/2225 în România – Creditele de consum"
+    D.short_name_ro = "Cerințele de raportare în domeniul produselor și ingredientelor alimentare"
+    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    D.number, D.acronym = "2022/2555", Acronym(text="NIS 2", checked=DAY, reviewers=["a", "b"], quote="(Directiva NIS 2)",
+                                              sources=[{"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/", "retrieved": DAY}])
+    assert build.directive_title(D()) == "Directiva 2022/2555 (NIS 2) – transpunere în România"
+
+
+def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, tmp_path, monkeypatch):
+    """Acronimul apare după număr pe fișă și în Registru, în <title>, cu sursa lui printre surse, și intră în
+    căutarea Registrului și în forma lipită („nis2”)."""
+    from pipeline import run
+    from pipeline.models import Acronym
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    report.directive.acronym = Acronym(
+        text="NIS 2", checked=DAY, reviewers=["Fable 5.2", "GPT-6.2 Astra"], quote="(Directiva NIS 2)",
+        sources=[{"label": "EUR-Lex, titlul oficial", "url": "https://eur-lex.europa.eu/acronim", "retrieved": DAY}])
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    d = report.directive
+    page = (site / "directiva" / d.celex / "index.html").read_text()
+    assert f"<title>Directiva {d.number} (NIS 2) – transpunere în România – Stadiu la zi</title>" in page
+    assert f'<p class="num-line">Directiva {d.number} (NIS 2)' in page
+    assert 'href="https://eur-lex.europa.eu/acronim">EUR-Lex, titlul oficial</a><small>Sursa acronimului NIS 2' in page
+    register = (site / "registru" / "index.html").read_text()
+    assert f'<span class="code">{d.number}</span> (NIS 2)' in register
+    q = re.search(r'data-q="([^"]*)"', register).group(1)
+    assert "nis 2" in q and "nis2" in q
+    assert "<title>Transpunerea directivelor UE în România – Stadiu la zi</title>" in register
