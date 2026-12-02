@@ -55,9 +55,9 @@ Regulile exacte, cu numele din cod: [`docs/acoperire.md`](docs/acoperire.md).
 ## Contribuții
 
 Corecturile și codul sunt binevenite. Cum se instalează și se rulează proiectul, ce face fiecare fișier și ce
-oprește rularea: [`docs/dezvoltare.md`](docs/dezvoltare.md). Regulile (o sursă oficială pentru fiecare fapt, textul în română,
-teste pentru fiecare regulă nouă) sunt în [`CONTRIBUTING.md`](CONTRIBUTING.md). Problemele de securitate nu se
-raportează într-un issue public: vezi [`SECURITY.md`](SECURITY.md). Cum rulează site-ul zilnic:
+oprește rularea: [`docs/dezvoltare.md`](docs/dezvoltare.md). Regulile (o sursă oficială pentru fiecare fapt,
+textul în română, teste pentru fiecare regulă nouă) sunt în [`CONTRIBUTING.md`](CONTRIBUTING.md). Problemele de
+securitate nu se raportează într-un issue public: vezi [`SECURITY.md`](SECURITY.md). Cum rulează site-ul zilnic:
 [`docs/operare.md`](docs/operare.md).
 
 Planul și notele de cercetare ale celui care întreține proiectul sunt păstrate private.
