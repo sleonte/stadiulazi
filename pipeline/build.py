@@ -8,7 +8,7 @@ import re
 import shutil
 import unicodedata
 from collections import Counter
-from html import escape
+from html import escape, unescape
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -1600,6 +1600,7 @@ def _env() -> Environment:
     env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
     env.filters["site_address"] = site_address
     env.filters["directive_title"] = directive_title
+    env.filters["ld_json"] = ld_json
     return env
 
 
@@ -1617,7 +1618,7 @@ def directive_title(d) -> str:
 
 
 def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None) -> str:
-    return external_links_in_new_tab(env.get_template("index.html").render(root="", sanctions=sanctions, **home_context(reports, areas)))
+    return external_links_in_new_tab(env.get_template("index.html").render(root="", sanctions=sanctions, ld=home_ld(), **home_context(reports, areas)))
 
 
 def render_not_found(env: Environment) -> str:
@@ -2050,7 +2051,8 @@ def build_site(
         page = SITE / "directiva" / report.directive.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
-            root="../../", romania=ro_paragraph(report, "directive", paragraphs), **_context(report, glossary, areas))))
+            root="../../", romania=ro_paragraph(report, "directive", paragraphs), ld=directive_ld(report),
+            **_context(report, glossary, areas))))
         write_open_data(report, SITE / "date")
     write_register_data(reports, SITE / "date")
 
@@ -2068,6 +2070,7 @@ def build_site(
     present = {a for r in rows for a in r["areas"]}
     register = env.get_template("registru.html").render(
         root="../",
+        ld=register_ld(retrieved),
         rows=rows,
         retrieved=retrieved,
         scanned=scanned,
@@ -2091,7 +2094,7 @@ def build_site(
     if state:
         (SITE / "proceduri").mkdir(parents=True, exist_ok=True)
         (SITE / "proceduri" / "index.html").write_text(external_links_in_new_tab(
-            env.get_template("proceduri.html").render(root="../", **state_context(state))))
+            env.get_template("proceduri.html").render(root="../", ld=state_ld(state.retrieved), **state_context(state))))
         write_state_data(state, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
@@ -2152,6 +2155,132 @@ def write_indexing(site: Path) -> list[str]:
         f"{entries}</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     return urls
+
+
+# --- Date structurate (JSON-LD, schema.org) ----------------------------------------------------------
+# Un singur bloc <script type="application/ld+json"> în <head>, scris de base.html din variabila `ld` a paginii
+# (o listă de noduri schema.org), numai pe paginile care o primesc; nimic vizibil nu se schimbă.
+# - Prima pagină: WebSite și Organization (numele site-ului și editorul), pentru numele afișat în Google.
+# - Paginile cu date deschise (Registru, Regulamente, Proceduri, fișa fiecărei directive și a fiecărui regulament):
+#   câte un Dataset cu fișierele CSV/JSON ale paginii și licența CC BY 4.0, ca datele să apară în Google
+#   Dataset Search. Fișele mai au BreadcrumbList (calea din meniu) și, în Dataset, actul UE ca Legislation.
+# - Numele și descrierea unui Dataset vin din <title> și <meta name="description"> ale aceleiași pagini (base.html
+#   i le dă filtrului `ld_json`), ca să nu existe un al doilea text de ținut la zi; la descriere se adaugă o frază
+#   fixă despre ce conțin fișierele.
+# - Adresele sunt cele din SITE_URL, ca și canonicalul.
+
+LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+LD_KEYWORDS = ["transpunere", "directive UE", "proceduri de constatare a neîndeplinirii obligațiilor", "România",
+               "state membre UE"]
+LD_LEGISLATION_TYPE = {"directive": "Directivă", "regulation": "Regulament", "delegated": "Regulament delegat",
+                       "implementing": "Regulament de punere în aplicare"}
+LD_FORMAT = {"csv": "text/csv", "json": "application/json"}
+
+
+def _ld_editor() -> dict:
+    return {"@type": "Organization", "@id": f"{SITE_URL}/#editor", "name": SITE_NAME, "url": f"{SITE_URL}/",
+            "logo": f"{SITE_URL}/static/icon-512.png"}
+
+
+def home_ld() -> list[dict]:
+    return [
+        {"@type": "WebSite", "@id": f"{SITE_URL}/#site", "url": f"{SITE_URL}/", "name": SITE_NAME,
+         "inLanguage": "ro", "publisher": {"@id": f"{SITE_URL}/#editor"}},
+        _ld_editor(),
+    ]
+
+
+def _ld_dataset(path: str, about_files: str, files: list[str], modified: date, about: dict | None = None) -> dict:
+    """Dataset-ul paginii de la `path` ('registru/'); `about_files` este fraza adăugată la descrierea paginii,
+    `files` sunt căile de sub date/."""
+    url = f"{SITE_URL}/{path}"
+    node = {
+        "@type": "Dataset", "@id": f"{url}#date", "url": url, "description": about_files, "inLanguage": "ro",
+        "keywords": LD_KEYWORDS, "isAccessibleForFree": True, "license": LICENSE_URL,
+        "creator": _ld_editor(), "publisher": _ld_editor(), "dateModified": modified.isoformat(),
+        "spatialCoverage": {"@type": "Place", "name": "Uniunea Europeană"},
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": LD_FORMAT[f.rsplit(".", 1)[1]], "contentUrl": f"{SITE_URL}/date/{f}"}
+            for f in files
+        ],
+    }
+    if about:
+        node["about"] = about
+    return node
+
+
+def _ld_breadcrumb(*items: tuple[str, str]) -> dict:
+    """Calea din meniu până la fișă: (nume, cale) pentru fiecare pas, de la prima pagină."""
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": f"{SITE_URL}/{path}"}
+        for i, (name, path) in enumerate(items, 1)
+    ]}
+
+
+def _ld_legislation(name: str, celex: str, kind: str, url: str, adopted: date | None) -> dict:
+    node = {"@type": "Legislation", "name": name, "legislationIdentifier": f"CELEX:{celex}",
+            "legislationType": LD_LEGISLATION_TYPE[kind], "url": url}
+    if adopted:
+        node["legislationDate"] = adopted.isoformat()
+    return node
+
+
+def directive_ld(report: DirectiveReport) -> list[dict]:
+    d = report.directive
+    path = f"directiva/{d.celex}/"
+    return [
+        _ld_breadcrumb(("Acasă", ""), ("Registru", "registru/"), (f"Directiva {d.number}", path)),
+        _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii Comisiei, "
+                    "măsurile naționale notificate și sursele, în CSV și JSON.",
+                    [f"{d.celex}.csv", f"{d.celex}.json"], report.retrieved,
+                    _ld_legislation(d.title_ro, d.celex, "directive", str(d.eli), d.signed)),
+    ]
+
+
+def regulation_ld(report: RegulationReport) -> list[dict]:
+    g = report.regulation
+    path = f"regulament/{g.celex}/"
+    return [
+        _ld_breadcrumb(("Acasă", ""), ("Regulamente", "regulamente/"), (g.official_ro, path)),
+        _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, procedurile Comisiei și măsurile "
+                    "naționale notificate, cu sursele, în CSV și JSON.",
+                    [f"regulamente/{g.celex}.csv", f"regulamente/{g.celex}.json"], report.retrieved,
+                    _ld_legislation(g.title_ro, g.celex, g.kind, str(g.eli) if g.eli else eurlex_text(g.celex), g.adopted)),
+    ]
+
+
+def register_ld(retrieved: date) -> list[dict]:
+    return [_ld_dataset("registru/", "Date deschise: câte un rând pentru fiecare directivă și fiecare stat, cu stadiul, "
+                        "procedurile Comisiei și sursele, în CSV.", ["toate.csv"], retrieved)]
+
+
+def regulations_ld(retrieved: date) -> list[dict]:
+    return [_ld_dataset("regulamente/", "Date deschise: câte un rând pentru fiecare regulament și fiecare stat, cu "
+                        "stadiul și sursele, și termenele fiecărui regulament, în CSV.",
+                        ["regulamente.csv", "regulamente-termene.csv"], retrieved)]
+
+
+def state_ld(retrieved: date) -> list[dict]:
+    return [_ld_dataset("proceduri/", "Date deschise: câte un rând pentru fiecare procedură, cu stadiul, datele "
+                        "deciziilor și sursa, în CSV.", ["proceduri-romania.csv"], retrieved)]
+
+
+def _plain(text) -> str:
+    """Textul unui bloc de șablon (<title>, descrierea), fără escapările HTML și cu spațiile strânse."""
+    return " ".join(unescape(str(text)).split())
+
+
+def ld_json(graph: list[dict], title, description) -> Markup:
+    """Blocul JSON-LD al unei pagini: fiecare Dataset primește ca nume titlul paginii și ca descriere descrierea ei,
+    urmată de fraza lui despre fișiere."""
+    title, description = _plain(title), _plain(description)
+    if not description.endswith((".", "!", "?", "…")):  # descrierea fără rezumat este titlul oficial, fără punct
+        description += "."
+    nodes = [
+        {**n, "name": title, "description": f"{description} {n['description']}"} if n["@type"] == "Dataset" else n
+        for n in graph
+    ]
+    return json_data({"@context": "https://schema.org", "@graph": nodes})
 
 
 def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
@@ -2741,9 +2870,11 @@ def write_regulations(env: Environment, regulations: list[RegulationReport], are
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
             root="../../", romania=ro_paragraph(report, "regulation", paragraphs), stage_notes=glossary.regulation_stages,
+            ld=regulation_ld(report),
             **regulation_context(report, areas))))
         (page / "infografic.html").write_text(card.render(root="../../", **regulation_card_context(report, areas)))
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)
     (SITE / "regulamente" / "index.html").write_text(external_links_in_new_tab(env.get_template("regulamente.html").render(
-        root="../", retrieved=retrieved, window=window(retrieved), **regulation_rows(regulations, retrieved))))
+        root="../", retrieved=retrieved, window=window(retrieved), ld=regulations_ld(retrieved),
+        **regulation_rows(regulations, retrieved))))

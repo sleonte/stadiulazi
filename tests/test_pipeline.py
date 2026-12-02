@@ -3798,6 +3798,68 @@ def test_search_engines_get_a_sitemap_and_one_address_per_page(raw, statuses, tm
     assert "Disallow" not in (site / "robots.txt").read_text()
 
 
+def test_structured_data(raw, statuses, tmp_path, monkeypatch):
+    """JSON-LD: un singur bloc, JSON valid, pe prima pagină (WebSite) și pe fiecare pagină cu date deschise (Dataset);
+    fiecare Dataset are numele și descrierea paginii (cu fraza despre fișiere), licența și fișiere care există;
+    fișele au calea din meniu spre pagini din sitemap. Planșele și celelalte pagini nu au bloc."""
+    from html import unescape
+
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    regulations = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
+    site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
+    listed = set(re.findall(r"<loc>([^<]*)</loc>", (site / "sitemap.xml").read_text()))
+    celex = report.directive.celex
+
+    def graph(path: str) -> tuple[list[dict], str]:
+        html = (site / path).read_text()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        if not blocks:
+            return [], html
+        assert len(blocks) == 1 and "</" not in blocks[0], path
+        data = json.loads(blocks[0])
+        assert data["@context"] == "https://schema.org"
+        return data["@graph"], html
+
+    with_data = {"registru/index.html": 1, "regulamente/index.html": 2, "proceduri/index.html": 1,
+                 f"directiva/{celex}/index.html": 2, "regulament/32019R0317/index.html": 2}
+    for path, n_files in with_data.items():
+        nodes, html = graph(path)
+        (ds,) = [n for n in nodes if n["@type"] == "Dataset"]
+        title = unescape(re.search(r"<title>(.*) – Stadiu la zi</title>", html).group(1))
+        description = unescape(re.search(r'<meta name="description" content="([^"]*)">', html).group(1))
+        assert ds["name"] == title and ds["description"].startswith(" ".join(description.split()).rstrip(".") + ". Date deschise:"), path
+        assert 50 <= len(ds["description"]) <= 5000 and ds["url"] in listed, path
+        assert ds["license"] == "https://creativecommons.org/licenses/by/4.0/" and ds["isAccessibleForFree"] is True
+        assert ds["creator"]["name"] == "Stadiu la zi" and ds["dateModified"] == DAY.isoformat()
+        assert len(ds["distribution"]) == n_files, path
+        for f in ds["distribution"]:
+            assert f["contentUrl"].startswith("https://stadiulazi.ro/date/"), path
+            assert (site / f["contentUrl"].removeprefix("https://stadiulazi.ro/")).is_file(), f
+            assert f["encodingFormat"] in ("text/csv", "application/json")
+        if path.count("/") == 2:  # fișele
+            (crumbs,) = [n for n in nodes if n["@type"] == "BreadcrumbList"]
+            items = crumbs["itemListElement"]
+            assert [i["position"] for i in items] == [1, 2, 3] and items[0]["item"] == "https://stadiulazi.ro/"
+            assert all(i["item"] in listed for i in items) and items[-1]["item"] == ds["url"]
+            assert ds["about"]["@type"] == "Legislation" and ds["about"]["url"].startswith("http")
+
+    nodes, _ = graph("index.html")
+    assert {n["@type"] for n in nodes} == {"WebSite", "Organization"}
+    assert next(n for n in nodes if n["@type"] == "WebSite")["name"] == "Stadiu la zi"
+    for path in ("metodologie/index.html", "presa/index.html", "sanctiuni/index.html", "404.html",
+                 f"directiva/{celex}/infografic.html"):
+        assert graph(path)[0] == [], path
+
+
 def test_indexing_escapes_addresses(tmp_path, monkeypatch):
     """Un SITE_URL cu „&” (valid într-o cale) dă tot un sitemap.xml corect și un canonical citit exact ca adresa."""
     from html.parser import HTMLParser
