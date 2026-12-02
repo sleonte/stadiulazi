@@ -3810,6 +3810,8 @@ def test_acronyms_file_is_valid_and_sourced():
 
 @pytest.mark.parametrize("reviewers, quote", [
     (["Ana", "Ana"], "(DAC7)"), (["Ana", " "], "(DAC7)"), (["Ana"], "(DAC7)"), (["Ana", "Bogdan"], "Directiva DAC70"),
+    (["GPT-6.2 Astra", "gpt-6.2 astra"], "(DAC7)"), ("Ana, Bogdan", "(DAC7)"),
+    (["Ana", "Bogdan"], "anti-DAC7"), (["Ana", "Bogdan"], "\u0219DAC7"), (["Ana", "Bogdan"], "s\u0326DAC7"),
 ])
 def test_acronym_needs_two_distinct_reviewers_and_the_whole_acronym_in_the_quote(tmp_path, reviewers, quote):
     entry = {"celex": "32021L0514", "acronym": "DAC7", "checked": DAY, "reviewers": reviewers, "quote": quote,

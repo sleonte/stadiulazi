@@ -5,6 +5,7 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 
 from datetime import date
 import re
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -51,10 +52,13 @@ def load_acronyms(path: Path) -> dict[str, Acronym]:
         if not isinstance(reviewers, list) or not all(isinstance(r, str) and r.strip() for r in reviewers):
             raise ValueError(f"{a['celex']}: reviewers este o listă de nume, nu {reviewers!r}")
         reviewers = [r.strip() for r in reviewers]
-        if len(set(reviewers)) < 2 or len(set(reviewers)) != len(reviewers):
+        names = {unicodedata.normalize("NFC", r).casefold() for r in reviewers}  # „Astra” și „astra” sunt unul
+        if len(names) < 2 or len(names) != len(reviewers):
             raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
-        # acronimul apare în citat ca formă întreagă: „(DAC7)” da, „DAC70” nu
-        if not re.search(r"(?<![\w])" + re.escape(a["acronym"]) + r"(?![\w])", a["quote"]):
+        # acronimul apare în citat ca formă întreagă: „(DAC7)” da, „DAC70” sau „anti-SLAPP” pentru „SLAPP” nu
+        acronym, quote = (unicodedata.normalize("NFC", x) for x in (a["acronym"], a["quote"]))
+        edge = r"[\w\-\u0300-\u036f]"  # litere, cifre, cratimă și semne diacritice combinante
+        if not re.search(f"(?<!{edge})" + re.escape(acronym) + f"(?!{edge})", quote):
             raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
         out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=reviewers, quote=a["quote"],
                                   sources=_sources(a.get("sources"), a["checked"]))
