@@ -4,6 +4,7 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 """
 
 from datetime import date
+import re
 from pathlib import Path
 
 import yaml
@@ -46,11 +47,16 @@ def load_acronyms(path: Path) -> dict[str, Acronym]:
     for a in yaml.safe_load(path.read_text()) or []:
         if a["celex"] in out:
             raise ValueError(f"{a['celex']}: apare de două ori în {path.name}")
-        if len(a.get("reviewers") or []) < 2:
-            raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți")
-        if a["acronym"] not in a["quote"]:
+        reviewers = a.get("reviewers") or []
+        if not isinstance(reviewers, list) or not all(isinstance(r, str) and r.strip() for r in reviewers):
+            raise ValueError(f"{a['celex']}: reviewers este o listă de nume, nu {reviewers!r}")
+        reviewers = [r.strip() for r in reviewers]
+        if len(set(reviewers)) < 2 or len(set(reviewers)) != len(reviewers):
+            raise ValueError(f"{a['celex']}: un acronim din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
+        # acronimul apare în citat ca formă întreagă: „(DAC7)” da, „DAC70” nu
+        if not re.search(r"(?<![\w])" + re.escape(a["acronym"]) + r"(?![\w])", a["quote"]):
             raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
-        out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=a["reviewers"], quote=a["quote"],
+        out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=reviewers, quote=a["quote"],
                                   sources=_sources(a.get("sources"), a["checked"]))
     return out
 

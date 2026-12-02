@@ -1572,7 +1572,8 @@ def directive_title(d) -> str:
     if d.acronym:
         return f"Directiva {d.number} ({d.acronym.text}) – transpunere în România"
     title = f"Directiva {d.number} în România – {d.short_name_ro}"
-    return title if len(title) <= TITLE_MAX else f"Directiva {d.number} – transpunere în România"
+    # numele scurt al unei directive fără versiune românească vine din titlul englezesc
+    return title if len(title) <= TITLE_MAX and not d.title_in_english else f"Directiva {d.number} – transpunere în România"
 
 
 def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None) -> str:

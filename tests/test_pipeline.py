@@ -3808,14 +3808,31 @@ def test_acronyms_file_is_valid_and_sourced():
         assert re.fullmatch(r"3\d{4}L\d{4}", celex) and a.text in a.quote and len(a.reviewers) >= 2, celex
 
 
+@pytest.mark.parametrize("reviewers, quote", [
+    (["Ana", "Ana"], "(DAC7)"), (["Ana", " "], "(DAC7)"), (["Ana"], "(DAC7)"), (["Ana", "Bogdan"], "Directiva DAC70"),
+])
+def test_acronym_needs_two_distinct_reviewers_and_the_whole_acronym_in_the_quote(tmp_path, reviewers, quote):
+    entry = {"celex": "32021L0514", "acronym": "DAC7", "checked": DAY, "reviewers": reviewers, "quote": quote,
+             "sources": [{"label": "ANAF", "url": "https://www.anaf.ro/"}]}
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump([entry]))
+    with pytest.raises(ValueError):
+        content.load_acronyms(tmp_path / "a.yaml")
+    entry.update(reviewers=["Ana", "Bogdan"], quote="(DAC7)")
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump([entry]))
+    assert content.load_acronyms(tmp_path / "a.yaml")["32021L0514"].reviewers == ["Ana", "Bogdan"]
+
+
 def test_directive_title_puts_number_acronym_and_romania_first():
     """<title>-ul fișei: numărul, acronimul verificat sau numele scurt și România; un nume scurt prea lung cade."""
     from pipeline.models import Acronym
 
     class D:
-        number, short_name_ro, acronym = "2023/2225", "Creditele de consum", None
+        number, short_name_ro, acronym, title_in_english = "2023/2225", "Creditele de consum", None, False
 
     assert build.directive_title(D()) == "Directiva 2023/2225 în România – Creditele de consum"
+    D.title_in_english = True  # numele scurt vine din titlul englezesc; nu intră într-un titlu românesc
+    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    D.title_in_english = False
     D.short_name_ro = "Cerințele de raportare în domeniul produselor și ingredientelor alimentare"
     assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
     D.number, D.acronym = "2022/2555", Acronym(text="NIS 2", checked=DAY, reviewers=["a", "b"], quote="(Directiva NIS 2)",
