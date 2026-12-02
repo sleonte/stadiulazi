@@ -1,47 +1,44 @@
 <p align="center">
-  <a href="https://stadiulazi.ro">
+  <a href="https://stadiulazi.ro/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-intunecat.svg">
-      <img src="docs/img/logo-luminos.svg" alt="Stadiu la zi" width="360">
+      <img src="docs/img/logo-luminos.svg" alt="Stadiu la zi" width="320">
     </picture>
   </a>
 </p>
 
-<p align="center"><em>Directive și proceduri UE, stat cu stat</em></p>
+<p align="center">Directive și proceduri UE, stat cu stat</p>
 
 <p align="center">
-  <a href="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml"><img src="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/cod-EUPL--1.2-251c17" alt="Codul: EUPL-1.2"></a>
-  <a href="LICENSE-content"><img src="https://img.shields.io/badge/date%20%C8%99i%20con%C8%9Binut-CC%20BY%204.0-251c17" alt="Datele și conținutul: CC BY 4.0"></a>
+  <a href="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml"><img src="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml/badge.svg?branch=main" alt="Starea verificărilor CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Cod-EUPL--1.2-251c17?labelColor=66574e" alt="Codul, licențiat EUPL-1.2"></a>
+  <a href="LICENSE-content"><img src="https://img.shields.io/badge/Date%20%C8%99i%20texte-CC%20BY%204.0-251c17?labelColor=66574e" alt="Datele deschise și textele proiectului, licențiate CC BY 4.0"></a>
 </p>
 
-<p align="center">
-  <a href="https://stadiulazi.ro">stadiulazi.ro</a> ·
-  <a href="https://stadiulazi.ro/presa/">Pentru presă</a> ·
-  <a href="https://stadiulazi.ro/metodologie/">Metodologie</a> ·
-  <a href="https://stadiulazi.ro/date/">Date deschise</a>
-</p>
+<p align="center"><a href="https://stadiulazi.ro/">Deschide stadiulazi.ro</a></p>
 
 <p align="center">
-  <a href="https://stadiulazi.ro">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/img/acasa-intunecat.png">
-      <img src="docs/img/acasa-luminos.png" alt="Prima pagină a site-ului: pentru fiecare directivă, situația celor 27 de state, cu România evidențiată" width="830">
-    </picture>
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/acasa-intunecat.webp">
+    <img src="docs/img/acasa-luminos.webp" alt="Prima pagină, cu următorul termen de transpunere și numărul directivelor cu proceduri deschise împotriva României." width="830">
+  </picture>
 </p>
 
 Un site gratuit, în română, care arată unde este fiecare stat al UE cu transpunerea directivelor europene, cu
 România evidențiată și o sursă oficială pentru fiecare situație. Datele se iau zilnic din EUR-Lex, din
 registrul Comisiei privind încălcarea dreptului UE, de la Curtea de Justiție și din Monitorul Oficial.
 
-- **Site-ul:** [stadiulazi.ro](https://stadiulazi.ro)
 - **Pentru jurnaliști:** [stadiulazi.ro/presa/](https://stadiulazi.ro/presa/), cifrele de citat, fiecare cu sursa ei
 - **Cum stabilim fiecare stadiu:** [stadiulazi.ro/metodologie/](https://stadiulazi.ro/metodologie/)
 - **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/date/](https://stadiulazi.ro/date/)
 
 Proiectul este în faza de prototip: site-ul este public și se actualizează zilnic, iar ce acoperă și cum arată
 se pot încă schimba.
+
+<p align="center">
+  <a href="https://stadiulazi.ro/registru/"><img src="docs/img/registru-luminos.webp" alt="Registrul directivelor, filtrat pe procedurile deschise împotriva României, cu tabelul de rezultate." width="536"></a>
+  <a href="https://stadiulazi.ro/directiva/32024L1260/"><img src="docs/img/telefon-directiva-luminos.webp" alt="Fișa directivei 2024/1260 pe telefon, cu stadiul României și al celorlalte 26 de state." width="248"></a>
+</p>
 
 ## Ce face
 
