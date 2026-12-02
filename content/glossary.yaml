@@ -2,8 +2,9 @@
 #
 # stages: câte o intrare pentru fiecare situație pe care pipeline-ul o poate da unui stat. Pagina numește fiecare
 #   stadiu numai prin termenul oficial al Comisiei (pipeline/models.py STAGE_LABEL_RO); textul de mai jos îl explică.
-#   headline: o propoziție pentru cardul României; {stat} este subiectul, la nominativ.
-#             Verbele se acordă cu un subiect feminin la singular (România), deci nu se refolosesc ca atare pentru alte state.
+#   headline: o propoziție pentru cardul României; {stat} este de obicei subiectul, la nominativ, dar poate sta și
+#             în interiorul propoziției, ca complement (referred). Verbele și acordurile presupun România (feminin,
+#             singular), deci nu se refolosesc ca atare pentru alte state.
 #   explain:  2-3 propoziții, fără jargon
 # terms: alte cuvinte pe care le folosește pagina.
 
@@ -57,7 +58,7 @@ stages:
     sources: [*procedure]
 
   referred:
-    headline: "{stat} a fost dată în judecată de Comisia Europeană la Curtea de Justiție a UE."
+    headline: "Comisia Europeană a decis să dea {stat} în judecată la Curtea de Justiție a UE."
     explain: >-
       Comisia consideră că statul nu și-a îndeplinit obligația nici după punerea în întârziere și
       avizul motivat și a decis să sesizeze Curtea de Justiție a UE. Când legile nu au fost comunicate, Comisia
