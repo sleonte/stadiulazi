@@ -100,15 +100,17 @@ _FIT_JS = """async () => {
     return done();
   }
   use(variants[0]);  // tăiat, titlul lasă grupele așa cum le-a ales construirea
-  const words = h.textContent.replace(/ …$/, '').split(' ');
-  const cut = (k) => words.slice(0, k).join(' ').replace(/[,;:]$/, '') + ' …';
+  // Cuvintele cu spațiile de după ele, oricare ar fi acestea (titlurile din Cellar au și spații inseparabile).
+  const words = h.textContent.trim().match(/\\S+\\s*/gu) || [];
+  const cut = (k) => k ? words.slice(0, k).join('').trimEnd().replace(/[,;:]$/, '') + ' …' : '…';
   let lo = 0, hi = words.length - 1;
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
     h.textContent = cut(mid);
     if (await place()) lo = mid; else hi = mid - 1;
   }
-  if (lo > 0) { h.textContent = cut(lo); await place(); }
+  h.textContent = cut(lo);
+  await place();
   return done();
 }"""
 
