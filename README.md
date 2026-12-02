@@ -30,14 +30,14 @@ registrul Comisiei privind încălcarea dreptului UE, de la Curtea de Justiție 
 
 - **Pentru jurnaliști:** [stadiulazi.ro/presa/](https://stadiulazi.ro/presa/), cifrele de citat, fiecare cu sursa ei
 - **Cum stabilim fiecare stadiu:** [stadiulazi.ro/metodologie/](https://stadiulazi.ro/metodologie/)
-- **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/date/](https://stadiulazi.ro/date/)
+- **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/presa/#date](https://stadiulazi.ro/presa/#date)
 
 Proiectul este în faza de prototip: site-ul este public și se actualizează zilnic, iar ce acoperă și cum arată
 se pot încă schimba.
 
 <p align="center">
   <a href="https://stadiulazi.ro/registru/"><img src="docs/img/registru-luminos.webp" alt="Registrul directivelor, filtrat pe procedurile deschise împotriva României, cu tabelul de rezultate." width="536"></a>
-  <a href="https://stadiulazi.ro/directiva/32024L1260/"><img src="docs/img/telefon-directiva-luminos.webp" alt="Fișa directivei 2024/1260 pe telefon, cu stadiul României și al celorlalte 26 de state." width="248"></a>
+  <a href="https://stadiulazi.ro/directiva/32024L1260/"><img src="docs/img/telefon-directiva-luminos.webp" alt="Fișa directivei 2024/1260 pe telefon, cu stadiul României: fără procedură CE deschisă, împreună cu încă 26 de state." width="248"></a>
 </p>
 
 ## Ce face
