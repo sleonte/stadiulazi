@@ -1468,6 +1468,14 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     stadii = (site / "infografice" / "cele-sapte-stadii" / "index.html").read_text()
     assert 'href="../../metodologie/#stadiu"' in stadii and stadii.count('class="infog-track"') == len(Stage)
     assert 'id="stadiu"' in (site / "metodologie" / "index.html").read_text()
+    # Sursele definițiilor se adaugă, dar registrul își păstrează ziua ediției: glosarul are și el adresa registrului.
+    sheets = {s["slug"]: s for s in build.infographic_sheets(
+        [report], build.overview_context([report], {}, glossary), build.timing_context([report], report.retrieved),
+        build.procedures_context([report], report.retrieved), build.sanctions_context([report], {}, _sanctions(case)))}
+    def register(slug):
+        return next(build._get(s, "retrieved") for s in sheets[slug]["sources"] if "implementing-eu-law" in str(build._get(s, "url")))
+    assert register("cele-sapte-stadii") == register("romania-pe-scurt") == report.retrieved
+    assert any("glossary" in str(build._get(s, "url")) for s in sheets["cele-sapte-stadii"]["sources"])
     # Cifrele: aceleași ca pe planșe.
     overview = build.overview_context([report], {}, glossary)
     scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()

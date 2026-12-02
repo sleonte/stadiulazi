@@ -2191,7 +2191,12 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
 def _sheet(slug: str, title: str, about: str, claim: str, cite: str, sources: list, board: str, w: int, h: int,
            scope: str, plate: dict, **kind) -> dict:
     """O fișă: `board` este calea planșei față de rădăcina site-ului; PNG-ul stă lângă ea, cu același nume."""
-    sources = list({str(_get(s, "url")): s for s in sources}.values())
+    # La aceeași adresă rămâne prima sursă: registrele ediției vin primele, iar glosarul are și el adresa
+    # registrului, cu ziua în care a fost verificat glosarul.
+    first: dict = {}
+    for s in sources:
+        first.setdefault(str(_get(s, "url")), s)
+    sources = list(first.values())
     check_facts([_fact(title, claim, cite, sources, ("", ""))])
     address = site_address(f"infografice/{slug}/")
     return {
