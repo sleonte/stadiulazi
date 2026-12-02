@@ -3661,10 +3661,36 @@ def test_search_engines_get_a_sitemap_and_one_address_per_page(raw, statuses, tm
         canonical = re.findall(r'<link rel="canonical" href="([^"]*)">', html)
         if page.name == "index.html":
             assert canonical == [build.page_url(site, page)] and canonical[0] in listed, page
-            assert "noindex" not in html, page
+            assert '<meta name="robots"' not in html, page
         else:  # planșele de imagine și 404.html
             assert canonical == [] and html.count('<meta name="robots" content="noindex">') == 1, page
     assert len(listed) == sum(p.name == "index.html" for p in pages)
 
     assert (site / "robots.txt").read_text().splitlines()[-1] == "Sitemap: https://stadiulazi.ro/sitemap.xml"
     assert "Disallow" not in (site / "robots.txt").read_text()
+
+
+def test_indexing_escapes_addresses(tmp_path, monkeypatch):
+    """Un SITE_URL cu „&” (valid într-o cale) dă tot un sitemap.xml corect și un canonical citit exact ca adresa."""
+    from html.parser import HTMLParser
+    from xml.etree import ElementTree
+
+    base = "https://example.org/legi&copy;"
+    monkeypatch.setattr(build, "SITE_URL", base)
+    (tmp_path / "directiva" / "X").mkdir(parents=True)
+    (tmp_path / "index.html").write_text("<html><head></head></html>")
+    (tmp_path / "directiva" / "X" / "index.html").write_text("<html><head></head></html>")
+    assert build.write_indexing(tmp_path) == [f"{base}/", f"{base}/directiva/X/"]
+
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    listed = [e.text for e in ElementTree.parse(tmp_path / "sitemap.xml").getroot().findall("s:url/s:loc", ns)]
+    assert listed == [f"{base}/", f"{base}/directiva/X/"]
+
+    class Canonical(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag == "link" and ("rel", "canonical") in attrs:
+                self.href = dict(attrs)["href"]
+
+    parser = Canonical()
+    parser.feed((tmp_path / "directiva" / "X" / "index.html").read_text())
+    assert parser.href == f"{base}/directiva/X/"

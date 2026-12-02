@@ -8,6 +8,7 @@ import re
 import shutil
 import unicodedata
 from collections import Counter
+from html import escape
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -2046,6 +2047,7 @@ def build_site(
 #   au deja în șablon; aici îl primește orice altă planșă (infografic-sanctiuni.html nu are șablonul comun).
 # - sitemap.xml le listează pe toate paginile, fără <lastmod>: antetul fiecărei pagini se schimbă zilnic (ediția),
 #   deci o dată comună n-ar spune nimic despre conținut, iar Google ignoră datele care nu deosebesc paginile.
+# - Adresele se escapează în HTML și în XML: un „&” în SITE_URL ar strica altfel sitemap-ul sau canonicalul.
 # - robots.txt doar arată sitemap-ul. Cloudflare își adaugă în față comentariile lui („content signals”).
 
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -2066,7 +2068,7 @@ def write_indexing(site: Path) -> list[str]:
         html = page.read_text()
         if page.name == "index.html":
             url = page_url(site, page)
-            tag = f'<link rel="canonical" href="{url}">'
+            tag = f'<link rel="canonical" href="{escape(url)}">'
             urls.append(url)
         elif NOINDEX in html:
             continue
@@ -2076,7 +2078,7 @@ def write_indexing(site: Path) -> list[str]:
             raise ValueError(f"{page}: nu are un singur </head>")
         page.write_text(html.replace("</head>", f"{tag}\n</head>"))
     urls.sort(key=lambda u: (u.count("/"), u))  # prima pagină și secțiunile întâi, apoi fișele
-    entries = "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+    entries = "".join(f"  <url><loc>{escape(u, quote=False)}</loc></url>\n" for u in urls)
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
