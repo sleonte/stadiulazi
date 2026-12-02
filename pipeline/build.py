@@ -1143,8 +1143,15 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
         # Exemplul fișei: cel mai recent prim act publicat după termen (o regulă fixă, nu o alegere de mână).
         if late > 0 and (example is None or (min(dates), d.celex) > (example["published"], example["celex"])):
             act = min((m for m in ro.measures if m.journal_date == min(dates)), key=lambda m: m.title)
+            # Dispoziția care stabilește termenul și sursa ei, ca în cronologia directivei (calendar_rows).
+            note = next((n for n in d.transposition_notes if n.date == d.main_deadline), None)
+            ref = (note.quote_ref_ro or " și ".join(texts.article_ro(a) for a in note.articles)) if note else ""
+            src = (note.sources[1] if note.quote and len(note.sources) > 1 else note.sources[0]) if note else (
+                d.sources[1] if len(d.sources) > 1 else d.sources[0])
             example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "act": act.title,
-                       "published": min(dates), "deadline": d.main_deadline, "days": late}
+                       "journal": journal_ref(act), "measures_url": nim_url(d.celex),
+                       "published": min(dates), "deadline": d.main_deadline, "deadline_ref": ref,
+                       "deadline_source": src, "days": late}
         key = next(k for k, _, _, bound in TIMING_BUCKETS if bound is None or late <= bound)
         buckets[key]["rows"].append(row)
         latest_late = max(latest_late, late)

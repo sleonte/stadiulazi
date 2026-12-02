@@ -51,6 +51,7 @@
     });
   }
   function indexFor(hash) {
+    if (hash === "#termene") hash = "#h-next";  // adresa veche a calendarului de pe prima pagină
     for (var i = 0; i < panels.length; i++) if ("#" + panels[i].id === hash) return i;
     return -1;
   }

@@ -77,9 +77,9 @@
 </div>
 
 <div class="ledger-head" aria-hidden="true"><span>Directivă</span><span>Stadiul României</span><span>Termen de transpunere</span><span>State cu procedură deschisă</span></div>
-<ul class="ledger register" aria-label="Directivele urmărite, după termen, de la cel mai vechi{% if n_undated %}; întâi cele fără termen principal{% endif %}">
+<ul class="ledger register" role="list" aria-label="Directivele urmărite, după termen, de la cel mai vechi{% if n_undated %}; întâi cele fără termen principal{% endif %}">
   {% for r in rows %}
-  <li class="ledger-row" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
+  <li class="ledger-row" data-celex="{{ r.celex }}" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
     <div class="ledger-name">
       <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}>{{ r.name }}</a>
       <small><span class="code">{{ r.number }}</span>{% if r.acronym %} ({{ r.acronym }}){% endif %}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>

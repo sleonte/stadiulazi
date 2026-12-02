@@ -121,12 +121,47 @@
   top.querySelector("[data-clear]").addEventListener("click", clear);
   empty.querySelector("[data-reset]").addEventListener("click", clear);
   allBtn.addEventListener("click", function () { form.elements.ro.value = ALL; apply(true); form.elements.ro.focus(); });
+  // Revenit din fișa unei directive, prin „Înapoi la registru” (fragmentul „#inapoi”, pus de js.js) sau prin butonul
+  // Înapoi al browserului: focusul trece pe legătura rândului de unde a plecat cititorul, dacă rândul se vede, ca
+  // tastatura să nu reia pagina de la început (același model ca lista Regulamentelor). Fișa deschisă stă în starea
+  // intrării din istoric (history.state); o reîncărcare sau o venire din antet nu mută cititorul.
+  function opened() {
+    var st = history.state;
+    return st && typeof st.opened === "string" ? st.opened : null;
+  }
+  function focusRow(celex) {
+    var li = document.querySelector('.register > li[data-celex="' + CSS.escape(celex) + '"]:not([hidden])');
+    var a = li && li.querySelector(".ledger-name a");
+    if (a) a.focus();
+  }
+  function focusOrigin() {
+    if (location.hash === "#inapoi") {
+      history.replaceState(null, "", location.pathname + location.search);
+      var from = document.referrer ? new URL(document.referrer) : null;
+      var m = from && from.origin === location.origin && /\/directiva\/([0-9A-Z()]+)\/?$/.exec(from.pathname);
+      if (m) focusRow(m[1]);
+      return;
+    }
+    var last = opened(), nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (last && nav && nav.type === "back_forward") focusRow(last);
+  }
+  document.addEventListener("click", function (e) {
+    // Numai un clic simplu: cu o tastă modificatoare legătura se deschide în altă filă, iar lista rămâne pe loc.
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
+    var a = e.target.closest(".register .ledger-name a");
+    try {
+      if (a) history.replaceState({ opened: a.closest(".ledger-row").dataset.celex }, "", location.href);
+      else if (e.target.closest("a[href]") && opened()) history.replaceState(null, "", location.href);
+    } catch (e1) { /* istoric indisponibil */ }
+  });
+
   // Pagina venită din cache-ul de navigare (Înapoi din fișă) își reface filtrele după adresă.
-  window.addEventListener("pageshow", function (e) { if (e.persisted) { restore(); apply(false); } });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { restore(); apply(false); var o = opened(); if (o) focusRow(o); } });
   window.addEventListener("popstate", function () { restore(); apply(false); });
 
   restore();
   form.hidden = false;
   top.hidden = false;
   apply(false);
+  try { focusOrigin(); } catch (e) { /* adresă de proveniență ilizibilă: focusul rămâne la începutul paginii */ }
 })();

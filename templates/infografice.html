@@ -14,7 +14,7 @@
 </section>
 <p class="stamp infog-stamp"><span>EUR-Lex, registrul Comisiei Europene{% if sheets | selectattr("kind", "equalto", "sanctiuni") | list %} și Curtea de Justiție a UE{% endif %}</span><span>PNG · CC BY 4.0</span></p>
 
-<ul class="infog-gallery">
+<ul class="infog-gallery" role="list">
   {% for s in sheets %}
   <li>
     <div class="infog-art{% if s.plate.tone %} is-{{ s.plate.tone }}{% endif %}" aria-hidden="true">
@@ -22,10 +22,12 @@
       <p class="infog-art-value"><strong>{{ s.plate.value }}</strong><small>{{ s.plate.line }}</small></p>
       <p class="infog-art-source">{{ s.plate.source }}</p>
     </div>
-    <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
-    <p>{{ s.about }}</p>
-    <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
-    <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px</p>
+    <div class="infog-caption">
+      <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
+      <p>{{ s.about }}</p>
+      <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
+      <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px</p>
+    </div>
   </li>
   {% endfor %}
 </ul>

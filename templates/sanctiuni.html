@@ -71,7 +71,7 @@
     <p class="sheet-link"><a class="ext-nw" href="{{ sh.ruling.sources[0].url }}">Hotărârea {{ sh.court_case }} pe <span class="nw">EUR-Lex</span></a></p>
     <p class="sheet-about">{{ sh.entry.about }}</p>
 
-    <ol class="cal cal-road" aria-label="Drumul cauzei">
+    <ol class="cal cal-road" role="list" aria-label="Drumul cauzei">
       {% for row in sh.road %}
       <li class="cal-{{ row.kind }}{% if row.get("heavy") %} is-heavy{% endif %}">
         {% if row.date %}<time class="cal-date" datetime="{{ row.date.isoformat() }}">{{ row.date_text }}</time>{% else %}<span class="cal-date">{{ row.date_text }}</span>{% endif %}

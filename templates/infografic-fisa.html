@@ -44,7 +44,7 @@
   <p class="infog-note">În comparația celor 27 de state, România are cel puțin o procedură deschisă la {{ s.ro_state.open }} din {{ s.n_past | cate("directivă urmărită", "directive urmărite") }} cu termenul trecut{{ s.undated_note }}. <a href="{{ root }}index.html#h-eu">Vezi comparația celor 27 de state</a></p>
 
   {% elif s.kind == "stadii" %}
-  <ol class="infog-stages">
+  <ol class="infog-stages" role="list">
     {% for st, label, k, pct, explain in s.stages %}
     <li>
       <div class="infog-stage-head"><h3><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></h3><span class="infog-count">{{ k }} din {{ s.n }}</span></div>
@@ -69,8 +69,8 @@
   <h3 class="infog-h">Un exemplu: cel mai recent prim act publicat după termen</h3>
   <dl class="infog-facts">
     <div><dt>Directiva</dt><dd><a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a><small>Directiva {{ e.number }}</small></dd></div>
-    <div><dt>Termenul principal</dt><dd><time datetime="{{ e.deadline.isoformat() }}">{{ e.deadline | date_ro }}</time></dd></div>
-    <div><dt>Primul act românesc publicat de la adoptare</dt><dd><time datetime="{{ e.published.isoformat() }}">{{ e.published | date_ro }}</time><small>{{ e.act }}</small></dd></div>
+    <div><dt>Termenul principal{% if e.deadline_ref %}<small>{{ e.deadline_ref }}</small>{% endif %}</dt><dd><time datetime="{{ e.deadline.isoformat() }}">{{ e.deadline | date_ro }}</time><small>{% if not e.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ e.deadline_source.url }}">{{ e.deadline_source.label }}</a></small></dd></div>
+    <div><dt>Primul act românesc publicat de la adoptare</dt><dd><time datetime="{{ e.published.isoformat() }}">{{ e.published | date_ro }}</time><small>{{ e.act }}{% if e.journal %} · {{ e.journal }}{% endif %} · <a href="{{ e.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
   </dl>
   {% endif %}
