@@ -2534,6 +2534,12 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     # Fișa urmează fișa directivei (etapa 3): întoarcerea la listă, panoul României cu dovada, cifrele, cuprinsul.
     assert "Înapoi la regulamente" in html and 'class="ro-status"' in html and 'class="file-facts"' in html and 'class="file-nav"' in html
     assert "România: <span class=\"stage\" data-stage=\"reasoned_opinion\">Aviz motivat</span>" in html and "#caz-INFR-2026-0131" in html and 'id="caz-INFR-2026-0131"' in html
+    # Explicația stadiului, scrisă pentru regulamente, cu sursele ei; nu cea pentru directive (transpunere).
+    notes = content.load_glossary(CONTENT / "glossary.yaml").regulation_stages
+    html = env.get_template("regulament.html").render(root="../../", stage_notes=notes, **build.regulation_context(impl, {}))
+    assert notes[Stage.reasoned_opinion].explain in html and "transpun" not in notes[Stage.reasoned_opinion].explain
+    assert 'Surse: <a href="https://commission.europa.eu/law/application-eu-law/implementing-eu-law/infringement-procedure_en">' in html
+    assert all("transpun" not in n.explain for n in notes.values())
     bare = impl.model_copy(deep=True)
     lead = next(c for c in next(x for x in bare.statuses if x.country == "RO").cases if c.active)
     lead.decisions = []  # o procedură deschisă fără nicio decizie în registru nu oprește construirea fișei

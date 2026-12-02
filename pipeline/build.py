@@ -2030,7 +2030,7 @@ def build_site(
     )
     (SITE / "registru").mkdir(parents=True, exist_ok=True)
     (SITE / "registru" / "index.html").write_text(external_links_in_new_tab(register))
-    write_regulations(env, regulations or [], areas, retrieved)
+    write_regulations(env, regulations or [], areas, retrieved, glossary)
     if state:
         (SITE / "proceduri").mkdir(parents=True, exist_ok=True)
         (SITE / "proceduri" / "index.html").write_text(external_links_in_new_tab(
@@ -2665,7 +2665,8 @@ def ro_paragraph(report: DirectiveReport | RegulationReport, kind: str, paragrap
     return romania.current(act.celex, kind, report.model_dump(mode="json"), paragraphs)
 
 
-def write_regulations(env: Environment, regulations: list[RegulationReport], areas: dict[str, str], retrieved: date) -> None:
+def write_regulations(env: Environment, regulations: list[RegulationReport], areas: dict[str, str], retrieved: date,
+                      glossary: Glossary) -> None:
     template = env.get_template("regulament.html")
     card = env.get_template("infografic-regulament.html")
     paragraphs = romania.load()
@@ -2674,7 +2675,8 @@ def write_regulations(env: Environment, regulations: list[RegulationReport], are
         page = SITE / "regulament" / report.regulation.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
-            root="../../", romania=ro_paragraph(report, "regulation", paragraphs), **regulation_context(report, areas))))
+            root="../../", romania=ro_paragraph(report, "regulation", paragraphs), stage_notes=glossary.regulation_stages,
+            **regulation_context(report, areas))))
         (page / "infografic.html").write_text(card.render(root="../../", **regulation_card_context(report, areas)))
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)

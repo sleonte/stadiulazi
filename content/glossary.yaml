@@ -16,6 +16,9 @@ sources:
   register: &register
     label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE"
     url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO"
+  tfeu_260: &tfeu_260
+    label: "EUR-Lex, Tratatul privind funcționarea Uniunii Europene, articolul 260"
+    url: "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:12016E260"
   transposition: &transposition
     label: "EUR-Lex, glosar: Transpunerea"
     url: "https://eur-lex.europa.eu/RO/legal-content/glossary/transposition.html"
@@ -106,3 +109,39 @@ terms:
       directiva. Numărul lor nu arată dacă directiva este aplicată: statele trimit uneori și legi
       mai vechi, adoptate pentru alte directive.
     sources: [*transposition]
+
+# regulation_stages: stadiul unei proceduri deschise împotriva unui stat pentru un regulament, pe pagina
+#   regulamentului. Un regulament se aplică direct: nu are transpunere și nici termen, deci nu există „fără
+#   procedură” sau „termen neîmplinit” ca stadiu. Verificat separat de textele pentru directive.
+regulation_checked: 2026-12-02
+
+regulation_stages:
+  formal_notice:
+    explain: >-
+      Comisia a trimis statului o scrisoare oficială pentru că, după Comisie, nu respectă obligațiile
+      pe care i le impune regulamentul, de exemplu pentru că nu îl aplică corect sau nu a luat măsurile
+      cerute statelor. Statul are de obicei 2 luni să răspundă; majoritatea cazurilor se rezolvă
+      înainte să ajungă la Curtea de Justiție.
+    sources: [*procedure]
+
+  reasoned_opinion:
+    explain: >-
+      După punerea în întârziere, Comisia consideră că statul tot nu și-a îndeplinit obligațiile și îi
+      cere oficial să o facă, de obicei în 2 luni. Dacă statul nu o face, Comisia poate duce cazul
+      la Curtea de Justiție a UE.
+    sources: [*procedure]
+
+  referred:
+    explain: >-
+      Comisia consideră că statul nu și-a îndeplinit obligațiile nici după punerea în întârziere și
+      avizul motivat și a dus cazul la Curtea de Justiție a UE. Pentru un regulament, Comisia nu poate
+      cere Curții sancțiuni financiare încă de acum: le poate cere numai dacă statul nu respectă
+      ulterior hotărârea Curții.
+    sources: [*procedure, *tfeu_260]
+
+  fines:
+    explain: >-
+      Curtea de Justiție a constatat deja încălcarea, iar Comisia consideră că statul nu s-a
+      conformat hotărârii. Comisia poate cere Curții amenzi: o sumă fixă, o penalitate pe zi
+      sau ambele.
+    sources: [*procedure, *tfeu_260]
