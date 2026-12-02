@@ -8,6 +8,7 @@ import re
 import shutil
 import unicodedata
 from collections import Counter
+from html import escape
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -2031,7 +2032,59 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
+    write_indexing(SITE)
     return SITE
+
+
+# --- Indexarea în motoarele de căutare --------------------------------------------------------------
+# Pasul de la sfârșitul construirii, după ce toate paginile sunt scrise, ca o pagină nouă să intre singură în
+# sitemap fără să fie trecută într-o listă. Paginile site-ului sunt fișierele index.html (adresele cu „/” la
+# sfârșit); celelalte fișiere HTML sunt planșele din care se fac imaginile de distribuit (images.py) și 404.html.
+# - Fiecare pagină primește <link rel="canonical"> spre adresa ei din SITE_URL: același site este servit și la
+#   stadiulazi.pages.dev și la adresele de previzualizare, pe care nu le putem redirecționa (publica.yml citește
+#   versiune.json de acolo), iar Google trebuie să știe care este adresa de indexat.
+# - Planșele au noindex: sunt surse pentru PNG-uri, nu pagini de citit. Cele din _infografic.html și 404.html îl
+#   au deja în șablon; aici îl primește orice altă planșă (infografic-sanctiuni.html nu are șablonul comun).
+# - sitemap.xml le listează pe toate paginile, fără <lastmod>: antetul fiecărei pagini se schimbă zilnic (ediția),
+#   deci o dată comună n-ar spune nimic despre conținut, iar Google ignoră datele care nu deosebesc paginile.
+# - Adresele se escapează în HTML și în XML: un „&” în SITE_URL ar strica altfel sitemap-ul sau canonicalul.
+# - robots.txt doar arată sitemap-ul. Cloudflare își adaugă în față comentariile lui („content signals”).
+
+NOINDEX = '<meta name="robots" content="noindex">'
+
+
+def page_url(site: Path, page: Path) -> str:
+    """Adresa publică a unei pagini index.html: 'https://stadiulazi.ro/directiva/32023L2225/'."""
+    folder = page.parent.relative_to(site).as_posix()
+    return f"{SITE_URL}/" if folder == "." else f"{SITE_URL}/{folder}/"
+
+
+def write_indexing(site: Path) -> list[str]:
+    """Pune canonical pe pagini și noindex pe planșele care nu-l au, scrie sitemap.xml și robots.txt; întoarce adresele din sitemap."""
+    urls = []
+    for page in sorted(site.rglob("*.html")):
+        if page.parent == site and page.name == "404.html":
+            continue
+        html = page.read_text()
+        if page.name == "index.html":
+            url = page_url(site, page)
+            tag = f'<link rel="canonical" href="{escape(url)}">'
+            urls.append(url)
+        elif NOINDEX in html:
+            continue
+        else:
+            tag = NOINDEX
+        if html.count("</head>") != 1:
+            raise ValueError(f"{page}: nu are un singur </head>")
+        page.write_text(html.replace("</head>", f"{tag}\n</head>"))
+    urls.sort(key=lambda u: (u.count("/"), u))  # prima pagină și secțiunile întâi, apoi fișele
+    entries = "".join(f"  <url><loc>{escape(u, quote=False)}</loc></url>\n" for u in urls)
+    (site / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}</urlset>\n")
+    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+    return urls
 
 
 def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
