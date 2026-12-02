@@ -7,8 +7,8 @@ așa că regulile sunt stricte.
   construirea eșuează fără sursă. O corectură are nevoie de sursa oficială (EUR-Lex, registrul
   Comisiei privind încălcarea dreptului UE, Curtea de Justiție, Monitorul Oficial).
 - **Fapte, nu opinii juridice.** Site-ul nu spune niciodată despre o directivă că este „transpus”;
-  spune ce înregistrează EUR-Lex ca notificat și dă stadiul Comisiei. Vezi `README.md`, „Ce oprește
-  rularea”.
+  spune ce înregistrează EUR-Lex ca notificat și dă stadiul Comisiei. Vezi `docs/dezvoltare.md`, „Ce
+  oprește rularea”.
 - **O corectură** se deschide cu formularul „Corectură de fapt” din fila Issues: pagina, ce scrie,
   ce ar trebui să scrie, sursa oficială și ziua în care ați citit-o.
 - **Textul site-ului în română**, cu termenii oficiali ai Comisiei pentru stadii.

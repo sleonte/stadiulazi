@@ -1,7 +1,7 @@
 # Operare
 
 Ce trebuie știut ca site-ul să ruleze zilnic. Interesează numai pe cine întreține proiectul; pentru a lucra
-la cod ajunge `README.md`.
+la cod ajunge `dezvoltare.md`.
 
 ## Rularea zilnică
 
