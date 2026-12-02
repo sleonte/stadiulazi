@@ -1488,29 +1488,51 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     assert card.count("<b>România</b>") == 1 and f"Directiva {report.directive.number}" in card
 
 
-def test_infographic_sheet_examples(raw, statuses):
+def test_infographic_sheet_examples(raw, statuses, tmp_path, monkeypatch):
     """Exemplele fișelor „Legile față de termen” și „Cât durează procedurile”, după reguli fixe: cel mai recent
     prim act publicat după termen (la aceeași zi, după CELEX) și procedura închisă cel mai recent."""
+    from pipeline import run
     from pipeline.models import Measure
     report, case = _sanctions_report(raw, statuses)
     d = report.directive
     ro = next(s for s in report.statuses if s.country == "RO")
     after = d.main_deadline + timedelta(days=40)
-    old = Measure(country="RO", celex="72023L2225ROU_1", title="Legea veche", journal_date=d.main_deadline - timedelta(days=4000))
-    first = Measure(country="RO", celex="72023L2225ROU_2", title="Legea de probă", journal_date=after)
-    later = Measure(country="RO", celex="72023L2225ROU_3", title="Ordinul ulterior", journal_date=after + timedelta(days=30))
+
+    def with_ro(rep, celex, measures, cases):
+        ro2 = ro.model_copy(update={"measures": measures, "cases": cases})
+        return rep.model_copy(update={"directive": rep.directive.model_copy(update={"celex": celex}),
+                                      "statuses": [ro2 if s.country == "RO" else s for s in rep.statuses]})
+
+    def act(title, day):
+        return Measure(country="RO", celex=f"7{d.celex[1:]}ROU_{title[:3]}", title=title, journal_date=day)
+
+    old, first, later = act("Legea veche", d.main_deadline - timedelta(days=4000)), act("Legea de probă", after), \
+        act("Ordinul ulterior", after + timedelta(days=30))
     closed = case.model_copy(update={"number": "INFR(2025)9999", "active": False})
-    ro2 = ro.model_copy(update={"measures": [old, later, first], "cases": [case, closed]})
-    rep = report.model_copy(update={"statuses": [ro2 if s.country == "RO" else s for s in report.statuses]})
+    rep = with_ro(report, d.celex, [old, later, first], [case, closed])
     today = after + timedelta(days=100)
     ex = build.timing_context([rep], today)["example"]
     assert (ex["act"], ex["published"], ex["deadline"], ex["days"]) == ("Legea de probă", after, d.main_deadline, 40)
     rc = build.procedures_context([rep], today)["recent_closed"]
     assert rc["number"] == "INFR(2025)9999"
     assert rc["days"] == (closed.decisions[-1].date - closed.decisions[0].date).days
-    # Fără act după termen și fără procedură închisă, fișele nu au exemplu.
-    assert build.timing_context([report], today)["example"] is None or build.timing_context([report], today)["example"]["days"] > 0
-    assert build.procedures_context([report], today)["recent_closed"] is None
+    # La aceeași zi, CELEX-ul mai mare, în orice ordine a listei.
+    twin = with_ro(report, d.celex[:-1] + "9", [act("Legea geamănă", after)], [case])
+    assert build.timing_context([rep, twin], today)["example"]["act"] == "Legea geamănă"
+    assert build.timing_context([twin, rep], today)["example"]["act"] == "Legea geamănă"
+    # Un act publicat chiar la termen nu e un exemplu; nicio procedură închisă, niciun exemplu.
+    on_time = with_ro(report, d.celex, [act("Legea la termen", d.main_deadline)], [case])
+    assert build.timing_context([on_time], today)["example"] is None
+    assert build.procedures_context([on_time], today)["recent_closed"] is None
+    # Fișele construite arată exemplele.
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([rep.model_copy(update={"retrieved": today})], glossary, {}, _sanctions(case))
+    timing = (site / "infografice" / "legile-fata-de-termen" / "index.html").read_text()
+    assert "Legea de probă" in timing and "40 de zile după termen" in timing
+    assert "INFR(2025)9999" in (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
 
 
 def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
