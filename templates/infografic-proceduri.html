@@ -9,7 +9,7 @@
   <div><b>{{ longest.days | zile_nr }}</b>cea mai lungă deschisă: {{ longest.name }}, {{ longest.number }}</div>
 </div>
 <div class="lines" role="img" aria-label="{{ cases | length | cate("linie", "linii") }}, câte una pentru fiecare procedură, de la prima decizie până la ultima decizie sau azi">
-  {% for y, x in years %}<span class="yr" style="left:{{ x }}%"><span>{{ y }}</span><span class="top">{{ y }}</span></span>{% endfor %}
+  {% for y, x in years %}<span class="yr{% if loop.index is even %} alt{% endif %}" style="left:{{ x }}%"><span>{{ y }}</span><span class="top">{{ y }}</span></span>{% endfor %}
   <div class="run">
     {% for c in cases %}<i class="st-{{ c.stage.value }}" style="left:{{ c.x0 }}%;width:{{ c.w }}%;top:{{ c.y }}%;height:{{ row_h }}%"></i>{% endfor %}
   </div>
@@ -19,4 +19,4 @@
   {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
 </ul>
 {% endblock %}
-{% block foot %}Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru cele {{ n | cate("directivă urmărită", "directive urmărite") }}; o procedură poate privi mai multe directive și apare o singură dată. Sursă: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}
+{% block foot %}<span class="scope">Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru cele {{ n | cate("directivă urmărită", "directive urmărite") }}; o procedură poate privi mai multe directive și apare o singură dată.</span> Sursă: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}

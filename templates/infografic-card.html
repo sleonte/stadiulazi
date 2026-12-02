@@ -4,7 +4,7 @@
 {% block body %}
 <div class="card-grid">
   <div>
-    <h1 style="font-size:{{ title_px }}px">{{ card_title }}</h1>
+    <h1 style="font-size:{{ title_px }}px" data-sizes="{{ title_sizes | join(' ') }}">{{ card_title }}</h1>
     <p class="act">Directiva {{ d.number }} · {% if d.main_deadline %}termen {{ d.main_deadline | date_ro }}{% else %}fără dată de transpunere în EUR-Lex{% endif %}</p>
     <p class="ro-status">România: <span class="pill st-{{ ro.stage.value }}">{{ ro.stage_label_ro }}</span></p>
     <p class="peer">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>

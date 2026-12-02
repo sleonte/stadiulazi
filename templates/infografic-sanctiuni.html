@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ro">
+<html lang="ro" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1080">
@@ -11,15 +11,16 @@
 :root { --bg: var(--paper); --surface: var(--paper); --text: var(--ink); --line: var(--rule); --edge: var(--strong-rule); }
 .board { width: 1080px; height: 1440px; padding: 0 var(--side); color: var(--text); font: 23px/1.4 var(--sans); }
 .board > .masthead { margin: 0 calc(-1 * var(--side)) 20px; }
-h1 { font-size: 50px; max-width: none; }
-.sub { margin: 8px 0 0; font-size: 23px; max-width: 60ch; }
-.total { margin-top: 10px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
-.total .big { margin: 0; font-size: 64px; line-height: 1; font-weight: 740; letter-spacing: -0.035em; color: var(--accent); }
-.total .what { margin: 0; font-size: 23px; color: var(--muted); }
+h1 { font-size: 52px; max-width: none; }
+.sub { margin: 10px 0 0; font-size: 25px; line-height: 1.34; }
+.total { margin-top: 14px; display: flex; align-items: baseline; gap: 18px; }
+.total .big { margin: 0; font-size: 58px; line-height: 1; font-weight: 740; letter-spacing: -0.035em; color: var(--ink); }
+.total .what { margin: 0; font-size: 22px; line-height: 1.3; color: var(--muted); }
+.total .what .key-unit { white-space: nowrap; }
 .u { display: block; aspect-ratio: 1; background: var(--text); }
 .u.d { background: transparent; border: 2px dashed var(--edge); }
 .u.key { display: inline-block; width: 16px; vertical-align: -1px; }
-.units { margin-top: 12px; display: grid; grid-template-columns: 470px minmax(0, 1fr); column-gap: 24px; row-gap: 8px; align-items: start; }
+.units { margin-top: 12px; display: grid; grid-template-columns: 470px minmax(0, 1fr); column-gap: 24px; row-gap: 4px; align-items: start; }
 .units .lbl { font-size: 18px; line-height: 1.3; }
 .units .lbl p { margin: 4px 0 0; }
 .units .lbl .sum { margin: 0; font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -30,35 +31,35 @@ h1 { font-size: 50px; max-width: none; }
 .when { font-size: 18px; color: var(--muted); }
 .pen { margin-top: 12px; padding: 10px 0; border-block: 2px solid var(--rule); }
 .pen-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.pen-head .rate { margin: 0; font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.pen-head .rate { margin: 0; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .pen-head .what { margin: 0; font-size: 21px; color: var(--muted); }
 .three { margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 18px; line-height: 1.3; }
 .three div { border-left: 2px solid var(--line); padding-left: 12px; }
-.three b { display: block; font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.three b { display: block; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .unknown { margin-top: 10px; display: flex; align-items: center; gap: 14px; }
 .unknown .dashes { display: grid; grid-template-columns: repeat(8, 26px); gap: 6px; }
-.unknown p { margin: 0; font-size: 19px; color: var(--muted); max-width: 40ch; }
+.unknown p { margin: 0; font-size: 19px; color: var(--muted); }
 .lanes { margin-top: 10px; }
 .lane-h { margin: 0 0 2px; font-size: 18px; font-weight: 650; }
-.lane-h + .lane ~ .lane-h { margin-top: 6px; }
-.lane { position: relative; height: 92px; }
-.lane .ax { position: absolute; left: 0; right: 0; top: 46px; border-top: 2px solid var(--line); }
+.lane-h + .lane ~ .lane-h { margin-top: 10px; }
+.lane { position: relative; height: 110px; }
+.lane .ax { position: absolute; left: 0; right: 0; top: 54px; border-top: 2px solid var(--line); }
 .lane .ax.run { border-top: 2px dashed var(--edge); }
-.lane .ev { position: absolute; top: 40px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--text); transform: translateX(-50%); }
+.lane .ev { position: absolute; top: 48px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--text); transform: translateX(-50%); }
 .lane .ev.referred, .lane .ev.first { border-radius: 3px; border: 1px solid var(--edge); background: var(--st-referred); }
 .lane .ev.fines { border-radius: 3px; border: 1px solid var(--edge); background: var(--st-fines); }
 .lane .ev.closed { border-radius: 3px; border: 1px solid var(--edge); background: var(--st-case_closed); }
-.lane .ev.big { width: 18px; height: 18px; top: 38px; background: var(--text); }
-.lane .ev.now { width: 10px; height: 10px; top: 42px; border-color: var(--muted); }
-.lane .lb { position: absolute; top: 2px; font-size: 17px; line-height: 1.2; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
+.lane .ev.big { width: 18px; height: 18px; top: 46px; background: var(--text); }
+.lane .ev.now { width: 10px; height: 10px; top: 50px; border-color: var(--muted); }
+.lane .lb { position: absolute; top: 0; font-size: 17px; line-height: 1.2; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
 .lane .lb b { display: block; color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
-.lane .lb.lo { top: 60px; }
+.lane .lb.lo { top: 66px; }
 .lane .lb.first-lb { transform: none; }
 .lane .lb.last-lb { transform: translateX(-92%); }
 .yr { position: relative; height: 24px; border-top: 1px solid var(--line); margin-top: 6px; }
 .yr span { position: absolute; top: 4px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; transform: translateX(-50%); }
 .yr span:first-child { transform: none; }
-.foot { margin: auto 0 0; padding: 12px 0 19px; border-top: 2px solid var(--rule); font-size: 20px; line-height: 1.34; color: var(--muted); }
+.foot { margin: auto 0 0; padding: 12px 0 19px; border-top: 2px solid var(--rule); font-size: 22px; line-height: 1.34; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ h1 { font-size: 50px; max-width: none; }
 
 <div class="total">
   <p class="big">{{ lump_total | eur }}</p>
-  <p class="what">sume forfetare, care se plătesc o singură dată · <i class="u key"></i> = 100 000 €</p>
+  <p class="what">sume forfetare, care se plătesc o singură dată · <span class="key-unit"><i class="u key"></i> = 100 000 €</span></p>
 </div>
 
 <div class="units" role="img" aria-label="{{ (lump_total // 100000) }} de pătrate, câte unul pentru fiecare 100 000 de euro{% for sh, n in squares %}{% if loop.first %}: {% else %}, {% endif %}{{ n }} pentru hotărârea din {{ sh.ruling.date.year }}{% endfor %}">
@@ -117,7 +118,7 @@ h1 { font-size: 50px; max-width: none; }
   <div class="yr">{% for y, x in years %}<span style="left: {{ x }}%">{{ y }}</span>{% endfor %}</div>
 </div>
 
-<p class="foot ib-foot">{% if payments_unknown %}Plățile {% if payments_unknown | length == 1 %}în cauza {{ payments_unknown[0] }}{% else %}efective{% endif %} nu sunt publicate în sursele oficiale consultate. {% endif %}Surse: EUR-Lex, hotărârile în cauzele {% for sh in sheets %}{{ sh.court_case }}{% if loop.revindex == 2 %} și {% elif not loop.last %}, {% endif %}{% endfor %}; registrul Comisiei Europene privind încălcarea dreptului UE.</p>
+<p class="foot ib-foot">{% if payments_unknown %}<span class="scope">Plățile {% if payments_unknown | length == 1 %}în cauza {{ payments_unknown[0] }}{% else %}efective{% endif %} nu sunt publicate în sursele oficiale consultate.</span> {% endif %}Surse: EUR-Lex, hotărârile în cauzele {% for sh in sheets %}{{ sh.court_case }}{% if loop.revindex == 2 %} și {% elif not loop.last %}, {% endif %}{% endfor %}; registrul Comisiei Europene privind încălcarea dreptului UE.</p>
 </div>
 </body>
 </html>

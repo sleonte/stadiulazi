@@ -80,7 +80,9 @@
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f] && (v[f] !== defaults[f] || v[f] === ALL)) p.set(f, v[f]); });
       var qs = p.toString();
-      history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+      // Fișa deschisă din această intrare rămâne: dacă rândul ei se vede încă, revenirea prin istoric îl găsește.
+      var keep = opened();
+      history.replaceState(keep ? { opened: keep } : null, "", qs ? "?" + qs : location.pathname);
     }
   }
 

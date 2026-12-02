@@ -1810,20 +1810,22 @@ def test_english_title_filed_as_romanian_is_marked_english():
 
 def test_card_title_size_steps_down_with_length():
     from pipeline.build import CARD_TITLE_SIZES, card_title_px
-    sizes = [card_title_px(" ".join(["cuvânt"] * n)) for n in range(2, 80, 2)]  # cuvinte, așa cum le rupe browserul pe rânduri
+    sizes = [card_title_px(" ".join(["cuvânt"] * n), 160) for n in range(2, 80, 2)]  # cuvinte, așa cum le rupe browserul pe rânduri
     assert sizes[0] == CARD_TITLE_SIZES[0]
     assert sizes == sorted(sizes, reverse=True)
     assert sizes[-1] == CARD_TITLE_SIZES[-1]  # cam 550 de caractere: cea mai mică mărime
 
 
-def test_card_title_leaves_room_for_a_long_stage_pill():
-    # Eticheta de sancționare ia un al treilea rând sub titlu: titlul primește un buget mai mic, celelalte nu.
-    from pipeline.build import CARD_TITLE_HEIGHT, PILL_LINE, REG_CARD_TITLE_HEIGHT, card_title_height
+def test_card_title_budget_follows_the_lines_under_the_title():
+    # Bugetul titlului este ce lasă rândurile de sub el pe acel card: o etichetă de stadiu sau o notă mai
+    # lungă îl micșorează, un subsol pe un singur rând îl mărește.
+    from pipeline.build import card_title_budget
     from pipeline.models import STAGE_LABEL_RO
-    for st, label in STAGE_LABEL_RO.items():
-        h = card_title_height(CARD_TITLE_HEIGHT, label)
-        assert h == (CARD_TITLE_HEIGHT - PILL_LINE if st == Stage.fines else CARD_TITLE_HEIGHT), st
-    assert card_title_height(REG_CARD_TITLE_HEIGHT, STAGE_LABEL_RO[Stage.fines]) < REG_CARD_TITLE_HEIGHT
+    act, peer = "Directiva 2023/2225 · termen 20 noiembrie 2025", "încă 15 state în aceeași situație"
+    referred = card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", peer)
+    assert card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.fines]}", peer) < referred
+    assert card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", "decizia Comisiei din 1 octombrie 2026 · " + peer) < referred
+    assert card_title_budget(1, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", peer) > referred
 
 
 def test_qualifier_without_reference_reported_only_when_lost():
@@ -2615,8 +2617,8 @@ def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
     cells = {c for line in (*rows[1:], *terms[1:]) for c in next(csv.reader([line]))}
     assert {"True", "False", "regulation", "implementing", "due_no_action"}.isdisjoint(cells) and "fara_procedura_deschisa" in cells
     long = "Autorizarea " + ", ".join(f"a substanței nona-{i},6-dien-1-olului" for i in range(60))
-    cut = build.card_title_text(long)
-    assert cut.endswith(" …") and len(cut) < 400 and build.card_title_text("Piețele criptoactivelor") == "Piețele criptoactivelor"
+    cut = build.card_title_text(long, 160)
+    assert cut.endswith(" …") and len(cut) < 500 and build.card_title_text("Piețele criptoactivelor", 160) == "Piețele criptoactivelor"
 
 
 def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatch):
