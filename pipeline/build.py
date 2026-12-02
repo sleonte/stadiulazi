@@ -1141,7 +1141,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
             continue
         late = (min(dates) - d.main_deadline).days
         # Exemplul fișei: cel mai recent prim act publicat după termen (o regulă fixă, nu o alegere de mână).
-        if late > 0 and (example is None or min(dates) > example["published"]):
+        if late > 0 and (example is None or (min(dates), d.celex) > (example["published"], example["celex"])):
             act = min((m for m in ro.measures if m.journal_date == min(dates)), key=lambda m: m.title)
             example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "act": act.title,
                        "published": min(dates), "deadline": d.main_deadline, "days": late}
