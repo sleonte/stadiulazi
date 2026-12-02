@@ -1,0 +1,51 @@
+name: Corectură de fapt
+description: O situație, o dată, un termen sau un citat de pe site nu se potrivește cu sursa oficială.
+title: "Corectură: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mulțumim! Site-ul spune numai ce înregistrează sursele oficiale, așa că o corectură are nevoie de sursa
+        care arată valoarea corectă: EUR-Lex, registrul Comisiei privind încălcarea dreptului UE, Curtea de
+        Justiție sau Monitorul Oficial. Nu scrieți aici date personale.
+  - type: input
+    id: pagina
+    attributes:
+      label: Pagina
+      description: Adresa paginii de pe stadiulazi.ro unde apare greșeala.
+      placeholder: https://stadiulazi.ro/...
+    validations:
+      required: true
+  - type: textarea
+    id: ce-scrie
+    attributes:
+      label: Ce scrie pe site
+      description: Situația, data, termenul sau citatul, exact cum apare.
+    validations:
+      required: true
+  - type: textarea
+    id: ce-ar-trebui
+    attributes:
+      label: Ce ar trebui să scrie
+    validations:
+      required: true
+  - type: input
+    id: sursa
+    attributes:
+      label: Sursa oficială
+      description: Adresa documentului care arată valoarea corectă.
+      placeholder: https://eur-lex.europa.eu/...
+    validations:
+      required: true
+  - type: input
+    id: verificat
+    attributes:
+      label: Verificat la
+      description: Ziua în care ați citit sursa, în format 2026-12-02.
+    validations:
+      required: true
+  - type: textarea
+    id: detalii
+    attributes:
+      label: Alte detalii
+      description: Opțional. De exemplu, unde anume în document apare valoarea.
