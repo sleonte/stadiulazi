@@ -1432,6 +1432,109 @@ def test_infographics_render_from_the_data(raw, statuses):
     assert html.count('class="step"') == 7
 
 
+def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
+    """Etapa 4c: galeria are o legătură descriptivă spre fiecare fișă; fiecare fișă are afirmația, valorile, sfera,
+    ziua, sursele, butonul „Copiază cu sursa” cu afirmația și sursele în text, apoi PNG-ul publicat cu dimensiunile și
+    licența. Planșele rămân la adresele lor, iar cifrele fișelor sunt cele ale planșelor."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    gallery = (site / "infografice" / "index.html").read_text()
+    slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
+             "cardul-directivei"]
+    assert re.findall(r'<h2><a href="([^"]+)/">', gallery) == slugs
+    assert "<iframe" not in gallery and 'aria-current="page"' in gallery
+    boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
+              "legile-fata-de-termen": "infografice/intarziere", "durata-procedurilor": "infografice/proceduri",
+              "sanctiunile-curtii": "sanctiuni/infografic", "cardul-directivei": f"directiva/{report.directive.celex}/infografic"}
+    for slug in slugs:
+        html = (site / "infografice" / slug / "index.html").read_text()
+        assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei
+        assert f'href="../../{boards[slug]}.png" download' in html and f'src="../../{boards[slug]}.png"' in html, slug
+        assert re.search(r"PNG · \d+ × \d+ px · <a [^>]*>CC BY 4.0</a>", html), slug
+        assert 'id="afirmatia"' in html and "<b>Sfera.</b>" in html and 'class="infog-src"' in html, slug
+        assert 'aria-current="true"' in html and 'href="../">Înapoi la infografice</a>' in html, slug
+        assert 'src="../../static/presa.js' in html and 'id="copy-status"' in html, slug
+        claim = html.split('id="afirmatia">', 1)[1].split("</p>", 1)[0]
+        button = html.split("data-text=\"", 1)[1].split('"', 1)[0]
+        assert button.startswith(claim) and "Sursa: " in button and "https://" in button, slug
+        assert "transpus" not in html, slug
+        assert not re.search(r'href="/(?!/)', html), slug  # legăturile rămân relative
+    stadii = (site / "infografice" / "cele-sapte-stadii" / "index.html").read_text()
+    assert 'href="../../metodologie/#stadiu"' in stadii and stadii.count('class="infog-track"') == len(Stage)
+    assert 'id="stadiu"' in (site / "metodologie" / "index.html").read_text()
+    # Sursele definițiilor se adaugă, dar registrul își păstrează ziua ediției: glosarul are și el adresa registrului.
+    sheets = {s["slug"]: s for s in build.infographic_sheets(
+        [report], build.overview_context([report], {}, glossary), build.timing_context([report], report.retrieved),
+        build.procedures_context([report], report.retrieved), build.sanctions_context([report], {}, _sanctions(case)))}
+    def register(slug):
+        return next(build._get(s, "retrieved") for s in sheets[slug]["sources"] if "implementing-eu-law" in str(build._get(s, "url")))
+    assert register("cele-sapte-stadii") == register("romania-pe-scurt") == report.retrieved
+    assert any("glossary" in str(build._get(s, "url")) for s in sheets["cele-sapte-stadii"]["sources"])
+    # Cifrele: aceleași ca pe planșe.
+    overview = build.overview_context([report], {}, glossary)
+    scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()
+    assert f'{overview["ro_open"]} <span>din {overview["n"]}</span>' in scurt
+    assert scurt.count('class="is-on"') == overview["ro_open"]
+    sanc = (site / "infografice" / "sanctiunile-curtii" / "index.html").read_text()
+    lump = sum(x.amount_eur for x in build.sanctions_context([report], {}, _sanctions(case))["sheets"][0]["lumps"])
+    assert build.eur(lump) in sanc
+    card = (site / "infografice" / "cardul-directivei" / "index.html").read_text()
+    assert card.count("<b>România</b>") == 1 and f"Directiva {report.directive.number}" in card
+
+
+def test_infographic_sheet_examples(raw, statuses, tmp_path, monkeypatch):
+    """Exemplele fișelor „Legile față de termen” și „Cât durează procedurile”, după reguli fixe: cel mai recent
+    prim act publicat după termen (la aceeași zi, după CELEX) și procedura închisă cel mai recent."""
+    from pipeline import run
+    from pipeline.models import Measure
+    report, case = _sanctions_report(raw, statuses)
+    d = report.directive
+    ro = next(s for s in report.statuses if s.country == "RO")
+    after = d.main_deadline + timedelta(days=40)
+
+    def with_ro(rep, celex, measures, cases):
+        ro2 = ro.model_copy(update={"measures": measures, "cases": cases})
+        return rep.model_copy(update={"directive": rep.directive.model_copy(update={"celex": celex}),
+                                      "statuses": [ro2 if s.country == "RO" else s for s in rep.statuses]})
+
+    def act(title, day):
+        return Measure(country="RO", celex=f"7{d.celex[1:]}ROU_{title[:3]}", title=title, journal_date=day)
+
+    old, first, later = act("Legea veche", d.main_deadline - timedelta(days=4000)), act("Legea de probă", after), \
+        act("Ordinul ulterior", after + timedelta(days=30))
+    closed = case.model_copy(update={"number": "INFR(2025)9999", "active": False})
+    rep = with_ro(report, d.celex, [old, later, first], [case, closed])
+    today = after + timedelta(days=100)
+    ex = build.timing_context([rep], today)["example"]
+    assert (ex["act"], ex["published"], ex["deadline"], ex["days"]) == ("Legea de probă", after, d.main_deadline, 40)
+    rc = build.procedures_context([rep], today)["recent_closed"]
+    assert rc["number"] == "INFR(2025)9999"
+    assert rc["days"] == (closed.decisions[-1].date - closed.decisions[0].date).days
+    # La aceeași zi, CELEX-ul mai mare, în orice ordine a listei.
+    twin = with_ro(report, d.celex[:-1] + "9", [act("Legea geamănă", after)], [case])
+    assert build.timing_context([rep, twin], today)["example"]["act"] == "Legea geamănă"
+    assert build.timing_context([twin, rep], today)["example"]["act"] == "Legea geamănă"
+    # Un act publicat chiar la termen nu e un exemplu; nicio procedură închisă, niciun exemplu.
+    on_time = with_ro(report, d.celex, [act("Legea la termen", d.main_deadline)], [case])
+    assert build.timing_context([on_time], today)["example"] is None
+    assert build.procedures_context([on_time], today)["recent_closed"] is None
+    # Fișele construite arată exemplele.
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([rep.model_copy(update={"retrieved": today})], glossary, {}, _sanctions(case))
+    timing = (site / "infografice" / "legile-fata-de-termen" / "index.html").read_text()
+    assert "Legea de probă" in timing and "40 de zile după termen" in timing
+    assert "INFR(2025)9999" in (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
+
+
 def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     report, _ = _sanctions_report(raw, statuses)
     glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")

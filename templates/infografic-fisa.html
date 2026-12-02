@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{# Fișa unui infografic (etapa 4c a redesignului „Buletin civic”): afirmația, valorile ca text, sfera, ziua și sursele,
+   apoi PNG-ul publicat, cu dimensiunile și licența. Planșa din care se face PNG-ul rămâne la adresa ei. #}
+{% set section = "infografice" %}
+{% block title %}{{ s.title }}: infografic{% endblock %}
+{% block description %}{{ s.about }} Afirmația, valorile și sursele, plus imaginea de distribuit (PNG, CC BY 4.0).{% endblock %}
+{% block wrap_class %}infog{% endblock %}
+{% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
+
+
+{% block content %}
+<p class="infog-back"><a href="../">Înapoi la infografice</a></p>
+<section class="page-intro" aria-labelledby="h-fisa">
+  <div>
+    <h1 id="h-fisa">{{ s.title }}</h1>
+    <p class="lead">{{ s.about }}</p>
+  </div>
+  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+</section>
+
+<div class="infog-layout">
+<section class="infog-data" aria-labelledby="h-afirmatia">
+  <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
+  <p class="infog-claim" id="afirmatia">{{ s.claim }}</p>
+
+  {% if s.kind == "scurt" %}
+  {% set ro_open = s.ro_open %}
+  <figure class="infog-figure is-edge">
+    <p class="infog-value">{{ ro_open }} <span>din {{ s.n }}</span></p>
+    <div class="infog-ticks" aria-hidden="true">{% for st, label, k in s.band %}{% for i in range(k) %}<i{% if st in s.open_stages %} class="is-on"{% endif %}></i>{% endfor %}{% endfor %}</div>
+    <figcaption>Un pătrat = o directivă urmărită. Cele pline sunt cele {{ ro_open }} cu o procedură deschisă a Comisiei împotriva României.</figcaption>
+  </figure>
+  <h3 class="infog-h">Valorile</h3>
+  <dl class="infog-facts">
+    {% for key, label, count in s.zones %}<div><dt>{{ label | capitalize }}</dt><dd>{{ count }}</dd></div>
+    {% endfor %}
+  </dl>
+  <h3 class="infog-h">După stadiul României</h3>
+  <dl class="infog-facts">
+    {% for st, label, count in s.band %}<div><dt><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></dt><dd>{{ count }}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="infog-note">„Fără procedură CE deschisă” nu înseamnă că legea este aplicată corect: înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</p>
+  <p class="infog-note">În comparația celor 27 de state, România are cel puțin o procedură deschisă la {{ s.ro_state.open }} din {{ s.n_past | cate("directivă urmărită", "directive urmărite") }} cu termenul trecut{{ s.undated_note }}. <a href="{{ root }}index.html#h-eu">Vezi comparația celor 27 de state</a></p>
+
+  {% elif s.kind == "stadii" %}
+  <ol class="infog-stages">
+    {% for st, label, k, pct, explain in s.stages %}
+    <li>
+      <div class="infog-stage-head"><h3><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></h3><span class="infog-count">{{ k }} din {{ s.n }}</span></div>
+      <span class="infog-track" aria-hidden="true"><span style="width:{{ pct }}%"></span></span>
+      <p>{{ explain }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="infog-note"><a href="{{ root }}metodologie/#stadiu">Cum stabilim stadiul unui stat</a></p>
+
+  {% elif s.kind == "intarziere" %}
+  <figure class="infog-figure">
+    <p class="infog-value">{{ s.buckets[0][2] }} <span>din {{ s.total }}</span></p>
+    <figcaption>Directive cu termenul trecut la care primul act românesc publicat de la adoptare a apărut până la termen.</figcaption>
+  </figure>
+  <h3 class="infog-h">Valorile: primul act românesc publicat de la adoptarea directivei</h3>
+  <dl class="infog-facts">
+    {% for label, sub, count in s.buckets %}<div><dt>{{ label }}{% if sub %}<small>{{ sub }}</small>{% endif %}</dt><dd>{{ count | cate("directivă", "directive") }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if s.example %}{% set e = s.example %}
+  <h3 class="infog-h">Un exemplu: cel mai recent prim act publicat după termen</h3>
+  <dl class="infog-facts">
+    <div><dt>Directiva</dt><dd><a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a><small>Directiva {{ e.number }}</small></dd></div>
+    <div><dt>Termenul principal</dt><dd><time datetime="{{ e.deadline.isoformat() }}">{{ e.deadline | date_ro }}</time></dd></div>
+    <div><dt>Primul act românesc publicat de la adoptare</dt><dd><time datetime="{{ e.published.isoformat() }}">{{ e.published | date_ro }}</time><small>{{ e.act }}</small></dd></div>
+    <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
+  </dl>
+  {% endif %}
+  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte. Pe planșă, culoarea fiecărui pătrat este stadiul României la data ediției.</p>
+
+  {% elif s.kind == "proceduri" %}
+  <dl class="infog-facts infog-trio">
+    <div><dt>Proceduri</dt><dd>{{ s.n_cases }}</dd></div>
+    <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>jumătate au durat {{ s.median_closed | zile_nr }} sau mai mult</small>{% endif %}</dd></div>
+    <div><dt>Deschise la data ediției</dt><dd>{{ s.n_open }}{% if s.open_parts %}<small>{{ s.open_parts | join(", ") }}</small>{% endif %}</dd></div>
+  </dl>
+  {% if s.longest %}
+  <figure class="infog-figure">
+    <p class="infog-value">{{ s.longest.days | zile_nr }}</p>
+    <figcaption>Cea mai lungă procedură deschisă: {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
+  </figure>
+  {% endif %}
+  {% if s.recent_closed %}{% set c = s.recent_closed %}
+  <h3 class="infog-h">Un exemplu: procedura închisă cel mai recent</h3>
+  <dl class="infog-facts">
+    <div><dt>Procedura</dt><dd><a href="{{ s.recent_url }}">{{ c.number }}</a><small><a href="{{ root }}directiva/{{ c.celex }}/">{{ c.name }}</a></small></dd></div>
+    <div><dt>Prima decizie</dt><dd><time datetime="{{ c.first.isoformat() }}">{{ c.first | date_ro }}</time></dd></div>
+    <div><dt>Ultima decizie</dt><dd><time datetime="{{ c.last.isoformat() }}">{{ c.last | date_ro }}</time></dd></div>
+    <div><dt>Durata</dt><dd>{{ c.days | zile_nr }}</dd></div>
+  </dl>
+  {% endif %}
+  <p class="infog-note"><b>Cum se măsoară.</b> Fiecare durată începe la prima decizie a Comisiei din procedură. O procedură închisă se termină la ultima ei decizie; una deschisă, la data ediției.</p>
+  {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Toate procedurile împotriva României</a></p>{% endif %}
+
+  {% elif s.kind == "sanctiuni" %}
+  <figure class="infog-figure is-edge">
+    <p class="infog-value">{{ s.lump_total | eur }}</p>
+    <figcaption>Sume forfetare stabilite în {{ s.judgments_ro }}; fiecare se plătește o singură dată.</figcaption>
+  </figure>
+  <h3 class="infog-h">Valorile</h3>
+  <dl class="infog-facts">
+    {% for amount, when, court_case, url, name in s.lumps %}<div><dt>{{ name }}<small>sumă forfetară</small></dt><dd>{{ amount | eur }}<small><a href="{{ url }}">hotărârea din {{ when | date_ro }}, cauza <span class="nw">{{ court_case }}</span></a></small></dd></div>
+    {% endfor %}
+    {% for pen in s.penalties %}<div><dt>Penalitate cu titlu cominatoriu<small>curge din {{ pen["from"] | date_ro }}</small></dt><dd>{{ pen.rate.amount_eur | eur }}<small>{{ pen.per_ro }}</small></dd></div>
+    {% endfor %}
+  </dl>
+  {% if s.penalties %}<p class="infog-note">Totalul penalității nu este cunoscut: îl stabilește Comisia la fiecare cerere de plată; nu îl calculăm.</p>{% endif %}
+  <p class="infog-note"><a href="{{ root }}sanctiuni/">Hotărârile și cauzele la Curte</a> · <a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
+
+  {% elif s.kind == "card" %}
+  <dl class="infog-facts">
+    <div><dt>Stadiul României</dt><dd><span class="stage" data-stage="{{ s.ro.stage.value }}">{{ s.ro.stage_label_ro }}</span>{% if s.ro.stage_date %}<small>decizia Comisiei din {{ s.ro.stage_date | date_ro }}</small>{% endif %}</dd></div>
+    <div><dt>Alte state în aceeași situație</dt><dd>{{ s.peers }}</dd></div>
+    <div><dt>State cu procedură deschisă</dt><dd>{{ s.with_open }} din {{ s.n_states }}</dd></div>
+    <div><dt>Termen principal</dt><dd>{% if s.d.main_deadline %}<time datetime="{{ s.d.main_deadline.isoformat() }}">{{ s.d.main_deadline | date_ro }}</time>{% else %}fără dată de transpunere în EUR-Lex{% endif %}</dd></div>
+    {% if s.open_cases %}<div><dt>{{ "Procedura deschisă" if s.open_cases | length == 1 else "Procedurile deschise" }} împotriva României</dt><dd>{% for number, url in s.open_cases %}<a href="{{ url }}">{{ number }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+  </dl>
+  <h3 class="infog-h">Cele 27 de state, după stadiu</h3>
+  <dl class="infog-facts infog-groups">
+    {% for st, label, members in s.groups %}<div><dt><span class="stage" data-stage="{{ st.value }}">{{ label }}</span><small>{{ members | length | cate("stat", "state") }}</small></dt><dd>{% for m in members %}{{ "<b>%s</b>" | safe | format(m.name_ro) if m.country == "RO" else m.name_ro }}{{ ", " if not loop.last }}{% endfor %}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="infog-note"><a href="{{ root }}directiva/{{ s.d.celex }}/">Pagina directivei {{ s.d.number }}</a> · <a href="{{ s.eurlex }}">Textul directivei pe EUR-Lex</a></p>
+  {% endif %}
+
+  <p class="infog-scope"><b>Sfera.</b> {{ s.scope }}</p>
+  <h3 class="infog-h" id="h-surse">{{ "Surse" if s.sources | length > 1 else "Sursa" }}</h3>
+  <ul class="infog-src" aria-labelledby="h-surse">
+    {% for x in s.sources %}<li><a href="{{ x.url }}">{{ x.label }}</a> <span>preluat la {{ x.retrieved | date_short }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="infog-note infog-verdict">Stadiul procedurilor, nu un verdict juridic.</p>
+</section>
+
+<aside class="infog-aside" aria-labelledby="h-cita">
+  <h2 id="h-cita">Citează și distribuie</h2>
+  <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
+  <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
+  <p class="sr-only" id="copy-status" aria-live="polite"></p>
+  <h3 id="h-png">Imaginea publicată</h3>
+  <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="Imaginea „{{ s.title }}”, cu aceleași cifre ca afirmația și valorile de pe această pagină."></a>
+  <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
+  <ul class="infog-links">
+    <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
+    <li><a href="{{ root }}{{ s.board }}">Planșa la mărime reală (HTML)</a></li>
+  </ul>
+</aside>
+</div>
+{% endblock %}
+
+{% block footer_extra %}
+<p>Date din EUR-Lex, din registrul Comisiei Europene{% if s.kind == "sanctiuni" %} și din hotărârile Curții de Justiție{% endif %}, sub licența CC BY 4.0.</p>
+{% endblock %}

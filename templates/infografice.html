@@ -1,41 +1,37 @@
 {% extends "base.html" %}
 {% set active = "infografice" %}
 {% block title %}Infografice{% endblock %}
-{% block description %}Imagini de distribuit, refăcute la fiecare actualizare a datelor: România pe scurt, cele șapte stadii, legile față de termen, durata procedurilor, sancțiunile Curții și câte un card pentru fiecare directivă.{% endblock %}
-{% block wrap_class %}{% endblock %}
-
-{% set items = [
-  ("scurt.html", "România pe scurt", "Toate directivele urmărite, câte un pătrat, după stadiul României.", 1080, 1080),
-  ("stadii.html", "Cele șapte stadii", "Ce înseamnă fiecare stadiu al procedurii și la câte directive se află România.", 1080, 1440),
-  ("intarziere.html", "Legile față de termen", "Când a apărut primul act românesc de la adoptarea fiecărei directive, față de termenul ei.", 1080, 1440),
-  ("proceduri.html", "Cât durează procedurile", "Fiecare procedură a Comisiei împotriva României, de la prima decizie la clasare sau azi.", 1080, 2700),
-] %}
+{% block description %}Imagini de distribuit, refăcute la fiecare actualizare a datelor, fiecare cu fișa ei: afirmația, valorile, sursele și PNG-ul. România pe scurt, cele șapte stadii, legile față de termen, durata procedurilor, sancțiunile Curții și cardul fiecărei directive.{% endblock %}
+{% block wrap_class %}infog{% endblock %}
 
 {% block content %}
-<section aria-labelledby="h-inf">
-  <h1 id="h-inf">Infografice</h1>
-  <p class="lead">Imagini de distribuit, refăcute din aceleași date ca site-ul la fiecare actualizare. Deschide una la mărime reală sau descarc-o ca PNG; sursele sunt scrise pe fiecare.</p>
-  <p class="stamp"><span>Date la {{ retrieved | date_ro }}</span><span>CC BY 4.0</span></p>
-  <ul class="gallery">
-    {% for href, title, what, w, h in items %}
-    <li>
-      <a class="g-frame" href="{{ href }}" style="aspect-ratio:{{ w }}/{{ h }}"><iframe src="{{ href }}" title="{{ title }}" width="{{ w }}" height="{{ h }}" loading="lazy" tabindex="-1" style="--s:{{ (324 / w) | round(4) }}"></iframe></a>
-      <h2><a href="{{ href }}">{{ title }}</a></h2>
-      <p>{{ what }} <span class="muted">{{ w }} × {{ h }}</span> · <a href="{{ href | replace(".html", ".png") }}" download>PNG</a></p>
-    </li>
-    {% endfor %}
-    {% if sanctions %}
-    <li>
-      <a class="g-frame" href="{{ root }}sanctiuni/infografic.html" style="aspect-ratio:1080/1440"><iframe src="{{ root }}sanctiuni/infografic.html" title="Ce a decis Curtea să plătească România" width="1080" height="1440" loading="lazy" tabindex="-1" style="--s:0.3"></iframe></a>
-      <h2><a href="{{ root }}sanctiuni/infografic.html">Sancțiunile Curții</a></h2>
-      <p>Ce a decis Curtea de Justiție că trebuie să plătească România. <span class="muted">1080 × 1440</span> · <a href="{{ root }}sanctiuni/infografic.png" download>PNG</a></p>
-    </li>
-    {% endif %}
-    <li>
-      <a class="g-frame" href="{{ root }}directiva/{{ example.celex }}/infografic.html" style="aspect-ratio:1200/630"><iframe src="{{ root }}directiva/{{ example.celex }}/infografic.html" title="Card: {{ example.name }}" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
-      <h2><a href="{{ root }}directiva/{{ example.celex }}/infografic.html">Câte un card pentru fiecare directivă</a></h2>
-      <p>Stadiul României și al celorlalte 26 de state, pe hartă. Fiecare dintre cele {{ n | cate("pagină", "pagini") }} de directivă are cardul ei, arătat pe pagina directivei, lângă legăturile de distribuire. <span class="muted">1200 × 630</span> · <a href="{{ root }}directiva/{{ example.celex }}/infografic.png" download>PNG</a></p>
-    </li>
-  </ul>
+<section class="page-intro" aria-labelledby="h-inf">
+  <div>
+    <h1 id="h-inf">Infografice</h1>
+    <p class="lead">Imagini de distribuit, refăcute din aceleași date ca site-ul la fiecare actualizare. Fiecare are o fișă care se citește și fără imagine: afirmația, valorile, sfera, ziua și sursele, apoi PNG-ul publicat.</p>
+  </div>
+  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
 </section>
+<p class="stamp infog-stamp"><span>EUR-Lex, registrul Comisiei Europene{% if sheets | selectattr("kind", "equalto", "sanctiuni") | list %} și Curtea de Justiție a UE{% endif %}</span><span>PNG · CC BY 4.0</span></p>
+
+<ul class="infog-gallery">
+  {% for s in sheets %}
+  <li>
+    <div class="infog-art{% if s.plate.tone %} is-{{ s.plate.tone }}{% endif %}" aria-hidden="true">
+      <p class="infog-art-band">{% if site_name == logo_name %}{% include "_logo-compact.svg" %}{% else %}<b>{{ site_name }}</b>{% endif %}<span>{{ retrieved | date_ro }}</span></p>
+      <p class="infog-art-value"><strong>{{ s.plate.value }}</strong><small>{{ s.plate.line }}</small></p>
+      <p class="infog-art-source">{{ s.plate.source }}</p>
+    </div>
+    <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
+    <p>{{ s.about }}</p>
+    <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
+    <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px</p>
+  </li>
+  {% endfor %}
+</ul>
+<p class="infog-note infog-after">Fiecare dintre cele {{ n | cate("pagină", "pagini") }} de directivă are cardul ei de distribuit, arătat pe pagina directivei, lângă legăturile de distribuire; fiecare regulament, la fel.</p>
+{% endblock %}
+
+{% block footer_extra %}
+<p>Imaginile și datele lor: EUR-Lex și registrul Comisiei Europene, sub licența CC BY 4.0.</p>
 {% endblock %}

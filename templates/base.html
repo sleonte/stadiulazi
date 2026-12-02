@@ -66,7 +66,7 @@
   </nav>
   {% else %}
   {% set resources = [("sanctiuni", "Sancțiuni"), ("infografice", "Infografice"), ("presa", "Pentru presă"), ("metodologie", "Metodologie")] %}
-  {% set in_resources = (active | default("")) in resources | map("first") | list %}
+  {% set in_resources = (active | default("")) in resources | map("first") | list or (section | default("")) in resources | map("first") | list %}
   <nav class="primary-nav" aria-label="Navigare principală">
     <div class="nav-links">
       <a href="{{ root }}index.html">Acasă</a>
@@ -77,7 +77,7 @@
       <details class="resources"{% if in_resources %} data-active="true"{% endif %}>
         <summary>Resurse{% if in_resources %}<span class="sr-only"> · secțiunea curentă</span>{% endif %}</summary>
         <ul>
-          {% for key, label in resources %}<li><a href="{{ root }}{{ key }}/"{% if (active | default("")) == key %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+          {% for key, label in resources %}<li><a href="{{ root }}{{ key }}/"{{ current(key) }}>{{ label }}</a></li>{% endfor %}
         </ul>
       </details>
     </div>
