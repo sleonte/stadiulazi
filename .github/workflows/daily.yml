@@ -110,6 +110,7 @@ jobs:
       day: ${{ steps.day.outputs.day }}
       alert: ${{ steps.day.outputs.alert }}
       arhiva: ${{ steps.version.outputs.arhiva }}
+      raw_artifact: ${{ steps.raw.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -169,6 +170,8 @@ jobs:
       # (Pages, ramura data, un issue). Se păstrează o zi: "Re-run failed jobs" merge în ziua aceea; după
       # ea, o rulare nouă preia din nou datele. raw (cam 10 MB pe rulare) rămâne 7 zile: save-state nu
       # așteaptă încărcarea în R2, deci când aceasta eșuează artefactul este singura copie brută a zilei.
+      # Când încărcarea reușește, archive îl șterge: arhiva brută ține și date de contact din surse, iar
+      # artefactele unui repo public le poate descărca oricine.
       # Cu 7 zile pentru toate patru, artefactele au umplut cota de stocare a contului, iar rularea din
       # 2026-11-23 a eșuat la încărcare.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -177,7 +180,8 @@ jobs:
           path: site/
           include-hidden-files: true # site/.well-known/security.txt
           retention-days: 1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: raw
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raw
           path: raw-${{ steps.day.outputs.day }}.tar.gz
@@ -256,6 +260,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: write # numai pentru ștergerea artefactului raw, după încărcare
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -275,6 +280,17 @@ jobs:
             -H "Content-Type: application/gzip" \
             -T "$file" "https://$ACCOUNT.r2.cloudflarestorage.com/$BUCKET/raw/$file"
           echo "arhivat raw/$file ($(du -h "$file" | cut -f1))"
+      # Arhiva e acum în R2, bucket privat: artefactul raw nu mai e singura copie și se șterge, ca să nu poată
+      # fi descărcat din rulare (vezi comentariul de la încărcarea artefactelor, în build).
+      - name: Șterge artefactul raw
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARTIFACT: ${{ needs.build.outputs.raw_artifact }}
+        run: |
+          test -n "$ARTIFACT"
+          gh api -X DELETE "repos/$GH_REPO/actions/artifacts/$ARTIFACT"
+          echo "artefactul raw ($ARTIFACT) a fost șters"
 
   save-state:
     name: Salvează starea pe ramura data
