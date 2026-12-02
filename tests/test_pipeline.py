@@ -3814,6 +3814,9 @@ def test_whole_acronym_accepts_equivalent_unicode_forms_and_edges():
     assert content._whole_word_in("\u0218A", "(S\u0326A)") and content._whole_word_in("DAC7", "DAC7")
     assert content._whole_word_in("anti-SLAPP", "Directiva anti-SLAPP adoptată") and content._whole_word_in("DAC7", "DAC70 și DAC7")
     assert not content._whole_word_in("DAC7", "漢DAC7") and not content._whole_word_in("DAC7", "DAC7٣")
+    assert content._whole_word_in("A/A", "anti-A/A/A")  # a doua apariție, suprapusă, e întreagă
+    assert not content._whole_word_in("DAC7", "anti\u00adDAC7") and not content._whole_word_in("DAC7", "DAC7\u200d")
+    assert not content._whole_word_in("", "( )")
 
 
 @pytest.mark.parametrize("reviewers, quote", [

@@ -4,7 +4,6 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 """
 
 from datetime import date
-import re
 import unicodedata
 from pathlib import Path
 
@@ -43,18 +42,23 @@ def summary(entry: dict | None) -> Summary | None:
 
 
 def _joins(ch: str) -> bool:
-    """Un caracter lipit de acronim îl continuă: literă, cifră, semn combinant, orice cratimă sau „_”."""
-    return ch == "_" or unicodedata.category(ch)[0] in "LNM" or unicodedata.category(ch) == "Pd"
+    """Un caracter lipit de acronim îl continuă: literă, cifră, semn combinant, orice cratimă, un caracter
+    invizibil de formatare (cratima moale, U+200D) sau „_”."""
+    return ch == "_" or unicodedata.category(ch)[0] in "LNM" or unicodedata.category(ch) in ("Pd", "Cf")
 
 
 def _whole_word_in(word: str, text: str) -> bool:
     """`word` apare în `text` ca formă întreagă, după NFC: „(DAC7)” da; „DAC70”, „anti-SLAPP” pentru „SLAPP”
     sau „DAC7” urmat de un semn combinant, nu."""
     word, text = unicodedata.normalize("NFC", word), unicodedata.normalize("NFC", text)
-    for m in re.finditer(re.escape(word), text):
-        before, after = text[m.start() - 1 : m.start()], text[m.end() : m.end() + 1]
+    if not word:
+        return False
+    i = text.find(word)
+    while i >= 0:  # și aparițiile care se suprapun: „A/A” în „anti-A/A/A”
+        before, after = text[i - 1 : i], text[i + len(word) : i + len(word) + 1]
         if not (before and _joins(before)) and not (after and _joins(after)):
             return True
+        i = text.find(word, i + 1)
     return False
 
 
