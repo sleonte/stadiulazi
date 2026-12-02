@@ -8,7 +8,7 @@
   <div><b>{{ n_open }}</b>deschise azi: {{ open_parts | join(", ") }}</div>
   <div><b>{{ longest.days | zile_nr }}</b>cea mai lungă deschisă: {{ longest.name }}, {{ longest.number }}</div>
 </div>
-<div class="lines" role="img" aria-label="{{ cases | length | cate("linie", "linii") }}, câte una pentru fiecare procedură, de la prima decizie până la clasare sau azi">
+<div class="lines" role="img" aria-label="{{ cases | length | cate("linie", "linii") }}, câte una pentru fiecare procedură, de la prima decizie până la ultima decizie sau azi">
   {% for y, x in years %}<span class="yr" style="left:{{ x }}%"><span>{{ y }}</span><span class="top">{{ y }}</span></span>{% endfor %}
   <div class="run">
     {% for c in cases %}<i class="st-{{ c.stage.value }}" style="left:{{ c.x0 }}%;width:{{ c.w }}%;top:{{ c.y }}%;height:{{ row_h }}%"></i>{% endfor %}
