@@ -278,15 +278,25 @@ class GlossaryTerm(BaseModel):
     sources: Sources
 
 
+class RegulationStage(BaseModel):
+    explain: str = Field(min_length=1)
+    sources: Sources
+
+
 class Glossary(BaseModel):
     stages: dict[Stage, GlossaryStage]
     terms: dict[str, GlossaryTerm]
+    # Pe pagina unui regulament: numai stadiile unei proceduri deschise (un regulament nu are transpunere).
+    regulation_stages: dict[Stage, RegulationStage]
 
     @model_validator(mode="after")
     def every_stage_explained(self) -> "Glossary":
         missing = set(Stage) - set(self.stages)
         if missing:
             raise ValueError(f"glosarul nu are explicație pentru: {sorted(missing)}")
+        open_stages = {Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fines}
+        if set(self.regulation_stages) != open_stages:
+            raise ValueError(f"glosarul pentru regulamente trebuie să aibă exact stadiile deschise: {sorted(open_stages)}")
         return self
 
 

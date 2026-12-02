@@ -2534,6 +2534,31 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     # Fișa urmează fișa directivei (etapa 3): întoarcerea la listă, panoul României cu dovada, cifrele, cuprinsul.
     assert "Înapoi la regulamente" in html and 'class="ro-status"' in html and 'class="file-facts"' in html and 'class="file-nav"' in html
     assert "România: <span class=\"stage\" data-stage=\"reasoned_opinion\">Aviz motivat</span>" in html and "#caz-INFR-2026-0131" in html and 'id="caz-INFR-2026-0131"' in html
+    # Explicația stadiului, scrisă pentru regulamente, cu sursele ei; nu cea pentru directive (transpunere). Pagina
+    # scrisă de rulare o are; procedurile României pe regulamente sunt de aplicare greșită (datele de test le dau
+    # tipul unei directive, necomunicare, pentru care explicația nu se arată).
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    notes = glossary.regulation_stages
+    misapplied = impl.model_copy(deep=True)
+    for c in next(x for x in misapplied.statuses if x.country == "RO").cases:
+        c.kind = CaseKind.other_law
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    build.write_regulations(env, [misapplied], {}, DAY, glossary)
+    html = (tmp_path / "site" / "regulament" / impl.regulation.celex / "index.html").read_text()
+    assert notes[Stage.reasoned_opinion].explain in html
+    assert re.search(r'Sursă: <a [^>]*href="https://commission\.europa\.eu/law/application-eu-law/implementing-eu-law/'
+                     r'infringement-procedure_en">[^<]+</a> \(verificat la \d\d\.\d\d\.\d{4}\)', html)
+    assert all("transpun" not in n.explain and "transpus" not in n.explain for n in notes.values())
+    # Sesizarea: afirmația despre art. 260, cu sursa ei; nu pentru o procedură de necomunicare (aceea privește directivele).
+    ref = misapplied.model_copy(deep=True)
+    ro_ref = next(x for x in ref.statuses if x.country == "RO")
+    ro_ref.stage = Stage.referred
+    html = env.get_template("regulament.html").render(root="../../", stage_notes=notes, **build.regulation_context(ref, {}))
+    assert notes[Stage.referred].explain in html and "articolul 260" in html and "CELEX:12016E260" in html
+    for c in ro_ref.cases:
+        c.kind = CaseKind.non_communication
+    html = env.get_template("regulament.html").render(root="../../", stage_notes=notes, **build.regulation_context(ref, {}))
+    assert notes[Stage.referred].explain not in html
     bare = impl.model_copy(deep=True)
     lead = next(c for c in next(x for x in bare.statuses if x.country == "RO").cases if c.active)
     lead.decisions = []  # o procedură deschisă fără nicio decizie în registru nu oprește construirea fișei

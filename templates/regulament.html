@@ -35,6 +35,8 @@
       <p class="ro-now">{% if ro_lead.decisions %}România: {{ pill(ro.stage, ro.stage_label_ro) }}.{% else %}România: procedură deschisă.{% endif %}</p>
       {% if ro_lead.decisions %}<p class="ro-status-when">Ultima decizie în procedura {{ ro_lead.number }}: {{ ro_lead.decisions[-1].label_ro }}, <time datetime="{{ ro_lead.decisions[-1].date.isoformat() }}">{{ ro_lead.decisions[-1].date | date_ro }}</time>; procedură pentru {{ kinds[ro_lead.kind] }}.</p>
       {% else %}<p class="ro-status-when">Procedura {{ ro_lead.number }}, pentru {{ kinds[ro_lead.kind] }}: registrul Comisiei nu listează nicio decizie.</p>{% endif %}
+      {#- Explicația stadiului, scrisă pentru regulamente (content/glossary.yaml, regulation_stages), cu sursele ei. -#}
+      {% if ro_lead.decisions and ro_lead.kind != "non_communication" and stage_notes is defined and ro.stage in stage_notes %}{% set note = stage_notes[ro.stage] %}<p>{{ note.explain }} <span class="src-line">{{ "Sursă" if note.sources | length == 1 else "Surse" }}: {% for s in note.sources %}<a href="{{ s.url }}">{{ s.label }}</a> (verificat la {{ s.retrieved | date_short }}){{ ", " if not loop.last }}{% endfor %}.</span></p>{% endif %}
       {% if ro_open_cases > 1 %}<p>Comisia are {{ ro_open_cases }} proceduri deschise împotriva României pentru acest regulament{% if ro_lead.decisions %}; stadiul arătat este al celei mai avansate{% endif %}.</p>{% endif %}
       <p class="ro-status-proof"><a href="{{ ro_lead_url }}">{{ ro_lead.number }} în registrul Comisiei</a><a href="#{{ case_id(ro_lead) }}">Procedurile României</a></p>
       {% elif r.cases_fetched %}

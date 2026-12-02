@@ -23,7 +23,9 @@ def load_glossary(path: Path) -> Glossary:
     def with_dates(section: dict) -> dict:
         return {k: {**v, "sources": _sources(v.get("sources"), checked)} for k, v in section.items()}
 
-    return Glossary(stages=with_dates(raw["stages"]), terms=with_dates(raw["terms"]))
+    reg_checked = raw["regulation_checked"]
+    reg = {k: {**v, "sources": _sources(v.get("sources"), reg_checked)} for k, v in raw["regulation_stages"].items()}
+    return Glossary(stages=with_dates(raw["stages"]), terms=with_dates(raw["terms"]), regulation_stages=reg)
 
 
 def summary(entry: dict | None) -> Summary | None:

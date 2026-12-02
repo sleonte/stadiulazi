@@ -43,7 +43,8 @@ def glossary_notes(kind: str, ro: dict) -> str:
         return ""
     g = yaml.safe_load((summarize.CONTENT / "glossary.yaml").read_text())
     stages = [ro["stage"]] + [x["stage"] for c in ro["cases"] for x in c["decisions"]]
-    notes = [f"- {g['stages'][s]['headline'].format(stat='Statul')} {' '.join(g['stages'][s]['explain'].split())}"
+    # Titlurile sunt scrise pentru România ({stat} poate sta oriunde în propoziție, cu acordul ei).
+    notes = [f"- {g['stages'][s]['headline'].format(stat='România')} {' '.join(g['stages'][s]['explain'].split())}"
              for s in dict.fromkeys(stages) if s in g["stages"]]
     terms = ["transposition"] + (["measures"] if ro["measures"] else []) + (["case_kinds"] if ro["cases"] else [])
     notes += [f"- {g['terms'][t]['title']} {' '.join(g['terms'][t]['explain'].split())}" for t in terms]
