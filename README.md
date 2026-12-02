@@ -1,6 +1,35 @@
-# Stadiu la zi
+<p align="center">
+  <a href="https://stadiulazi.ro">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-intunecat.svg">
+      <img src="docs/img/logo-luminos.svg" alt="Stadiu la zi" width="360">
+    </picture>
+  </a>
+</p>
 
-[![ci](https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml/badge.svg)](https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml)
+<p align="center"><em>Directive și proceduri UE, stat cu stat</em></p>
+
+<p align="center">
+  <a href="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml"><img src="https://github.com/sleonte/stadiulazi/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/cod-EUPL--1.2-251c17" alt="Codul: EUPL-1.2"></a>
+  <a href="LICENSE-content"><img src="https://img.shields.io/badge/date%20%C8%99i%20con%C8%9Binut-CC%20BY%204.0-251c17" alt="Datele și conținutul: CC BY 4.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://stadiulazi.ro">stadiulazi.ro</a> ·
+  <a href="https://stadiulazi.ro/presa/">Pentru presă</a> ·
+  <a href="https://stadiulazi.ro/metodologie/">Metodologie</a> ·
+  <a href="https://stadiulazi.ro/date/">Date deschise</a>
+</p>
+
+<p align="center">
+  <a href="https://stadiulazi.ro">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/acasa-intunecat.png">
+      <img src="docs/img/acasa-luminos.png" alt="Prima pagină a site-ului: pentru fiecare directivă, situația celor 27 de state, cu România evidențiată" width="830">
+    </picture>
+  </a>
+</p>
 
 Un site gratuit, în română, care arată unde este fiecare stat al UE cu transpunerea directivelor europene, cu
 România evidențiată și o sursă oficială pentru fiecare situație. Datele se iau zilnic din EUR-Lex, din
