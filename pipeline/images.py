@@ -136,6 +136,12 @@ OVERFLOW_JS = """async () => {
   if (!foot) return false;
   // Subsolul însuși nu iese din planșă (planșa taie ce depășește: sursele ar lipsi din PNG).
   if (foot.getBoundingClientRect().bottom > document.querySelector('.board').getBoundingClientRect().bottom + 1) return true;
+  // Nimic nu iese lateral din planșă (planșa taie: o etichetă a cronologiei ar lipsi pe jumătate din PNG).
+  const edge = document.querySelector('.board').getBoundingClientRect();
+  for (const e of document.querySelectorAll('.board *')) {
+    const r = e.getBoundingClientRect();
+    if (r.width && (r.right > edge.right + 1 || r.left < edge.left - 1)) return true;
+  }
   const limit = foot.getBoundingClientRect().top + 1;
   const head = document.querySelector('.masthead');
   const top = head ? head.getBoundingClientRect().bottom - 1 : -Infinity;

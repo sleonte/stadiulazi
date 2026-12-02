@@ -2616,9 +2616,6 @@ def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
     # Codurile și booleenii publicați sunt românești (open_data.CODE_RO, da/nu).
     cells = {c for line in (*rows[1:], *terms[1:]) for c in next(csv.reader([line]))}
     assert {"True", "False", "regulation", "implementing", "due_no_action"}.isdisjoint(cells) and "fara_procedura_deschisa" in cells
-    long = "Autorizarea " + ", ".join(f"a substanței nona-{i},6-dien-1-olului" for i in range(60))
-    cut = build.card_title_text(long, 160)
-    assert cut.endswith(" …") and len(cut) < 1500 and build.card_title_text("Piețele criptoactivelor", 160) == "Piețele criptoactivelor"
 
 
 def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatch):

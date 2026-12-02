@@ -996,8 +996,10 @@ def infographic_context(ctx: dict) -> dict:
                     def sanction_label(x):
                         if x.kind == "lump_sum":
                             return eur(x.amount_eur)
-                        unit = ((sh["entry"].running or {}).get("unit_short_ro") or (x.unit_ro or "").split(" ")[0])
-                        return f"{eur(x.amount_eur)} pe {unit} și pe zi" if unit else f"{eur(x.amount_eur)} pe zi"
+                        if not x.unit_ro:  # dispozitivul hotărăște dacă există o unitate; fișa, numai forma ei scurtă
+                            return f"{eur(x.amount_eur)} pe zi"
+                        unit = (sh["entry"].running or {}).get("unit_short_ro") or x.unit_ro.split(" ")[0]
+                        return f"{eur(x.amount_eur)} pe {unit} și pe zi"
                     label = "hotărâre: " + "\n+ ".join(
                         sanction_label(x) for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
                     events.append((row["date"], "big", label))
@@ -1019,6 +1021,12 @@ def infographic_context(ctx: dict) -> dict:
     x = lambda d: round(100 * (d - start).days / span, 1)  # noqa: E731
     for lane in lanes:
         lane["events"] = [{"date": d, "kind": k, "label": lb, "x": x(d)} for d, k, lb in lane["events"] if d >= start]
+        for e in lane["events"]:
+            if "\n" in e["label"]:
+                # Eticheta pe două rânduri (.big-lb): începe cu o cincime din lățimea ei înaintea punctului, dar
+                # rămâne între marginile axei (984 px; 17 px, cam 0,56 em pe caracter, data pe primul rând).
+                width = max(len(line) for line in (f"{e['date']:%d.%m.%Y} " + e["label"]).split("\n")) * 17 * 0.56
+                e["left_px"] = round(min(max(e["x"] * 9.84 - 0.2 * width, 0), 984 - width))
         lane["run_from"] = x(lane["sheet"]["running"]["from"]) if lane["sheet"]["running"] else None
     return {
         **ctx,
@@ -1031,9 +1039,9 @@ def infographic_context(ctx: dict) -> dict:
 # --- Imagini de distribuit (infograficele 1-5; 6 este mai sus): pagini de mărime fixă exportate ca PNG,
 # completate din aceleași date ca paginile, ca cifrele lor să nu se depărteze niciodată de cele ale site-ului.
 
-# Titlul cardului: numele întreg al directivei, deci mărimea urmează lungimea lui: cea mai mare mărime ale
-# cărei rânduri estimate încap în coloana din stânga; tăiat la un cuvânt numai când nu încape nici la cea mai
-# mică mărime. Verificat prin generarea fiecărui card: construirea eșuează dacă vreo planșă depășește marginile.
+# Titlul cardului: numele întreg al actului, deci mărimea urmează lungimea lui. Aici se alege numai mărimea de
+# pornire, după rânduri estimate; randarea măsoară, alege așezarea și, dacă nu încape în niciuna, taie la un
+# cuvânt (pipeline/images.py, FIT_JS). Construirea eșuează dacă vreo planșă tot depășește marginile.
 CARD_TITLE_SIZES = (54, 46, 40, 36, 32, 28, 24, 20, 18, 16)
 CARD_TITLE_WIDTH = 430  # px: coloana din stânga (D-009 B)
 # Înălțimea coloanei: 630 px minus antetul (100), marginile corpului (28) și subsolul, pe un rând (60) sau pe
@@ -1082,30 +1090,6 @@ def card_peer_text(ro, peers: int) -> str:
             + (f"încă {cate(peers, 'stat', 'state')} în aceeași situație" if peers > 0 else "singurul stat în această situație"))
 
 
-CARD_TITLE_MIN_PX = 20
-
-
-# Titlul pe toată lățimea (.wide, ales la randare de pipeline/images.py): 1.104 px, de la 24 px în sus. Aici se
-# taie numai un nume care n-ar încăpea în nicio așezare (peste 300 px de titlu pe toată lățimea, aproape tot
-# corpul cardului); tăierea propriu-zisă, la cel mai lung început care încape, o face randarea, după măsurare.
-CARD_WIDE_WIDTH, CARD_WIDE_MIN_PX, CARD_WIDE_HEIGHT = 1104, 24, 300
-
-
-def card_title_text(name: str, height: int, min_px: int = CARD_TITLE_MIN_PX) -> str:
-    """Un nume mult prea lung pentru card (unele regulamente de punere în aplicare enumeră zeci de substanțe,
-    32023R0605) se taie aici la un cuvânt, cu "…", ca pagina cardului să nu poarte mii de caractere; pagina
-    actului îl are întreg. Restul tăierii, măsurat, se face la randare (pipeline/images.py, FIT_JS)."""
-    def fits(text: str) -> bool:
-        return (_card_lines(text, min_px) * 1.06 * min_px <= height
-                or _text_lines(text, CARD_WIDE_MIN_PX, width=CARD_WIDE_WIDTH) * 1.06 * CARD_WIDE_MIN_PX <= CARD_WIDE_HEIGHT)
-    if fits(name):
-        return name
-    words = name.split()
-    while words and not fits(" ".join(words) + " …"):
-        words.pop()
-    return " ".join(words).rstrip(",;:") + " …"
-
-
 def card_title_px(name: str, height: int) -> int:
     for px in CARD_TITLE_SIZES:
         if _card_lines(name, px) * 1.06 * px <= height:
@@ -1144,7 +1128,7 @@ def card_context(report: DirectiveReport) -> dict:
         f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
     return {
         "w": 1200, "h": 630, "retrieved": report.retrieved, "d": d, "ro": ro,
-        "card_title": (title := card_title_text(d.short_name_ro, height, CARD_TITLE_SIZES[-1])),
+        "card_title": (title := d.short_name_ro),
         "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
         "page_path": f"directiva/{d.celex}/",
         "peers": peers,
@@ -2684,7 +2668,7 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
     else:  # textul gros are aici 30px; nota, în cea mai lungă formă a ei
         height = card_title_budget(1, act, "Regulament: se aplică direct, fără transpunere.",
                                    "Nicio procedură deschisă a Comisiei la 30 septembrie 2026", 30, 35)
-    title = card_title_text(g.short_name_ro, height)
+    title = g.short_name_ro  # tăiat, dacă e nevoie, la randare, după măsurare (pipeline/images.py, FIT_JS)
     return {
         **ctx, "w": 1200, "h": 630, "retrieved": report.retrieved,
         "card_title": title, "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
