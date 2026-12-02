@@ -926,7 +926,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-facts > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .25rem .9rem; align-items: start; padding: .6rem .15rem; }
 .infog-facts > div + div { border-top: 1px solid var(--rule); }
 .infog-facts dt { color: var(--muted); font-size: .88rem; }
-.infog-facts dd { margin: 0; font-weight: 680; font-variant-numeric: tabular-nums; }
+.infog-facts dd { margin: 0; font-weight: 680; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .infog-facts small { display: block; margin-top: .15rem; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
 .infog-facts dd small a { color: var(--accent); font-weight: 650; }
 .infog-facts dd > a { color: var(--accent); }

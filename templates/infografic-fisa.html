@@ -70,7 +70,7 @@
   {% elif s.kind == "proceduri" %}
   <dl class="infog-facts infog-trio">
     <div><dt>Proceduri</dt><dd>{{ s.n_cases }}</dd></div>
-    <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>jumătate au durat peste {{ s.median_closed | zile_nr }}</small>{% endif %}</dd></div>
+    <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>jumătate au durat {{ s.median_closed | zile_nr }} sau mai mult</small>{% endif %}</dd></div>
     <div><dt>Deschise la data ediției</dt><dd>{{ s.n_open }}{% if s.open_parts %}<small>{{ s.open_parts | join(", ") }}</small>{% endif %}</dd></div>
   </dl>
   {% if s.longest %}
@@ -79,7 +79,7 @@
     <figcaption>Cea mai lungă procedură deschisă: {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
   </figure>
   {% endif %}
-  <p class="infog-note"><b>Cum se măsoară.</b> Fiecare durată începe la prima decizie a Comisiei din procedură. O procedură închisă se termină la ultima ei decizie (clasarea cauzei); una deschisă, la data ediției.</p>
+  <p class="infog-note"><b>Cum se măsoară.</b> Fiecare durată începe la prima decizie a Comisiei din procedură. O procedură închisă se termină la ultima ei decizie; una deschisă, la data ediției.</p>
   {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Toate procedurile împotriva României</a></p>{% endif %}
 
   {% elif s.kind == "sanctiuni" %}

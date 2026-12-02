@@ -2231,7 +2231,9 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         "cele-sapte-stadii", "Cele șapte stadii",
         "Ce înseamnă fiecare stadiu și la câte directive se află România.",
         f"La {date_ro(day)}, la {tracked}, stadiul României era: {_si(at_stage)}.",
-        both, registers, "infografice/stadii.html", 1080, 1440,
+        # Definițiile stadiilor vin din glosar, cu sursele lui (Comisia Europeană, glosarul EUR-Lex).
+        both, [*registers, *(s for st, _, _ in overview["band"] for s in overview["g"][st].sources)],
+        "infografice/stadii.html", 1080, 1440,
         f"Fiecare dintre {tracked}, cu un singur stadiu pentru România.",
         {"value": "Șapte stadii", "line": "de la termenul neîmplinit la sancționare",
          "source": f"Stadiul României · {cate(n, 'directivă', 'directive')}", "tone": ""},
@@ -2262,7 +2264,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         f"La {date_ro(day)}, pentru directivele urmărite, registrul Comisiei Europene arată "
         f"{cate(n_cases, 'procedură', 'proceduri')} împotriva României cu prima decizie din {procs['years'][0][0]} încoace: "
         f"{n_closed} {'închisă' if n_closed == 1 else 'închise'}"
-        + (f", dintre care jumătate au durat peste {zile(procs['median_closed'])}" if n_closed > 1 else "")
+        + (f", dintre care jumătate au durat {zile(procs['median_closed'])} sau mai mult" if n_closed > 1 else "")
         + f", și {n_open} {'deschisă' if n_open == 1 else 'deschise'}"
         + (f" ({_si(procs['open_parts'])})" if procs["open_parts"] else "") + ".",
         "registrul Comisiei Europene", registers[1:], "infografice/proceduri.html", 1080, 2700,
