@@ -44,10 +44,10 @@ for f in "${files[@]}"; do
   case "$f" in LICENSE|LICENSE-content|uv.lock|scripts/check_public.sh) ;; *) scan+=("$f") ;; esac
 done
 
-check() {  # check <descriere> <tipar grep -E> [text permis, scos din fiecare potrivire înainte de retestare]
+check() {  # check <descriere> <tipar grep -E> [text permis, scos din fiecare potrivire înainte de retestare] [expresie sed aplicată întâi]
   local hits
   hits=$(printf '%s\0' "${scan[@]}" | xargs -0 grep -nIHE "$2" -- \
-    | sed -E "s#${3:-^\$}##g" | grep -E "$2" || true)
+    | sed -E -e "${4:-}" -e "s#${3:-^\$}##g" | grep -E "$2" || true)
   if [ -n "$hits" ]; then
     echo "EȘEC: $1" >&2
     echo "$hits" | cut -c1-200 >&2
@@ -58,8 +58,10 @@ check() {  # check <descriere> <tipar grep -E> [text permis, scos din fiecare po
 # depindă de cum e salvat fișierul și ca o normalizare a diacriticelor să nu le poată contopi: cu virgulă,
 # U+0218 (c8 98) și U+0219 (c8 99); cu sedilă, U+015E (c5 9e) și U+015F (c5 9f). Sunt alternative între
 # șiruri întregi, nu o clasă între paranteze drepte: în localizarea C, grep citește o asemenea clasă octet
-# cu octet și prinde și alte litere care se termină cu același octet.
-check "nume personale" $'[Ss]tefan|\xc8\x98tefan|\xc8\x99tefan|\xc5\x9etefan|\xc5\x9ftefan|[Ll]eonte' 'github\.com/sleonte/stadiulazi'
+# cu octet și prinde și alte litere care se termină cu același octet. Contul `@sleonte` este permis numai ca
+# proprietar la capătul unui rând din .github/CODEOWNERS: se scoate doar el, iar restul rândului se retestează.
+check "nume personale" $'[Ss]tefan|\xc8\x98tefan|\xc8\x99tefan|\xc5\x9etefan|\xc5\x9ftefan|[Ll]eonte' 'github\.com/sleonte/stadiulazi' \
+  's#^(\.github/CODEOWNERS:[0-9]+:[^#[:space:]][^[:space:]]*[[:space:]]+)@sleonte$#\1#'
 check "căi locale absolute" '/Users/|/private/tmp|/home/[a-z]'
 check "adrese de e-mail personale" '[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|proton)\.'
 check "trimiteri la fișiere private" '(PLAN|CLAUDE)\.md|research/0|research/raw|design/prima-pagina/prototip|\.impeccable/questions'
