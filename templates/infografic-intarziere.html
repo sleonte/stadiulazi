@@ -2,7 +2,7 @@
 {% block title %}Infografic 4: legile României față de termen{% endblock %}
 {% block body %}
 <h1>Când a apărut primul act românesc, față de termen</h1>
-<p class="lead" style="font-size:24px">Cele {{ total | cate("directivă", "directive") }} cu termen din {{ first_year }} încoace care a trecut, fiecare un pătrat, așezat în funcție de primul act românesc publicat în Monitorul Oficial începând cu data adoptării directivei. Culoarea: stadiul României azi.</p>
+<p class="lead">Cele {{ total | cate("directivă", "directive") }} cu termen din {{ first_year }} încoace care a trecut, fiecare un pătrat, așezat în funcție de primul act românesc publicat în Monitorul Oficial începând cu data adoptării directivei. Culoarea: stadiul României azi.</p>
 <div class="buckets">
   {% for b in buckets %}
   <div class="bucket{% if b.key == 'late3' %} is-deadline{% endif %}">

@@ -6,6 +6,8 @@ distribuită pe o rețea socială să-l arate.
     uv run playwright install --only-shell chromium   # o dată, și din nou când uv.lock schimbă versiunea playwright
 """
 
+import re
+from html import escape
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -36,24 +38,27 @@ def render(site: Path) -> int:
         overflowing = []
         for path in pages:
             page.goto(path.resolve().as_uri())
-            page.evaluate(FIT_JS)
+            fit = page.evaluate(FIT_JS)
             if page.evaluate(OVERFLOW_JS):
                 overflowing.append(str(path.relative_to(site)))
             page.locator(".board").screenshot(path=path.with_suffix(".png"), animations="disabled")
+            if fit:
+                _keep_fit(path, fit)
         browser.close()
     if overflowing:
         raise ValueError(f"imagini de distribuit al căror text depășește planșa: {overflowing}")
     return len(pages)
 
 
-# Cardul, cu fontul încărcat (D-009 B). Construirea alege mărimea titlului după o estimare prudentă a rândurilor
-# (build.card_title_px); aici se încearcă, în ordine, treptele planșei și se păstrează prima care nu depășește:
-#   1. titlul în coloana din stânga, la mărimile mai mari din data-sizes; gata dacă ajunge la cel puțin 36 px;
+# Cardul, cu fontul încărcat (D-009 B). Construirea scrie o mărime de pornire după o estimare a rândurilor
+# (build.card_title_px); aici se măsoară și se păstrează prima așezare care nu depășește:
+#   1. titlul în coloana din stânga, la mărimile din data-sizes, de la cea mai mare; gata dacă ajunge la 36 px;
 #   2. altfel, titlul pe toată lățimea (.wide), la 40-24 px, dacă iese mai mare decât în coloană;
-#   3. grupele dense (.dense, alese de build.card_dense) trec la varianta cea mai strânsă (.denser) numai dacă
-#      altfel depășesc.
-# PNG-ul poate avea astfel titlul mai mare decât pagina HTML din care e randat (o sursă noindex a imaginii),
-# niciodată mai mic; o planșă care tot depășește oprește construirea (OVERFLOW_JS).
+#   3. dacă nicio așezare nu încape sau titlul ar rămâne la 20 px ori mai puțin, aceleași încercări cu grupele
+#      mai strânse (.dense, apoi .denser; build.card_dense alege .dense de la început când grupele sunt înalte);
+#   4. altfel, titlul tăiat la un cuvânt, cu „…”: cel mai lung început care încape într-una dintre așezări.
+# Rezultatul (clasele planșei, mărimea și textul titlului) se scrie înapoi în pagina HTML (_keep_fit), ca planșa
+# arătată pe site să fie aceeași cu PNG-ul. O planșă care tot depășește oprește construirea (OVERFLOW_JS).
 WIDE_SIZES = (40, 36, 32, 28, 24)
 _FIT_JS = """async () => {
   await document.fonts.ready;
@@ -62,26 +67,63 @@ _FIT_JS = """async () => {
   if (!board || !h) return null;
   const overflow = %s;
   const set = (px) => { h.style.fontSize = px + 'px'; };
-  const start = parseFloat(h.style.fontSize);
-  if (board.classList.contains('dense') && await overflow()) board.classList.add('denser');
-  let best = start;
-  for (const px of h.dataset.sizes.split(' ').map(Number)) {
-    if (px <= start) break;
-    set(px);
-    if (!(await overflow())) { best = px; break; }
+  const sizes = h.dataset.sizes.split(' ').map(Number);
+  const first = async (list) => { for (const px of list) { set(px); if (!(await overflow())) return px; } return null; };
+  const place = async () => {
+    board.classList.remove('wide');
+    const col = await first(sizes);
+    if (col !== null && col >= 36) return true;
+    board.classList.add('wide');
+    if ((await first(%s.filter((px) => px > (col ?? 0)))) !== null) return true;
+    board.classList.remove('wide');
+    if (col === null) return false;
+    set(col);
+    return true;
+  };
+  const done = () => ({ board: board.className, px: parseFloat(h.style.fontSize), text: h.textContent });
+  // Grupele întâi așa cum le-a ales construirea; când titlul n-ar trece de 20 px, și mai strânse (.dense, apoi
+  // .denser), dacă așa titlul iese mai mare.
+  const variants = board.classList.contains('dense') ? [['dense'], ['dense', 'denser']] : [[], ['dense'], ['dense', 'denser']];
+  const use = (v) => { board.classList.remove('dense', 'denser'); board.classList.add(...v); };
+  let pick = null;
+  for (const v of variants) {
+    use(v);
+    if (!(await place())) continue;
+    const px = parseFloat(h.style.fontSize);
+    if (!pick || px > pick.px) pick = { v, px, wide: board.classList.contains('wide') };
+    if (px > 20) break;
   }
-  set(best);
-  if (best >= 36) return best;
-  board.classList.add('wide');
-  for (const px of %s) {
-    if (px <= best) break;
-    set(px);
-    if (!(await overflow())) return px;
+  if (pick) {
+    use(pick.v);
+    board.classList.toggle('wide', pick.wide);
+    set(pick.px);
+    return done();
   }
-  board.classList.remove('wide');
-  set(best);
-  return best;
+  use(variants[0]);  // tăiat, titlul lasă grupele așa cum le-a ales construirea
+  const words = h.textContent.replace(/ …$/, '').split(' ');
+  const cut = (k) => words.slice(0, k).join(' ').replace(/[,;:]$/, '') + ' …';
+  let lo = 0, hi = words.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    h.textContent = cut(mid);
+    if (await place()) lo = mid; else hi = mid - 1;
+  }
+  if (lo > 0) { h.textContent = cut(lo); await place(); }
+  return done();
 }"""
+
+
+def _keep_fit(path: Path, fit: dict) -> None:
+    """Scrie în pagina cardului așezarea aleasă la randare: clasele planșei, mărimea titlului și, dacă a fost
+    tăiat, textul lui. Se înlocuiesc numai atributele și textul pe care le-a scris șablonul."""
+    html = path.read_text()
+    board = re.subn(r'<div class="board card[^"]*"', f'<div class="{escape(fit["board"])}"', html, count=1)
+    title = re.subn(r'(<h1 style="font-size:)\d+(?:\.\d+)?(px" data-sizes="[^"]*"[^>]*>)(.*?)(</h1>)',
+                    lambda m: m[1] + f"{fit['px']:g}" + m[2] + escape(fit["text"], quote=False) + m[4],
+                    board[0], count=1, flags=re.S)
+    if board[1] != 1 or title[1] != 1:
+        raise ValueError(f"cardul nu are forma scrisă de șablon: {path}")
+    path.write_text(title[0])
 
 
 # True când ceva de pe planșă iese din corpul ei (sub antet sau în subsol) sau conținutul unei coloane a cardului

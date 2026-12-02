@@ -56,6 +56,10 @@ h1 { font-size: 52px; max-width: none; }
 .lane .lb.lo { top: 66px; }
 .lane .lb.first-lb { transform: none; }
 .lane .lb.last-lb { transform: translateX(-92%); }
+/* Hotărârea cu sancțiuni de două feluri: data pe rândul sumei forfetare, penalitatea dedesubt; eticheta începe
+   aproape de punctul ei, nu centrată pe el, ca să nu ajungă sub reperul dinainte. */
+.lane .lb.big-lb { white-space: pre; transform: translateX(-20%); }
+.lane .lb.big-lb b { display: inline; margin-right: .35em; }
 .yr { position: relative; height: 24px; border-top: 1px solid var(--line); margin-top: 6px; }
 .yr span { position: absolute; top: 4px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; transform: translateX(-50%); }
 .yr span:first-child { transform: none; }
@@ -111,7 +115,7 @@ h1 { font-size: 52px; max-width: none; }
   <div class="lane">
     {% if lane.run_from is not none %}<span class="ax" style="right: {{ 100 - lane.run_from }}%"></span><span class="ax run" style="left: {{ lane.run_from }}%"></span>{% else %}<span class="ax"></span>{% endif %}
     {% for e in lane.events %}
-    <span class="ev {{ e.kind }}" style="left: {{ e.x }}%"></span><span class="lb{% if loop.index0 % 2 == 0 %} lo{% endif %}{% if e.x < 6 %} first-lb{% elif e.x > 90 %} last-lb{% endif %}" style="left: {% if e.x < 6 %}calc({{ e.x }}% - 9px){% else %}{{ e.x }}%{% endif %}"><b>{% if e.kind == "now" %}azi{% else %}{{ e.date | date_short }}{% endif %}</b>{% if e.kind == "now" %}penalitatea curge{% else %}{{ e.label }}{% endif %}</span>
+    <span class="ev {{ e.kind }}" style="left: {{ e.x }}%"></span><span class="lb{% if loop.index0 % 2 == 0 %} lo{% endif %}{% if e.x < 6 %} first-lb{% elif e.x > 90 %} last-lb{% elif "\n" in e.label %} big-lb{% endif %}" style="left: {% if e.x < 6 %}calc({{ e.x }}% - 9px){% else %}{{ e.x }}%{% endif %}"><b>{% if e.kind == "now" %}azi{% else %}{{ e.date | date_short }}{% endif %}</b>{% if e.kind == "now" %}penalitatea curge{% else %}{{ e.label }}{% endif %}</span>
     {% endfor %}
   </div>
   {% endfor %}

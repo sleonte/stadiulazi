@@ -2618,7 +2618,7 @@ def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
     assert {"True", "False", "regulation", "implementing", "due_no_action"}.isdisjoint(cells) and "fara_procedura_deschisa" in cells
     long = "Autorizarea " + ", ".join(f"a substanței nona-{i},6-dien-1-olului" for i in range(60))
     cut = build.card_title_text(long, 160)
-    assert cut.endswith(" …") and len(cut) < 500 and build.card_title_text("Piețele criptoactivelor", 160) == "Piețele criptoactivelor"
+    assert cut.endswith(" …") and len(cut) < 1500 and build.card_title_text("Piețele criptoactivelor", 160) == "Piețele criptoactivelor"
 
 
 def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatch):
@@ -3909,3 +3909,16 @@ def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, 
     q = re.search(r'data-q="([^"]*)"', register).group(1)
     assert "nis 2" in q and "nis2" in q
     assert "<title>Transpunerea directivelor UE în România – Stadiu la zi</title>" in register
+
+
+def test_card_page_keeps_the_layout_chosen_at_render(tmp_path):
+    # Pagina cardului (arătată pe site într-un cadru) primește așezarea măsurată la randare, ca PNG-ul.
+    from pipeline.images import _keep_fit
+    page = tmp_path / "infografic.html"
+    page.write_text('<div class="board card dense" role="img"><h1 style="font-size:16px" data-sizes="54 46" lang="en">A &amp; B</h1></div>')
+    _keep_fit(page, {"board": "board card dense wide", "px": 28, "text": "A & B <x> …"})
+    assert page.read_text() == ('<div class="board card dense wide" role="img"><h1 style="font-size:28px" data-sizes="54 46" lang="en">'
+                                "A &amp; B &lt;x&gt; …</h1></div>")
+    page.write_text("<div class=\"board\"></div>")
+    with pytest.raises(ValueError):
+        _keep_fit(page, {"board": "board card", "px": 28, "text": "x"})

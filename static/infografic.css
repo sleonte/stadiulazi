@@ -116,7 +116,7 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .lines .run { position: absolute; left: 0; right: 0; top: 0; bottom: 30px; }
 .lines .run i { position: absolute; display: block; min-width: 3px; border: 0; }
 /* Nuanțele deschise au pe hârtie sub 3:1: un contur de 1px le arată capetele, ca pe pătratele legendei. */
-.lines .run i:is(.st-due_no_action, .st-case_closed, .st-formal_notice) { box-shadow: inset 0 0 0 1px var(--strong-rule); }
+.lines .run i:is(.st-due_no_action, .st-case_closed, .st-formal_notice, .st-reasoned_opinion) { box-shadow: inset 0 0 0 1px var(--strong-rule); }
 .lines .run i.st-not_due { border: 1px dashed var(--muted); }
 .lines .now { position: absolute; top: 0; bottom: 30px; border-left: 2px solid var(--ink); }
 .lines .now span { position: absolute; top: -64px; left: 0; transform: translateX(-50%); font-size: 17px; font-weight: 650; }

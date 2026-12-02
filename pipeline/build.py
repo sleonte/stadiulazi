@@ -991,9 +991,15 @@ def infographic_context(ctx: dict) -> dict:
                                "sesizare, art. 260" if row["stage"] == Stage.fines else "sesizarea Curții"))
             elif row["kind"] == "judgment":
                 if row["heavy"]:
-                    label = "hotărâre: " + " + ".join(
-                        eur(x.amount_eur) if x.kind == "lump_sum" else f"{eur(x.amount_eur)} pe {unit_short(x, sh['entry'].running)} și pe zi"
-                        for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
+                    # Suma forfetară pe primul rând, penalitatea pe al doilea (\n: .big-lb în infografic-sanctiuni.html),
+                    # cu unitatea ei numai când hotărârea are una; altfel penalitatea este o sumă pe zi.
+                    def sanction_label(x):
+                        if x.kind == "lump_sum":
+                            return eur(x.amount_eur)
+                        unit = ((sh["entry"].running or {}).get("unit_short_ro") or (x.unit_ro or "").split(" ")[0])
+                        return f"{eur(x.amount_eur)} pe {unit} și pe zi" if unit else f"{eur(x.amount_eur)} pe zi"
+                    label = "hotărâre: " + "\n+ ".join(
+                        sanction_label(x) for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
                     events.append((row["date"], "big", label))
                 else:
                     note = sh["entry"].road.get(row["date"])
@@ -1079,15 +1085,16 @@ def card_peer_text(ro, peers: int) -> str:
 CARD_TITLE_MIN_PX = 20
 
 
-# Titlul pe toată lățimea (.wide, ales la randare de pipeline/images.py): 1.104 px, de la 24 px în sus, cu cel
-# puțin atâta înălțime liberă cât lasă cel mai înalt card de directivă cu titlul deasupra (măsurat la 2026-12-02).
-CARD_WIDE_WIDTH, CARD_WIDE_MIN_PX, CARD_WIDE_HEIGHT = 1104, 24, 150
+# Titlul pe toată lățimea (.wide, ales la randare de pipeline/images.py): 1.104 px, de la 24 px în sus. Aici se
+# taie numai un nume care n-ar încăpea în nicio așezare (peste 300 px de titlu pe toată lățimea, aproape tot
+# corpul cardului); tăierea propriu-zisă, la cel mai lung început care încape, o face randarea, după măsurare.
+CARD_WIDE_WIDTH, CARD_WIDE_MIN_PX, CARD_WIDE_HEIGHT = 1104, 24, 300
 
 
 def card_title_text(name: str, height: int, min_px: int = CARD_TITLE_MIN_PX) -> str:
-    """Un nume prea lung pentru card chiar și la min_px în coloană și la CARD_WIDE_MIN_PX pe toată lățimea (unele
-    regulamente de punere în aplicare enumeră zeci de substanțe, 32023R0605) se taie la un cuvânt, cu "…":
-    pagina îl are întreg."""
+    """Un nume mult prea lung pentru card (unele regulamente de punere în aplicare enumeră zeci de substanțe,
+    32023R0605) se taie aici la un cuvânt, cu "…", ca pagina cardului să nu poarte mii de caractere; pagina
+    actului îl are întreg. Restul tăierii, măsurat, se face la randare (pipeline/images.py, FIT_JS)."""
     def fits(text: str) -> bool:
         return (_card_lines(text, min_px) * 1.06 * min_px <= height
                 or _text_lines(text, CARD_WIDE_MIN_PX, width=CARD_WIDE_WIDTH) * 1.06 * CARD_WIDE_MIN_PX <= CARD_WIDE_HEIGHT)
@@ -2239,7 +2246,9 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     out.mkdir(parents=True, exist_ok=True)
     overview = overview_context(reports, areas, glossary)
     pages = [
-        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview}),
+        # Un pătrat pentru fiecare directivă, cel mult 9 rânduri (la al zecelea, grila de 36 depășește planșa):
+        # 36 de coloane cât încap, apoi mai multe, mai mici. Verificarea de depășire de la randare rămâne plasa.
+        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, "square_cols": max(36, -(-len(reports) // 9))}),
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
