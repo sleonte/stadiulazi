@@ -111,17 +111,18 @@ terms:
     sources: [*transposition]
 
 # regulation_stages: stadiul unei proceduri deschise împotriva unui stat pentru un regulament, pe pagina
-#   regulamentului. Un regulament se aplică direct: nu are transpunere și nici termen, deci nu există „fără
-#   procedură” sau „termen neîmplinit” ca stadiu. Verificat separat de textele pentru directive.
+#   regulamentului. Un regulament se aplică direct și nu are termen de transpunere, deci nu există „fără
+#   procedură” sau „termen neîmplinit” ca stadiu. Verificat separat de textele pentru directive. Pagina le arată
+#   numai pentru o procedură care nu este de necomunicare (aceea privește directivele).
 regulation_checked: 2026-12-02
 
 regulation_stages:
   formal_notice:
     explain: >-
-      Comisia a trimis statului o scrisoare oficială pentru că, după Comisie, nu respectă obligațiile
-      pe care i le impune regulamentul, de exemplu pentru că nu îl aplică corect sau nu a luat măsurile
-      cerute statelor. Statul are de obicei 2 luni să răspundă; majoritatea cazurilor se rezolvă
-      înainte să ajungă la Curtea de Justiție.
+      Comisia a trimis statului o scrisoare oficială pentru că, după Comisie, statul nu își respectă
+      obligațiile din dreptul Uniunii; registrul Comisiei trece acest regulament ca temei juridic al
+      procedurii. Statul are de obicei 2 luni să răspundă; majoritatea cazurilor se rezolvă înainte
+      să ajungă la Curtea de Justiție.
     sources: [*procedure]
 
   reasoned_opinion:
@@ -134,9 +135,9 @@ regulation_stages:
   referred:
     explain: >-
       Comisia consideră că statul nu și-a îndeplinit obligațiile nici după punerea în întârziere și
-      avizul motivat și a dus cazul la Curtea de Justiție a UE. Pentru un regulament, Comisia nu poate
-      cere Curții sancțiuni financiare încă de acum: le poate cere numai dacă statul nu respectă
-      ulterior hotărârea Curții.
+      avizul motivat și a decis să sesizeze Curtea de Justiție a UE. Când temeiul procedurii este un
+      regulament, sancțiunile financiare prevăzute la articolul 260 din tratat (o sumă fixă, o
+      penalitate pe zi) pot fi cerute numai dacă statul nu respectă ulterior hotărârea Curții.
     sources: [*procedure, *tfeu_260]
 
   fines:
