@@ -71,7 +71,7 @@
     <p class="sheet-link"><a class="ext-nw" href="{{ sh.ruling.sources[0].url }}">Hotărârea {{ sh.court_case }} pe <span class="nw">EUR-Lex</span></a></p>
     <p class="sheet-about">{{ sh.entry.about }}</p>
 
-    <ol class="cal cal-road" aria-label="Drumul cauzei">
+    <ol class="cal cal-road" role="list" aria-label="Drumul cauzei">
       {% for row in sh.road %}
       <li class="cal-{{ row.kind }}{% if row.get("heavy") %} is-heavy{% endif %}">
         {% if row.date %}<time class="cal-date" datetime="{{ row.date.isoformat() }}">{{ row.date_text }}</time>{% else %}<span class="cal-date">{{ row.date_text }}</span>{% endif %}
@@ -124,7 +124,7 @@
 </section>
 
 <section class="sanc-section" aria-labelledby="h-pend">
-  <h2 id="h-pend">La Curte acum</h2>
+  <h2 id="h-pend" tabindex="-1">La Curte acum</h2>
   <p class="note">{% if pending | length == 0 %}Nicio cauză împotriva României nu este acum la Curtea de Justiție.{% else %}{% if pending | length == 1 %}O cauză împotriva României este la Curtea de Justiție{% else %}{{ pending_words }} cauze împotriva României sunt la Curtea de Justiție{% endif %}{% if pending_first_only and pending_bad_application %}, toate la prima sesizare, pentru aplicarea greșită a unor directive. În astfel de cauze Curtea constată încălcarea; sume pot fi cerute doar dacă România nu execută hotărârea și Comisia sesizează Curtea a doua oară.{% elif pending_first_only %}, toate la prima sesizare. În astfel de cauze Curtea constată încălcarea; sume pot fi cerute doar dacă România nu execută hotărârea și Comisia sesizează Curtea a doua oară.{% else %}.{% endif %}{% endif %}</p>
   <ol class="pend">
     {% for p in pending %}

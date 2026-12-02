@@ -10,13 +10,13 @@
   {% endfor %}
 </div>
 
-<div class="squares" style="grid-template-columns:repeat(28, minmax(0, 1fr));margin-top:22px" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
+<div class="squares" style="grid-template-columns:repeat({{ square_cols | default(36) }}, minmax(0, 1fr))" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
   {% for st, label, count in band %}{% for i in range(count) %}<i class="sq st-{{ st.value }}"></i>{% endfor %}{% endfor %}
 </div>
 
-<ul class="legend" style="margin-top:24px">
+<ul class="legend legend-2" style="margin-top:16px">
   {% for st, label, count in band %}<li><i class="sw st-{{ st.value }}"></i><span><b>{{ count }}</b> {{ label }}</span></li>{% endfor %}
 </ul>
-<p class="note" style="margin-top:auto;padding:18px 0 16px">Un pătrat = o directivă. „Fără procedură CE deschisă” nu înseamnă că legea e aplicată corect.</p>
+<p class="note" style="margin-top:auto;padding:16px 0 13px">Un pătrat = o directivă. „Fără procedură CE deschisă” nu înseamnă că legea e aplicată corect.</p>
 {% endblock %}
-{% block foot %}Directivele cu termen de transpunere din {{ window[0].year }} până în {{ window[1].year }} și cele mai vechi cu proceduri ale Comisiei încă deschise. Surse: EUR-Lex; registrul Comisiei Europene privind încălcarea dreptului UE.{% endblock %}
+{% block foot %}<span class="scope">Directivele cu termen de transpunere din {{ window[0].year }} până în {{ window[1].year }} și cele mai vechi cu proceduri ale Comisiei încă deschise.</span> Surse: EUR-Lex; registrul Comisiei Europene privind încălcarea dreptului UE.{% endblock %}

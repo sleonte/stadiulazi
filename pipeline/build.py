@@ -293,6 +293,17 @@ def case_events(case) -> list[dict]:
     return out
 
 
+def note_ref(note) -> str:
+    """Dispoziția care stabilește o dată, ca în cronologia directivei: trimiterea corectată când EUR-Lex induce
+    în eroare, altfel articolele EUR-Lex și, când citatul vine din articolul la care ele trimit, și acela."""
+    if note is None:
+        return ""
+    if note.quote_ref_ro:
+        return note.quote_ref_ro
+    cited = " și ".join(texts.article_ro(a) for a in note.articles)
+    return f"{cited}, care trimite la {texts.article_ro(note.quote_article)}" if note.quote_article else cited
+
+
 def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
     """Datele directivei (se opresc la termenul principal), actele notificate de România după data la
     care le-a publicat Monitorul Oficial, deciziile Comisiei în procedurile României privind directiva, de
@@ -327,10 +338,7 @@ def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
             # Citatul poate fi din actul de modificare (2024/1760, din 2026/470): sursa lui e a doua a notei.
             "quote_src": note.sources[1] if note and note.quote and len(note.sources) > 1 else None,
             "record": note.sources[0] if note else (d.sources[1] if len(d.sources) > 1 else d.sources[0]),
-            "quote_ref": note.quote_ref_ro if note and note.quote_ref_ro else (
-                f"{' și '.join(texts.article_ro(a) for a in note.articles)}, care trimite la {texts.article_ro(note.quote_article)}"
-                if note and note.quote_article else " și ".join(texts.article_ro(a) for a in note.articles) if note else ""
-            ),
+            "quote_ref": note_ref(note),
         })
 
     # Adoptarea, altfel publicarea, altfel intrarea în vigoare (Cellar nu are data semnării pentru cele
@@ -983,9 +991,17 @@ def infographic_context(ctx: dict) -> dict:
                                "sesizare, art. 260" if row["stage"] == Stage.fines else "sesizarea Curții"))
             elif row["kind"] == "judgment":
                 if row["heavy"]:
-                    label = "hotărâre: " + " + ".join(
-                        eur(x.amount_eur) if x.kind == "lump_sum" else f"{eur(x.amount_eur)}/zi"
-                        for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
+                    # Suma forfetară pe primul rând, penalitatea pe al doilea (\n: .big-lb în infografic-sanctiuni.html),
+                    # cu unitatea ei numai când hotărârea are una; altfel penalitatea este o sumă pe zi.
+                    def sanction_label(x):
+                        if x.kind == "lump_sum":
+                            return eur(x.amount_eur)
+                        if not x.unit_ro:  # dispozitivul hotărăște dacă există o unitate; fișa, numai forma ei scurtă
+                            return f"{eur(x.amount_eur)} pe zi"
+                        unit = (sh["entry"].running or {}).get("unit_short_ro") or x.unit_ro.split(" ")[0]
+                        return f"{eur(x.amount_eur)} pe {unit} și pe zi"
+                    label = "hotărâre: " + "\n+ ".join(
+                        sanction_label(x) for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
                     events.append((row["date"], "big", label))
                 else:
                     note = sh["entry"].road.get(row["date"])
@@ -1005,6 +1021,12 @@ def infographic_context(ctx: dict) -> dict:
     x = lambda d: round(100 * (d - start).days / span, 1)  # noqa: E731
     for lane in lanes:
         lane["events"] = [{"date": d, "kind": k, "label": lb, "x": x(d)} for d, k, lb in lane["events"] if d >= start]
+        for e in lane["events"]:
+            if "\n" in e["label"]:
+                # Eticheta pe două rânduri (.big-lb): începe cu o cincime din lățimea ei înaintea punctului, dar
+                # rămâne între marginile axei (984 px; 17 px, cam 0,56 em pe caracter, data pe primul rând).
+                width = max(len(line) for line in (f"{e['date']:%d.%m.%Y} " + e["label"]).split("\n")) * 17 * 0.56
+                e["left_px"] = round(min(max(e["x"] * 9.84 - 0.2 * width, 0), 984 - width))
         lane["run_from"] = x(lane["sheet"]["running"]["from"]) if lane["sheet"]["running"] else None
     return {
         **ctx,
@@ -1017,71 +1039,78 @@ def infographic_context(ctx: dict) -> dict:
 # --- Imagini de distribuit (infograficele 1-5; 6 este mai sus): pagini de mărime fixă exportate ca PNG,
 # completate din aceleași date ca paginile, ca cifrele lor să nu se depărteze niciodată de cele ale site-ului.
 
-# Titlul cardului: numele întreg al directivei, deci mărimea urmează lungimea lui: cea mai mare mărime ale
-# cărei rânduri estimate încap în coloana din stânga; tăiat la un cuvânt numai când nu încape nici la cea mai
-# mică mărime. Verificat prin generarea fiecărui card: construirea eșuează dacă vreo planșă depășește marginile.
-CARD_TITLE_SIZES = (42, 34, 30, 26, 23, 20, 18, 16)
-# px: coloana din stânga și ce lasă celelalte rânduri ale ei în stadiul sesizării: 441.4 px de coloană minus
-# nota din antet (53.2), golurile (36), rândul etichetei stadiului și o notă datată pe două rânduri
-# (71.2 + 53.2), măsurate.
-CARD_TITLE_WIDTH, CARD_TITLE_HEIGHT = 370, 227
+# Titlul cardului: numele întreg al actului, deci mărimea urmează lungimea lui. Aici se alege numai mărimea de
+# pornire, după rânduri estimate; randarea măsoară, alege așezarea și, dacă nu încape în niciuna, taie la un
+# cuvânt (pipeline/images.py, FIT_JS). Construirea eșuează dacă vreo planșă tot depășește marginile.
+CARD_TITLE_SIZES = (54, 46, 40, 36, 32, 28, 24, 20, 18, 16)
+CARD_TITLE_WIDTH = 430  # px: coloana din stânga (D-009 B)
+# Înălțimea coloanei: 630 px minus antetul (100), marginile corpului (28) și subsolul, pe un rând (60) sau pe
+# două (91; subsolul cardului unei directive și al unui regulament cu tabel pe state).
+CARD_COLUMN = {1: 442, 2: 411}
+CARD_TITLE_SLACK = 6  # px lăsați liberi sub estimare
 
 
-def _card_lines(name: str, px: int) -> int:
-    """Rândurile pe care le ocupă numele în coloana titlului cardului; un cuvânt mai lat decât coloana se
-    rupe pe mai multe (ambele carduri au overflow-wrap: anywhere)."""
-    em = 0.56 * px
+def _text_lines(text: str, px: float, em: float = 0.56, width: int = CARD_TITLE_WIDTH) -> int:
+    """Rândurile pe care le ocupă un text în coloana cardului, cu em lățimea medie a unui caracter; un cuvânt
+    mai lat decât coloana se rupe pe mai multe (ambele carduri au overflow-wrap: anywhere)."""
+    char = em * px
     lines, used = 1, 0.0
-    for word in name.split():
-        w = len(word) * em
-        if w > CARD_TITLE_WIDTH:
-            lines += (1 if used else 0) + int(w // CARD_TITLE_WIDTH)
-            used = w % CARD_TITLE_WIDTH
-        elif used and used + em + w > CARD_TITLE_WIDTH:
+    for word in text.split():
+        w = len(word) * char
+        if w > width:
+            lines += (1 if used else 0) + int(w // width)
+            used = w % width
+        elif used and used + char + w > width:
             lines, used = lines + 1, w
         else:
-            used += (em if used else 0) + w
+            used += (char if used else 0) + w
     return lines
 
 
-CARD_TITLE_MIN_PX = 20
-# Coloana din stânga a cardului de regulament mai ține și numele oficial cu termenul următor (până la trei
-# rânduri) și două rânduri despre registrul Comisiei: pentru titlu rămâne mai puțină înălțime.
-REG_CARD_TITLE_HEIGHT = 190
+def _card_lines(name: str, px: int) -> int:
+    # Stadiu Titluri (Libre Baskerville Bold), cu spațierea -0.035em: 0.44-0.59 em pe caracter la numele
+    # directivelor, mediana 0.49, măsurat; se socotește 0.56 pentru literele late.
+    return _text_lines(name, px)
 
 
-# Eticheta stadiului României stă sub titlu, la 24px. Bugetele de mai sus lasă loc etichetei sesizării
-# ("Sesizarea Curții de Justiție"); o etichetă care ocupă mai multe rânduri (stadiul de sancționare,
-# art. 260 alin. (2)) își ia rândurile în plus din titlu, așa că o schimbare de stadiu nu face niciodată
-# ca verificarea de depășire din construire să oprească rularea.
-PILL_PX, PILL_LINE = 24, 34  # un rând al etichetei are 33.6 px (24px x 1.4), măsurat
+def card_title_budget(foot_lines: int, act: str, status: str, peer: str, status_px: int = 28, status_line: float = 33) -> int:
+    """Înălțimea care rămâne titlului pe un card anume: coloana minus rândurile de sub titlu, estimate din
+    textul lor (Inter: 0.52 em pe caracter, 0.6 la textul gros al stadiului), cu marginile lor din
+    static/infografic.css (.act 13 + 24px x 1.22, .ro-status 20 + rândurile etichetei cu chenarul ei,
+    .peer 10 + 26px x 1.32). Verificarea de depășire de la randare rămâne plasa de siguranță."""
+    other = (13 + _text_lines(act, 24, 0.52) * 29.3
+             + 20 + 10 + _text_lines(status, status_px, 0.6) * status_line
+             + 10 + _text_lines(peer, 26, 0.52) * 34.3)
+    return int(CARD_COLUMN[foot_lines] - other - CARD_TITLE_SLACK)
 
 
-def card_title_height(base: int, stage_label: str) -> int:
-    def lines(label: str) -> int:  # rândul se citește "România: <eticheta stadiului>"
-        return _card_lines(f"România: {label}", PILL_PX)
-    extra = lines(stage_label) - lines(STAGE_LABEL_RO[Stage.referred])
-    return base - PILL_LINE * max(0, extra)
+def card_peer_text(ro, peers: int) -> str:
+    """Nota de sub stadiul României, cum o scriu infografic-card.html și infografic-regulament.html."""
+    return ((f"decizia Comisiei din {date_ro(ro.stage_date)} · " if ro.stage_date else "")
+            + (f"încă {cate(peers, 'stat', 'state')} în aceeași situație" if peers > 0 else "singurul stat în această situație"))
 
 
-def card_title_text(name: str, height: int = CARD_TITLE_HEIGHT, min_px: int = CARD_TITLE_MIN_PX) -> str:
-    """Un nume prea lung pentru card chiar și la min_px (unele regulamente de punere în aplicare enumeră
-    zeci de substanțe, 32023R0605; cardul unei directive coboară întâi până la 16px) se taie la un cuvânt,
-    cu "…": pagina îl are întreg."""
-    if _card_lines(name, min_px) * 1.08 * min_px <= height:
-        return name
-    words = name.split()
-    while words and _card_lines(" ".join(words) + " …", min_px) * 1.08 * min_px > height:
-        words.pop()
-    return " ".join(words).rstrip(",;:") + " …"
-
-
-def card_title_px(name: str, height: int = CARD_TITLE_HEIGHT) -> int:
-    # Inter cu grosimea 720: 0.49-0.53 em pe caracter, măsurat; _card_lines socotește 0.56 pentru literele late.
+def card_title_px(name: str, height: int) -> int:
     for px in CARD_TITLE_SIZES:
-        if _card_lines(name, px) * 1.08 * px <= height:
+        if _card_lines(name, px) * 1.06 * px <= height:
             return px
     return CARD_TITLE_SIZES[-1]
+
+
+# Coloana din dreapta a cardului (cele 27 pe grupe, D-009 B): un rând de grupă are eticheta în 176 px (cam 13
+# caractere pe rând, la 24px) și pătratele de 40x34 px, câte 8 pe rând. Când grupele estimate nu încap în înălțimea
+# corpului, cardul trece la varianta densă (rânduri și pătrate mai scunde; la randare, dacă tot nu încap, la cea
+# mai strânsă: static/infografic.css, .dense și .denser).
+CARD_GROUPS_HEIGHT = 360
+
+
+def card_dense(groups: list) -> bool:
+    height = 0
+    for _, label, members in groups:
+        label_lines = -(-len(label) // 13)
+        tile_rows = -(-len(members) // 8)
+        height += max(label_lines * 28, tile_rows * 42 + 2) + 17
+    return height > CARD_GROUPS_HEIGHT
 
 
 def card_context(report: DirectiveReport) -> dict:
@@ -1093,14 +1122,18 @@ def card_context(report: DirectiveReport) -> dict:
     by_stage: dict[Stage, list] = {}
     for s in sorted(report.statuses, key=lambda s: (s.country != "RO", PROTOCOL_ORDER.index(s.country))):
         by_stage.setdefault(s.stage, []).append(s)
+    d, peers = report.directive, len(by_stage[ro.stage]) - 1
+    height = card_title_budget(
+        2, f"Directiva {d.number} · " + (f"termen {date_ro(d.main_deadline)}" if d.main_deadline else "fără dată de transpunere în EUR-Lex"),
+        f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
     return {
-        "w": 1200, "h": 630, "retrieved": report.retrieved, "d": report.directive, "ro": ro,
-        "card_title": (title := card_title_text(report.directive.short_name_ro, height := card_title_height(
-            CARD_TITLE_HEIGHT, ro.stage_label_ro), CARD_TITLE_SIZES[-1])),
-        "title_px": card_title_px(title, height),
-        "page_path": f"directiva/{report.directive.celex}/",
-        "peers": len(by_stage[ro.stage]) - 1,
-        "groups": [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage],
+        "w": 1200, "h": 630, "retrieved": report.retrieved, "d": d, "ro": ro,
+        "card_title": (title := d.short_name_ro),
+        "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
+        "page_path": f"directiva/{d.celex}/",
+        "peers": peers,
+        "groups": (groups := [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage]),
+        "dense": card_dense(groups),
     }
 
 
@@ -1143,8 +1176,15 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
         # Exemplul fișei: cel mai recent prim act publicat după termen (o regulă fixă, nu o alegere de mână).
         if late > 0 and (example is None or (min(dates), d.celex) > (example["published"], example["celex"])):
             act = min((m for m in ro.measures if m.journal_date == min(dates)), key=lambda m: m.title)
+            # Dispoziția care stabilește termenul și sursa ei, ca în cronologia directivei (calendar_rows).
+            note = next((n for n in d.transposition_notes if n.date == d.main_deadline), None)
+            ref = note_ref(note)
+            src = (note.sources[1] if note.quote and len(note.sources) > 1 else note.sources[0]) if note else (
+                d.sources[1] if len(d.sources) > 1 else d.sources[0])
             example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "act": act.title,
-                       "published": min(dates), "deadline": d.main_deadline, "days": late}
+                       "journal": journal_ref(act), "measures_url": nim_url(d.celex),
+                       "published": min(dates), "deadline": d.main_deadline, "deadline_ref": ref,
+                       "deadline_source": src, "days": late}
         key = next(k for k, _, _, bound in TIMING_BUCKETS if bound is None or late <= bound)
         buckets[key]["rows"].append(row)
         latest_late = max(latest_late, late)
@@ -2190,7 +2230,9 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     out.mkdir(parents=True, exist_ok=True)
     overview = overview_context(reports, areas, glossary)
     pages = [
-        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview}),
+        # Un pătrat pentru fiecare directivă, cel mult 9 rânduri (la al zecelea, grila de 36 depășește planșa):
+        # 36 de coloane cât încap, apoi mai multe, mai mici. Verificarea de depășire de la randare rămâne plasa.
+        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, "square_cols": max(36, -(-len(reports) // 9))}),
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
@@ -2619,14 +2661,20 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
         by_stage.setdefault(s.stage, []).append(s)
     upcoming = [t for t in g.deadlines if t.date >= report.retrieved]
     shown = (upcoming or g.deadlines[-CARD_DEADLINES:])[:CARD_DEADLINES]
-    height = card_title_height(REG_CARD_TITLE_HEIGHT, ro.stage_label_ro)
-    title = card_title_text(g.short_name_ro, height)
+    peers = len(by_stage[ro.stage]) - 1
+    act = g.official_ro + (f" · următorul termen {date_ro(upcoming[0].date)}" if upcoming else "")
+    if ctx["any_status"]:
+        height = card_title_budget(2, act, f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
+    else:  # textul gros are aici 30px; nota, în cea mai lungă formă a ei
+        height = card_title_budget(1, act, "Regulament: se aplică direct, fără transpunere.",
+                                   "Nicio procedură deschisă a Comisiei la 30 septembrie 2026", 30, 35)
+    title = g.short_name_ro  # tăiat, dacă e nevoie, la randare, după măsurare (pipeline/images.py, FIT_JS)
     return {
         **ctx, "w": 1200, "h": 630, "retrieved": report.retrieved,
-        "card_title": title, "title_px": card_title_px(title, height),
-        "page_path": f"regulament/{g.celex}/", "peers": len(by_stage[ro.stage]) - 1,
-        "groups": [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage],
-        "next_deadline": upcoming[0].date if upcoming else None, "scanned": report.scanned,
+        "card_title": title, "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
+        "page_path": f"regulament/{g.celex}/", "peers": peers,
+        "groups": (groups := [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage]),
+        "dense": card_dense(groups), "next_deadline": upcoming[0].date if upcoming else None, "scanned": report.scanned,
         "shown_deadlines": shown, "more_deadlines": len(g.deadlines) - len(shown),
     }
 

@@ -171,7 +171,7 @@
   {% endif %}
   {% set n_lanes = calendar | map(attribute="lane") | max %}
   {% if n_lanes %}<p class="cal-key">Pe linia din stânga sunt datele directivei și actele României. Fiecare cauză a Comisiei împotriva României se desprinde din ea pe o ramură proprie, cu deciziile Comisiei și ale Curții de Justiție în acea cauză. Ramura unei cauze închise se oprește la ultimul ei eveniment; a unei cauze deschise continuă până azi.</p>{% endif %}
-  <ol class="cal{% if n_lanes %} cal-tree{% endif %}" style="--lanes: {{ n_lanes }}">
+  <ol class="cal{% if n_lanes %} cal-tree{% endif %}" role="list" style="--lanes: {{ n_lanes }}">
     {% for e in calendar %}
       {% if e.gap %}<li class="cal-gap" aria-hidden="true">{% for x in e.gap_lanes %}<i class="br br-through" style="--x: {{ x }}"></i>{% endfor %}<span>{{ e.gap }}</span></li>{% endif %}
       <li class="cal-row cal-{{ e.kind }}{% if e.future %} is-future{% endif %}" style="--x: {{ e.lane }}">
@@ -251,7 +251,7 @@
         <a class="tile st-{{ s.stage.value }}{% if s.country == 'RO' %} is-ro{% endif %}" href="#stat-{{ s.country }}" data-c="{{ s.country }}" data-stage="{{ s.stage.value }}" title="{{ s.name_ro }}: {{ s.stage_label_ro }}" {{ at(s.country) }}>{{ s.country }}{% if recent[s.country] %}<i class="new" aria-hidden="true"></i>{% endif %}<span class="sr-only"> {{ s.name_ro }}: {{ s.stage_label_ro }}{% if recent[s.country] %}, decizie nouă a Comisiei{% endif %}</span></a>
         {% endfor %}
       </nav>
-      <ul class="stage-key" id="stage-key" aria-label="Câte state sunt în fiecare stadiu">
+      <ul class="stage-key" id="stage-key" role="list" aria-label="Câte state sunt în fiecare stadiu">
         {% for st, label, n in stage_counts %}
         <li><span class="k" data-stage="{{ st.value }}"><i class="cell st-{{ st.value }}" aria-hidden="true"></i><b>{{ n }}</b> {{ label }}</span></li>
         {% endfor %}
@@ -389,6 +389,12 @@
   </div>
   <details class="states-drawer" id="tabel-state">
     <summary>Tabel pe state, de citat: procedură, măsuri notificate, surse</summary>
+      {% set anchor = d.signed or d.in_force %}
+      {% set since = anchor and d.main_deadline and anchor <= d.main_deadline %}
+      {# Aceleași valori în tabel (peste 820 px) și în lista pe state (până la 820 px, D-005); numai una se arată. #}
+      {% macro v_cases(s) %}{% for c in s.cases %}{{ c.number }} <span class="muted">({{ kinds[c.kind] }}{% if not c.active %}, închisă{% endif %})</span>{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}{% endmacro %}
+      {% macro v_measures(s) %}{% if s.measures %}<a href="#masuri-{{ s.country }}">{{ s.measures | length }}</a> {% if s.measures_after_directive is not none %} ({{ s.measures_after_directive }}){% endif %}{% if s.measures_undated %} <span class="muted" title="măsuri fără data publicării în EUR-Lex">· {{ s.measures_undated }} fără dată</span>{% endif %}{% else %}0{% endif %}{% endmacro %}
+      {% macro v_sources(s) %}{% for x in s.sources %}<a href="{{ x.url }}" title="{{ x.label }}" aria-label="[{{ loop.index }}] {{ x.label }}">[{{ loop.index }}]</a> {% endfor %}{% endmacro %}
       <div class="table-wrap">
       <table class="states">
         <thead>
@@ -397,7 +403,7 @@
             <th scope="col">Stadiu CE</th>
             <th scope="col">Data deciziei</th>
             <th scope="col">Procedură</th>
-            <th scope="col" class="num">Măsuri notificate<br><span class="th-sub">total{% set anchor = d.signed or d.in_force %}{% if anchor and d.main_deadline and anchor <= d.main_deadline %} (publicate de la {{ anchor | date_short }}){% endif %}</span></th>
+            <th scope="col" class="num">Măsuri notificate<br><span class="th-sub">total{% if since %} (publicate de la {{ anchor | date_short }}){% endif %}</span></th>
             <th scope="col">Surse</th>
           </tr>
         </thead>
@@ -405,16 +411,30 @@
           {% for s in statuses %}
           <tr{% if s.country == "RO" %} class="is-ro"{% endif %}>
             <th scope="row">{{ s.name_ro }}</th>
-            <td><span class="cell-label">Stadiu CE</span><span class="cell-value">{{ pill(s.stage, s.stage_label_ro) }}</span></td>
-            <td><span class="cell-label">Data deciziei</span><span class="cell-value">{{ s.stage_date | date_short }}</span></td>
-            <td><span class="cell-label">Procedură</span><span class="cell-value">{% for c in s.cases %}{{ c.number }} <span class="muted">({{ kinds[c.kind] }}{% if not c.active %}, închisă{% endif %})</span>{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}</span></td>
-            <td class="num"><span class="cell-label">Măsuri notificate: total{% if anchor and d.main_deadline and anchor <= d.main_deadline %} (publicate de la {{ anchor | date_short }}){% endif %}</span><span class="cell-value">{% if s.measures %}<a href="#masuri-{{ s.country }}">{{ s.measures | length }}</a> {% if s.measures_after_directive is not none %} ({{ s.measures_after_directive }}){% endif %}{% if s.measures_undated %} <span class="muted" title="măsuri fără data publicării în EUR-Lex">· {{ s.measures_undated }} fără dată</span>{% endif %}{% else %}0{% endif %}</span></td>
-            <td class="src-cell"><span class="cell-label">Surse</span><span class="cell-value">{% for x in s.sources %}<a href="{{ x.url }}" title="{{ x.label }}" aria-label="[{{ loop.index }}] {{ x.label }}">[{{ loop.index }}]</a> {% endfor %}</span></td>
+            <td>{{ pill(s.stage, s.stage_label_ro) }}</td>
+            <td>{{ s.stage_date | date_short }}</td>
+            <td>{{ v_cases(s) }}</td>
+            <td class="num">{{ v_measures(s) }}</td>
+            <td class="src-cell">{{ v_sources(s) }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
       </div>
+      <ol class="states-list" role="list" aria-label="Tabel pe state, de citat">
+        {% for s in statuses %}
+        <li{% if s.country == "RO" %} class="is-ro"{% endif %}>
+          <h3>{{ s.name_ro }}</h3>
+          <dl>
+            <div><dt>Stadiu CE</dt><dd>{{ pill(s.stage, s.stage_label_ro) }}</dd></div>
+            <div><dt>Data deciziei</dt><dd>{{ s.stage_date | date_short }}</dd></div>
+            <div><dt>Procedură</dt><dd>{{ v_cases(s) }}</dd></div>
+            <div><dt>Măsuri notificate: total{% if since %} (publicate de la {{ anchor | date_short }}){% endif %}</dt><dd>{{ v_measures(s) }}</dd></div>
+            <div><dt>Surse</dt><dd>{{ v_sources(s) }}</dd></div>
+          </dl>
+        </li>
+        {% endfor %}
+      </ol>
       <p class="note">[1] pagina EUR-Lex a măsurilor naționale; [2] registrul Comisiei filtrat pe această directivă; [3] și următoarele: comunicatele Comisiei, documentele Curții de Justiție și ale altor proceduri, acolo unde există (numele fiecărei surse apare la trecerea cursorului și este citit de cititoarele de ecran). Date deschise (CC BY 4.0): <a href="{{ root }}date/{{ d.celex }}.csv">CSV</a> · <a href="{{ root }}date/{{ d.celex }}.json">JSON</a></p>
     </details>
 </section>

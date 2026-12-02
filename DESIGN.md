@@ -228,7 +228,7 @@ Textul de pe o culoare de stadiu se alege pentru fiecare stadiu (`--st-ink`, `--
 
 ## Typography
 
-**Fontul titlurilor / al textului / al etichetelor:** un singur font, stiva UI a sistemului (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Pe site nu se încarcă niciun font web. Textul curent are 16px / 1.55. Imaginile de distribuit (`static/infografic.css`) sunt singura excepție: includ Inter (`static/inter.woff2`, SIL OFL 1.1), ca PNG-urile pe care rularea zilnică le randează pe Linux să arate ca cele randate pe un Mac.
+**Fontul titlurilor / al textului / al etichetelor:** un singur font, stiva UI a sistemului (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Pe site nu se încarcă niciun font web. Textul curent are 16px / 1.55. Imaginile de distribuit (`static/infografic.css`) sunt singura excepție: includ Inter (`static/inter.woff2`) pentru text și Libre Baskerville Bold, redenumit „Stadiu Titluri” (`static/stadiu-titluri.woff2`), pentru titluri, ambele SIL OFL 1.1, ca PNG-urile pe care rularea zilnică le randează pe Linux să arate ca cele randate pe un Mac (D-009, varianta B).
 
 **Character:** un font de document, strâns sus (spațiere negativă între litere la mărimile mari) și simplu mai jos. Ierarhia vine din grosime (între 650 și 720 pentru accent, 400 pentru text) și din cifrele tabulare, nu dintr-o a doua familie. Numerele care se aliniază sau se compară folosesc `tabular-nums`.
 
@@ -351,7 +351,7 @@ Silueta caracteristică este cartograma: 27 de pătrate egale pe o grilă 7x7, a
 - **Don't** adăuga umbre, străluciri, estompări, degradeuri sau dungi laterale colorate.
 - **Don't** repeta cele șapte stadii sau cele 27 de state într-un al doilea control pe aceeași pagină.
 - **Don't** construi casete KPI deasupra unei bare de filtre, deasupra unui tabel.
-- **Don't** introduce pe site un al doilea font sau un font web (Inter, inclus în imaginile de distribuit, este singura excepție).
+- **Don't** introduce pe site un al doilea font sau un font web (Inter și „Stadiu Titluri”, incluse în imaginile de distribuit, sunt singura excepție).
 - **Don't** spune despre o directivă „transpus”; arată „notificat conform EUR-Lex” și stadiul Comisiei.
 
 ### Datorii și defecte pe care le poartă construirea (nefixate ca reguli)

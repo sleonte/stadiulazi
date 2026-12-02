@@ -65,7 +65,7 @@
       {# Vederea implicită a registrului arată toate directivele cu procedură deschisă, oricare le-ar fi termenul; cifra
          panoului le lasă deoparte pe cele cu termenul neîmplinit. Numărul apare în legătură numai când cele două coincid. #}
       {% if ro_open == ro_state.open and ro_state.open > 1 %}<a href="{{ root }}registru/">Cele {{ ro_state.open }}, cu sursele</a>{% else %}<a href="{{ root }}registru/?ro=toate">Toate directivele, cu sursele</a>{% endif %}
-      <a href="#romania-ue">Compară cu restul UE</a>
+      <a href="#h-eu">Compară cu restul UE</a>
       <a href="{{ root }}metodologie/#comparatie">Vezi metodologia</a>
     </div>
   </aside>
@@ -97,6 +97,7 @@
       {% if state_page %}<a class="section-link" href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% else %}<a class="section-link" href="{{ root }}registru/?ro=open">Directivele cu procedură deschisă</a>{% endif %}
     </section>
     <section class="feed-panel" id="h-next" aria-labelledby="termene-title" tabindex="-1">
+      <span id="termene"></span>{# adresa veche, /#termene #}
       <h3 id="termene-title">Termene apropiate</h3>
       {% if deadlines %}
       <ul>
@@ -136,21 +137,6 @@
     </section>
   </div>
 </div>
-
-<section class="further" id="explorer" aria-labelledby="exploreaza-title">
-  <div>
-    <h2 id="exploreaza-title">Explorează datele</h2>
-    <p>{{ n | cate("directivă", "directive") }} în registru, cu stadiul fiecărui stat și sursele oficiale.</p>
-    {% if regs %}<p>Regulamentele se aplică direct, fără transpunere, și au paginile lor. Urmărim separat {{ regs.total | cate("regulament", "regulamente") }}; {{ regs.open }} au proceduri deschise, {{ regs.ro_open }} cu România printre state. <a href="{{ root }}date/regulamente.csv">CSV regulamente</a></p>{% endif %}
-    <a class="section-link" href="{{ root }}registru/?ro=toate">Deschide registrul complet</a>
-  </div>
-  <ul>
-    {% if regs %}<li><a href="{{ root }}regulamente/">Regulamente</a></li>{% endif %}
-    {% if sanctions %}<li><a href="{{ root }}sanctiuni/">Sancțiuni</a></li>{% endif %}
-    <li><a href="{{ root }}infografice/">Infografice</a></li>
-    <li><a href="{{ root }}presa/">Pentru presă</a></li>
-  </ul>
-</section>
 
 <section class="eu-compare" aria-labelledby="h-eu">
   <h2 id="h-eu" tabindex="-1">România printre cele 27 de state</h2>
@@ -210,7 +196,22 @@
       {% endfor %}
     </ol>
   </div>
-  <p class="src-line">România prima, apoi celelalte state în ordinea protocolară a UE.{% if sanctions %} Ce a decis Curtea că trebuie să plătească România: <a href="{{ root }}sanctiuni/">Sancțiuni ({{ sanctions.total | eur }} sume forfetare)</a>.{% endif %} Cum comparăm: <a href="{{ root }}metodologie/#comparatie">metodologia</a>.</p>
+  <p class="src-line">România prima, apoi celelalte state în ordinea protocolară a UE.{% if sanctions %} Ce a decis Curtea că trebuie să plătească România: <a href="{{ root }}sanctiuni/">Sancțiuni ({{ sanctions.total | eur }} sume forfetare)</a>.{% endif %} Cum comparăm: <a href="{{ root }}metodologie/#comparatie">metodologia</a>. <a href="{{ root }}date/toate.csv">Descarcă exportul public CSV</a></p>
+</section>
+
+<section class="further" id="explorer" aria-labelledby="exploreaza-title">
+  <div>
+    <h2 id="exploreaza-title">Explorează datele</h2>
+    <p>{{ n | cate("directivă", "directive") }} în registru, cu stadiul fiecărui stat și sursele oficiale.</p>
+    {% if regs %}<p>Regulamentele se aplică direct, fără transpunere, și au paginile lor. Urmărim separat {{ regs.total | cate("regulament", "regulamente") }}; {{ regs.open }} au proceduri deschise, {{ regs.ro_open }} cu România printre state. <a href="{{ root }}date/regulamente.csv">CSV regulamente</a></p>{% endif %}
+    <a class="section-link" href="{{ root }}registru/?ro=toate">Deschide registrul complet</a>
+  </div>
+  <ul>
+    {% if regs %}<li><a href="{{ root }}regulamente/">Regulamente</a></li>{% endif %}
+    {% if sanctions %}<li><a href="{{ root }}sanctiuni/">Sancțiuni</a></li>{% endif %}
+    <li><a href="{{ root }}infografice/">Infografice</a></li>
+    <li><a href="{{ root }}presa/">Pentru presă</a></li>
+  </ul>
 </section>
 {% endblock %}
 

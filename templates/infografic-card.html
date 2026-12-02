@@ -1,12 +1,13 @@
 {% extends "_infografic.html" %}
+{% block board_class %} card{% if dense %} dense{% endif %}{% endblock %}
 {% block title %}{{ d.short_name_ro }}: unde este România{% endblock %}
 {% block body %}
 <div class="card-grid">
   <div>
-    <p class="note">Directiva {{ d.number }} · {% if d.main_deadline %}termen {{ d.main_deadline | date_ro }}{% else %}fără dată de transpunere în EUR-Lex{% endif %}</p>
-    <h1 style="margin-top:8px;font-size:{{ title_px }}px;overflow-wrap:anywhere">{{ card_title }}</h1>
-    <p style="margin:20px 0 0;font-size:24px">România: <span class="pill st-{{ ro.stage.value }}" style="white-space:normal;max-width:100%">{{ ro.stage_label_ro }}</span></p>
-    <p class="note" style="margin-top:8px">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>
+    <h1 style="font-size:{{ title_px }}px" data-sizes="{{ title_sizes | join(' ') }}">{{ card_title }}</h1>
+    <p class="act">Directiva {{ d.number }} · {% if d.main_deadline %}termen {{ d.main_deadline | date_ro }}{% else %}fără dată de transpunere în EUR-Lex{% endif %}</p>
+    <p class="ro-status">România: <span class="pill st-{{ ro.stage.value }}">{{ ro.stage_label_ro }}</span></p>
+    <p class="peer">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>
   </div>
   <ol class="groups" aria-label="Cele 27 de state, grupate după stadiu; România prima în grupul ei">
     {% for st, label, members in groups %}

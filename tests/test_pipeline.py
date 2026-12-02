@@ -1550,11 +1550,11 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
     # au un rând de sursă (celelalte descriu site-ul însuși).
     anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
-    assert len(anchors) == 14 and all(f'<h2 id="{a}">' in html for a in anchors)
+    assert len(anchors) == 14 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
-        section = html.split(f'<h2 id="{a}">', 1)[1].split("</section>", 1)[0]
+        section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> \((preluat|verificat) la \d\d\.\d\d\.\d{4}\)', section), a
-    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu">', 1)[1].split("<h3>", 1)[0]
+    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu" tabindex="-1">', 1)[1].split("<h3>", 1)[0]
     # România față de majoritate: cele trei numere ale primei pagini într-o propoziție care se citește fără script.
     cmp = build.home_context([report], {})["compare_counts"]
     assert ctx["compare_counts"] == cmp and sum(cmp.values()) == 1
@@ -1810,20 +1810,22 @@ def test_english_title_filed_as_romanian_is_marked_english():
 
 def test_card_title_size_steps_down_with_length():
     from pipeline.build import CARD_TITLE_SIZES, card_title_px
-    sizes = [card_title_px(" ".join(["cuvânt"] * n)) for n in range(2, 80, 2)]  # cuvinte, așa cum le rupe browserul pe rânduri
+    sizes = [card_title_px(" ".join(["cuvânt"] * n), 160) for n in range(2, 80, 2)]  # cuvinte, așa cum le rupe browserul pe rânduri
     assert sizes[0] == CARD_TITLE_SIZES[0]
     assert sizes == sorted(sizes, reverse=True)
     assert sizes[-1] == CARD_TITLE_SIZES[-1]  # cam 550 de caractere: cea mai mică mărime
 
 
-def test_card_title_leaves_room_for_a_long_stage_pill():
-    # Eticheta de sancționare ia un al treilea rând sub titlu: titlul primește un buget mai mic, celelalte nu.
-    from pipeline.build import CARD_TITLE_HEIGHT, REG_CARD_TITLE_HEIGHT, card_title_height
+def test_card_title_budget_follows_the_lines_under_the_title():
+    # Bugetul titlului este ce lasă rândurile de sub el pe acel card: o etichetă de stadiu sau o notă mai
+    # lungă îl micșorează, un subsol pe un singur rând îl mărește.
+    from pipeline.build import card_title_budget
     from pipeline.models import STAGE_LABEL_RO
-    for st, label in STAGE_LABEL_RO.items():
-        h = card_title_height(CARD_TITLE_HEIGHT, label)
-        assert h == (CARD_TITLE_HEIGHT - 34 if st == Stage.fines else CARD_TITLE_HEIGHT), st
-    assert card_title_height(REG_CARD_TITLE_HEIGHT, STAGE_LABEL_RO[Stage.fines]) < REG_CARD_TITLE_HEIGHT
+    act, peer = "Directiva 2023/2225 · termen 20 noiembrie 2025", "încă 15 state în aceeași situație"
+    referred = card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", peer)
+    assert card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.fines]}", peer) < referred
+    assert card_title_budget(2, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", "decizia Comisiei din 1 octombrie 2026 · " + peer) < referred
+    assert card_title_budget(1, act, f"România: {STAGE_LABEL_RO[Stage.referred]}", peer) > referred
 
 
 def test_qualifier_without_reference_reported_only_when_lost():
@@ -2614,9 +2616,6 @@ def test_regulation_cards_and_open_data(raw, tmp_path, monkeypatch):
     # Codurile și booleenii publicați sunt românești (open_data.CODE_RO, da/nu).
     cells = {c for line in (*rows[1:], *terms[1:]) for c in next(csv.reader([line]))}
     assert {"True", "False", "regulation", "implementing", "due_no_action"}.isdisjoint(cells) and "fara_procedura_deschisa" in cells
-    long = "Autorizarea " + ", ".join(f"a substanței nona-{i},6-dien-1-olului" for i in range(60))
-    cut = build.card_title_text(long)
-    assert cut.endswith(" …") and len(cut) < 400 and build.card_title_text("Piețele criptoactivelor") == "Piețele criptoactivelor"
 
 
 def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatch):
@@ -3907,3 +3906,16 @@ def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, 
     q = re.search(r'data-q="([^"]*)"', register).group(1)
     assert "nis 2" in q and "nis2" in q
     assert "<title>Transpunerea directivelor UE în România – Stadiu la zi</title>" in register
+
+
+def test_card_page_keeps_the_layout_chosen_at_render(tmp_path):
+    # Pagina cardului (arătată pe site într-un cadru) primește așezarea măsurată la randare, ca PNG-ul.
+    from pipeline.images import _keep_fit
+    page = tmp_path / "infografic.html"
+    page.write_text('<div class="board card dense" role="img"><h1 style="font-size:16px" data-sizes="54 46" lang="en">A &amp; B</h1></div>')
+    _keep_fit(page, {"board": "board card dense wide", "px": 28, "text": "A & B <x> …"})
+    assert page.read_text() == ('<div class="board card dense wide" role="img"><h1 style="font-size:28px" data-sizes="54 46" lang="en">'
+                                "A &amp; B &lt;x&gt; …</h1></div>")
+    page.write_text("<div class=\"board\"></div>")
+    with pytest.raises(ValueError):
+        _keep_fit(page, {"board": "board card", "px": 28, "text": "x"})

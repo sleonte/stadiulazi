@@ -1,16 +1,17 @@
 {% extends "_infografic.html" %}
+{% block board_class %} card{% if dense %} dense{% endif %}{% endblock %}
 {% block title %}{{ g.short_name_ro }}: regulamentul și statele membre{% endblock %}
 {% block body %}
 <div class="card-grid">
   <div>
-    <p class="note">{% if g.title_in_english and not g.official_ro.startswith("Regulamentul") %}<span lang="en">{{ g.official_ro }}</span>{% else %}{{ g.official_ro }}{% endif %}{% if next_deadline %} · următorul termen {{ next_deadline | date_ro }}{% endif %}</p>
-    <h1 style="margin-top:8px;font-size:{{ title_px }}px;overflow-wrap:anywhere"{% if g.title_in_english %} lang="en"{% endif %}>{{ card_title }}</h1>
+    <h1 style="font-size:{{ title_px }}px" data-sizes="{{ title_sizes | join(' ') }}"{% if g.title_in_english %} lang="en"{% endif %}>{{ card_title }}</h1>
+    <p class="act">{% if g.title_in_english and not g.official_ro.startswith("Regulamentul") %}<span lang="en">{{ g.official_ro }}</span>{% else %}{{ g.official_ro }}{% endif %}{% if next_deadline %} · următorul termen {{ next_deadline | date_ro }}{% endif %}</p>
     {% if any_status %}
-    <p style="margin:20px 0 0;font-size:24px">România: <span class="pill st-{{ ro.stage.value }}" style="white-space:normal;max-width:100%">{{ ro.stage_label_ro }}</span></p>
-    <p class="note" style="margin-top:8px">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>
+    <p class="ro-status">România: <span class="pill st-{{ ro.stage.value }}">{{ ro.stage_label_ro }}</span></p>
+    <p class="peer">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>
     {% else %}
-    <p style="margin:20px 0 0;font-size:24px">Regulament: se aplică direct, fără transpunere.</p>
-    <p class="note" style="margin-top:8px">{% if r.cases_fetched %}Nicio procedură a Comisiei la {{ r.retrieved | date_ro }}{% elif scanned %}Nicio procedură deschisă a Comisiei la {{ scanned | date_ro }}{% else %}Registrul Comisiei nu a fost încă verificat{% endif %}</p>
+    <p class="ro-status">Regulament: se aplică direct, fără transpunere.</p>
+    <p class="peer">{% if r.cases_fetched %}Nicio procedură a Comisiei la {{ r.retrieved | date_ro }}{% elif scanned %}Nicio procedură deschisă a Comisiei la {{ scanned | date_ro }}{% else %}Registrul Comisiei nu a fost încă verificat{% endif %}</p>
     {% endif %}
   </div>
   {% if any_status %}
@@ -27,7 +28,7 @@
     {% for t in shown_deadlines %}
     <li><p><b>{{ t.date | date_short }}</b><span>{% if t.at_latest %}cel târziu · {% endif %}{% if t.at_earliest %}cel mai devreme · {% endif %}{{ refs[t.date] | join(", ") if refs[t.date] else "EUR-Lex nu indică articolul" }}</span></p></li>
     {% endfor %}
-    {% if more_deadlines %}<li><p class="note" style="display:block">în total {{ g.deadlines | length | cate("termen", "termene") }} în EUR-Lex</p></li>{% endif %}
+    {% if more_deadlines %}<li><p class="peer" style="display:block;margin:0">în total {{ g.deadlines | length | cate("termen", "termene") }} în EUR-Lex</p></li>{% endif %}
   </ol>
   {% endif %}
 </div>

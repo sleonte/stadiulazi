@@ -38,5 +38,10 @@ Logotipul (templates/_logo-complet.svg, templates/_logo-compact.svg) și pictogr
 (favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, logo-card.svg,
 logo-mono.svg, semn-mono.svg) folosesc contururile
 literelor din fontul Libre Baskerville Bold, versiunea 2.005, © 2012 The Libre Baskerville Project
-Authors, licențiat sub SIL Open Font License 1.1, vezi static/librebaskerville-LICENSE.txt. Site-ul
-nu include fontul; desenul conține numai contururile literelor numelui.
+Authors, licențiat sub SIL Open Font License 1.1, vezi static/librebaskerville-LICENSE.txt.
+Paginile site-ului nu includ fontul; desenul conține numai contururile literelor numelui.
+
+Titlurile imaginilor de distribuit folosesc static/stadiu-titluri.woff2: același font, Libre
+Baskerville Bold 2.005, convertit în WOFF2 și redenumit „Stadiu Titluri”, fiindcă „Libre
+Baskerville” este un nume rezervat al fontului (Reserved Font Name). Glifele nu sunt schimbate;
+licența rămâne SIL Open Font License 1.1, vezi static/librebaskerville-LICENSE.txt.

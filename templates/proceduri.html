@@ -76,7 +76,7 @@
   {% for year, items in groups %}
   <section class="case-year" data-year="{{ year }}" aria-labelledby="an-{{ year }}">
     <h2 class="case-year-h" id="an-{{ year }}">{{ year }} <span>· {{ items | length | cate("procedură", "proceduri") }}<span data-shown hidden></span></span></h2>
-    <ul class="case-items">
+    <ul class="case-items" role="list">
       {% for r in items %}
       <li data-q="{{ r.search }}" data-stage="{{ r.stage.value }}" data-kind="{{ r.kind.value }}" data-year="{{ r.year }}" data-dg="{{ r.dg }}"{% if r.active %} class="is-open"{% endif %}>
         <details class="case">
