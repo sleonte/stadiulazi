@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="{{ root }}static/infografic.css?v={{ v }}">
 </head>
 <body>
-<div class="board" style="width:{{ w }}px;height:{{ h }}px">
+<div class="board{% block board_class %}{% endblock %}" style="width:{{ w }}px;height:{{ h }}px">
 {% import "_logo.html" as logo %}
-<header class="ib-strip"><span class="ib-brand">{{ logo.band(site_name) }}<span>{{ site_descriptor }}</span></span>{% set page_path = page_path | default("") %}<a href="{{ site_url }}/{{ page_path }}">{{ page_path | site_address }}</a></header>
+{% set page_path = page_path | default("") %}
+<header class="masthead"><div class="ib-brand">{{ logo.band(site_name) }}<span>{{ site_descriptor }}</span></div><div class="ib-edition"><time datetime="{{ retrieved.isoformat() }}">Date la {{ retrieved | date_ro }}.</time><a href="{{ site_url }}/{{ page_path }}">{{ page_path | site_address }}</a></div></header>
 <div class="ib-body">
 {% block body %}{% endblock %}
 </div>
-<p class="ib-foot">{% block foot %}{% endblock %} Date la {{ retrieved | date_ro }}.</p>
+<p class="ib-foot">{% block foot %}{% endblock %}</p>
 </div>
 </body>
 </html>

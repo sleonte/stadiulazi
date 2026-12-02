@@ -1818,11 +1818,11 @@ def test_card_title_size_steps_down_with_length():
 
 def test_card_title_leaves_room_for_a_long_stage_pill():
     # Eticheta de sancționare ia un al treilea rând sub titlu: titlul primește un buget mai mic, celelalte nu.
-    from pipeline.build import CARD_TITLE_HEIGHT, REG_CARD_TITLE_HEIGHT, card_title_height
+    from pipeline.build import CARD_TITLE_HEIGHT, PILL_LINE, REG_CARD_TITLE_HEIGHT, card_title_height
     from pipeline.models import STAGE_LABEL_RO
     for st, label in STAGE_LABEL_RO.items():
         h = card_title_height(CARD_TITLE_HEIGHT, label)
-        assert h == (CARD_TITLE_HEIGHT - 34 if st == Stage.fines else CARD_TITLE_HEIGHT), st
+        assert h == (CARD_TITLE_HEIGHT - PILL_LINE if st == Stage.fines else CARD_TITLE_HEIGHT), st
     assert card_title_height(REG_CARD_TITLE_HEIGHT, STAGE_LABEL_RO[Stage.fines]) < REG_CARD_TITLE_HEIGHT
 
 

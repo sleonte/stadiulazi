@@ -54,7 +54,8 @@ OVERFLOW_JS = """async () => {
   const foot = document.querySelector('.ib-foot');
   if (!foot) return false;
   const limit = foot.getBoundingClientRect().top + 1;
-  for (const e of document.querySelectorAll('.ib-body *')) {
+  // Tot ce nu este antet sau subsol: corpul planșelor din _infografic.html, elementele planșei sancțiunilor.
+  for (const e of document.querySelectorAll('.board > :not(.ib-foot):not(.masthead), .board > :not(.ib-foot):not(.masthead) *')) {
     const r = e.getBoundingClientRect();
     if (r.height && r.bottom > limit) return true;
   }

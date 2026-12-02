@@ -1020,11 +1020,11 @@ def infographic_context(ctx: dict) -> dict:
 # Titlul cardului: numele întreg al directivei, deci mărimea urmează lungimea lui: cea mai mare mărime ale
 # cărei rânduri estimate încap în coloana din stânga; tăiat la un cuvânt numai când nu încape nici la cea mai
 # mică mărime. Verificat prin generarea fiecărui card: construirea eșuează dacă vreo planșă depășește marginile.
-CARD_TITLE_SIZES = (42, 34, 30, 26, 23, 20, 18, 16)
-# px: coloana din stânga și ce lasă celelalte rânduri ale ei în stadiul sesizării: 441.4 px de coloană minus
-# nota din antet (53.2), golurile (36), rândul etichetei stadiului și o notă datată pe două rânduri
-# (71.2 + 53.2), măsurate.
-CARD_TITLE_WIDTH, CARD_TITLE_HEIGHT = 370, 227
+CARD_TITLE_SIZES = (54, 46, 40, 36, 32, 28, 24, 20, 18, 16)
+# px: coloana din stânga (430 px, D-009 B) și ce lasă celelalte rânduri ale ei: corpul cardului minus rândul
+# directivei, eticheta stadiului și nota datată; reglat la 2026-12-02 prin generarea fiecărui card și măsurarea
+# coloanei (niciunul nu depășea, cel mai strâns mai avea cam 20 px liberi).
+CARD_TITLE_WIDTH, CARD_TITLE_HEIGHT = 430, 136
 
 
 def _card_lines(name: str, px: int) -> int:
@@ -1047,14 +1047,14 @@ def _card_lines(name: str, px: int) -> int:
 CARD_TITLE_MIN_PX = 20
 # Coloana din stânga a cardului de regulament mai ține și numele oficial cu termenul următor (până la trei
 # rânduri) și două rânduri despre registrul Comisiei: pentru titlu rămâne mai puțină înălțime.
-REG_CARD_TITLE_HEIGHT = 190
+REG_CARD_TITLE_HEIGHT = 165
 
 
-# Eticheta stadiului României stă sub titlu, la 24px. Bugetele de mai sus lasă loc etichetei sesizării
+# Eticheta stadiului României stă sub titlu, la 28px. Bugetele de mai sus lasă loc etichetei sesizării
 # ("Sesizarea Curții de Justiție"); o etichetă care ocupă mai multe rânduri (stadiul de sancționare,
 # art. 260 alin. (2)) își ia rândurile în plus din titlu, așa că o schimbare de stadiu nu face niciodată
 # ca verificarea de depășire din construire să oprească rularea.
-PILL_PX, PILL_LINE = 24, 34  # un rând al etichetei are 33.6 px (24px x 1.4), măsurat
+PILL_PX, PILL_LINE = 28, 33  # un rând al etichetei are 32.5 px (28px x 1.16)
 
 
 def card_title_height(base: int, stage_label: str) -> int:
@@ -1068,20 +1068,37 @@ def card_title_text(name: str, height: int = CARD_TITLE_HEIGHT, min_px: int = CA
     """Un nume prea lung pentru card chiar și la min_px (unele regulamente de punere în aplicare enumeră
     zeci de substanțe, 32023R0605; cardul unei directive coboară întâi până la 16px) se taie la un cuvânt,
     cu "…": pagina îl are întreg."""
-    if _card_lines(name, min_px) * 1.08 * min_px <= height:
+    if _card_lines(name, min_px) * 1.06 * min_px <= height:
         return name
     words = name.split()
-    while words and _card_lines(" ".join(words) + " …", min_px) * 1.08 * min_px > height:
+    while words and _card_lines(" ".join(words) + " …", min_px) * 1.06 * min_px > height:
         words.pop()
     return " ".join(words).rstrip(",;:") + " …"
 
 
 def card_title_px(name: str, height: int = CARD_TITLE_HEIGHT) -> int:
-    # Inter cu grosimea 720: 0.49-0.53 em pe caracter, măsurat; _card_lines socotește 0.56 pentru literele late.
+    # Stadiu Titluri (Libre Baskerville Bold), cu spațierea -0.035em: 0.44-0.59 em pe caracter la numele
+    # directivelor, mediana 0.49, măsurat; _card_lines socotește 0.56 pentru literele late.
     for px in CARD_TITLE_SIZES:
-        if _card_lines(name, px) * 1.08 * px <= height:
+        if _card_lines(name, px) * 1.06 * px <= height:
             return px
     return CARD_TITLE_SIZES[-1]
+
+
+# Coloana din dreapta a cardului (cele 27 pe grupe, D-009 B): un rând de grupă are eticheta în 176 px (cam 13
+# caractere pe rând, la 24px) și pătratele de 40x34 px, câte 8 pe rând. Când grupele estimate nu încap în înălțimea
+# corpului, cardul trece la varianta densă (pătrate de 36x28, câte 10 pe rând); verificarea de depășire de la
+# randare rămâne plasa de siguranță.
+CARD_GROUPS_HEIGHT = 360
+
+
+def card_dense(groups: list) -> bool:
+    height = 0
+    for _, label, members in groups:
+        label_lines = -(-len(label) // 13)
+        tile_rows = -(-len(members) // 8)
+        height += max(label_lines * 28, tile_rows * 42 + 2) + 17
+    return height > CARD_GROUPS_HEIGHT
 
 
 def card_context(report: DirectiveReport) -> dict:
@@ -1100,7 +1117,8 @@ def card_context(report: DirectiveReport) -> dict:
         "title_px": card_title_px(title, height),
         "page_path": f"directiva/{report.directive.celex}/",
         "peers": len(by_stage[ro.stage]) - 1,
-        "groups": [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage],
+        "groups": (groups := [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage]),
+        "dense": card_dense(groups),
     }
 
 
@@ -2632,8 +2650,8 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
         **ctx, "w": 1200, "h": 630, "retrieved": report.retrieved,
         "card_title": title, "title_px": card_title_px(title, height),
         "page_path": f"regulament/{g.celex}/", "peers": len(by_stage[ro.stage]) - 1,
-        "groups": [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage],
-        "next_deadline": upcoming[0].date if upcoming else None, "scanned": report.scanned,
+        "groups": (groups := [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage]),
+        "dense": card_dense(groups), "next_deadline": upcoming[0].date if upcoming else None, "scanned": report.scanned,
         "shown_deadlines": shown, "more_deadlines": len(g.deadlines) - len(shown),
     }
 

@@ -2,7 +2,7 @@
 {% block title %}Infografic 3: cele șapte stadii{% endblock %}
 {% block body %}
 <h1>Cele șapte stadii ale unei directive</h1>
-<p class="lead" style="font-size:22px;max-width:none">Ce înseamnă fiecare stadiu și la câte dintre cele {{ n | cate("directivă urmărită", "directive urmărite") }} se află România.</p>
+<p class="lead" style="font-size:24px">Ce înseamnă fiecare stadiu și la câte dintre cele {{ n | cate("directivă urmărită", "directive urmărite") }} se află România.</p>
 <ol class="steps">
   {% for st, label, count in band %}
   {% if st.value == "formal_notice" %}<li class="gap">Procedura Comisiei, de la primul pas la Curte</li>{% endif %}
