@@ -366,7 +366,9 @@ a { color: var(--accent); }
   .home .feed-source, .snapshot-links a, .resources ul a { min-height: 44px; min-inline-size: 44px; }
   .home .section-link, .footer-row > a { display: inline-flex; align-items: center; min-height: 44px; }
   .further li a { min-height: 44px; align-items: center; }
-  .feed-row div > a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: .6rem; margin-block: -.6rem; }
+  /* Bloc, nu inline-block: rândul e aliniat la linia de bază, iar un inline-block o are pe ultimul lui rând, așa că
+     WebKit urca titlurile lungi peste rândul de deasupra (văzut pe iPhone). Un bloc o are pe primul rând. */
+  .feed-row div > a { display: block; box-sizing: border-box; min-height: 44px; padding-block: .6rem; margin-block: -.6rem; }
   .home .lead-source { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
   .wordmark { min-height: 44px; }
 }
