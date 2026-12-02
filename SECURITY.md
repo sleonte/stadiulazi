@@ -14,7 +14,7 @@ Ce acoperă:
   la jobul de publicare sau permite altcuiva decât celui care întreține proiectul să facă push pe `main` sau pe `data`.
 
 Nu sunt probleme de securitate: o situație, o dată sau un citat greșit pe site. Acestea sunt corecturi de fapt; deschideți
-un issue obișnuit, cu sursa oficială care arată valoarea corectă.
+un issue cu formularul „Corectură de fapt”, cu sursa oficială care arată valoarea corectă.
 
 ## Cum este protejat proiectul
 
