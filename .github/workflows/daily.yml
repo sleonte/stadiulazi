@@ -11,10 +11,8 @@
 # Variabilele repo-ului: CLOUDFLARE_ACCOUNT_ID, CF_PAGES_PROJECT, R2_BUCKET.
 # Secrete: CF_PAGES_TOKEN (Cloudflare Pages: Edit); R2_ACCESS_KEY_ID și R2_SECRET_ACCESS_KEY, cheile S3
 # ale unui token API R2 cu Object Read & Write numai pe R2_BUCKET (un asemenea token este refuzat de API-ul
-# Cloudflare pe care îl folosește wrangler, 403 la 2026-10-31, dar merge pe endpoint-ul S3 al R2). Cât timp
-# repo-ul este privat pe GitHub Free, ele sunt secrete ale repo-ului (mediile cer un plan plătit pentru
-# repo-urile private). Când devine public: se mută într-un mediu `production` limitat la main și se
-# adaugă `environment: production` la joburile deploy și archive.
+# Cloudflare pe care îl folosește wrangler, 403 la 2026-10-31, dar merge pe endpoint-ul S3 al R2). Secretele
+# stau în mediul `production`, limitat la main; în acest workflow îl folosesc numai joburile deploy și archive.
 # Ramura `data` trebuie să existe înaintea primei rulări, ca ramură orfană, fără .gitignore.
 name: daily
 
@@ -208,6 +206,7 @@ jobs:
     name: Publică site-ul
     needs: build
     if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-24.04
     # Un singur job publică odată pe Pages, acesta sau cel din publica.yml; `queue: max` le ține pe toate la
     # coadă (cu `single`, implicit, GitHub ar anula unul aflat în așteptare).
@@ -252,6 +251,7 @@ jobs:
     name: Arhivează datele brute
     needs: build
     if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -282,8 +282,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      # Face push pe ramura `data`. De `main` îl va ține departe regula ramurii (PR obligatoriu), pusă odată cu
-      # publicarea repo-ului: pe un repo privat, pe GitHub Free, regulile nu se aplică, deci azi nu există.
+      # Face push pe ramura `data`. De `main` îl ține departe regula ramurii (PR obligatoriu).
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

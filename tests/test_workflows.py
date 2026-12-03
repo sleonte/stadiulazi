@@ -34,6 +34,16 @@ def test_publica_deploys_only_from_main():
     assert "github.run_id" in publica["concurrency"]["group"]  # pe main, nicio rulare nu o anulează pe alta
 
 
+def test_secrets_only_in_production_environment():
+    # Orice job care citește un secret rulează în mediul `production`, numai pe main.
+    for name in ("daily.yml", "publica.yml"):
+        workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text())
+        for job_id, job in workflow["jobs"].items():
+            if "secrets." in yaml.safe_dump(job):
+                assert job.get("environment") == "production", (name, job_id)
+                assert "refs/heads/main" in job["if"], (name, job_id)
+
+
 # scripts/ultima_publicare.sh cu `gh` și `curl` simulate: fiecare cerere este căutată într-o listă de (regex,
 # răspuns); răspunsul None înseamnă o eroare. --jq se aplică cu jq, ca la gh.
 FAKE = r'''#!/usr/bin/env python3
