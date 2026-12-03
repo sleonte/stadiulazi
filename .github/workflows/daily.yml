@@ -108,6 +108,7 @@ jobs:
       day: ${{ steps.day.outputs.day }}
       alert: ${{ steps.day.outputs.alert }}
       arhiva: ${{ steps.version.outputs.arhiva }}
+      data_sha: ${{ steps.stare.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,6 +118,12 @@ jobs:
           ref: data
           path: state
           persist-credentials: false
+      # Commit-ul de pe `data` din care pornește starea. save-state îl compară cu ramura de la momentul
+      # salvării: un push făcut între timp (scripts/legislatie_local.sh) ar fi altfel suprascris fără niciun mesaj.
+      - id: stare
+        run: |
+          sha=$(git -C state rev-parse --verify HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
@@ -164,9 +171,10 @@ jobs:
             '{rulare_date: $rulare, arhiva: $arhiva, cod: $cod, publicare: "daily", rulare: $rulare}' > site/versiune.json
           echo "arhiva=$arhiva" >> "$GITHUB_OUTPUT"
       # site, state și alert doar duc datele la joburile de mai jos, care pe main le păstrează în altă parte
-      # (Pages, ramura data, un issue). Se păstrează o zi: "Re-run failed jobs" merge în ziua aceea; după
-      # ea, o rulare nouă preia din nou datele. raw (cam 10 MB pe rulare) rămâne 7 zile: save-state nu
-      # așteaptă încărcarea în R2, deci când aceasta eșuează artefactul este singura copie brută a zilei.
+      # (Pages, ramura data, un issue). Se păstrează o zi: "Re-run failed jobs" merge în ziua aceea, dacă ramura
+      # data nu s-a schimbat de la build (altfel save-state se oprește); după ea, o rulare nouă preia din nou
+      # datele. raw (cam 10 MB pe rulare) rămâne 7 zile: save-state nu așteaptă încărcarea în R2, deci când
+      # aceasta eșuează artefactul este singura copie brută a zilei.
       # Cu 7 zile pentru toate patru, artefactele au umplut cota de stocare a contului, iar rularea din
       # 2026-11-23 a eșuat la încărcare.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -289,6 +297,25 @@ jobs:
         with:
           ref: data
           persist-credentials: true # jobul acesta face push; nu încarcă niciun artefact
+      # Starea nouă a pornit din commit-ul pe care l-a văzut build. Dacă ramura s-a mișcat de atunci (de obicei
+      # un push al scriptului local), salvarea i-ar suprascrie conținutul fără niciun mesaj: jobul se oprește. Reluarea
+      # numai a acestui job compară din nou cu același commit vechi. Recuperarea sigură e o rulare manuală nouă
+      # pe main, fără `scheduled` (trece mereu de due), care construiește din ramura actualizată. O programare
+      # de rezervă ajută numai dacă trece de due: nu și când commit-ul local poartă deja „Datele din <azi>”.
+      - name: Verifică dacă ramura data s-a schimbat după build
+        env:
+          INAINTE: ${{ needs.build.outputs.data_sha }}
+        run: |
+          if ! [[ "$INAINTE" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::build nu a transmis commit-ul ramurii data: '$INAINTE'"
+            exit 1
+          fi
+          acum=$(git rev-parse HEAD)
+          if [ "$acum" != "$INAINTE" ]; then
+            echo "::error::ramura data s-a schimbat după build ($INAINTE -> $acum); starea nu se salvează, ca să nu se piardă commit-ul nou. Pornește manual o rulare nouă a daily.yml pe main, fără scheduled (nu reluarea acestui job)."
+            git log -1 --format="ultimul commit de pe data: %h %s"
+            exit 1
+          fi
       - run: git rm -rq --ignore-unmatch data
       # Starea o face build, care citește date în care nu putem avea încredere: se descarcă în afara acestui
       # checkout (a cărui configurație git trimite la tokenul de push), se acceptă numai un folder data/ cu
@@ -414,6 +441,10 @@ jobs:
               echo "Rularea zilnică a eșuat numai la issue-ul de alertă al zilei sau la pornirea lui publica.yml: site-ul, arhiva brută și starea sunt salvate."
             elif [ "$DEPLOY" = success ]; then
               echo "Rularea zilnică a eșuat după publicarea site-ului: site-ul de azi este publicat, dar arhiva brută sau starea salvată pot lipsi. Fără starea salvată, publica.yml nu poate reconstrui site-ul (un merge ajunge pe site abia la următoarea rulare zilnică reușită)."
+              if [ "$SAVED" = failure ]; then
+                echo
+                echo "Dacă save-state a eșuat fiindcă ramura data s-a schimbat după build (de obicei un push al scripts/legislatie_local.sh), pornește manual o rulare nouă pe main, fără scheduled; reluarea jobului ar eșua din nou."
+              fi
             elif [ "$DEPLOY" = skipped ]; then
               echo "Rularea zilnică a eșuat înainte de publicare; nu s-a publicat nimic, iar ultimul site bun este încă publicat."
             else

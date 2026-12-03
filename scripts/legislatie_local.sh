@@ -35,25 +35,155 @@ cleanup() {
 }
 trap cleanup EXIT
 
-latest_in() {  # cea mai nouă arhivă a portalului dintr-un checkout al ramurii data
+latest_in() {  # cea mai nouă arhivă a portalului dintr-un checkout al ramurii data; gol dacă nu există
+  [ -d "$1/data/raw" ] || return 0
   find "$1/data/raw" -path '*/_registry/legislatie_ro.json' | sort | tail -1
+}
+
+# O rulare zilnică în curs ar suprascrie push-ul la salvarea stării; save-state o oprește atunci (daily.yml), dar
+# ziua trebuie reluată. Înainte de push, scriptul așteaptă ca rulările daily.yml pornite sau în coadă să se
+# termine. Folosește `gh` (contul care vede repo-ul: GH_CONFIG_DIR, dacă e altul decât cel implicit); fără el,
+# doar avertizează. Reduce riscul, nu îl elimină: o rulare poate porni chiar după verificare.
+# Repo-ul întrebat e cel în care se face push (origin), nu cel ales de gh (GH_REPO, GH_HOST sau alt remote ar
+# putea arăta un fork sau altă instanță). Aliasurile SSH (git@github-personal:o/r) se rezolvă cu `ssh -G`. Dacă
+# origin are mai multe destinații de push sau una care nu e pe github.com, verificarea nu se face.
+ssh_hostname() {  # gazdă [utilizator]: numele real al gazdei, după ~/.ssh/config; gol pentru un nume suspect
+  [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || return 0
+  $custom_ssh && return 0  # git folosește altă comandă SSH (alt fișier de configurare, de ex.): nu o putem reproduce
+  local opt=()  # utilizatorul din adresă contează pentru regulile Match din ~/.ssh/config
+  if [ -n "${2:-}" ]; then
+    [[ "$2" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] || return 0
+    opt=(-l "$2")
+  fi
+  ssh -G "${opt[@]+"${opt[@]}"}" "$1" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }' || true
+}
+github_repo_of() {  # o/r pentru o adresă de push pe github.com; gol altfel
+  local url=$1 rest auth host path user
+  case "$url" in
+    https://* | ssh://*)  # [user@]gazdă[:port]/cale; utilizatorul se caută numai înaintea primului /
+      rest=${url#*://}; auth=${rest%%/*}; path=${rest#*/}; [ "$path" != "$rest" ] || return 0
+      host=${auth##*@}; host=${host%%:*}; user=""; [ "$auth" = "${auth#*@}" ] || user=${auth%@*}
+      if [[ "$url" == ssh://* ]]; then host=$(ssh_hostname "$host" "$user"); fi ;;
+    *)  # user@gazdă:cale, cu un singur @ și fără / înaintea primului :
+      auth=${url%%:*}; [ "$auth" != "$url" ] || return 0
+      [[ "$auth" =~ ^[^@/]+@[^@/]+$ ]] || return 0
+      path=${url#*:}; host=$(ssh_hostname "${auth#*@}" "${auth%@*}") ;;
+  esac
+  host=$(printf '%s' "$host" | LC_ALL=C tr '[:upper:]' '[:lower:]')  # numele de gazdă nu țin cont de majuscule
+  [ "$host" = github.com ] || return 0
+  path=${path%/}; path=${path%.git}
+  if [[ "$path" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then echo "$path"; fi
+}
+gh_repo=""  # se află după crearea worktree-ului din care se face push
+custom_ssh=false
+daily_active() {  # numărul de rulări daily.yml neterminate pe main; gol dacă gh nu poate răspunde
+  local n status failed=false
+  # Filtrul de stare se aplică pe server, înaintea limitei: o rulare veche reluată nu se pierde printre cele încheiate.
+  # Ordinea urmează ciclul de viață, cu in_progress la urmă: o rulare care avansează între cereri e văzută măcar o dată.
+  # Prima stare cu o rulare răspunde; „necunoscut” (gol) numai dacă o cerere a eșuat și nicio rulare n-a fost găsită.
+  for status in requested pending waiting queued in_progress; do
+    # După termen nu mai pornește nicio interogare; „expirat” ajunge la wait_daily, care oprește scriptul.
+    if [ -n "$wait_deadline" ] && [ "$SECONDS" -ge "$wait_deadline" ]; then echo expirat; return 0; fi
+    if [ -z "$gh_repo" ]; then return 0; fi
+    if n=$(gh run list --repo "github.com/$gh_repo" --workflow daily.yml --branch main --status "$status" --limit 100 --json databaseId \
+      --jq length 2>/dev/null) && [[ "$n" =~ ^[0-9]+$ ]]; then
+      if [ "$n" -gt 0 ]; then echo "$n"; return 0; fi
+    else
+      failed=true
+    fi
+  done
+  $failed || echo 0
+}
+GH_WARN="rularea zilnică în curs, dacă există, va eșua la save-state și va trebui pornită una nouă (verifică gh auth status)"
+wait_deadline=""  # un singur termen pentru toate așteptările dinaintea unei etape; se golește între etape
+gh_gave_up=false
+deadline_hit() {
+  echo "termenul de 75 de minute de așteptare a trecut, iar daily.yml poate rula încă; reia scriptul după ce se termină" >&2
+  exit 1
+}
+wait_daily() {  # iese cu 0 numai dacă a așteptat o rulare
+  local n misses=0 left
+  $gh_gave_up && return 1
+  [ -n "$wait_deadline" ] || wait_deadline=$((SECONDS + 4500))  # build are timeout 60 de minute, plus deploy și save-state
+  n=$(daily_active)
+  [ "$n" = expirat ] && deadline_hit
+  if ! [[ "$n" =~ ^[0-9]+$ ]]; then
+    echo "avertisment: nu pot verifica rulările daily.yml cu gh; $GH_WARN" >&2
+    return 1
+  fi
+  [ "$n" -eq 0 ] && return 1
+  echo "daily.yml rulează (cel puțin $n rulări neterminate); aștept să se termine"
+  while [ "$n" != 0 ]; do
+    left=$((wait_deadline - SECONDS))
+    [ "$left" -le 0 ] && deadline_hit
+    sleep $((left < 30 ? left : 30))
+    # Termenul se verifică și după somn, înainte de o nouă interogare; o interogare deja pornită (câteva secunde) se termină.
+    [ "$SECONDS" -ge "$wait_deadline" ] && deadline_hit
+    n=$(daily_active)
+    [ "$n" = expirat ] && deadline_hit
+    if [[ "$n" =~ ^[0-9]+$ ]]; then
+      misses=0
+    else
+      misses=$((misses + 1))
+      if [ "$misses" -ge 5 ]; then  # o rulare era activă: se renunță numai după mai multe eșecuri la rând
+        echo "avertisment: gh nu mai răspunde de 5 ori la rând; continui fără să mai aștept; $GH_WARN" >&2
+        gh_gave_up=true  # până la sfârșit scriptul nu mai așteaptă, deci nu mai poate depăși termenul
+        break
+      fi
+      n=1
+    fi
+  done
+}
+
+reload_data() {  # aduce ramura data din nou și găsește cea mai nouă arhivă; oprește scriptul dacă nu mai există
+  git -C "$tree" fetch -q origin data
+  git -C "$tree" reset -q --hard FETCH_HEAD
+  latest=$(latest_in "$tree")
+  if [ -z "$latest" ]; then
+    echo "pe ramura data nu mai există nicio arhivă a Portalului legislativ; nu salvez nimic" >&2
+    exit 1
+  fi
 }
 
 git fetch -q origin data
 git worktree add -q --detach "$tree" FETCH_HEAD
+# Destinația se citește din worktree-ul care face push: configurația (de ex. includeIf "onbranch:") poate da alt
+# pushurl pe ramura curentă a folderului de lucru decât pe HEAD-ul detașat al worktree-ului.
+push_urls=$(git -C "$tree" remote get-url --push --all origin 2>/dev/null) || push_urls=""
+custom_ssh=false
+if [ -n "${GIT_SSH_COMMAND:-}${GIT_SSH:-}" ] || [ -n "$(git -C "$tree" config core.sshCommand 2>/dev/null || true)" ]; then
+  custom_ssh=true
+fi
+if [ -n "$push_urls" ] && [ "$(printf '%s\n' "$push_urls" | wc -l)" -eq 1 ]; then
+  gh_repo=$(github_repo_of "$push_urls") || gh_repo=""
+fi
+[ -n "$gh_repo" ] || echo "avertisment: origin nu are o singură destinație de push recunoscută pe github.com; nu pot verifica rulările daily.yml" >&2
 latest=$(latest_in "$tree")
 if [ -z "$latest" ]; then
   echo "pe ramura data nu există nicio arhivă a Portalului legislativ; rulează întâi rularea zilnică" >&2
   exit 1
 fi
+# Rezultatul portalului stă în directorul temporar: o rulare zilnică deja pornită se așteaptă dinainte, nu după 20 de minute.
+if ! $dry_run && wait_daily; then
+  reload_data
+fi
+wait_deadline=""  # termenul de dinaintea portalului nu se aplică și așteptărilor dinaintea push-ului
 echo "arhiva rulării zilnice: ${latest#"$tree"/}"
+base_rel=${latest#"$tree"/}
+base_blob=$(git hash-object "$latest")
 uv run python -m pipeline.legislatie "$latest" "$fresh"
 
-for attempt in 1 2 3; do
-  latest=$(latest_in "$tree")
+pushes=0  # numai push-urile refuzate consumă încercări; așteptarea unei rulări zilnice nu
+while [ "$pushes" -lt 3 ]; do
   rel=${latest#"$tree"/}
   [[ "$rel" =~ ^data/raw/([0-9]{4}-[0-9]{2}-[0-9]{2})/_registry/legislatie_ro\.json$ ]]
   day=${BASH_REMATCH[1]}
+  # Rezultatul e calculat pe lista de directive din arhiva interogată. Dacă între timp ramura are altă arhivă (o zi nouă)
+  # sau altă versiune a ei, copierea ar înlocui lista nouă cu cea veche: scriptul se oprește.
+  if [ "$rel" != "$base_rel" ] || [ "$(git hash-object "$latest")" != "$base_blob" ]; then
+    echo "arhiva de pe ramura data s-a schimbat de la interogare ($base_rel -> $rel); nu o suprascriu. Rulează scriptul din nou." >&2
+    exit 1
+  fi
   cp "$fresh" "$latest"
   # `add -u`: fișierul este urmărit pe `data`, dar `data/` este exclus local (.git/info/exclude), iar `add` simplu
   # iese atunci cu codul 1 („paths are ignored”), deși îl pune în index, și set -e oprea scriptul.
@@ -67,6 +197,12 @@ for attempt in 1 2 3; do
     echo "--dry-run: fără commit și push"
     exit 0
   fi
+  if wait_daily; then
+    # Rularea poate să fi salvat între timp: se reia de la ramura nouă; garda de mai sus oprește scriptul dacă arhiva
+    # s-a schimbat, altfel se copiază același rezultat.
+    reload_data
+    continue
+  fi
   # --no-verify: hook-ul pre-commit (scripts/check_public.sh) păzește fișierele publice de pe `main`; pe `data`
   # scriptul lui nu există, deci hook-ul cade la orice commit acolo.
   git -C "$tree" commit --no-verify -qm "Datele din $day" -m "Portalul legislativ, întrebat din România (scripts/legislatie_local.sh)."
@@ -74,10 +210,10 @@ for attempt in 1 2 3; do
     echo "salvat pe ramura data, în $rel; rularea zilnică următoare îl pune pe site"
     exit 0
   fi
-  # O rulare zilnică a salvat între timp: se reia de la ramura nouă, cu același rezultat.
+  pushes=$((pushes + 1))
+  # O rulare zilnică a salvat între timp: se reia de la ramura nouă (garda de mai sus verifică arhiva).
   echo "push refuzat (ramura data s-a schimbat între timp); reîncerc"
-  git -C "$tree" fetch -q origin data
-  git -C "$tree" reset -q --hard FETCH_HEAD
+  reload_data
 done
 echo "push-ul pe ramura data a eșuat de trei ori" >&2
 exit 1

@@ -31,7 +31,8 @@ Următoarea rulare zilnică reușită îl repune pe picioare; până atunci, un 
 nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site. Nu publică
 nici după o publicare zilnică eșuată sau neconfirmată (site-ul nu a servit noul `versiune.json` în 5 minute),
 fiindcă ea poate deveni vizibilă oricând; o rezolvă următoarea programare din zi, care reface rularea, ori
-„Re-run failed jobs” pe rularea zilnică.
+„Re-run failed jobs” pe rularea zilnică. Reluarea merge numai dacă ramura `data` nu s-a schimbat de la build;
+altfel `save-state` se oprește și e nevoie de o rulare nouă.
 
 ## Declanșatorul
 
@@ -58,6 +59,18 @@ scripts/legislatie_local.sh             # întreabă portalul și face push cu r
 
 Scriptul ia cea mai nouă arhivă a portalului de pe ramura `data` și întreabă directivele listate de rularea
 zilnică; rularea zilnică următoare pune rezultatul pe site.
+
+Înainte de a întreba portalul și din nou înainte de push, scriptul întreabă `gh run list --workflow daily.yml`
+pentru repo-ul de pe github.com în care face push `origin` (și când adresa folosește un alias SSH din
+`~/.ssh/config`) și, dacă o rulare zilnică e pornită sau în coadă, așteaptă să se termine (cel mult 75 de
+minute). `gh` trebuie să fie autentificat cu un cont care vede repo-ul (alt cont decât cel implicit se alege cu
+`GH_CONFIG_DIR`); fără el, scriptul doar avertizează. Dacă totuși un push ajunge pe `data` în timpul rulării
+zilnice, `save-state` nu mai salvează starea (ar suprascrie push-ul) și eșuează cu un mesaj. Atunci se pornește
+manual o rulare nouă a `daily.yml` pe `main`, fără `scheduled` (nu reluarea jobului): rularea nouă construiește
+din ramura actualizată. O programare de rezervă din aceeași zi ajută numai dacă trece de `due`, adică dacă
+ultimul commit de pe `data` nu e deja „Datele din <azi>”. Până atunci site-ul are deja datele zilei, dar
+`publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul
+nu o suprascrie: se oprește și trebuie rulat din nou.
 
 ## Ce rămâne privat
 
