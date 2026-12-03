@@ -16,8 +16,10 @@ import json
 import os
 import re
 import sys
+import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -53,33 +55,146 @@ MIN_REGULATIONS_SHARE = 0.9  # oprește rularea dacă lista de regulamente scade
 EMPTY = {"results": {"bindings": []}}
 STATE = "RO"  # statul ale cărui proceduri, oricare le-ar fi temeiul juridic, sunt toate pe pagina lor (proceduri/; de la 2026-11-21)
 
+# Durata fiecărei faze a preluării (A4): tipărită în jurnalul rulării pe măsură ce se încheie și, la sfârșit, ca
+# tabel în rezumatul jobului GitHub. O fază oprită de o excepție apare și ea, marcată, la fel ca una în care o
+# eroare a fost tratată și rularea a continuat. Fiecare interogare globală Cellar este măsurată singură (`phase`);
+# blocurile mai mari primesc numele la început (`step`) și se încheie la începutul fazei următoare.
+STOPPED = "oprită de o eroare"
+HANDLED = "eroare tratată; rularea a continuat"
+PHASES: list[tuple[str, float, str]] = []  # (faza, secunde, nota: "", STOPPED sau HANDLED)
+_OPEN: list = []  # faza începută cu step și neîncheiată încă: [nume, început, notă]
+_PHASE_NOTE = [""]  # nota fazei măsurate acum cu phase (handled o pune)
+_PHASE_END = [0.0]  # momentul (time.monotonic) în care s-a încheiat ultima fază
+
+
+def format_duration(seconds: float) -> str:
+    """„4,8 s” sub un minut, „2 min 05 s” de la un minut în sus."""
+    if round(seconds, 1) < 60:
+        return f"{seconds:.1f} s".replace(".", ",")
+    minutes, rest = divmod(round(seconds), 60)
+    return f"{minutes} min {rest:02d} s"
+
+
+def _shown(seconds: float, note: str) -> str:
+    return format_duration(seconds) + (f" ({note})" if note else "")
+
+
+def _record(name: str, seconds: float, note: str) -> None:
+    PHASES.append((name, seconds, note))
+    _PHASE_END[0] = time.monotonic()
+    print(f"durata: {name}: {_shown(seconds, note)}")
+
+
+def start_phases() -> None:
+    PHASES.clear()
+    _OPEN.clear()
+    _PHASE_NOTE[0] = ""
+    _PHASE_END[0] = time.monotonic()
+
+
+def _close(note: str = "") -> None:
+    if _OPEN:
+        name, start, marked = _OPEN
+        _OPEN.clear()
+        _record(name, time.monotonic() - start, note or marked)
+
+
+def step(name: str) -> None:
+    """Începe o fază mare; ea se încheie la începutul fazei următoare sau la end_phases."""
+    _close()
+    _PHASE_NOTE[0] = ""
+    _OPEN[:] = [name, time.monotonic(), ""]
+
+
+def handled() -> None:
+    """Marchează faza în curs (a lui step sau a lui phase): o eroare a fost tratată, iar rularea continuă."""
+    if _OPEN:
+        _OPEN[2] = HANDLED
+    _PHASE_NOTE[0] = HANDLED
+
+
+@contextmanager
+def phase(name: str):
+    """Măsoară o singură fază (o interogare globală Cellar)."""
+    _close()
+    _PHASE_NOTE[0] = ""
+    start = time.monotonic()
+    try:
+        yield
+    except BaseException:
+        _record(name, time.monotonic() - start, STOPPED)
+        raise
+    _record(name, time.monotonic() - start, _PHASE_NOTE[0])
+
+
+def end_phases(failed: bool) -> None:
+    """Încheie faza în curs. La o eroare apărută între faze, înregistrează și timpul de până la ea, cu
+    numele fazei de dinainte; nu de două ori pentru o fază care s-a înregistrat deja ca oprită."""
+    if _OPEN:
+        _close(STOPPED if failed else "")
+    elif failed and (not PHASES or PHASES[-1][2] != STOPPED):
+        name = f"după „{PHASES[-1][0]}”" if PHASES else "de la început"
+        _record(f"{name}, până la eroare", time.monotonic() - _PHASE_END[0], STOPPED)
+
+
+def phase_summary(phases: list[tuple[str, float, str]], path: str | None = None) -> None:
+    """Duratele fazelor, ca tabel Markdown, în rezumatul jobului GitHub (GITHUB_STEP_SUMMARY). Numai pentru
+    întreținere: o eroare la scriere se tipărește și nu oprește rularea."""
+    path = path or os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path or not phases:
+        return
+    out = ["## Durata fazelor preluării", "", "| Faza | Durata |", "|---|---|"]
+    out += [f"| {name} | {_shown(s, note)} |" for name, s, note in phases]
+    out += ["", f"Total: {format_duration(sum(s for _, s, _ in phases))}.", ""]
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(out) + "\n")
+    except OSError as e:
+        print(f"durata fazelor nu a fost scrisă în rezumatul jobului ({type(e).__name__}: {e})")
+
 
 def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
     """Preia și arhivează tot ce îi trebuie unei rulări. Întoarce (răspunsurile Cellar în bloc, Themis pe CELEX)."""
+    start_phases()
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
-        registry = cellar.run_query(client, cellar.registry_query())
+        with phase("Cellar: lista directivelor cu date de transpunere (registry_query)"):
+            registry = cellar.run_query(client, cellar.registry_query())
         noted = cellar.in_window(registry, day)
-        date_notes = cellar.run_chunked(client, cellar.bulk_date_notes_query, noted)
+        with phase("Cellar: notele datelor de transpunere"):
+            date_notes = cellar.run_chunked(client, cellar.bulk_date_notes_query, noted)
         notes = _notes_by_celex(date_notes)
         by_deadline = set(cellar.tracked(cellar.parse_registry(registry, day), notes, day))
         # Toate celelalte directive, cu sau fără dată de transpunere în Cellar (de la 2026-11-21, o directivă
         # pentru care Cellar nu înregistrează nicio dată este și ea urmărită printr-o procedură deschisă, fără termen).
-        everything = cellar.celexes(cellar.run_query(client, cellar.directives_query()))
+        with phase("Cellar: toate directivele (directives_query)"):
+            everything = cellar.celexes(cellar.run_query(client, cellar.directives_query()))
+        check_directive_list(registry, everything, _previous_scan())
         to_scan = directives_to_scan(registry, everything, by_deadline)
         # Și toate regulamentele delegate: apar pe pagina directivei pe care se întemeiază (2026-11-15).
-        delegated = cellar.run_query(client, cellar.delegated_query())
+        with phase("Cellar: regulamentele delegate (delegated_query)"):
+            delegated = cellar.run_query(client, cellar.delegated_query())
         # Și toate regulamentele în vigoare (2026-11-15): urmărite pe pagina lor cât timp au o procedură deschisă.
-        in_force = cellar.run_query(client, cellar.regulations_in_force_query())
+        with phase("Cellar: regulamentele în vigoare (regulations_in_force_query)"):
+            in_force = cellar.run_query(client, cellar.regulations_in_force_query())
         to_scan += sorted(set(cellar.parse_delegated(delegated)) | set(cellar.celexes(in_force)))
         start, end = cellar.window(day)
+        with phase("Cellar: termenele regulamentelor (regulation_deadlines_query)"):
+            reg_deadlines = cellar.run_query(client, cellar.regulation_deadlines_query(start, end))
+        with phase("Cellar: regulamentele cu măsuri (regulations_with_measures_query)"):
+            reg_measures = cellar.run_query(client, cellar.regulations_with_measures_query())
+        with phase("Themis: verificarea săptămânală"):
+            open_scan = _open_case_scan(client, to_scan, day)
+            if "fallback" in open_scan:  # verificarea a eșuat azi; s-a refolosit una mai veche
+                handled()
+        step("Cellar: directivele urmărite (note, metadate, titluri, măsuri)")
         bulk = {
             "cellar_registry": registry,
             "cellar_date_notes": date_notes,
             "cellar_delegated": delegated,
             "cellar_regulations_in_force": in_force,
-            "cellar_regulation_deadlines": cellar.run_query(client, cellar.regulation_deadlines_query(start, end)),
-            "cellar_regulations_measures": cellar.run_query(client, cellar.regulations_with_measures_query()),
-            "themis_open_scan": _open_case_scan(client, to_scan, day),
+            "cellar_regulation_deadlines": reg_deadlines,
+            "cellar_regulations_measures": reg_measures,
+            "themis_open_scan": open_scan,
         }
         celexes = list(select(bulk, day))
         # Directivele urmărite printr-o procedură deschisă pot avea termenul cu mult înaintea perioadei urmărite:
@@ -98,13 +213,16 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             "cellar_directives": cellar.run_chunked(client, cellar.bulk_directive_query, celexes),
             "cellar_titles": cellar.run_chunked(client, cellar.bulk_title_query, celexes),
             "cellar_measures": cellar.run_chunked(client, cellar.bulk_measures_query, celexes),
-            "cellar_areas": cellar.run_query(client, cellar.area_labels_query()),
         }
+        with phase("Cellar: denumirile domeniilor (area_labels_query)"):
+            bulk["cellar_areas"] = cellar.run_query(client, cellar.area_labels_query())
+        step("Cellar: titlurile în engleză ale directivelor urmărite")
         titled = set(cellar.split_by_celex(bulk["cellar_titles"]))
         untitled = [c for c in celexes if c not in titled]
         bulk["cellar_titles_en"] = cellar.run_chunked(
             client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled
         ) if untitled else EMPTY
+        step("regulamentele delegate arătate (titluri Cellar, Themis)")
 
         def cases(celex: str) -> tuple[str, dict]:
             return celex, {
@@ -124,6 +242,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         ) if untitled else EMPTY
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
             bulk["themis_delegated"] = dict(pool.map(cases, with_case))
+        step("regulamentele cu pagina lor (Cellar, Themis)")
 
         # Regulamentele cu pagina lor: metadate, titluri, notele termenelor pentru toate; măsurile și toate
         # procedurile numai pentru cele cu o procedură deschisă sau cu măsuri notificate (pentru celelalte:
@@ -141,6 +260,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         bulk["reg_measures"] = cellar.run_chunked(client, cellar.bulk_measures_query, detailed) if detailed else EMPTY
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
             bulk["themis_regulations"] = dict(pool.map(cases, detailed))
+        step("Cellar: monitorizarea (acte legate, propuneri)")
         # Monitorizarea (pipeline/changes.py): actele ulterioare pe care Cellar le leagă de fiecare act urmărit,
         # propunerile de modificare a unuia dintre ele și titlurile actelor recente și ale propunerilor în curs
         # dintre acestea. Doar pentru întreținere: un eșec aici se tipărește și nu oprește rularea (se păstrează
@@ -154,6 +274,8 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             bulk["cellar_watch_relations"] = {"relations": sorted(cellar.LINK_RELATIONS)}  # ce s-a întrebat
         except Exception as e:  # noqa: BLE001 - doar pentru întreținere: nu oprește niciodată rularea
             print(f"monitorizarea Cellar nu a fost preluată ({type(e).__name__}: {e}); se păstrează cea din ultimul instantaneu")
+            handled()
+        step("Cellar: textele actelor")
         if slimmed := texts.slim(TEXTS):
             print(f"texte arhivate din care s-au eliminat imaginile din text: {len(slimmed)} ({', '.join(slimmed)})")
         # Textele lor, pentru fraza care stabilește fiecare termen: preluate o singură dată, cel mult
@@ -170,6 +292,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         new_texts = texts.fetch_missing(client, TEXTS, [*celexes, *sorted(amending - set(celexes))], day)
         if new_texts:
             print(f"texte de directive arhivate pentru prima dată: {len(new_texts)}")
+        step("Themis: procedurile pe act și pe stat")
 
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
             per_celex = dict(pool.map(cases, celexes))
@@ -181,6 +304,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
                 "themis_en": themis.fetch_state(client, STATE, "EN"),
                 "open_by_state": dict(pool.map(lambda c: (c.code, themis.count_open(client, c.code)["open"]), EU27)),
             }
+        step("Curtea: deciziile (Cellar)")
 
         # Deciziile Curții în procedurile cu sesizarea Curții: metadatele pentru toate statele, textul pentru
         # COURT_TEXT_STATES.
@@ -196,6 +320,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         new_rulings = court.fetch_missing(client, COURT_TEXTS, quoted)
         if new_rulings:
             print(f"decizii ale Curții arhivate pentru prima dată: {len(new_rulings)}")
+        step("Portalul legislativ")
 
         # Actele din Monitorul Oficial care spun că transpun o directivă urmărită (decizia proprietarului din
         # 2026-11-30): Portalul legislativ. Nu oprește niciodată rularea; ce nu se poate întreba azi își
@@ -207,13 +332,18 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
                 bulk["legislatie_ro"] = legislatie.carry(select(bulk, day), day, _previous_legislatie())
             else:
                 bulk["legislatie_ro"] = legislatie.fetch(client, select(bulk, day), day, _previous_legislatie())
+                if bulk["legislatie_ro"]["failed"]:  # fetch nu ridică: eșecurile lui sunt în `failed`
+                    handled()
         except Exception:  # noqa: BLE001 - fetch nu ridică; aceasta e numai plasa de siguranță
             print("Portalul legislativ: preluarea a eșuat; actele lui lipsesc din această rulare:")
             traceback.print_exc(file=sys.stdout)
+            handled()
 
+    step("arhivarea datelor brute")
     _write(RAW / day.isoformat() / REGISTRY, bulk)
     for celex, data in per_celex.items():
         _write(RAW / day.isoformat() / celex, data)
+    end_phases(failed=False)
     return bulk, per_celex
 
 
@@ -266,6 +396,36 @@ def watch(bulk: dict) -> tuple[list[dict] | None, dict | None, dict[str, str], l
     return links, cellar.parse_proposals(bulk["cellar_proposals"]), titles, asked
 
 
+def _previous_scan() -> dict:
+    """Cea mai nouă verificare săptămânală arhivată (themis_open_scan.json), sau {} dacă nu există niciuna."""
+    days = sorted(p for p in RAW.iterdir() if (p / REGISTRY / "themis_open_scan.json").exists()) if RAW.exists() else []
+    return json.loads((days[-1] / REGISTRY / "themis_open_scan.json").read_text()) if days else {}
+
+
+def check_directive_list(registry: dict, everything: list[str], previous_scan: dict) -> None:
+    """Oprește rularea dacă lista tuturor directivelor (cellar.directives_query) pare incompletă, fără o stare
+    nouă: (1) fiecare directivă din interogarea datelor de transpunere (cellar.registry_query, care nu depinde de
+    tipul de resursă) trebuie să fie în listă; (2) lista nu poate fi mai mică decât MIN_SHARE_OF_PREVIOUS din
+    directivele despre care a întrebat ultima verificare săptămânală arhivată (o margine de jos: verificarea
+    nu întreabă despre cele urmărite după termen). Fără o verificare arhivată, (2) nu se aplică. O pierdere mai
+    mică, între directivele fără dată de transpunere, nu oprește rularea: directivele întrebate atunci care
+    lipsesc acum din listă se tipăresc în jurnal."""
+    listed = set(everything)
+    missing = sorted(set(cellar.celexes(registry)) - listed)
+    if missing:
+        shown = ", ".join(missing[:20]) + (" …" if len(missing) > 20 else "")
+        raise ValueError(f"directive cu date de transpunere care lipsesc din lista tuturor directivelor din Cellar: "
+                         f"{len(missing)} ({shown}); probabil interogarea pe tipul de resursă le ratează sau răspunsul "
+                         f"Cellar este incomplet")
+    asked = {c for c in previous_scan.get("asked", []) if re.fullmatch(cellar.DIRECTIVE_CELEX, c)}
+    if len(listed) < len(asked) * MIN_SHARE_OF_PREVIOUS:
+        raise ValueError(f"directive în lista din Cellar: {len(listed)}; verificarea săptămânală anterioară a întrebat despre "
+                         f"{len(asked)}; datele Cellar par incomplete")
+    if gone := sorted(asked - listed):
+        shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
+        print(f"directive întrebate de verificarea săptămânală anterioară care lipsesc din lista din Cellar: {len(gone)} ({shown})")
+
+
 def directives_to_scan(registry: dict, everything: list[str], by_deadline: set[str]) -> list[str]:
     """Directivele despre care verificarea săptămânală întreabă registrul: toate directivele din Cellar, cu
     sau fără dată de transpunere (`everything`, cellar.directives_query; de la 2026-11-21), și oricare
@@ -315,10 +475,7 @@ def _open_case_scan(client: httpx.Client, celexes: list[str], day: date) -> dict
     Verificarea săptămânală întreabă și despre toate regulamentele în vigoare și toate regulamentele delegate
     (2026-11-15). Când se refolosește o verificare săptămânală încă nouă, actele despre care se întreabă
     pentru prima dată poartă acea zi sub "asked_on"; despre celelalte s-a întrebat la "scanned"."""
-    previous = {}
-    days = sorted(p for p in RAW.iterdir() if (p / REGISTRY / "themis_open_scan.json").exists()) if RAW.exists() else []
-    if days:
-        previous = json.loads((days[-1] / REGISTRY / "themis_open_scan.json").read_text())
+    previous = _previous_scan()
     fresh = (
         previous.get("rule") == SCAN_RULE
         and (day - date.fromisoformat(previous["scanned"])).days < SCAN_MAX_AGE_DAYS
@@ -992,7 +1149,13 @@ def main() -> None:
         bulk, themis_raw, day = load_latest_raw()
     else:
         day = date.today()
-        bulk, themis_raw = fetch_raw(day)
+        try:
+            bulk, themis_raw = fetch_raw(day)
+        except BaseException:
+            end_phases(failed=True)
+            raise
+        finally:
+            phase_summary(PHASES)
     raws = per_directive_raw(bulk, themis_raw, day, entries)
     missing = set(entries) - set(raws)
     if missing:

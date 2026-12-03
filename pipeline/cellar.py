@@ -183,13 +183,31 @@ def registry_query() -> str:
 }}"""
 
 
+# Tipurile de resursă ale directivelor. Verificat la 2026-12-03: fiecare operă cu un CELEX de directivă are
+# unul dintre ele (DIR 4.199, DIR_DEL 129, DIR_IMPL 84).
+DIRECTIVE_TYPES = ("DIR", "DIR_IMPL", "DIR_DEL")
+
+
 def directives_query() -> str:
     """Toate directivele propriu-zise din Cellar, cu sau fără dată de transpunere: la verificarea
     săptămânală, registrul este întrebat și despre cele 694 fără dată (2026-11-21: codificări precum
     2009/147 și 2003/88, reformări precum 2008/106 și directive mai vechi precum 2002/49, al căror termen
-    Cellar îl înregistrează numai ca "deadline")."""
+    Cellar îl înregistrează numai ca "deadline").
+
+    Restrânsă întâi la tipurile de resursă ale directivelor: filtrul CELEX aplicat peste toate operele din
+    Cellar a durat 135-181 s la 2026-12-03 (limita cererii este de 180 s; rularea zilnică a căzut atunci
+    după patru încercări), iar cu tipul de resursă 4-5 s, cu același rezultat (4.412 CELEX). Nu după sector
+    și tipul actului (resource_legal_id_sector "3", resource_legal_type "L"): Cellar le scrie uneori ca
+    literali fără tip de date, nu ca xsd:string, iar o potrivire exactă le ratează (la regulamente,
+    32011R0582, 32017R0654 și 32019R0816). Riscul rămas, o directivă fără unul dintre aceste tipuri, îl verifică
+    run.check_directive_list numai în parte: oprește rularea dacă lipsește o directivă cu date de transpunere sau
+    dacă lista scade cu peste 10%; o directivă fără dată care lipsește este numai tipărită în jurnal, și numai dacă
+    ultima verificare săptămânală arhivată a întrebat despre ea (una nouă, neîntrebată încă, poate lipsi fără semn)."""
+    types = " ".join(f"<{RESOURCE_TYPE}{t}>" for t in DIRECTIVE_TYPES)
     return PREFIX + f"""SELECT DISTINCT ?celex WHERE {{
-  ?w cdm:resource_legal_id_celex ?celex .
+  VALUES ?t {{ {types} }}
+  ?w cdm:work_has_resource-type ?t ;
+     cdm:resource_legal_id_celex ?celex .
   FILTER(REGEX(STR(?celex), "{DIRECTIVE_CELEX}"))
 }}"""
 
