@@ -64,7 +64,7 @@
     <div class="snapshot-links">
       {# Vederea implicită a registrului arată toate directivele cu procedură deschisă, oricare le-ar fi termenul; cifra
          panoului le lasă deoparte pe cele cu termenul neîmplinit. Numărul apare în legătură numai când cele două coincid. #}
-      {% if ro_open == ro_state.open and ro_state.open > 1 %}<a href="{{ root }}registru/">Cele {{ ro_state.open }}, cu sursele</a>{% else %}<a href="{{ root }}registru/?ro=toate">Toate directivele, cu sursele</a>{% endif %}
+      {% if ro_open == ro_state.open and ro_state.open > 1 %}<a href="{{ root }}registru/">Vezi cele {{ ro_state.open | cate("directivă", "directive") }} în registru</a>{% else %}<a href="{{ root }}registru/?ro=toate">Vezi toate directivele în registru</a>{% endif %}
       <a href="#h-eu">Compară cu restul UE</a>
       <a href="{{ root }}metodologie/#comparatie">Vezi metodologia</a>
     </div>
