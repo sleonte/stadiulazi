@@ -2125,6 +2125,7 @@ def build_site(
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
     markdown.write_markdown(SITE, SITE_URL)
+    write_markdown_headers(SITE, SITE_URL)
     write_indexing(SITE)
     write_worker(SITE)
     return SITE
@@ -2199,6 +2200,30 @@ ROUTES = {
     "include": ["/*"],
     "exclude": ["/static/*", "/date/*", "/.well-known/*", "/*.*"],
 }
+
+
+# Pe fiecare index.md, un antet HTTP Link spre pagina HTML a lui, ca motoarele de căutare să știe că originalul e
+# pagina (Google citește canonicalul din antet și la fișierele care nu sunt HTML). Nu „noindex”: funcția Pages copiază
+# antetele lui index.md pe răspunsul negociat de la adresa paginii, iar un noindex ar ajunge acolo; un canonical
+# ajunge ca trimitere a paginii spre ea însăși. Regulile folosesc placeholdere („:a” = un segment, valoarea lui
+# trece în antet), forma cu exemplu din documentația Pages („Headers”); paginile au cel mult două segmente, iar
+# write_markdown_headers oprește construirea dacă apare una mai adâncă.
+MARKDOWN_RULES = ("", "/:a", "/:a/:b")
+
+
+def markdown_headers(base: str) -> str:
+    """Regulile _headers pentru index.md: câte una pe adâncime, cu adresa paginii din `base` (SITE_URL)."""
+    if re.search(r":[A-Za-z]", base.split("://", 1)[-1]):
+        raise ValueError(f"SITE_URL conține un „:” urmat de literă, pe care Pages l-ar lua drept placeholder: {base}")
+    return "".join(f'{path}/index.md\n  Link: <{base}{path}/>; rel="canonical"\n' for path in MARKDOWN_RULES)
+
+
+def write_markdown_headers(site: Path, base: str) -> None:
+    deep = [md for md in site.rglob("index.md") if len(md.relative_to(site).parts) > len(MARKDOWN_RULES)]
+    if deep:
+        raise ValueError(f"index.md mai adânc decât acoperă regulile din _headers (MARKDOWN_RULES): {deep[:3]}")
+    headers = site / "_headers"
+    headers.write_text(headers.read_text() + "\n" + markdown_headers(base))
 
 
 def security_headers() -> dict[str, str]:

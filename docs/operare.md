@@ -106,6 +106,10 @@ este o cerere din cele 100.000 pe zi ale contului, comune cu dispecerul (o zi î
 pornirile dispecerului; rămân programările de rezervă din `daily.yml`). În proiectul Pages, la Settings → Runtime,
 setarea „Fail open” face ca, după epuizarea cotei, site-ul să fie servit tot static, adică HTML, până la miezul nopții
 UTC; citită prin API la 2026-12-03, este activă pentru producție și pentru previzualizări (`fail_open: true`).
+Fiecare `index.md` are, din `_headers`, antetul `Link: <adresa paginii>; rel="canonical"`, ca motoarele de căutare
+să trimită la pagina HTML (trei reguli cu placeholdere, `/index.md`, `/:a/index.md`, `/:a/:b/index.md`, scrise de
+`build.write_markdown_headers`; construirea se oprește la o pagină mai adâncă). Nu `noindex`: funcția copiază antetele
+lui `index.md` pe răspunsul negociat de la adresa paginii, unde canonicalul trimite la pagina însăși.
 Funcția „Markdown for Agents” a Cloudflare ar face același lucru fără cod, dar numai pe planurile plătite ale zonei.
 Testele funcției: `node --test worker/test/pagini.test.mjs` (în CI, jobul `worker`).
 

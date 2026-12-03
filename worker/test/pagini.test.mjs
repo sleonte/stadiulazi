@@ -26,9 +26,9 @@ function assets() {
       const etag = `"${pathname}"`;
       if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
       const body = new TextEncoder().encode(file[0]);
-      return new Response(request.method === "HEAD" ? null : body, {
-        headers: { "Content-Type": file[1], "Content-Length": String(body.length), ETag: etag },
-      });
+      const headers = { "Content-Type": file[1], "Content-Length": String(body.length), ETag: etag };
+      if (pathname.endsWith("/index.md")) headers.Link = `<https://stadiulazi.ro${pathname.slice(0, -8)}>; rel="canonical"`;
+      return new Response(request.method === "HEAD" ? null : body, { headers });
     },
   };
 }
@@ -95,6 +95,8 @@ test("o cerere de Markdown primește index.md al paginii", async () => {
   assert.equal(res.headers.get("x-markdown-tokens"), String(Math.ceil(FILES["/registru/index.md"][0].length / 4)));
   assert.equal(await res.text(), FILES["/registru/index.md"][0]);
   assert.deepEqual(seen.map((s) => s.pathname), ["/registru/index.md"]);
+  // antetul Link din _headers (pus pe index.md) ajunge pe răspunsul negociat, ca trimitere a paginii spre ea însăși
+  assert.equal(res.headers.get("Link"), '<https://stadiulazi.ro/registru/>; rel="canonical"');
 });
 
 test("o cale care începe cu // rămâne pe aceeași gazdă", async () => {
