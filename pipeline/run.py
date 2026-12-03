@@ -53,6 +53,10 @@ SCAN_RULE = "open-case-any-type"  # verificările săptămânale după regula di
 REG_TEXTS_PER_RUN = 100  # texte de regulamente preluate la o rulare (fiecare o singură dată; primele rulări recuperează)
 MIN_REGULATIONS_SHARE = 0.9  # oprește rularea dacă lista de regulamente scade cu peste 10% de la o rulare la alta
 EMPTY = {"results": {"bindings": []}}
+# Marcajul că raportul schimbărilor s-a încheiat la această rulare: instantaneul ei este scris și toți pașii
+# raportului (fișierul zilei, rezumatul jobului, alert.md) au reușit. daily.yml îl trece în commit-ul stării
+# („Raportul schimbărilor: scris”), iar scripts/completa_zilei.py numai cu el socotește ziua încheiată.
+REPORT_MARK = "raport-scris"
 STATE = "RO"  # statul ale cărui proceduri, oricare le-ar fi temeiul juridic, sunt toate pe pagina lor (proceduri/; de la 2026-11-21)
 
 # Durata fiecărei faze a preluării (A4): tipărită în jurnalul rulării pe măsură ce se încheie și, la sfârșit, ca
@@ -1082,12 +1086,15 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
 
 
 def report_day_changes(day: date, base: dict | None, since: str, latest: dict | None, reports: list[DirectiveReport],
-                       regulations: list[RegulationReport], record: StateRecord | None, bulk: dict) -> None:
+                       regulations: list[RegulationReport], record: StateRecord | None, bulk: dict) -> bool:
     """Compară această rulare cu cea anterioară (pipeline/changes.py): raportul rulării, fișierul zilei,
     rezumatul jobului. Un raport pentru cel care întreține proiectul: o eroare aici se tipărește cu
-    traceback-ul ei, iar rularea continuă."""
+    traceback-ul ei, iar rularea continuă. Când toți pașii au reușit și instantaneul acestei rulări este
+    scris, scrie REPORT_MARK și întoarce True; altfel (o eroare, sau un instantaneu mai nou decât rularea)
+    marcajul lipsește, iar ziua nu e socotită încheiată (scripts/completa_zilei.py)."""
+    (ROOT / REPORT_MARK).unlink(missing_ok=True)  # niciodată marcajul unei rulări mai vechi (o eroare aici oprește rularea)
     try:
-        (ROOT / changes.ALERT).unlink(missing_ok=True)  # niciodată alerta unei rulări mai vechi
+        (ROOT / changes.ALERT).unlink(missing_ok=True)  # nici alerta ei
         links, proposals, titles, relations = watch(bulk)
         new = changes.snapshot(
             day, [r.model_dump(mode="json") for r in reports], [r.model_dump(mode="json") for r in regulations],
@@ -1100,7 +1107,7 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         lines = changes.report(found, new, since)  # înainte de salvare: un raport care eșuează nu avansează instantaneul
         if changes.save(CHANGES, base, new, found, since) is None:
             print(f"schimbări: {since}")
-            return
+            return False
         for line in lines:
             print(line)
         changes.step_summary(found, since)
@@ -1108,9 +1115,14 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         if body := changes.alert(found, since, day.isoformat()):
             (ROOT / changes.ALERT).write_text(body)
             print(f"alertă: schimbări care merită o alertă: {sum(map(changes.alerting, found))}; scrise în {changes.ALERT}")
+        tmp = ROOT / f"{REPORT_MARK}.tmp"  # scris întreg, apoi redenumit: niciodată un marcaj pe jumătate
+        tmp.write_text(day.isoformat())
+        tmp.replace(ROOT / REPORT_MARK)
+        return True
     except Exception:  # noqa: BLE001 - nu oprește niciodată rularea: nimic de pe site nu depinde de el
-        print("raportul schimbărilor a eșuat; site-ul se construiește fără el:")
+        print("raportul schimbărilor a eșuat; site-ul se construiește fără el (ziua nu va fi socotită încheiată):")
         traceback.print_exc(file=sys.stdout)
+        return False
 
 
 def check_directive_count(n: int) -> None:
