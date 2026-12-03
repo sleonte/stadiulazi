@@ -53,7 +53,11 @@
       else if (k === "style") el.style.cssText = attrs[k];
       else el.setAttribute(k, attrs[k]);
     });
-    (children || []).forEach(function (c) { if (c == null) return; el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    // Un șir intră numai ca nod de text; altfel, numai un nod DOM deja construit.
+    (children || []).forEach(function (c) {
+      if (typeof c === "string") el.appendChild(document.createTextNode(c));
+      else if (c instanceof Node) el.appendChild(c);
+    });
     return el;
   }
   function stageList(counts, sep) {
