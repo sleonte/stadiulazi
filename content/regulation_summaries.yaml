@@ -9934,3 +9934,17 @@
   sources:
   - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2532
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2532
+- celex: 32026R2625
+  basis: text
+  text: Stabilește ratele dobânzilor fără risc, marjele de credit istorice și primele de volatilitate pe care societățile
+    de asigurare și de reasigurare trebuie să le folosească atunci când calculează rezervele tehnice și fondurile proprii
+    de bază. Valorile sunt date pentru fiecare monedă relevantă, iar primele de volatilitate sunt date pentru fiecare piață
+    națională de asigurări relevantă. Ele se folosesc la raportările care au date de referință între 30 septembrie 2026 și
+    30 decembrie 2026 și se bazează pe datele de piață de la sfârșitul lunii septembrie 2026.
+  checked: '2026-12-03'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2625
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2625
