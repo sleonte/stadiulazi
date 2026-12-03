@@ -4,6 +4,7 @@ arhiva, legarea de situația României și raportul schimbărilor."""
 from datetime import date
 
 import httpx
+import pytest
 
 from pipeline import legislatie
 from pipeline.models import Measure
@@ -247,7 +248,7 @@ def test_an_expired_token_is_renewed_once(monkeypatch):
 def test_a_spent_budget_postpones_the_rest_and_keeps_old_results(monkeypatch):
     prev = _archive("32008L0048", [], day=date(2026, 11, 1))
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))) as client:
-        monkeypatch.setattr(legislatie, "token", lambda c: "t")
+        monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
         out = legislatie.fetch(client, {"32008L0048": "open_case", "32024L0825": "deadline"}, DAY, prev, budget=-1)
     assert out["postponed"] == ["32024L0825", "32008L0048"] and out["failed"] == []
     assert out["results"]["32008L0048"]["day"] == "2026-11-01" and "32024L0825" not in out["results"]
@@ -367,13 +368,22 @@ def test_an_incomplete_result_never_replaces_a_complete_one(monkeypatch):
     """O pagină care o repetă pe cea dinainte (paginarea ignorată) face căutarea incompletă."""
     page = "".join(f"<a:Legi><a:LinkHtml>http://legislatie.just.ro/Public/DetaliiDocument/{i}</a:LinkHtml>"
                    f"<a:Text>{HEADER}</a:Text><a:TipAct>LEGE</a:TipAct></a:Legi>" for i in range(10))
-    monkeypatch.setattr(legislatie, "token", lambda c: "t")
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     prev = _archive("32024L0825", [], day=date(2026, 11, 29))
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=_soap_response(page)))) as client:
-        accepted = []
+        accepted, marks = [], []
         out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, prev, accepted=accepted)
+        assert accepted == []  # fără progres nu e niciun marcaj de păstrat, deci nici nimic de importat
+        legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, prev, accepted=accepted,
+                         on_asked=lambda c, d: marks.append(c))
+        assert accepted == [] and marks == ["32024L0825"]  # un callback fără progres nu schimbă nimic
+        marks.clear()
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, prev, accepted=accepted, saved_asked={},
+                               on_asked=lambda c, d: marks.append(c))
         fresh = legislatie.fetch_one(client, "t", "32024L0825")
-    assert accepted == []  # un rezultat incomplet păstrat deoparte nu e „primit acum”
+    # Cu progres e listată (ca scriptul să verifice remote-ul înainte de a șterge progresul), dar rezultatul ei rămâne
+    # cel complet.
+    assert accepted == ["32024L0825"] and marks == ["32024L0825"]
     assert fresh["incomplete"] == ["2024/825"] and fresh["found"] == 10
     assert out["results"]["32024L0825"]["day"] == "2026-11-29" and out["failed"] == ["32024L0825"]
     assert legislatie.complete({**out, "results": {**out["results"], "x": {"incomplete": ["q"]}}}) == ["32024L0825"]
@@ -390,7 +400,7 @@ def test_results_without_a_link_are_skipped_and_counted(monkeypatch):
 
 
 def test_the_budget_is_checked_before_every_page(monkeypatch):
-    monkeypatch.setattr(legislatie, "token", lambda c: "t")
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     clock = iter(range(0, 10_000, 100))
     monkeypatch.setattr(legislatie.time, "monotonic", lambda: next(clock))
     page = "".join(f"<a:Legi><a:LinkHtml>http://legislatie.just.ro/Public/DetaliiDocument/{i}</a:LinkHtml></a:Legi>"
@@ -407,7 +417,7 @@ def test_the_budget_is_checked_before_every_page(monkeypatch):
 
 
 def test_an_unreadable_previous_archive_is_ignored(monkeypatch):
-    monkeypatch.setattr(legislatie, "token", lambda c: "t")
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     bad = {"rule": legislatie.RULE, "results": {"32024L0825": {"day": "nu e o zi"}}}
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=_soap_response("")))) as client:
         out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, bad)
@@ -479,7 +489,7 @@ def test_the_genitive_names_the_kind_of_act():
 
 
 def test_a_broken_kept_entry_is_dropped_when_the_portal_is_down(monkeypatch):
-    def down(client):
+    def down(client, deadline=None):
         raise httpx.ConnectError("jos")
     monkeypatch.setattr(legislatie, "token", down)
     bad = {"rule": legislatie.RULE, "results": {"32024L0825": {"day": "nu e o zi", "docs": []}}}
@@ -492,7 +502,7 @@ def test_a_broken_kept_entry_is_dropped_when_the_portal_is_down(monkeypatch):
 
 def test_no_token_renewal_after_the_budget(monkeypatch):
     asked = []
-    monkeypatch.setattr(legislatie, "token", lambda c: asked.append(1) or "t")
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: asked.append(1) or "t")
     clock = iter([0, 0, 1000, 1000, 1000])
     monkeypatch.setattr(legislatie.time, "monotonic", lambda: next(clock))
     monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
@@ -556,7 +566,8 @@ def test_main_asks_the_portal_for_the_listed_directives(tmp_path, monkeypatch):
     src.write_text(__import__("json").dumps(archive))
     asked = []
 
-    def fake_fetch(client, celexes, day, previous, budget=legislatie.BUDGET_SECONDS, accepted=None):
+    def fake_fetch(client, celexes, day, previous, budget=legislatie.BUDGET_SECONDS, accepted=None, saved=None,
+                   on_result=None, todo_out=None, saved_asked=None, on_asked=None):
         asked.append(celexes)
         accepted.extend(celexes)
         return {"rule": legislatie.RULE, "celexes": celexes, "failed": [], "postponed": [],
@@ -604,9 +615,9 @@ def test_merge_puts_only_fresh_results_into_a_changed_archive(tmp_path, capsys):
     assert merged["results"]["H"] == _entry(today) and "D" not in merged["results"]
     assert merged["failed"] == ["X"] and merged["postponed"] == ["B", "E", "X"]
     assert "3 rezultate proaspete" in capsys.readouterr().out
-    # Același rezultat primit din nou azi (identic cu baza) intră, fiindcă e în lista celor primite acum.
+    # Același rezultat primit din nou azi (identic cu baza) intră, fiindcă e salvat în progres.
     again = {**base, "results": {**base["results"], "A": _entry(today)}}
-    assert legislatie.merge(again, again, ["A"], target)["results"]["A"] == _entry(today)
+    assert legislatie.merge(again, again, ["A"], target, {"A": _entry(today)})["results"]["A"] == _entry(today)
     # O intrare stricată, neschimbată de la interogare, e înlocuită.
     broken = {**target, "results": {**target["results"], "A": {"day": "x"}}}
     assert legislatie.merge({**base, "results": {**base["results"], "A": {"day": "x"}}}, fresh, ["A"], broken)[
@@ -633,3 +644,422 @@ def test_merge_puts_only_fresh_results_into_a_changed_archive(tmp_path, capsys):
     paths[3].write_text(__import__("json").dumps(target))
     assert legislatie.merge_main([str(p) for p in paths]) == 0
     assert __import__("json").loads(paths[4].read_text())["results"]["A"] == _entry(today)
+
+
+def test_the_budget_starts_before_the_token_and_bounds_retry_pauses(monkeypatch):
+    """Termenul pornește înaintea cererii de token; o pauză de reîncercare care l-ar depăși nu mai începe."""
+    requests = []
+    with httpx.Client(transport=httpx.MockTransport(lambda r: requests.append(r) or httpx.Response(500))) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, None, budget=-1)
+        assert out["postponed"] == ["32024L0825"] and out["failed"] == [] and requests == []
+        slept = []
+        monkeypatch.setattr(legislatie.time, "sleep", slept.append)
+        with pytest.raises(legislatie.OutOfTime):
+            legislatie.token(client, legislatie.time.monotonic() + 3)  # prima pauză ar fi de 5 s
+    assert len(requests) == 1 and slept == []
+
+
+def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monkeypatch, capsys):
+    """Ctrl-C în mijlocul interogării: ce s-a primit se scrie; execuția următoare nu mai întreabă acele directive."""
+    archive = legislatie.carry({"32024L0825": "deadline", "32024L1069": "deadline"}, DAY, None)
+    src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
+    src.write_text(__import__("json").dumps(archive))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    asked = []
+
+    def interrupted(client, tok, celex, deadline=None):
+        asked.append(celex)
+        if len(asked) == 2:
+            raise KeyboardInterrupt
+        return {"docs": [], "found": 0, "incomplete": [], "skipped": 0}
+
+    monkeypatch.setattr(legislatie, "fetch_one", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        legislatie.main([str(src), str(out), str(acc), str(prog)])
+    first = asked[0]
+    assert list(__import__("json").loads(prog.read_text())["results"]) == [first]
+    asked.clear()
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0})
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
+    assert first not in asked and len(asked) == 1
+    assert sorted(__import__("json").loads(acc.read_text())) == ["32024L0825", "32024L1069"]
+    assert "1 directive întrebate acum, 1 păstrate de o execuție întreruptă" in capsys.readouterr().out
+
+
+def test_kept_progress_never_replaces_a_newer_or_complete_result():
+    older, newer = date(2026, 11, 28), date(2026, 11, 29)
+    entry = {"day": newer.isoformat(), "docs": [], "incomplete": []}
+    assert legislatie._newer(entry, None) and legislatie._newer(entry, {**entry, "day": older.isoformat()})
+    assert not legislatie._newer(entry, entry)
+    assert not legislatie._newer({**entry, "incomplete": ["q"]}, {**entry, "day": older.isoformat()})
+
+
+def test_a_slow_response_body_stops_at_the_deadline(monkeypatch):
+    """httpx aplică timeout-ul fiecărei citiri: un corp care curge încet se oprește la termen, nu după el."""
+    now = [0.0]
+    monkeypatch.setattr(legislatie.time, "monotonic", lambda: now[0])
+
+    def trickle():
+        for _ in range(100):
+            now[0] += 1  # fiecare bucată vine după o secundă, sub timeout-ul unei citiri
+            yield b" "
+
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=trickle()))) as client:
+        with pytest.raises(legislatie.OutOfTime):
+            legislatie.token(client, 10)
+    assert now[0] <= 11
+
+
+def test_kept_results_alone_do_not_hide_a_silent_portal(tmp_path, monkeypatch):
+    """Rezultatele păstrate de o execuție întreruptă nu înseamnă că portalul răspunde: codul de ieșire rămâne 1."""
+    archive = legislatie.carry({"32024L0825": "deadline", "32024L1069": "deadline"}, DAY, None)
+    src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
+    src.write_text(__import__("json").dumps(archive))
+    prog.write_text(__import__("json").dumps({"rule": legislatie.RULE, "results": {
+        "32024L0825": {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}}}))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+
+    def down(client, deadline=None):
+        raise httpx.ConnectError("jos")
+
+    monkeypatch.setattr(legislatie, "token", down)
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 1
+    assert __import__("json").loads(acc.read_text()) == ["32024L0825"]
+
+
+def test_a_complete_kept_result_replaces_an_incomplete_one_from_the_same_day():
+    entry = {"day": DAY.isoformat(), "docs": [], "incomplete": []}
+    assert legislatie._newer(entry, {**entry, "incomplete": ["q"]})
+    assert not legislatie._newer({**entry, "incomplete": ["q"]}, {**entry, "incomplete": ["r"]})
+
+
+def test_merge_keeps_a_directive_pending_when_only_its_kept_result_is_new():
+    """Un rezultat de ieri, păstrat, nu scoate din `postponed`/`failed` o directivă care azi a fost amânată."""
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": []}
+    kept = {**old, "day": date(2026, 11, 29).isoformat()}
+    celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
+    base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": old, "32024L1069": old},
+            "failed": [], "postponed": []}
+    target = {**base, "celexes": {**celexes, "32024L0001": "deadline"}, "postponed": ["32024L0825", "32024L1069"]}
+    fresh = {**base, "results": {"32024L0825": kept, "32024L1069": kept}, "failed": ["32024L1069"],
+             "postponed": ["32024L0825"]}
+    merged = legislatie.merge(base, fresh, ["32024L0825", "32024L1069"], target)
+    assert merged["results"]["32024L0825"] == kept and merged["results"]["32024L1069"] == kept
+    assert merged["postponed"] == ["32024L0825", "32024L1069"]
+    fresh = {**fresh, "failed": [], "postponed": []}
+    assert legislatie.merge(base, fresh, ["32024L0825", "32024L1069"], target)["postponed"] == []
+
+
+def test_progress_is_written_after_every_result_and_a_ctrl_c_waits_for_the_file(tmp_path, monkeypatch):
+    path = tmp_path / "progres.json"
+    progress = legislatie.Progress(str(path))
+    progress.add("32024L0825", {"day": DAY.isoformat()})
+    assert "32024L0825" in __import__("json").loads(path.read_text())["results"]
+    dump = legislatie.json.dump
+
+    def interrupted_dump(data, f, **kw):
+        __import__("os").kill(__import__("os").getpid(), __import__("signal").SIGINT)
+        dump(data, f, **kw)
+
+    monkeypatch.setattr(legislatie.json, "dump", interrupted_dump)
+    with pytest.raises(KeyboardInterrupt):
+        progress.add("32024L1069", {"day": DAY.isoformat()})
+    assert sorted(__import__("json").loads(path.read_text())["results"]) == ["32024L0825", "32024L1069"]
+    assert [p.name for p in tmp_path.iterdir()] == ["progres.json"]
+
+
+def test_a_blocked_read_is_interrupted_at_the_deadline():
+    """Fiecare citire e sub timeout, dar cererea întreagă ar trece de termen: se oprește la termen."""
+    import time as real
+
+    def stalled():
+        yield b" "
+        real.sleep(5)  # o citire blocată, mai scurtă decât timeout-ul ei
+        yield b" "
+
+    start = real.monotonic()
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=stalled()))) as client:
+        with pytest.raises(legislatie.OutOfTime):
+            legislatie.token(client, real.monotonic() + 0.5)
+    assert real.monotonic() - start < 2
+    assert __import__("signal").getitimer(__import__("signal").ITIMER_REAL) == (0.0, 0.0)
+
+
+def test_what_was_asked_today_is_not_asked_again_and_needs_no_token(monkeypatch):
+    """Rezultatul de azi e și în arhivă, și în progres: nu se mai întreabă și nu se cere niciun token."""
+    entry = {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": entry}}
+    requests = []
+    with httpx.Client(transport=httpx.MockTransport(lambda r: requests.append(r) or httpx.Response(500))) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, archive, accepted=[],
+                               saved={"32024L0825": entry})
+    assert requests == [] and out["results"] == {"32024L0825": entry}
+    assert out["failed"] == [] and out["postponed"] == []
+
+
+def test_an_incomplete_answer_from_today_kept_in_progress_counts_as_failed():
+    """Aceeași regulă ca la un răspuns primit acum: rezultatul complet de ieri rămâne, directiva e „eșuată”, iar
+    portalul nu se mai întreabă."""
+    yesterday = {"day": date(2026, 11, 29).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    today = {**yesterday, "day": DAY.isoformat(), "incomplete": ["2024/825"]}
+    archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": yesterday}}
+    requests = []
+    with httpx.Client(transport=httpx.MockTransport(lambda r: requests.append(r) or httpx.Response(500))) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, archive, accepted=[],
+                               saved={"32024L0825": today})
+    assert requests == [] and out["results"] == {"32024L0825": yesterday}
+    assert out["failed"] == ["32024L0825"] and out["postponed"] == []
+
+
+def test_exit_code_counts_only_what_had_to_be_asked_now(tmp_path, monkeypatch):
+    """Totul întrebat deja azi (A complet de publicat, B incomplet): nicio cerere și codul 0, ca scriptul să publice.
+    O directivă de întrebat acum, la un portal mut: codul 1."""
+    json = __import__("json")
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
+    archive = {**legislatie.carry(celexes, DAY, None), "results": {c: old for c in celexes}}
+    src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
+    src.write_text(json.dumps(archive))
+    progress = {"32024L0825": {**old, "day": DAY.isoformat()},
+                "32024L1069": {**old, "day": DAY.isoformat(), "incomplete": ["2024/1.069"]}}
+    prog.write_text(json.dumps({"rule": legislatie.RULE, "results": progress}))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+    requests = []
+    real_client = httpx.Client
+    monkeypatch.setattr(legislatie.httpx, "Client", lambda **kw: real_client(
+        transport=httpx.MockTransport(lambda r: requests.append(r) or httpx.Response(500)), **kw))
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
+    assert requests == [] and json.loads(out.read_text())["failed"] == ["32024L1069"]
+    prog.write_text(json.dumps({"rule": legislatie.RULE, "results": {"32024L0825": progress["32024L0825"]}}))
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 1
+
+
+def test_every_kept_result_is_reevaluated_against_a_changed_archive():
+    """A e identic în progres și în arhiva interogată, B e nou; după un push refuzat, arhiva nouă are pentru A un
+    rezultat mai vechi: A intră și el, nu numai B. C, apărută în arhiva nouă, își păstrează starea de acolo."""
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": []}
+    now = {**old, "day": DAY.isoformat()}
+    celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
+    base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": now, "32024L1069": old},
+            "failed": [], "postponed": []}
+    fresh = {**base, "results": {"32024L0825": now, "32024L1069": now}}
+    accepted = ["32024L0825", "32024L1069"]  # `fetch` pune aici tot progresul, nu numai ce e nou față de `base`
+    target = {**base, "celexes": {**celexes, "32024L0001": "deadline"}, "postponed": ["32024L0001"],
+              "results": {"32024L0825": old, "32024L1069": old}}
+    merged = legislatie.merge(base, fresh, accepted, target, {"32024L0825": now, "32024L1069": now})
+    assert merged["results"]["32024L0825"] == now and merged["results"]["32024L1069"] == now
+    assert merged["postponed"] == ["32024L0001"] and "32024L0001" not in merged["results"]
+    unchanged = {**base, "results": {"32024L0825": now, "32024L1069": now}}  # un rezultat păstrat mai vechi nu intră
+    assert legislatie.merge(base, {**fresh, "results": {"32024L0825": old, "32024L1069": now}}, accepted,
+                            unchanged)["results"]["32024L0825"] == now
+
+
+def test_merge_uses_the_values_kept_in_progress():
+    """Baza are A complet (1.12), progresul A incomplet (3.12, deci `fetch` păstrează în `fresh` rezultatul complet),
+    ținta nouă A incomplet (2.12): intră rezultatul din progres, mai nou, nu cel din `fresh`. O directivă urmărită
+    numai de ținta nouă primește și ea rezultatul din progres."""
+    complete = {"day": "2026-12-01", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    mine = {**complete, "day": "2026-12-03", "incomplete": ["2024/825"]}
+    theirs = {**complete, "day": "2026-12-02", "incomplete": ["2024/825"]}
+    other = {**complete, "day": "2026-12-03"}
+    archive = {**legislatie.carry({"32024L0825": "deadline"}, date(2026, 12, 3), None),
+               "results": {"32024L0825": complete}}
+    accepted: list[str] = []
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))) as client:
+        fresh = legislatie.fetch(client, {"32024L0825": "deadline"}, date(2026, 12, 3), archive, accepted=accepted,
+                                 saved={"32024L0825": mine, "32024L1069": other})
+    assert fresh["results"]["32024L0825"] == complete
+    target = {**archive, "celexes": {"32024L0825": "deadline", "32024L1069": "deadline"},
+              "results": {"32024L0825": theirs}, "postponed": ["32024L1069"]}
+    merged = legislatie.merge(archive, fresh, accepted, target, {"32024L0825": mine, "32024L1069": other})
+    assert merged["results"] == {"32024L0825": mine, "32024L1069": other} and merged["postponed"] == []
+
+
+def test_an_incomplete_answer_is_kept_in_progress_and_not_asked_again(tmp_path, monkeypatch):
+    """Un răspuns incomplet, peste un rezultat complet, intră în progres: după o întrerupere, directiva rămâne
+    eșuată și portalul o întreabă o singură dată."""
+    json = __import__("json")
+    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
+    archive = {**legislatie.carry(celexes, DAY, None), "results": {c: complete for c in celexes}}
+    src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
+    src.write_text(json.dumps(archive))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    asked = []
+
+    def first(client, tok, celex, deadline=None):
+        asked.append(celex)
+        if celex == "32024L1069":
+            raise KeyboardInterrupt
+        return {"docs": [], "found": 0, "incomplete": ["2024/825"], "skipped": 0}
+
+    monkeypatch.setattr(legislatie, "fetch_one", first)
+    with pytest.raises(KeyboardInterrupt):
+        legislatie.main([str(src), str(out), str(acc), str(prog)])
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0})
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
+    assert asked.count("32024L0825") == 1
+    result = json.loads(out.read_text())
+    assert result["failed"] == ["32024L0825"] and result["results"]["32024L0825"] == complete
+
+
+def test_an_incomplete_answer_never_replaces_a_kept_complete_result(tmp_path, monkeypatch, capsys):
+    """Arhiva are A complet (28.11), progresul A complet (29.11), azi vine A incomplet: progresul păstrează
+    rezultatul din 29.11 și marchează A întrebată; o reluare din aceeași zi (după o întrerupere sau un push eșuat)
+    lasă A eșuată, cu rezultatul din 29.11, fără o cerere nouă. Bilanțul nu numără negativ."""
+    json = __import__("json")
+    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    kept = {**complete, "day": date(2026, 11, 29).isoformat()}
+    celexes = {"32024L0825": "deadline"}
+    archive = {**legislatie.carry(celexes, DAY, None), "results": {"32024L0825": complete}}
+    src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
+    src.write_text(json.dumps(archive))
+    prog.write_text(json.dumps({"rule": legislatie.RULE, "results": {"32024L0825": kept}}))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    asked = []
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+                        {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0})
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
+    assert "1 directive întrebate acum, 0 păstrate" in capsys.readouterr().out
+    saved = json.loads(prog.read_text())
+    assert saved["results"]["32024L0825"] == kept and saved["asked"] == {"32024L0825": DAY.isoformat()}
+    assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
+    assert asked == ["32024L0825"]
+    result = json.loads(out.read_text())
+    assert result["failed"] == ["32024L0825"] and result["results"]["32024L0825"] == kept
+    target = {**archive, "results": {**archive["results"], "32024L0001": complete},
+              "celexes": {**celexes, "32024L0001": "deadline"}}
+    merged = legislatie.merge(archive, result, json.loads(acc.read_text()), target, saved["results"])
+    assert merged["results"]["32024L0825"] == kept
+
+
+def test_merge_keeps_the_archives_complete_result_of_the_same_day():
+    """Ținta s-a schimbat numai la B: pentru A, din aceeași zi, rămâne rezultatul complet al arhivei, nu altul din
+    progres."""
+    a = {"day": DAY.isoformat(), "docs": [], "incomplete": []}
+    mine = {**a, "skipped": 1}  # alt rezultat complet, valid, din aceeași zi
+    celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
+    base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": a}, "failed": [], "postponed": []}
+    target = {**base, "results": {"32024L0825": a, "32024L1069": a}}
+    merged = legislatie.merge(base, base, ["32024L0825"], target, {"32024L0825": mine})
+    assert merged["results"]["32024L0825"] == a
+
+
+def test_a_mark_made_now_is_listed_so_the_script_checks_the_remote():
+    """A are un rezultat complet, progresul (dat) e gol, portalul răspunde azi incomplet: marcajul intră și în `accepted`,
+    ca scriptul să verifice ramura `data` înainte de a șterge progresul."""
+    complete = {"day": date(2026, 12, 1).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": complete},
+               "failed": ["32024L0825"]}
+    accepted: list[str] = []
+    marks = {}
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))) as client:
+        legislatie.token, real = (lambda c, deadline=None: "t"), legislatie.token
+        legislatie.fetch_one, real_one = (lambda client, tok, celex, deadline=None:
+                                          {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0}), legislatie.fetch_one
+        try:
+            out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, archive, accepted=accepted,
+                                   saved_asked={}, on_asked=marks.__setitem__)
+        finally:
+            legislatie.token, legislatie.fetch_one = real, real_one
+    assert accepted == ["32024L0825"] and marks == {"32024L0825": DAY.isoformat()}
+    assert out["results"]["32024L0825"] == complete and out["failed"] == ["32024L0825"]
+
+
+def test_an_older_kept_result_does_not_clear_the_targets_postponed_state(tmp_path):
+    """Baza urmărește numai A; progresul are B complet din 2.12; ținta din 3.12 adaugă B și o amână: rezultatul din
+    2.12 intră, dar B rămâne amânată. `merge_main` ia ziua țintei din calea ei."""
+    json = __import__("json")
+    a = {"day": "2026-12-03", "docs": [], "incomplete": []}
+    b = {**a, "day": "2026-12-02"}
+    base = {"rule": legislatie.RULE, "celexes": {"32024L0825": "deadline"}, "results": {"32024L0825": a},
+            "failed": [], "postponed": []}
+    target = {**base, "celexes": {"32024L0825": "deadline", "32024L1069": "deadline"}, "postponed": ["32024L1069"]}
+    merged = legislatie.merge(base, base, [], target, {"32024L1069": b}, date(2026, 12, 3))
+    assert merged["results"]["32024L1069"] == b and merged["postponed"] == ["32024L1069"]
+    assert legislatie.merge(base, base, [], target, {"32024L1069": {**b, "day": "2026-12-03"}},
+                            date(2026, 12, 3))["postponed"] == []
+    folder = tmp_path / "data" / "raw" / "2026-12-03" / "_registry"
+    folder.mkdir(parents=True)
+    paths = {n: tmp_path / f"{n}.json" for n in ("base", "fresh", "accepted", "out", "progres")}
+    paths["target"] = folder / "legislatie_ro.json"
+    for n, v in (("base", base), ("fresh", base), ("accepted", []), ("target", target),
+                 ("progres", {"rule": legislatie.RULE, "results": {"32024L1069": b}})):
+        paths[n].write_text(json.dumps(v))
+    assert legislatie.merge_main([str(paths[n]) for n in ("base", "fresh", "accepted", "target", "out", "progres")]) == 0
+    assert json.loads(paths["out"].read_text())["postponed"] == ["32024L1069"]
+
+
+def test_a_mark_alone_never_republishes_the_queried_result():
+    """A are în baza interogată un rezultat complet din 1.12; azi a venit un răspuns incomplet (numai marcaj);
+    ținta urmărește A, dar nu mai are rezultat pentru ea: `merge` nu pune înapoi rezultatul bazei."""
+    a = {"day": "2026-12-01", "docs": [], "incomplete": []}
+    base = {"rule": legislatie.RULE, "celexes": {"32024L0825": "deadline"}, "results": {"32024L0825": a},
+            "failed": [], "postponed": []}
+    fresh = {**base, "failed": ["32024L0825"]}
+    target = {**base, "results": {}}
+    merged = legislatie.merge(base, fresh, ["32024L0825"], target, {}, date(2026, 12, 3))
+    assert merged["results"] == {}
+
+
+def test_without_progress_a_result_received_again_is_imported(monkeypatch):
+    """Fără fișier de progres: A primește a doua oară același rezultat complet (identic cu arhiva interogată), iar ținta
+    o urmărește fără rezultat; `merge` îl importă, fiindcă `accepted` are numai rezultatele primite efectiv."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    celexes = {"32024L0825": "deadline"}
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=_soap_response("")))) as client:
+        base = legislatie.fetch(client, celexes, DAY, None)
+        accepted: list[str] = []
+        fresh = legislatie.fetch(client, celexes, DAY, base, accepted=accepted, budget=10**6)
+    assert accepted == ["32024L0825"] and fresh["results"] == base["results"]
+    target = {**base, "results": {}}
+    merged = legislatie.merge(base, fresh, accepted, target)
+    assert merged["results"] == base["results"]
+
+
+def test_without_progress_a_mark_never_republishes_the_queried_result(tmp_path, monkeypatch):
+    """Prin `main` și `merge_main` reale: arhiva are A complet din 28.11, portalul răspunde azi incomplet. Fără
+    progres, A nu intră în listă; cu un progres dat, dar stricat la `merge`, lista o are, iar ținta tot nu primește
+    rezultatul bazei."""
+    import json
+
+    complete = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": complete}}
+    names = ("in", "out", "acc", "target", "merged", "prog")
+    paths = {n: tmp_path / f"{n}.json" for n in names}
+    paths["in"].write_text(json.dumps(archive))
+    paths["target"].write_text(json.dumps({**archive, "results": {}}))
+    monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None:
+                        {"docs": [], "found": 10, "incomplete": ["2024/825"], "skipped": 0})
+    assert legislatie.main([str(paths[n]) for n in ("in", "out", "acc")]) == 0  # portalul a răspuns
+    assert json.loads(paths["acc"].read_text()) == []
+    assert legislatie.merge_main([str(paths[n]) for n in ("in", "out", "acc", "target", "merged")]) == 0
+    assert json.loads(paths["merged"].read_text())["results"] == {}
+    assert legislatie.main([str(paths[n]) for n in ("in", "out", "acc", "prog")]) == 0
+    assert json.loads(paths["acc"].read_text()) == ["32024L0825"]
+    paths["prog"].write_text("{stricat")
+    assert legislatie.merge_main([str(paths[n]) for n in ("in", "out", "acc", "target", "merged", "prog")]) == 0
+    assert json.loads(paths["merged"].read_text())["results"] == {}
+
+
+def test_a_given_but_missing_progress_counts_as_empty(tmp_path):
+    """`merge_main` cu o cale de progres care nu există și o listă care are numai marcajul: ținta rămâne fără rezultat."""
+    import json
+
+    a = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    base = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": a}}
+    paths = {n: tmp_path / f"{n}.json" for n in ("base", "fresh", "acc", "target", "out")}
+    for n, v in (("base", base), ("fresh", {**base, "failed": ["32024L0825"]}), ("acc", ["32024L0825"]),
+                 ("target", {**base, "results": {}})):
+        paths[n].write_text(json.dumps(v))
+    args = [str(paths[n]) for n in ("base", "fresh", "acc", "target", "out")] + [str(tmp_path / "lipsa.json")]
+    assert legislatie.merge_main(args) == 0
+    assert json.loads(paths["out"].read_text())["results"] == {}

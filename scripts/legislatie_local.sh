@@ -27,6 +27,29 @@ esac
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
+# Progresul stă în afara directorului temporar (șters la ieșire): o execuție întreruptă (Ctrl-C, o eroare) nu pierde
+# interogările făcute; execuția următoare le folosește și nu mai întreabă azi aceleași directive. Se șterge numai după
+# ce rezultatul a ajuns pe ramura data (sau acolo era deja același, verificat).
+progress="$(cd "$(git rev-parse --git-common-dir)" && pwd)/legislatie-progres.json"
+# O singură execuție pe repo, de la citirea progresului până la ștergerea lui: blocarea (flock) ține cât e deschis
+# descriptorul 9, deci dispare singură și dacă scriptul e oprit brusc.
+exec 9>"${progress%.json}.lock"
+lock_status=0
+uv run python -c 'import fcntl, sys
+try:
+    fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit(75)' || lock_status=$?
+if [ "$lock_status" -eq 75 ]; then
+  echo "o altă execuție a scriptului rulează pentru acest repo; ies" >&2
+  exit 1
+elif [ "$lock_status" -ne 0 ]; then
+  echo "nu pot lua blocarea ${progress%.json}.lock (uv run python a ieșit cu $lock_status); ies" >&2
+  exit 1
+fi
+# Un proces lăsat de git în fundal (git gc --auto, credential-cache) ar moșteni descriptorul și ar ține blocarea
+# după ieșirea scriptului: git nu îl primește.
+git() { command git "$@" 9>&-; }
 work=$(mktemp -d)
 fresh="$work/legislatie_ro.json"
 tree="$work/data"
@@ -136,9 +159,11 @@ wait_daily() {  # iese cu 0 numai dacă a așteptat o rulare
   done
 }
 
+data_unverified=false  # data_current nu a putut întreba remote-ul: progresul nu se șterge
 data_current() {  # ramura data de pe remote e încă cea din worktree; dacă nu se poate afla, se presupune că da
   if ! git -C "$tree" fetch -q origin data; then
     echo "avertisment: nu pot verifica dacă ramura data s-a schimbat; rezultatul e același cu arhiva citită ultima dată, nu știu dacă și cu cea de acum" >&2
+    data_unverified=true
     return 0
   fi
   [ "$(git -C "$tree" rev-parse FETCH_HEAD)" = "$(git -C "$tree" rev-parse HEAD)" ]
@@ -181,8 +206,8 @@ base_rel=${latest#"$tree"/}
 base_blob=$(git hash-object "$latest")
 base="$work/interogata.json"  # arhiva interogată, pentru îmbinarea cu una schimbată între timp
 cp "$latest" "$base"
-accepted="$work/intrebate.json"  # directivele care au primit acum un rezultat nou
-uv run python -m pipeline.legislatie "$latest" "$fresh" "$accepted"
+accepted="$work/intrebate.json"  # directivele care au primit un rezultat nou
+uv run python -m pipeline.legislatie "$latest" "$fresh" "$accepted" "$progress"
 
 pushes=0  # numai push-urile refuzate consumă încercări; așteptarea unei rulări zilnice nu
 while [ "$pushes" -lt 3 ]; do
@@ -196,7 +221,7 @@ while [ "$pushes" -lt 3 ]; do
     cp "$fresh" "$latest"
   else
     echo "arhiva de pe ramura data s-a schimbat de la interogare ($base_rel -> $rel); pun în ea numai rezultatele proaspete"
-    if ! uv run python -m pipeline.legislatie merge "$base" "$fresh" "$accepted" "$latest" "$work/imbinata.json"; then
+    if ! uv run python -m pipeline.legislatie merge "$base" "$fresh" "$accepted" "$latest" "$work/imbinata.json" "$progress"; then
       echo "nu pot îmbina rezultatul cu arhiva nouă; nu o suprascriu. Rulează scriptul din nou." >&2
       exit 1
     fi
@@ -208,11 +233,18 @@ while [ "$pushes" -lt 3 ]; do
   if git -C "$tree" diff --cached --quiet; then
     # Un rezultat primit acum poate fi identic cu cel de pe ramura citită, dar o rulare zilnică poate publica între
     # timp o arhivă nouă, care l-ar amâna din nou: înainte de ieșire, se așteaptă rularea și se verifică ramura.
+    # `accepted` cuprinde și rezultatele păstrate în progres (chiar identice cu cele din arhivă): dacă ramura s-a
+    # schimbat, toate se reevaluează față de arhiva nouă (`merge`), fără cereri noi, înainte ca progresul să fie șters.
     if ! $dry_run && [ "$(cat "$accepted" 2>/dev/null || echo '[]')" != "[]" ] && { wait_daily || ! data_current; }; then
       reload_data
       continue
     fi
     echo "nimic nou față de ramura data"
+    if $data_unverified; then
+      echo "progresul rămâne în $progress: execuția următoare verifică din nou ramura data" >&2
+    else
+      $dry_run || rm -f "$progress"
+    fi
     exit 0
   fi
   if $dry_run; then
@@ -231,6 +263,7 @@ while [ "$pushes" -lt 3 ]; do
   git -C "$tree" commit --no-verify -qm "Datele din $day" -m "Portalul legislativ, întrebat din România (scripts/legislatie_local.sh)."
   if git -C "$tree" push -q origin HEAD:data; then
     echo "salvat pe ramura data, în $rel; rularea zilnică următoare îl pune pe site"
+    rm -f "$progress"
     exit 0
   fi
   pushes=$((pushes + 1))
