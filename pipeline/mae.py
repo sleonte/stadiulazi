@@ -13,23 +13,31 @@ Importul, rulat de mână o dată pentru fiecare ediție (are nevoie de dependen
 
 Descarcă PDF-ul, îi citește tabelul, îl verifică, păstrează PDF-ul în data/raw/mae/ (numai local: nici în
 git, nici în arhiva R2; YAML-ul îi înregistrează adresa și SHA-256) și scrie content/mae/<data ediției>.yaml
-cu `checked: null`. Un om compară fiecare rând cu PDF-ul și pune în `checked` data aceea. Site-ul arată o
-ediție verificată numai când fiecare ediție importată mai nouă este și ea verificată, ca o raportare să nu
-fie niciodată mai veche decât un raport pe care îl avem, iar „nu mai figurează” să fie adevărat pentru
-fiecare raport de după ea. Se importă fiecare ediție pe care o publică MAE, de la cea mai nouă. Rularea
-zilnică nu preia niciodată nimic de la MAE.
+cu `checked: null`. O ediție e verificată în unul din două feluri: un om compară fiecare rând cu PDF-ul
+și pune în `checked` data aceea, sau ediția trece toate cele trei verificări automate (`auto_checked`,
+cu dovezile în `auto_checks`): (A) încrucișarea cu registrul Comisiei, (B) a doua citire, cu PDFium
+(mae_pdfium), și (C) transcrierea oarbă a fiecărui rând de cel puțin doi recenzenți (mae_recenzie), toate
+trecute pentru SHA-256-ul PDF-ului din YAML și pentru amprenta canonică a rândurilor (`fingerprint`).
+`checked` are prioritate: o ediție verificată de un om nu poartă marcajul automat, oricum ar fi dovezile
+automate. Dovezi automate care nu se mai potrivesc (un rând schimbat după verificare) nu opresc rularea:
+ediția pierde numai calea automată. Site-ul arată o ediție verificată numai când fiecare ediție importată
+mai nouă este și ea verificată, ca o raportare să nu fie niciodată mai veche decât un raport pe care îl
+avem, iar „nu mai figurează” să fie adevărat pentru fiecare raport de după ea. Se importă fiecare ediție
+pe care o publică MAE, de la cea mai nouă. Rularea zilnică nu preia niciodată nimic de la MAE.
 """
 
 import argparse
 import hashlib
+import json
 import re
 import sys
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from .models import MaeClaim, Source, Stage
 
@@ -69,6 +77,38 @@ class MaeRow(BaseModel):
     note_ro: str = ""  # fraza de după raportare
 
 
+class RegisterCheck(BaseModel):
+    """(A) Fiecare rând comparat cu datele preluate din registrul Comisiei (_join_report)."""
+
+    passed: bool
+    register_day: date  # ziua datelor din registru folosite; trebuie să fie cel puțin data ediției
+    data_commit: str = ""  # commitul de pe ramura data din care vin datele, când se știe
+
+
+class ReadingCheck(BaseModel):
+    """(B) A doua citire, cu PDFium, identică cu importul pe toate rândurile (mae_pdfium)."""
+
+    passed: bool
+
+
+class TranscriptionCheck(BaseModel):
+    """(C) Transcrierea oarbă a fiecărui rând, identică cu importul la fiecare recenzent (mae_recenzie)."""
+
+    passed: bool
+    reviewers: list[str]  # numele recenzenților; trebuie să fie cel puțin doi, diferiți
+
+
+class AutoChecks(BaseModel):
+    """Dovezile verificării automate a unei ediții, pentru PDF-ul și rândurile pe care le-au verificat."""
+
+    sha256: str  # SHA-256-ul PDF-ului verificat; trebuie să fie cel din MaeEdition.sha256
+    fingerprint: str  # amprenta canonică a ediției (`fingerprint`) la verificare
+    # O verificare absentă e o dovadă incompletă (auto_problems), nu un fișier greșit: nu oprește rularea.
+    registry: RegisterCheck | None = None
+    reading: ReadingCheck | None = None
+    transcription: TranscriptionCheck | None = None
+
+
 class MaeEdition(BaseModel):
     edition: date  # data de referință a raportului ("30 septembrie 2026")
     title: str
@@ -77,7 +117,72 @@ class MaeEdition(BaseModel):
     page: str = PAGE
     sha256: str
     checked: date | None = None  # când un om a comparat fiecare rând cu PDF-ul
+    auto_checked: date | None = None  # când ediția a trecut toate cele trei verificări automate
+    # Dovezile se citesc de `auto_problems`, nu la încărcare: o dovadă cu forma greșită înseamnă numai că ediția nu
+    # are calea automată (cu `checked` rămâne a omului), nu un fișier care oprește rularea.
+    auto_checks: Any = None
     rows: list[MaeRow]
+
+
+Verification = Literal["human", "auto"]
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def fingerprint(edition: MaeEdition) -> str:
+    """Amprenta canonică a ce citează site-ul dintr-o ediție: data, numărul declarat, adresa PDF-ului și toate
+    câmpurile tuturor rândurilor, în ordine. O schimbare a oricăruia după verificarea automată o invalidează.
+    Depinde de schema MaeRow: un câmp nou în MaeRow invalidează deodată toate dovezile automate existente
+    (testul CI din tests/test_mae.py o arată); după o asemenea schimbare, verificările se refac."""
+    payload = {"edition": edition.edition.isoformat(), "declared": edition.declared, "url": str(edition.source.url),
+               "rows": [r.model_dump(mode="json") for r in edition.rows]}
+    text = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def auto_problems(edition: MaeEdition) -> list[str]:
+    """De ce dovezile automate ale unei ediții nu o fac verificată (o listă goală: o fac)."""
+    if edition.auto_checked is None:
+        return ["fără `auto_checked`"]
+    if edition.auto_checks is None:
+        return ["`auto_checked` fără dovezi (`auto_checks`)"]
+    try:
+        proof = AutoChecks.model_validate(edition.auto_checks)
+    except ValidationError as e:
+        where = ", ".join(".".join(str(x) for x in err["loc"]) or "auto_checks" for err in e.errors())
+        return [f"dovezile nu au forma cerută (câmpurile: {where})"]
+    out = []
+    if not SHA256.fullmatch(edition.sha256):
+        out.append("SHA-256-ul PDF-ului din ediție nu are forma unui digest")
+    if proof.sha256 != edition.sha256:
+        out.append("dovezile sunt pentru alt PDF (SHA-256)")
+    if proof.fingerprint != fingerprint(edition):
+        out.append("rândurile s-au schimbat după verificare (amprenta)")
+    if proof.registry is None:
+        out.append("(A) registrul: lipsește")
+    elif not proof.registry.passed:
+        out.append("(A) registrul: netrecută")
+    elif proof.registry.register_day < edition.edition:
+        out.append(f"(A) registrul: date din {proof.registry.register_day}, mai vechi decât ediția")
+    elif proof.registry.register_day > edition.auto_checked:
+        out.append(f"(A) registrul: date din {proof.registry.register_day}, după verificarea din {edition.auto_checked}")
+    if proof.reading is None:
+        out.append("(B) a doua citire: lipsește")
+    elif not proof.reading.passed:
+        out.append("(B) a doua citire: netrecută")
+    if proof.transcription is None:
+        out.append("(C) transcrierea: lipsește")
+    elif not proof.transcription.passed:
+        out.append("(C) transcrierea: netrecută")
+    elif len({r.strip().lower() for r in proof.transcription.reviewers if r.strip()}) < 2:
+        out.append("(C) transcrierea: mai puțin de doi recenzenți diferiți")
+    return out
+
+
+def verification(edition: MaeEdition) -> Verification | None:
+    """Cum e verificată o ediție: de un om (`checked`, cu prioritate), automat, sau deloc."""
+    if edition.checked:
+        return "human"
+    return None if auto_problems(edition) else "auto"
 
 
 def _cell(x: str | None) -> str:
@@ -186,12 +291,12 @@ def read_pdf(path: Path, url: str, retrieved: date) -> MaeEdition:
 
 
 def load_editions(folder: Path, today: date | None = None) -> list[MaeEdition]:
-    """Edițiile pe care le arată site-ul, cele mai noi primele: cele verificate care sunt mai noi decât
-    orice ediție neverificată.
+    """Edițiile pe care le arată site-ul, cele mai noi primele: cele verificate (de un om sau automat,
+    `verification`) care sunt mai noi decât orice ediție neverificată.
 
     O ediție verificată mai veche decât una neverificată așteaptă (raportul rulării o spune): altfel o
     procedură ar putea arăta o raportare mai veche decât un raport pe care îl avem, sau „nu mai
-    figurează” peste un raport pe care nu l-a citit nimeni.
+    figurează” peste un raport pe care nu l-a verificat nimeni.
     """
     today = today or date.today()
     editions = []
@@ -201,24 +306,42 @@ def load_editions(folder: Path, today: date | None = None) -> list[MaeEdition]:
             raise ValueError(f"{path}: numele fișierului trebuie să fie data ediției, {edition.edition}")
         check(edition)
         # O zi de toleranță: proprietarul datează `checked` după ora României, ceasul runner-ului e în UTC.
-        if edition.checked and not edition.source.retrieved <= edition.checked <= today + timedelta(days=1):
-            raise ValueError(f"{path}: `checked` ({edition.checked}) trebuie să fie între import "
-                             f"({edition.source.retrieved}) și mâine ({today + timedelta(days=1)})")
+        for field in ("checked", "auto_checked"):
+            day = getattr(edition, field)
+            if day and not edition.source.retrieved <= day <= today + timedelta(days=1):
+                raise ValueError(f"{path}: `{field}` ({day}) trebuie să fie între import "
+                                 f"({edition.source.retrieved}) și mâine ({today + timedelta(days=1)})")
+        if edition.auto_checked and (problems := auto_problems(edition)):
+            note = "rămâne verificată de un om" if edition.checked else "nu e verificată"
+            print(f"MAE {edition.edition}: verificarea automată nu mai ține ({'; '.join(problems)}); {note}")
         editions.append(edition)
     out = []
     for edition in sorted(editions, key=lambda e: e.edition, reverse=True):
-        if edition.checked is None:
+        if verification(edition) is None:
             print(f"MAE {edition.edition}: neverificată încă; nici ea, nici vreo ediție mai veche nu se arată")
             break
         out.append(edition)
     for edition in editions:
-        if edition.checked and edition not in out:
+        if verification(edition) and edition not in out:
             print(f"MAE {edition.edition}: verificată, dar așteaptă verificarea unei ediții mai noi")
     return out
 
 
+def counts(editions: list[MaeEdition]) -> dict[str, int]:
+    """Câte ediții din prefix (load_editions) sunt verificate de un om și câte automat, pentru Metodologie;
+    se numără și edițiile din care nu se citează nimic."""
+    kinds = [verification(e) for e in editions]
+    return {"human": kinds.count("human"), "auto": kinds.count("auto")}
+
+
+def auto_dates(editions: list[MaeEdition]) -> frozenset[date]:
+    """Datele edițiilor din prefix verificate numai automat (pentru `attach`)."""
+    return frozenset(e.edition for e in editions if verification(e) == "auto")
+
+
 def claims(editions: list[MaeEdition]) -> dict[str, tuple[MaeEdition, MaeRow]]:
-    """Rândul fiecărei proceduri în cea mai nouă ediție verificată care o listează."""
+    """Rândul fiecărei proceduri în cea mai nouă ediție verificată care o listează (`editions`: prefixul
+    din load_editions)."""
     out: dict[str, tuple[MaeEdition, MaeRow]] = {}
     for edition in editions:  # cele mai noi primele
         for row in edition.rows:
@@ -227,7 +350,7 @@ def claims(editions: list[MaeEdition]) -> dict[str, tuple[MaeEdition, MaeRow]]:
 
 
 def attach(cases, celex: str, index: dict[str, tuple[MaeEdition, MaeRow]], seen: set[str], latest: date | None,
-           mismatched: dict[str, str]) -> None:
+           mismatched: dict[str, str], auto: frozenset[date] = frozenset()) -> None:
     """Pune raportarea MAE pe procedurile României pentru o directivă.
 
     `seen` adună procedurile care și-au primit raportarea. Un rând despre altă directivă decât aceasta
@@ -235,6 +358,10 @@ def attach(cases, celex: str, index: dict[str, tuple[MaeEdition, MaeRow]], seen:
     când procedura nu și-a primit raportarea sub nicio directivă (o procedură pe care registrul o
     încadrează la mai multe). Legarea nu oprește niciodată rularea zilnică (un fișier malformat din
     content/mae/ o oprește, ca orice conținut).
+
+    `auto`: datele edițiilor din prefix verificate automat (nu și de un om). Raportarea poartă `auto` când
+    ediția ei e una dintre ele, și `absence_auto` când „nu mai figurează” se sprijină pe cel puțin una
+    dintre ele (o ediție din prefix strict mai nouă decât cea citată).
     """
     for case in cases:
         if case.country != "RO" or case.number not in index:
@@ -249,7 +376,8 @@ def attach(cases, celex: str, index: dict[str, tuple[MaeEdition, MaeRow]], seen:
         case.mae = MaeClaim(
             edition=edition.edition, row=row.row, claim=row.claim, note_ro=row.note_ro, stage_ro=row.stage_ro,
             deadline=row.deadline, decided_after=bool(last and last > edition.edition), latest_edition=latest,
-            sources=[edition.source],
+            sources=[edition.source], auto=edition.edition in auto,
+            absence_auto=bool(latest and edition.edition < latest and any(edition.edition < d <= latest for d in auto)),
         )
 
 
@@ -264,27 +392,26 @@ def report_lines(index: dict[str, tuple[MaeEdition, MaeRow]], seen: set[str], mi
     return lines
 
 
-def _join_report(edition: MaeEdition) -> list[str]:
-    """Fiecare rând comparat cu datele prelucrate: procedura este a României, sub aceeași directivă, iar
-    stadiul dat de MAE este stadiul din registru la data ediției."""
-    import json
-
-    cases = {}
-    for path in (ROOT / "data" / "processed").glob("3*.json"):
-        data = json.loads(path.read_text())
-        for status in data["statuses"]:
+def _join_report(edition: MaeEdition, processed: Path = ROOT / "data" / "processed") -> list[str]:
+    """Verificarea (A): fiecare rând comparat cu datele prelucrate din registrul Comisiei (`processed`): procedura
+    este a României, directiva din rând este una dintre cele la care registrul sau site-ul o încadrează, iar
+    stadiul dat de MAE este stadiul din registru la data ediției. Nicio linie: trecută."""
+    cases: dict[str, tuple[list[str], dict]] = {}
+    for path in sorted(processed.glob("3*.json")):
+        for status in json.loads(path.read_text())["statuses"]:
             for c in status["cases"]:
                 if c["country"] == "RO":
-                    cases[c["number"]] = (path.stem, c)
+                    under = cases.setdefault(c["number"], ([], c))[0]
+                    under += [x for x in (path.stem, c.get("filed_under")) if x and x not in under]
     lines = []
     for row in edition.rows:
         if row.case not in cases:
             lines.append(f"rândul {row.row}: {row.case} ({row.directive}) nu este printre procedurile directivelor urmărite")
             continue
-        celex, c = cases[row.case]
-        if row.celex not in (celex, c.get("filed_under")):
+        under, c = cases[row.case]
+        if row.celex not in under:
             lines.append(f"rândul {row.row}: procedura {row.case} privește {row.directive} la MAE, "
-                         f"iar aici este încadrată la {celex}")
+                         f"iar aici este încadrată la {', '.join(under)}")
         before = [d for d in c["decisions"] if date.fromisoformat(d["date"]) <= edition.edition]
         stage = before[-1]["stage"] if before else None
         if stage != row.stage:
@@ -310,7 +437,7 @@ def main() -> None:
     try:
         edition = read_pdf(Path(tmp.name), args.url, date.today())
         out = CONTENT / f"{edition.edition}.yaml"
-        if out.exists() and yaml.safe_load(out.read_text()).get("checked"):
+        if out.exists() and any(yaml.safe_load(out.read_text()).get(k) for k in ("checked", "auto_checked")):
             sys.exit(f"refuz: fișierul {out} este deja verificat; pentru un nou import, trebuie șters întâi")
         if pdf.exists() and hashlib.sha256(pdf.read_bytes()).hexdigest() != edition.sha256:
             sys.exit(f"refuz: fișierul {pdf} există cu alt conținut (MAE l-a schimbat); trebuie mutat întâi în altă parte")
@@ -324,7 +451,8 @@ def main() -> None:
     for line in _join_report(edition):
         print(line)
     print("urmează: un om compară fiecare rând cu PDF-ul (uv run python -m pipeline.mae_sheet scrie o fișă de "
-          "verificare rând cu rând în data/review/mae.html), apoi pune în `checked` data acelei zile")
+          "verificare rând cu rând în data/review/mae.html), apoi pune în `checked` data acelei zile, sau rulează "
+          "verificările automate (A, B, C)")
 
 
 if __name__ == "__main__":

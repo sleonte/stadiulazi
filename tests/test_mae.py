@@ -4,6 +4,7 @@ Rândurile de tabel de mai jos au forma în care pdfplumber citește anexa; PDF-
 
 import json
 import re
+import sys
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -278,3 +279,222 @@ def test_register_lookup_keeps_every_directive_a_case_is_under(tmp_path):
         (tmp_path / f"{celex}.json").write_text(json.dumps({"statuses": [{"cases": [
             {"number": "INFR(2024)2136", "country": "RO", "decisions": []}]}]}))
     assert mae_sheet.ro_cases(tmp_path)["INFR(2024)2136"][0] == ["31994L0062", "32012L0019"]
+
+
+# Verificarea automată (A, B, C): `auto_checked` cu dovezile din `auto_checks`.
+
+def proven(e, *, sha256=None, fingerprint=None, register_day=None, register=True, reading=True, transcription=True,
+           reviewers=("a", "b"), auto_checked=date(2026, 11, 12)):
+    """Ediția `e` cu dovezi automate; implicit valide, pentru PDF-ul și rândurile ei."""
+    proof = mae.AutoChecks(
+        sha256=sha256 or e.sha256, fingerprint=fingerprint or mae.fingerprint(e),
+        registry=mae.RegisterCheck(passed=register, register_day=register_day or e.edition),
+        reading=mae.ReadingCheck(passed=reading),
+        transcription=mae.TranscriptionCheck(passed=transcription, reviewers=list(reviewers)))
+    return e.model_copy(update={"auto_checked": auto_checked, "auto_checks": proof.model_dump(mode="json")})
+
+
+def test_valid_automatic_proof_makes_an_edition_automatic_and_checked_wins():
+    e = edition(mae.parse_table(TABLE), checked=None)
+    assert mae.verification(e) is None
+    assert mae.verification(proven(e)) == "auto" and mae.auto_problems(proven(e)) == []
+    both = proven(e).model_copy(update={"checked": date(2026, 11, 12)})
+    assert mae.verification(both) == "human"  # fără marcaj; numărată la „de un om”
+    assert mae.verification(proven(e, reading=False).model_copy(update={"checked": date(2026, 11, 12)})) == "human"
+
+
+@pytest.mark.parametrize(("change", "problem"), [
+    ({"sha256": "1" * 64}, "alt PDF"),
+    ({"fingerprint": "f" * 64}, "amprenta"),
+    ({"register": False}, "(A)"),
+    ({"register_day": date(2026, 9, 29)}, "mai vechi decât ediția"),
+    ({"reading": False}, "(B)"),
+    ({"transcription": False}, "(C) transcrierea: netrecută"),
+    ({"reviewers": ("a",)}, "mai puțin de doi"),
+    ({"reviewers": ("a", "a")}, "mai puțin de doi"),
+    ({"reviewers": ("a", " A ")}, "mai puțin de doi"),
+    ({"reviewers": ("a", "")}, "mai puțin de doi"),
+    ({"register_day": date(2099, 1, 1)}, "după verificarea din 2026-11-12"),
+])
+def test_automatic_proof_that_does_not_hold_is_not_a_verification(change, problem):
+    e = proven(edition(mae.parse_table(TABLE), checked=None), **change)
+    assert mae.verification(e) is None
+    assert any(problem in p for p in mae.auto_problems(e))
+
+
+def test_a_row_changed_after_the_automatic_check_voids_it():
+    e = proven(edition(mae.parse_table(TABLE), checked=None))
+    rows = [e.rows[0].model_copy(update={"note_ro": "Altă frază."}), *e.rows[1:]]
+    assert mae.verification(e.model_copy(update={"rows": rows})) is None
+    assert mae.verification(e.model_copy(update={"auto_checks": None})) is None
+
+
+def _write_edition(folder, e, retrieved=date(2026, 11, 11)):
+    e = e.model_copy(update={"source": e.source.model_copy(update={"retrieved": retrieved})})
+    (folder / f"{e.edition}.yaml").write_text(yaml.safe_dump(e.model_dump(mode="json"), allow_unicode=True))
+
+
+def test_the_prefix_takes_human_and_automatic_editions_and_stops_at_neither(tmp_path, capsys):
+    today, rows = date(2026, 11, 20), mae.parse_table(TABLE)
+    _write_edition(tmp_path, proven(edition(rows, day=date(2026, 9, 30), checked=None)))  # automată, cea mai nouă
+    _write_edition(tmp_path, edition(rows, day=date(2026, 8, 31), checked=None))  # neverificată
+    _write_edition(tmp_path, edition(rows, day=date(2026, 7, 31)))  # de un om, veche
+    _write_edition(tmp_path, proven(edition(rows, day=date(2026, 6, 30), checked=None)))  # automată, veche
+    shown = mae.load_editions(tmp_path, today)
+    assert [e.edition for e in shown] == [date(2026, 9, 30)]
+    out = capsys.readouterr().out
+    assert "MAE 2026-08-31: neverificată încă" in out
+    assert "MAE 2026-07-31: verificată, dar așteaptă" in out and "MAE 2026-06-30: verificată, dar așteaptă" in out
+    assert mae.counts(shown) == {"human": 0, "auto": 1} and mae.auto_dates(shown) == {date(2026, 9, 30)}
+    # Dovezi automate care nu mai țin: cu `checked`, ediția rămâne a omului și prefixul continuă; fără, îl oprește.
+    _write_edition(tmp_path, proven(edition(rows, day=date(2026, 8, 31)), reading=False))
+    shown = mae.load_editions(tmp_path, today)
+    assert [e.edition for e in shown] == [date(2026, 9, 30), date(2026, 8, 31), date(2026, 7, 31), date(2026, 6, 30)]
+    assert mae.counts(shown) == {"human": 2, "auto": 2}
+    assert "MAE 2026-08-31: verificarea automată nu mai ține ((B) a doua citire: netrecută); rămâne verificată de un om" \
+        in capsys.readouterr().out
+    _write_edition(tmp_path, proven(edition(rows, day=date(2026, 8, 31), checked=None), reading=False))
+    assert [e.edition for e in mae.load_editions(tmp_path, today)] == [date(2026, 9, 30)]
+    assert "nu mai ține ((B) a doua citire: netrecută); nu e verificată" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("day", [date(2026, 11, 10), date(2026, 11, 22)])
+def test_auto_checked_must_fall_between_the_import_and_today(tmp_path, day):
+    _write_edition(tmp_path, proven(edition(mae.parse_table(TABLE), checked=None), auto_checked=day))
+    with pytest.raises(ValueError, match="`auto_checked` .* trebuie să fie între import"):
+        mae.load_editions(tmp_path, date(2026, 11, 20))
+
+
+def test_an_edition_with_no_quote_still_counts():
+    rows = mae.parse_table(TABLE)
+    empty = proven(edition(rows[:1], declared=1, day=date(2026, 10, 31), checked=None))  # nicio cauză urmărită
+    assert mae.counts([empty, edition(rows)]) == {"human": 1, "auto": 1}
+    assert mae.counts([]) == {"human": 0, "auto": 0}
+
+
+def _attach(editions, number="INFR(2026)0489", celex="32024L1203"):
+    c = case(number, date(2026, 7, 14))
+    mae.attach([c], celex, mae.claims(editions), set(), editions[0].edition, {}, mae.auto_dates(editions))
+    return c.mae
+
+
+def test_the_markers_follow_the_cited_edition_and_the_newer_ones():
+    rows = mae.parse_table(TABLE)
+    without = [r.model_copy(update={"row": i}) for i, r in enumerate((rows[0], rows[2], rows[3]), 1)]
+    old_human, old_auto = edition(rows, day=date(2026, 7, 31)), proven(edition(rows, day=date(2026, 7, 31), checked=None))
+    new_auto = proven(edition(without, day=date(2026, 9, 30), checked=None))
+    new_human = edition(without, day=date(2026, 9, 30))
+    m = _attach([new_auto, old_human])  # citat de un om, absența sprijinită pe o ediție automată: T2, nu T1
+    assert (m.edition, m.auto, m.absence_auto) == (date(2026, 7, 31), False, True)
+    m = _attach([new_human, old_human])  # o ediție ulterioară de un om nu aprinde T2
+    assert (m.auto, m.absence_auto) == (False, False)
+    m = _attach([new_human, old_auto])
+    assert (m.auto, m.absence_auto) == (True, False)
+    m = _attach([proven(edition(rows, checked=None))])  # citat automat din cea mai nouă ediție: T1, fără absență
+    assert (m.auto, m.absence_auto, m.latest_edition) == (True, False, date(2026, 9, 30))
+    both = proven(edition(rows)).model_copy(update={"checked": date(2026, 11, 12)})
+    assert _attach([both]).auto is False  # `checked` are prioritate
+
+
+def test_the_newest_listing_with_another_directive_quotes_nothing():
+    """Cea mai nouă ediție din prefix care listează cauza o pune sub altă directivă: nu se coboară la una mai veche."""
+    rows = mae.parse_table(TABLE)
+    moved = [rows[0], rows[1].model_copy(update={"celex": "32099L0001", "directive": "2099/1"}), *rows[2:]]
+    c = case("INFR(2026)0489", date(2026, 7, 14))
+    editions = [edition(moved), edition(rows, day=date(2026, 7, 31))]
+    mae.attach([c], "32024L1203", mae.claims(editions), set(), date(2026, 9, 30), {}, mae.auto_dates(editions))
+    assert c.mae is None
+
+
+def test_an_edition_past_the_stop_is_never_quoted(tmp_path):
+    rows = mae.parse_table(TABLE)
+    _write_edition(tmp_path, edition(rows[:1], declared=1, day=date(2026, 9, 30), checked=None))
+    _write_edition(tmp_path, edition(rows, day=date(2026, 7, 31)))
+    shown = mae.load_editions(tmp_path, date(2026, 11, 20))
+    assert shown == [] and mae.claims(shown) == {}
+
+
+def test_reimport_is_refused_for_an_edition_verified_either_way(tmp_path, monkeypatch):
+    rows = mae.parse_table(TABLE)
+    e = proven(edition(rows, checked=None))
+    monkeypatch.setattr(mae, "CONTENT", tmp_path)
+    monkeypatch.setattr(mae, "RAW", tmp_path / "raw")
+    _write_edition(tmp_path, e)
+    monkeypatch.setattr(mae, "read_pdf", lambda *a: e)
+    import httpx
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: SimpleNamespace(content=b"%PDF", raise_for_status=lambda: None))
+    monkeypatch.setattr(sys, "argv", ["mae", "https://www.mae.ro/x.pdf"])
+    with pytest.raises(SystemExit, match="este deja verificat"):
+        mae.main()
+
+
+def test_automatically_checked_content_editions_still_hold():
+    """CI: fiecare ediție din content/mae/ cu `auto_checked` are încă dovezi valide (amprenta recalculată)."""
+    for path in sorted(CONTENT.glob("*.yaml")):
+        e = mae.MaeEdition.model_validate(yaml.safe_load(path.read_text()))
+        if e.auto_checked:
+            assert mae.auto_problems(e) == [], path.name
+
+
+def test_register_check_accepts_any_directive_the_case_is_under_and_no_other(tmp_path):
+    """(A): rândul trece când directiva lui e una dintre încadrările cauzei (registrul sau site-ul, `filed_under`)."""
+    rows = mae.parse_table(TABLE)
+    decisions = [{"date": "2024-01-24", "stage": "formal_notice"}, {"date": "2025-05-07", "stage": "reasoned_opinion"}]
+    (tmp_path / "32003L0087.json").write_text(json.dumps({"statuses": [{"cases": [
+        {"number": "INFR(2024)0127", "country": "RO", "decisions": decisions, "filed_under": "32023L0959"}]}]}))
+    e = edition(rows[:1], declared=1)
+    assert mae._join_report(e, tmp_path) == []
+    other = edition([rows[0].model_copy(update={"celex": "32099L0001", "directive": "2099/1"})], declared=1)
+    assert any("este încadrată la 32003L0087, 32023L0959" in line for line in mae._join_report(other, tmp_path))
+
+
+def test_a_digest_that_is_not_one_is_not_a_proof():
+    e = edition(mae.parse_table(TABLE), checked=None).model_copy(update={"sha256": ""})
+    proof = proven(e, sha256="")
+    assert mae.verification(proof) is None
+    assert mae.auto_problems(proof) == ["SHA-256-ul PDF-ului din ediție nu are forma unui digest"]
+
+
+@pytest.mark.parametrize("missing", ["registry", "reading", "transcription"])
+def test_a_missing_check_is_an_incomplete_proof_and_does_not_stop_the_run(tmp_path, capsys, missing):
+    rows, today = mae.parse_table(TABLE), date(2026, 11, 20)
+
+    def write(e):
+        data = e.model_dump(mode="json")
+        del data["auto_checks"][missing]
+        (tmp_path / f"{e.edition}.yaml").write_text(yaml.safe_dump(data, allow_unicode=True))
+
+    write(proven(edition(rows, day=date(2026, 9, 30))))  # cu `checked`: rămâne a omului
+    write(proven(edition(rows, day=date(2026, 8, 31), checked=None)))  # fără: oprește prefixul
+    _write_edition(tmp_path, edition(rows, day=date(2026, 7, 31)))
+    shown = mae.load_editions(tmp_path, today)
+    assert [e.edition for e in shown] == [date(2026, 9, 30)] and mae.counts(shown) == {"human": 1, "auto": 0}
+    out = capsys.readouterr().out
+    assert "MAE 2026-09-30: verificarea automată nu mai ține" in out and "lipsește" in out
+    assert "MAE 2026-08-31: neverificată încă" in out
+
+
+@pytest.mark.parametrize("damage", [
+    lambda p: p["registry"].pop("register_day"),
+    lambda p: p["transcription"].pop("reviewers"),
+    lambda p: p.pop("fingerprint"),
+    lambda p: p.update(reading="da"),
+    lambda p: p.clear() or p.update(x=1),
+])
+def test_a_malformed_proof_only_loses_the_automatic_path(tmp_path, capsys, damage):
+    """Condiția 1: o dovadă cu forma greșită nu oprește rularea; cu `checked`, ediția rămâne a omului, fără, oprește prefixul."""
+    rows, today = mae.parse_table(TABLE), date(2026, 11, 20)
+
+    def write(e):
+        data = e.model_dump(mode="json")
+        damage(data["auto_checks"])
+        (tmp_path / f"{e.edition}.yaml").write_text(yaml.safe_dump(data, allow_unicode=True))
+
+    write(proven(edition(rows, day=date(2026, 9, 30))))
+    write(proven(edition(rows, day=date(2026, 8, 31), checked=None)))
+    _write_edition(tmp_path, edition(rows, day=date(2026, 7, 31)))
+    shown = mae.load_editions(tmp_path, today)
+    assert [e.edition for e in shown] == [date(2026, 9, 30)] and mae.counts(shown) == {"human": 1, "auto": 0}
+    out = capsys.readouterr().out
+    assert "MAE 2026-09-30: verificarea automată nu mai ține (dovezile nu au forma cerută" in out
+    assert "MAE 2026-08-31: neverificată încă" in out

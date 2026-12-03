@@ -169,6 +169,8 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (MaeClaim, "decided_after"): "decizie_ce_dupa_editie",
     (MaeClaim, "latest_edition"): "ultima_editie",
     (MaeClaim, "sources"): "surse",
+    (MaeClaim, "auto"): "citire_verificata_automat",
+    (MaeClaim, "absence_auto"): "absenta_verificata_automat",
 
     (NationalAct, "doc_id"): "id_portal_legislativ",
     (NationalAct, "kind_ro"): "tip_act",
