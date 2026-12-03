@@ -2789,6 +2789,107 @@ def test_weekly_scan_asks_about_directives_without_a_transposition_date():
     assert out == ["32009L0147", "32011L0007"]
 
 
+def test_all_directives_query_is_restricted_by_resource_type():
+    # Filtrul CELEX peste toate operele din Cellar a durat 135-181 s la 2026-12-03 (limita: 180 s); restrânsă întâi
+    # la tipurile de resursă ale directivelor, interogarea a durat 4-5 s, cu același rezultat.
+    q = cellar.directives_query()
+    types = [f"<http://publications.europa.eu/resource/authority/resource-type/{t}>" for t in ("DIR", "DIR_IMPL", "DIR_DEL")]
+    assert all(t in q for t in types)
+    assert "?w cdm:work_has_resource-type ?t ;" in q and f'FILTER(REGEX(STR(?celex), "{cellar.DIRECTIVE_CELEX}"))' in q
+    # Nu mai este scanarea generală (un singur tipar pe ?w, fără restrângere) și nici sectorul sau tipul actului
+    # (literali al căror tip de date diferă de la un act la altul în Cellar).
+    assert "?w cdm:resource_legal_id_celex ?celex .\n  FILTER" not in q
+    assert "resource_legal_id_sector" not in q and "resource_legal_type" not in q
+    assert cellar.body_size(q) <= cellar.MAX_BODY
+
+
+def test_directive_list_guard(capsys):
+    from pipeline.run import check_directive_list
+    row = lambda c, d: {"celex": {"type": "literal", "value": c}, "d": {"type": "literal", "value": d}}  # noqa: E731
+    registry = {"results": {"bindings": [row("32011L0007", "2013-03-16"), row("32019L0997", "1001-01-01")]}}
+    listed = [f"3{2000 + i:04d}L{i:04d}" for i in range(1, 91)] + ["32011L0007", "32019L0997"]
+    asked = [f"3{2000 + i:04d}L{i:04d}" for i in range(1, 101)] + ["32023R1114"]  # regulamentele nu se numără
+    check_directive_list(registry, listed, {"asked": asked})  # 92 față de 100: o scădere mică trece
+    assert capsys.readouterr().out == ("directive întrebate de verificarea săptămânală anterioară care lipsesc din lista "
+                                       "din Cellar: 10 (32091L0091, 32092L0092, 32093L0093, 32094L0094, 32095L0095, "
+                                       "32096L0096, 32097L0097, 32098L0098, 32099L0099, 32100L0100)\n")
+    check_directive_list(registry, listed[2:], {"asked": asked})  # exact 90 față de 100 (plus un regulament) trece
+    check_directive_list(registry, listed, {})  # fără o verificare săptămânală arhivată
+    # Fiecare directivă din interogarea datelor de transpunere (inclusiv cu data fictivă 1001-01-01) trebuie să fie în listă.
+    with pytest.raises(ValueError, match="lipsesc din lista tuturor directivelor din Cellar: 1 \\(32019L0997\\)"):
+        check_directive_list(registry, listed[:-1], {"asked": asked})
+    # O scădere de peste 10% față de directivele despre care a întrebat verificarea săptămânală anterioară oprește rularea,
+    # oricât de mică ar fi verificarea.
+    with pytest.raises(ValueError, match="directive în lista din Cellar: 89; verificarea săptămânală anterioară a întrebat despre 100"):
+        check_directive_list(registry, listed[3:], {"asked": asked})
+    with pytest.raises(ValueError, match="directive în lista din Cellar: 0; verificarea săptămânală anterioară a întrebat despre 1"):
+        check_directive_list({"results": {"bindings": []}}, [], {"asked": ["32011L0007"]})
+
+
+def test_phase_durations(tmp_path, capsys):
+    from pipeline import run
+    assert [run.format_duration(s) for s in (0.04, 4.84, 59.94, 59.96, 135.1, 3600)] == [
+        "0,0 s", "4,8 s", "59,9 s", "1 min 00 s", "2 min 15 s", "60 min 00 s"]
+    run.start_phases()
+    with run.phase("Cellar: toate directivele (directives_query)"):
+        pass
+    run.step("Cellar: monitorizarea (acte legate, propuneri)")
+    run.handled()  # o eroare tratată: rularea continuă, faza este marcată
+    run.step("Themis: procedurile pe act și pe stat")
+    with pytest.raises(RuntimeError), run.phase("Cellar: regulamentele în vigoare (regulations_in_force_query)"):
+        raise RuntimeError("timeout")
+    run.end_phases(failed=True)  # faza oprită s-a înregistrat deja: nu încă o dată
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("durata: Cellar: toate directivele (directives_query): ") and out[0].endswith(" s")
+    assert out[1].endswith(" s (eroare tratată; rularea a continuat)")
+    assert out[3].endswith(" s (oprită de o eroare)")
+    assert [(name, note) for name, _, note in run.PHASES] == [
+        ("Cellar: toate directivele (directives_query)", ""),
+        ("Cellar: monitorizarea (acte legate, propuneri)", run.HANDLED),
+        ("Themis: procedurile pe act și pe stat", ""),
+        ("Cellar: regulamentele în vigoare (regulations_in_force_query)", run.STOPPED)]
+    # O eroare tratată într-o fază măsurată cu phase (verificarea săptămânală refolosită): marcată; nota nu trece
+    # la faza următoare.
+    run.start_phases()
+    with run.phase("Themis: verificarea săptămânală"):
+        run.handled()
+    with run.phase("Cellar: denumirile domeniilor (area_labels_query)"):
+        pass
+    run.step("Portalul legislativ")
+    run.end_phases(failed=False)
+    assert [note for _, _, note in run.PHASES] == [run.HANDLED, "", ""]
+    # O eroare într-o fază începută cu step: faza își păstrează numele.
+    run.start_phases()
+    run.step("arhivarea datelor brute")
+    run.end_phases(failed=True)
+    assert [(name, note) for name, _, note in run.PHASES] == [("arhivarea datelor brute", run.STOPPED)]
+    # O eroare între faze: timpul de după ultima fază, cu numele ei.
+    run.start_phases()
+    with run.phase("Cellar: toate directivele (directives_query)"):
+        pass
+    run.end_phases(failed=True)
+    assert run.PHASES[-1][0] == "după „Cellar: toate directivele (directives_query)”, până la eroare"
+    assert run.PHASES[-1][2] == run.STOPPED
+    # Fără eroare, faza în curs se încheie normal.
+    run.start_phases()
+    run.step("arhivarea datelor brute")
+    run.end_phases(failed=False)
+    assert [(name, note) for name, _, note in run.PHASES] == [("arhivarea datelor brute", "")]
+    capsys.readouterr()
+    summary = tmp_path / "summary.md"
+    run.phase_summary([("Cellar: toate directivele (directives_query)", 135.1, ""), ("Portalul legislativ", 4.84, run.STOPPED)],
+                      str(summary))
+    assert summary.read_text() == (
+        "## Durata fazelor preluării\n\n| Faza | Durata |\n|---|---|\n"
+        "| Cellar: toate directivele (directives_query) | 2 min 15 s |\n"
+        "| Portalul legislativ | 4,8 s (oprită de o eroare) |\n\nTotal: 2 min 20 s.\n\n")
+    run.phase_summary([], str(tmp_path / "gol.md"))
+    assert not (tmp_path / "gol.md").exists()
+    # Rezumatul jobului este numai pentru întreținere: o eroare la scriere nu oprește rularea.
+    run.phase_summary([("Portalul legislativ", 1.0, "")], str(tmp_path / "lipsa" / "summary.md"))
+    assert "durata fazelor nu a fost scrisă în rezumatul jobului (FileNotFoundError" in capsys.readouterr().out
+
+
 # Un text mai vechi: articole și alineate fără id-uri, ca al 2002/49 (verificat la 2026-11-21).
 FLAT_TEXT = """<html xmlns="http://www.w3.org/1999/xhtml"><body>
 <p class="ti-art">Articolul 13</p><p class="normal">(1) Comisia prezintă un raport până la 18 iulie 2009.</p>
