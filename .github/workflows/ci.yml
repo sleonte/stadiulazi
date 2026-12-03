@@ -1,4 +1,4 @@
-# Testele, regulile de securitate ale lui ruff, vulnerabilitățile dependențelor (pip-audit), secretele din
+# Testele (și ale dispecerului din worker/), regulile de securitate ale lui ruff, vulnerabilitățile dependențelor (pip-audit), secretele din
 # istoric (gitleaks), o verificare de securitate a workflow-urilor (zizmor) și lista fișierelor publice, la
 # fiecare pull request și la fiecare push pe main. Fără secrete, iar tokenul poate doar citi.
 # Pull request-urile din fork-uri au nevoie de aprobare înainte să ruleze asta (o setare a repo-ului).
@@ -35,6 +35,20 @@ jobs:
       - run: uv run pytest -q
       # Regulile de securitate ale lui ruff (S, portate din bandit), configurate în pyproject.toml.
       - run: uv run ruff check .
+
+  # Dispecerul (worker/dispecer.mjs), cu Node-ul runner-ului, fără dependențe: regula pe cazurile comune cu
+  # scripts/completa_zilei.py, deciziile, limitele planului Workers Free.
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --version
+      - run: node --test worker/test/dispecer.test.mjs
 
   workflows:
     runs-on: ubuntu-24.04

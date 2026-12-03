@@ -1,0 +1,1226 @@
+{
+ "zi": "2026-12-03",
+ "cazuri": [
+  {
+   "nume": "un commit local cu același titlu la HEAD nu ascunde commit-ul lui save-state de sub el",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nPortalul legislativ, întrebat din România (scripts/legislatie_local.sh).",
+      "author": {
+       "email": "operator@example.invalid"
+      }
+     }
+    },
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "reușită",
+    101
+   ],
+   "dispecer": "nimic"
+  },
+  {
+   "nume": "numai commit-ul local: ziua nu e încheiată",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nPortalul legislativ, întrebat din România (scripts/legislatie_local.sh).",
+      "author": {
+       "email": "operator@example.invalid"
+      }
+     }
+    }
+   ],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "raportul schimbărilor eșuat",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: nescris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "marcajul raportului lipsă (commit de dinaintea marcajului)",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "arhiva lipsă numai din R2: se reiau joburile eșuate ale acelei rulări",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "failure"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "arhiva de reîncărcat",
+    101
+   ],
+   "dispecer": "reincarcare"
+  },
+  {
+   "nume": "aceeași rulare, reluată integral, a arhivat alt sha256 decât cel din commit",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "arhiva de reîncărcat",
+    101
+   ],
+   "dispecer": "reincarcare"
+  },
+  {
+   "nume": "arhiva reîncărcată reușit la o încercare ulterioară, lângă alta",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 2
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)",
+        "conclusion": "success"
+       }
+      ],
+      [
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "reușită",
+    101
+   ],
+   "dispecer": "nimic"
+  },
+  {
+   "nume": "modul actualizare nu încheie ziua",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: actualizare\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "un commit fără mod nu încheie ziua",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "o actualizare de după completa zilei nu o desface",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 202\nArhiva: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nModul: actualizare\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    },
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    },
+    "202": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "reușită",
+    101
+   ],
+   "dispecer": "nimic"
+  },
+  {
+   "nume": "a doua rulare din zi: o completă arhivată oriunde încheie ziua",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 202\nArhiva: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    },
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    },
+    "202": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)",
+        "conclusion": "failure"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "reușită",
+    101
+   ],
+   "dispecer": "nimic"
+  },
+  {
+   "nume": "a doua rulare din zi: altfel se reîncarcă arhiva celei mai noi",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 202\nArhiva: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    },
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "failure"
+       }
+      ]
+     ]
+    },
+    "202": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)",
+        "conclusion": "failure"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "arhiva de reîncărcat",
+    202
+   ],
+   "dispecer": "reincarcare"
+  },
+  {
+   "nume": "rularea numită e a altui workflow",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/publica.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "rularea numită e pe altă ramură",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "ci/proba",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "rularea numită nu există (404)",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "starea nesalvată în rularea numită",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "failure"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "rulare creată înainte de miezul nopții UTC",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-02T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "commit-ul zilei de ieri",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-02\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "alt autor",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "altcineva@example.invalid"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "rularea fără format",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: abc\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "arhiva fără format",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "titlul cu sufix",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03 (bis)\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "nicio rulare azi",
+   "commits": [],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "build eșuat: niciun commit al zilei",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-02\n\nRularea: 90\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "90": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-02T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "deploy neconfirmat: build reușit, publicarea neconfirmată, nimic salvat",
+   "commits": [],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "save-state refuzat după un push local",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nPortalul legislativ, întrebat din România (scripts/legislatie_local.sh).",
+      "author": {
+       "email": "operator@example.invalid"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "failure"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "raportul schimbărilor eșuat, restul reușit",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: nescris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "success"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "dispecer": "relansare"
+  },
+  {
+   "nume": "rulare activă creată acum două zile: dispecerul nu face nimic",
+   "commits": [],
+   "rulari": {},
+   "asteptat": [
+    "de relansat",
+    null
+   ],
+   "active": [
+    {
+     "status": "in_progress",
+     "created_at": "2026-12-01T13:47:10Z"
+    }
+   ],
+   "dispecer": "nimic"
+  },
+  {
+   "nume": "rulare în coadă, iar ziua are doar arhiva de reîncărcat: dispecerul așteaptă",
+   "commits": [
+    {
+     "commit": {
+      "message": "Datele din 2026-12-03\n\nRularea: 101\nArhiva: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nModul: complet\nRaportul schimbărilor: scris",
+      "author": {
+       "email": "41898282+github-actions[bot]@users.noreply.github.com"
+      }
+     }
+    }
+   ],
+   "rulari": {
+    "101": {
+     "rulare": {
+      "path": ".github/workflows/daily.yml",
+      "head_branch": "main",
+      "created_at": "2026-12-03T11:47:03Z",
+      "run_attempt": 1
+     },
+     "incercari": [
+      [
+       {
+        "name": "Publică site-ul",
+        "conclusion": "success"
+       },
+       {
+        "name": "Salvează starea pe ramura data",
+        "conclusion": "success"
+       },
+       {
+        "name": "Arhivează datele brute (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+        "conclusion": "failure"
+       }
+      ]
+     ]
+    }
+   },
+   "asteptat": [
+    "arhiva de reîncărcat",
+    101
+   ],
+   "active": [
+    {
+     "status": "queued",
+     "created_at": "2026-12-03T12:17:02Z"
+    }
+   ],
+   "dispecer": "nimic"
+  }
+ ]
+}

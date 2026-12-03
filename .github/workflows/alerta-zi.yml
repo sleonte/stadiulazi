@@ -1,0 +1,91 @@
+# Alerta dispecerului (worker/dispecer.mjs): un issue când ziua UTC nu are încă, de la 18:17 UTC, o rulare
+# zilnică completă confirmată sau dispecerul n-a putut citi starea ei („zi-fara-date”), ori când dispecerul a
+# consumat cele trei încercări automate ale zilei („prag-atins”). Tokenul dispecerului nu poate scrie
+# issue-uri; îl scrie acest workflow, cu tokenul lui. Un singur issue deschis pe zi; o alertă ulterioară din
+# aceeași zi devine un comentariu la el. Idempotent: o alertă deja scrisă (marcajul ei e în issue sau într-un
+# comentariu) nu se scrie din nou, deci dispecerul o poate retrimite fără grijă. Numele rulării poartă ziua și
+# motivul, ca dispecerul să-i găsească rezultatul. Issue-ul nu se închide singur când ziua se încheie mai târziu.
+name: alerta-zi
+run-name: alerta-zi [${{ inputs.zi }} ${{ inputs.motiv }}]
+
+on:
+  workflow_dispatch:
+    inputs:
+      zi:
+        description: "Ziua UTC (AAAA-LL-ZZ)"
+        type: string
+        required: true
+      motiv:
+        description: "zi-fara-date sau prag-atins"
+        type: choice
+        required: true
+        options: [zi-fara-date, prag-atins]
+
+permissions: {}
+
+# Un `bash` explicit rulează cu -o pipefail: o listare eșuată oprește pasul înainte de a deschide un issue.
+defaults:
+  run:
+    shell: bash
+
+# Două alerte apropiate nu deschid două issue-uri: a doua așteaptă și găsește issue-ul primei.
+concurrency:
+  group: alerta-zi
+  queue: max
+
+jobs:
+  alerta:
+    name: Deschide sau completează issue-ul zilei
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ZI: ${{ inputs.zi }}
+          MOTIV: ${{ inputs.motiv }}
+          RUNS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/daily.yml
+        run: |
+          set -u
+          # Forma, apoi existența datei (2026-02-31 nu e o zi), înaintea oricărei cereri către GitHub.
+          if ! [[ "$ZI" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] \
+            || ! python3 -c 'import datetime, sys; datetime.date.fromisoformat(sys.argv[1])' "$ZI" 2>/dev/null; then
+            echo "::error::zi nevalidă"
+            exit 1
+          fi
+          case "$MOTIV" in
+            zi-fara-date)
+              text="Ziua $ZI nu are încă, după 18:17 UTC, o rulare zilnică completă confirmată (scripts/completa_zilei.py), sau dispecerul nu i-a putut citi starea de două ori la rând. Dispecerul mai încearcă până la 19:47 UTC, în limita a 3 porniri automate pe zi."
+              ;;
+            prag-atins)
+              text="Dispecerul a consumat cele trei încercări automate ale zilei $ZI; verifică în Actions dacă ultima cerere a pornit o rulare și cum s-a încheiat. Dacă ziua nu se încheie, dispecerul nu mai pornește nimic azi (programările de rezervă din daily.yml rămân): e nevoie de o rulare pornită de mână (sau de „Re-run failed jobs”, dacă lipsește numai arhiva)."
+              ;;
+            *)
+              echo "::error::motiv necunoscut"
+              exit 1
+              ;;
+          esac
+          marker="<!-- alerta-zi $ZI $MOTIV -->"
+          printf '%s\n\nRulările zilnice: %s\nJurnalul dispecerului: Workers Logs, Worker-ul declansator-zilnic.\n\n%s\n' \
+            "$text" "$RUNS_URL" "$marker" > body.md
+          export TITLE="Zi fără date complete $ZI" BOT="github-actions[bot]"
+          # Toate issue-urile deschise, pe toate paginile: numai cele deschise de acest workflow (autorul e
+          # botul), fără pull request-uri. Tot numai ce a scris botul dovedește că alerta e deja scrisă.
+          numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .title == env.TITLE and .user.login == env.BOT) | .number')
+          number=$(printf '%s\n' "$numbers" | sed -n 1p)
+          if [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --body-file body.md
+            exit 0
+          fi
+          bodies=$(gh api "repos/$GH_REPO/issues/$number" --jq '.body // ""')
+          bodies+=$'\n'
+          bodies+=$(gh api --paginate "repos/$GH_REPO/issues/$number/comments?per_page=100" \
+            --jq '.[] | select(.user.login == env.BOT) | .body')
+          if grep -qF -- "$marker" <<< "$bodies"; then
+            echo "alerta $MOTIV pentru $ZI e deja în issue-ul #$number"
+          else
+            gh issue comment "$number" --body-file body.md
+          fi

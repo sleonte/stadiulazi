@@ -15,6 +15,10 @@
 # stau în mediul `production`, limitat la main; în acest workflow îl folosesc numai joburile deploy și archive.
 # Ramura `data` trebuie să existe înaintea primei rulări, ca ramură orfană, fără .gitignore.
 name: daily
+# Numele unei rulări cerute de dispecer (worker/dispecer.mjs) poartă identificatorul operației, ca o trecere
+# următoare a dispecerului s-o găsească și după o cerere al cărei răspuns nu l-a primit. Fără el, numele e cel
+# implicit al evenimentului.
+run-name: ${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}
 
 on:
   schedule:
@@ -27,8 +31,9 @@ on:
     - cron: "47 12 * * *"
     - cron: "47 13 * * *"
     - cron: "47 14 * * *"
-    # Declanșatorul din worker/trigger.js (un Worker Cloudflare cu Cron Trigger, la 11:47 și 13:47 UTC,
-    # adăugat la 2026-11-30) cere pornirea rulării zilei ca rulare manuală cu `scheduled: true`;
+    # Dispecerul din worker/dispecer.mjs (un Worker Cloudflare cu Cron Trigger, la :17 și :47 între 11:47 și
+    # 19:47 UTC; înainte de el, declanșatorul worker/trigger.js, la 11:47 și 13:47 UTC) cere pornirea
+    # rulării zilei ca rulare manuală cu `scheduled: true`, `mod: complet` și un identificator de operație;
     # programările de mai sus rămân ca rezervă. După mutarea repo-ului, la 2026-11-29, niciuna dintre ele
     # nu pornise la 2026-11-30 până la 13:18 UTC.
     # De ce 11:47 UTC (din 2026-11-30; înainte, 03:17): după marcajele de creare din Cellar (cmr:creationDate,
@@ -37,10 +42,10 @@ on:
     # Curții de Justiție (CELEX 6…CJ…) pronunțate în 2026 până la 26.11, 449 au intrat în ziua
     # pronunțării, cea mai timpurie la 07:43 UTC, iar după 11:47 UTC numai două (13:25 și 15:03 UTC);
     # după 10:17 UTC ar fi fost 20, în cinci zile. Deci o rulare pornită la 03:17 nu putea prinde
-    # hotărârile zilei. 13:47 este o a doua încercare a declanșatorului, dacă prima a eșuat. Rezervele
-    # GitHub stau toate până la 14:47, iar `due` oprește o programare GitHub care ajunge la el înainte
-    # de 11:00 UTC: cu întârzierile de mai sus, una care trece de miezul nopții UTC ar face altfel
-    # rularea zilei următoare în zori, înaintea hotărârilor, iar declanșatorul ar fi oprit apoi de `due`.
+    # hotărârile zilei. Dispecerul mai încearcă, la nevoie, până la 19:47. Rezervele GitHub stau toate
+    # până la 14:47, iar `due` oprește o programare GitHub care ajunge la el înainte de 11:00 UTC: cu
+    # întârzierile de mai sus, una care trece de miezul nopții UTC ar face altfel rularea zilei următoare
+    # în zori, înaintea hotărârilor, iar dispecerul ar fi oprit apoi de `due`.
   workflow_dispatch:
     inputs:
       scheduled:
@@ -55,6 +60,11 @@ on:
         type: choice
         options: [complet, actualizare]
         default: complet
+      # Identificatorul operației dispecerului („<zi>T<oră>Z-<8 hex>”), numai pentru numele rulării.
+      operatie:
+        description: "Identificatorul operației dispecerului (gol pentru o rulare pornită de mână)"
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -76,7 +86,7 @@ jobs:
   # (scripts/completa_zilei.py): un commit al lui save-state în istoricul ramurii `data`, în mod `complet`, cu
   # raportul schimbărilor scris, al unei rulări a acestui workflow pe main, creată în acea zi, cu save-state
   # reușit și cu arhivarea reușită pentru exact sha256-ul din commit. La fel o rulare manuală cu
-  # `scheduled: true`, cum o pornește declanșatorul din worker/trigger.js. Când lipsește numai arhivarea,
+  # `scheduled: true`, cum o pornește dispecerul din worker/dispecer.mjs. Când lipsește numai arhivarea,
   # nu pornește nici ea o rulare nouă: se reiau joburile eșuate ale rulării numite („Re-run failed jobs”).
   # O rulare manuală fără `scheduled: true`, o rulare `mod: actualizare` și una programată când starea nu se
   # poate citi rulează mereu. O programare GitHub care ajunge la `due` înainte de 11:00 UTC nu face nimic,
