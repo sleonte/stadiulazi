@@ -70,7 +70,8 @@ manual o rulare nouă a `daily.yml` pe `main`, fără `scheduled` (nu reluarea j
 din ramura actualizată. O programare de rezervă din aceeași zi ajută numai dacă trece de `due`, adică dacă
 ultimul commit de pe `data` nu e deja „Datele din <azi>”. Până atunci site-ul are deja datele zilei, dar
 `publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul
-nu o suprascrie: se oprește și trebuie rulat din nou.
+nu o suprascrie: pune în ea numai rezultatele întrebate acum, pentru directivele pe care le urmărește încă, fără
+să înlocuiască un rezultat complet cu unul incomplet sau unul mai nou, schimbat între timp, cu unul mai vechi.
 
 ## Ce rămâne privat
 

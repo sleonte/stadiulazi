@@ -191,8 +191,10 @@ def test_fetch_searches_every_form_and_never_raises(monkeypatch):
         return httpx.Response(200, text=_soap_response(leg if page == 1 and text == "2024/1.069" else ""))
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        out = legislatie.fetch(client, {"32024L1069": "deadline"}, DAY, None)
+        accepted = []
+        out = legislatie.fetch(client, {"32024L1069": "deadline"}, DAY, None, accepted=accepted)
     assert {t for t, _ in asked} == {"2024/1069", "2024/1.069"} and out["failed"] == []
+    assert accepted == ["32024L1069"]
     acts, _ = legislatie.acts(out, "32024L1069")
     assert [a.doc_id for a in acts] == ["42"]
 
@@ -201,8 +203,9 @@ def test_fetch_searches_every_form_and_never_raises(monkeypatch):
 
     prev = _archive("32024L1069", [], day=date(2026, 11, 20))
     with httpx.Client(transport=httpx.MockTransport(down)) as client:
-        out = legislatie.fetch(client, {"32024L1069": "deadline"}, DAY, prev)
-    assert out["results"]["32024L1069"]["day"] == "2026-11-20" and out["failed"] == ["32024L1069"]
+        accepted = []
+        out = legislatie.fetch(client, {"32024L1069": "deadline"}, DAY, prev, accepted=accepted)
+    assert out["results"]["32024L1069"]["day"] == "2026-11-20" and out["failed"] == ["32024L1069"] and accepted == []
 
 
 # --- Situația României și raportul schimbărilor ----------------------------------------------------------
@@ -367,8 +370,10 @@ def test_an_incomplete_result_never_replaces_a_complete_one(monkeypatch):
     monkeypatch.setattr(legislatie, "token", lambda c: "t")
     prev = _archive("32024L0825", [], day=date(2026, 11, 29))
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=_soap_response(page)))) as client:
-        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, prev)
+        accepted = []
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, prev, accepted=accepted)
         fresh = legislatie.fetch_one(client, "t", "32024L0825")
+    assert accepted == []  # un rezultat incomplet păstrat deoparte nu e „primit acum”
     assert fresh["incomplete"] == ["2024/825"] and fresh["found"] == 10
     assert out["results"]["32024L0825"]["day"] == "2026-11-29" and out["failed"] == ["32024L0825"]
     assert legislatie.complete({**out, "results": {**out["results"], "x": {"incomplete": ["q"]}}}) == ["32024L0825"]
@@ -551,14 +556,80 @@ def test_main_asks_the_portal_for_the_listed_directives(tmp_path, monkeypatch):
     src.write_text(__import__("json").dumps(archive))
     asked = []
 
-    def fake_fetch(client, celexes, day, previous, budget=legislatie.BUDGET_SECONDS):
+    def fake_fetch(client, celexes, day, previous, budget=legislatie.BUDGET_SECONDS, accepted=None):
         asked.append(celexes)
+        accepted.extend(celexes)
         return {"rule": legislatie.RULE, "celexes": celexes, "failed": [], "postponed": [],
                 "results": {c: {"day": day.isoformat(), "docs": [], "incomplete": []} for c in celexes}}
 
     monkeypatch.setattr(legislatie, "fetch", fake_fetch)
-    assert legislatie.main([str(src), str(out)]) == 0
+    assert legislatie.main([str(src), str(out), str(tmp_path / "accepted.json")]) == 0
     assert asked == [{"32024L0825": "deadline"}]
+    assert __import__("json").loads((tmp_path / "accepted.json").read_text()) == ["32024L0825"]
     assert "32024L0825" in __import__("json").loads(out.read_text())["results"]
     src.write_text('{"rule": "transpune-v1", "results": {}}')  # o arhivă fără listă: nimic de întrebat
     assert legislatie.main([str(src), str(out)]) == 1
+
+
+def _entry(day, incomplete=(), docs=()):
+    return {"day": day.isoformat(), "docs": list(docs), "incomplete": list(incomplete)}
+
+
+def test_merge_puts_only_fresh_results_into_a_changed_archive(tmp_path, capsys):
+    """Arhiva de pe `data` s-a schimbat de la interogare: lista, regula și starea ei rămân, intră numai ce s-a primit acum."""
+    old, today = date(2026, 12, 1), date(2026, 12, 3)
+    names = "ABCDEFGH"
+    base = {"rule": legislatie.RULE, "celexes": {c: "deadline" for c in names},
+            "results": {c: _entry(old) for c in names}, "failed": [], "postponed": list(names)}
+    fresh = {**base, "results": {**base["results"], "A": _entry(today), "B": _entry(today, ["2024/1"]),
+                                 "C": _entry(today), "D": _entry(today), "F": _entry(today), "G": _entry(today),
+                                 "H": _entry(today)}, "failed": ["E"], "postponed": []}
+    accepted = ["A", "B", "C", "D", "F", "G", "H"]  # E a eșuat local
+    target = {"rule": legislatie.RULE, "celexes": {c: "deadline" for c in "ABCEFGHX"},
+              "results": {"A": _entry(old), "B": _entry(old),
+                          "C": {**_entry(today), "found": 1},  # alt push, aceeași zi: ordinea nu se poate stabili
+                          "E": {**_entry(today), "found": 2},  # alt push a reușit unde scriptul local a eșuat
+                          "F": {"day": "2026-12-xx", "docs": [], "incomplete": []},  # alt push, zi ilizibilă
+                          "G": {**_entry(old), "day": "20261130"}},  # alt push, zi în formă ISO compactă, mai veche
+              "failed": ["X"], "postponed": ["A", "B", "E", "H", "X"]}
+    # D: proaspătă, dar nu mai e urmărită; H: proaspătă, fără rezultat în țintă.
+    merged = legislatie.merge(base, fresh, accepted, target)
+    assert merged["celexes"] == target["celexes"] and merged["rule"] == legislatie.RULE
+    assert merged["results"]["A"] == _entry(today)  # proaspăt, ținta neschimbată
+    assert merged["results"]["B"] == _entry(old)  # incomplet: nu înlocuiește un rezultat complet
+    assert merged["results"]["C"] == target["results"]["C"]
+    assert merged["results"]["E"] == target["results"]["E"]
+    assert merged["results"]["F"] == target["results"]["F"]
+    assert merged["results"]["G"] == _entry(today)  # 30 noiembrie < 3 decembrie, deși "20261130" > "2026-12-03"
+    assert merged["results"]["H"] == _entry(today) and "D" not in merged["results"]
+    assert merged["failed"] == ["X"] and merged["postponed"] == ["B", "E", "X"]
+    assert "3 rezultate proaspete" in capsys.readouterr().out
+    # Același rezultat primit din nou azi (identic cu baza) intră, fiindcă e în lista celor primite acum.
+    again = {**base, "results": {**base["results"], "A": _entry(today)}}
+    assert legislatie.merge(again, again, ["A"], target)["results"]["A"] == _entry(today)
+    # O intrare stricată, neschimbată de la interogare, e înlocuită.
+    broken = {**target, "results": {**target["results"], "A": {"day": "x"}}}
+    assert legislatie.merge({**base, "results": {**base["results"], "A": {"day": "x"}}}, fresh, ["A"], broken)[
+        "results"]["A"] == _entry(today)
+    # O intrare adăugată în țintă după interogare (baza nu o avea), cu zi ilizibilă, rămâne.
+    added = {**target, "results": {**target["results"], "A": None}}
+    assert legislatie.merge({**base, "results": {}}, fresh, ["A"], added)["results"]["A"] is None
+    # O țintă cu `failed` sau `postponed` stricate nu se îmbină.
+    assert legislatie.merge(base, fresh, accepted, {**target, "failed": "ABC"}) is None
+    assert legislatie.merge(base, fresh, accepted, {**target, "postponed": [1]}) is None
+    for key in ("failed", "postponed", "celexes", "results"):
+        assert legislatie.merge(base, fresh, accepted, {k: v for k, v in target.items() if k != key}) is None
+    for celexes in ({"A": None}, {}, ["A"]):  # o listă pe care `main` ar refuza-o
+        assert legislatie.merge(base, fresh, accepted, {**target, "celexes": celexes}) is None
+    assert legislatie.merge(base, fresh, accepted, {**target, "results": []}) is None
+    # Altă regulă: nu se îmbină; prin linia de comandă, codul de ieșire 1, la fel pentru un fișier stricat.
+    assert legislatie.merge(base, fresh, accepted, {**target, "rule": "alta"}) is None
+    paths = [tmp_path / n for n in ("base.json", "fresh.json", "accepted.json", "target.json", "out.json")]
+    for p, a in zip(paths, (base, fresh, accepted, {**target, "rule": "alta"})):
+        p.write_text(__import__("json").dumps(a))
+    assert legislatie.merge_main([str(p) for p in paths]) == 1
+    paths[3].write_text("{")
+    assert legislatie.merge_main([str(p) for p in paths]) == 1
+    paths[3].write_text(__import__("json").dumps(target))
+    assert legislatie.merge_main([str(p) for p in paths]) == 0
+    assert __import__("json").loads(paths[4].read_text())["results"]["A"] == _entry(today)

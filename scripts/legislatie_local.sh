@@ -9,8 +9,9 @@
 # din România. Rularea zilnică nu îl mai întreabă (LEGISLATIE=remote): păstrează rezultatele anterioare și
 # scrie în arhivă lista directivelor urmărite azi (`celexes`). Scriptul acesta ia cea mai nouă arhivă de pe
 # `data`, întreabă portalul pentru acele directive (pipeline/legislatie.py:main, cel mult 20 de minute) și o
-# înlocuiește. Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu
-# pornește cod pe calculatorul lui); cât timp nu este rulat, site-ul păstrează ultimele rezultate.
+# înlocuiește; dacă între timp arhiva s-a schimbat, pune în ea numai rezultatele noi (pipeline/legislatie.py:merge).
+# Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu pornește cod pe calculatorul
+# lui); cât timp nu este rulat, site-ul păstrează ultimele rezultate.
 #
 # Lucrează într-un worktree temporar al ramurii `data`, deci nu atinge arborele de lucru. Commit-ul păstrează
 # mesajul "Datele din <zi>" al zilei arhivei: verificarea `due` din daily.yml se uită la mesajul ultimului
@@ -135,6 +136,13 @@ wait_daily() {  # iese cu 0 numai dacă a așteptat o rulare
   done
 }
 
+data_current() {  # ramura data de pe remote e încă cea din worktree; dacă nu se poate afla, se presupune că da
+  if ! git -C "$tree" fetch -q origin data; then
+    echo "avertisment: nu pot verifica dacă ramura data s-a schimbat; rezultatul e același cu arhiva citită ultima dată, nu știu dacă și cu cea de acum" >&2
+    return 0
+  fi
+  [ "$(git -C "$tree" rev-parse FETCH_HEAD)" = "$(git -C "$tree" rev-parse HEAD)" ]
+}
 reload_data() {  # aduce ramura data din nou și găsește cea mai nouă arhivă; oprește scriptul dacă nu mai există
   git -C "$tree" fetch -q origin data
   git -C "$tree" reset -q --hard FETCH_HEAD
@@ -171,7 +179,10 @@ wait_deadline=""  # termenul de dinaintea portalului nu se aplică și așteptă
 echo "arhiva rulării zilnice: ${latest#"$tree"/}"
 base_rel=${latest#"$tree"/}
 base_blob=$(git hash-object "$latest")
-uv run python -m pipeline.legislatie "$latest" "$fresh"
+base="$work/interogata.json"  # arhiva interogată, pentru îmbinarea cu una schimbată între timp
+cp "$latest" "$base"
+accepted="$work/intrebate.json"  # directivele care au primit acum un rezultat nou
+uv run python -m pipeline.legislatie "$latest" "$fresh" "$accepted"
 
 pushes=0  # numai push-urile refuzate consumă încercări; așteptarea unei rulări zilnice nu
 while [ "$pushes" -lt 3 ]; do
@@ -179,16 +190,28 @@ while [ "$pushes" -lt 3 ]; do
   [[ "$rel" =~ ^data/raw/([0-9]{4}-[0-9]{2}-[0-9]{2})/_registry/legislatie_ro\.json$ ]]
   day=${BASH_REMATCH[1]}
   # Rezultatul e calculat pe lista de directive din arhiva interogată. Dacă între timp ramura are altă arhivă (o zi nouă)
-  # sau altă versiune a ei, copierea ar înlocui lista nouă cu cea veche: scriptul se oprește.
-  if [ "$rel" != "$base_rel" ] || [ "$(git hash-object "$latest")" != "$base_blob" ]; then
-    echo "arhiva de pe ramura data s-a schimbat de la interogare ($base_rel -> $rel); nu o suprascriu. Rulează scriptul din nou." >&2
-    exit 1
+  # sau altă versiune a ei, copierea ar înlocui lista nouă cu cea veche: în arhiva nouă intră numai rezultatele
+  # proaspete, pentru directivele pe care le urmărește încă, fără să le înlocuiască pe cele mai noi (legislatie.merge).
+  if [ "$rel" = "$base_rel" ] && [ "$(git hash-object "$latest")" = "$base_blob" ]; then
+    cp "$fresh" "$latest"
+  else
+    echo "arhiva de pe ramura data s-a schimbat de la interogare ($base_rel -> $rel); pun în ea numai rezultatele proaspete"
+    if ! uv run python -m pipeline.legislatie merge "$base" "$fresh" "$accepted" "$latest" "$work/imbinata.json"; then
+      echo "nu pot îmbina rezultatul cu arhiva nouă; nu o suprascriu. Rulează scriptul din nou." >&2
+      exit 1
+    fi
+    cp "$work/imbinata.json" "$latest"
   fi
-  cp "$fresh" "$latest"
   # `add -u`: fișierul este urmărit pe `data`, dar `data/` este exclus local (.git/info/exclude), iar `add` simplu
   # iese atunci cu codul 1 („paths are ignored”), deși îl pune în index, și set -e oprea scriptul.
   git -C "$tree" add -u -- "$rel"
   if git -C "$tree" diff --cached --quiet; then
+    # Un rezultat primit acum poate fi identic cu cel de pe ramura citită, dar o rulare zilnică poate publica între
+    # timp o arhivă nouă, care l-ar amâna din nou: înainte de ieșire, se așteaptă rularea și se verifică ramura.
+    if ! $dry_run && [ "$(cat "$accepted" 2>/dev/null || echo '[]')" != "[]" ] && { wait_daily || ! data_current; }; then
+      reload_data
+      continue
+    fi
     echo "nimic nou față de ramura data"
     exit 0
   fi
@@ -198,8 +221,8 @@ while [ "$pushes" -lt 3 ]; do
     exit 0
   fi
   if wait_daily; then
-    # Rularea poate să fi salvat între timp: se reia de la ramura nouă; garda de mai sus oprește scriptul dacă arhiva
-    # s-a schimbat, altfel se copiază același rezultat.
+    # Rularea poate să fi salvat între timp: se reia de la ramura nouă; dacă arhiva s-a schimbat, rezultatul se
+    # îmbină cu ea, altfel se copiază același rezultat.
     reload_data
     continue
   fi
@@ -211,7 +234,7 @@ while [ "$pushes" -lt 3 ]; do
     exit 0
   fi
   pushes=$((pushes + 1))
-  # O rulare zilnică a salvat între timp: se reia de la ramura nouă (garda de mai sus verifică arhiva).
+  # O rulare zilnică a salvat între timp: se reia de la ramura nouă (îmbinată, dacă arhiva s-a schimbat).
   echo "push refuzat (ramura data s-a schimbat între timp); reîncerc"
   reload_data
 done
