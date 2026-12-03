@@ -17,9 +17,12 @@ name = "Fable 5.2"
 command = ["claude", "-p", "--model", "claude-fable-5-2", "--effort", "medium", "--output-format", "text"]
 
 # Astra, nu Sol (Sol este rezervat designului); `gpt-6.2-astra` este în catalogul codex-cli 0.172.0 (2026-12-01).
+# Fereastra de context implicită a lui Codex pentru Astra este de 272.000 de tokeni (din care 95% utilizabili), prea
+# mică pentru o sursă lungă (--max-source); `model_context_window` o ridică la maximul modelului, 872.000 (verificat la
+# 2026-12-03 cu codex-cli 0.172.0: sesiunea arată `model_context_window` 828.400, adică 95%).
 [[reviewers]]
 name = "GPT-6.2 Astra"
-command = ["codex", "exec", "--model", "gpt-6.2-astra", "-c", "model_reasoning_effort=medium", "--sandbox", "read-only", "--skip-git-repo-check", "-"]
+command = ["codex", "exec", "--model", "gpt-6.2-astra", "-c", "model_reasoning_effort=medium", "-c", "model_context_window=872000", "--sandbox", "read-only", "--skip-git-repo-check", "-"]
 
 [[reviewers]]
 name = "Gemini 4 Carbon"

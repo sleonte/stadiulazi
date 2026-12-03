@@ -224,3 +224,34 @@ def test_one_active_reviewer_stops_before_any_summary_is_written(tmp_path):
     agents.write_text(agents.read_text().replace("enabled = false\n", "").replace('"B"', '"   "'))
     with pytest.raises(ValueError, match="cel puțin doi recenzenți"):
         summarize.load_agents(agents)
+
+
+def test_a_request_slower_than_the_agent_timeout_is_an_error():
+    slow = Agent("lent", fake("import time; time.sleep(5); print(json.dumps({'ok': True}))"), timeout=1)
+    with pytest.raises(summarize.AgentError, match="lent"):
+        summarize.ask(slow, "x", tries=1)
+
+
+def test_max_source_lets_a_long_act_through_only_when_asked(tmp_path, capsys):
+    import gzip
+    data = tmp_path / "data"
+    (data / "processed" / "regulations").mkdir(parents=True)
+    (data / "processed" / "32099L0001.json").write_text(json.dumps(
+        {"directive": {"celex": "32099L0001", "number": "2099/1", "title_ro": "Directiva"}}))
+    (data / "raw" / "texts").mkdir(parents=True)
+    (data / "raw" / "texts" / "32099L0001.ron.xhtml.gz").write_bytes(gzip.compress(
+        f"<html><p>{'Articolul 1. Text lung. ' * 40}</p></html>".encode()))
+    agents = tmp_path / "agenti.toml"
+    # Recenzenții resping mereu, ca nimic să nu ajungă în content/.
+    def toml(agent: Agent) -> str:
+        return f'name = "{agent.name}"\ncommand = {json.dumps(agent.command)}\n'
+    agents.write_text(f"[writer]\n{toml(WRITER)}\n[[reviewers]]\n{toml(REJECT)}\n"
+                      f"[[reviewers]]\n{toml(Agent('respinge2', REJECT.command))}")
+    report = tmp_path / "raport.md"
+    base = ["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline", "--only", "32099L0001"]
+    assert summarize.main([*base, "--max-source", "500"]) == 0
+    assert "(limita: 500)" in report.read_text()
+    assert summarize.main([*base, "--max-source", "100000", "--timeout", "60"]) == 0
+    assert "limita" not in report.read_text() and "neaprobat" in report.read_text()
+    with pytest.raises(SystemExit):
+        summarize.main([*base, "--max-source", "0"])
