@@ -102,9 +102,9 @@
   // prin butonul Înapoi al browserului. Focusul trece pe legătura spre fișa de unde vine cititorul, dacă se vede, ca
   // tastatura să nu reia pagina de la început. O reîncărcare sau o venire din antet nu mută cititorul.
   // Fișa deschisă stă în starea intrării din istoric a listei din care a fost deschisă (history.state), deci fiecare
-  // intrare își știe propria fișă. Colecția trece și prin sessionStorage spre fișă, care o păstrează în propria intrare
-  // din istoric și o pune în fragmentul legăturii „Înapoi” („#inapoi-termene”), fiindcă acea legătură face o intrare nouă.
-  var GROUP = "regulamente-din:";
+  // intrare își știe propria fișă. Colecția trece spre fișă în fragmentul legăturii („#din-termene”), fără sessionStorage
+  // sau altă stocare web (numai în istoricul filei); fișa o păstrează în propria intrare din istoric și o pune în
+  // fragmentul legăturii „Înapoi” („#inapoi-termene”), fiindcă acea legătură face o intrare nouă.
   // Starea rămâne cât timp cititorul circulă între listă și fișă (Înapoi, Înainte, iar Înapoi); se șterge când pleacă
   // din listă prin altă legătură (de ex. Metodologie din antet), ca o revenire de acolo să nu mute focusul.
   function opened() {
@@ -134,8 +134,8 @@
     if (last && nav && nav.type === "back_forward") focusRow(last.celex, last.group);
   }
 
-  // La deschiderea unei fișe: fișa și colecția ei, în starea acestei intrări din istoric și în sessionStorage (numai
-  // în această filă, fără date personale).
+  // La deschiderea unei fișe: fișa și colecția ei, în starea acestei intrări din istoric, iar colecția și în fragmentul
+  // adresei fișei (fără date personale; fișa scoate fragmentul din adresă imediat).
   document.addEventListener("click", function (e) {
     // Numai un clic simplu: cu o tastă modificatoare legătura se deschide în altă filă, iar lista rămâne pe loc.
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
@@ -147,7 +147,14 @@
     }
     var o = { celex: a.closest(".ledger-row").dataset.celex, group: a.closest(".reg-group").dataset.group };
     try { history.replaceState({ opened: o }, "", location.href); } catch (e1) { /* istoric indisponibil */ }
-    try { sessionStorage.setItem(GROUP + o.celex, o.group); } catch (e2) { /* stocare blocată */ }
+    // Navigarea pleacă spre o adresă construită separat, ca legătura din listă să rămână curată (o navigare oprită
+    // cu Esc sau o listă restaurată din bfcache nu lasă „#din-…” pe ea pentru „Copiază adresa legăturii”).
+    if (/^[a-z]+$/.test(o.group)) {
+      var url = new URL(a.href);
+      url.hash = "din-" + o.group;
+      e.preventDefault();
+      location.assign(url.href);
+    }
   });
 
   restore();

@@ -168,6 +168,41 @@ def test_back_link_focuses_the_row_in_its_collection(page):
     assert page.url.endswith("/regulamente/")  # fragmentul „#inapoi” nu rămâne în adresă
 
 
+def test_collection_travels_in_the_link_without_browser_storage(page):
+    # Colecția ajunge la fișă în fragmentul legăturii („#din-<colecție>”), nu în stocarea browserului (nota de
+    # confidențialitate declară numai tema): cu stocarea blocată, revenirea merge la fel, iar fișa scoate fragmentul.
+    # Atingerile sessionStorage se numără în Python, ca să le prindă din ambele documente (lista și fișa).
+    touched = []
+    page.expose_function("__sessionTouched", lambda where: touched.append(where))
+    page.add_init_script("""
+      for (const k of ["getItem", "setItem", "removeItem"])
+        Storage.prototype[k] = function () {
+          if (this === window.sessionStorage) window.__sessionTouched(location.pathname);
+          throw new Error("blocat");
+        };
+    """)
+    page.goto("/regulamente/")
+    # „termene” e al doilea rând al acestui CELEX: fără colecție, revenirea ar nimeri rândul din „masuri”.
+    open_sheet(page, "termene", "32022R2065")
+    page.wait_for_function("location.hash === ''")
+    assert page.url.endswith("/regulament/32022R2065/")
+    assert page.evaluate("history.state && history.state.din") == "termene"
+    assert page.get_attribute("a.back-link", "href").endswith("/regulamente/#inapoi-termene")
+    back_link(page)
+    expect_focus(page, "32022R2065", "termene")
+    assert touched == []  # tema citește localStorage; sessionStorage nu se mai atinge, nici pe listă, nici pe fișă
+
+
+def test_fragment_is_only_read_on_a_regulation_sheet(page):
+    # Deschisă direct cu „#din-…” (adresă distribuită), fișa scoate fragmentul, iar fără proveniență legătura „Înapoi”
+    # rămâne cea din șablon; pe altă pagină, fragmentul nu e atins.
+    page.goto("/regulament/32022R2065/#din-masuri")
+    page.wait_for_function("location.hash === ''")
+    assert page.get_attribute("a.back-link", "href").endswith("regulamente/")
+    page.goto("/metodologie/#din-masuri")
+    assert page.evaluate("location.hash") == "#din-masuri"
+
+
 def test_browser_back_keeps_the_search_and_focuses_the_row(page):
     # (2) ?q=cripto → rând → Înapoi din browser → focus pe rând, căutarea păstrată.
     page.goto("/regulamente/?q=cripto")
@@ -294,5 +329,7 @@ def test_return_from_bfcache_focuses_the_row(bfcache_browser, base):
         assert page.evaluate("window.__persisted") is True, "lista nu a fost restaurată din bfcache"
         expect_focus(page, "32023R1114", "masuri")
         assert page.input_value('input[name="q"]') == "cripto"
+        # Legătura pe care s-a dat clic nu mai poartă „#din-masuri” (adresa copiată sau deschisă în altă filă e curată).
+        assert "#" not in row_link(page, "32023R1114", "masuri").get_attribute("href")
     finally:
         context.close()
