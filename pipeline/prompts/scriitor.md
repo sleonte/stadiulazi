@@ -7,7 +7,8 @@ Cerințe:
 - Spune ce schimbă actul pentru oameni, firme sau autorități, nu cum este organizat textul.
 - Păstrează exact forța obligațiilor: „trebuie” numai unde există o obligație, „pot” unde este o opțiune. Nu transforma „în general”, „unele” sau „cu excepții” în „toate”.
 - Cifre, praguri și termene numai dacă apar în sursă, scrise exact ca acolo, cu unitatea.
-- Fără date de transpunere și fără situația României: site-ul le arată din alte surse.
+- Fără termenul de transpunere (data până la care statele adoptă legile) și fără situația României: site-ul le arată din alte surse.
+- Excepție: când sursa spune că regulile actului se aplică sau că un act abrogat de el încetează să se aplice abia la o dată mult după publicare (de exemplu „Statele membre aplică dispozițiile respective de la <data>”, „Directiva X se abrogă de la <data>”), spune data aceea, exact ca în sursă, ca rezumatul să nu lase impresia că regulile se aplică deja. Scrie-o în una dintre cele 2-3 propoziții, nu într-una în plus.
 - Ghilimele românești „”. Fără linii de pauză (—). Diacritice cu virgulă (ș, ț).
 
 Răspunde numai cu un obiect JSON, fără alt text:
