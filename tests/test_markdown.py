@@ -99,3 +99,33 @@ def test_write_worker_refuses_pages_in_dotted_folders(tmp_path):
         with pytest.raises(ValueError, match="folder cu punct"):
             build.write_worker(tmp_path)
         (tmp_path / folder / "index.html").unlink()
+
+
+def test_write_markdown_headers_adds_canonical_rules(tmp_path):
+    (tmp_path / "_headers").write_text(build.HEADERS)
+    for folder in ("", "registru", "directiva/32023L2225"):
+        (tmp_path / folder).mkdir(parents=True, exist_ok=True)
+        (tmp_path / folder / "index.md").write_text("x")
+    build.write_markdown_headers(tmp_path, "https://stadiulazi.ro")
+    text = (tmp_path / "_headers").read_text()
+    assert text.startswith(build.HEADERS)
+    assert text.removeprefix(build.HEADERS) == (
+        "\n/index.md\n  Link: <https://stadiulazi.ro/>; rel=\"canonical\"\n"
+        "/:a/index.md\n  Link: <https://stadiulazi.ro/:a/>; rel=\"canonical\"\n"
+        "/:a/:b/index.md\n  Link: <https://stadiulazi.ro/:a/:b/>; rel=\"canonical\"\n")
+    # funcția Pages primește tot numai antetele de securitate, fără Link
+    assert "Link" not in build.security_headers()
+
+
+def test_write_markdown_headers_refuses_deeper_pages(tmp_path):
+    (tmp_path / "_headers").write_text(build.HEADERS)
+    (tmp_path / "a" / "b" / "c").mkdir(parents=True)
+    (tmp_path / "a" / "b" / "c" / "index.md").write_text("x")
+    with pytest.raises(ValueError, match="mai adânc"):
+        build.write_markdown_headers(tmp_path, "https://stadiulazi.ro")
+
+
+def test_markdown_headers_refuses_placeholder_like_base():
+    assert "http://localhost:8000/:a/" in build.markdown_headers("http://localhost:8000")
+    with pytest.raises(ValueError, match="placeholder"):
+        build.markdown_headers("https://example.org/:cale")

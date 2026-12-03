@@ -1449,6 +1449,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     glossary = content.load_glossary(CONTENT / "glossary.yaml")
     site = build.build_site([report], glossary, {}, _sanctions(case))
     gallery = (site / "infografice" / "index.html").read_text()
+    assert (site / "_headers").read_text().endswith(build.markdown_headers(build.SITE_URL))  # canonicalul pe index.md
     slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
              "cardul-directivei"]
     assert re.findall(r'<h2><a href="([^"]+)/">', gallery) == slugs
