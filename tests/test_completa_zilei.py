@@ -42,45 +42,27 @@ def runs(**by_run):
     return lambda run: by_run.get(f"r{run}")
 
 
-@pytest.mark.parametrize(("commits", "known", "expected"), [
-    # Un commit local cu același titlu la HEAD nu ascunde commit-ul lui save-state de sub el.
-    ([LOCAL, commit()], runs(r101=ev()), (cz.DONE, 101)),
-    # Numai commit-ul local: ziua nu e încheiată.
-    ([LOCAL], runs(), (cz.RELAUNCH, None)),
-    # Raportul schimbărilor eșuat sau marcajul lipsă (un commit de dinaintea marcajului).
-    ([commit(raport="nescris")], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([commit(raport=None)], runs(r101=ev()), (cz.RELAUNCH, None)),
-    # Arhivarea eșuată sau nereluată încă: se reiau joburile eșuate ale acelei rulări.
-    ([commit()], runs(r101=ev(archived=())), (cz.ARCHIVE, 101)),
-    # Aceeași rulare, reluată integral: a arhivat alt sha256 decât cel din commit (al încercării care a salvat).
-    ([commit()], runs(r101=ev(archived=(SHB,))), (cz.ARCHIVE, 101)),
-    # Arhiva salvată, reîncărcată reușit la o încercare ulterioară (Re-run failed jobs), lângă alta.
-    ([commit()], runs(r101=ev(archived=(SHB, SHA))), (cz.DONE, 101)),
-    # Modul actualizare nu încheie ziua; nici un commit fără mod.
-    ([commit(mod="actualizare")], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([commit(mod=None)], runs(r101=ev()), (cz.RELAUNCH, None)),
-    # O actualizare de după completa zilei nu o desface.
-    ([commit(mod="actualizare", run=202, arhiva=SHB), commit()], runs(r101=ev(), r202=ev(archived=(SHB,))), (cz.DONE, 101)),
-    # A doua rulare din zi: o completă arhivată oriunde încheie ziua; altfel se reîncarcă arhiva celei mai noi.
-    ([commit(run=202, arhiva=SHB), commit()], runs(r101=ev(), r202=ev(archived=())), (cz.DONE, 101)),
-    ([commit(run=202, arhiva=SHB), commit()], runs(r101=ev(archived=()), r202=ev(archived=())), (cz.ARCHIVE, 202)),
-    # Rularea numită în commit nu îl confirmă: alt workflow, altă ramură, inexistentă, starea nesalvată.
-    ([commit()], runs(r101=ev(path=".github/workflows/publica.yml")), (cz.RELAUNCH, None)),
-    ([commit()], runs(r101=ev(branch="ci/proba")), (cz.RELAUNCH, None)),
-    ([commit()], runs(), (cz.RELAUNCH, None)),
-    ([commit()], runs(r101=ev(saved=False)), (cz.RELAUNCH, None)),
-    # O rulare creată înainte de miezul nopții UTC, care a preluat datele după el, nu încheie ziua nouă.
-    ([commit()], runs(r101=ev(created="2026-12-02")), (cz.RELAUNCH, None)),
-    # Ziua de ieri, alt autor, rulare sau arhivă fără format.
-    ([commit(title="Datele din 2026-12-02")], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([commit(email="altcineva@example.invalid")], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([commit(run="abc")], runs(), (cz.RELAUNCH, None)),
-    ([commit(arhiva="b" * 63)], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([commit(title=f"Datele din {DAY} (bis)")], runs(r101=ev()), (cz.RELAUNCH, None)),
-    ([], runs(), (cz.RELAUNCH, None)),
-])
-def test_verdict(commits, known, expected):
-    assert cz.verdict(DAY, commits, known) == expected
+# Cazurile comune cu dispecerul (worker/dispecer.mjs, worker/test/dispecer.test.mjs): aceleași istorii, în
+# forma răspunsurilor API-ului GitHub, cu același rezultat așteptat, trecute aici prin main(), cu tot cu citirea.
+CASES = json.loads((ROOT / "tests/completa_cazuri.json").read_text())
+
+
+@pytest.mark.parametrize("case", CASES["cazuri"], ids=[c["nume"] for c in CASES["cazuri"]])
+def test_common_cases(monkeypatch, capsys, case):
+    day = CASES["zi"]
+    routes = [(r"commits\?sha=data&since=", case["commits"])]
+    for run_id, run in case["rulari"].items():
+        routes.append((rf"runs/{run_id}$", run["rulare"]))
+        routes += [(rf"runs/{run_id}/attempts/{n}/jobs", {"jobs": jobs}) for n, jobs in enumerate(run["incercari"], 1)]
+    routes.append((r"runs/\d+$", 404))
+    _fake_gh(monkeypatch, routes, [])
+    result, run = case["asteptat"]
+    assert cz.main(["--day", day]) == cz.EXIT[result]
+    assert capsys.readouterr().out == f"completa zilei {day}: {result}" + (f" (rularea {run})" if run else "") + "\n"
+
+
+def test_common_cases_cover_the_rule():
+    assert {c["asteptat"][0] for c in CASES["cazuri"]} == {cz.DONE, cz.ARCHIVE, cz.RELAUNCH}
 
 
 def test_verdict_asks_about_complete_commits_only():
@@ -253,3 +235,85 @@ def test_due_step(tmp_path, event, scheduled, mod, hour, code, run):
            "MOD": mod, "FAKE_HOUR": hour}
     subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], env=env, check=True, capture_output=True)  # noqa: S603, S607
     assert out.read_text() == f"run={run}\n"
+
+
+# `gh` simulat: răspunsurile API-ului sunt fișiere JSON, trecute prin filtrul `--jq` al pasului, cu jq.
+FAKE_GH = """#!/usr/bin/env bash
+d="$FAKE_GH_DIR"
+echo "$*" >> "$d/calls"
+args=("$@")
+filter=""
+for i in "${!args[@]}"; do [ "${args[$i]}" = --jq ] && filter="${args[$((i + 1))]}"; done
+case "$*" in
+  "api --paginate repos/o/r/issues?state=open&per_page=100 "*) [ -z "${FAIL_LIST:-}" ] || exit 1; jq -r "$filter" "$d/issues.json" ;;
+  "api repos/o/r/issues/7 "*) jq -r "$filter" "$d/issue7.json" ;;
+  "api --paginate repos/o/r/issues/7/comments?per_page=100 "*) jq -r "$filter" "$d/comments.json" ;;
+  "issue create "*) echo create >> "$d/log" ;;
+  "issue comment 7 "*) echo comment >> "$d/log" ;;
+  *) echo "neașteptat: $*" >&2; exit 99 ;;
+esac
+"""
+BOT_LOGIN = "github-actions[bot]"
+TITLE = "Zi fără date complete 2026-12-03"
+MARK = "<!-- alerta-zi 2026-12-03 zi-fara-date -->"
+ISSUE = {"number": 7, "title": TITLE, "user": {"login": BOT_LOGIN}, "body": "alerta prag", "pull_request": None}
+
+
+def note(body, login=BOT_LOGIN):
+    return {"body": body, "user": {"login": login}}
+
+
+@pytest.mark.parametrize(("issues", "comments", "fail_list", "zi", "ok", "log"), [
+    ([], [], "", "2026-12-03", True, "create\n"),  # niciun issue al zilei
+    ([ISSUE], [note("alt comentariu")], "", "2026-12-03", True, "comment\n"),  # issue-ul zilei, fără această alertă
+    ([ISSUE], [note(f"text\n{MARK}")], "", "2026-12-03", True, ""),  # deja scrisă de bot
+    ([ISSUE], [note(f"text\n{MARK}", "cineva")], "", "2026-12-03", True, "comment\n"),  # marcajul altcuiva nu contează
+    ([{**ISSUE, "user": {"login": "cineva"}}], [], "", "2026-12-03", True, "create\n"),  # issue-ul altcuiva, același titlu
+    ([{**ISSUE, "pull_request": {"url": "x"}}], [], "", "2026-12-03", True, "create\n"),
+    ([], [], "1", "2026-12-03", False, ""),  # listarea eșuată nu deschide un al doilea issue
+    ([], [], "", "2026-12-03; rm -rf /", False, ""),
+    ([], [], "", "2026-02-31", False, ""),  # o zi care nu există
+])
+def test_alert_step(tmp_path, issues, comments, fail_list, zi, ok, log):
+    step = yaml.safe_load((ROOT / ".github/workflows/alerta-zi.yml").read_text())["jobs"]["alerta"]["steps"][-1]
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "gh").write_text(FAKE_GH)
+    (bin_ / "gh").chmod(0o755)
+    (tmp_path / "issues.json").write_text(json.dumps(issues))
+    (tmp_path / "issue7.json").write_text(json.dumps(ISSUE))
+    (tmp_path / "comments.json").write_text(json.dumps(comments))
+    env = {"PATH": f"{bin_}:{os.environ['PATH']}", "FAKE_GH_DIR": str(tmp_path), "FAIL_LIST": fail_list,
+           "GH_REPO": "o/r", "ZI": zi, "MOTIV": "zi-fara-date", "RUNS_URL": "https://example.invalid/runs"}
+    done = subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], env=env, cwd=tmp_path,  # noqa: S603, S607
+                          capture_output=True, text=True)
+    assert (done.returncode == 0) == ok, done.stderr
+    assert ((tmp_path / "log").read_text() if (tmp_path / "log").exists() else "") == log
+    if not ok and not fail_list:
+        assert not (tmp_path / "calls").exists() and not (tmp_path / "body.md").exists()  # oprit înaintea oricărei cereri
+    if ok and log:
+        assert MARK in (tmp_path / "body.md").read_text()
+
+
+def test_dispatcher_sends_only_declared_inputs():
+    # Un input nedeclarat face GitHub să refuze cererea (422): ce trimite worker/dispecer.mjs trebuie să existe
+    # în workflow-urile de pe main înaintea Worker-ului.
+    import tomllib
+    source = (ROOT / "worker/dispecer.mjs").read_text()
+    daily = yaml.safe_load((ROOT / ".github/workflows/daily.yml").read_text())
+    alert = yaml.safe_load((ROOT / ".github/workflows/alerta-zi.yml").read_text())
+    assert 'inputs: { scheduled: "true", mod: "complet", operatie: action.id }' in source
+    assert set(daily[True]["workflow_dispatch"]["inputs"]) == {"scheduled", "mod", "operatie"}
+    assert "inputs: { zi: day, motiv: action.motiv }" in source
+    assert set(alert[True]["workflow_dispatch"]["inputs"]) == {"zi", "motiv"}
+    assert alert["run-name"] == "alerta-zi [${{ inputs.zi }} ${{ inputs.motiv }}]"
+    assert r"/^alerta-zi \[(\d{4}-\d{2}-\d{2}) (zi-fara-date|prag-atins)\]$/" in source
+    assert alert[True]["workflow_dispatch"]["inputs"]["motiv"]["options"] == ["zi-fara-date", "prag-atins"]
+    assert alert["jobs"]["alerta"]["permissions"] == {"issues": "write"}
+    # Numele rulării poartă identificatorul în forma pe care o caută dispecerul.
+    assert daily["run-name"] == "${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}"
+    assert r"/\[(\d{4}-\d{2}-\d{2}T\d{4}Z-[0-9a-f]{8})\]$/" in source
+    config = tomllib.loads((ROOT / "worker/wrangler.toml").read_text())
+    assert config["triggers"]["crons"] == ["17,47 11-19 * * *"]
+    assert config["main"] == "index.mjs" and config["migrations"][0]["new_sqlite_classes"] == ["Stare"]
+    assert config["workers_dev"] is False and config["preview_urls"] is False

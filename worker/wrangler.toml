@@ -1,0 +1,28 @@
+# Dispecerul rulării zilnice (worker/dispecer.mjs). Se publică de pe calculatorul proprietarului, din rădăcina
+# repo-ului: `npx wrangler@4 deploy -c worker/wrangler.toml` (pașii: docs/operare.md, „Dispecerul”).
+name = "declansator-zilnic"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+# Fără adrese publice: Worker-ul nu are handler `fetch`, iar Durable Object-ul îl apelează numai el.
+workers_dev = false
+preview_urls = false
+
+# GITHUB_REPO rămâne variabila din panou; GITHUB_TOKEN e un secret (`wrangler secret put GITHUB_TOKEN`).
+keep_vars = true
+
+[triggers]
+# UTC: la :17 și :47, de la 11:17 la 19:47; trecerea de la 11:17 nu face nimic (prima e la 11:47).
+crons = ["17,47 11-19 * * *"]
+
+[[durable_objects.bindings]]
+name = "STARE"
+class_name = "Stare"
+
+# Planul Workers Free are numai Durable Objects cu SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stare"]
+
+[observability]
+enabled = true
