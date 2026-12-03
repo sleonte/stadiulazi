@@ -26,10 +26,12 @@
 
 Un site gratuit, în română, care arată unde este fiecare stat al UE cu transpunerea directivelor europene, cu
 România evidențiată și o sursă oficială pentru fiecare situație. Datele se iau zilnic din EUR-Lex, din
-registrul Comisiei privind încălcarea dreptului UE, de la Curtea de Justiție și din Monitorul Oficial.
+registrul Comisiei privind încălcarea dreptului UE și de la Curtea de Justiție; actele din Monitorul Oficial
+vin dintr-o căutare pe Portalul legislativ pornită manual.
 
 - **Pentru jurnaliști:** [stadiulazi.ro/presa/](https://stadiulazi.ro/presa/), cifrele de citat, fiecare cu sursa ei
 - **Cum stabilim fiecare stadiu:** [stadiulazi.ro/metodologie/](https://stadiulazi.ro/metodologie/)
+- **Cum se actualizează:** [stadiulazi.ro/cum-se-actualizeaza/](https://stadiulazi.ro/cum-se-actualizeaza/), programul zilnic, sursele și verificările
 - **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/presa/#date](https://stadiulazi.ro/presa/#date)
 
 Proiectul este în faza de prototip: site-ul este public și se actualizează zilnic, iar ce acoperă și cum arată

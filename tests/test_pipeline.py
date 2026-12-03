@@ -3467,7 +3467,7 @@ RO_TEXT = "Regulamentul se aplică direct și în România. Comisia nu are nicio
 
 def _ro_paragraphs(report, text=RO_TEXT):
     from pipeline import romania
-    return {"32023R1804": {"celex": "32023R1804", "text": text, "checked": date(2026, 12, 1), "reviewers": ["x"],
+    return {"32023R1804": {"celex": "32023R1804", "text": text, "checked": date(2026, 12, 1), "reviewers": ["x", "y"],
                            "fingerprint": romania.fingerprint("regulation", report.model_dump(mode="json"))}}
 
 
@@ -3609,10 +3609,10 @@ def test_romania_write_replaces_entries_in_one_move(tmp_path, monkeypatch, raw):
     report = _ro_report(raw)
     d = report.model_dump(mode="json")
     act = summarize.Act("32023R1804", "regulation", "x", "x")
-    reviewer = summarize.Agent("Fable", [])
+    reviewers = [summarize.Agent("Fable", []), summarize.Agent("Astra", [])]
     for text in (RO_TEXT, RO_TEXT.replace("direct", "direct, fără legi naționale,")):
         res = summarize.Result(act, text=text, accepted=True)
-        impact.write([res], {"32023R1804": d}, date(2026, 12, 1), [reviewer])
+        impact.write([res], {"32023R1804": d}, date(2026, 12, 1), reviewers)
     loaded = romania.load(romania.FILE)
     assert list(loaded) == ["32023R1804"] and "fără legi naționale" in loaded["32023R1804"]["text"]
     assert romania.FILE.read_text().startswith("# antet") and list(tmp_path.iterdir()) == [romania.FILE]
@@ -3622,7 +3622,7 @@ def test_romania_write_replaces_entries_in_one_move(tmp_path, monkeypatch, raw):
     before = romania.FILE.read_text()
     monkeypatch.setattr(romania, "load", lambda path=None: (_ for _ in ()).throw(ValueError("stricat")))
     with pytest.raises(ValueError, match="stricat"):
-        impact.write([summarize.Result(act, text=RO_TEXT, accepted=True)], {"32023R1804": d}, date(2026, 12, 2), [reviewer])
+        impact.write([summarize.Result(act, text=RO_TEXT, accepted=True)], {"32023R1804": d}, date(2026, 12, 2), reviewers)
     assert romania.FILE.read_text() == before and list(tmp_path.iterdir()) == [romania.FILE]
 
 
@@ -3674,7 +3674,7 @@ def test_romania_file_loads(tmp_path):
     from pipeline import romania
     assert romania.load() and all(e["fingerprint"] and e["text"] for e in romania.load().values())
     bad = tmp_path / "r.yaml"
-    good = "- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: '0123456789abcdef'\n  reviewers: [Fable]\n"
+    good = "- celex: X\n  text: a\n  checked: 2026-12-01\n  fingerprint: '0123456789abcdef'\n  reviewers: [Fable, Astra]\n"
     bad.write_text(good)
     assert romania.load(bad)["X"]["checked"] == date(2026, 12, 1)
     for old, new, message in (("2026-12-01", "ieri", "checked nu este o dată"),
@@ -3683,7 +3683,7 @@ def test_romania_file_loads(tmp_path):
                               ("2026-12-01", "'20261201'", "checked nu este o dată"),
                               ("celex: X", "celex: 32023", "celex nu este"), ("celex: X", "celex: [X]", "celex nu este"),
                               ("text: a", "text: '  '", "lipsește text"),
-                              ("[Fable]", "Fable", "listă de nume"), ("- celex: X\n", "- \n", "lipsește celex")):
+                              ("[Fable, Astra]", "Fable", "listă de nume"), ("[Fable, Astra]", "[Fable]", "doi recenzenți diferiți"), ("- celex: X\n", "- \n", "lipsește celex")):
         bad.write_text(good.replace(old, new))
         with pytest.raises(ValueError, match=message):
             romania.load(bad)
@@ -4021,3 +4021,63 @@ def test_card_page_keeps_the_layout_chosen_at_render(tmp_path):
     page.write_text("<div class=\"board\"></div>")
     with pytest.raises(ValueError):
         _keep_fit(page, {"board": "board card", "px": 28, "text": "x"})
+
+
+def test_the_update_page_and_the_links_to_it(raw, statuses, tmp_path, monkeypatch):
+    """Pagina „Cum se actualizează” (D-010): tabelele și forma lor îngustă au aceleași rânduri; legătura din subsol
+    este pe fiecare pagină, cu aria-current numai pe pagina ei; ancorele spre care trimit Metodologia și Presa
+    există; pagina nu numește modele, declanșatorul sau orele rezervelor."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+
+    page = (site / "cum-se-actualizeaza" / "index.html").read_text()
+    for cls, n in (("update-schedule", 4), ("update-sources", 7)):
+        table = re.search(rf'<div class="table-wrap update-wide {cls}">(.*?)</table>', page, re.S).group(1)
+        narrow = re.search(rf'<ul class="update-records update-narrow {cls}"[^>]*>(.*?)</ul>', page, re.S).group(1)
+        rows = re.findall(r'<th scope="row">(.*?)</th>', table)
+        assert len(rows) == n and rows == re.findall(r"<h3>(.*?)</h3>", narrow), cls
+        assert re.findall(r"<td>(.*?)</td>", table, re.S) == re.findall(r"<dd>(.*?)</dd>", narrow, re.S)
+    ids = set(re.findall(r'<h2 id="([^"]+)" tabindex="-1"', page))
+    assert {"pe-scurt", "o-zi-obisnuita", "surse", "drumul-datelor", "manual", "verificari", "cand-ceva-nu-merge"} <= ids
+    for anchor in re.findall(r'cum-se-actualizeaza/#([\w-]+)', (site / "metodologie" / "index.html").read_text()):
+        assert anchor in ids, anchor
+    text = re.sub(r"<[^>]+>", " ", page).lower()
+    for word in ("fable", "astra", "codex", "gemini", "claude", "gpt", "declanșator", "worker", "11:47", "12:47", "14:47 utc"):
+        assert word not in text, word
+
+    link = re.compile(r'<p class="footer-update"><a href="([^"]*)cum-se-actualizeaza/"( aria-current="page")?>')
+    for html in sorted(site.rglob("*.html")):
+        found = link.findall(html.read_text())
+        if '<footer class="site-footer">' not in html.read_text():
+            continue  # planșele imaginilor de distribuit nu au subsol
+        assert len(found) == 1, html
+        assert bool(found[0][1]) == (html.parent.name == "cum-se-actualizeaza"), html
+    assert link.search((site / "404.html").read_text()).group(1) == "/"
+
+
+def test_a_paragraph_about_romania_needs_two_different_reviewers(tmp_path):
+    from pipeline import romania
+
+    entry = {"celex": "32024L0825", "text": "Unu. Doi.", "fingerprint": "0123456789abcdef", "checked": "2026-12-01"}
+    for reviewers in (["Fable 5.2"], ["Fable 5.2", "fable 5.2"]):
+        (tmp_path / "ro.yaml").write_text(yaml.safe_dump([{**entry, "reviewers": reviewers}], allow_unicode=True))
+        with pytest.raises(ValueError, match="doi recenzenți diferiți"):
+            romania.load(tmp_path / "ro.yaml")
+    (tmp_path / "ro.yaml").write_text(yaml.safe_dump([{**entry, "reviewers": ["Fable 5.2", "GPT-6.2 Astra"]}]))
+    assert romania.load(tmp_path / "ro.yaml")["32024L0825"]["reviewers"] == ["Fable 5.2", "GPT-6.2 Astra"]
+
+
+def test_home_page_renders_without_an_edition(raw, statuses):
+    """Fișa D-010: fără ediție (`edition` None), prima pagină se randează întreagă, cu legătura din subsol."""
+    report, _ = _sanctions_report(raw, statuses)
+    env = build._env()
+    context = {**build.home_context([report], {}), "edition": None}
+    html = env.get_template("index.html").render(root="", sanctions=None, ld=build.home_ld(), **context)
+    assert 'cum-se-actualizeaza/">Cum se actualizează</a>' in html and "Date la" not in html.split('class="site-footer"')[1]

@@ -2099,6 +2099,9 @@ def build_site(
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("metodologie.html").render(root="../", **methodology_context(reports, glossary, scanned, regulations or []))))
+    (SITE / "cum-se-actualizeaza").mkdir(parents=True, exist_ok=True)
+    (SITE / "cum-se-actualizeaza" / "index.html").write_text(external_links_in_new_tab(
+        env.get_template("cum-se-actualizeaza.html").render(root="../")))
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
@@ -2303,6 +2306,7 @@ def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
 def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scanned: date | None,
                         regulations: list[RegulationReport] | None = None) -> dict:
     """Pagina Metodologie: regulile în proză, cu numerele, datele și textele stadiilor luate din date."""
+    from .run import MIN_REGULATIONS_SHARE, MIN_SHARE_OF_PREVIOUS, REG_TEXTS_PER_RUN  # run importă build
     day = max(r.retrieved for r in reports)
     summaries = Counter(r.directive.summary.reviewed for r in reports if r.directive.summary)
     registers = _register_sources(day)
@@ -2348,6 +2352,16 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "n_reg_summaries": sum(r.regulation.summary is not None for r in (regulations or [])),
         "n_reg_human": sum(r.regulation.summary is not None and r.regulation.summary.reviewed == "human"
                            for r in (regulations or [])),
+        # Acronimele verificate (content/acronyms.yaml) și numele scurte scrise de mână (content/directives.yaml);
+        # celelalte nume scurte sunt extrase din titlul oficial (cellar.short_name).
+        "n_acronyms": sum(r.directive.acronym is not None for r in reports),
+        "n_short_manual": sum(not r.directive.short_name_derived for r in reports),
+        # Pragurile și cotele din cod, ca pagina să nu le scrie de mână.
+        "min_share": round(MIN_SHARE_OF_PREVIOUS * 100),
+        "min_reg_share": round(MIN_REGULATIONS_SHARE * 100),
+        "reg_texts_per_run": REG_TEXTS_PER_RUN,
+        "retry_days": texts.RETRY_UNAVAILABLE_DAYS,
+        "ro_max_words": romania.MAX_WORDS,  # paragraful „Ce înseamnă pentru România” (pipeline/romania.py)
         "sources": {
             "registers": registers,
             "glossary": list(seen.values()),

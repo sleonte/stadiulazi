@@ -96,6 +96,7 @@
     <div class="footer-row">
       <div>
         <p><strong>{{ site_name }}</strong>{% if edition %} · Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
+        {% include "_legatura-actualizare.html" %}
         {% block footer_extra %}{% endblock %}
       </div>
       <nav class="footer-nav" aria-label="Date și reguli">

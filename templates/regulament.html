@@ -90,7 +90,7 @@
 {% if romania is defined and romania %}
 <section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
   <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
-  <p class="ro-impact-note"><strong>Scris automat</strong> numai din datele acestei fișe. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, două modele AI independente au confirmat fiecare afirmație pe baza acestor date. Nu a fost citit încă de un om.</p>
+  <p class="ro-impact-note"><strong>Scris automat</strong> din datele acestei fișe și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei despre procedură. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, cel puțin două modele AI independente au confirmat fiecare afirmație pe baza acelorași date. Nu a fost citit încă de un om.</p>
   <p class="ro-impact-text">{{ romania.text }}</p>
 </section>
 {% endif %}
