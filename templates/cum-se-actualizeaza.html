@@ -42,7 +42,7 @@
   ["Ministerul Afacerilor Externe",
    "Raportarea MAE despre procedurile de necomunicare deschise împotriva României, înainte de sesizarea Curții.",
    "Raportarea MAE, citată alături de evaluarea Comisiei, nu în locul ei.",
-   "raportul e lunar; edițiile se importă manual, iar una e citată numai după ce verificarea ei rând cu rând a fost consemnată; pagina arată data ediției citate"],
+   "raportul e lunar; edițiile se importă manual, iar una e citată numai după ce verificarea ei rând cu rând, de un om sau automată, a fost consemnată; pagina arată data ediției citate"],
   ["Sinteza oficială EUR-Lex și textul oficial în română al actului",
    "Ce prevede actul.",
    "Materialul din care se scriu rezumatele automate. La rescriere se poate folosi și textul actului de modificare.",
@@ -83,7 +83,7 @@
   <section class="update-summary" aria-labelledby="pe-scurt">
     <h2 id="pe-scurt" tabindex="-1">Pe scurt</h2>
     <p class="lead">Actualizarea datelor este programată zilnic, după-amiaza. Datele vin din registrele oficiale ale UE și din surse oficiale românești. Fișele arată sursa și data verificării, acolo unde există o verificare; dacă registrul nu a fost încă verificat pentru un act, fișa o spune.</p>
-    <p>Actualizarea zilnică nu folosește modele AI: calculează stadiile din date. Modelele AI scriu numai rezumatele automate și paragrafele „Ce înseamnă pentru România”; acestea apar pe site doar după ce alte modele (acum două) le-au verificat, afirmație cu afirmație, față de același material din care au fost scrise.</p>
+    <p>Actualizarea zilnică nu folosește modele AI: calculează stadiile din date. Dintre textele publicate pe site, modelele AI redactează numai rezumatele automate și paragrafele „Ce înseamnă pentru România”. Acestea apar pe site doar după ce alte modele (acum două) le-au verificat, afirmație cu afirmație, față de același material din care au fost scrise. Separat, modelele AI transcriu rândurile rapoartelor MAE, ca să verificăm citirea lor (vezi <a href="{{ root }}metodologie/#mae-verificare">Metodologia</a>); nu scriu textul raportării MAE citat pe site.</p>
     <p><strong>Ce înseamnă data de pe pagină.</strong> Site-ul poate arăta o decizie sau o măsură numai după ce apare în sursa ei. Unele surse sunt preluate mai rar decât zilnic (Monitorul Oficial, raportul MAE), deci ultima lor verificare poate fi mai veche decât actualizarea paginii; fiecare arată ziua ei. Când citați o cifră, indicați sursa și ziua preluării; pe pagina <a href="{{ root }}presa/">Presă</a>, cifrele de citat le au alături.</p>
   </section>
 </div>
@@ -130,7 +130,7 @@
   <h2 id="manual" tabindex="-1">Ce se face manual</h2>
   <ul class="method">
     <li><strong>Căutarea în Monitorul Oficial.</strong> Portalul legislativ nu răspunde serverelor pe care rulează actualizarea zilnică, așa că, deocamdată, căutarea se pornește manual, din România. Între două căutări, site-ul arată ultimele rezultate, cu ziua lor.</li>
-    <li><strong>Raportul MAE.</strong> Edițiile se importă manual; o ediție e citată numai după ce verificarea ei rând cu rând față de documentul publicat a fost consemnată.</li>
+    <li><strong>Raportul MAE.</strong> Edițiile se importă manual; o ediție e citată numai după ce verificarea ei rând cu rând față de PDF-ul preluat, de un om sau automată, a fost consemnată.</li>
     <li><strong>Textele scrise de modele AI.</strong> Rezumatele automate și paragrafele „Ce înseamnă pentru România” se scriu în runde pornite manual, de obicei când apar acte noi sau se schimbă datele.</li>
   </ul>
 </section>

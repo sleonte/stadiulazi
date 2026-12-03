@@ -28,7 +28,7 @@ import yaml
 
 from . import build, cellar, changes, content, court, images, legislatie, mae, texts, themis
 from .countries import EU27
-from .models import (DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
+from .models import (Case, DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
                      Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
 from .status import all_statuses, regulation_statuses, text_url as status_text_url
 
@@ -700,6 +700,22 @@ def delegated_with_open_case(bulk: dict[str, dict]) -> list[str]:
     return sorted(c for c, cases in scan.get("cases", {}).items() if c in delegated and themis.has_open_case(cases))
 
 
+def directive_cases(celex: str, raw: dict, rulings: dict, day: date, mae_link: tuple) -> list[Case]:
+    """Procedurile directivei însăși (registrul, după temeiul ei juridic), cu hotărârile Curții și raportarea MAE.
+    Numai ele primesc raportarea MAE: procedurile unui regulament delegat (`delegated_acts`) nu trec pe aici.
+    `mae_link`: argumentele lui `mae.attach` de după `celex` (indexul, cele văzute, ultima ediție, nepotrivirile,
+    edițiile automate)."""
+    index, seen, latest, mismatched, auto = mae_link
+    cases = themis.parse_cases(raw["themis_ro"], raw["themis_en"])
+    for case in cases:
+        case.filed_under = raw["refiled"].get(case.number)
+        for d in case.decisions:
+            if d.court_case:
+                d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
+    mae.attach(cases, celex, index, seen, latest, mismatched, auto)
+    return cases
+
+
 def delegated_acts(bulk: dict[str, dict], tracked: set[str], day: date) -> dict[str, list[DelegatedAct]]:
     """{celex-ul directivei: regulamentele delegate întemeiate pe ea, cele mai noi primele}. Un regulament
     delegat cu o procedură deschisă, dar fără o directivă urmărită sub care să fie arătat, are numai pagina
@@ -1189,6 +1205,7 @@ def main() -> None:
     mae_editions = mae.load_editions(CONTENT / "mae")
     mae_index, mae_seen, mae_mismatched = mae.claims(mae_editions), set(), {}
     mae_latest = mae_editions[0].edition if mae_editions else None
+    mae_auto = mae.auto_dates(mae_editions)
     for celex, raw in raws.items():
         themis.check_response(raw["themis_ro"], celex)
         themis.check_response(raw["themis_en"], celex)
@@ -1208,13 +1225,8 @@ def main() -> None:
                       "nu se numără ca publicată după directivă")
         for iso3, celex7 in cellar.contact_data_redactions(raw["cellar_measures"]):
             print(f"{celex}: titlul unei măsuri {iso3} conține date de contact ({celex7}); eliminate de pe site")
-        cases = themis.parse_cases(raw["themis_ro"], raw["themis_en"])
-        for case in cases:
-            case.filed_under = raw["refiled"].get(case.number)
-            for d in case.decisions:
-                if d.court_case:
-                    d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
-        mae.attach(cases, celex, mae_index, mae_seen, mae_latest, mae_mismatched)
+        cases = directive_cases(celex, raw, rulings, day,
+                                (mae_index, mae_seen, mae_latest, mae_mismatched, mae_auto))
         statuses = all_statuses(directive, measures, cases, day)
         attach_national_acts(celex, statuses, bulk.get("legislatie_ro"))
         reports.append(
@@ -1254,7 +1266,8 @@ def main() -> None:
               f"{sum(x.case.active for x in record.cases)}, arătate pe paginile noastre de directivă sau de regulament: "
               f"{sum(bool(x.pages) for x in record.cases)}")
     report_day_changes(day, base, since, latest, reports, reg_reports, record, bulk)
-    out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record)
+    out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record,
+                           mae.counts(mae_editions))
     print(f"site scris în {out}")
     if not args.no_images:
         print(f"imagini de distribuit scrise: {images.render(out)}")

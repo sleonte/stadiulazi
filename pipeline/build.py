@@ -1584,6 +1584,8 @@ def _env() -> Environment:
         lstrip_blocks=True,
     )
     env.filters["date_ro"] = date_ro
+    env.globals["mae_auto_text"] = MAE_AUTO_TEXT
+    env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
     env.filters["date_short"] = date_short
     env.filters["distinct_acts"] = distinct_acts
     env.filters["zile"] = zile
@@ -2034,10 +2036,11 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
 def build_site(
     reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanctions: Sanctions,
     scanned: date | None = None, regulations: list[RegulationReport] | None = None,
-    state: StateRecord | None = None,
+    state: StateRecord | None = None, mae_editions: dict[str, int] | None = None,
 ) -> Path:
     """`scanned`: data ultimei verificări săptămânale complete a registrului Comisiei pentru procedurile
-    deschise (arătată pe pagina Registru, ca o verificare săptămânală refolosită după un eșec să se vadă)."""
+    deschise (arătată pe pagina Registru, ca o verificare săptămânală refolosită după un eșec să se vadă).
+    `mae_editions`: câte ediții MAE ia în calcul site-ul, verificate de un om (`human`) și automat (`auto`)."""
     env = _env()
     # Pentru singurul rând pe care prima pagină și pagina Registru îl dau regulamentelor (paginile lor
     # proprii, regulamente/).
@@ -2114,7 +2117,7 @@ def build_site(
         write_state_data(state, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
-        env.get_template("metodologie.html").render(root="../", **methodology_context(reports, glossary, scanned, regulations or []))))
+        env.get_template("metodologie.html").render(root="../", **methodology_context(reports, glossary, scanned, regulations or [], mae_editions))))
     (SITE / "cum-se-actualizeaza").mkdir(parents=True, exist_ok=True)
     (SITE / "cum-se-actualizeaza" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("cum-se-actualizeaza.html").render(root="../")))
@@ -2310,6 +2313,12 @@ def ld_json(graph: list[dict], title, description) -> Markup:
     return json_data({"@context": "https://schema.org", "@graph": nodes})
 
 
+# Marcajele verificării automate a citirii unei ediții MAE (D-012, varianta A; textele după fact-check,
+# data/review/mae-marcaj-factcheck-final.md). Metodologia le citează cuvânt cu cuvânt (#mae-verificare).
+MAE_AUTO_TEXT = "Am verificat automat citirea PDF-ului preluat."
+MAE_ABSENCE_AUTO_TEXT = "Am verificat automat citirea cel puțin a uneia dintre edițiile ulterioare."
+
+
 def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
     claims = [c.mae for r in reports for s in r.statuses for c in s.cases if c.mae]
     if not claims:
@@ -2320,7 +2329,8 @@ def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
 
 
 def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scanned: date | None,
-                        regulations: list[RegulationReport] | None = None) -> dict:
+                        regulations: list[RegulationReport] | None = None,
+                        mae_editions: dict[str, int] | None = None) -> dict:
     """Pagina Metodologie: regulile în proză, cu numerele, datele și textele stadiilor luate din date."""
     from .run import MIN_REGULATIONS_SHARE, MIN_SHARE_OF_PREVIOUS, REG_TEXTS_PER_RUN  # run importă build
     day = max(r.retrieved for r in reports)
@@ -2358,6 +2368,9 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "n_refiled": len({c.number for r in reports for s in r.statuses for c in s.cases if c.filed_under}),
         # Raportările MAE despre procedurile României (pipeline/mae.py): câte proceduri au una și cel mai nou raport.
         "mae": _mae_summary(reports),
+        # Edițiile MAE luate în calcul (prefixul din mae.load_editions), după felul verificării: fiecare o dată,
+        # inclusiv cele din care nu se citează nimic.
+        "mae_editions": mae_editions or {"human": 0, "auto": 0},
         # Regulamentele delegate listate pe paginile directivelor (decizia proprietarului din 2026-11-15).
         "n_delegated": len({a.celex for r in reports for a in r.delegated}),
         "n_delegated_dirs": sum(bool(r.delegated) for r in reports),
@@ -2615,7 +2628,8 @@ def _context(report: DirectiveReport, glossary: Glossary, areas: dict[str, str])
         "ro_lead": (lead := lead_case(ro.cases, report.directive.main_deadline)),
         "ro_lead_url": PUBLIC_CASE.format(number=lead.number) if lead else None,
         "closed_cases": [(c, PUBLIC_CASE.format(number=c.number), case_events(c)) for c in earlier_closed_cases(ro, report.directive.main_deadline)],
-        "mae_reports": list({str(c.mae.sources[0].url): c.mae for c in ro.cases if c.mae}.values()),
+        # O intrare pentru fiecare ediție citată (după data ei, nu după adresă: MAE poate refolosi o adresă).
+        "mae_reports": sorted({c.mae.edition: c.mae for c in ro.cases if c.mae}.values(), key=lambda m: m.edition, reverse=True),
         "ro_open_cases": sum(c.active for c in ro.cases),
         # Spune „câte una pentru fiecare termen” numai când titlurile procedurilor Comisiei o spun pentru fiecare
         # procedură deschisă.

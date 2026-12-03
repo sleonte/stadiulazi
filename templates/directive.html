@@ -322,7 +322,11 @@
               {% if c.mae %}{% set m = c.mae %}
               <div class="mae-claim">
                 <p><span class="mae-who">MAE raportează, situația la {{ m.edition | date_ro }}:</span> „{{ m.claim }}”{% if m.note_ro %} — „{{ m.note_ro }}”{% endif %}</p>
-                <p class="src-line"><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a>, rândul {{ m.row }}, preluat la {{ m.sources[0].retrieved | date_short }}{% if m.edition < m.latest_edition %} · Cauza nu mai figurează în rapoartele MAE ulterioare preluate de noi (cel mai recent: {{ m.latest_edition | date_ro }}).{% endif %}{% if m.decided_after %} · {% if c.decisions[-1].stage == "case_closed" %}Comisia a clasat cauza după data raportului.{% else %}Comisia a luat o decizie în această procedură după data raportului.{% endif %}{% endif %}</p>
+                {% if m.auto %}<p class="mae-auto"><strong>{{ mae_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></p>{% endif %}
+                <p class="src-line"><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a>, rândul {{ m.row }}, preluat la {{ m.sources[0].retrieved | date_short }}.</p>
+                {% if m.edition < m.latest_edition %}<p class="src-line">Cauza nu mai figurează în edițiile MAE ulterioare luate în calcul pe site (cea mai recentă: {{ m.latest_edition | date_ro }}).</p>
+                {% if m.absence_auto %}<p class="mae-auto"><strong>{{ mae_absence_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></p>{% endif %}{% endif %}
+                {% if m.decided_after %}<p class="src-line">{% if c.decisions[-1].stage == "case_closed" %}Comisia a clasat cauza după data raportului.{% else %}Comisia a luat o decizie în această procedură după data raportului.{% endif %}</p>{% endif %}
               </div>
               {% endif %}
               {% if c.filed_under %}<p class="src-line">În registrul Comisiei, cauza figurează sub o altă directivă (CELEX {{ c.filed_under }}); titlul cauzei o leagă de aceasta.</p>{% endif %}
@@ -497,7 +501,7 @@
     <li><a href="{{ ro.sources[1].url }}">Deciziile Comisiei pentru această directivă</a><small>Registrul Comisiei Europene, căutare după temeiul juridic · preluat la {{ ro.sources[1].retrieved | date_ro }}.</small></li>
     {% if ro_lead %}<li><a href="{{ ro_lead_url }}">Fișa cauzei {{ ro_lead.number }}</a><small>Procedura care dă stadiul României · preluată la {{ ro.sources[1].retrieved | date_ro }}.</small></li>{% endif %}
     {% for c in ro.cases %}{% for dec in c.decisions if dec.court_ruling %}<li><a href="{{ dec.court_ruling.sources[0].url }}">{% if dec.court_ruling.kind == "judgment" %}Hotărârea{% else %}Ordonanța{% endif %} Curții de Justiție, cauza {{ dec.court_case }}</a><small>{{ dec.court_ruling.date | date_ro }}{% if dec.court_ruling.outcome_ro %}: {{ dec.court_ruling.outcome_ro }}{% endif %} · procedura {{ c.number }} · preluată la {{ dec.court_ruling.sources[0].retrieved | date_ro }}.</small></li>{% endfor %}{% endfor %}
-    {% for m in mae_reports %}<li><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a><small>Raportarea MAE, situația la {{ m.edition | date_ro }}; citată sub procedurile României · preluată la {{ m.sources[0].retrieved | date_ro }}.</small></li>{% endfor %}
+    {% for m in mae_reports %}<li><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a><small>Raportarea MAE, situația la {{ m.edition | date_ro }}; citată sub procedurile României · preluată la {{ m.sources[0].retrieved | date_ro }}.{% if m.auto %} <span class="mae-auto"><strong>{{ mae_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></span>{% endif %}</small></li>{% endfor %}
     {% if ro.national_acts %}<li><a href="#acte-mo">Actele din Monitorul Oficial care spun că transpun directiva</a><small>Portalul legislativ al Ministerului Justiției, în dosarul României · preluat la {{ ro.national_acts | map(attribute="sources") | map("first") | map(attribute="retrieved") | max | date_ro }}.</small></li>{% endif %}
   </ul>
   <h3 class="about-sub">Despre date</h3>

@@ -2017,12 +2017,178 @@ def test_mae_claims_render_under_romanias_cases(raw, statuses):
     assert all("„Transpunere totală” — „Toate măsurile naționale de transpunere au fost comunicate Comisiei.”" in b
                and "rândul 4, preluat la 11.11.2026" in b for b in blocks)
     assert "nu mai figurează" not in blocks[0] and "după data raportului" not in blocks[0]
-    assert "nu mai figurează în rapoartele MAE ulterioare preluate de noi (cel mai recent: 30 septembrie 2026)" in blocks[1]
+    assert "Cauza nu mai figurează în edițiile MAE ulterioare luate în calcul pe site (cea mai recentă: 30 septembrie 2026)." in blocks[1]
+    assert "verificat automat" not in html  # nicio ediție automată, niciun marcaj
     assert "Comisia a luat o decizie în această procedură după data raportului" in blocks[1]
     assert "Comisia a clasat cauza după data raportului" in blocks[2]
     assert "Este raportarea MAE, citată" in html and "Guvern" not in " ".join(blocks)
     # Celelalte state nu primesc niciodată o raportare MAE.
     assert html.count('class="mae-claim"') == 3
+
+
+
+def _mae_page(raw, statuses, claims_by_case):
+    from pipeline.models import DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    base = statuses["RO"].cases[0]
+    cases = [base.model_copy(deep=True, update={"number": n, "mae": m}) for n, m in claims_by_case]
+    ro = statuses["RO"].model_copy(update={"cases": cases})
+    report = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+    return build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+
+
+def test_mae_automatic_markers_render_under_the_claim_and_in_the_sources(raw, statuses):
+    """T1 sub raportarea dintr-o ediție automată și în dreptul ei în lista surselor; T2 sub „nu mai figurează” când
+    o ediție ulterioară e automată. Două ediții citate la aceeași adresă: două intrări, fiecare cu marcajul ei."""
+    from pipeline.models import MaeClaim
+    src = Source(label="MAE, Anexa nr. 2", url="https://www.mae.ro/node/68149", retrieved=date(2026, 11, 11))
+
+    def claim(edition, **kw):
+        return MaeClaim(edition=edition, row=4, claim="Transpunere totală", stage_ro="Etapa I",
+                        latest_edition=date(2026, 9, 30), sources=[src], **kw)
+
+    html = _mae_page(raw, statuses, [("INFR(2026)0001", claim(date(2026, 9, 30), auto=True)),
+                                     ("INFR(2026)0002", claim(date(2026, 3, 31), absence_auto=True))])
+    blocks = re.findall(r'<div class="mae-claim">(.*?)</div>', html, re.S)
+    t1, t2 = build.MAE_AUTO_TEXT, build.MAE_ABSENCE_AUTO_TEXT
+    assert t1 in blocks[0] and t2 not in blocks[0] and "nu mai figurează" not in blocks[0]
+    assert t2 in blocks[1] and t1 not in blocks[1]
+    assert blocks[1].index("nu mai figurează") < blocks[1].index(t2)
+    assert html.count('href="../../metodologie/#mae-verificare">Cum verificăm citirea</a>') == 3
+    sources = re.findall(r'<li><a href="https://www.mae.ro/node/68149">.*?</li>', html, re.S)
+    assert len(sources) == 2  # o intrare pentru fiecare ediție citată, deși adresa e aceeași
+    assert "situația la 30 septembrie 2026" in sources[0] and t1 in sources[0]
+    assert "situația la 31 martie 2026" in sources[1] and t1 not in sources[1]
+
+
+def test_mae_markers_do_not_change_the_romania_paragraph_material(raw, statuses):
+    """Condiția 4: paragraful „Ce înseamnă pentru România” poate reda și o ediție automată, fără mențiune; numai
+    `auto` și `absence_auto` schimbate nu schimbă nici materialul, nici amprenta."""
+    from pipeline import romania
+    from pipeline.models import DirectiveReport, MaeClaim
+    d = make_directive(ENTRY, raw, DAY)
+    src = Source(label="MAE", url="https://www.mae.ro/node/68149", retrieved=date(2026, 11, 11))
+
+    def dump(**kw):
+        m = MaeClaim(edition=date(2026, 3, 31), row=1, claim="c", stage_ro="x", latest_edition=date(2026, 9, 30),
+                     sources=[src], **kw)
+        cases = [statuses["RO"].cases[0].model_copy(deep=True, update={"mae": m})]
+        ro = statuses["RO"].model_copy(update={"cases": cases})
+        report = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+        return report.model_dump(mode="json")
+
+    plain, marked = dump(), dump(auto=True, absence_auto=True)
+    case = romania.ro_status(marked)["cases"][0]
+    assert romania.mae_claim(case) == romania.mae_claim(romania.ro_status(plain)["cases"][0]) is not None
+    assert romania.facts("directive", plain) == romania.facts("directive", marked)
+    assert romania.fingerprint("directive", plain) == romania.fingerprint("directive", marked)
+
+
+@pytest.mark.parametrize(("counts", "line"), [
+    ({"human": 2, "auto": 1}, "Ediții luate în calcul pentru raportarea MAE: 2 ediții verificate de un om, 1 ediție verificată automat."),
+    ({"human": 1, "auto": 0}, "Ediții luate în calcul pentru raportarea MAE: 1 ediție verificată de un om."),
+    ({"human": 0, "auto": 20}, "Ediții luate în calcul pentru raportarea MAE: 20 de ediții verificate automat."),
+    ({"human": 0, "auto": 0}, None),
+])
+def test_methodology_counts_the_mae_editions_it_takes(raw, statuses, counts, line):
+    report, _ = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    html = build._env().get_template("metodologie.html").render(
+        root="../", **build.methodology_context([report], glossary, None, [], counts))
+    text = re.sub(r"\s+", " ", html)
+    if line:
+        assert line in text
+    else:
+        assert "Ediții luate în calcul pentru raportarea MAE" not in text
+    assert '<h3 id="mae-verificare" tabindex="-1">Cum verificăm citirea rapoartelor MAE</h3>' in html
+    assert f"„{build.MAE_AUTO_TEXT}”" in html and f"„{build.MAE_ABSENCE_AUTO_TEXT}”" in html
+
+
+def test_a_newer_unchecked_edition_empties_the_mae_quotes_and_the_count(raw, statuses, tmp_path):
+    """Două construiri: (a) o singură ediție, verificată, listează cauza sub directiva paginii: citat, fără absență;
+    (b) se adaugă o ediție mai nouă, neverificată, fără cauză: prefixul e gol, citatul și rândul T3 dispar."""
+    import yaml as _yaml
+    from pipeline import mae
+    from pipeline.models import DirectiveReport
+    d = make_directive(ENTRY, raw, DAY)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    base = statuses["RO"].cases[0]
+    row = mae.MaeRow(row=1, case=base.number, directive="2023/2225", celex=d.celex, stage_ro="Etapa I",
+                     stage=Stage.formal_notice, claim="Transpunere parțială", note_ro="")
+    src = Source(label="MAE, Anexa nr. 2", url="https://www.mae.ro/node/68149", retrieved=date(2026, 11, 11))
+
+    def write(day, rows, checked):
+        e = mae.MaeEdition(edition=day, title="Anexa nr. 2", declared=len(rows), source=src, sha256="0" * 64,
+                           checked=checked, rows=rows)
+        (tmp_path / f"{day}.yaml").write_text(_yaml.safe_dump(e.model_dump(mode="json"), allow_unicode=True))
+
+    def build_once():
+        editions = mae.load_editions(tmp_path, date(2026, 11, 20))
+        cases = [base.model_copy(deep=True)]
+        mae.attach(cases, d.celex, mae.claims(editions), set(), editions[0].edition if editions else None, {},
+                   mae.auto_dates(editions))
+        ro = statuses["RO"].model_copy(update={"cases": cases})
+        report = DirectiveReport(directive=d, retrieved=DAY, statuses=[ro if s.country == "RO" else s for s in statuses.values()])
+        env = build._env()
+        page = env.get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
+        method = env.get_template("metodologie.html").render(
+            root="../", **build.methodology_context([report], glossary, None, [], mae.counts(editions)))
+        return page, re.sub(r"\s+", " ", method)
+
+    write(date(2026, 9, 30), [row], date(2026, 11, 12))
+    page, method = build_once()
+    assert page.count('class="mae-claim"') == 1 and "nu mai figurează" not in page
+    assert "Ediții luate în calcul pentru raportarea MAE: 1 ediție verificată de un om." in method
+    write(date(2026, 10, 31), [row.model_copy(update={"case": "INFR(2099)0001"})], None)
+    page, method = build_once()
+    assert 'class="mae-claim"' not in page and "Ediții luate în calcul pentru raportarea MAE" not in method
+
+
+def test_a_case_only_about_a_delegated_regulation_gets_no_mae_report(raw, statuses):
+    """Raportarea MAE se leagă numai de procedurile directivei (`run.directive_cases`, folosită de run.main); o
+    procedură a României care privește numai regulamentul delegat nu o primește, deși o ediție din prefix îi
+    listează numărul sub directivă, și nici pagina nu o arată."""
+    from pipeline import mae, run
+    from pipeline.models import DirectiveReport, MaeClaim
+    brief = [{"number": "INFR(2026)0001", "state": "Romania", "type": "Bad application of regulations, Treaties and decisions"}]
+    bulk = _delegated_bulk(raw, {"32024R0001": brief}, ["32024R0001"])
+    acts = run.delegated_acts(bulk, {"32023L2225"}, DAY)["32023L2225"]
+    ro = [c for a in acts for c in a.cases if c.country == "RO"]
+    assert ro  # testul are o procedură a României sub regulament
+    d = make_directive(ENTRY, raw, DAY)
+    src = Source(label="MAE", url="https://www.mae.ro/node/68149", retrieved=date(2026, 11, 11))
+    row = mae.MaeRow(row=1, case=ro[0].number, directive="2023/2225", celex=d.celex, stage_ro="Etapa I",
+                     stage=Stage.formal_notice, claim="Netranspunere", note_ro="")
+    editions = [mae.MaeEdition(edition=date(2026, 9, 30), title="Anexa nr. 2", declared=1, source=src, sha256="0" * 64,
+                               checked=date(2026, 11, 12), rows=[row])]
+    # Datele directivei însăși, fără procedura regulamentului, trecute prin funcția pe care o folosește run.main.
+    number = ro[0].number
+    only = {k: {**raw[k], "records": [r for r in raw[k]["records"] if r["infringementNumber"] != number]}
+            for k in ("themis_ro", "themis_en")}
+    mae_link = (mae.claims(editions), set(), date(2026, 9, 30), {}, mae.auto_dates(editions))
+    cases = run.directive_cases(d.celex, {**only, "refiled": {}}, {}, DAY, mae_link)
+    assert cases and number not in {c.number for c in cases} and all(c.mae is None for c in cases)
+    assert all(c.mae is None for c in ro) and number not in mae_link[1]  # nimic legat, nimic „văzut”
+    # Contraprobă: aceeași funcție, cu procedura printre ale directivei, o leagă (testul ar prinde o schimbare de cale).
+    both = run.directive_cases(d.celex, {**{k: raw[k] for k in ("themis_ro", "themis_en")}, "refiled": {}}, {}, DAY,
+                               (mae.claims(editions), set(), date(2026, 9, 30), {}, frozenset()))
+    assert next(c for c in both if c.number == number).mae is not None
+    g = content.load_glossary(CONTENT / "glossary.yaml")
+
+    def page(delegated):
+        sts = [s.model_copy(update={"cases": []}) for s in statuses.values()]
+        report = DirectiveReport(directive=d, retrieved=DAY, statuses=sts, delegated=delegated)
+        return build._env().get_template("directive.html").render(root="../../", site_url="https://x", v="1",
+                                                                  **build._context(report, g, {}))
+
+    for html in (page(acts),
+                 # și dacă cineva ar pune totuși o raportare pe procedura regulamentului, pagina nu o arată
+                 page([a.model_copy(update={"cases": [c.model_copy(update={"mae": MaeClaim(
+                     edition=date(2026, 9, 30), row=1, claim="Netranspunere", stage_ro="x",
+                     latest_edition=date(2026, 9, 30), sources=[src])}) for c in a.cases]}) for a in acts])):
+        assert ro[0].number in html
+        assert 'class="mae-claim"' not in html and "Raportarea MAE, situația la" not in html and "Netranspunere" not in html
 
 
 def test_cellar_chunks_fit_the_body_limit():

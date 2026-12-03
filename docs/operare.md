@@ -133,6 +133,25 @@ directivă amânată sau eșuată azi rămâne amânată sau eșuată chiar dac�
 Două execuții simultane ale scriptului în același repo nu sunt posibile: a doua iese (blocare pe
 `.git/legislatie-progres.lock`, eliberată automat la ieșire).
 
+## Edițiile MAE
+
+Anexa lunară a MAE nu face parte din rularea zilnică: rularea nu descarcă nimic de la MAE și citește numai
+edițiile din `content/mae/`. O ediție nouă se importă de mână, pe calculatorul proprietarului:
+
+```sh
+uv run python -m pipeline.mae <adresa PDF-ului>          # importul: content/mae/<data>.yaml, neverificat
+uv run python -m pipeline.mae_sheet                      # fișa pentru verificarea făcută de un om
+uv run python -m pipeline.mae_pdfium                     # B: a doua citire a PDF-ului
+uv run python -m pipeline.mae_recenzie --edition <data>  # C: transcrierile oarbe ale rândurilor
+```
+
+Ediția este luată în calcul după una dintre cele două verificări: un om compară fiecare rând cu PDF-ul și
+pune `checked`, sau A (registrul), B și C trec pe toate rândurile și se consemnează `auto_checked` cu
+`auto_checks`. Un YAML neverificat pe `main` ascunde edițiile mai vechi de pe site, deci nu se integrează
+până nu e verificat. Testele (și CI-ul) recalculează amprenta fiecărei ediții verificate automat; un rând
+schimbat după verificare invalidează dovada automată (testul CI eșuează). La construire, ediția rămâne
+verificată de un om dacă are `checked` valid; altfel oprește prefixul edițiilor afișate.
+
 ## Ce rămâne privat
 
 `scripts/public_files.txt` listează tot ce poate fi în repo; `scripts/check_public.sh` verifică lista (și

@@ -131,6 +131,8 @@ class MaeClaim(BaseModel):
     decided_after: bool = False  # Comisia a decis în procedură după data raportului
     latest_edition: date  # cel mai nou raport MAE verificat; după `edition` când nu mai listează procedura
     sources: Sources
+    auto: bool = False  # ediția citată e verificată automat, nu de un om (pipeline/mae.py, `verification`)
+    absence_auto: bool = False  # „nu mai figurează” se sprijină pe cel puțin o ediție ulterioară verificată automat
 
 
 class NationalAct(BaseModel):
