@@ -1073,11 +1073,11 @@ def test_home_source_link_names_the_number_only_when_the_registry_shows_it(raw, 
     env = build._env()
     render = lambda **kw: env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": "overview", "lead": None, **kw})
     ro = {**ctx["ro_state"], "open": 5}
-    assert '<a href="registru/">Cele 5, cu sursele</a>' in render(ro_state=ro, ro_open=5)
+    assert '<a href="registru/">Vezi cele 5 directive în registru</a>' in render(ro_state=ro, ro_open=5)
     # O directivă cu termenul neîmplinit și procedură deschisă: registrul ar arăta 6, cifra panoului 5.
     html = render(ro_state=ro, ro_open=6)
-    assert "Cele 5, cu sursele" not in html and '<a href="registru/?ro=toate">Toate directivele, cu sursele</a>' in html
-    assert "Cele 1, cu sursele" not in render(ro_state={**ro, "open": 1}, ro_open=1)
+    assert "Vezi cele 5 directive" not in html and '<a href="registru/?ro=toate">Vezi toate directivele în registru</a>' in html
+    assert "Vezi cele 1 " not in render(ro_state={**ro, "open": 1}, ro_open=1)
 
 
 def test_home_state_list_repeats_the_table_with_every_stage(raw, statuses):
