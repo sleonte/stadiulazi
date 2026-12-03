@@ -72,6 +72,16 @@ ultimul commit de pe `data` nu e deja „Datele din <azi>”. Până atunci site
 `publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul
 nu o suprascrie: pune în ea numai rezultatele întrebate acum, pentru directivele pe care le urmărește încă, fără
 să înlocuiască un rezultat complet cu unul incomplet sau unul mai nou, schimbat între timp, cu unul mai vechi.
+Dacă scriptul e întrerupt (Ctrl-C, o eroare, un push eșuat), rezultatele primite rămân în
+`.git/legislatie-progres.json`; rularea următoare a scriptului le folosește și nu mai întreabă azi aceleași directive.
+Fișierul se scrie după fiecare rezultat și se șterge după ce rezultatul a ajuns pe `data` (sau acolo era deja
+același, verificat cu remote-ul). Dacă arhiva de pe `data` s-a schimbat între timp (o zi nouă, un push refuzat),
+toate rezultatele din progres se reevaluează față de ea, fără cereri noi. Se șterge și când arhiva verificată are, pentru aceeași zi, alt rezultat complet:
+acela are prioritate. Un răspuns incomplet peste un rezultat complet nu intră în rezultate: se notează
+separat (`asked`), ca directiva să rămână eșuată azi fără o cerere nouă. `--dry-run` nu face push, deci îl lasă: rularea obișnuită de după îl folosește. O
+directivă amânată sau eșuată azi rămâne amânată sau eșuată chiar dacă primește un rezultat mai vechi păstrat astfel.
+Două execuții simultane ale scriptului în același repo nu sunt posibile: a doua iese (blocare pe
+`.git/legislatie-progres.lock`, eliberată automat la ieșire).
 
 ## Ce rămâne privat
 

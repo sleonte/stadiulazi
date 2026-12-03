@@ -34,7 +34,9 @@ acele directive și face push cu rezultatul pe ramura `data`, de unde îl ia rul
 """
 
 import json
+import os
 import re
+import signal
 import sys
 import time
 import xml.etree.ElementTree as ET  # numai tipurile; textul se citește cu defusedxml
@@ -130,27 +132,97 @@ def _same(celex: str, year: str, num: str) -> bool:
 
 # --- Serviciul ----------------------------------------------------------------------------------------
 
-def _soap(client: httpx.Client, action: str, body: str) -> ET.Element:
-    envelope = f'<s:Envelope xmlns:s="{SOAP_NS}"><s:Body>{body}</s:Body></s:Envelope>'
+class OutOfTime(Exception):
+    """Bugetul rulării s-a epuizat în mijlocul unei directive: ea își păstrează rezultatul anterior."""
+
+
+def _left(deadline: float | None, what: str) -> float:
+    """Secundele rămase până la termen (60 fără termen); OutOfTime dacă a trecut."""
+    if deadline is None:
+        return 60
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise OutOfTime(what)
+    return min(60, left)
+
+
+class _Alarm:
+    """Termenul absolut al unei cereri: httpx aplică `timeout` fiecărei operații (conectare, așteptarea antetelor,
+    fiecare citire), nu cererii întregi, așa că o cerere poate trece de buget cu aproape un timeout întreg. În firul
+    principal, pe Unix, un SIGALRM la termen întrerupe și o citire blocată (OutOfTime); în alt fir, termenul se
+    verifică numai după fiecare bucată a corpului."""
+
+    def __init__(self, left: float | None, what: str):
+        self.left, self.what, self.previous, self.armed = left, what, None, False
+
+    def _fire(self, signum, frame):
+        raise OutOfTime(self.what)
+
+    def __enter__(self):
+        if self.left is not None and hasattr(signal, "setitimer"):
+            try:
+                self.previous = signal.signal(signal.SIGALRM, self._fire)
+            except ValueError:  # nu din firul principal
+                return self
+            self.armed = True
+            try:  # ultimul pas: o alarmă care sună aici lasă totuși handler-ul vechi repus
+                signal.setitimer(signal.ITIMER_REAL, max(self.left, 0.001))
+            except BaseException:
+                self.__exit__()
+                raise
+        return self
+
+    def __exit__(self, *exc):
+        if self.armed:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, self.previous if self.previous is not None else signal.SIG_DFL)
+        return False
+
+
+def _post(client: httpx.Client, envelope: bytes, action: str, deadline: float | None) -> tuple[int, bytes]:
+    """Starea și corpul unui răspuns, cel târziu la termen (`_Alarm`; în plus, termenul se verifică după fiecare
+    bucată a corpului)."""
+    left = None if deadline is None else deadline - time.monotonic()
+    if left is not None and left <= 0:
+        raise OutOfTime(action)
+    with _Alarm(left, action):
+        with client.stream("POST", ENDPOINT, content=envelope, timeout=60 if left is None else min(60, left), headers={
+                "Content-Type": "text/xml; charset=utf-8", "SOAPAction": f'"{SERVICE_NS}IFreeWebService/{action}"'}) as r:
+            chunks = []
+            for chunk in r.iter_bytes():
+                chunks.append(chunk)
+                _left(deadline, action)
+            return r.status_code, b"".join(chunks)
+
+
+def _soap(client: httpx.Client, action: str, body: str, deadline: float | None = None) -> ET.Element:
+    """O cerere, cu cel mult două reîncercări. `deadline` (time.monotonic()) limitează cererile (inclusiv citirea
+    răspunsului) și pauzele."""
+    envelope = f'<s:Envelope xmlns:s="{SOAP_NS}"><s:Body>{body}</s:Body></s:Envelope>'.encode()
     for attempt in range(3):
         try:
-            r = client.post(ENDPOINT, content=envelope.encode(), timeout=60, headers={
-                "Content-Type": "text/xml; charset=utf-8", "SOAPAction": f'"{SERVICE_NS}IFreeWebService/{action}"'})
-            if r.status_code < 500:
+            status, content = _post(client, envelope, action, deadline)
+            if status < 500:
                 break
         except httpx.TransportError:
             if attempt == 2:
                 raise
+            status = None
         if attempt < 2:
-            time.sleep(5 * 2**attempt)
-    r.raise_for_status()
-    if b"<!DOCTYPE" in r.content or b"<!ENTITY" in r.content:  # un răspuns SOAP nu are niciuna
+            pause = 5 * 2**attempt
+            if _left(deadline, action) < pause:  # pauza ar trece de termen
+                raise OutOfTime(action)
+            time.sleep(pause)
+    if not 200 <= status < 300:  # ca raise_for_status: și o redirecționare e o eroare aici
+        raise httpx.HTTPStatusError(f"Portalul legislativ a răspuns {status} la {action}",
+                                    request=httpx.Request("POST", ENDPOINT), response=httpx.Response(status))
+    if b"<!DOCTYPE" in content or b"<!ENTITY" in content:  # un răspuns SOAP nu are niciuna
         raise ValueError("răspuns al Portalului legislativ cu DOCTYPE sau ENTITY; refuzat")
-    return safe_fromstring(r.content)
+    return safe_fromstring(content)
 
 
-def token(client: httpx.Client) -> str:
-    root = _soap(client, "GetToken", f'<GetToken xmlns="{SERVICE_NS}"/>')
+def token(client: httpx.Client, deadline: float | None = None) -> str:
+    root = _soap(client, "GetToken", f'<GetToken xmlns="{SERVICE_NS}"/>', deadline)
     tok = root.findtext(f".//{{{SERVICE_NS}}}GetTokenResult")
     if not tok:
         raise ValueError("Portalul legislativ nu a dat un token")
@@ -161,14 +233,14 @@ def _escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def search(client: httpx.Client, tok: str, text: str, page: int) -> list[dict]:
+def search(client: httpx.Client, tok: str, text: str, page: int, deadline: float | None = None) -> list[dict]:
     """O pagină de rezultate (paginile încep de la 1; 0 întoarce aceeași pagină ca 1)."""
     nil = 'i:nil="true" xmlns:i="http://www.w3.org/2001/XMLSchema-instance"'
     body = (f'<Search xmlns="{SERVICE_NS}"><SearchModel xmlns:a="{DATA_NS}">'
             f"<a:NumarPagina>{page}</a:NumarPagina><a:RezultatePagina>{PAGE_SIZE}</a:RezultatePagina>"
             f"<a:SearchAn {nil}/><a:SearchNumar {nil}/><a:SearchText>{_escape(text)}</a:SearchText><a:SearchTitlu {nil}/>"
             f"</SearchModel><tokenKey>{_escape(tok)}</tokenKey></Search>")
-    root = _soap(client, "Search", body)
+    root = _soap(client, "Search", body, deadline)
     if root.find(f".//{{{SERVICE_NS}}}SearchResult") is None:
         raise ValueError(f"răspuns neașteptat al Portalului legislativ pentru {text!r}")
     return [{child.tag.split("}")[1]: (child.text or "") for child in leg}
@@ -224,16 +296,12 @@ def slim(item: dict, celex: str) -> dict | None:
     }
 
 
-class OutOfTime(Exception):
-    """Bugetul rulării s-a epuizat în mijlocul unei directive: ea își păstrează rezultatul anterior."""
-
-
 def fetch_one(client: httpx.Client, tok: str, celex: str, deadline: float | None = None) -> dict:
     """Actele în care apare numărul directivei, fiecare o dată: păstrate numai cele în care, lângă număr, apare
     verbul „transpune” (`found`: câte erau în total). O căutare care trece de MAX_PAGES, a cărei pagină repetă
     pagina dinainte (paginarea ignorată) sau care dă rezultate fără legătura documentului (`skipped`, sărite)
     este „incompletă”.
-    `deadline` (time.monotonic()) se verifică înaintea fiecărei pagini."""
+    `deadline` (time.monotonic()) se verifică înaintea fiecărei pagini și limitează cererile și pauzele lor."""
     docs: dict[str, dict] = {}
     incomplete, skipped = [], 0
     for q in queries(celex):
@@ -241,7 +309,7 @@ def fetch_one(client: httpx.Client, tok: str, celex: str, deadline: float | None
         for page in range(1, MAX_PAGES + 1):
             if deadline is not None and time.monotonic() > deadline:
                 raise OutOfTime(celex)
-            items = search(client, tok, q, page)
+            items = search(client, tok, q, page, deadline)
             slimmed = [slim(item, celex) for item in items]
             if any(d is None for d in slimmed):  # un act fără legătură ar părea „dispărut”: căutarea nu e completă
                 skipped += sum(d is None for d in slimmed)
@@ -308,22 +376,72 @@ def carry(celexes: dict[str, str], day: date, previous: dict | None) -> dict:
     return {"rule": RULE, "celexes": dict(sorted(celexes.items())), "results": results, "failed": [], "postponed": todo}
 
 
+def _newer(entry: dict, other: dict | None) -> bool:
+    """Un rezultat păstrat de o execuție întreruptă se folosește numai dacă e mai nou decât cel al arhivei și nu
+    înlocuiește un rezultat complet cu unul incomplet; din aceeași zi, numai unul complet peste unul incomplet."""
+    if other is None:
+        return True
+    if entry.get("incomplete") and not other.get("incomplete"):
+        return False
+    mine, theirs = date.fromisoformat(entry["day"]), date.fromisoformat(other["day"])
+    return mine > theirs or (mine == theirs and not entry.get("incomplete") and bool(other.get("incomplete")))
+
+
 def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: dict | None,
-          budget: float = BUDGET_SECONDS, accepted: list[str] | None = None) -> dict:
+          budget: float = BUDGET_SECONDS, accepted: list[str] | None = None, saved: dict | None = None,
+          on_result=None, todo_out: list[str] | None = None, saved_asked: dict | None = None,
+          on_asked=None) -> dict:
     """Arhiva zilei: rezultatele proaspete pentru `due`, ale arhivei anterioare pentru celelalte și pentru
-    orice directivă care nu a putut fi preluată acum (cu ziua lor). Nu ridică niciodată o excepție. În
-    `accepted`, dacă e dată, se adaugă directivele care au primit acum un rezultat nou (pentru `merge`)."""
+    orice directivă care nu a putut fi preluată acum (cu ziua lor). Nu ridică niciodată o excepție (afară de o
+    întrerupere, Ctrl-C). În `accepted`, dacă e dată, se adaugă directivele care au primit un rezultat nou sau au unul
+    păstrat în `saved` (pentru `merge`). `saved`: rezultatele unei execuții întrerupte (scripts/legislatie_local.sh le păstrează); cele mai noi
+    decât arhiva se folosesc, iar directivele întrebate deja azi nu se mai întreabă. `on_result(celex, rezultat)` se
+    cheamă după fiecare rezultat nou, ca progresul să poată fi păstrat; un răspuns care nu se publică (incomplet,
+    peste un rezultat complet) nu trece pe acolo, ci prin `on_asked(celex, zi)`, iar `saved_asked` (directivă -> zi)
+    sunt cele păstrate astfel: progresul nu pierde niciodată un rezultat publicabil din cauza lui. Bugetul de timp pornește înaintea cererii
+    de token și limitează și cererile, și pauzele dintre reîncercări."""
+    deadline = time.monotonic() + budget
     known = _known(previous)
+    kept = {c: r for c, r in _known({"rule": RULE, "results": saved or {}}).items()
+            if c in celexes and _newer(r, known.get(c))}
+    known = {**known, **kept}
     results = {c: known[c] for c in celexes if c in known}
-    todo = due({"rule": RULE, "results": known}, celexes, day)
+    today = day.isoformat()
+    # Ce s-a întrebat deja azi (rezultat păstrat valid, de azi) nu se mai întreabă, chiar dacă arhiva are deja același
+    # rezultat sau unul pe care cel păstrat nu îl înlocuiește (`_newer`): înlocuirea și reinterogarea sunt decizii
+    # separate.
+    mine = _known({"rule": RULE, "results": saved or {}})
+    tried = {c: d for c, d in (saved_asked or {}).items() if isinstance(c, str) and d == today}
+    asked_today = {c for c, r in mine.items() if r.get("day") == today} | set(tried)
+    due_now = due({"rule": RULE, "results": known}, celexes, day)
+    todo = [c for c in due_now if c not in asked_today]
+    if accepted is not None:
+        # Toate rezultatele păstrate valide, pentru directive urmărite, nu doar cele mai noi decât arhiva citită acum:
+        # dacă arhiva se schimbă până la push (o zi nouă, un push refuzat), `merge` le reevaluează pe toate față de ea.
+        # Și directivele pe care arhiva citită acum nu le urmărește: ținta de la push le poate urmări.
+        accepted.extend(sorted(set(mine) | set(tried)))
+    if todo_out is not None:
+        todo_out.extend(todo)
+    # Aceeași regulă ca la un răspuns primit acum: un rezultat incomplet de azi, care nu înlocuiește unul complet,
+    # face directiva „eșuată”.
+    failed: list[str] = [c for c in due_now if c in tried or (
+        c in asked_today and c not in kept and mine[c].get("incomplete") and c in known
+        and not known[c].get("incomplete"))]
+    if kept:
+        print(f"Portalul legislativ: {len(kept)} rezultate păstrate de o execuție întreruptă; "
+              f"{len(todo)} directive rămân de întrebat")
     base = {"rule": RULE, "celexes": dict(sorted(celexes.items()))}
-    failed: list[str] = []
+    if not todo:  # totul e deja întrebat (de exemplu după un --dry-run): nicio cerere, nici măcar tokenul
+        return {**base, "results": results, "failed": failed, "postponed": []}
     try:
-        tok = token(client)
+        tok = token(client, deadline)
+    except OutOfTime:
+        print(f"Portalul legislativ: bugetul de {budget / 60:.0f} minute s-a epuizat înaintea primului răspuns; "
+              f"{_kept(len(results))}")
+        return {**base, "results": results, "failed": failed, "postponed": todo}
     except Exception as e:  # noqa: BLE001 - o sursă suplimentară: nu oprește niciodată rularea
         print(f"Portalul legislativ nu răspunde ({type(e).__name__}: {e}); {_kept(len(results))}")
-        return {**base, "results": results, "failed": sorted(todo), "postponed": []}
-    deadline = time.monotonic() + budget
+        return {**base, "results": results, "failed": sorted(failed + todo), "postponed": []}
     for i, celex in enumerate(todo):
         try:
             try:
@@ -335,7 +453,7 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
                 # eșuat): se cere unul nou și se încearcă o dată din nou, dacă bugetul nu s-a epuizat.
                 if time.monotonic() > deadline:
                     raise OutOfTime(celex) from None
-                tok = token(client)
+                tok = token(client, deadline)
                 fresh = fetch_one(client, tok, celex, deadline)
         except OutOfTime:
             later = todo[i:]
@@ -354,22 +472,88 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
             failed.append(celex)
             print(f"{celex}: căutarea pe Portalul legislativ este incompletă azi ({', '.join(fresh['incomplete'])}); "
                   f"se păstrează rezultatul complet din {known[celex]['day']}")
+            if on_asked is not None:  # în progres, ca o reluare de azi să nu o mai întrebe (rămâne „eșuată”)
+                on_asked(celex, today)
+            # Numai cu progres (`saved_asked`), ca scriptul să verifice remote-ul înainte de a șterge progresul care
+            # ține marcajul; fără progres, `accepted` are numai rezultatele primite efectiv.
+            if saved_asked is not None and accepted is not None and celex not in accepted:
+                accepted.append(celex)
             continue
-        results[celex] = {"day": day.isoformat(), **fresh}
-        if accepted is not None:
+        results[celex] = {"day": today, **fresh}
+        if accepted is not None and celex not in accepted:
             accepted.append(celex)
+        if on_result is not None:
+            on_result(celex, results[celex])
     return {**base, "results": results, "failed": failed, "postponed": []}
 
 
+class Progress:
+    """Rezultatele noi ale unei execuții a scriptului local, scrise atomic (implicit după fiecare rezultat și la
+    sfârșit, inclusiv la Ctrl-C) într-un fișier din afara directoarelor temporare ale scriptului. Execuția
+    următoare le citește (`fetch`, `saved`), ca o întrerupere să nu piardă interogările făcute. Scriptul ține o
+    blocare pe fișier, așa că o singură execuție îl folosește odată."""
+
+    def __init__(self, path: str, every: float = 0):
+        self.path, self.every, self.last = path, every, time.monotonic()
+        self.results: dict[str, dict] = {}
+        self.asked: dict[str, str] = {}  # răspunsuri care nu se publică: directivă -> ziua întrebării
+        try:
+            data = json.loads(open(path, encoding="utf-8").read())
+            if isinstance(data, dict) and data.get("rule") == RULE and isinstance(data.get("results"), dict):
+                self.results = dict(data["results"])
+                asked = data.get("asked")
+                if isinstance(asked, dict):
+                    self.asked = {c: d for c, d in asked.items() if isinstance(c, str) and isinstance(d, str)}
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as e:
+            print(f"progresul păstrat ({path}) nu poate fi citit ({type(e).__name__}: {e}); se ignoră")
+
+    def add(self, celex: str, entry: dict) -> None:
+        self.results[celex] = entry
+        if time.monotonic() - self.last >= self.every:
+            self.write()
+
+    def mark(self, celex: str, day: str) -> None:
+        self.asked[celex] = day
+        if time.monotonic() - self.last >= self.every:
+            self.write()
+
+    def write(self) -> None:
+        """Un Ctrl-C primit în timpul scrierii se amână până după `os.replace`: fișierul rămâne întreg."""
+        tmp = f"{self.path}.{os.getpid()}.tmp"
+        caught: list[int] = []
+        installed = False
+        try:
+            previous = signal.signal(signal.SIGINT, lambda signum, frame: caught.append(signum))
+            installed = True
+        except ValueError:  # nu din firul principal: semnalele nu se pot amâna, scrierea rămâne atomică
+            previous = None
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"rule": RULE, "results": self.results, "asked": self.asked}, f, ensure_ascii=False)
+            os.replace(tmp, self.path)
+        finally:
+            if installed:  # `previous` poate fi None (un handler instalat din afara Python): se repune oricum
+                signal.signal(signal.SIGINT, previous if previous is not None else signal.SIG_DFL)
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        self.last = time.monotonic()
+        if caught:
+            raise KeyboardInterrupt
+
+
 def main(argv: list[str]) -> int:
-    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire> [<lista întrebate>]`, din România
+    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire> [<lista întrebate> [<progres>]]`, din România
     (scripts/legislatie_local.sh): întreabă portalul pentru directivele din `celexes` ale arhivei (scrise de `carry`)
-    și scrie noua arhivă; în al treilea fișier, dacă e dat, lista JSON a directivelor care au primit acum un rezultat
-    nou (pentru `merge`). Codul de ieșire este 1 numai când arhiva de intrare nu poate fi folosită sau portalul nu a
-    răspuns la nimic."""
+    și scrie noua arhivă; în al treilea fișier, dacă e dat, lista JSON a directivelor care au primit un rezultat nou
+    (pentru `merge`); în al patrulea, progresul păstrat între execuții (`Progress`). Codul de ieșire este 1 numai
+    când arhiva de intrare nu poate fi folosită sau portalul nu a răspuns acum la nimic, deși avea ce întreba (un
+    rezultat păstrat de o execuție întreruptă nu înseamnă că portalul răspunde)."""
     from .run import USER_AGENT  # aici, nu sus: run importă acest modul
 
     src, out = argv[:2]
+    progress = Progress(argv[3]) if len(argv) > 3 else None
     archive = json.loads(open(src, encoding="utf-8").read())
     celexes = archive.get("celexes") if isinstance(archive, dict) else None
     if not isinstance(celexes, dict) or not celexes or not all(isinstance(v, str) for v in celexes.values()):
@@ -377,16 +561,38 @@ def main(argv: list[str]) -> int:
         return 1
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
         accepted: list[str] = []
-        fresh = fetch(client, celexes, date.today(), archive, accepted=accepted)
+        now: list[str] = []
+        todo: list[str] = []
+
+        def received(celex: str, entry: dict) -> None:
+            now.append(celex)
+            if progress is not None:
+                progress.add(celex, entry)
+
+        def tried(celex: str, day: str) -> None:
+            now.append(celex)
+            if progress is not None:
+                progress.mark(celex, day)
+
+        try:
+            fresh = fetch(client, celexes, date.today(), archive, accepted=accepted, todo_out=todo,
+                          saved=progress.results if progress else None, on_result=received,
+                          saved_asked=progress.asked if progress else None, on_asked=tried)
+        finally:  # și la Ctrl-C: ce s-a primit rămâne pentru execuția următoare
+            if progress is not None:
+                progress.write()
     with open(out, "w", encoding="utf-8") as f:
         json.dump(fresh, f, ensure_ascii=False, indent=1)
     if len(argv) > 2:
         with open(argv[2], "w", encoding="utf-8") as f:
             json.dump(sorted(accepted), f)
-    asked = len(accepted)  # nu după ziua rezultatelor: o interogare poate trece de miezul nopții
-    print(f"Portalul legislativ: {asked} directive cu rezultat nou acum, {len(fresh['failed'])} eșuate, "
+    carried = len(set(accepted) - set(now))  # nu după ziua rezultatelor: o interogare poate trece de miezul nopții
+    print(f"Portalul legislativ: {len(now)} directive întrebate acum, {carried} păstrate de o execuție "
+          f"întreruptă, {len(fresh['failed'])} eșuate, "
           f"{len(fresh['postponed'])} amânate; {len(fresh['results'])} din {len(celexes)} au un rezultat")
-    return 0 if asked or not (fresh["failed"] or fresh["postponed"]) else 1
+    # Contează numai ce trebuia întrebat acum: o directivă întrebată deja azi (în progres) nu a fost întrebată acum.
+    pending = [c for c in fresh["failed"] + fresh["postponed"] if c in todo]
+    return 0 if now or not pending else 1
 
 
 def _day(entry) -> date | None:
@@ -409,12 +615,16 @@ def _whole(archive) -> bool:
                     for k in ("failed", "postponed")))
 
 
-def merge(base: dict, fresh: dict, accepted: list[str], target: dict) -> dict | None:
+def merge(base: dict, fresh: dict, accepted: list[str], target: dict, saved: dict | None = None,
+          target_day: date | None = None) -> dict | None:
     """Rezultatele proaspete ale scriptului local, puse într-o arhivă care s-a schimbat pe ramura `data` de la
     interogare (o zi nouă sau alt push): `base` este arhiva interogată, `fresh` ieșirea lui `main`, `accepted`
-    directivele care au primit în execuția aceasta un rezultat nou (`fetch`), `target` arhiva de acum. Se păstrează
-    lista (`celexes`), regula și starea țintei (`failed`, `postponed`); se importă numai rezultatele din `accepted`,
-    pentru directive pe care ținta le urmărește încă. Un rezultat complet al țintei nu este înlocuit de unul
+    directivele cu rezultat nou sau păstrat (`fetch`), `target` arhiva de acum. Se păstrează
+    lista (`celexes`), regula și starea țintei (`failed`, `postponed`; o directivă eșuată sau amânată în `fresh`
+    rămâne acolo chiar dacă primește un rezultat păstrat de o execuție întreruptă); se importă numai rezultatele din `accepted` și din
+    progres (`saved`: valorile primite efectiv, cu prioritate față de `fresh`), pentru directive pe care ținta le
+    urmărește. Un rezultat identic cu al țintei nu schimbă nimic; unul mai vechi decât `target_day` nu scoate
+    directiva din `failed`/`postponed` ale țintei. Un rezultat complet al țintei nu este înlocuit de unul
     incomplet. Unul pe care l-a schimbat altcineva după interogare rămâne, afară de cazul în care cel local e dintr-o
     zi mai nouă; dacă ziua lui nu se poate citi, ordinea nu se poate stabili și rămâne tot el. None când regulile
     rezultatului și ale țintei diferă sau ținta nu e întreagă (`_whole`): nu se poate îmbina."""
@@ -422,35 +632,77 @@ def merge(base: dict, fresh: dict, accepted: list[str], target: dict) -> dict | 
         return None
     celexes, results = target["celexes"], target["results"]
     before = base.get("results", {}) if isinstance(base, dict) and isinstance(base.get("results"), dict) else {}
-    mine = _known(fresh)
+    # Rezultatul local al unei directive: cel din progres (`saved`, valorile primite efectiv de la portal), altfel cel
+    # din `fresh`. Se iau în calcul și directivele din progres pe care ținta le urmărește, chiar dacă arhiva
+    # interogată nu le urmărea.
+    progress = _known({"rule": RULE, "results": saved}) if isinstance(saved, dict) else {}
     merged, imported = dict(results), []
-    for celex in sorted({c for c in accepted if isinstance(c, str)}):
-        entry = mine.get(celex)
-        if entry is None or celex not in celexes:
-            continue  # fără rezultat folosibil, sau nu mai e urmărită
-        if celex in results:
-            other = results[celex]
-            if celex not in before or other != before[celex]:  # schimbată de altcineva după interogare
-                theirs, ours = _day(other), _day(entry)
-                if theirs is None or ours is None or theirs >= ours:
-                    continue
-            if _valid(other) and entry.get("incomplete") and not other.get("incomplete"):
-                continue
-        merged[celex] = entry
-        imported.append(celex)
+    local = _known(fresh)
+    for celex in sorted({c for c in accepted if isinstance(c, str)} | set(progress)):
+        if celex not in celexes:
+            continue  # nu mai e urmărită
+        # Întâi rezultatul din progres, apoi cel din `fresh` (de exemplu cel complet, păstrat de `fetch`). Cu progres,
+        # cel din `fresh` contează numai dacă `fetch` l-a schimbat: altfel e rezultatul arhivei interogate, nu unul
+        # primit sau păstrat local (cele primite sunt oricum în progres). Fără progres, `accepted` are numai
+        # rezultatele primite acum, deci intră și unul identic cu baza.
+        ours = local.get(celex)
+        if saved is not None and ours == before.get(celex):
+            ours = None
+        for entry in (progress.get(celex), ours):
+            if entry is not None and _wins(entry, celex, results, before):
+                merged[celex] = entry
+                imported.append(celex)
+                break
     print(f"Portalul legislativ: {len(imported)} rezultate proaspete puse în arhiva nouă; "
           f"{len(merged)} din {len(celexes)} directive au un rezultat")
+    pending = {c for k in ("failed", "postponed") if isinstance(fresh.get(k), list) for c in fresh[k] if isinstance(c, str)}
+    # Un rezultat importat scoate directiva din `failed`/`postponed` ale țintei numai dacă nu e mai vechi decât ziua
+    # țintei (`target_day`): starea ei de atunci e mai nouă decât un rezultat păstrat de dinainte.
+    done = {c for c in imported if c not in pending
+            and (target_day is None or (_day(merged[c]) is not None and _day(merged[c]) >= target_day))}
     return {**target, "results": merged,
-            "failed": [c for c in target["failed"] if c not in imported],
-            "postponed": [c for c in target["postponed"] if c not in imported]}
+            "failed": [c for c in target["failed"] if c not in done],
+            "postponed": [c for c in target["postponed"] if c not in done]}
+
+
+def _wins(entry: dict, celex: str, results: dict, before: dict) -> bool:
+    """Dacă rezultatul local `entry` intră în țintă (`merge`)."""
+    if celex not in results:
+        return True
+    other = results[celex]
+    if entry == other:
+        return False  # nimic de schimbat: nu se socotește importat și nu schimbă `failed`/`postponed`
+    if _valid(other) and entry.get("incomplete") and not other.get("incomplete"):
+        return False
+    theirs, ours = _day(other), _day(entry)
+    if celex not in before or other != before[celex]:  # schimbată de altcineva după interogare
+        return theirs is not None and ours is not None and theirs < ours
+    if theirs is None or ours is None or not _valid(other):
+        return True  # ținta are tot rezultatul interogat, dar ilizibil: cel local îl înlocuiește
+    return _newer(entry, other)  # din aceeași zi, numai unul complet peste unul incomplet
 
 
 def merge_main(argv: list[str]) -> int:
     """`python -m pipeline.legislatie merge <arhiva interogată> <rezultat> <lista întrebate> <arhiva de acum>
-    <ieșire>` (scripts/legislatie_local.sh). Codul de ieșire este 1 când arhivele nu se pot citi sau îmbina."""
+    <ieșire> [<progres>]` (scripts/legislatie_local.sh). Codul de ieșire este 1 când arhivele nu se pot citi sau
+    îmbina; un progres dat care lipsește, e stricat sau nu e după regula de acum contează ca progres gol."""
     try:
         base, fresh, accepted, target = (json.loads(open(p, encoding="utf-8").read()) for p in argv[:4])
-        merged = merge(base, fresh, accepted, target) if isinstance(accepted, list) else None
+        saved = None
+        if len(argv) > 5:
+            # Progres dat, dar nefolosibil: gol, nu None, ca un marcaj din listă să nu republice rezultatul bazei.
+            saved = {}
+            try:
+                data = json.loads(open(argv[5], encoding="utf-8").read())
+                if isinstance(data, dict) and data.get("rule") == RULE and isinstance(data.get("results"), dict):
+                    saved = data["results"]
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError) as e:  # ca `Progress`: un progres stricat se ignoră
+                print(f"progresul ({argv[5]}) nu poate fi citit ({type(e).__name__}: {e}); se ignoră")
+        folder = os.path.basename(os.path.dirname(os.path.dirname(argv[3])))  # data/raw/<zi>/_registry/…
+        target_day = date.fromisoformat(folder) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", folder) else None
+        merged = (merge(base, fresh, accepted, target, saved, target_day) if isinstance(accepted, list) else None)
     except (OSError, ValueError) as e:
         print(f"arhivele nu se pot citi ({type(e).__name__}: {e})")
         return 1
