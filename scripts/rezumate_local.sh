@@ -87,6 +87,7 @@ fi
 git switch -q -c "$branch"
 git add content
 git commit -qm "Rezumate verificate de modelele-recenzent ($day$suffix)" \
-  -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/."
+  -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/." \
+  --trailer "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push -q -u origin "$branch"
 echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $report"
