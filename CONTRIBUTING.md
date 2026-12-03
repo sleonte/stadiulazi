@@ -21,6 +21,16 @@ așa că regulile sunt stricte.
 Prin contribuție acceptați licențierea codului dumneavoastră sub EUPL-1.2 și a textului și a
 datelor sub CC BY 4.0, așa cum descrie `NOTICE`.
 
+## Recenzia
+
+Regulile de lucru ale celui care întreține proiectul, înainte ca o schimbare să fie integrată:
+
+- **Codul:** două recenzii independente, făcute de modele AI diferite; o constatare rămâne numai când
+  recenzenții sunt de acord.
+- **Designul:** o recenzie separată de design pentru schimbările vizibile pe site.
+- **Textele și paginile:** un fact-check al fiecărei afirmații față de sursa ei și față de cod.
+- **Aprobarea autorului:** nicio schimbare nu este integrată fără ea.
+
 ## Limba
 
 Tot ce se scrie în proiect este în română: mesajele de commit, issue-urile, pull request-urile,

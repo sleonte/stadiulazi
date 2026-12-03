@@ -144,8 +144,12 @@ def load(path: Path = FILE) -> dict[str, dict]:
             raise ValueError(f"{where}: text nu este un text")
         if not isinstance(e["fingerprint"], str) or not FINGERPRINT.fullmatch(e["fingerprint"]):
             raise ValueError(f"{where}: fingerprint are 16 caractere hexazecimale, între ghilimele")
-        if not isinstance(e["reviewers"], list) or not all(isinstance(r, str) and r for r in e["reviewers"]):
+        if not isinstance(e["reviewers"], list) or not all(isinstance(r, str) and r.strip() for r in e["reviewers"]):
             raise ValueError(f"{where}: reviewers este o listă de nume")
+        # Fișa spune „cel puțin două modele AI”: un paragraf intră numai cu doi recenzenți diferiți (ca acronimele).
+        names = {unicodedata.normalize("NFC", r.strip()).casefold() for r in e["reviewers"]}
+        if len(names) < 2 or len(names) != len(e["reviewers"]):
+            raise ValueError(f"{where}: un paragraf intră numai cu acordul a cel puțin doi recenzenți diferiți")
         if isinstance(e["checked"], datetime) or not isinstance(e["checked"], date | str) or (
                 isinstance(e["checked"], str) and not ISO_DATE.fullmatch(e["checked"])):
             raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}")

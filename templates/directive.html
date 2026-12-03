@@ -100,12 +100,12 @@
   <p class="note">Termenul general al acestei directive a fost înainte de 2024. O urmărim pentru că EUR-Lex înregistrează pentru o parte a ei o dată de transpunere în 2024 sau mai târziu.</p>
   {% elif d.tracked_reason == "open_case" and not d.main_deadline %}
   {% if d.undated_reference %}{% set ref = d.undated_reference %}
-  <p class="note">EUR-Lex nu înregistrează nicio dată calendaristică de transpunere pentru această directivă: intrarea sa de transpunere nu are dată și trimite la {{ ref.article | article_ro }}{% if ref.quote %}, care spune: „{{ ref.quote }}”{% endif %} ({{ src_links(ref.sources) }}). O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă când ultima procedură se închide. Fără o dată calendaristică de transpunere, stadiul fiecărui stat este dat doar de procedurile deschise; cele închise rămân în istoric.</p>
+  <p class="note">EUR-Lex nu înregistrează nicio dată calendaristică de transpunere pentru această directivă: intrarea sa de transpunere nu are dată și trimite la {{ ref.article | article_ro }}{% if ref.quote %}, care spune: „{{ ref.quote }}”{% endif %} ({{ src_links(ref.sources) }}). O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă la prima verificare săptămânală reușită de după închiderea ultimei proceduri. Fără o dată calendaristică de transpunere, stadiul fiecărui stat este dat doar de procedurile deschise; cele închise rămân în istoric.</p>
   {% else %}
-  <p class="note">EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă. O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă când ultima procedură se închide. Fără o dată de transpunere, stadiul fiecărui stat este dat doar de procedurile deschise; cele închise rămân în istoric.</p>
+  <p class="note">EUR-Lex nu înregistrează nicio dată de transpunere pentru această directivă. O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă la prima verificare săptămânală reușită de după închiderea ultimei proceduri. Fără o dată de transpunere, stadiul fiecărui stat este dat doar de procedurile deschise; cele închise rămân în istoric.</p>
   {% endif %}
   {% elif d.tracked_reason == "open_case" %}
-  <p class="note">Termenul acestei directive a fost înainte de 2024. O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă când ultima procedură se închide.</p>
+  <p class="note">Termenul acestei directive a fost înainte de 2024. O urmărim pentru că Comisia Europeană are încă cel puțin o procedură deschisă pentru ea, împotriva unui stat membru; iese din listă la prima verificare săptămânală reușită de după închiderea ultimei proceduri.</p>
   {% endif %}
 
   {% if vband %}
@@ -149,7 +149,7 @@
 {% if romania is defined and romania %}
 <section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
   <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
-  <p class="ro-impact-note"><strong>Scris automat</strong> numai din datele acestei fișe. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, două modele AI independente au confirmat fiecare afirmație pe baza acestor date. Nu a fost citit încă de un om.</p>
+  <p class="ro-impact-note"><strong>Scris automat</strong> din datele acestei fișe și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei despre procedură. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, cel puțin două modele AI independente au confirmat fiecare afirmație pe baza acelorași date. Nu a fost citit încă de un om.</p>
   <p class="ro-impact-text">{{ romania.text }}</p>
 </section>
 {% endif %}
@@ -525,7 +525,7 @@
         <li>Nu spunem că o directivă este „transpusă”. Raportăm ce arată registrele oficiale: ce s-a notificat conform EUR-Lex și ce a decis Comisia.</li>
         <li>Numărul de măsuri notificate nu decide stadiul: statele notifică și legi mai vechi. {% set anchor = d.signed or d.in_force %}{% if anchor and d.main_deadline and anchor <= d.main_deadline %}Numărul din paranteză arată câte au fost publicate în jurnalul oficial al statului începând cu {{ anchor | date_short }}, data {{ "adoptării" if d.signed else "intrării în vigoare a" }} directivei; o măsură fără data publicării în EUR-Lex nu intră în el.{% endif %}</li>
         <li>Pe hartă, fiecare stat este un pătrat egal, aproximativ unde se află; un punct înseamnă o decizie a Comisiei din ultimele {{ recent_days }} de zile.</li>
-        <li>Datele se preiau zilnic din sursele oficiale, iar răspunsurile brute se arhivează la fiecare actualizare.</li>
+        <li>Datele din EUR-Lex și din registrul Comisiei se preiau la fiecare actualizare zilnică, iar răspunsurile brute se arhivează. Raportarea MAE și actele de pe Portalul legislativ nu se preiau zilnic: vin dintr-un import și dintr-o căutare pornite separat, de mână, și poartă ziua lor.</li>
       </ul>
     </details>
     <details>

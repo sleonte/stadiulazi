@@ -53,7 +53,7 @@
   <aside class="snapshot" aria-labelledby="situatia-romaniei">
     <div class="snapshot-top">
       <h2 id="situatia-romaniei" class="kicker">Situația României</h2>
-      <time datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time>
+      {% if edition %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time>{% endif %}
     </div>
     <p class="snapshot-statement">
       <strong class="snapshot-number">{{ ro_state.open }}</strong>
@@ -113,7 +113,7 @@
         {% endfor %}
       </ul>
       <p class="feed-note">Până la termen, un stat fără procedură deschisă la directivă apare la „Termen neîmplinit”.</p>
-      {% else %}<p class="empty">Niciun termen principal începând cu {{ edition | date_ro }}.</p>{% endif %}
+      {% else %}<p class="empty">{% if edition %}Niciun termen principal începând cu {{ edition | date_ro }}.{% else %}Niciun termen principal disponibil.{% endif %}</p>{% endif %}
       {% if n_future %}<a class="section-link" href="{{ root }}registru/?ro=toate&amp;termen=future">Toate cele {{ n_future | cate("directivă", "directive") }} cu termenul neîmplinit</a>{% endif %}
     </section>
   </section>
@@ -156,7 +156,7 @@
         <p class="is-ro"><span>România</span> <strong>{{ ro_state.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
         <p data-peer-box aria-live="polite"><span data-peer-name>{{ c.peer.name }}</span> <strong data-peer-count>{{ c.peer.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
       </div>
-      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele. Date la {{ edition | date_ro }}. <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
+      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele.{% if edition %} Date la {{ edition | date_ro }}.{% endif %} <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
       <p><a href="{{ root }}registru/?ro=open">Directivele României cu procedură deschisă, în registru</a></p>
     </div>
     <figure class="eu-chart">
@@ -173,7 +173,7 @@
       </ul>
     </figure>
   </div>
-  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}. Date la {{ edition | date_ro }}.{% endset %}
+  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}.{% if edition %} Date la {{ edition | date_ro }}.{% endif %}{% endset %}
   {# D-002 (varianta B): peste 820 px tabelul, până la 820 px lista; una singură este afișată, deci nici cititorul de ecran nu le vede pe amândouă.
      role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
   <table class="eu-table">
@@ -218,7 +218,8 @@
 {% block footer %}
 <div class="footer-row">
   <div>
-    <p><strong>{{ site_name }}</strong> · Date la <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></p>
+    <p><strong>{{ site_name }}</strong>{% if edition %} · Date la <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
+    {% include "_legatura-actualizare.html" %}
     <p>Date din {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} și din {% endif %}{% endfor %}.</p>
   </div>
   <a href="{{ root }}date/toate.csv">Descarcă datele CSV (CC BY 4.0)</a>

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% set active = "cum-se-actualizeaza" %}
+{% block title %}Cum se actualizează: programul zilnic, sursele și verificările{% endblock %}
+{% block description %}Când se actualizează site-ul, ce întrebăm la fiecare sursă și cât de des, ce se face manual, cine verifică textele și ce se întâmplă când ceva nu merge.{% endblock %}
+{% block wrap_class %}doc met read-page{% endblock %}
+
+{# Tabelele și forma lor îngustă (un H3 și un <dl> pe rând) se scriu din aceleași rânduri;
+   CSS-ul arată una singură, după lățimea coloanei de conținut (D-010, varianta A). #}
+{% set schedule = [
+  ["13:47 ora României (14:47 pe ora de vară)",
+   "Se cere pornirea actualizării zilnice.",
+   "Ora e aleasă ca să prindă hotărârile Curții de Justiție din ziua respectivă, care de obicei au apărut până atunci în EUR-Lex."],
+  ["în timpul actualizării",
+   "Se preiau datele, se calculează situația fiecărui act în fiecare stat, se construiește și se publică site-ul, se păstrează datele zilei, iar când există date comparabile dintr-o zi anterioară, se notează ce s-a schimbat față de ele.",
+   "Data preluării arată cât de recente sunt datele afișate."],
+  ["mai târziu, în aceeași după-amiază",
+   "Dacă datele zilei nu sunt încă salvate, o încercare programată ulterior poate relua actualizarea.",
+   "O pană nu lasă neapărat site-ul fără actualizarea zilei."],
+  ["oricând",
+   "Integrarea unei corecturi de text sau de calcul pornește republicarea site-ului din datele ultimei actualizări zilnice, fără o preluare nouă; de obicei, corectura apare pe site în circa zece minute. Textul paginii se poate schimba fără ca data datelor să se schimbe.",
+   "De obicei, corectura ajunge pe site înaintea următoarei actualizări zilnice."],
+] %}
+{% set schedule_cols = ["Când", "Ce se întâmplă", "De ce"] %}
+
+{% set sources = [
+  ["EUR-Lex (datele deschise ale Oficiului pentru Publicații)",
+   "Actele urmărite, termenele înregistrate de EUR-Lex și măsurile naționale pe care statele le-au notificat.",
+   "Ce termene există și ce spune fiecare stat că a făcut.",
+   "zilnic"],
+  ["Registrul Comisiei Europene privind încălcarea dreptului UE",
+   "Procedurile legate de actele urmărite și etapa lor; pentru România, toate procedurile înregistrate de Comisie.",
+   "Arată unde și în ce etapă Comisia a deschis o procedură privind respectarea dreptului UE.",
+   "zilnic pentru directive, pentru regulamentele cu proceduri sau măsuri și pentru lista României; săptămânal, o căutare mai largă, care dă și situația regulamentelor urmărite numai pentru un termen"],
+  ["Curtea de Justiție a UE (prin EUR-Lex)",
+   "Pentru procedurile actelor urmărite, decizia Curții publicată în EUR-Lex, când registrul dă numărul cauzei; pentru România, și sumele stabilite, când dispozitivul le precizează. Lipsa unei decizii publicate nu înseamnă că o cauză e pe rol.",
+   "Ce a urmat după sesizarea Curții. Plata efectivă se documentează separat, când există o sursă.",
+   "zilnic"],
+  ["Portalul legislativ (legislatie.just.ro)",
+   "Acte publicate în Monitorul Oficial în care găsim o declarație explicită privind transpunerea directivei sau a unor dispoziții ale ei; cităm fraza și precizăm când aparține altui act. Lipsa unui rezultat nu dovedește că nu există un act.",
+   "Partea românească.",
+   "căutare pornită manual, din România; site-ul folosește ultimele rezultate, cu ziua lor"],
+  ["Ministerul Afacerilor Externe",
+   "Raportarea MAE despre procedurile de necomunicare deschise împotriva României, înainte de sesizarea Curții.",
+   "Raportarea MAE, citată alături de evaluarea Comisiei, nu în locul ei.",
+   "raportul e lunar; edițiile se importă manual, iar una e citată numai după ce verificarea ei rând cu rând a fost consemnată; pagina arată data ediției citate"],
+  ["Sinteza oficială EUR-Lex și textul oficial în română al actului",
+   "Ce prevede actul.",
+   "Materialul din care se scriu rezumatele automate. La rescriere se poate folosi și textul actului de modificare.",
+   "la scrierea rezumatului"],
+  ["Comunicatele de presă ale Comisiei",
+   "Ce spune Comisia despre cea mai recentă decizie dintr-o procedură împotriva României, unde există un comunicat care se poate prelua.",
+   "Context pentru „Ce înseamnă pentru România”.",
+   "la scrierea paragrafului"],
+] %}
+{% set sources_cols = ["Sursa", "Ce aflăm", "De ce ne trebuie", "Cât de des"] %}
+
+{% macro rows(cls, caption, cols, widths, items) %}
+<div class="table-wrap update-wide {{ cls }}">
+  <table class="update-table">
+    <caption class="sr-only">{{ caption }}</caption>
+    <colgroup>{% for w in widths %}<col style="width:{{ w }}%">{% endfor %}</colgroup>
+    <thead><tr>{% for c in cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in items %}
+      <tr><th scope="row">{{ r[0] }}</th>{% for v in r[1:] %}<td>{{ v }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<ul class="update-records update-narrow {{ cls }}" role="list">
+{% for r in items %}
+  <li>
+    <h3>{{ r[0] }}</h3>
+    <dl>{% for v in r[1:] %}<dt>{{ cols[loop.index] }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+  </li>
+{% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+<div class="page-intro update-intro">
+  <h1>Cum se actualizează</h1>
+  <section class="update-summary" aria-labelledby="pe-scurt">
+    <h2 id="pe-scurt" tabindex="-1">Pe scurt</h2>
+    <p class="lead">Actualizarea datelor este programată zilnic, după-amiaza. Datele vin din registrele oficiale ale UE și din surse oficiale românești. Fișele arată sursa și data verificării, acolo unde există o verificare; dacă registrul nu a fost încă verificat pentru un act, fișa o spune.</p>
+    <p>Actualizarea zilnică nu folosește modele AI: calculează stadiile din date. Modelele AI scriu numai rezumatele automate și paragrafele „Ce înseamnă pentru România”; acestea apar pe site doar după ce alte modele (acum două) le-au verificat, afirmație cu afirmație, față de același material din care au fost scrise.</p>
+    <p><strong>Ce înseamnă data de pe pagină.</strong> Site-ul poate arăta o decizie sau o măsură numai după ce apare în sursa ei. Unele surse sunt preluate mai rar decât zilnic (Monitorul Oficial, raportul MAE), deci ultima lor verificare poate fi mai veche decât actualizarea paginii; fiecare arată ziua ei. Când citați o cifră, indicați sursa și ziua preluării; pe pagina <a href="{{ root }}presa/">Presă</a>, cifrele de citat le au alături.</p>
+  </section>
+</div>
+
+<div class="met-layout">
+<nav class="met-toc" aria-labelledby="cuprins-titlu">
+  <h2 id="cuprins-titlu">Cuprins</h2>
+  <ol class="toc met-toc-list" role="list">
+    <li><a href="#pe-scurt">Pe scurt</a></li>
+    <li><a href="#o-zi-obisnuita">O zi obișnuită</a></li>
+    <li><a href="#surse">Ce întrebăm și de ce</a></li>
+    <li><a href="#drumul-datelor">Drumul datelor</a></li>
+    <li><a href="#manual">Ce se face manual</a></li>
+    <li><a href="#verificari">Cine verifică ce</a></li>
+    <li><a href="#cand-ceva-nu-merge">Când ceva nu merge</a></li>
+  </ol>
+</nav>
+<div class="met-body">
+
+<section aria-labelledby="o-zi-obisnuita">
+  <h2 id="o-zi-obisnuita" tabindex="-1">O zi obișnuită</h2>
+  {{ rows("update-schedule", "Programul actualizării. Orele sunt în ora României.", schedule_cols, [21, 46, 33], schedule) }}
+</section>
+
+<section aria-labelledby="surse">
+  <h2 id="surse" tabindex="-1">Ce întrebăm și de ce</h2>
+  {{ rows("update-sources", "Sursele și frecvența preluării", sources_cols, [22, 28, 28, 22], sources) }}
+  <p>Rar, singura urmă publică a unui fapt (de exemplu, plata unei sancțiuni) e răspunsul unei instituții reprodus de presă; atunci numim instituția și publicația.</p>
+</section>
+
+<section aria-labelledby="drumul-datelor">
+  <h2 id="drumul-datelor" tabindex="-1">Drumul datelor</h2>
+  <ol class="method">
+    <li><strong>Teste.</strong> Se verifică regulile de calcul. Dacă un test eșuează, acea actualizare nu publică nimic.</li>
+    <li><strong>Preluare.</strong> Se preiau datele zilei; răspunsurile brute se arhivează. Pentru datele adăugate manual se păstrează separat sursa și data verificării.</li>
+    <li><strong>Verificarea datelor primite.</strong> Pentru directive și regulamente, separat: dacă lista anterioară avea cel puțin două acte, o scădere de peste 10% oprește actualizarea.</li>
+    <li><strong>Calcul.</strong> Când un stat are proceduri deschise pentru un act, cea mai avansată dintre ele stabilește situația. În lipsa unei proceduri deschise, la directivele cu termen principal contează termenul și eventualele clasări ale procedurilor începute după el; la regulamente și la directivele fără termen principal, procedurile închise rămân în istoric. Regulile complete: <a href="{{ root }}metodologie/#stadiu">metodologia</a>. Numărul de măsuri notificate e doar un detaliu. Site-ul nu spune niciodată că o directivă e „transpusă”, ci doar ce înregistrează sursele.</li>
+    <li><strong>Construire și publicare.</strong> Dacă testele sau construirea eșuează, rămâne ultima versiune publicată. După publicare se verifică faptul că versiunea nouă e chiar cea servită.</li>
+    <li><strong>Ce s-a schimbat.</strong> Când există date comparabile dintr-o zi anterioară, diferențele față de ele se notează pentru întreținerea site-ului.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="manual">
+  <h2 id="manual" tabindex="-1">Ce se face manual</h2>
+  <ul class="method">
+    <li><strong>Căutarea în Monitorul Oficial.</strong> Portalul legislativ nu răspunde serverelor pe care rulează actualizarea zilnică, așa că, deocamdată, căutarea se pornește manual, din România. Între două căutări, site-ul arată ultimele rezultate, cu ziua lor.</li>
+    <li><strong>Raportul MAE.</strong> Edițiile se importă manual; o ediție e citată numai după ce verificarea ei rând cu rând față de documentul publicat a fost consemnată.</li>
+    <li><strong>Textele scrise de modele AI.</strong> Rezumatele automate și paragrafele „Ce înseamnă pentru România” se scriu în runde pornite manual, de obicei când apar acte noi sau se schimbă datele.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="verificari">
+  <h2 id="verificari" tabindex="-1">Cine verifică ce</h2>
+  <ul class="method">
+    <li><strong>Textele automate.</strong> Rezumatele automate pornesc de la sinteza oficială sau de la textul actului; la rescriere se poate folosi și textul actului de modificare. Paragrafele despre România se scriu numai din datele site-ului despre act și, unde există, din comunicatul Comisiei. Alte modele AI (acum două), diferite de cel care a scris, verifică independent fiecare afirmație față de același material; textul apare numai dacă toate îl aprobă. Paginile spun care rezumate n-au fost încă citite de un om. La o actualizare, un paragraf despre România e ascuns dacă s-au schimbat faptele din fișă pe care se bazează, până e rescris și verificat.</li>
+    <li><strong>Codul.</strong> Orice schimbare trece prin teste automate și verificări de securitate; regula proiectului cere și două recenzii independente, făcute de modele AI diferite, iar autorul site-ului aprobă schimbarea.</li>
+    <li><strong>Aspectul.</strong> Schimbările de design trec printr-o recenzie separată și prin aprobarea autorului.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="cand-ceva-nu-merge">
+  <h2 id="cand-ceva-nu-merge" tabindex="-1">Când ceva nu merge</h2>
+  <ul class="method">
+    <li><strong>Actualizarea eșuează înainte de publicare:</strong> rămâne ultima versiune publicată; o încercare programată ulterior poate relua actualizarea în aceeași zi. Un eșec de după publicare poate lăsa datele noi deja vizibile.</li>
+    <li><strong>O sursă nu răspunde:</strong> după caz, se păstrează ultima versiune disponibilă, cu data ei, se publică fără detaliul lipsă sau actualizarea se oprește. De exemplu, dacă registrul Comisiei nu răspunde la căutarea săptămânală, se folosește ultima căutare reușită, dacă nu e mai veche de 28 de zile; pagina Registru arată data ei.</li>
+    <li><strong>Un text nu trece de verificare:</strong> nu apare pe site.</li>
+  </ul>
+</section>
+
+</div>
+</div>
+{% endblock %}
