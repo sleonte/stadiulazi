@@ -28,7 +28,9 @@ const at = (hhmm, day = DAY) => Date.parse(`${day}T${hhmm}:00Z`);
 // GitHub simulat: răspunde din „lumea” dată și ține minte cererile.
 function github(world) {
   const calls = [];
-  const fetchImpl = async (url, init) => {
+  // Ca fetch-ul din Workers: chemat ca metodă a unui obiect, aruncă „Illegal invocation”.
+  const fetchImpl = async function (url, init) {
+    if (this !== undefined) throw new TypeError("Illegal invocation: function called with incorrect `this` reference.");
     const path = url.replace(/^https:\/\/api\.github\.com\/repos\/o\/r\//, "");
     calls.push({ method: init.method, path, body: init.body ? JSON.parse(init.body) : undefined });
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status });

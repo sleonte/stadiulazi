@@ -117,7 +117,9 @@ export class GitHub {
   constructor(repo, token, fetchImpl = fetch) {
     this.repo = repo;
     this.token = token;
-    this.fetch = fetchImpl;
+    // `fetch` se cheamă ca funcție liberă: pus ca metodă a obiectului, fetch-ul din Workers aruncă
+    // „Illegal invocation” (văzut la prima trecere reală, 2026-12-03 19:47 UTC).
+    this.fetch = (url, init) => fetchImpl(url, init);
     this.reads = 0;
     this.writes = 0;
   }
@@ -430,7 +432,7 @@ async function attempt(log, day, what, fn, fallback) {
   try {
     return await fn();
   } catch (error) {
-    log(`dispecer ${day}: ${what} nu s-a putut citi (${error.message})`);
+    log(`dispecer ${day}: citire eșuată, ${what} (${error.message})`);
     return fallback;
   }
 }
