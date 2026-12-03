@@ -37,7 +37,8 @@ jobs:
       - run: uv run ruff check .
 
   # Dispecerul (worker/dispecer.mjs), cu Node-ul runner-ului, fără dependențe: regula pe cazurile comune cu
-  # scripts/completa_zilei.py, deciziile, limitele planului Workers Free.
+  # scripts/completa_zilei.py, deciziile, limitele planului Workers Free. Apoi funcția Pages care servește
+  # Markdown agenților AI (templates/_worker.mjs).
   worker:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -48,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --version
-      - run: node --test worker/test/dispecer.test.mjs
+      - run: node --test worker/test/dispecer.test.mjs worker/test/pagini.test.mjs
 
   workflows:
     runs-on: ubuntu-24.04

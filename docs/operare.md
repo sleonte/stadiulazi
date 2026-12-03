@@ -93,6 +93,22 @@ goală, iar o publicare în timpul zilei ar adăuga trei porniri la cele deja f�
 Publicarea înlocuiește cronurile din panou cu cel din `worker/wrangler.toml`. Testele lui:
 `node --test worker/test/dispecer.test.mjs` (în CI, jobul `worker`).
 
+## Markdown pentru agenții AI
+
+O cerere cu `Accept: text/markdown` (de obicei de la un agent AI) primește varianta Markdown a paginii, cu
+`Content-Type: text/markdown`; fără acest antet, inclusiv în browsere, răspunsul rămâne HTML. Varianta este fișierul
+`index.md` de lângă fiecare `index.html`, scris la construire de `pipeline/markdown.py` (conținutul din `<main>` și
+din subsolul paginii, cu titlul, descrierea și adresa paginii în antetul YAML). O servește funcția Pages
+`site/_worker.js`, copiată din `templates/_worker.mjs` și publicată de wrangler odată cu site-ul; `site/_routes.json`
+o limitează la pagini (adresele fără punct), așa că fișierele statice, datele deschise, imaginile și planșele se
+servesc direct. Funcția face parte din planul gratuit Workers: fiecare afișare a unei pagini, și de către un browser,
+este o cerere din cele 100.000 pe zi ale contului, comune cu dispecerul (o zi în care cota se epuizează poate opri și
+pornirile dispecerului; rămân programările de rezervă din `daily.yml`). În proiectul Pages, la Settings → Runtime,
+setarea „Fail open” face ca, după epuizarea cotei, site-ul să fie servit tot static, adică HTML, până la miezul nopții
+UTC; citită prin API la 2026-12-03, este activă pentru producție și pentru previzualizări (`fail_open: true`).
+Funcția „Markdown for Agents” a Cloudflare ar face același lucru fără cod, dar numai pe planurile plătite ale zonei.
+Testele funcției: `node --test worker/test/pagini.test.mjs` (în CI, jobul `worker`).
+
 Configurarea conturilor (Cloudflare, GitHub) și a datelor de acces nu este descrisă în repo.
 
 ## Portalul legislativ

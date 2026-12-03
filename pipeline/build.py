@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import open_data, romania, texts
+from . import markdown, open_data, romania, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
@@ -2124,7 +2124,9 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
+    markdown.write_markdown(SITE, SITE_URL)
     write_indexing(SITE)
+    write_worker(SITE)
     return SITE
 
 
@@ -2181,6 +2183,49 @@ def write_indexing(site: Path) -> list[str]:
         f"{entries}</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\n{CONTENT_SIGNAL}\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     return urls
+
+
+# --- Funcția Pages (Markdown pentru agenții AI) ----------------------------------------------------------
+# templates/_worker.mjs devine site/_worker.js (vezi comentariul din fișier și pipeline/markdown.py), cu antetele de
+# securitate din HEADERS, ca o funcție să nu le piardă. site/_routes.json o limitează la pagini, adică la adresele
+# fără punct (folderele paginilor): fișierele statice, datele deschise, imaginile și planșele din folderele paginilor
+# („/*.*”: steluța acoperă oricâte segmente), index.md cerut direct și fișierele tehnice se servesc direct, fără să
+# consume din cota zilnică gratuită. Regulile cu prefix rămân și ele, pentru căile cele mai cerute. Planșele se
+# cer și fără extensie (Pages trimite „infografic.html” la „infografic”): write_worker adaugă câte o regulă
+# „/*/<nume>” pentru fiecare nume de planșă din site.
+WORKER_PLACEHOLDER = "export const SECURITY_HEADERS = {}; // completat la construire"
+ROUTES = {
+    "version": 1,
+    "include": ["/*"],
+    "exclude": ["/static/*", "/date/*", "/.well-known/*", "/*.*"],
+}
+
+
+def security_headers() -> dict[str, str]:
+    """Antetele din HEADERS (regula „/*” din _headers), ca dicționar."""
+    lines = HEADERS.splitlines()
+    if lines[0] != "/*" or not all(line.startswith("  ") and ": " in line for line in lines[1:]):
+        raise ValueError("HEADERS are altă formă decât o singură regulă „/*”")
+    return dict(line.strip().split(": ", 1) for line in lines[1:])
+
+
+def write_worker(site: Path) -> None:
+    source = (ROOT / "templates" / "_worker.mjs").read_text()
+    if source.count(WORKER_PLACEHOLDER) != 1:
+        raise ValueError("templates/_worker.mjs: lipsește rândul SECURITY_HEADERS de completat")
+    filled = f"export const SECURITY_HEADERS = {json.dumps(security_headers(), ensure_ascii=False)};"
+    dotted = [page for page in site.rglob("index.html")
+              if any("." in part for part in page.parent.relative_to(site).parts)]
+    if dotted:
+        raise ValueError(f"pagini într-un folder cu punct, scoase de regula „/*.*” din _routes.json: {dotted[:3]}")
+    # Planșele (orice .html în afară de index.html, sub un folder): adresa lor fără extensie, „/*/infografic”. O
+    # asemenea regulă nu atinge paginile, care se termină cu „/”.
+    stems = sorted({page.stem for page in site.rglob("*.html") if page.name != "index.html" and page.parent != site})
+    routes = {**ROUTES, "exclude": ROUTES["exclude"] + [f"/*/{stem}" for stem in stems]}
+    if len(routes["include"]) + len(routes["exclude"]) > 100 or any(len(r) > 100 for r in routes["exclude"]):
+        raise ValueError("_routes.json depășește limitele Pages (100 de reguli, 100 de caractere)")
+    (site / "_worker.js").write_text(source.replace(WORKER_PLACEHOLDER, filled))
+    (site / "_routes.json").write_text(json.dumps(routes, indent=2) + "\n")
 
 
 # --- Date structurate (JSON-LD, schema.org) ----------------------------------------------------------
