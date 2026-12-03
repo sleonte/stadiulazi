@@ -101,6 +101,10 @@ scripts/rezumate_local.sh --dry-run   # runda, fără commit
 scripts/rezumate_local.sh             # runda; push pe ramura rezumate/<zi>, pentru un PR
 ```
 
+Un act cu sursa mai lungă de 400.000 de caractere este sărit, iar raportul o spune. Pentru un asemenea act,
+limita se ridică explicit, numai pentru el: `scripts/rezumate_local.sh --only CELEX --max-source 900000 --timeout 3600`.
+Opus 5.5 și Fable 5.2 au context de 1M de tokeni; pentru Astra, `agenti.toml` ridică fereastra lui Codex la 872.000.
+
 Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` verifică afirmație cu afirmație
 față de aceeași sursă; intră numai ce aprobă toți. Gemini 4 Carbon este scos temporar (`enabled = false`), deci
 acum verifică doi: Fable 5.2 și GPT-6.2 Astra. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`

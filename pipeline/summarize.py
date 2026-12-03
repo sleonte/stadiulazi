@@ -25,7 +25,7 @@ import sys
 import tempfile
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -40,8 +40,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 CONTENT = ROOT / "content"
 FILES = {"directive": CONTENT / "summaries.yaml", "regulation": CONTENT / "regulation_summaries.yaml"}
-TIMEOUT = 900  # secunde pentru o cerere
-MAX_SOURCE = 400_000  # caractere; o sursă mai lungă nu se trimite (raportul o listează)
+TIMEOUT = 900  # secunde pentru o cerere (implicit; --timeout îl schimbă pentru o rundă)
+MAX_SOURCE = 400_000  # caractere; o sursă mai lungă nu se trimite (raportul o listează); --max-source o ridică
 VERDICTS = {"sustinuta", "imprecisa", "nesustinuta", "contrazisa"}
 
 
@@ -61,6 +61,7 @@ class Agent:
     name: str
     command: list[str]
     prompt_as_arg: bool = False  # promptul se adaugă la sfârșitul comenzii, nu pe stdin (agy -p nu citește stdin)
+    timeout: int = TIMEOUT  # secunde pentru o cerere
 
 
 def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = False) -> tuple[Agent, list[Agent]]:
@@ -113,7 +114,7 @@ def _ask_once(agent: Agent, prompt: str) -> dict:
     with tempfile.TemporaryDirectory() as empty:  # agentul nu pornește în repo
         try:
             done = subprocess.run(command, input=stdin, capture_output=True, text=True,  # noqa: S603
-                                  timeout=TIMEOUT, cwd=empty, check=False)
+                                  timeout=agent.timeout, cwd=empty, check=False)
         except (OSError, subprocess.TimeoutExpired) as e:
             raise AgentError(f"{agent.name}: {e}") from e
     if done.returncode != 0:
@@ -437,11 +438,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true", help="fără Cellar: numai sintezele deja arhivate")
     ap.add_argument("--redo", nargs="+", default=None, help="rescrie rezumatul automat al acestor CELEX-uri")
     ap.add_argument("--amended-by", nargs="+", default=[], help="cu --redo: actele care le-au modificat")
+    ap.add_argument("--max-source", type=int, default=MAX_SOURCE,
+                    help=f"cel mult atâtea caractere de sursă (implicit {MAX_SOURCE:,}); o limită mai mare cere un "
+                         "context pe măsură la fiecare agent")
+    ap.add_argument("--timeout", type=int, default=TIMEOUT, help=f"secunde pentru o cerere (implicit {TIMEOUT})")
     args = ap.parse_args(argv)
     if args.amended_by and not args.redo:
         ap.error("--amended-by merge numai cu --redo")
+    if args.max_source <= 0 or args.timeout <= 0:
+        ap.error("--max-source și --timeout trebuie să fie pozitive")
 
     writer, reviewers = load_agents(args.agents)
+    writer = replace(writer, timeout=args.timeout)
+    reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
     if args.check:
         return 0 if check(writer, reviewers) else 1
     acts = [a for a in queue(args.data, args.redo) if args.only is None or a.celex in args.only][:args.limit]
@@ -462,8 +471,8 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if src is None:
                 skipped.append((act, "nicio sinteză în română și niciun text românesc arhivat"))
-            elif (size := len(material(act, src))) > MAX_SOURCE:
-                skipped.append((act, f"sursa are {size:,} caractere (limita: {MAX_SOURCE:,})"))
+            elif (size := len(material(act, src))) > args.max_source:
+                skipped.append((act, f"sursa are {size:,} caractere (limita: {args.max_source:,})"))
             else:
                 print(f"{act.celex}: scriitorul și recenzenții lucrează ({src.basis})...", flush=True)
                 results.append(r := review(act, src, writer, reviewers))
