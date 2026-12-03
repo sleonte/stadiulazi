@@ -53,11 +53,7 @@
       else if (k === "style") el.style.cssText = attrs[k];
       else el.setAttribute(k, attrs[k]);
     });
-    // Un șir intră numai ca nod de text; altfel, numai un nod DOM deja construit.
-    (children || []).forEach(function (c) {
-      if (typeof c === "string") el.appendChild(document.createTextNode(c));
-      else if (c instanceof Node) el.appendChild(c);
-    });
+    (children || []).forEach(function (c) { if (c == null) return; el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return el;
   }
   function stageList(counts, sep) {
@@ -254,7 +250,7 @@
     function token(text, clear) {
       var b = h("button", { type: "button", "aria-label": "Scoate filtrul " + text, text: "×" });
       b.addEventListener("click", function () { clear(); update(true); });
-      tokens.appendChild(h("span", { class: "token" }, [text, b]));
+      tokens.appendChild(h("span", { class: "token" }, [document.createTextNode(text), b]));  // textul filtrului, numai ca nod de text
       tokens.appendChild(document.createTextNode(" "));
     }
     if (state.stage) token(ZONES[state.stage] ? ZONES[state.stage].label : BY_SLUG[state.stage].label, function () { state.stage = null; });
