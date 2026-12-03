@@ -9,18 +9,18 @@
 
 {% block content %}
 <div class="frontpage">
-  <article class="lead-story{% if lead_kind in ("decision-today", "decision") %} is-decision{% endif %}" aria-labelledby="titlu">
+  <article class="lead-story{% if lead_kind in ("decision-today", "decision") %} is-decision{% endif %}{% if lead and lead_length in lead_long_steps %} has-long-title{% endif %}" aria-labelledby="titlu">
     {% if lead %}
     <div class="lead-meta">
       <span class="lead-type kicker">{{ {"decision-today": "Decizie nouă", "deadline": "Următorul termen", "decision": "Cea mai recentă decizie"}[lead_kind] }}</span>
       {{ day(lead.date) }}
     </div>
-    <h1 id="titlu">{{ lead.name }}</h1>
+    <h1 id="titlu" data-length="{{ lead_length }}">{{ lead.name }}</h1>
     {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul automat). #}
     <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.number }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.number }}{% endif %}</p>
     <div class="lead-links">
       <a class="lead-main-link" href="{{ root }}directiva/{{ lead.celex }}/">Fișa directivei</a>
-      {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{{ lead.case }}</span></span></a>{% else %}<a class="lead-source" href="{{ lead.source }}">{{ lead.source_label }}</a>{% endif %}
+      {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{{ lead.case }}</span></span></a>{% else %}<a class="lead-source" href="{{ lead.source }}"><span class="lead-source-text">{{ lead.source_label }}</span></a>{% endif %}
     </div>
     {% if lead.summary %}<p class="lead-abstract">{{ lead.summary }}</p>
     <p class="lead-note">{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}</p>{% endif %}

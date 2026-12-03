@@ -899,7 +899,7 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
     story = _lead_story(env, ctx, lead_kind="deadline", lead=deadline)
     assert _in_order(story, ['class="lead-summary">Termen principal de transpunere · Directiva 2024/1260</p>',
                              '<a class="lead-main-link" href="directiva/32024L1260/">Fișa directivei</a>',
-                             f'<a class="lead-source" href="{build.eurlex_text("32024L1260")}">Textul pe EUR-Lex</a>',
+                             f'<a class="lead-source" href="{build.eurlex_text("32024L1260")}"><span class="lead-source-text">Textul pe EUR-Lex</span></a>',
                              '<p class="lead-abstract">Prima frază.</p>',
                              f'<p class="lead-note">Rezumat automat după <a href="{LSU}">sinteza EUR-Lex</a>, '
                              'verificat de modele AI. Rezumatul nu a fost încă citit de un om.</p>'])
@@ -986,7 +986,7 @@ def test_home_lead_end_to_end_from_the_data(raw, statuses):
     assert ctx["lead_kind"] == "deadline"
     story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
     assert _in_order(story, [f'Termen principal de transpunere · Directiva {d.number}', f'href="directiva/{d.celex}/">Fișa directivei</a>',
-                             f'href="{escape(other)}">Textul care stabilește data, pe EUR-Lex</a>',
+                             f'href="{escape(other)}"><span class="lead-source-text">Textul care stabilește data, pe EUR-Lex</span></a>',
                              '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
 
 
@@ -1053,9 +1053,12 @@ def test_home_decision_layout_stays_on_phones():
     block = css.split("@media (max-width: 645px) {", 1)[1].split("\n}\n", 1)[0]
     outside = css.replace(block, "")
     for rule in (".home .lead-story.is-decision h1", ".lead-story.is-decision .lead-links",
-                 ".home .lead-story.is-decision .lead-source", ".lead-case",
-                 '.home .lead-story.is-decision .lead-source[target="_blank"] .lead-source-text::after'):
+                 ".home .lead-story.is-decision .lead-source", ".lead-case"):
         assert rule in block and rule not in outside, rule
+    # D-011: săgeata ↗ stă în span la orice lățime, pentru orice dovadă a articolului (legătura este flex peste tot).
+    for rule in ('.home .lead-story .lead-source[target="_blank"]::after { content: none; }',
+                 '.home .lead-story .lead-source[target="_blank"] .lead-source-text::after {'):
+        assert rule in outside and rule not in block, rule
 
 
 def test_home_lead_summary_source_is_the_summary_s_own():
@@ -1111,7 +1114,7 @@ def test_home_page_leads_with_the_latest_decision_and_never_says_transpus(raw, s
     assert ctx["lead"]["date"] == latest.date and ctx["decisions"][0] is ctx["lead"]
     assert [d["date"] for d in ctx["decisions"]] == sorted((d["date"] for d in ctx["decisions"]), reverse=True)
     html = build.render_home(build._env(), [report], {})
-    assert '<h1 id="titlu">Creditele de consum</h1>' in html
+    assert '<h1 id="titlu" data-length="short">Creditele de consum</h1>' in html
     assert f'href="directiva/{report.directive.celex}/"' in html
     # Ancorele pe care le citează alte pagini și adresele distribuite rămân: #h-next, #h-eu, #explorer, #decizii.
     for anchor in ("h-next", "h-eu", "explorer", "decizii"):
@@ -4081,3 +4084,92 @@ def test_home_page_renders_without_an_edition(raw, statuses):
     context = {**build.home_context([report], {}), "edition": None}
     html = env.get_template("index.html").render(root="", sanctions=None, ld=build.home_ld(), **context)
     assert 'cum-se-actualizeaza/">Cum se actualizează</a>' in html and "Date la" not in html.split('class="site-footer"')[1]
+
+
+def test_lead_title_length_steps_at_the_boundaries():
+    # D-011 (varianta A): cinci trepte, 1–64, 65–100, 101–150, 151–220 și 221+ caractere.
+    for n, step in [(1, "short"), (39, "short"), (64, "short"), (65, "medium"), (100, "medium"), (101, "long"),
+                    (150, "long"), (151, "extra-long"), (176, "extra-long"), (220, "extra-long"), (221, "very-long"),
+                    (350, "very-long")]:
+        assert build.lead_title_length("a" * n) == step, n
+    # Numărat în NFC: „ș” scris descompus (s + virgulă dedesubt) este un singur caracter.
+    decomposed = "ș" * 64
+    assert len(decomposed) == 128 and build.lead_title_length(decomposed) == "short"
+    assert build.lead_title_length("ș" * 65) == "medium"
+    # Spațiile de la capete nu se numără; o secvență internă de spații (și spațiul neîntreruptibil) contează ca unul.
+    assert build.lead_title_length("  " + "a" * 64 + "\n ") == "short"
+    assert build.lead_title_length("a" * 32 + "  \t " + "a" * 31) == "short"
+    assert build.lead_title_length("a" * 32 + "   " + "a" * 32) == "medium"
+
+
+def test_home_lead_title_is_whole_with_its_length_step(raw, statuses):
+    # D-011: H1 poartă treapta (data-length) și titlul întreg, neschimbat; de la 101 caractere articolul are
+    # has-long-title. Treapta este a titlului ales, calculată în home_context.
+    report = _home_report(raw, statuses)
+    ctx = build.home_context([report], {})
+    assert ctx["lead_length"] == build.lead_title_length(ctx["lead"]["name"])
+    env = build._env()
+    for n, step in [(64, "short"), (65, "medium"), (100, "medium"), (101, "long"), (150, "long"), (151, "extra-long"),
+                    (220, "extra-long"), (221, "very-long"), (350, "very-long")]:
+        name = ("Structurile de acțiuni cu drepturi de vot multiple și tranzacționare " * 6)[:n - 1] + "ș"
+        assert len(name) == n and build.lead_title_length(name) == step
+        lead = _deadline_lead(name=name)
+        story = _lead_story(env, {**ctx, "lead_length": build.lead_title_length(name)}, lead_kind="deadline", lead=lead)
+        assert f'<h1 id="titlu" data-length="{step}">{name}</h1>' in story, n
+        assert ("has-long-title" in story.split(">", 1)[0]) == (n >= 101), n
+    # Titlul se scrie neschimbat, escapat: „&”, „<” și spațiile duble rămân, deși numărătoarea le comprimă.
+    odd = "Taxe & accize <test>  pe  " + "a" * 40
+    story = _lead_story(env, {**ctx, "lead_length": build.lead_title_length(odd)}, lead_kind="deadline", lead=_deadline_lead(name=odd))
+    assert f'<h1 id="titlu" data-length="short">{escape(odd)}</h1>' in story and len(odd) == 66
+    # Prezentarea (fără articol ales) nu are treaptă.
+    overview = env.get_template("index.html").render(root="", sanctions=None, **{
+        **ctx, "lead_kind": "overview", "lead": None, "lead_length": None})
+    assert '<h1 id="titlu">Unde este România în raport cu directivele UE?</h1>' in overview
+    assert "data-length" not in overview and "has-long-title" not in overview
+
+
+def test_home_lead_title_steps_in_every_width_block():
+    # D-011: fiecare treaptă de la 65 de caractere are corpul ei la 1200+ (regula de bază), la 821–1199, la 646–820 și
+    # până la 645 px; excepția D-004 a deciziei ține pe telefon numai până la 100 de caractere.
+    css = (Path(build.__file__).parent.parent / "static" / "buletin.css").read_text()
+    sizes = {"medium": ["3.125rem", "2.625rem", "1.875rem", "1.75rem"], "long": ["2.75rem", "2.25rem", "1.5625rem", "1.5rem"],
+             "extra-long": ["2.375rem", "2rem", "1.5rem", "1.3125rem"], "very-long": ["1.875rem", "1.5625rem", "1.3125rem", "1.25rem"]}
+    measures = {"medium": "27ch", "long": "33ch", "extra-long": "40ch", "very-long": "52ch"}
+    blocks = [css.split("@media (max-width: 1199px) {", 1)[1].split("\n}\n", 1)[0]]
+    for q in ("@media (max-width: 820px) {", "@media (max-width: 645px) {"):
+        # Blocul din secțiunea primei pagini: cel care conține regulile titlului.
+        blocks.append(next(b.split("\n}\n", 1)[0] for b in css.split(q)[1:] if ".home .lead-story h1 {" in b.split("\n}\n", 1)[0]))
+    base = css.split("@media (max-width: 1199px) {", 1)[0]
+    for step, (big, *rest) in sizes.items():
+        assert f'.home .lead-story h1[data-length="{step}"] {{ font-size: {big}; max-width: {measures[step]}; }}' in base, step
+        for block, size in zip(blocks, rest):
+            assert f'.home .lead-story h1[data-length="{step}"] {{ font-size: {size}; }}' in block, (step, size)
+    # Ordinea contează (specificitate egală): 1199, apoi 820, apoi 645 px, ca fiecare interval mai îngust să câștige.
+    assert css.index(blocks[0]) < css.index(blocks[1]) < css.index(blocks[2])
+    assert ('.home .lead-story h1:is([data-length="medium"], [data-length="long"], [data-length="extra-long"], '
+            '[data-length="very-long"]) { line-height: 1.08; letter-spacing: -.025em; }') in base
+    phone = blocks[2]
+    assert '.home .lead-story.is-decision h1:is([data-length="short"], [data-length="medium"])' in phone
+    assert ".home .lead-story.is-decision h1 {" not in css
+    for rule in (".lead-summary { margin-top: .375rem; line-height: 1.35; }", ".lead-links { margin-top: .4rem; }",
+                 ".lead-abstract { margin-top: .5rem; line-height: 1.45; }", ".lead-note { margin-top: .3rem; }"):
+        assert f".home .lead-story.has-long-title {rule}" in phone, rule
+
+
+def test_home_long_lead_title_end_to_end_from_the_data(raw, statuses):
+    # D-011: treapta se calculează din numele articolului ales, în home_context, și ajunge în H1 prin render_home,
+    # atât pentru un termen, cât și pentru o decizie (care de la 101 caractere urmează treptele și pe telefon).
+    report = _home_report(raw, statuses)
+    env = build._env()
+    name = ("Structurile de acțiuni cu drepturi de vot multiple și tranzacționare " * 3)[:150] + "ș"
+    d = report.directive.model_copy(update={"short_name_ro": name})
+    r = report.model_copy(update={"directive": d, "retrieved": d.main_deadline - timedelta(days=10)})
+    ctx = build.home_context([r], {})
+    assert ctx["lead_kind"] == "deadline" and ctx["lead"]["name"] == name and ctx["lead_length"] == "extra-long"
+    story = build.render_home(env, [r], {}).split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
+    assert story.startswith(' has-long-title"') and f'<h1 id="titlu" data-length="extra-long">{name}</h1>' in story
+    r = report.model_copy(update={"directive": d})
+    ctx = build.home_context([r], {})
+    assert ctx["lead_kind"] == "decision" and ctx["lead_length"] == "extra-long"
+    story = build.render_home(env, [r], {}).split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
+    assert story.startswith(' is-decision has-long-title"') and f'data-length="extra-long">{name}</h1>' in story

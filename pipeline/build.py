@@ -1402,6 +1402,20 @@ def home_lead(decisions: list[dict], deadlines: list[dict], edition: date) -> tu
     return "overview", None
 
 
+# D-011 (varianta A): treapta titlului articolului principal după lungime. Pragurile sunt limitele de sus ale fiecărei
+# trepte, în caractere; peste ultimul prag, "very-long". CSS-ul (static/buletin.css) dă corpul și măsura fiecărei trepte.
+LEAD_LENGTH_STEPS = ((64, "short"), (100, "medium"), (150, "long"), (220, "extra-long"))
+# De la aceste trepte, pe telefon, spațiile din articol se strâng (clasa has-long-title).
+LEAD_LONG_STEPS = ("long", "extra-long", "very-long")
+
+
+def lead_title_length(name: str) -> str:
+    """Treapta de lungime a titlului: numărat în NFC, fără spațiile de la capete, cu fiecare secvență internă de spații
+    numărată ca un singur spațiu. Titlul afișat rămâne cel original."""
+    n = len(re.sub(r"\s+", " ", unicodedata.normalize("NFC", name).strip()))
+    return next((step for limit, step in LEAD_LENGTH_STEPS if n <= limit), "very-long")
+
+
 def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
     rows = register_rows(reports, areas)
     for i, r in enumerate(rows):
@@ -1419,6 +1433,8 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "edition": retrieved,
         "lead_kind": lead_kind,
         "lead": lead,
+        "lead_length": lead_title_length(lead["name"]) if lead else None,
+        "lead_long_steps": LEAD_LONG_STEPS,
         "decisions": decisions[:HOME_DECISIONS],
         "deadlines": deadlines[:NEXT_DEADLINES],
         "rows": rows,
