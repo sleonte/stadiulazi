@@ -21,7 +21,23 @@
   ],
   "text_unavailable": null,
   "text_too_large": null,
-  "summary": null,
+  "summary": {
+   "text": "Anulează, la cererea firmei care o deținea, autorizația Uniunii pentru produsul biocid „Superficid express”, care conține propan-1-ol și propan-2-ol, după ce firma a decis să oprească producția din motive comerciale. Produsul nu se mai pune la dispoziție pe piață de la 3 iunie 2027, iar stocurile existente nu se mai folosesc de la 3 decembrie 2027. Abrogă și regulamentul din 2023 prin care fusese acordată autorizația.",
+   "checked": "2026-12-03",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2506",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2506",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text",
+   "reviewers": [
+    "Fable 5.2",
+    "GPT-6.2 Astra"
+   ]
+  },
   "deadlines": [
    {
     "date": "2027-06-03",

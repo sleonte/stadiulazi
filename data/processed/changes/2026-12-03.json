@@ -1,7 +1,7 @@
 {
  "day": "2026-12-03",
  "since": "2026-12-02",
- "compared_with": "instantaneul din 2026-12-02",
+ "compared_with": "instantaneul din 2026-12-02 (a doua rulare din 2026-12-03)",
  "changes": [
   {
    "kind": "tracked_added",
@@ -400,6 +400,24 @@
     "32019L0520"
    ],
    "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0134(COD)"
+  },
+  {
+   "kind": "proposal_status",
+   "proposal": "52023PC0193",
+   "before": {
+    "2023/0131/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "2023/0131/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32014R0536"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0131(COD)"
   },
   {
    "kind": "proposal_status",

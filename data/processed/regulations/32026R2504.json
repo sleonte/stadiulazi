@@ -21,7 +21,23 @@
   ],
   "text_unavailable": null,
   "text_too_large": null,
-  "summary": null,
+  "summary": {
+   "text": "Anulează autorizația Uniunii pentru produsul biocid „Sterillium liquid”, la cererea firmei BODE Chemie GmbH, care a decis să oprească producția acestui produs din motive comerciale. Produsul nu mai poate fi pus la dispoziție pe piață de la 3 iunie 2027, iar stocurile existente nu mai pot fi folosite de la 3 decembrie 2027. Abrogă și regulamentul din 2025 prin care fusese acordată autorizația.",
+   "checked": "2026-12-03",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2504",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2504",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text",
+   "reviewers": [
+    "Fable 5.2",
+    "GPT-6.2 Astra"
+   ]
+  },
   "deadlines": [
    {
     "date": "2027-06-03",

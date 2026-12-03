@@ -21,7 +21,23 @@
   ],
   "text_unavailable": null,
   "text_too_large": null,
-  "summary": null,
+  "summary": {
+   "text": "Anulează, la cererea firmei care o deținea, autorizația Uniunii pentru produsul biocid „Superficid express WIPES”, după ce firma a decis să oprească producția din considerente de ordin comercial, și abrogă regulamentul din 2023 prin care fusese acordată autorizația. Produsul nu mai poate fi pus la dispoziție pe piață de la 3 iunie 2027, iar stocurile existente nu mai pot fi folosite de la 3 decembrie 2027.",
+   "checked": "2026-12-03",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2502",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2502",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text",
+   "reviewers": [
+    "Fable 5.2",
+    "GPT-6.2 Astra"
+   ]
+  },
   "deadlines": [
    {
     "date": "2027-06-03",
