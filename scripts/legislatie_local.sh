@@ -13,9 +13,9 @@
 # Se pornește numai de mână (decizia proprietarului din 2026-12-01: nimic din afară nu pornește cod pe calculatorul
 # lui); cât timp nu este rulat, site-ul păstrează ultimele rezultate.
 #
-# Lucrează într-un worktree temporar al ramurii `data`, deci nu atinge arborele de lucru. Commit-ul păstrează
-# mesajul "Datele din <zi>" al zilei arhivei: verificarea `due` din daily.yml se uită la mesajul ultimului
-# commit de pe `data`.
+# Lucrează într-un worktree temporar al ramurii `data`, deci nu atinge arborele de lucru. Commit-ul poartă
+# mesajul "Datele din <zi>" al zilei arhivei; nu încheie ziua pentru verificarea `due` din daily.yml, care caută
+# în istoricul ramurii commit-ul lui save-state (scripts/completa_zilei.py).
 set -euo pipefail
 
 dry_run=false

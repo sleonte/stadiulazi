@@ -10,8 +10,30 @@ pune arhiva brută a zilei (.tar.gz) în R2 și salvează starea pe ramura `data
 schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
 un eșec, deschide un issue de eșec.
 
-O rulare programată, ori una pornită de declanșator, se oprește imediat când ultimul commit de pe ramura `data`
-este "Datele din <zi>" de azi, așa că pornirile în plus nu costă nimic.
+O rulare programată, ori una pornită de declanșator, se oprește imediat când ziua UTC de azi are deja o rulare
+completă confirmată, așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
+istoricul ramurii `data` (nu numai ultimul commit, fiindcă `scripts/legislatie_local.sh` pune și el commit-uri
+cu același titlu) există commit-ul lui `save-state` al zilei, cu „Modul: complet” și „Raportul schimbărilor:
+scris”, iar rularea numită în el („Rularea: ...”) îl confirmă: e o rulare a lui `daily.yml` pe `main`, creată în
+acea zi UTC, cu `save-state` reușit și cu arhivarea reușită pentru exact sha256-ul din commit („Arhiva: ...”;
+numele jobului de arhivare îl poartă). Dacă lipsește numai arhivarea, `due` nu pornește o rulare nouă, ci
+avertizează: se reiau joburile eșuate ale acelei rulări („Re-run failed jobs”). La fiecare verificare, „de
+relansat” permite pornirea, iar „reușită” și „arhiva de reîncărcat” o opresc; dacă `due` nu poate citi starea,
+programarea continuă. O rulare cu raportul schimbărilor nescris nu încheie ziua; dacă o refac programările
+următoare hotărăște aceeași regulă (după o completă anterioară confirmată, de exemplu, o rulare a doua eșuată se
+reface numai de mână, fără `scheduled`). Cât timp verdictul rămâne „de relansat”, o eroare deterministă în raport face ca
+fiecare pornire din zi să refacă rularea (până la șase, cu declanșatorul și programările); jobul de construire o
+semnalează cu un avertisment. O
+rulare pornită înainte de miezul nopții UTC, care preia datele după el, nu încheie ziua nouă: rularea trebuie
+creată în ziua pe care o salvează.
+
+O rulare manuală poate primi `mod`: `complet` (implicit, la fel ca rulările programate) sau `actualizare`,
+rezervat rulărilor suplimentare de după completa zilei. Modul se scrie în commit-ul stării; numai o rulare
+`complet` încheie ziua, iar una `actualizare` nu e oprită de `due`. Rulările stau la coadă în grupul de
+concurență `daily` (`queue: max`): una pornită cât alta rulează nu o mai înlocuiește pe cea care așteaptă.
+
+Arhiva brută ajunge în R2 sub `raw/raw-<zi>-<sha256>.tar.gz`, cu sha256-ul din commit-ul stării („Arhiva:
+...”), deci reluarea arhivării unei rulări mai vechi din aceeași zi nu suprascrie arhiva alteia.
 
 ## Publicarea fără preluare
 
@@ -40,7 +62,7 @@ Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De 
 Cloudflare, `worker/trigger.js`, cu un Cron Trigger la 11:47 și unul la 13:47 UTC (după ce hotărârile Curții
 din acea zi au ajuns de obicei în Cellar; amănunte în comentariul din `daily.yml`). El cere API-ului GitHub o
 rulare manuală a lui `daily.yml` pe `main`, cu `scheduled` pus pe `true`, iar jobul `due` o tratează ca pe una
-programată (se oprește dacă datele zilei sunt deja salvate; numai programările GitHub sunt oprite și când ajung
+programată (se oprește dacă ziua are deja o rulare completă confirmată; numai programările GitHub sunt oprite și când ajung
 la el înainte de 11:00 UTC). Patru programări GitHub, între 11:47 și 14:47 UTC, rămân ca rezervă. Worker-ul nu
 are cod de construit și nu are handler `fetch`; se pune în contul Cloudflare din panou.
 
@@ -67,8 +89,9 @@ minute). `gh` trebuie să fie autentificat cu un cont care vede repo-ul (alt con
 `GH_CONFIG_DIR`); fără el, scriptul doar avertizează. Dacă totuși un push ajunge pe `data` în timpul rulării
 zilnice, `save-state` nu mai salvează starea (ar suprascrie push-ul) și eșuează cu un mesaj. Atunci se pornește
 manual o rulare nouă a `daily.yml` pe `main`, fără `scheduled` (nu reluarea jobului): rularea nouă construiește
-din ramura actualizată. O programare de rezervă din aceeași zi ajută numai dacă trece de `due`, adică dacă
-ultimul commit de pe `data` nu e deja „Datele din <azi>”. Până atunci site-ul are deja datele zilei, dar
+din ramura actualizată. O programare de rezervă din aceeași zi o face și ea, dacă verdictul lui `due` e „de
+relansat” sau starea nu se poate citi (nu la „reușită” sau „arhiva de reîncărcat”, de la altă rulare a zilei): commit-ul scriptului, chiar cu titlul „Datele din <azi>”, nu e al lui `save-state` și nu
+încheie ziua pentru `due`. Până atunci site-ul are deja datele zilei, dar
 `publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul
 nu o suprascrie: pune în ea numai rezultatele întrebate acum, pentru directivele pe care le urmărește încă, fără
 să înlocuiască un rezultat complet cu unul incomplet sau unul mai nou, schimbat între timp, cu unul mai vechi.
