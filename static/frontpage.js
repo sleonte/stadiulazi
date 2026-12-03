@@ -250,7 +250,7 @@
     function token(text, clear) {
       var b = h("button", { type: "button", "aria-label": "Scoate filtrul " + text, text: "×" });
       b.addEventListener("click", function () { clear(); update(true); });
-      tokens.appendChild(h("span", { class: "token" }, [text, b]));
+      tokens.appendChild(h("span", { class: "token" }, [document.createTextNode(text), b]));  // textul filtrului, numai ca nod de text
       tokens.appendChild(document.createTextNode(" "));
     }
     if (state.stage) token(ZONES[state.stage] ? ZONES[state.stage].label : BY_SLUG[state.stage].label, function () { state.stage = null; });
