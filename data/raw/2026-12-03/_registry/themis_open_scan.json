@@ -1,5 +1,5 @@
 {
- "scanned": "2026-11-26",
+ "scanned": "2026-12-03",
  "rule": "open-case-any-type",
  "asked": [
   "31958R0001",
@@ -5120,8 +5120,6 @@
   "32004R0526",
   "32004R0533",
   "32004R0545",
-  "32004R0549",
-  "32004R0550",
   "32004R0574",
   "32004R0595",
   "32004R0600",
@@ -17118,7 +17116,6 @@
   "32023R1102",
   "32023R1103",
   "32023R1104",
-  "32023R1105",
   "32023R1106",
   "32023R1107",
   "32023R1108",
@@ -17142,7 +17139,6 @@
   "32023R1130",
   "32023R1131",
   "32023R1132",
-  "32023R1133",
   "32023R1134",
   "32023R1139",
   "32023R1140",
@@ -19575,7 +19571,6 @@
   "32025R1853",
   "32025R1861",
   "32025R1866",
-  "32025R1867",
   "32025R1868",
   "32025R1869",
   "32025R1870",
@@ -20896,12 +20891,23 @@
   "32026R2496",
   "32026R2497",
   "32026R2498",
+  "32026R2501",
+  "32026R2502",
+  "32026R2503",
+  "32026R2504",
+  "32026R2506",
+  "32026R2509",
+  "32026R2511",
   "32026R2512",
   "32026R2513",
   "32026R2514",
   "32026R2515",
   "32026R2516",
+  "32026R2517",
   "32026R2523",
+  "32026R2524",
+  "32026R2525",
+  "32026R2529",
   "32026R2532",
   "32026R2538",
   "32026R2547",
@@ -20920,7 +20926,9 @@
   "32026R2632",
   "32026R2635",
   "32026R2640",
-  "32026R2658"
+  "32026R2647",
+  "32026R2658",
+  "32026R2665"
  ],
  "cases": {
   "31975L0442": [
@@ -26120,125 +26128,6 @@
     "type": "Bad application of regulations, Treaties and decisions"
    }
   ],
-  "32004R0549": [
-   {
-    "number": "INFR(2023)2060",
-    "state": "Sweden",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2019",
-    "state": "Belgium",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2020",
-    "state": "France",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2021",
-    "state": "Germany",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2022",
-    "state": "Luxembourg",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2023",
-    "state": "Netherlands",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2027",
-    "state": "Poland",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2085",
-    "state": "Austria",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2086",
-    "state": "Denmark",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2191",
-    "state": "Luxembourg",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2025)2189",
-    "state": "Slovenia",
-    "type": "Bad application of regulations, Treaties and decisions"
-   }
-  ],
-  "32004R0550": [
-   {
-    "number": "INFR(2024)2019",
-    "state": "Belgium",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2020",
-    "state": "France",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2021",
-    "state": "Germany",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2022",
-    "state": "Luxembourg",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2023",
-    "state": "Netherlands",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2024",
-    "state": "Croatia",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2027",
-    "state": "Poland",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2085",
-    "state": "Austria",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2086",
-    "state": "Denmark",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2091",
-    "state": "Italy",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2093",
-    "state": "Malta",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2024)2095",
-    "state": "Romania",
-    "type": "Bad application of regulations, Treaties and decisions"
-   }
-  ],
   "32004R0725": [
    {
     "number": "INFR(2022)2206",
@@ -27494,26 +27383,5 @@
     "type": "Bad application of regulations, Treaties and decisions"
    }
   ]
- },
- "asked_on": {
-  "32026R2092": "2026-11-27",
-  "32026R2617": "2026-11-27",
-  "32026R2632": "2026-11-27",
-  "32026R2474": "2026-11-30",
-  "32026R2476": "2026-11-30",
-  "32026R2485": "2026-12-01",
-  "32026R2486": "2026-12-01",
-  "32026R2487": "2026-12-01",
-  "32026R2491": "2026-12-01",
-  "32026R2614": "2026-12-01",
-  "32026R2640": "2026-12-01",
-  "32026L2653": "2026-12-01",
-  "32026R2411": "2026-12-02",
-  "32026R2513": "2026-12-02",
-  "32026R2514": "2026-12-02",
-  "32026R2515": "2026-12-02",
-  "32026R2516": "2026-12-02",
-  "32026R2625": "2026-12-02",
-  "32026R2658": "2026-12-02"
  }
 }
