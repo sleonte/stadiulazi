@@ -219,6 +219,7 @@ jobs:
     name: Publică site-ul
     needs: [fetch, build]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Același grup ca jobul de publicare din daily.yml (vezi comentariul de sus).

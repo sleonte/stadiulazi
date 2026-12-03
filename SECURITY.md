@@ -24,9 +24,9 @@ un issue cu formularul „Corectură de fapt”, cu sursa oficială care arată 
   pagini escapează `<`, `>` și `&`. Datele de contact găsite în înregistrările surselor nu sunt publicate
   (`pipeline/cellar.py`, `redact_contact_data`).
 - Workflow-uri: acțiuni fixate prin SHA-ul commit-ului, un token numai pentru citire în mod implicit, datele de acces la
-  Cloudflare folosite numai de joburile de publicare și de arhivare și numai pe `main` (deocamdată secrete ale repo-ului;
-  de la publicarea repo-ului încolo, un mediu `production` limitat la `main`, cu reguli de ramură pe `main` și
-  `data`), fără `pull_request_target`, verificate cu zizmor la fiecare schimbare. Pull request-urile din
-  fork-uri au nevoie de aprobarea celui care întreține proiectul înainte să ruleze CI.
+  Cloudflare folosite numai de joburile de publicare și de arhivare și numai pe `main` (secrete ale mediului
+  `production`, limitat la `main`, cu reguli de ramură pe `main` și `data`), fără `pull_request_target`, verificate
+  cu zizmor la fiecare schimbare. Pull request-urile din fork-uri au nevoie de aprobarea celui care întreține
+  proiectul înainte să ruleze CI.
 - Dependențele sunt fixate (`uv.lock`, instalate cu `uv sync --locked`) și actualizate prin
   pull request-uri Dependabot.
