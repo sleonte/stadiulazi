@@ -29,7 +29,8 @@ Rularea zilnică (LEGISLATIE=remote) nu îl mai întreabă: `carry` păstrează 
 urmărite azi și le notează în `celexes`. Portalul îl întreabă proprietarul, de pe calculatorul lui, când
 vrea (decizia din 2026-12-01: nimic din afară nu pornește cod pe calculatorul lui): scripts/legislatie_local.sh
 ia cea mai nouă arhivă de pe ramura `data`, rulează `python -m pipeline.legislatie <arhivă> <ieșire>` pentru
-acele directive și face push cu rezultatul pe ramura `data`, de unde îl ia rularea zilnică următoare.
+acele directive și face push cu rezultatul pe ramura `data`, de unde îl ia rularea zilnică următoare. Dacă
+între timp arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), `merge` pune în ea numai rezultatele noi.
 """
 
 import json
@@ -308,9 +309,10 @@ def carry(celexes: dict[str, str], day: date, previous: dict | None) -> dict:
 
 
 def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: dict | None,
-          budget: float = BUDGET_SECONDS) -> dict:
+          budget: float = BUDGET_SECONDS, accepted: list[str] | None = None) -> dict:
     """Arhiva zilei: rezultatele proaspete pentru `due`, ale arhivei anterioare pentru celelalte și pentru
-    orice directivă care nu a putut fi preluată acum (cu ziua lor). Nu ridică niciodată o excepție."""
+    orice directivă care nu a putut fi preluată acum (cu ziua lor). Nu ridică niciodată o excepție. În
+    `accepted`, dacă e dată, se adaugă directivele care au primit acum un rezultat nou (pentru `merge`)."""
     known = _known(previous)
     results = {c: known[c] for c in celexes if c in known}
     todo = due({"rule": RULE, "results": known}, celexes, day)
@@ -354,29 +356,110 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
                   f"se păstrează rezultatul complet din {known[celex]['day']}")
             continue
         results[celex] = {"day": day.isoformat(), **fresh}
+        if accepted is not None:
+            accepted.append(celex)
     return {**base, "results": results, "failed": failed, "postponed": []}
 
 
 def main(argv: list[str]) -> int:
-    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire>`, din România (scripts/legislatie_local.sh): întreabă
-    portalul pentru directivele din `celexes` ale arhivei (scrise de `carry`) și scrie noua arhivă. Codul de ieșire
-    este 1 numai când arhiva de intrare nu poate fi folosită sau portalul nu a răspuns la nimic."""
+    """`python -m pipeline.legislatie <arhiva rulării zilnice> <ieșire> [<lista întrebate>]`, din România
+    (scripts/legislatie_local.sh): întreabă portalul pentru directivele din `celexes` ale arhivei (scrise de `carry`)
+    și scrie noua arhivă; în al treilea fișier, dacă e dat, lista JSON a directivelor care au primit acum un rezultat
+    nou (pentru `merge`). Codul de ieșire este 1 numai când arhiva de intrare nu poate fi folosită sau portalul nu a
+    răspuns la nimic."""
     from .run import USER_AGENT  # aici, nu sus: run importă acest modul
 
-    src, out = argv
+    src, out = argv[:2]
     archive = json.loads(open(src, encoding="utf-8").read())
     celexes = archive.get("celexes") if isinstance(archive, dict) else None
     if not isinstance(celexes, dict) or not celexes or not all(isinstance(v, str) for v in celexes.values()):
         print(f"{src}: arhiva nu are lista directivelor urmărite (`celexes`); nimic de întrebat")
         return 1
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
-        fresh = fetch(client, celexes, date.today(), archive)
+        accepted: list[str] = []
+        fresh = fetch(client, celexes, date.today(), archive, accepted=accepted)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(fresh, f, ensure_ascii=False, indent=1)
-    asked = sum(r.get("day") == date.today().isoformat() for r in fresh["results"].values())
-    print(f"Portalul legislativ: {asked} directive întrebate azi, {len(fresh['failed'])} eșuate, "
+    if len(argv) > 2:
+        with open(argv[2], "w", encoding="utf-8") as f:
+            json.dump(sorted(accepted), f)
+    asked = len(accepted)  # nu după ziua rezultatelor: o interogare poate trece de miezul nopții
+    print(f"Portalul legislativ: {asked} directive cu rezultat nou acum, {len(fresh['failed'])} eșuate, "
           f"{len(fresh['postponed'])} amânate; {len(fresh['results'])} din {len(celexes)} au un rezultat")
     return 0 if asked or not (fresh["failed"] or fresh["postponed"]) else 1
+
+
+def _day(entry) -> date | None:
+    try:
+        return date.fromisoformat(entry["day"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _whole(archive) -> bool:
+    """O arhivă scrisă de `carry` sau `fetch` după regula de acum, cu toată structura pe care o citesc `main` și
+    `merge`: o arhivă stricată nu se rescrie cu o stare inventată și nu se publică una pe care `main` ar refuza-o."""
+    if not isinstance(archive, dict) or archive.get("rule") != RULE:
+        return False
+    celexes = archive.get("celexes")
+    return (isinstance(celexes, dict) and bool(celexes)
+            and all(isinstance(c, str) and isinstance(v, str) for c, v in celexes.items())
+            and isinstance(archive.get("results"), dict)
+            and all(isinstance(archive.get(k), list) and all(isinstance(c, str) for c in archive[k])
+                    for k in ("failed", "postponed")))
+
+
+def merge(base: dict, fresh: dict, accepted: list[str], target: dict) -> dict | None:
+    """Rezultatele proaspete ale scriptului local, puse într-o arhivă care s-a schimbat pe ramura `data` de la
+    interogare (o zi nouă sau alt push): `base` este arhiva interogată, `fresh` ieșirea lui `main`, `accepted`
+    directivele care au primit în execuția aceasta un rezultat nou (`fetch`), `target` arhiva de acum. Se păstrează
+    lista (`celexes`), regula și starea țintei (`failed`, `postponed`); se importă numai rezultatele din `accepted`,
+    pentru directive pe care ținta le urmărește încă. Un rezultat complet al țintei nu este înlocuit de unul
+    incomplet. Unul pe care l-a schimbat altcineva după interogare rămâne, afară de cazul în care cel local e dintr-o
+    zi mai nouă; dacă ziua lui nu se poate citi, ordinea nu se poate stabili și rămâne tot el. None când regulile
+    rezultatului și ale țintei diferă sau ținta nu e întreagă (`_whole`): nu se poate îmbina."""
+    if not (isinstance(fresh, dict) and fresh.get("rule") == RULE and _whole(target)):
+        return None
+    celexes, results = target["celexes"], target["results"]
+    before = base.get("results", {}) if isinstance(base, dict) and isinstance(base.get("results"), dict) else {}
+    mine = _known(fresh)
+    merged, imported = dict(results), []
+    for celex in sorted({c for c in accepted if isinstance(c, str)}):
+        entry = mine.get(celex)
+        if entry is None or celex not in celexes:
+            continue  # fără rezultat folosibil, sau nu mai e urmărită
+        if celex in results:
+            other = results[celex]
+            if celex not in before or other != before[celex]:  # schimbată de altcineva după interogare
+                theirs, ours = _day(other), _day(entry)
+                if theirs is None or ours is None or theirs >= ours:
+                    continue
+            if _valid(other) and entry.get("incomplete") and not other.get("incomplete"):
+                continue
+        merged[celex] = entry
+        imported.append(celex)
+    print(f"Portalul legislativ: {len(imported)} rezultate proaspete puse în arhiva nouă; "
+          f"{len(merged)} din {len(celexes)} directive au un rezultat")
+    return {**target, "results": merged,
+            "failed": [c for c in target["failed"] if c not in imported],
+            "postponed": [c for c in target["postponed"] if c not in imported]}
+
+
+def merge_main(argv: list[str]) -> int:
+    """`python -m pipeline.legislatie merge <arhiva interogată> <rezultat> <lista întrebate> <arhiva de acum>
+    <ieșire>` (scripts/legislatie_local.sh). Codul de ieșire este 1 când arhivele nu se pot citi sau îmbina."""
+    try:
+        base, fresh, accepted, target = (json.loads(open(p, encoding="utf-8").read()) for p in argv[:4])
+        merged = merge(base, fresh, accepted, target) if isinstance(accepted, list) else None
+    except (OSError, ValueError) as e:
+        print(f"arhivele nu se pot citi ({type(e).__name__}: {e})")
+        return 1
+    if merged is None:
+        print("arhivele nu se pot îmbina (altă regulă de extragere, fără lista directivelor urmărite sau stricate)")
+        return 1
+    with open(argv[4], "w", encoding="utf-8") as f:
+        json.dump(merged, f, ensure_ascii=False, indent=1)
+    return 0
 
 
 def _valid(entry) -> bool:
@@ -658,4 +741,4 @@ def notified(act: NationalAct, measures: list[Measure]) -> bool:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(merge_main(sys.argv[2:]) if sys.argv[1:2] == ["merge"] else main(sys.argv[1:]))
