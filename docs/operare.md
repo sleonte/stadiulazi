@@ -152,7 +152,91 @@ Două execuții simultane ale scriptului în același repo nu sunt posibile: a d
 ## Edițiile MAE
 
 Anexa lunară a MAE nu face parte din rularea zilnică: rularea nu descarcă nimic de la MAE și citește numai
-edițiile din `content/mae/`. O ediție nouă se importă de mână, pe calculatorul proprietarului:
+edițiile din `content/mae/`. mae.ro nu răspunde runner-elor GitHub (și nici fără User-Agent), deci totul se
+face pe calculatorul proprietarului, pornit de mână:
+
+```sh
+scripts/rezumate_local.sh --mae            # edițiile noi: descoperire, import, A, B, C, ramură și PR
+scripts/rezumate_local.sh --mae --dry-run  # la fel, fără commit, push și PR
+```
+
+`--mae` (cu `gh` autentificat în contul repo-ului, prin `GH_CONFIG_DIR`; `SITE` implicit
+`https://stadiulazi.ro`):
+
+- citește pagina mae.ro/node/68149 și descarcă fiecare adresă de PDF necunoscută (numai https://www.mae.ro, și
+  la redirecționări); evidența adreselor văzute, cu motivul respingerii și titlul citit (rapoartele 2 și 3,
+  anexele din afara intervalului urmărit, alte documente), stă în `data/raw/mae/vazute.json`, scrisă sub lacătul
+  `vazute.lock` (și de anunțul de mai jos). Ce nu se poate judeca acum (un răspuns care nu e PDF, o eroare de
+  rețea, un PDF pe care biblioteca nu îl deschide) nu intră în evidență și se reîncearcă; un PDF fără text sau o
+  „Anexa 2” cu titlul necitibil e semnalat ca „neparsabil” la fiecare rulare;
+- păstrează un candidat ca `data/raw/mae/<data ediției>-<sha256>.pdf` (numele nu vine niciodată din adresă);
+- revalidează săptămânal fiecare adresă cu un PDF de ediție din interval (ale edițiilor importate, ale celor din
+  PR-uri, ale reviziilor și ale copiilor, adică același PDF la altă adresă), iar candidații unei ediții fără
+  referință (nici importată, nici într-un PR cu SHA-256 cunoscut) la fiecare rulare, înainte de import, ca să se
+  importe ce dă adresa acum; o ediție cu o adresă care nu s-a putut revalida nu se importă în acea rulare (cod
+  nenul). Cererea e condiționată (ETag/Last-Modified), altfel se compară SHA-256. Un conținut nou se citește din
+  nou, deci o adresă care trece la altă ediție e atribuită acesteia. Evidența ține, pentru fiecare adresă,
+  SHA-256-ul conținutului de acum, scris mereu împreună cu validatorii răspunsului care l-a dat, și numai dacă
+  altă rulare (anunțul, de pildă) n-a scris aceeași adresă între timp; un candidat neconfirmat în rulare nu se
+  importă în ea. O intrare incompletă (din formatul vechi: fără ediție sau fișier) se cere acum, fără validator,
+  ca să se completeze; una cu data revalidării scrisă greșit se cere acum, cu validatorul ei. Un 404 sau 410 la
+  candidatul unei ediții fără referință e definitiv: adresa devine „disparut”, iese dintre candidați și se
+  descarcă din nou numai dacă reapare pe pagină. Un candidat care devine „respins” sau „neparsabil” iese și el
+  dintre candidați și nu mai e întrebat: dacă revine la o anexă, intrarea lui se șterge de mână din
+  `vazute.json`. Adresa unei ediții importate sau din PR care dă acum altceva decât o ediție rămâne o revizie a
+  acelei ediții (motivul spune ce s-a citit, iar `citit` ține starea citită); dacă PR-ul se închide, redevine
+  „respins”/„neparsabil”, nu un candidat, iar dacă ediția își recapătă referința (PR redeschis, merge, reimport
+  de la altă adresă), redevine revizie. Un document care nu e o ediție, citit la o adresă cunoscută a unei
+  ediții fără referință (un candidat, o adresă „disparut” care reapare, o ediție cu PR închis), își ține ziua în
+  `editia` și starea citită în `citit`: când ediția capătă referință, devine și el revizie (se închide cu
+  `ignorate`, ca orice revizie). O ediție blocată de un PR sau de o ramură cu PDF necunoscut (`=-`, de pildă un
+  PR fără rândul „SHA-256: …” în descriere) dă cod nenul la fiecare rulare, până la merge, ștergerea ramurii sau
+  completarea descrierii. O revizie e o adresă al cărei conținut de acum diferă de PDF-ul
+  ediției importate sau din PR: rămâne în `data/raw/mae/revizii/`, nu se importă și e semnalată la fiecare
+  rulare (cod nenul), până când adresa dă iar PDF-ul ediției, ediția e reimportată din revizie (de mână) sau
+  omul pune SHA-256-ul ei în `"ignorate": ["<sha256>"]` la intrarea adresei din `vazute.json` (un PDF ulterior,
+  diferit, e iar semnalat). Dacă PR-ul unei ediții e închis și ramura ștearsă, ediția se reimportă din
+  conținutul de acum al adresei. Două PDF-uri diferite pentru aceeași ediție nouă sunt o ambiguitate: rămân
+  amândouă, niciunul nu se importă; se rezolvă de mână: intrarea adresei greșite din `vazute.json` primește
+  `"stare": "respins"` și un motiv;
+- o cerere se oprește peste limită (5 MB pentru pagina MAE, 50 MB pentru un PDF): adresa e semnalată („PREA
+  MARE”), nu se păstrează și nu se importă, iar rularea iese cu cod nenul. Un PDF păstrat local peste limită
+  (de dinaintea ei) se cere din nou fără validator, deci e măsurat din nou. Un PDF peste limită rămas pe pagină
+  dă cod nenul la fiecare rulare (și e descărcat până la limită și de anunț); ieșirea: o intrare pentru adresa
+  lui în `vazute.json`, cu `"stare": "respins"` și un motiv, face descoperirea să o sară. Pentru adresa unei
+  ediții importate care dă acum peste limită nu există o asemenea închidere: codul rămâne nenul cât serverul o
+  dă așa;
+- importă o ediție nouă din interval, apoi o verifică: A pe starea publicată a site-ului (`versiune.json`, apoi
+  commitul ei de pe `data`, într-un worktree separat; dacă starea nu se poate afla, A e neîncheiată și ediția
+  devine draft), B (PDFium), iar C (recenzenții din `agenti.toml`) numai dacă A și B au trecut; `auto_checked`
+  și `auto_checks` se scriu numai dacă toate trei au trecut;
+- pune fiecare ediție nouă pe ramura `continut/mae-<data ediției>` (`scripts/mae_publica.sh`), cu un commit semnat
+  făcut într-un worktree propriu, și deschide PR-ul; o ediție neverificată merge ca draft, cu avertismentul că
+  nu se integrează așa. Descrierea PR-ului are numai o formă scurtă și inertă a dovezilor (în blocuri de cod,
+  fără ieșirea programelor); diagnosticul complet rămâne local.
+- Edițiile în așteptare nu se reimportă: cele care nu sunt încă pe `main` și au un PR deschis (după SHA-256) sau
+  o ramură `continut/mae-*`. O ramură rămasă fără PR de la o rulare întreruptă (push sau `gh pr create` eșuat) se
+  reia la rularea următoare, dacă e exact commitul scriptului, cu dovezile numite în el; orice altă ramură cu acel
+  nume rămâne neatinsă și e semnalată. Un PR închis fără merge blochează ediția cât ramura lui (același commit)
+  există: ca să fie reimportată, ramura se șterge (local și pe GitHub); ca să continue, PR-ul se redeschide. O ramură locală rămasă
+  după merge e numai amintită (`git curata` o șterge).
+- Commitul ediției numește dovezile numai prin calea relativă din repo și SHA-256-ul PDF-ului („Dovezile:
+  data/review/mae/<data>/<nume>, SHA-256 <sha>”), fără căi absolute sau nume de utilizator.
+- Dovezile, textul PR-ului și o copie a YAML-ului rămân în `data/review/mae/<data ediției>/<momentul>-<pid>-<sha256>/`
+  (privat), câte un director pe verificare, deci nu se pierd și nu se amestecă între rulări.
+- Codul de ieșire e nenul dacă ceva cere atenție (un import sau o verificare eșuate, o revizie, o ambiguitate,
+  o ramură străină, o publicare neterminată); celelalte ediții se procesează oricum.
+- `--dry-run` sare numai peste commit, push și PR: descoperirea, evidența, importul în worktree-ul temporar și
+  verificările A, B, C (cu costul recenzenților) se fac la fel.
+
+`scripts/legislatie_local.sh` face, după ce a salvat (sau a decis că n-are ce salva) și după ce și-a eliberat
+lacătul, o descoperire rapidă, strict informativă: „a apărut ediția MAE din …; rulează scripts/rezumate_local.sh
+--mae”. Termenul (30 de secunde; `MAE_ANUNT_SECUNDE`) cuprinde tot pasul, cu pornirea lui uv; la capăt, procesul
+e oprit cu tot cu copiii lui. Nu importă nimic, iar un eșec dă un avertisment fără să schimbe codul de ieșire.
+Anunțul citește edițiile din `content/mae/` al arborelui de lucru: dacă `main` local e în urmă, poate anunța o
+ediție deja integrată pe GitHub (`git pull` o lămurește).
+
+Uneltele, câte una:
 
 ```sh
 uv run python -m pipeline.mae <adresa PDF-ului>          # importul: content/mae/<data>.yaml, neverificat

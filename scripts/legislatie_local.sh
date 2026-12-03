@@ -53,9 +53,47 @@ git() { command git "$@" 9>&-; }
 work=$(mktemp -d)
 fresh="$work/legislatie_ro.json"
 tree="$work/data"
+# Anunțul MAE, strict informativ: după ce rezultatul portalului a fost salvat (sau scriptul a decis că nu are ce
+# salva), o descoperire rapidă a edițiilor noi ale Anexei 2 (pipeline/mae_auto.py anunta). Nu importă nimic și nu
+# atinge ramura data; orice eșec dă un avertisment pe o linie, iar codul de ieșire al scriptului rămâne cel al
+# căutării în Monitorul Oficial. Rulează după eliberarea lacătului (o a doua pornire a scriptului nu mai e
+# refuzată cât durează anunțul), într-un subshell fără `set -e` și fără rețea pentru uv (--offline: un mediu de
+# refăcut face pasul să eșueze repede). Termenul (MAE_ANUNT_SECUNDE, implicit 30) cuprinde tot pasul, cu
+# pornirea lui uv și a lui Python: la capăt, grupul de procese al anunțului e oprit (`set -m` îi dă grupul lui),
+# iar după ieșirea lui uv orice proces rămas în grup e oprit cu KILL.
+# Python are un termen al lui, cu 5 secunde mai scurt, ca să spună singur ce a rămas nefăcut.
+announce_mae() {
+  (
+    set +e -m
+    cd "$root" || exit 1
+    limit=${MAE_ANUNT_SECUNDE:-30}
+    [[ "$limit" =~ ^[0-9]+$ ]] && [ "$limit" -ge 2 ] || limit=30
+    inner=$((limit > 6 ? limit - 5 : 1))
+    uv run --offline python -m pipeline.mae_auto anunta --content content/mae --raw data/raw/mae \
+      --ledger data/raw/mae/vazute.json --timeout "$inner" < /dev/null &
+    pid=$!
+    ( sleep "$limit"; kill -TERM -- "-$pid"; sleep 2; kill -KILL -- "-$pid" ) < /dev/null > /dev/null 2>&1 &
+    watchdog=$!
+    { wait "$pid"; } 2> /dev/null  # fără raportul de job al lui bash („Terminated”)
+    rc=$?
+    # Ce a mai rămas din grupul anunțului (un copil care ignoră TERM sau care a supraviețuit lui uv) se oprește
+    # oricum, apoi paznicul.
+    kill -KILL -- "-$pid" 2> /dev/null
+    kill -- "-$watchdog" 2> /dev/null
+    if [ "$rc" -ge 128 ]; then
+      echo "avertisment: anunțul MAE a depășit $limit s și a fost oprit; rulează scripts/rezumate_local.sh --mae" >&2
+      exit 0
+    fi
+    exit "$rc"
+  ) 9>&- || echo "avertisment: anunțul MAE nu s-a putut face (mae.ro, PDF-ul sau mediul Python); rulează scripts/rezumate_local.sh --mae" >&2
+}
 cleanup() {
+  local rc=$?
   git worktree remove --force "$tree" 2>/dev/null || true
   rm -rf "$work"
+  exec 9>&-  # lacătul scriptului se eliberează înaintea anunțului
+  if [ "$rc" -eq 0 ]; then announce_mae || true; fi
+  exit "$rc"
 }
 trap cleanup EXIT
 

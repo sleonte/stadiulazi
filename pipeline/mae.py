@@ -83,6 +83,8 @@ class RegisterCheck(BaseModel):
     passed: bool
     register_day: date  # ziua datelor din registru folosite; trebuie să fie cel puțin data ediției
     data_commit: str = ""  # commitul de pe ramura data din care vin datele, când se știe
+    data_run: int | None = None  # rularea zilnică ale cărei date sunt publicate (versiune.json)
+    archive: str = ""  # SHA-256-ul arhivei brute a acelei rulări
 
 
 class ReadingCheck(BaseModel):
