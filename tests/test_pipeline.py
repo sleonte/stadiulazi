@@ -4028,7 +4028,7 @@ def test_validity_band_renders_near_and_same_day(raw):
 def test_search_engines_get_a_sitemap_and_one_address_per_page(raw, statuses, tmp_path, monkeypatch):
     """Pentru indexare: fiecare pagină (index.html) are un singur canonical, spre adresa ei din SITE_URL, și este în
     sitemap.xml; planșele de imagine au noindex și lipsesc din sitemap; 404.html nu primește canonical; robots.txt
-    arată sitemap-ul. Adresele de previzualizare (stadiulazi.pages.dev) trimit astfel la stadiulazi.ro."""
+    arată sitemap-ul și Content Signals. Adresele de previzualizare (stadiulazi.pages.dev) trimit astfel la stadiulazi.ro."""
     from xml.etree import ElementTree
 
     from pipeline import run
@@ -4064,8 +4064,10 @@ def test_search_engines_get_a_sitemap_and_one_address_per_page(raw, statuses, tm
             assert canonical == [] and html.count('<meta name="robots" content="noindex">') == 1, page
     assert len(listed) == sum(p.name == "index.html" for p in pages)
 
-    assert (site / "robots.txt").read_text().splitlines()[-1] == "Sitemap: https://stadiulazi.ro/sitemap.xml"
-    assert "Disallow" not in (site / "robots.txt").read_text()
+    robots = (site / "robots.txt").read_text()
+    assert robots.splitlines()[-1] == "Sitemap: https://stadiulazi.ro/sitemap.xml"
+    assert "Disallow" not in robots
+    assert robots.splitlines()[:3] == ["User-agent: *", "Content-Signal: search=yes, ai-input=yes, ai-train=yes", "Allow: /"]
 
 
 def test_structured_data(raw, statuses, tmp_path, monkeypatch):

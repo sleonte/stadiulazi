@@ -2140,9 +2140,13 @@ def build_site(
 # - sitemap.xml le listează pe toate paginile, fără <lastmod>: antetul fiecărei pagini se schimbă zilnic (ediția),
 #   deci o dată comună n-ar spune nimic despre conținut, iar Google ignoră datele care nu deosebesc paginile.
 # - Adresele se escapează în HTML și în XML: un „&” în SITE_URL ar strica altfel sitemap-ul sau canonicalul.
-# - robots.txt doar arată sitemap-ul. Cloudflare își adaugă în față comentariile lui („content signals”).
+# - robots.txt permite tot, arată sitemap-ul și declară Content Signals (contentsignals.org): căutare, folosirea în
+#   răspunsurile asistenților AI și antrenarea sunt toate permise, în spiritul licenței CC BY 4.0 a datelor. Sunt
+#   preferințe declarate, nu blocaje. robots.txt gestionat de Cloudflare trebuie să rămână oprit: altfel își adaugă
+#   în față propriul bloc, cu alte semnale (de regulă ai-train=no).
 
 NOINDEX = '<meta name="robots" content="noindex">'
+CONTENT_SIGNAL = "Content-Signal: search=yes, ai-input=yes, ai-train=yes"
 
 
 def page_url(site: Path, page: Path) -> str:
@@ -2175,7 +2179,7 @@ def write_indexing(site: Path) -> list[str]:
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"{entries}</urlset>\n")
-    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+    (site / "robots.txt").write_text(f"User-agent: *\n{CONTENT_SIGNAL}\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     return urls
 
 
