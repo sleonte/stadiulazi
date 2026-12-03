@@ -7,6 +7,12 @@
 # prompt = "arg", ca ultim argument), iar răspunsul (un obiect JSON) se citește de pe stdout. Comenzile pornesc într-un folder temporar gol, nu în
 # repo. `uv run python -m pipeline.summarize --check` trimite fiecăruia o cerere de probă: rulează-l după
 # orice schimbare de aici.
+#
+# Recenzenții (nu și scriitorul) verifică și edițiile MAE (pipeline/mae_recenzie.py): acolo transcriu orb
+# rândurile anexei din imagini, iar comenzile de mai jos primesc în plus izolarea (claude: --restricted, numai
+# Read, fără MCP; codex: imaginile atașate, fără configurația utilizatorului, fără shell și fără unelte) și
+# pornesc într-un folder temporar care are numai imaginile rândului. Numai claude și `codex exec` sunt
+# acceptați acolo; după o schimbare, rulează și `uv run python -m pipeline.mae_recenzie --check-images`.
 
 [writer]
 name = "Opus 5.5"
