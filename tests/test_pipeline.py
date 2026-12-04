@@ -4537,3 +4537,50 @@ def test_too_many_directives_without_cellar_metadata_stop_the_run():
     raws = {f"3202{i}L000{i}": {"cellar_directive": _sparql([])} for i in range(run.MAX_WITHOUT_METADATA + 1)}
     with pytest.raises(ValueError, match="fără metadate în Cellar"):
         run.drop_without_cellar_metadata(raws)
+
+
+def test_check_schedule_comes_from_the_dispatcher(tmp_path):
+    """Programul verificărilor din antet (D-014) se citește din worker/dispecer.mjs; o formă necunoscută sau un
+    program care nu e o serie din 30 în 30 de minute oprește construirea, în loc să publice alt program."""
+    s = build.check_schedule()
+    assert (s["first"], s["last"], s["step"], s["starts"]) == (11 * 60 + 47, 19 * 60 + 47, 30, 3)
+    assert s["text"] == ("Verificări automate zilnice la fiecare 30 de minute, între 13:47 și 21:47 iarna "
+                         "și între 14:47 și 22:47 vara (ora României).")
+    bad = tmp_path / "dispecer.mjs"
+    bad.write_text("export const FIRST_MINUTE = 707;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\n")
+    with pytest.raises(ValueError, match="FIRST_MINUTE"):
+        build.check_schedule(bad)
+    bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 50;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 60 * 60 * 1000;\n")
+    with pytest.raises(ValueError, match="serie"):
+        build.check_schedule(bad)
+    bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 30 * 60 * 1000;\n")
+    with pytest.raises(ValueError, match="PAUSE_MS"):
+        build.check_schedule(bad)
+
+
+def test_every_page_carries_the_update_status(raw, statuses, tmp_path, monkeypatch):
+    """Fiecare pagină cu antet are banda stării actualizării (D-014): ediția, programul din dispecer, textul static
+    pentru cititorii fără JavaScript, legătura spre „Când ceva nu merge” și scriptul static/stare.js."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+    s = build.check_schedule()
+    pages = [p for p in sorted(site.rglob("*.html")) if '<header class="masthead shell' in p.read_text()]
+    assert len(pages) >= 8
+    for page in pages:
+        html = page.read_text()
+        band = re.search(r'<div class="update-status" data-update-status ([^>]*)>\s*<p class="update-schedule">([^<]*)</p>', html)
+        assert band, page
+        attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', band[1]))
+        assert attrs["edition"] == report.retrieved.isoformat(), page
+        assert (int(attrs["first"]), int(attrs["last"]), int(attrs["step"]), int(attrs["grace"])) == (s["first"], s["last"], s["step"], s["grace"])
+        assert attrs["href"].endswith("cum-se-actualizeaza/#cand-ceva-nu-merge"), page
+        assert band[2] == s["text"]
+        assert "data-update-note hidden" in html and "static/stare.js?v=" in html, page
+    update = (site / "cum-se-actualizeaza" / "index.html").read_text()
+    assert 'id="cand-ceva-nu-merge"' in update and "13:47 ora României (14:47 pe ora de vară)" in update

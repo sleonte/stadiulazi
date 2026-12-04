@@ -38,6 +38,52 @@ SITE_DESCRIPTOR = "Directive și proceduri UE, stat cu stat"
 # numele ca text, ca desenul să nu spună un nume pe care site-ul nu îl mai poartă.
 LOGO_NAME = "Stadiu la zi"
 
+# Programul verificărilor automate ale zilei (D-014): îl citește antetul fiecărei pagini, ca un script mic
+# (static/stare.js) să spună cititorului dacă datele zilei au apărut și când e următoarea verificare. Orele le
+# ține dispecerul (worker/dispecer.mjs, FIRST_MINUTE și LAST_MINUTE, în UTC); cronul lui verifică la :17 și :47,
+# deci din 30 în 30 de minute. Se citesc de acolo, ca site-ul să nu poată spune alt program decât cel care rulează.
+DISPATCHER = ROOT / "worker" / "dispecer.mjs"
+CHECK_STEP = 30  # minute între două verificări
+# Cât se mai așteaptă după ultima verificare până când pagina spune că datele zilei nu au fost publicate: o
+# actualizare pornită la ultima verificare durează de obicei 15-50 de minute.
+CHECK_GRACE = 60
+
+
+def check_schedule(source: Path = DISPATCHER) -> dict:
+    """Prima și ultima verificare a zilei (minute UTC de la miezul nopții), câte porniri automate are o zi și
+    textul static al programului,
+    în ora României (UTC+2 iarna, UTC+3 vara), pentru cititorii fără JavaScript."""
+    text = source.read_text()
+    minutes = {}
+    for name in ("FIRST_MINUTE", "LAST_MINUTE"):
+        m = re.search(rf"^export const {name} = (\d+) \* 60 \+ (\d+);$", text, re.M)
+        if not m:
+            raise ValueError(f"{source.name}: nu găsesc {name} în forma „H * 60 + M”")
+        minutes[name] = int(m[1]) * 60 + int(m[2])
+    first, last = minutes["FIRST_MINUTE"], minutes["LAST_MINUTE"]
+    limit = re.search(r"^export const START_LIMIT = (\d+);$", text, re.M)
+    if not limit:
+        raise ValueError(f"{source.name}: nu găsesc START_LIMIT")
+    # „la cel puțin o oră una de alta” (templates/cum-se-actualizeaza.html) e scris pentru această pauză
+    if not re.search(r"^export const PAUSE_MS = 60 \* 60 \* 1000;$", text, re.M):
+        raise ValueError(f"{source.name}: PAUSE_MS nu mai e o oră; schimbă și textul paginii „Cum se actualizează”")
+    if not 0 <= first <= last < 24 * 60 or (last - first) % CHECK_STEP:
+        raise ValueError(f"{source.name}: programul {first}-{last} nu e o serie de verificări din {CHECK_STEP} în {CHECK_STEP} de minute")
+
+    def hhmm(minute: int) -> str:
+        minute %= 24 * 60
+        return f"{minute // 60:02d}:{minute % 60:02d}"
+
+    winter = f"între {hhmm(first + 120)} și {hhmm(last + 120)} iarna"
+    summer = f"între {hhmm(first + 180)} și {hhmm(last + 180)} vara"
+    return {
+        "first": first, "last": last, "step": CHECK_STEP, "grace": CHECK_GRACE, "starts": int(limit[1]),
+        "text": f"Verificări automate zilnice la fiecare {CHECK_STEP} de minute, {winter} și {summer} (ora României).",
+        "winter_first": hhmm(first + 120), "summer_first": hhmm(first + 180),
+        "winter_last": hhmm(last + 120), "summer_last": hhmm(last + 180),
+    }
+
+
 MONTHS_RO = [
     "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
     "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie",
@@ -1616,6 +1662,7 @@ def _env() -> Environment:
     env.globals["regs"] = None  # build_site îl setează când există pagini de regulament
     env.globals["state_page"] = False
     env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
+    env.globals["checks"] = check_schedule()
     env.filters["site_address"] = site_address
     env.filters["directive_title"] = directive_title
     env.filters["ld_json"] = ld_json

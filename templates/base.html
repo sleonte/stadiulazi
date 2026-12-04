@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="{{ root }}static/style.css?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}static/buletin.css?v={{ v }}">
 <script src="{{ root }}static/js.js?v={{ v }}"></script>
+<script src="{{ root }}static/stare.js?v={{ v }}" defer></script>
 {% block head %}{% endblock %}
 {% if ld | default(none) %}<script type="application/ld+json">{{ ld | ld_json(self.title(), self.description()) }}</script>
 {% endif %}</head>
@@ -32,7 +33,7 @@
       <p class="descriptor">{{ site_descriptor }}</p>
     </div>
     <div class="masthead-issue">
-      {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date">{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span></p>{% endif %}
+      {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date">{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span> <span class="issue-note" data-update-note hidden></span></p>{% endif %}
       <details class="theme-picker" data-theme-picker>
         <summary class="theme-trigger" aria-labelledby="tema-control" title="Alege tema">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -55,6 +56,13 @@
       </details>
     </div>
   </div>
+  {# Starea actualizării zilnice (D-014, varianta A). Fără script: programul verificărilor. Cu script
+     (static/stare.js): o notă sub ediție când datele zilei sunt la zi, sau banda de mai jos când lipsesc. #}
+  {% if edition %}
+  <div class="update-status" data-update-status data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}" data-href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge">
+    <p class="update-schedule">{{ checks.text }}</p>
+  </div>
+  {% endif %}
   {% if is_home %}
   <nav class="primary-nav" aria-label="Navigare principală">
     <div class="nav-links">

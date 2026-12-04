@@ -134,4 +134,11 @@
       back.href = from.pathname + from.search + "#inapoi" + (din && /^[a-z]+$/.test(din) ? "-" + din : "");
     } catch (e) { /* adresă de proveniență ilizibilă: legătura rămâne cum este */ }
   });
+
+  // Starea actualizării din antet (D-014): CSS-ul ascunde banda sub .js până când static/stare.js o completează.
+  // Dacă stare.js nu s-a încărcat sau a eșuat, banda își arată programul static.
+  window.addEventListener("load", function () {
+    var band = document.querySelector("[data-update-status]");
+    if (band && !band.hasAttribute("data-done")) band.classList.add("is-shown");
+  });
 })();
