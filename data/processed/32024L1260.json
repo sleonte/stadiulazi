@@ -50,12 +50,12 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      },
      {
       "label": "EUR-Lex, textul directivei 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      }
     ]
    }
@@ -72,7 +72,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      }
     ]
    },
@@ -83,7 +83,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      }
     ]
    },
@@ -94,7 +94,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      }
     ]
    },
@@ -105,7 +105,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1260",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-      "retrieved": "2026-12-03"
+      "retrieved": "2026-12-04"
      }
     ]
    }
@@ -114,16 +114,16 @@
    {
     "label": "EUR-Lex, textul directivei 32024L1260",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1260",
-    "retrieved": "2026-12-03"
+    "retrieved": "2026-12-04"
    },
    {
     "label": "EUR-Lex, informații despre document 32024L1260",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1260",
-    "retrieved": "2026-12-03"
+    "retrieved": "2026-12-04"
    }
   ]
  },
- "retrieved": "2026-12-03",
+ "retrieved": "2026-12-04",
  "statuses": [
   {
    "country": "AT",
@@ -132,9 +132,46 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
-   "measures": [],
-   "measures_after_directive": 0,
+   "days_from_deadline": 11,
+   "measures": [
+    {
+     "country": "AT",
+     "celex": "72024L1260AUT_202609007",
+     "title": "Bundesgesetz zur Durchführung der Europäischen Staatsanwaltschaft (Europäische Staatsanwaltschafts-Durchführungsgesetz – EUStA-DG)",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. I Nr. 94/2021 idF BGBl. I Nr. 65/2025",
+     "notified": "2026-11-27",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "I 94/2021 idF I 65/2025",
+     "journal_date": "2021-05-28",
+     "journal_pages": null
+    },
+    {
+     "country": "AT",
+     "celex": "72024L1260AUT_202609207",
+     "title": "Erlass des Bundeskriminalamts (BMI), GZ 2026-0.954.872",
+     "act_type": "Verwaltungsmassnahmen",
+     "local_id": "GZ 2026-0.954.872",
+     "notified": "2026-12-01",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "GZ 2026-0.954.872",
+     "journal_date": "2026-11-24",
+     "journal_pages": null
+    },
+    {
+     "country": "AT",
+     "celex": "72024L1260AUT_202609226",
+     "title": "Bundesgesetz, mit dem ein Bundesgesetz über die Einrichtung eines Registers der wirtschaftlichen Eigentümer von Gesellschaften, anderen juristischen Personen und Trusts (Wirtschaftliche Eigentümer Registergesetz – WiEReG)",
+     "act_type": "Bundesgesetz",
+     "local_id": "BGBl. I Nr. 136/2017 idF BGBl. I Nr. 151/2024",
+     "notified": "2026-12-02",
+     "journal": "Bundesgesetzblatt für die Republik Österreich ( BGBl. )",
+     "journal_number": "I 136/2017 idF I 151/2024",
+     "journal_date": "2017-09-15",
+     "journal_pages": null
+    }
+   ],
+   "measures_after_directive": 1,
    "measures_undated": 0,
    "cases": [],
    "national_acts": [],
@@ -142,12 +179,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -158,7 +195,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -168,12 +205,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -184,7 +221,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -194,12 +231,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -210,7 +247,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -220,12 +257,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -236,32 +273,8 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_26292",
-     "title": "Zákon č. 99/1963 Sb., občanský soudní řád",
-     "act_type": "Zákon",
-     "local_id": "99/1963",
-     "notified": "2004-01-15",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "1963-12-04",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_26294",
-     "title": "Zákon č. 30/2000 Sb., kterým se mění zákon č. 99/1963 Sb., občanský soudní řád, ve znění pozdějších předpisů, a některé další zákony",
-     "act_type": "Zákon",
-     "local_id": "30/2000",
-     "notified": "2004-01-15",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "2000-02-23",
-     "journal_pages": null
-    },
     {
      "country": "CZ",
      "celex": "72024L1260CZE_26316",
@@ -392,30 +405,6 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2006-03-08",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_129582",
-     "title": "Zákon č. 413/2005 Sb., o změně zákonů v souvislosti s přijetím zákona o ochraně utajovaných informací a o bezpečnostní způsobilosti",
-     "act_type": "Zákon",
-     "local_id": "413/2005",
-     "notified": "2006-03-17",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "2005-10-18",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_132324",
-     "title": "Zákon č. 238/1995 Sb., kterým se mění a doplňuje zákon č. 99/1963 Sb., občanský soudní řád, ve znění pozdějších předpisů, a zákon České národní rady č. 114/1988 Sb., o působnosti orgánů České socialistické republiky v sociálním zabezpečení, ve znění pozdějších předpisů",
-     "act_type": "Zákon",
-     "local_id": "238/1995",
-     "notified": "2006-06-07",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "1995-10-26",
      "journal_pages": null
     },
     {
@@ -696,18 +685,6 @@
     },
     {
      "country": "CZ",
-     "celex": "72024L1260CZE_202882",
-     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
-     "act_type": "Zákon",
-     "local_id": "89/2012",
-     "notified": "2013-04-05",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "2012-03-22",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
      "celex": "72024L1260CZE_202883",
      "title": "Zákon č. 193/2012 Sb., kterým se mění zákon č. 141/1961 Sb., o trestním řízení soudním (trestní řád), ve znění pozdějších předpisů, a některé další zákony",
      "act_type": "Zákon",
@@ -776,18 +753,6 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2005-10-01",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_211450",
-     "title": "Zákon č. 303/2013 Sb., kterým se mění některé zákony v souvislosti s přijetím rekodifikace soukromého práva",
-     "act_type": "Zákon",
-     "local_id": "303/2013",
-     "notified": "2013-12-13",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "2013-09-30",
      "journal_pages": null
     },
     {
@@ -1016,18 +981,6 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2017-09-19",
-     "journal_pages": null
-    },
-    {
-     "country": "CZ",
-     "celex": "72024L1260CZE_272327",
-     "title": "Zákon č. 110/2019 Sb., o zpracování osobních údajů",
-     "act_type": "Zákon",
-     "local_id": "110/2019",
-     "notified": "2019-04-30",
-     "journal": "Sbirka Zakonu CR",
-     "journal_number": null,
-     "journal_date": "2019-04-24",
      "journal_pages": null
     },
     {
@@ -1315,12 +1268,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1331,7 +1284,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1341,12 +1294,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1357,7 +1310,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1367,12 +1320,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1383,7 +1336,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1393,12 +1346,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1409,7 +1362,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1419,12 +1372,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1435,7 +1388,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1445,12 +1398,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1461,7 +1414,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1471,12 +1424,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1487,7 +1440,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1497,12 +1450,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1513,7 +1466,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1523,12 +1476,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1539,7 +1492,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1549,12 +1502,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1565,7 +1518,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1575,12 +1528,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1591,7 +1544,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1601,12 +1554,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1617,7 +1570,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1627,12 +1580,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1643,8 +1596,21 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
-   "measures": [],
+   "days_from_deadline": 11,
+   "measures": [
+    {
+     "country": "LU",
+     "celex": "72024L1260LUX_202609121",
+     "title": "Version consolidée applicable au 24/07/2023 : Loi du 22 juin 2022 sur la gestion et le recouvrement\ndes avoirs saisis ou confisqués et modifiant :\n1° le Code pénal ;\n2° le Code de procédure pénale ;\n3° la loi modifiée du 5-15 septembre 1807 sur le privilège établi au profit du Trésor public pour le\nremboursement des frais de justice en matière criminelle, correctionnelle et de police ;\n4° la loi modifiée du 7 mars 1980 sur l’organisation judiciaire ;\n5° la loi modifiée du 19 décembre 2008 ayant pour objet la coopération interadministrative et Judiciaire\net le renforcement des moyens de l’Administration des contributions directes, de l’Administration\nde l’enregistrement et des domaines et de l’Administration des douanes et accises et portant\nmodification de\n- la loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée ;\n- la loi générale des impôts (« Abgabenordnung ») ;\n- la loi modifiée du 17 avril 1964 portant réorganisation de l’Administration des contributions\ndirectes ;\n- la loi modifiée du 20 mars 1970 portant réorganisation de l’Administration de l’enregistrement\net des domaines ;\n- la loi modifiée du 27 novembre 1933 concernant le recouvrement des contributions directes et\ndes cotisations d’assurance sociale ;\n6° la loi modifiée du 25 mars 2020 instituant un système électronique central de recherche de données\nconcernant des comptes de paiement et des comptes bancaires identifiés par un numéro IBAN et ...",
+     "act_type": "Loi",
+     "local_id": null,
+     "notified": "2026-11-27",
+     "journal": "Journal officiel du Grand-Duché de Luxembourg – Mémorial A",
+     "journal_number": null,
+     "journal_date": "2022-06-22",
+     "journal_pages": null
+    }
+   ],
    "measures_after_directive": 0,
    "measures_undated": 0,
    "cases": [],
@@ -1653,12 +1619,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1669,7 +1635,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1679,12 +1645,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1695,7 +1661,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1705,12 +1671,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1721,7 +1687,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1731,12 +1697,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1747,7 +1713,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1757,12 +1723,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1773,7 +1739,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [
     {
      "country": "PT",
@@ -1832,12 +1798,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1848,7 +1814,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [
     {
      "country": "RO",
@@ -1967,12 +1933,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -1983,7 +1949,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1993,12 +1959,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -2009,7 +1975,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2019,12 +1985,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   },
@@ -2035,7 +2001,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 10,
+   "days_from_deadline": 11,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2045,12 +2011,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1260)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1260)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1260",
-     "retrieved": "2026-12-03"
+     "retrieved": "2026-12-04"
     }
    ]
   }
