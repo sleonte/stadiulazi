@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import markdown, open_data, romania, texts
+from . import markdown, open_data, personal, romania, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
@@ -2064,13 +2064,14 @@ def build_site(
     (SITE / ".well-known" / "security.txt").write_text(SECURITY_TXT.format(expires=date.today() + timedelta(days=180)))
 
     template = env.get_template("directive.html")
-    paragraphs = romania.load()
+    paragraphs, for_you = romania.load(), personal.load()
     for report in reports:
         validate_links(report, glossary)
         page = SITE / "directiva" / report.directive.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
-            root="../../", romania=ro_paragraph(report, "directive", paragraphs), ld=directive_ld(report),
+            root="../../", romania=ro_paragraph(report, "directive", paragraphs),
+            personal=personal_section(report, "directive", for_you), ld=directive_ld(report),
             **_context(report, glossary, areas))))
         write_open_data(report, SITE / "date")
     write_register_data(reports, SITE / "date")
@@ -2464,7 +2465,6 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "min_reg_share": round(MIN_REGULATIONS_SHARE * 100),
         "reg_texts_per_run": REG_TEXTS_PER_RUN,
         "retry_days": texts.RETRY_UNAVAILABLE_DAYS,
-        "ro_max_words": romania.MAX_WORDS,  # paragraful „Ce înseamnă pentru România” (pipeline/romania.py)
         "sources": {
             "registers": registers,
             "glossary": list(seen.values()),
@@ -2985,17 +2985,25 @@ def ro_paragraph(report: DirectiveReport | RegulationReport, kind: str, paragrap
     return romania.current(act.celex, kind, report.model_dump(mode="json"), paragraphs)
 
 
+def personal_section(report: DirectiveReport | RegulationReport, kind: str, entries: dict[str, dict]) -> dict | None:
+    """Secțiunea „Ce înseamnă pentru tine” (content/personal.yaml), numai lângă rezumatul din care a fost scrisă."""
+    act = report.directive if kind == "directive" else report.regulation
+    summary = act.summary.model_dump(mode="json") if act.summary else None
+    return personal.current(act.celex, summary, entries)
+
+
 def write_regulations(env: Environment, regulations: list[RegulationReport], areas: dict[str, str], retrieved: date,
                       glossary: Glossary) -> None:
     template = env.get_template("regulament.html")
     card = env.get_template("infografic-regulament.html")
-    paragraphs = romania.load()
+    paragraphs, for_you = romania.load(), personal.load()
     for report in regulations:
         validate_regulation_links(report)
         page = SITE / "regulament" / report.regulation.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
-            root="../../", romania=ro_paragraph(report, "regulation", paragraphs), stage_notes=glossary.regulation_stages,
+            root="../../", romania=ro_paragraph(report, "regulation", paragraphs),
+            personal=personal_section(report, "regulation", for_you), stage_notes=glossary.regulation_stages,
             ld=regulation_ld(report),
             **regulation_context(report, areas))))
         (page / "infografic.html").write_text(card.render(root="../../", **regulation_card_context(report, areas)))

@@ -162,13 +162,15 @@ def test_eurlex_link_format():
     assert not build.EURLEX_URL.match("https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=32023L2225")
 
 
-def test_summary_must_have_two_or_three_sentences():
+def test_summary_must_have_two_to_five_sentences():
+    # cel mult 5 fraze (2026-12-04), mai puține când actul nu are atât de spus
     src = [{"label": "x", "url": "https://example.org", "retrieved": DAY}]
     Summary(text="Prima frază. A doua frază.", checked=DAY, sources=src)
-    with pytest.raises(ValidationError, match="2-3 fraze"):
+    Summary(text="Unu. Doi. Trei. Patru. Cinci.", checked=DAY, sources=src)
+    with pytest.raises(ValidationError, match="2-5 fraze"):
         Summary(text="O singură frază despre 100.000 de euro.", checked=DAY, sources=src)
-    with pytest.raises(ValidationError, match="2-3 fraze"):
-        Summary(text="Unu. Doi. Trei. Patru.", checked=DAY, sources=src)
+    with pytest.raises(ValidationError, match="2-5 fraze"):
+        Summary(text="Unu. Doi. Trei. Patru. Cinci. Șase.", checked=DAY, sources=src)
 
 
 def test_a_summary_in_directives_yaml_fails(raw):
@@ -208,11 +210,12 @@ def test_a_labelled_date_cannot_become_the_main_deadline(raw, monkeypatch):
 
 
 def test_ccd2_summary_is_read_by_a_person_and_its_main_deadline_is_the_default(raw):
-    """Rezumatul CCD2, mutat din content/directives.yaml la 2026-12-04, rămâne cel citit de un om, cu aceeași
-    sursă și aceeași zi; termenul principal implicit este cel pe care îl fixa intrarea de mână."""
+    """Rezumatul CCD2, mutat din content/directives.yaml la 2026-12-04 și rescris în aceeași zi la persoana a treia
+    (textul nou, verificat de modele, citit și aprobat de proprietar), rămâne citit de un om, cu aceeași sursă;
+    termenul principal implicit este cel pe care îl fixa intrarea de mână."""
     human = content.load_auto_summaries(CONTENT / "summaries.yaml")["32023L2225"]
     assert human.reviewed == "human" and human.basis == "sinteza" and not human.reviewers
-    assert human.checked == date(2026, 11, 12) and [(s.label, str(s.url)) for s in human.sources] == [
+    assert human.checked == date(2026, 12, 4) and [(s.label, str(s.url)) for s in human.sources] == [
         ("EUR-Lex, sinteza oficială a Directivei (UE) 2023/2225",
          "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225")]
     assert "main_deadline" not in ENTRY and "summary" not in ENTRY
@@ -3810,10 +3813,12 @@ def test_romania_paragraph_on_page_only_while_facts_match(raw):
 
 def test_romania_paragraph_shape_checked_on_render(raw):
     report = _ro_report(raw)
-    words = lambda n: " ".join(["cuvânt"] * (n - 3)) + ". Încă trei cuvinte."  # noqa: E731
-    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, words(79)))
-    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, words(80))) is None
-    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, "Una. Două. Trei. Patru.")) is None
+    # fără limită de cuvinte (de la 2026-12-04), 2-5 fraze
+    long = " ".join(["cuvânt"] * 200) + ". Încă trei cuvinte."
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, long))
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, "Una. Două. Trei. Patru. Cinci."))
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, "Una. Două. Trei. Patru. Cinci. Șase.")) is None
+    assert build.ro_paragraph(report, "regulation", _ro_paragraphs(report, "Una singură.")) is None
     # „nr.” și „art.” nu încheie o frază
     assert build.ro_paragraph(report, "regulation", _ro_paragraphs(
         report, "România a comunicat Legea nr. 72/2013. Comisia citează art. 5 alin. (2). Atât."))

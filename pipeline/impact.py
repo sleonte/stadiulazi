@@ -177,7 +177,7 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
     if notes := glossary_notes(kind, ro):
         out.append(notes)
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
-                  reviewer="impact_recenzent.md", max_words=romania.MAX_WORDS)
+                  reviewer="impact_recenzent.md")
 
 
 def act_of(celex: str, data: Path) -> Act:

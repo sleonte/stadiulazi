@@ -16,11 +16,10 @@ from pathlib import Path
 
 import yaml
 
-from .models import sentence_count
+from .models import sentences_ok
 
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 FILE = CONTENT / "romania.yaml"
-MAX_WORDS = 79  # regula aprobată: sub 80 de cuvinte; verificată la scriere și la randare
 
 
 def act_of(kind: str, d: dict) -> dict:
@@ -163,7 +162,7 @@ def load(path: Path = FILE) -> dict[str, dict]:
 
 def well_formed(text: str) -> bool:
     """Forma cerută și la randare, nu doar la scriere: un paragraf editat de mână peste limite nu apare."""
-    return len(text.split()) <= MAX_WORDS and 2 <= sentence_count(text) <= 3
+    return sentences_ok(text)
 
 
 def current(celex: str, kind: str, d: dict, paragraphs: dict[str, dict]) -> dict | None:

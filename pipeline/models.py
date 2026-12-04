@@ -199,6 +199,16 @@ SENTENCE_MARK = re.compile(r"[.!?…][\"”»)]*")
 OPENING = re.compile(r"\s+[„\"«(–—-]*\s*")
 
 
+# Lungimea textelor scrise de modele (rezumatele, „Ce înseamnă pentru România”, „Ce înseamnă pentru tine”), în fraze, nu în
+# cuvinte (decizia proprietarului din 2026-12-04): cel mult 5 fraze, mai puține când actul nu are atât de spus; nimic
+# adăugat ca să umple. Verificat la scriere (summarize.shape_problem) și la afișare.
+SENTENCES = (2, 5)
+
+
+def sentences_ok(text: str) -> bool:
+    return SENTENCES[0] <= sentence_count(text) <= SENTENCES[1]
+
+
 def sentence_count(text: str) -> int:
     """Frazele unui text: un semn de sfârșit urmat de sfârșitul textului sau, după spațiu, de o frază nouă (literă
     mare, cifră sau un nume ca „eCall”). Literă mică după punct („S.A. depune”, „O.U.G. nr. 5”) nu începe frază."""
@@ -241,10 +251,10 @@ class Summary(Explainer):
 
     @field_validator("text")
     @classmethod
-    def two_or_three_sentences(cls, v: str) -> str:
-        n = sentence_count(v)
-        if not 2 <= n <= 3:
-            raise ValueError(f"un rezumat are 2-3 fraze, acesta are {n}")
+    def sentence_bounds(cls, v: str) -> str:
+        if not sentences_ok(v):
+            lo, hi = SENTENCES
+            raise ValueError(f"textul are {lo}-{hi} fraze, acesta are {sentence_count(v)}")
         return v
 
 

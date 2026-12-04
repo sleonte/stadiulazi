@@ -11,8 +11,8 @@ import yaml
 from pipeline import content, summarize
 from pipeline.summarize import Act, Agent, Source
 
-GOOD = "Stabilește reguli comune pentru un lucru. Statele trebuie să facă un alt lucru. Firmele pot cere o derogare."
-WRONG = "Stabilește reguli comune pentru orice lucru. Statele trebuie să facă un alt lucru. Firmele pot cere o derogare."
+GOOD = "Stabilește reguli comune pentru un lucru. Statele trebuie să facă un alt lucru. Firmele pot cere o derogare. Comisia verifică."
+WRONG = "Stabilește reguli comune pentru orice lucru. Statele trebuie să facă un alt lucru. Firmele pot cere o derogare. Comisia verifică."
 ACT = Act("32026R2376", "regulation", "Regulamentul (UE) 2026/2376", "Regulamentul (UE) 2026/2376 privind ceva")
 SRC = Source("text", "Articolul 1. Prezentul regulament stabilește reguli comune pentru un lucru.", "EUR-Lex, textul X",
              "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2376")
@@ -207,10 +207,12 @@ def test_a_summary_read_by_a_person_is_marked_human(tmp_path):
         content.load_auto_summaries(path)
 
 
-def test_shape_problem_word_limit():
-    text = "Prima propoziție are câteva cuvinte. A doua propoziție are și ea câteva cuvinte."
-    assert summarize.shape_problem(text) is None and summarize.shape_problem(text, 79) is None
-    assert "limita este 5" in summarize.shape_problem(text, 5)
+def test_shape_problem_two_to_five_sentences_no_word_limit():
+    assert summarize.shape_problem("Prima frază. A doua frază.") is None
+    assert summarize.shape_problem("Unu. Doi. Trei. Patru. Cinci.") is None
+    assert summarize.shape_problem(" ".join(["cuvânt"] * 200) + ". Gata.") is None
+    assert "2-5 fraze" in summarize.shape_problem("Unu. Doi. Trei. Patru. Cinci. Șase.")
+    assert "2-5 fraze" in summarize.shape_problem("O singură frază.")
 
 def test_one_active_reviewer_stops_before_any_summary_is_written(tmp_path):
     # content.load_auto_summaries respinge un rezumat automat cu un singur recenzent; generatorul se oprește înainte.

@@ -198,16 +198,19 @@
   - GPT-6.2 Astra
   fingerprint: 'fe3f2c6d5c5bf98f'
 - celex: 32012L0018
-  text: 'Directiva urmărește controlul pericolelor de accidente majore cu substanțe periculoase: România trebuie să se asigure
-    că firmele care lucrează cu ele peste anumite cantități au plan de urgență intern. Termenul pentru legile naționale era
-    31 mai 2015, iar România a comunicat Comisiei, între altele, Legea nr.59/2016. Pe 11 martie 2026, Comisia a trimis o scrisoare
-    de punere în întârziere într-o procedură împotriva României pentru transpunere neconformă, adică Comisia consideră că
-    legile nu transpun corect directiva.'
-  checked: '2026-12-01'
+  text: Directiva urmărește controlul pericolelor de accidente majore cu substanțe periculoase, mai ales chimice, în unitățile
+    industriale care folosesc sau depozitează astfel de substanțe. România trebuia să o transpună până la 31 mai 2015, adică
+    să adopte propriile legi care pun în practică regulile ei și să le comunice Comisiei Europene. La 11 martie 2026, Comisia
+    a trimis României o scrisoare de punere în întârziere, adică o scrisoare oficială, într-o procedură împotriva României
+    pentru transpunere neconformă. Asta înseamnă că legile au fost comunicate, dar Comisia consideră că nu transpun directiva
+    complet sau corect. România a comunicat Comisiei Hotărârea de Guvern nr. 1033 din 2013 și Legea nr. 59/2016, iar la 9
+    aprilie 2026 a mai comunicat Ordinul nr. 1175/2019/39/2020, însă procedura împotriva României figurează în continuare
+    ca deschisă.
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
-  fingerprint: 'd06199a373cae910'
+  fingerprint: d06199a373cae910
 - celex: 32012L0019
   text: Directiva urmărește ca deșeurile electrice și electronice să fie mai puține și reciclate, iar România trebuie să asigure,
     de exemplu, că gospodăriile le pot preda gratuit. Termenul pentru legile naționale a fost 14 februarie 2014, iar România
@@ -448,12 +451,16 @@
   - GPT-6.2 Astra
   fingerprint: dc108a31fcd24100
 - celex: 32023L2225
-  text: Directiva stabilește reguli în UE pentru creditele luate în nume personal, iar România trebuie să se asigure că oamenii
-    văd clar costul și pot renunța în 14 zile. Pentru necomunicarea legilor până la 20 noiembrie 2025, Comisia a trimis pe
-    1 octombrie 2026 un aviz motivat în procedura împotriva României, cerându-i oficial să își îndeplinească obligația. România
-    nu a comunicat nicio lege, iar raportarea MAE din etapa punerii în întârziere arată „Netranspunere” și că măsurile „vor
-    fi adoptate”.
-  checked: '2026-12-02'
+  text: Directiva stabilește reguli comune în UE, care se aplică și în România, pentru creditele de obicei de până la 100.000
+    de euro pe care oamenii le iau în nume personal, nu pentru o afacere, fără creditele ipotecare. Până la 20 noiembrie 2025,
+    România trebuia să adopte legile prin care pune în practică regulile directivei și să le comunice Comisiei Europene, proces
+    numit transpunere, iar noile reguli se aplică de la 20 noiembrie 2026. Comisia a deschis împotriva României o procedură
+    pentru necomunicarea măsurilor de transpunere și, pe 29 ianuarie 2026, i-a trimis o scrisoare oficială de punere în întârziere.
+    Pe 1 octombrie 2026, Comisia a decis să trimită României un aviz motivat, prin care îi cere oficial să își îndeplinească
+    obligația, iar România are două luni pentru a răspunde și a lua măsurile necesare, altfel Comisia poate sesiza Curtea
+    de Justiție a UE. România nu a comunicat Comisiei nicio lege pentru această directivă, iar potrivit raportării MAE, stadiul
+    transpunerii este „Netranspunere” și „Măsurile naționale de transpunere vor fi adoptate.”
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
@@ -470,16 +477,19 @@
   - GPT-6.2 Astra
   fingerprint: '49f2eba529eba7bf'
 - celex: 32023L2673
-  text: Directiva adaugă reguli pentru contractele de servicii financiare încheiate online sau prin telefon, ca consumatorii
-    să aibă timp să compare ofertele. România trebuia să transpună directiva, adică să adopte legile care o pun în practică
-    și să le comunice Comisiei, până la 19 decembrie 2025. Procedura deschisă pe 29 ianuarie 2026 împotriva României pentru
-    necomunicare e încă în etapa scrisorii oficiale de punere în întârziere, deși potrivit raportării MAE transpunerea este
-    totală.
-  checked: '2026-12-01'
+  text: Directiva modifică regulile europene privind drepturile consumatorilor și adaugă reguli pentru contractele de servicii
+    financiare încheiate la distanță, online sau prin telefon. România trebuia să transpună directiva, adică să adopte propriile
+    legi care pun în practică regulile ei și să le comunice Comisiei Europene, până la 19 decembrie 2025 (EUR-Lex mai indică
+    și data de 19 iunie 2026). Pe 29 ianuarie 2026, Comisia a deschis împotriva României o procedură pentru necomunicare și
+    i-a trimis o scrisoare de punere în întârziere, adică o scrisoare oficială pentru că statul nu i-a comunicat la timp legile
+    prin care aplică directiva. La 2 aprilie 2026, România a comunicat Comisiei Ordonanța de urgență a Guvernului nr. 18/2026,
+    iar procedura împotriva României figurează în continuare ca deschisă, în etapa de punere în întârziere. Potrivit raportării
+    MAE, transpunerea este totală și toate măsurile naționale de transpunere au fost comunicate Comisiei.
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
-  fingerprint: '42a7d8559fd9d0cf'
+  fingerprint: 42a7d8559fd9d0cf
 - celex: 32023L2864
   text: Directiva schimbă mai multe directive ca anumite informații publicate de societăți și entități reglementate să ajungă
     în punctul unic de acces european. Legile României care pun în practică regulile trebuiau adoptate și comunicate Comisiei
@@ -503,16 +513,19 @@
   - GPT-6.2 Astra
   fingerprint: 8df8e52fc1117d1e
 - celex: 32024L1069
-  text: 'Directiva protejează persoanele și organizațiile implicate în acțiuni de mobilizare publică împotriva cererilor vădit
-    neîntemeiate sau a proceselor abuzive, în litigii civile sau comerciale cu implicații transfrontaliere. Comisia a deschis
-    o procedură împotriva României pentru necomunicare: la 14 iulie 2026, după termenul de 7 mai 2026, i-a trimis o scrisoare
-    de punere în întârziere. România a comunicat Legea nr. 134/2010, Ordonanța de urgență nr. 51/2008 și, la 9 octombrie 2026,
-    Legea nr.193/2026, iar potrivit raportării MAE, transpunerea este parțială.'
-  checked: '2026-12-02'
+  text: Directiva protejează persoanele și organizațiile implicate în acțiuni de mobilizare publică împotriva cererilor vădit
+    neîntemeiate sau a proceselor abuzive pornite împotriva lor, în litigiile civile sau comerciale cu implicații transfrontaliere.
+    România trebuia să o transpună până la 7 mai 2026, adică să adopte propriile legi care pun în practică regulile ei și
+    să le comunice Comisiei Europene. La 14 iulie 2026, Comisia a deschis o procedură împotriva României pentru necomunicarea
+    măsurilor de transpunere și i-a trimis o scrisoare de punere în întârziere, adică o scrisoare oficială, etapă în care
+    se află procedura. România a comunicat Comisiei Legea nr. 134/2010 și Ordonanța de urgență nr. 51/2008, iar după punerea
+    în întârziere, la 9 octombrie 2026, și Legea nr. 193/2026. Potrivit raportării MAE, transpunerea este parțială, iar măsurile
+    naționale de transpunere vor fi adoptate.
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
-  fingerprint: 8fe5c44768cd0f57
+  fingerprint: 5f12cef96eff821d
 - celex: 32024L1203
   text: Directiva stabilește reguli minime comune în UE pentru definirea și pedepsirea infracțiunilor împotriva mediului.
     Până la 21 mai 2026, România trebuie să transpună directiva, adică să adopte legi proprii prin care oamenii pot primi
@@ -536,16 +549,19 @@
   - GPT-6.2 Astra
   fingerprint: '8dab49a886b40409'
 - celex: 32024L1275
-  text: Directiva urmărește ca clădirile din UE să folosească mai eficient energia, pentru un parc imobiliar cu emisii zero
-    până în 2050. La regula fără stimulente financiare pentru cazanele autonome pe combustibili fosili (termen 1 ianuarie
-    2025), România a comunicat Ordonanța 16/2025 la 26 august 2025, iar procedura împotriva României s-a închis. Pentru restul
-    directivei (termen 29 mai 2026), procedura împotriva României pentru necomunicare e la punerea în întârziere, o scrisoare
-    oficială, iar potrivit raportării MAE situația este „Netranspunere”.
-  checked: '2026-12-01'
+  text: Directiva urmărește îmbunătățirea performanței energetice a clădirilor noi și existente din UE, pentru un parc imobiliar
+    cu emisii zero până în 2050. România trebuia să adopte până la 29 mai 2026 propriile legi care pun în practică regulile
+    directivei și să le comunice Comisiei Europene, proces numit transpunere. Pe 14 iulie 2026, Comisia a trimis României
+    o scrisoare de punere în întârziere, adică o scrisoare oficială la care statul are de obicei 2 luni să răspundă, într-o
+    procedură împotriva României pentru necomunicarea acestor legi. România a comunicat Comisiei Ordonanța nr. 16/2025, pentru
+    regula care cere să nu existe stimulente financiare pentru cazanele autonome pe combustibili fosili, cu termen la 1 ianuarie
+    2025, iar procedura împotriva României pentru această regulă a fost închisă la 1 octombrie 2026. Potrivit raportării MAE
+    pentru procedura deschisă, directiva nu este transpusă, iar „măsurile naționale de transpunere vor fi adoptate”.
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
-  fingerprint: '350018a168ab411a'
+  fingerprint: 350018a168ab411a
 - celex: 32024L1346
   text: Directiva stabilește standardele minime pentru primirea celor care cer azil în UE, de la cazare și hrană la accesul
     la muncă. Până la 12 iunie 2026, România trebuia să adopte propriile legi care pun în practică regulile ei, iar potrivit
@@ -707,12 +723,14 @@
   - GPT-6.2 Astra
   fingerprint: 'fe99df2433317dc9'
 - celex: 32026L0074
-  text: Directiva adaugă aparatele pentru încălzire locală de uz casnic în anexa Directivei (UE) 2024/1799, care promovează
-    repararea bunurilor. România trebuia să adopte până la 31 iulie 2026 propriile legi care pun în practică regulile ei,
-    dar nu a comunicat Comisiei niciuna. Comisia a deschis împotriva României o procedură pentru necomunicare, cu scrisoare
-    de punere în întârziere pe 24 septembrie 2026, iar potrivit raportării MAE măsurile naționale „vor fi adoptate”.
-  checked: '2026-12-01'
+  text: Această directivă adaugă aparatele pentru încălzire locală de uz casnic în anexa II la Directiva (UE) 2024/1799 privind
+    promovarea reparării bunurilor. România trebuia să adopte până la 31 iulie 2026 propriile legi care pun în practică regulile
+    directivei și să le comunice Comisiei Europene, proces numit transpunere. Comisia a deschis o procedură împotriva României
+    pentru necomunicarea măsurilor de transpunere și, pe 24 septembrie 2026, i-a trimis o scrisoare de punere în întârziere,
+    adică o scrisoare oficială. România nu a comunicat Comisiei nicio lege pentru această directivă. Potrivit raportării MAE,
+    directiva este netranspusă, iar măsurile naționale de transpunere vor fi adoptate.
+  checked: '2026-12-04'
   reviewers:
   - Fable 5.2
   - GPT-6.2 Astra
-  fingerprint: 'c14be74b2f8115cc'
+  fingerprint: c14be74b2f8115cc

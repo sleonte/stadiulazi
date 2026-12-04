@@ -87,6 +87,16 @@
   {% endif %}
 </section>
 
+{% if personal is defined and personal %}
+{% set many = personal.sources | length > 1 %}
+<section class="personal" id="ce-inseamna-pentru-tine" aria-labelledby="h-personal" tabindex="-1">
+  <h2 id="h-personal">Ce înseamnă pentru tine</h2>
+  <p class="personal-note"><strong>Scris automat</strong> după {{ "sursele" if many else "sursa" }} de mai jos. La <time datetime="{{ personal.checked.isoformat() }}">{{ personal.checked | date_ro }}</time>, {{ personal.reviewers | in_litere }} modele AI independente au verificat fiecare afirmație cu {{ "sursele" if many else "sursa" }}. Nu a fost citit încă de un om.</p>
+  <ul class="personal-links" role="list">{% for s in personal.sources %}<li><a href="{{ s.url }}">{% if loop.first %}{{ "Sinteza oficială pe EUR-Lex" if "/LSU/" in s.url else "Textul regulamentului pe EUR-Lex" }}{% else %}{{ s.label }}{% endif %}</a></li>{% endfor %}</ul>
+  <p class="personal-text">{{ personal.text }}</p>
+</section>
+{% endif %}
+
 {% if romania is defined and romania %}
 <section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
   <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
