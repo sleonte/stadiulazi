@@ -59,8 +59,9 @@
   {# Starea actualizării zilnice (D-014, varianta A). Fără script: programul verificărilor. Cu script
      (static/stare.js): o notă sub ediție când datele zilei sunt la zi, sau banda de mai jos când lipsesc. #}
   {% if edition %}
-  <div class="update-status" data-update-status data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}" data-href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge">
+  <div class="update-status" data-update-status data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}">
     <p class="update-schedule">{{ checks.text }}</p>
+    <a href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>
   </div>
   {% endif %}
   {% if is_home %}

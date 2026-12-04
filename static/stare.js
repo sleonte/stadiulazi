@@ -116,7 +116,9 @@
       var note = document.querySelector("[data-update-note]");
       if (note) { note.textContent = r.head; note.hidden = false; }
     } else if (r.kind === "band") {
-      while (band.firstChild) band.removeChild(band.firstChild);
+      Array.prototype.slice.call(band.childNodes).forEach(function (n) {
+        if (!(n.nodeType === 1 && n.hasAttribute("data-update-link"))) band.removeChild(n);
+      });
       var p = document.createElement("p");
       var head = document.createElement("span");
       head.className = "update-head";
@@ -127,11 +129,10 @@
       p.appendChild(head);
       p.appendChild(document.createTextNode(" "));  // la copiere și fără CSS, frazele nu se lipesc
       p.appendChild(next);
-      var a = document.createElement("a");
-      a.href = band.getAttribute("data-href");
-      a.textContent = "Cum se actualizează";
+      // Legătura e deja în pagină (scrisă la construire, ascunsă): scriptul o mută, nu construiește o adresă.
+      var a = band.querySelector("a[data-update-link]");
       band.appendChild(p);
-      band.appendChild(a);
+      if (a) { a.hidden = false; band.appendChild(a); }
       band.classList.add("is-alert", "is-shown");
     }
   }

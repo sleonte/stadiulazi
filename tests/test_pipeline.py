@@ -4579,7 +4579,7 @@ def test_every_page_carries_the_update_status(raw, statuses, tmp_path, monkeypat
         attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', band[1]))
         assert attrs["edition"] == report.retrieved.isoformat(), page
         assert (int(attrs["first"]), int(attrs["last"]), int(attrs["step"]), int(attrs["grace"])) == (s["first"], s["last"], s["step"], s["grace"])
-        assert attrs["href"].endswith("cum-se-actualizeaza/#cand-ceva-nu-merge"), page
+        assert re.match(r'\s*<a href="[^"]*cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>\s*</div>', html[band.end():]), page
         assert band[2] == s["text"]
         assert "data-update-note hidden" in html and "static/stare.js?v=" in html, page
     update = (site / "cum-se-actualizeaza" / "index.html").read_text()
