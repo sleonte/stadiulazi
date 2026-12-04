@@ -88,10 +88,17 @@ Curții din acea zi au ajuns de obicei în Cellar (amănunte în comentariul din
   un identificator de operație, pe care rularea îl poartă în nume (`daily [<identificator>]`); `due` o tratează
   ca pe una programată.
 
-Pornirile automate (rulări noi și reluări) sunt cel mult 3 pe zi, la cel puțin o oră una de alta; evidența lor
-stă într-un Durable Object, se scrie înaintea fiecărei cereri către GitHub, iar ora se măsoară pe ceasul lui,
-între rezervări (cu trecerile din 30 în 30 de minute, de obicei la 90 de minute). O cerere fără răspuns rămâne
-numărată, iar o pornire nouă vine numai după pauză, dacă ziua tot nu e încheiată și nimic nu rulează;
+Pornirile automate (rulări noi și reluări) sunt cel mult 3 pe zi, la cel puțin 55 de minute una de alta;
+evidența lor stă într-un Durable Object, se scrie înaintea fiecărei cereri către GitHub, iar timpul se măsoară
+pe ceasul lui, între rezervări. Întârzierea rezervării față de ora programată variază și este de obicei de
+câteva secunde: cu o pauză de exact o oră, trecerea de peste o oră era refuzată ori de câte ori întârzierea ei era
+mai mică decât a rezervării anterioare (la 2026-12-04, cu 0,963 s).
+Cu 55 de minute, pauza refuză trecerea de peste o oră numai dacă întârzierea rezervării anterioare o depășește pe
+a ei cu peste 5 minute; când toate pornirile eșuează repede, ele au loc de obicei la trecerile de la 11:47,
+12:47 și 13:47 UTC (o rulare încă activă la o trecere amână, ca și până acum, pornirea la trecerea următoare la
+care nimic nu rulează). O
+cerere fără răspuns rămâne numărată, iar o pornire nouă vine numai după pauză, dacă ziua tot nu e încheiată
+și nimic nu rulează;
 identificatorul din numele rulării arată în evidență și în jurnal („relansarea <identificator> a pornit”) dacă cererea a pornit totuși ceva. O stare
 care nu se poate citi (verdictul sau rulările active) amână o trecere; la a doua la rând (la o altă oră programată), dispecerul pornește
 oricum, iar `due` hotărăște. De la 18:17 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de

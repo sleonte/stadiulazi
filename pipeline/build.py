@@ -64,9 +64,10 @@ def check_schedule(source: Path = DISPATCHER) -> dict:
     limit = re.search(r"^export const START_LIMIT = (\d+);$", text, re.M)
     if not limit:
         raise ValueError(f"{source.name}: nu găsesc START_LIMIT")
-    # „la cel puțin o oră una de alta” (templates/cum-se-actualizeaza.html) e scris pentru această pauză
-    if not re.search(r"^export const PAUSE_MS = 60 \* 60 \* 1000;$", text, re.M):
-        raise ValueError(f"{source.name}: PAUSE_MS nu mai e o oră; schimbă și textul paginii „Cum se actualizează”")
+    # Pauza minimă dintre două porniri automate, în minute întregi: o spune pagina „Cum se actualizează”.
+    pause = re.search(r"^export const PAUSE_MS = (\d+) \* 60 \* 1000;$", text, re.M)
+    if not pause or not 0 < int(pause[1]) < 24 * 60:
+        raise ValueError(f"{source.name}: nu găsesc PAUSE_MS în forma „M * 60 * 1000”, cu M minute între 1 și 1439")
     if not 0 <= first <= last < 24 * 60 or (last - first) % CHECK_STEP:
         raise ValueError(f"{source.name}: programul {first}-{last} nu e o serie de verificări din {CHECK_STEP} în {CHECK_STEP} de minute")
 
@@ -78,6 +79,7 @@ def check_schedule(source: Path = DISPATCHER) -> dict:
     summer = f"între {hhmm(first + 180)} și {hhmm(last + 180)} vara"
     return {
         "first": first, "last": last, "step": CHECK_STEP, "grace": CHECK_GRACE, "starts": int(limit[1]),
+        "pause": minute_ro(int(pause[1])),
         "text": f"Verificări automate zilnice la fiecare {CHECK_STEP} de minute, {winter} și {summer} (ora României).",
         "winter_first": hhmm(first + 120), "summer_first": hhmm(first + 180),
         "winter_last": hhmm(last + 120), "summer_last": hhmm(last + 180),
@@ -109,6 +111,13 @@ LADDER = [Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fin
 
 def date_ro(d: date | None) -> str:
     return f"{d.day} {MONTHS_RO[d.month - 1]} {d.year}" if d else "—"
+
+
+def minute_ro(n: int) -> str:
+    """'1 minut', '5 minute', '55 de minute' (aceeași regulă ca la zile)."""
+    if n == 1:
+        return "1 minut"
+    return f"{n} minute" if 0 < n % 100 < 20 else f"{n} de minute"
 
 
 def zile(n: int) -> str:

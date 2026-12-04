@@ -18,11 +18,15 @@
 //      primește o alertă („zi fără date”), chiar dacă o rulare e activă sau pragul e atins; odată cu a treia
 //      pornire automată a zilei, alerta „prag atins”.
 //
-// Pornirile automate (rulări noi și reluări) sunt cel mult 3 pe zi, la cel puțin o oră una de alta, măsurată
-// pe ceasul Durable Object-ului `Stare` între rezervări (deci, cu trecerile din 30 în 30 de minute, de obicei
-// la 90 de minute). Evidența lor stă în `Stare`: verificarea pragului și a pauzei și rezervarea pornirii sunt o
-// singură operație, scrisă înaintea cererii către GitHub. O cerere fără răspuns (expirată, 5xx) rămâne
-// numărată; o pornire nouă vine numai după pauză, dacă ziua tot nu e încheiată și nimic nu rulează. O citire
+// Pornirile automate (rulări noi și reluări) sunt cel mult 3 pe zi, la cel puțin 55 de minute una de alta,
+// măsurate pe ceasul Durable Object-ului `Stare` între rezervări. Întârzierea rezervării față de ora programată
+// variază și este de obicei de câteva secunde; cu o pauză de exact o oră, trecerea de peste o oră era
+// refuzată ori de câte ori întârzierea ei era mai mică decât a rezervării anterioare (la 2026-12-04, cu 0,963 s:
+// rezervarea de la 12:47:33.963 a refuzat trecerea de la 13:47:33.000). Cu 55 de minute, trecerea de peste o oră
+// e refuzată de pauză numai dacă întârzierea rezervării anterioare o depășește pe a ei cu peste 5 minute.
+// Evidența lor stă în `Stare`: verificarea pragului și a pauzei și rezervarea pornirii sunt o singură operație,
+// scrisă înaintea cererii către GitHub. O cerere fără răspuns (expirată, 5xx) rămâne numărată; o pornire nouă
+// vine numai după pauză, dacă ziua tot nu e încheiată și nimic nu rulează. O citire
 // eșuată a verdictului sau a rulărilor active amână o singură trecere; la a doua la rând, dispecerul pornește
 // oricum (în buget), iar `due` hotărăște.
 //
@@ -66,7 +70,9 @@ export const ALERT_MINUTE = 18 * 60 + 17;
 export const ALERT_TRIES = 3;
 const CLOCK_SKEW_MS = 60_000;
 export const START_LIMIT = 3;
-export const PAUSE_MS = 60 * 60 * 1000;
+export const PAUSE_MS = 55 * 60 * 1000;
+// După cât timp se retrimite o alertă nevăzută sau neconfirmată (wantAlert); nu e legat de pauza pornirilor.
+export const ALERT_RETRY_MS = 60 * 60 * 1000;
 const KEEP_DAYS = 7;
 const ACTIVE = ["requested", "queued", "pending", "waiting", "in_progress"];
 const REF = "main";
@@ -279,8 +285,8 @@ function wantAlert(r, motiv, now) {
   if (!a) return true;
   if (a.outcome === "confirmat" || a.tries >= ALERT_TRIES) return false;
   // „În curs” cât timp rularea se vede așa; nevăzută o oră (citire eșuată, ieșită din listă), se retrimite.
-  if (a.outcome === "în curs") return now - a.seenAt >= PAUSE_MS;
-  return ["refuzat", "eșuat"].includes(a.outcome) || now - a.at >= PAUSE_MS;
+  if (a.outcome === "în curs") return now - a.seenAt >= ALERT_RETRY_MS;
+  return ["refuzat", "eșuat"].includes(a.outcome) || now - a.at >= ALERT_RETRY_MS;
 }
 
 function reserveAlert(r, actions, motiv, now) {
