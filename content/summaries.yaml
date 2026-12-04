@@ -651,13 +651,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32006L0123
 - celex: 32007L0036
   basis: sinteza
-  text: Ajută acționarii societăților cu sediul social în UE și cu acțiuni admise pe o piață reglementată din UE
-    să își exercite drepturile la adunările generale. Societatea trebuie să anunțe adunarea cu cel puțin 21 de zile
-    înainte, iar acționarii pot pune întrebări despre punctele de pe ordinea de zi, la care societatea trebuie să
-    răspundă, și, dacă dețin 5 % din capital, pot adăuga puncte pe ordinea de zi. Acționarii votează și politica
-    de remunerare a conducătorilor, cel puțin o dată la patru ani, iar tranzacțiile materiale cu părți afiliate
-    trebuie anunțate public.
-  checked: '2026-11-01'
+  text: Stabilește drepturi pentru acționarii firmelor cu sediul în UE ale căror acțiuni sunt admise la tranzacționare pe
+    o piață reglementată din UE. Firmele trebuie să anunțe adunarea generală cu cel puțin 21 de zile înainte, iar acționarii
+    pot pune întrebări legate de punctele de pe ordinea de zi, la care firma este obligată să răspundă. Acționarii au dreptul
+    să voteze cel puțin o dată la patru ani politica după care sunt plătiți conducătorii, iar votul poate fi obligatoriu sau
+    consultativ, la alegerea statului membru. Tranzacțiile importante, așa cum le definește fiecare stat membru, dintre firmă
+    și persoane sau entități cu care avea deja o legătură trebuie anunțate public. Ele trebuie aprobate de acționari sau de
+    organul de conducere, iar statele membre pot cere și aprobarea acționarilor.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2007/36
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0036
@@ -764,13 +768,20 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0115
 - celex: 32009L0038
   basis: sinteza
-  text: Garantează dreptul angajaților din firmele mari care lucrează în mai multe state UE de a fi informați și
-    consultați asupra problemelor transnaționale, printr-un comitet european de întreprindere sau o procedură similară.
-    Se aplică firmelor și grupurilor cu cel puțin 1.000 de angajați în UE și cel puțin 150 în fiecare din cel puțin
-    două state, iar comitetul se poate înființa la cererea a cel puțin 100 de lucrători din cel puțin două state.
-    Reprezentanții angajaților trebuie consultați înainte de decizie, primesc un răspuns scris și motivat și sunt
-    protejați împotriva concedierii.
-  checked: '2026-11-01'
+  text: Garantează dreptul angajaților de a fi informați și consultați despre chestiunile care afectează cel puțin două firme
+    sau unități din cel puțin două state membre ori întreaga firmă sau întregul grup. Se aplică firmelor și grupurilor de
+    firme cu cel puțin 1.000 de angajați în UE și cel puțin 150 de angajați în fiecare din cel puțin două state membre, iar
+    un grup trebuie să aibă și cel puțin două firme în state diferite din UE. Un comitet european de întreprindere se poate
+    înființa la cererea a cel puțin 100 de angajați sau a reprezentanților lor din cel puțin două state membre ori la inițiativa
+    conducerii centrale, prin negocieri între conducerea centrală și un organism special de negociere care îi reprezintă pe
+    angajați. Consultarea trebuie să le permită reprezentanților angajaților să își spună părerea înainte de decizie, iar
+    ei au dreptul la un răspuns scris și motivat din partea conducerii înainte ca decizia să fie luată. Modificările aduse
+    prin Directiva (UE) 2025/2450 se vor aplica de la 2 ianuarie 2029, iar anumite dispoziții tranzitorii și eliminarea derogărilor
+    se vor aplica de la 2 ianuarie 2028.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/38
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0038
@@ -981,12 +992,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0070
 - celex: 32011L0092
   basis: sinteza
-  text: Cere ca proiectele publice și private care pot avea efecte semnificative asupra mediului, precum aeroporturi,
-    drumuri, căi ferate sau instalații nucleare, să fie evaluate înainte de a fi aprobate. Inițiatorul proiectului
-    trebuie să prezinte un raport despre impactul asupra mediului, iar autoritățile de mediu, autoritățile locale
-    și regionale și publicul trebuie informate și consultate. Autoritatea informează publicul despre decizie și
-    motivele ei, iar publicul poate contesta decizia în instanță.
-  checked: '2026-11-01'
+  text: Obligă ca anumite proiecte publice și private care pot avea efecte importante asupra mediului să fie evaluate înainte
+    de a fi aprobate, de exemplu aeroporturi, drumuri, căi ferate sau instalații nucleare. Inițiatorul proiectului trebuie
+    să prezinte un raport despre efectele asupra mediului, iar autoritățile de mediu, autoritățile locale și regionale, publicul
+    și țările UE afectate trebuie informați și consultați. Autoritatea trebuie să decidă într-un termen rezonabil dacă aprobă
+    proiectul, să facă publice motivele principale ale unei aprobări și condițiile impuse și să explice motivele unui refuz.
+    Când un proiect are efecte negative importante asupra mediului, inițiatorul trebuie să le evite, să le prevină sau să
+    le reducă, iar proiectul trebuie monitorizat. Publicul poate contesta decizia în instanță, iar statele pot stabili condiții
+    mai stricte și pot sancționa încălcările.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/92
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0092
@@ -1434,13 +1451,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32015L2302
 - celex: 32015L2366
   basis: sinteza
-  text: Stabilește reguli comune în UE pentru serviciile de plată, pentru o piață a plăților electronice mai bine
-    integrată și un nivel ridicat de protecție a consumatorilor. Prevede autorizarea instituțiilor de plată, inclusiv
-    a celor care oferă servicii de informare despre conturi și de inițiere a plăților, transparența comisioanelor
-    și cerințe stricte de securitate pentru plățile electronice. Consumatorii au, între altele, răspundere redusă
-    pentru plățile neautorizate și un drept necondiționat de rambursare, timp de opt săptămâni, pentru debitele
-    directe în euro.
-  checked: '2026-11-01'
+  text: Stabilește reguli comune în UE pentru serviciile de plată și urmărește să deschidă piața către firme noi, de exemplu
+    cele care inițiază plăți la cererea utilizatorului dintr-un cont deținut la alt prestator sau care îi oferă o imagine
+    de ansamblu asupra situației lui financiare. Firmele care inițiază plăți trebuie să aibă o asigurare de răspundere civilă
+    profesională sau o garanție comparabilă ca să fie autorizate, iar cele care oferă informații despre conturi, ca să fie
+    înregistrate. Consumatorii au dreptul necondiționat la rambursarea debitelor directe în euro, timp de opt săptămâni. Elimină
+    taxele suplimentare pentru plata cu cardurile de credit sau de debit pentru consum și impune cerințe stricte de securitate
+    pentru plățile electronice, ca autentificarea să fie sigură și riscul de fraudă să scadă.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2015/2366
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32015L2366
@@ -1533,12 +1554,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L0800
 - celex: 32016L0801
   basis: sinteza
-  text: Stabilește condițiile în care cercetătorii, studenții, stagiarii și participanții la Serviciul european
-    de voluntariat din afara UE pot intra și locui în UE, iar statele pot aplica aceleași reguli celor care vin
-    pentru un schimb de elevi, un proiect educațional, alt voluntariat sau ca au pair. Statele nu pot limita munca
-    studenților la mai puțin de 15 ore pe săptămână, iar studenții și cercetătorii pot rămâne cel puțin 9 luni după
-    terminarea studiilor sau a cercetării ca să-și caute un loc de muncă sau să deschidă o afacere.
-  checked: '2026-11-01'
+  text: Stabilește condițiile în care persoanele din afara UE pot intra și locui în UE pentru cercetare, studii, stagii sau
+    participarea la Serviciul european de voluntariat. Statele pot decide să aplice aceleași reguli și pentru schimburi de
+    elevi, proiecte educaționale, voluntariat în afara acestui serviciu sau plasamente au pair. Solicitanții trebuie să aibă,
+    printre altele, un document de călătorie valabil pe durata șederii, asigurare de sănătate și dovada că au bani suficienți
+    pentru întreținere și pentru întoarcerea în țara de origine. Studenții au dreptul să lucreze în afara orelor de studiu,
+    iar statele nu le pot limita programul de lucru la mai puțin de 15 ore pe săptămână. După încheierea studiilor sau a cercetării,
+    studenții și cercetătorii au dreptul să rămână cel puțin 9 luni ca să își caute un loc de muncă sau să deschidă o afacere.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2016/801
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L0801
@@ -1846,13 +1872,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0879
 - celex: 32019L0882
   basis: sinteza
-  text: Armonizează în UE cerințele de accesibilitate pentru anumite produse și servicii, în beneficiul persoanelor
-    cu dizabilități, al persoanelor în vârstă și al întreprinderilor. Sunt vizate, printre altele, calculatoarele,
-    smartphone-urile, bancomatele și automatele de bilete, cărțile electronice, serviciile bancare pentru consumatori,
-    comerțul electronic și apelurile la numărul de urgență 112. Fabricanții, importatorii și furnizorii de servicii
-    trebuie să respecte aceste cerințe, dacă ele nu schimbă natura de bază a produsului sau serviciului și nu impun
-    o sarcină disproporționată, iar microîntreprinderile care oferă servicii sunt exceptate.
-  checked: '2026-11-01'
+  text: Stabilește reguli comune în UE pentru ca anumite produse și servicii să poată fi folosite de persoanele cu dizabilități
+    la fel ca de ceilalți, de exemplu calculatoare, smartphone-uri, bancomate, cărți electronice, servicii bancare pentru
+    consumatori și comerțul online. Noile reguli se aplică de la 28 iunie 2025, dar statele pot permite ca terminalele cu
+    autoservire să funcționeze până la sfârșitul vieții lor economice utile, cel mult 20 de ani de la punerea în funcțiune.
+    Cerințele nu se aplică microîntreprinderilor care oferă servicii și nici atunci când ar schimba natura de bază a produsului
+    sau a serviciului ori ar pune o sarcină disproporționată pe operatori. Fabricanții trebuie să însoțească produsele cu
+    instrucțiuni ușor de înțeles, iar furnizorii de servicii trebuie să ofere publicului informații scrise și orale, ușor
+    accesibile persoanelor cu dizabilități, despre serviciu și despre felul în care respectă cerințele. Statele membre trebuie
+    să verifice dacă cerințele sunt respectate, să urmărească plângerile și să prevadă sancțiuni pentru încălcări.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2019/882
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0882
@@ -1889,13 +1921,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0944
 - celex: 32019L0997
   basis: sinteza
-  text: Instituie un document de călătorie provizoriu al UE, cu model uniform, pentru cetățenii UE nereprezentați într-o țară
-    din afara UE al căror pașaport a fost furat, pierdut sau distrus sau nu poate fi obținut într-un termen rezonabil. Cetățeanul
-    îl poate cere la ambasada sau consulatul oricărui stat membru, care consultă statul de cetățenie în cel mult 2 zile lucrătoare
-    și, după confirmarea cetățeniei, emite documentul în 2 zile lucrătoare. Documentul este valabil pentru perioada necesară
-    călătoriei, plus două zile de grație, de regulă cel mult 15 zile, iar titularul trebuie să-l returneze autorităților la
-    sosirea la destinația finală.
-  checked: '2026-11-21'
+  text: Stabilește un document de călătorie provizoriu al UE, care se eliberează din decembrie 2025 cetățenilor UE nereprezentați
+    într-o țară din afara Uniunii. Nereprezentați sunt cetățenii al căror stat nu are acolo o ambasadă sau un consulat permanent
+    ori nu are o ambasadă, un consulat sau un consul onorific care să îi poată ajuta efectiv în cazul lor. Aceștia pot cere
+    documentul la ambasada sau consulatul oricărui stat membru, de exemplu când pașaportul le-a fost furat, pierdut sau distrus
+    ori nu poate fi obținut într-un termen rezonabil. Statul care se ocupă de cerere trebuie să le ceară aceleași taxe pe
+    care le cere propriilor cetățeni pentru documente provizorii și poate renunța la ele. Documentul este valabil pe durata
+    călătoriei pentru care a fost eliberat, plus o perioadă de grație de 2 zile, în mod normal cel mult 15 zile, și trebuie
+    returnat autorităților la sosirea la destinația finală.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2019/997
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0997
@@ -1950,13 +1987,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L1937
 - celex: 32019L2161
   basis: sinteza
-  text: Modifică patru directive de protecție a consumatorilor (93/13/CEE, 98/6/CE, 2005/29/CE și 2011/83/UE), ca
-    regulile să fie mai bine aplicate și modernizate. Modificările sporesc protecția consumatorilor la cumpărăturile
-    prin piețe online, la prețurile personalizate, la clasarea ofertelor online și când folosesc servicii online
-    „gratuite”. Piețele online trebuie să spună dacă vânzătorul este comerciant sau un alt consumator și cine răspunde
-    de executarea contractului, iar comercianții trebuie să spună când prețul este personalizat pe baza unui proces
-    decizional automatizat.
-  checked: '2026-11-01'
+  text: Obligă piețele online să le spună cumpărătorilor dacă vânzătorul este comerciant sau un alt consumator și să îi avertizeze
+    că normele UE de protecție a consumatorilor nu se aplică contractelor cu cei care nu sunt comercianți. Comercianții trebuie
+    să anunțe consumatorii când prețul oferit este personalizat printr-o decizie luată automat. Noile reguli se aplică de
+    la 28 mai 2022 și interzic, de exemplu, publicarea de recenzii false ale consumatorilor, reclama ascunsă în rezultatele
+    căutării și revânzarea biletelor cumpărate de comerciant cu programe automate. Un anunț de reducere de preț trebuie să
+    arate prețul anterior, adică cel mai mic preț practicat de comerciant cel puțin în ultimele 30 de zile înainte de reducere.
+    Statele pot stabili reguli speciale pentru produsele care se strică repede, pentru cele aflate pe piață de mai puțin de
+    30 de zile și pentru reducerile continue.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2019/2161
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L2161
@@ -2013,13 +2055,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32020L1151
 - celex: 32020L1828
   basis: sinteza
-  text: Permite organizațiilor sau organismelor publice desemnate de state să acționeze, în instanță sau pe cale
-    administrativă, în numele unor grupuri de consumatori împotriva comercianților care le încalcă drepturile, inclusiv
-    în alte state ale UE. Acțiunile pot cere oprirea unei practici sau remedieri pentru consumatori, precum despăgubiri,
-    reparare, înlocuire, reducerea prețului sau rambursarea banilor, în domenii ca serviciile financiare, turismul,
-    energia sau telecomunicațiile. Organizațiile care acționează în alte state trebuie să fie nonprofit și independente,
-    iar consumatorii reprezentați nu plătesc, în principiu, costurile procedurii.
-  checked: '2026-11-01'
+  text: Permite, de la 25 iunie 2023, organizațiilor sau organismelor publice desemnate de statele membre să ceară, în numele
+    unor grupuri de consumatori, oprirea practicilor prin care comercianții le încalcă drepturile. Aceste organizații pot
+    cere și ca firma să ofere consumatorilor remedieri, de exemplu despăgubiri sau rambursarea banilor, după caz și potrivit
+    dreptului UE sau național, fără ca fiecare consumator să pornească un proces separat. Pentru oprirea unei practici, organizația
+    nu trebuie să dovedească pierderi ale consumatorilor sau că firma a greșit intenționat ori din neglijență. Consumatorii
+    nu pot fi despăgubiți de mai multe ori pentru aceeași cauză. Ca să acționeze în alt stat membru, o organizație trebuie,
+    printre altele, să fie nonprofit, să nu fie influențată de alte persoane decât consumatorii, mai ales de firmele de pe
+    piață, și să facă public cum este finanțată.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2020/1828
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32020L1828
@@ -2084,13 +2131,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32021L1233
 - celex: 32021L1883
   basis: sinteza
-  text: Stabilește condițiile în care oameni din afara UE pot ocupa posturi înalt calificate într-un stat membru,
-    cu o carte albastră a UE, și drepturile lor și ale familiilor lor. Solicitanții trebuie să prezinte un contract
-    de muncă sau o ofertă fermă de angajare pentru cel puțin 6 luni, iar salariul trebuie să atingă pragul stabilit
-    de stat. Posesorii au tratament egal cu cetățenii UE în privința condițiilor de muncă și a securității sociale,
-    își pot aduce familia și, după 12 luni de ședere legală în statul care le-a eliberat cartea albastră, se pot
-    muta în alt stat membru.
-  checked: '2026-11-01'
+  text: Stabilește condițiile în care persoanele care nu sunt cetățeni ai UE pot primi o carte albastră a UE ca să ocupe un
+    loc de muncă înalt calificat într-un stat membru și înlocuiește vechea directivă, abrogată de la 19 noiembrie 2023. Solicitanții
+    trebuie să prezinte, de exemplu, un contract de muncă valabil sau o ofertă fermă de angajare pentru cel puțin 6 luni și
+    documente care le dovedesc calificările. Statele membre trebuie să fixeze un prag de salariu de cel puțin salariul mediu
+    anual brut din țară, dar de cel mult 1,6 ori acesta, cu un prag mai mic, de 80 %, pentru profesiile cu lipsă de personal
+    și pentru absolvenții recenți (de cel mult 3 ani). Posesorii cărții albastre sunt tratați la fel ca cetățenii UE în privința,
+    de exemplu, a condițiilor de muncă, a educației și a securității sociale, iar familia îi poate însoți și are și ea dreptul
+    să muncească. După 12 luni de ședere legală în statul care le-a dat cartea albastră, se pot muta cu familia ca să locuiască
+    și să lucreze în alt stat membru.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2021/1883
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32021L1883
@@ -2165,12 +2218,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0738
 - celex: 32022L2041
   basis: sinteza
-  text: Creează un cadru în UE pentru salarii minime legale adecvate, pentru promovarea negocierilor colective privind
-    salariile și pentru accesul lucrătorilor la protecția salariului minim. Statele cu salariu minim legal folosesc
-    criterii precum puterea de cumpărare și costul vieții și îl actualizează cel puțin o dată la doi ani (la patru
-    ani, dacă au indexare automată), iar unde negocierile colective acoperă mai puțin de 80% dintre lucrători trebuie
-    stabilit un plan de acțiune. Directiva nu obligă statele să introducă un salariu minim legal.
-  checked: '2026-11-01'
+  text: Obligă statele membre care au un salariu minim stabilit prin lege să folosească criterii prin care să verifice dacă
+    acesta este adecvat. Aceste state trebuie să actualizeze salariul minim cel puțin o dată la doi ani, sau cel puțin o dată
+    la patru ani dacă folosesc indexarea automată, și să implice sindicatele și patronatele în stabilirea și actualizarea
+    lui. Statele membre trebuie să garanteze dreptul la negociere colectivă a salariilor, iar când rata de acoperire a acestor
+    negocieri este sub 80%, trebuie să creeze condiții favorabile, prin lege sau după consultarea sindicatelor și patronatelor,
+    și un plan de acțiune pentru a o crește. Statele cu salariu minim stabilit prin lege trebuie să organizeze controale și
+    inspecții pe teren eficace, proporționale și nediscriminatorii, iar statele membre trebuie să aplice sancțiuni pentru
+    încălcarea obligațiilor din directivă. Directiva nu obligă statele să introducă un salariu minim stabilit prin lege și
+    le lasă să decidă nivelul acestuia.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2022/2041
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32022L2041
@@ -2396,13 +2456,16 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2226
 - celex: 32023L2413
   basis: text
-  text: Modifică Directiva 2018/2001 privind promovarea energiei din surse regenerabile, precum și Regulamentul
-    2018/1999 și Directiva 98/70. Statele trebuie să asigure împreună ca, în 2030, energia din surse regenerabile
-    să reprezinte cel puțin 42,5 la sută din consumul final brut de energie al UE și să depună eforturi pentru 45
-    la sută. Energia din biomasă trebuie produsă cu un impact negativ cât mai mic asupra biodiversității, mediului
-    și climei, iar schemele de sprijin trebuie concepute astfel încât biomasa lemnoasă să fie folosită întâi pentru
-    produse lemnoase și abia apoi pentru bioenergie, cu unele derogări posibile.
-  checked: '2026-11-01'
+  text: Ridică la cel puțin 42,5% ponderea energiei din surse regenerabile pe care statele membre trebuie să o asigure împreună
+    în consumul final brut de energie al Uniunii în 2030, cu efortul de a ajunge la 45%. Obligă statele membre să desemneze
+    zone deosebit de potrivite pentru centralele de energie regenerabilă, unde termenele de autorizare a proiectelor sunt
+    mai scurte decât în afara acestor zone. Statele membre nu au voie să acorde sprijin financiar direct pentru folosirea
+    la producerea de energie a buștenilor de gater și de furnir, a lemnului rotund industrial, a buturugilor și a rădăcinilor,
+    iar Directiva 2015/652 se abrogă de la 1 ianuarie 2025.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2023/2413
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2413
@@ -2565,12 +2628,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L0846
 - celex: 32024L0869
   basis: text
-  text: Modifică Directiva 2004/37/CE și Directiva 98/24/CE în privința valorilor-limită pentru plumb și compușii
-    săi anorganici, precum și pentru diizocianați. Schimbă definiția agentului mutagen și modifică anexele celor
-    două directive. Comisia trebuie să pregătească orientări ale UE privind supravegherea stării de sănătate a lucrătorilor,
-    inclusiv privind nivelul de plumb din sânge, și să ceară o evaluare științifică a perturbatorilor endocrini
-    care pot afecta sănătatea și securitatea lucrătorilor.
-  checked: '2026-11-01'
+  text: Stabilește limite mai stricte pentru plumbul și compușii lui anorganici la care sunt expuși lucrătorii, atât în aer,
+    cât și în sânge. Limita pentru plumbul din sânge este de 30 μg la 100 ml până la 31 decembrie 2028 și de 15 μg la 100
+    ml de la 1 ianuarie 2029. Urmărirea medicală a lucrătorilor este obligatorie, între altele, când plumbul din sânge măsurat
+    la unii lucrători depășește 9 μg la 100 ml. Lucrătoarele aflate la vârsta fertilă trebuie urmărite medical și când plumbul
+    din sânge trece de 4,5 μg la 100 ml sau de valoarea națională de referință pentru populația care nu este expusă la plumb
+    la locul de muncă, acolo unde există o astfel de valoare. Introduce limite obligatorii la nivelul Uniunii pentru diizocianați,
+    substanțe care pot provoca, de exemplu, astm profesional și boli ale pielii, cu limite mai îngăduitoare până la 31 decembrie
+    2028.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/869
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L0869
@@ -2912,13 +2981,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1788
 - celex: 32024L1799
   basis: sinteza
-  text: Promovează repararea bunurilor defecte sau deteriorate, în beneficiul consumatorilor și al mediului. Producătorii
-    unor bunuri precum mașinile de spălat și telefoanele mobile, pentru care legislația UE are cerințe de reparare,
-    trebuie să le repare la cerere, dacă se poate, gratuit sau la un preț rezonabil, să ofere la preț rezonabil
-    piesele de schimb sau uneltele la care trebuie să le dea acces reparatorilor și să nu pună piedici nejustificate
-    reparării. O platformă europeană online ajută oamenii să găsească reparatori, iar dacă alegi repararea ca remediu
-    pentru un produs neconform, garanția legală se prelungește cu un an.
-  checked: '2026-11-01'
+  text: Obligă producătorii să repare, la cerere, anumite bunuri pentru care legislația UE are deja reguli privind repararea,
+    de exemplu mașinile de spălat și telefoanele mobile, cu excepția cazului în care repararea este imposibilă. Reparația
+    trebuie făcută gratuit sau la un preț rezonabil, într-un termen rezonabil, iar producătorii nu au voie să o împiedice
+    prin motive contractuale, de hardware, de software sau de altă natură fără o justificare legitimă și obiectivă. Când se
+    alege repararea pentru a aduce bunul în conformitate cu contractul de vânzare, garanția legală se prelungește cu un an.
+    Înainte să repare sau să înlocuiască bunul, vânzătorul trebuie să-i spună consumatorului că poate alege între reparare
+    și înlocuire și că garanția se poate prelungi. Creează o platformă europeană online care îi ajută pe consumatori să găsească
+    reparatori, cu înregistrare gratuită și voluntară, și care va deveni complet operațională până la 1 ianuarie 2028.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1799
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1799
@@ -2986,13 +3060,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2823
 - celex: 32024L2831
   basis: sinteza
-  text: Stabilește reguli minime pentru condițiile de muncă și pentru protecția datelor personale ale celor care
-    lucrează prin platforme digitale în UE, indiferent unde este stabilită platforma. În procedurile privind statutul
-    profesional, dacă există fapte care arată că platforma exercită direcție și control, se presupune că există
-    un raport de muncă, iar platforma trebuie să dovedească contrariul. Platformele trebuie să explice cum folosesc
-    sistemele automatizate, iar deciziile de restricționare, suspendare sau încetare a unui cont trebuie luate de
-    un om.
-  checked: '2026-11-01'
+  text: Stabilește reguli minime pentru munca prin platforme digitale desfășurată în UE, indiferent unde are sediul platforma.
+    Când există fapte care arată că platforma conduce și controlează munca, se presupune că persoana este angajată, iar platforma
+    trebuie să dovedească contrariul. Această presupunere se aplică în procedurile administrative și judiciare privind statutul
+    profesional, iar pentru relațiile contractuale existente la 2 decembrie 2026 numai de la acea dată înainte. Ea nu se aplică
+    în procedurile fiscale, penale sau de securitate socială, cu excepția cazului în care un stat membru decide altfel. Deciziile
+    de restricționare, suspendare sau închidere a unui cont ori a unei relații contractuale trebuie luate de un om, nu de
+    un sistem automat.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/2831
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2831
@@ -3467,13 +3545,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2449
 - celex: 32025L2450
   basis: text
-  text: Modifică Directiva 2009/38/CE privind comitetele europene de întreprindere, prin care lucrătorii sunt informați
-    și consultați asupra aspectelor transnaționale. Negocierile pentru un comitet pornesc la inițiativa conducerii
-    centrale sau la cererea scrisă a cel puțin 100 de lucrători ori a reprezentanților lor din cel puțin două întreprinderi
-    sau unități aflate în cel puțin două state membre, iar conducerea centrală suportă costurile negocierilor, inclusiv
-    costuri rezonabile și necesare cu experții. Se urmărește ca femeile și bărbații să fie fiecare cel puțin 40%
-    din membri, iar când conducerea transmite informații confidențiale trebuie să explice motivele.
-  checked: '2026-11-01'
+  text: Obligă conducerea companiilor și grupurilor de companii de dimensiune comunitară să consulte reprezentanții lucrătorilor
+    despre problemele transnaționale înainte de a lua decizia. Reprezentanții au dreptul la un răspuns scris motivat înainte
+    de decizie, dacă și-au spus opinia într-un termen rezonabil. Conducerea care cere păstrarea secretului unor informații
+    trebuie să explice motivele, iar statele membre trebuie să prevadă sancțiuni financiare descurajante pentru încălcarea
+    regulilor despre când și cum se face informarea și consultarea. Noile reguli se aplică în general de la 2 ianuarie 2029
+    și obligă conducerea să plătească costurile rezonabile cu experții, inclusiv juridici, de care are nevoie organismul care
+    negociază pentru lucrători, dacă aceste costuri îi sunt anunțate înainte.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2450
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2450
