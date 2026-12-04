@@ -35,6 +35,21 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2000/31
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32000L0031
   summary: b32ce2eecbd36acb
+- celex: 32000L0078
+  text: Directiva cere statelor să te protejeze de discriminare din cauza religiei sau convingerilor, a unui handicap, a vârstei
+    sau a orientării sexuale, la angajare, la formare și la locul de muncă, inclusiv la salariu și concediere. Hărțuirea legată
+    de aceste motive este considerată și ea discriminare. Dacă ai un handicap, angajatorul trebuie să ia măsuri potrivite
+    ca să poți lucra, avansa sau urma cursuri, cu condiția să nu fie o sarcină disproporționată pentru el. Trebuie să fii
+    protejat de concediere sau de alt tratament defavorabil pe care angajatorul ți-l aplică ca reacție la o reclamație făcută
+    în firmă sau la o acțiune în justiție pentru egalitate de tratament.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2000/78
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32000L0078
+  summary: b0d156390c9ccef8
 - celex: 32002L0049
   applies: false
   reason: Directiva le cere în principal autorităților să măsoare zgomotul, să facă hărți acustice și planuri de acțiune și
@@ -55,6 +70,28 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2004/38
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32004L0038
   summary: 0f7f99f77df4d1cc
+- celex: 32004L0052
+  applies: false
+  reason: Directiva stabilește în principal tehnologiile, standardele și regulile prin care se pot conecta între ele sistemele
+    electronice de taxare rutieră, iar serviciul european de taxare pentru utilizatori depinde de decizii ale Comisiei pe
+    care textul nu le cuprinde.
+  checked: '2026-12-04'
+  summary: eb38980b2c43b54a
+- celex: 32006L0007
+  text: Directiva cere statelor să-ți asigure, pe parcursul sezonului de scăldat, informații ușor accesibile despre apele
+    pentru scăldat, nu și despre piscine. Trebuie să ți se spună cum e clasificată apa și dacă scăldatul e interzis sau nerecomandat.
+    Trebuie să primești și o descriere a apei în termeni care să nu fie tehnici, precum și o descriere a naturii și a duratei
+    poluării. Dacă apare o proliferare de cianobacterii („alge albastre”), autoritățile trebuie să furnizeze informații imediat.
+    Poți face sugestii, observații sau plângeri și poți participa la stabilirea, revizuirea și actualizarea listelor privind
+    calitatea apei.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2006/7
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0007
+  summary: 0878ee0f525a0662
 - celex: 32006L0054
   text: Directiva cere statelor să te protejeze de discriminarea pe criterii de sex la angajare, în condițiile de muncă, la
     salariu, la concediere, la formare și la promovare. Pentru aceeași muncă sau pentru o muncă de aceeași valoare, nu poți
@@ -73,13 +110,12 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0054
   summary: 9bdbc585f63a1d6a
 - celex: 32007L0036
-  text: Directiva cere statelor să-ți asigure anumite drepturi dacă ai acțiuni la o societate cu sediul în UE, ale cărei acțiuni
-    sunt admise la tranzacționare pe o piață reglementată din UE. Societatea trebuie să te anunțe despre adunarea generală
-    cu cel puțin 21 de zile înainte și să publice pe site-ul ei data, locul și ordinea de zi. Poți pune întrebări despre punctele
-    de pe ordinea de zi, iar societatea trebuie să-ți răspundă. Banca sau alt intermediar prin care deții acțiunile trebuie
-    să-ți transmită informațiile de la societate de care ai nevoie ca să-ți exerciți drepturile și să-ți faciliteze participarea
-    și votul la adunări. Ai dreptul să votezi cel puțin o dată la patru ani politica de remunerare a conducătorilor, dar votul
-    poate fi doar consultativ, în funcție de stat.
+  text: Directiva cere statelor să-ți asigure anumite drepturi dacă ai acțiuni la o firmă cu sediul în UE, ale cărei acțiuni
+    sunt admise la tranzacționare pe o piață reglementată din UE. Firma trebuie să te anunțe despre adunarea generală cu cel
+    puțin 21 de zile înainte și să publice pe site data, locul, ordinea de zi și cum poți participa. La adunare poți pune
+    întrebări despre punctele de pe ordinea de zi, iar firma este obligată să-ți răspundă. Ai dreptul să votezi politica de
+    remunerare a conducătorilor cel puțin o dată la patru ani. Intermediarii, cum ar fi băncile, trebuie să te ajute să participi
+    și să votezi și să-ți dea informațiile de la firmă de care ai nevoie ca să-ți exerciți drepturile de acționar.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -87,7 +123,7 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2007/36
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0036
-  summary: c1bd70b5616111c6
+  summary: fe662dca40d457a2
 - celex: 32008L0001
   applies: false
   reason: Directiva privește în principal autorizarea și controlul marilor instalații industriale de către autorități, iar
@@ -140,12 +176,29 @@
   - label: EUR-Lex, textul Directivei 2009/73
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32009L0073
   summary: a9a889d8886a3bc2
+- celex: 32010L0013
+  text: Directiva cere statelor să-ți asigure anumite protecții la televizor, pe serviciile video la cerere și pe platformele
+    de partajare a materialelor video. Reclamele trebuie să fie ușor de recunoscut și nu au voie să promoveze țigări, inclusiv
+    electronice, sau medicamente care se dau pe rețetă. Programele care ar putea afecta dezvoltarea copiilor trebuie oferite
+    astfel încât, în mod normal, minorii să nu le vadă sau audă, de exemplu printr-o oră de difuzare potrivită sau prin verificarea
+    vârstei. Platformele de partajare a materialelor video trebuie să ia măsuri adecvate ca să-i protejeze pe minori de conținutul
+    dăunător, iar printre acestea se numără mecanisme prin care poți semnala conținutul neconform. Dacă ai o dizabilitate,
+    statul trebuie să aibă un punct de contact online unde poți primi informații și poți face plângeri despre accesibilitate.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2010/13
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0013
+  summary: 053e7857d8a1d1a6
 - celex: 32011L0092
-  text: Directiva cere statelor să te informeze și să te consulte înainte de a aproba anumite proiecte care pot avea efecte
-    importante asupra mediului, cum ar fi aeroporturi, drumuri sau stații de tratare a apelor reziduale. Raportul despre efectele
-    proiectului asupra mediului trebuie să fie mai ușor de înțeles și să fie pus la dispoziție cât mai curând posibil. Dacă
-    proiectul este aprobat, autoritatea trebuie să facă publice motivele principale și condițiile de mediu pe care le impune.
-    Dacă îl respinge, trebuie să explice de ce. Poți contesta decizia în fața instanțelor.
+  text: Directiva cere statelor să te informeze și să te consulte înainte să aprobe anumite proiecte care pot avea efecte
+    semnificative asupra mediului, precum drumuri, căi ferate sau aeroporturi. Raportul despre efectele proiectului asupra
+    mediului și celelalte informații trebuie să-ți fie puse la dispoziție cât mai curând posibil, de exemplu pe cale electronică,
+    prin afișe sau în ziarele locale. Autoritatea trebuie să te informeze despre decizia ei și, dacă aprobă proiectul, să
+    facă publice motivele principale și condițiile impuse. Dacă refuză aprobarea, trebuie să explice de ce. Poți contesta
+    decizia în instanță.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -153,7 +206,7 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/92
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0092
-  summary: 5e73e2978b94c992
+  summary: 72ae45a693d6a3ed
 - celex: 32011L0093
   text: Directiva cere statelor să-i asigure copilului tău asistență și sprijin dacă este victima unui abuz sexual sau a exploatării
     sexuale. Copilul trebuie să aibă acces la acest ajutor de îndată ce există motive întemeiate să se suspecteze o infracțiune,
@@ -225,6 +278,22 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2013/48
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0048
   summary: b4140eadcb9409a6
+- celex: 32013L0059
+  text: Directiva cere statelor să-ți asigure, prin legile lor, că înaintea unei investigații sau a unui tratament cu radiații
+    tu sau reprezentantul tău primiți, ori de câte ori e necesar, informații despre beneficii și riscuri. Dacă faci un tratament
+    cu substanțe radioactive, tu sau reprezentantul tău trebuie să primiți în scris, înainte să pleci din spital, clinică
+    sau altă instituție similară, instrucțiuni ca să-i expui cât mai puțin pe cei din jur. Dacă lucrezi expus la radiații
+    și dozele tale sunt monitorizate individual, firma sau, dacă ești lucrător extern, angajatorul trebuie să-ți dea la cerere
+    acces la rezultate. Dacă poți fi afectat de o urgență radiologică, trebuie să fii informat dinainte, fără să ceri, despre
+    măsurile de protecție și despre ce ai de făcut.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2013/59
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0059
+  summary: 5f45b0e9150e40a8
 - celex: 32014L0017
   text: Directiva cere statelor să te protejeze când iei un credit ca să cumperi o locuință, pentru contractele încheiate
     începând cu 21 martie 2016. Creditorul trebuie să-ți dea o fișă europeană de informații standardizate, care arată și cele
@@ -248,12 +317,44 @@
     că nu dă drepturi directe unui om obișnuit.
   checked: '2026-12-04'
   summary: a672c029bad29d95
+- celex: 32014L0036
+  text: Dacă nu ești cetățean al Uniunii Europene, locuiești în afara ei și ești admis ca lucrător sezonier în condițiile
+    directivei, aceasta cere statelor care o aplică să-ți asigure câteva drepturi. Ai dreptul la același tratament ca cetățenii
+    statului gazdă, cel puțin la salariu, program de lucru, concediu și concediere. Dacă angajatorul îți organizează cazarea,
+    chiria nu poate fi excesivă față de salariul tău net și de calitatea cazării și nu ți se poate reține automat din salariu.
+    Tot în acest caz, angajatorul trebuie să-ți dea un contract de închiriere sau un document echivalent cu condițiile cazării.
+    Când primești autorizația, statul trebuie să-ți dea în scris informații despre drepturile tale, inclusiv despre cum poți
+    face o reclamație.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2014/36
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014L0036
+  summary: ee800854cf794864
 - celex: 32014L0052
   applies: false
   reason: Actul stabilește în principal procedura prin care autoritățile evaluează efectele proiectelor asupra mediului înainte
     să le autorizeze, iar implicarea publicului face parte din această procedură administrativă.
   checked: '2026-12-04'
   summary: 8e5f4869b957afb6
+- celex: 32014L0065
+  text: Directiva cere statelor să-ți asigure aceste protecții prin legile naționale, iar normele ei sunt prevăzute să se
+    aplice de la 3 ianuarie 2018. Când îți oferă servicii de investiții, firmele de investiții ar trebui să acționeze în modul
+    care corespunde cel mai bine intereselor tale. Firmele ar trebui să-ți protejeze activele sau să se asigure că produsele
+    pe care ți le oferă sau ți le recomandă sunt concepute pentru nevoile clienților cărora le sunt destinate. Directiva prevede
+    și ca tu, ca investitor, să fii mai bine informat despre produsele și serviciile care îți sunt oferite sau recomandate.
+    Firmele trebuie să se asigure că remunerarea angajaților lor și stimulentele pe care firmele le primesc pentru a-ți recomanda
+    un anumit produs financiar nu sunt organizate împotriva intereselor tale.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2014/65
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0065
+  summary: fee19af0e4540cfe
 - celex: 32014L0067
   text: Dacă angajatorul tău te detașează temporar în altă țară din UE, directiva cere statelor să-ți pună la dispoziție gratuit
     informații despre condițiile de muncă ce ți se aplică acolo. Țara gazdă trebuie să le publice pe un site oficial național
@@ -318,13 +419,28 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2016/680
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L0680
   summary: dca5ad1fe094b6a9
+- celex: 32016L0800
+  text: Directiva cere statelor să-ți asigure garanții speciale dacă ai sub 18 ani și ești suspectat sau acuzat de o infracțiune.
+    Ai dreptul la un avocat, iar asistența lui este obligatorie când ești adus în fața instanței pentru arest preventiv și
+    când ești în detenție. Nu poți fi condamnat la închisoare dacă nu ai fost asistat de un avocat în timpul ședințelor de
+    judecată. Ai dreptul să fii informat repede despre drepturile tale, ca informațiile să ajungă și la un părinte sau alt
+    adult potrivit și ca acesta să te însoțească la ședințe. Poți fi privat de libertate numai ca ultimă soluție și pentru
+    cea mai scurtă perioadă adecvată, iar dacă ești privat de libertate ai dreptul la o examinare medicală.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2016/800
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L0800
+  summary: 3363ff22d744cac3
 - celex: 32016L0801
-  text: Directiva cere statelor UE să-ți asigure anumite drepturi dacă ești cetățean al unei țări din afara UE și vii aici
-    ca student sau cercetător. Ca student, ai dreptul să lucrezi în afara timpului de studiu, iar statul nu-ți poate limita
-    programul la mai puțin de 15 ore pe săptămână. După ce termini studiile sau cercetarea, ai dreptul să rămâi cel puțin
-    9 luni ca să-ți cauți un loc de muncă sau să deschizi o afacere. Dacă ești cercetător, membrii familiei tale au dreptul
-    să ți se alăture în anumite condiții. Statul trebuie să-ți ofere informații despre condițiile de intrare și de ședere,
-    inclusiv despre suma minimă de bani pe care trebuie s-o ai pe lună.
+  text: Dacă nu ești cetățean al UE și vii să studiezi sau să faci cercetare, directiva cere statelor să-ți asigure câteva
+    drepturi. Ca student, ai dreptul să lucrezi în afara timpului de studiu, iar statul nu-ți poate limita programul de lucru
+    la mai puțin de 15 ore pe săptămână. Ca student sau cercetător, ai dreptul să rămâi cel puțin 9 luni după ce termini studiile
+    sau cercetarea, ca să-ți cauți un loc de muncă sau să deschizi o afacere. Dacă ești cercetător, membrii familiei tale
+    au dreptul să ți se alăture, în anumite condiții. Trebuie să primești informații despre condițiile de intrare și de ședere,
+    inclusiv despre suma minimă de bani pe lună pe care trebuie s-o ai.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -332,7 +448,7 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2016/801
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L0801
-  summary: dffc8efeb3abd690
+  summary: ce99cdf0badafb12
 - celex: 32016L1919
   text: Directiva cere statelor UE, cu excepția Danemarcei și Irlandei, să-ți asigure asistență juridică gratuită dacă ești
     suspectat sau acuzat într-o cauză penală, nu ai bani de avocat și interesele justiției o impun. Regula se aplică în anumite
@@ -419,6 +535,35 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2019/713
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0713
   summary: 40fc415f3f626cc7
+- celex: 32019L0882
+  text: Directiva cere statelor ca, în general de la 28 iunie 2025, anumite produse și servicii să respecte cerințe de accesibilitate
+    pentru persoanele cu dizabilități. Cerințele se aplică numai dacă nu schimbă natura de bază a produsului sau serviciului
+    și nu impun o sarcină disproporționată pentru firme. Printre ele sunt calculatoarele, smartphone-urile, serviciile bancare
+    pentru consumatori, cărțile electronice și comerțul online. Furnizorul unui astfel de serviciu, în afară de microîntreprinderi,
+    trebuie să pună la dispoziție informații scrise și orale despre serviciu, ușor accesibile pentru persoanele cu dizabilități.
+    Statul trebuie să-ți dea, la cerere, informații despre felul în care firmele aplică aceste cerințe.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2019/882
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0882
+  summary: ee896535fed66c78
+- celex: 32019L0904
+  text: Directiva cere statelor să se asigure că anumite produse din plastic de unică folosință puse pe piață poartă un marcaj
+    vizibil, ușor de citit și care nu se șterge, pe ambalaj sau pe produs. Printre ele sunt articolele sanitare, șervețelele
+    umede, produsele din tutun cu filtru și paharele pentru băuturi. Marcajul trebuie să-ți spună că produsul conține plastic
+    și ce efect negativ are asupra mediului dacă e aruncat. Tot marcajul trebuie să-ți arate cum se aruncă produsul în mod
+    corect sau ce moduri de aruncare trebuie evitate. Regulile privind marcarea se aplică de la 3 iulie 2021.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2019/904
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0904
+  summary: 7f98e4c921a23dae
 - celex: 32019L2161
   text: Directiva cere statelor să-ți asigure prin legile lor drepturile de mai jos, care se aplică de la 28 mai 2022. Când
     anunță o reducere de preț, comerciantul trebuie să-ți arate prețul anterior, adică cel mai mic preț practicat în cel puțin
@@ -435,11 +580,13 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L2161
   summary: 9c7acd7f7872ae6f
 - celex: 32020L1828
-  text: Directiva cere statelor să permită unor organizații desemnate să ceară, în numele unui grup de consumatori, oprirea
-    unei practici sau despăgubiri de la comercianții care le încalcă drepturile, de exemplu în servicii financiare, călătorii,
-    energie sau telecomunicații. O astfel de acțiune poate obliga comerciantul să-ți ofere, după caz, o despăgubire, repararea,
-    înlocuirea, o reducere de preț sau rambursarea prețului plătit. Beneficiezi de aceste remedieri fără să fie nevoie să
-    introduci tu o acțiune separată. Regulile se aplică de la 25 iunie 2023.
+  text: Directiva, ale cărei reguli se aplică de la 25 iunie 2023, cere statelor să permită unor organizații sau organisme
+    publice desemnate să acționeze în numele tău și al altor consumatori împotriva unui comerciant care vă încalcă drepturile.
+    Ele pot cere oprirea unei practici sau, după caz, remedieri pentru tine, precum despăgubirea, repararea, înlocuirea, reducerea
+    prețului sau rambursarea prețului plătit. Statele trebuie să se asigure că, atunci când se obține o astfel de remediere,
+    poți beneficia de ea fără să introduci tu o acțiune separată. Nu plătești costurile procedurii, decât dacă au apărut din
+    cauza comportamentului tău intenționat sau neglijent. Statul poate permite organizației să-ți ceară o taxă modestă de
+    înscriere ca să te reprezinte într-o anumită acțiune prin care se cer remedieri.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -447,7 +594,37 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2020/1828
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32020L1828
-  summary: 9d06ca06b4e5528b
+  summary: 388023848e529512
+- celex: 32021L1883
+  text: Dacă nu ești cetățean al UE și ai o carte albastră pentru un loc de muncă înalt calificat, directiva cere statelor
+    să-ți asigure același tratament ca cetățenilor UE la condițiile de muncă, educație, securitate socială și accesul la bunuri
+    și servicii. Cartea albastră trebuie să fie valabilă cel puțin 24 de luni sau, dacă ai un contract mai scurt, încă 3 luni
+    după ce se încheie acesta. Cât e valabilă, poți să intri și să rămâi în statul care ți-a dat-o. Familia ta te poate însoți,
+    iar membrii ei au și ei dreptul să muncească. După 12 luni de ședere legală în statul care ți-a dat cartea albastră, poți
+    să te muți, să locuiești și să lucrezi împreună cu familia într-un alt stat membru.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2021/1883
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32021L1883
+  summary: 3cdbdb8d14ce959d
+- celex: 32021L2118
+  text: Directiva cere statelor să-ți asigure, de la 23 decembrie 2023, dreptul de a cere oricând un certificat privind istoricul
+    daunelor. Certificatul arată cererile de despăgubire ale altora care au implicat vehiculul tău asigurat în cel puțin ultimii
+    cinci ani de contract, sau faptul că nu au existat. Istoricul trebuie atestat în 15 zile de la cerere. Un asigurător care
+    folosește aceste certificate la stabilirea primei trebuie să le trateze pe cele din alte state membre la fel ca pe cele
+    din țară, inclusiv la reduceri. Această regulă se aplică de la 23 aprilie 2024 sau de la data aplicării modelului de certificat
+    adoptat de Comisie, dacă aceasta e mai târzie.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2021/2118
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32021L2118
+  summary: 803efcfe9adfdf1b
 - celex: 32021L2167
   text: Directiva cere statelor ca, de la 30 decembrie 2023 și cu câteva excepții, să te protejeze când drepturile băncii
     din creditul tău neperformant sunt vândute unui cumpărător care nu este bancă. Un credit e considerat, în general, neperformant
@@ -464,12 +641,12 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32021L2167
   summary: f53daf90a183fbda
 - celex: 32022L2041
-  text: Directiva cere statelor să-ți asigure, ca lucrător, acces la o soluționare eficace, în timp util și imparțială a litigiilor
-    și dreptul la reparații. Statul trebuie să te protejeze, pe tine și pe reprezentanții tăi, împotriva oricărui tratament
-    nefavorabil din partea angajatorului. Statul trebuie să facă publice informațiile despre salariile minime legale și să
-    te informeze despre aceste măsuri. În țările care au un salariu minim legal, acesta trebuie actualizat cel puțin o dată
-    la doi ani sau, unde se folosește indexarea automată, cel puțin o dată la patru ani. Aceste reguli ar trebui să se aplice
-    de la 15 noiembrie 2024.
+  text: Directiva cere statelor care au un salariu minim stabilit prin lege să-ți asigure, ca angajat, acces la protecția
+    acestui salariu, prin controale și inspecții la angajatori. Aceste state trebuie să actualizeze salariul minim legal cel
+    puțin o dată la doi ani sau, dacă îl indexează automat, cel puțin o dată la patru ani. Trebuie să ai acces la o soluționare
+    eficace, la timp și imparțială a litigiilor și dreptul la reparații. Statul trebuie să te protejeze, pe tine și pe reprezentanții
+    tăi, de orice tratament nefavorabil din partea angajatorului. Aceste reguli ar trebui să se aplice de la 15 noiembrie
+    2024.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -477,7 +654,7 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2022/2041
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32022L2041
-  summary: e3bcac933b3fced8
+  summary: 31453177b6838611
 - celex: 32023L0970
   text: Directiva cere statelor ca legile lor să-ți asigure salariu egal între femei și bărbați pentru aceeași muncă sau pentru
     o muncă de aceeași valoare, iar regulile ar trebui să se aplice de la 7 iunie 2026. Când candidezi la un post, directiva
@@ -600,12 +777,12 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1788
   summary: 592182df04657d92
 - celex: 32024L1799
-  text: Directiva cere statelor să-ți asigure, de la 31 iulie 2026, dreptul de a cere producătorului să repare anumite bunuri,
-    precum mașinile de spălat și telefoanele mobile, cu excepția cazului în care repararea e imposibilă. Producătorul trebuie
-    să facă reparația gratuit sau la un preț rezonabil, într-un termen rezonabil. Fără o justificare legitimă și obiectivă,
-    nu poate refuza reparația pe motiv că altcineva a reparat bunul înainte. Dacă alegi repararea ca soluție pentru un produs
-    neconform, perioada de garanție legală se prelungește cu un an. Înainte de reparare sau înlocuire, vânzătorul trebuie
-    să-ți spună că poți alege între ele și dacă garanția se poate prelungi.
+  text: Directiva cere statelor să-ți asigure dreptul de a cere producătorului să repare anumite bunuri, precum mașinile de
+    spălat și telefoanele mobile, cu excepția cazului în care repararea e imposibilă. Producătorul trebuie să facă reparația
+    gratuit sau la un preț rezonabil, într-un termen rezonabil. Fără o justificare legitimă și obiectivă, producătorul nu
+    poate bloca reparația pe motiv că bunul a fost reparat înainte de altcineva. Când un bun cumpărat nu e conform, vânzătorul
+    trebuie să-ți spună dinainte că poți alege între reparare și înlocuire și că, dacă se alege repararea, garanția se prelungește
+    cu un an. Aceste reguli ar trebui să se aplice de la 31 iulie 2026.
   checked: '2026-12-04'
   reviewers:
   - Fable 5.2
@@ -613,7 +790,7 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1799
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1799
-  summary: cdaee9d0ed15c6c6
+  summary: 6de6cb9d2b43db8f
 - celex: 32024L2823
   applies: false
   reason: Directiva privește în principal protecția desenelor și modelelor industriale, adică drepturile firmelor și ale creatorilor
@@ -653,6 +830,21 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2024/2853
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2853
   summary: f0a7801043a87eb8
+- celex: 32024L2881
+  text: Directiva cere statelor să-ți asigure prin legile lor drepturile de mai jos, iar regulile ei ar trebui să se aplice
+    de la 12 decembrie 2026. Statul trebuie să-ți ofere informații în timp aproape real despre principalii poluanți, printr-un
+    indice de calitate a aerului. Trebuie să-ți spună și ce simptome apar la vârfurile de poluare și cum îți poți reduce expunerea.
+    Trebuie să poți cere despăgubire de la autoritățile naționale pentru daunele aduse sănătății cauzate de încălcări ale
+    obligațiilor comise intenționat sau din neglijență de autoritățile competente. Trebuie să poți contesta deciziile-cheie
+    și omisiunile legate de planurile privind calitatea aerului sau de amplasarea stațiilor de monitorizare.
+  checked: '2026-12-04'
+  reviewers:
+  - Fable 5.2
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/2881
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2881
+  summary: 0673e1078998e4ed
 - celex: 32025L2205
   text: Directiva cere statelor să-ți ofere un permis de conducere mobil, valabil în toată UE, alături de cel fizic. Permisul
     fizic va rămâne disponibil la cerere, împreună cu cel mobil sau în locul lui. Majoritatea regulilor ar trebui să se aplice
