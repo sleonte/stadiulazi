@@ -1140,6 +1140,36 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         return False
 
 
+# Cât de multe directive urmărite pot lipsi dintr-o rulare pentru că interogarea SPARQL nu le mai întoarce metadatele
+# (drop_without_cellar_metadata); peste atât, Cellar pare să aibă o problemă generală și rularea se oprește.
+MAX_WITHOUT_METADATA = 3
+
+
+def drop_without_cellar_metadata(raws: dict[str, dict[str, dict]], required: set[str] = frozenset()) -> list[str]:
+    """Scoate din `raws` (și întoarce) directivele urmărite pentru care interogarea SPARQL a Cellar nu întoarce azi
+    metadatele (nici ELI-ul, pe care fiecare directivă urmărită îl avea la 2026-12-03). La 2026-12-04, 32026L1472 a
+    avut în endpoint numai tipurile de resursă, după o modificare a notiței ei în Cellar din 3.12, ora 20:28: notița
+    REST avea în continuare ELI-ul, CELEX-ul și datele de transpunere, dar SPARQL nu le mai întorcea, deci directiva
+    ar fi apărut fără nicio dată de transpunere. O asemenea directivă nu se construiește din date parțiale: lipsește
+    din această rulare (cu un rând în jurnal, iar raportul schimbărilor o arată ieșită din listă) și revine când
+    Cellar îi întoarce iar metadatele. Rularea se oprește, înainte să se rescrie vreo stare, peste
+    MAX_WITHOUT_METADATA asemenea directive sau când una dintre ele e cerută de alt conținut (`required`: cele din
+    content/sanctiuni.yaml, fără de care pagina Sancțiuni nu se poate construi)."""
+    gone = sorted(c for c, raw in raws.items() if not cellar.parse_directive(raw["cellar_directive"]).get("eli"))
+    if len(gone) > MAX_WITHOUT_METADATA:
+        shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
+        raise ValueError(f"directive urmărite fără metadate în Cellar (nici ELI-ul): {len(gone)} ({shown}); datele "
+                         f"Cellar par incomplete")
+    if needed := [c for c in gone if c in required]:
+        raise ValueError(f"directive fără metadate în Cellar (nici ELI-ul) cerute de content/sanctiuni.yaml: "
+                         f"{', '.join(needed)}; fără ele pagina Sancțiuni nu se poate construi")
+    for celex in gone:
+        print(f"{celex}: Cellar nu întoarce azi metadatele directivei (nici ELI-ul); nu se construiește din date "
+              f"parțiale și lipsește din această rulare")
+        del raws[celex]
+    return gone
+
+
 def check_directive_count(n: int) -> None:
     previous = len(list(PROCESSED.glob("3*.json"))) if PROCESSED.exists() else 0
     if previous > 1 and n < previous * MIN_SHARE_OF_PREVIOUS:
@@ -1187,6 +1217,7 @@ def main() -> None:
     missing = set(entries) - set(raws)
     if missing:
         raise ValueError(f"content/directives.yaml listează directive din afara perioadei urmărite: {sorted(missing)}")
+    drop_without_cellar_metadata(raws, {c.celex for c in content.load_sanctions(CONTENT / "sanctiuni.yaml").cases})
     check_directive_count(len(raws))
     auto_summaries = content.load_auto_summaries(CONTENT / "summaries.yaml")
     report_untracked(auto_summaries, raws)
