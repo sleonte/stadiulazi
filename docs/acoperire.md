@@ -73,8 +73,9 @@ Registru (`registru/`); fiecare directivă are pagina ei.
 
 ## Rezumatele
 
-- CCD2 (32023L2225) are un rezumat scris de mână. Celelalte directive au unul scris automat (din sinteza
-  oficială EUR-Lex în română, acolo unde există una, altfel din textul directivei), verificat de două modele AI
-  independente și marcat pe pagină ca necitit încă de un om.
+- Toate rezumatele directivelor sunt în `content/summaries.yaml`. Două sunt citite de un om față de sursă
+  (`reviewed: om`): CCD2 (32023L2225) și Directiva (UE) 2026/2649 privind medicamentele de uz uman. Celelalte sunt
+  scrise automat (din sinteza oficială EUR-Lex în română, acolo unde există una, altfel din textul directivei),
+  verificate de cel puțin două modele AI independente și marcate pe pagină ca necitite încă de un om.
 - Paginile regulamentelor au același fel de rezumat (`content/regulation_summaries.yaml`), acolo unde textul pe
   care îl are Cellar îl permite. O pagină fără rezumat spune că rezumatul nu este scris încă.

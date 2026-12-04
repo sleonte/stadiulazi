@@ -1259,7 +1259,7 @@ def overview_context(reports: list[DirectiveReport], areas: dict[str, str], glos
 # --- Prima pagină: articolul principal și actualizările (redesignul „Buletin civic”, etapa 1) ---------------
 # Deciziile vin din registrul Comisiei (procedurile României la directivele urmărite), termenele din EUR-Lex.
 # Textul articolului principal nu este scris de mână: titlul este numele scurt al directivei, rezumatul este
-# prima frază a rezumatului ei verificat (content/summaries.yaml sau directives.yaml).
+# prima frază a rezumatului ei verificat (content/summaries.yaml).
 
 HOME_DECISIONS = 6  # rândurile din „Decizii recente”
 # Punctul final poate fi urmat de ghilimelele care închid un citat („… «serviciul.» Urmează…”), păstrate în frază.

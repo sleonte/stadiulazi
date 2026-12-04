@@ -182,18 +182,18 @@ def test_redo_replaces_the_old_summary_and_cites_the_amending_act(tmp_path):
         summarize.with_amendments(src, tmp_path / "data", ["32026L9999"])
 
 
-def test_redo_lists_only_the_named_acts_and_never_a_hand_written_summary(tmp_path):
+def test_redo_lists_only_the_named_acts_and_never_one_read_by_a_person(tmp_path):
     (tmp_path / "processed" / "regulations").mkdir(parents=True)
     auto = yaml.safe_load(summarize.FILES["directive"].read_text())[0]["celex"]
     for celex in (auto, "32099L0001"):
         (tmp_path / "processed" / f"{celex}.json").write_text(json.dumps(
             {"directive": {"celex": celex, "number": "x", "title_ro": "D"}}))
     assert [a.celex for a in summarize.queue(tmp_path, [auto])] == [auto]
-    human = next(e["celex"] for e in yaml.safe_load((summarize.CONTENT / "directives.yaml").read_text())
-                 if e.get("summary"))
+    human = "32023L2225"  # CCD2: citit de un om (`reviewed: om` în content/summaries.yaml)
+    assert human in summarize.written("directive")
     (tmp_path / "processed" / f"{human}.json").write_text(json.dumps(
         {"directive": {"celex": human, "number": "x", "title_ro": "D"}}))
-    with pytest.raises(ValueError, match="de mână"):
+    with pytest.raises(ValueError, match="citit de un om nu se rescrie"):
         summarize.queue(tmp_path, [human])
 
 

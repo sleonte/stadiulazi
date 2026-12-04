@@ -882,12 +882,9 @@ def make_directive(entry: dict | None, raw: dict[str, dict], day: date, celex: s
                    auto_summary: Summary | None = None) -> Directive:
     """Construiește o directivă din datele ei din Cellar. `entry` este intrarea ei scrisă de mână din
     content/directives.yaml, sau None pentru o directivă la care nu a lucrat încă nimeni de mână;
-    `auto_summary` este rezumatul ei din content/summaries.yaml."""
+    `auto_summary` este rezumatul ei din content/summaries.yaml (automat sau citit de un om)."""
     celex = entry["celex"] if entry else celex
-    summary = content.summary(entry)
-    if summary and auto_summary:
-        raise ValueError(f"{celex}: un rezumat atât în content/directives.yaml, cât și în content/summaries.yaml")
-    summary = summary or auto_summary
+    content.check_entry(entry)
     meta = cellar.parse_directive(raw["cellar_directive"])
     dates = meta["transposition_dates"]
     notes = cellar.parse_date_notes(raw.get("cellar_date_notes", {"results": {"bindings": []}}))
@@ -932,6 +929,8 @@ def make_directive(entry: dict | None, raw: dict[str, dict], day: date, celex: s
         if d:
             milestones.append(Milestone(date=d, label_ro=label, sources=[record]))
     # Datele din calendar se opresc la termenul principal de transpunere; datele eșalonate anterioare se păstrează.
+    if not dates and (entry or {}).get("other_dates"):
+        raise ValueError(f"{celex}: content/directives.yaml etichetează date de transpunere, dar Cellar nu mai înregistrează niciuna")
     later = content.other_dates(entry, dates, main, record.model_dump()) if dates else []
     for d in later:
         if d.date < main:
@@ -985,7 +984,7 @@ def make_directive(entry: dict | None, raw: dict[str, dict], day: date, celex: s
         signed=meta.get("signed"),
         published_oj=meta.get("published_oj"),
         in_force=meta.get("in_force"),
-        summary=summary,
+        summary=auto_summary,
         areas=cellar.parse_areas(raw["cellar_directive"]),
         transposition_dates=dates,
         main_deadline=main,

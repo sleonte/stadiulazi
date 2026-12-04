@@ -56,7 +56,7 @@ Ce ne deosebește nu este amploarea acoperirii și nici textele explicative. Pen
 
 - Instantaneul datelor reale din 2026-10-04 (`data/raw/`, `data/processed/` și ieșirea brută din spatele rundelor de cercetare) și pagina CCD2 generată în `site/directiva/32023L2225/`.
 - Rundele de cercetare (analize ale concurenților și verificări ale surselor de date, păstrate în notele private ale celui care întreține proiectul). Cifrele marcate acolo UNVERIFIED trebuie verificate din nou înainte de a fi publicate.
-- Rezumatele în limbaj simplu scrise de mână și glosarul stadiilor, fiecare cu o sursă (`content/directives.yaml`, `content/glossary.yaml`).
+- Rezumatele în limbaj simplu citite de un om (`reviewed: om` în `content/summaries.yaml`) și glosarul stadiilor (`content/glossary.yaml`), fiecare cu o sursă.
 - **Încă nimic:** utilizatori, citări, mărturii, parteneri, apariții în presă sau cifre de trafic. Partenerii numiți în planul celui care întreține proiectul sunt candidați, nu angajamente. Niciunul nu se prezintă ca o susținere.
 
 ## Product Principles

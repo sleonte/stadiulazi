@@ -144,16 +144,13 @@ def genitive(official: str) -> str:
 
 
 def written(kind: str) -> set[str]:
-    """Actele care au deja un rezumat: cel automat sau, pentru directive, cel scris de mână."""
-    out = {s["celex"] for s in yaml.safe_load(FILES[kind].read_text()) or []}
-    if kind == "directive":
-        out |= {e["celex"] for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e.get("summary")}
-    return out
+    """Actele care au deja un rezumat, automat sau citit de un om (`reviewed: om`)."""
+    return {s["celex"] for s in yaml.safe_load(FILES[kind].read_text()) or []}
 
 
 def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
     """Actele urmărite (data/processed/ al ultimei rulări zilnice) fără rezumat, directivele întâi; cu
-    `redo`, numai aceste acte, chiar dacă au deja un rezumat automat (cel scris de mână nu se rescrie)."""
+    `redo`, numai aceste acte, chiar dacă au deja un rezumat automat (cel citit de un om nu se rescrie)."""
     acts = []
     have = written("directive")
     for p in sorted((data / "processed").glob("3*.json")):
@@ -166,11 +163,10 @@ def queue(data: Path, redo: list[str] | None = None) -> list[Act]:
         if (r["celex"] in redo) if redo else (r["celex"] not in have):
             acts.append(Act(r["celex"], "regulation", r["official_ro"], r["title_ro"]))
     if redo:
-        human = {e["celex"] for e in yaml.safe_load((CONTENT / "directives.yaml").read_text()) if e.get("summary")}
-        human |= {e["celex"] for f in FILES.values() for e in yaml.safe_load(f.read_text()) or []
-                  if e.get("reviewed") == "om"}
+        human = {e["celex"] for f in FILES.values() for e in yaml.safe_load(f.read_text()) or []
+                 if e.get("reviewed") == "om"}
         if bad := sorted(set(redo) & human):
-            raise ValueError(f"rezumatul scris de mână nu se rescrie automat: {', '.join(bad)}")
+            raise ValueError(f"rezumatul citit de un om nu se rescrie automat: {', '.join(bad)}")
         if missing := sorted(set(redo) - {a.celex for a in acts}):
             raise ValueError(f"nu sunt acte urmărite: {', '.join(missing)}")
     return acts
