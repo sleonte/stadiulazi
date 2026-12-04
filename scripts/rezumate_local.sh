@@ -13,6 +13,11 @@
 #   scripts/rezumate_local.sh --only CELEX… --max-source N [--timeout S]
 #                                            un act cu sursa peste limita implicită (400.000 de caractere); ridică și
 #                                            timpul unei cereri (implicit 900 s)
+#   scripts/rezumate_local.sh --tine CELEX… [--dry-run]
+#                                            numai secțiunea „Ce înseamnă pentru tine” (pipeline/personal_round.py)
+#                                            pentru aceste acte: cele rezumate înainte de 2026-12-04, alese de
+#                                            proprietar, și cele pentru care runda obișnuită (care o scrie singură
+#                                            pentru actele al căror rezumat îl aprobă) n-a aprobat-o; raportul le spune
 #   scripts/rezumate_local.sh --mae [--dry-run]
 #                                            edițiile noi ale Anexei 2 a MAE: descoperire, revalidarea reviziilor,
 #                                            import și verificările A, B, C (pipeline/mae_auto.py); fiecare ediție
@@ -26,27 +31,36 @@
 set -euo pipefail
 
 usage() {
-  echo "folosire: $0 [--check | --list | --dry-run] [--limit N] [--max-source N] [--timeout S] [--only CELEX…] [--redo CELEX… [--amended-by CELEX…]]" >&2
+  echo "folosire: $0 [--tine CELEX… | --check | --list | --dry-run] [--limit N] [--max-source N] [--timeout S] [--only CELEX…] [--redo CELEX… [--amended-by CELEX…]]" >&2
   exit 2
 }
 dry_run=false
 mae=false
+tine=()  # --tine: numai secțiunea „Ce înseamnă pentru tine”, pentru aceste acte
+limits=()  # --max-source, --timeout: și pentru pasul „Ce înseamnă pentru tine”
 only_ask=false  # --check sau --list: fără raport, fără commit
 args=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=true ;;
     --mae) mae=true ;;
+    --tine) while [ $# -gt 1 ] && [[ "$2" != --* ]]; do tine+=("$2"); shift; done
+            [ ${#tine[@]} -gt 0 ] || { echo "--tine cere cel puțin un CELEX" >&2; usage; } ;;
     --check|--list) args+=("$1"); only_ask=true ;;
     --limit|--max-source|--timeout)
       if [ $# -lt 2 ] || [[ "$2" == --* ]]; then echo "$1 cere un număr" >&2; usage; fi
-      args+=("$1" "$2"); shift ;;
+      if [ "$1" = --limit ]; then args+=("$1" "$2"); else limits+=("$1" "$2"); fi
+      shift ;;
     --only|--redo|--amended-by) args+=("$1"); while [ $# -gt 1 ] && [[ "$2" != --* ]]; do args+=("$2"); shift; done ;;
     *) usage ;;
   esac
   shift
 done
-if $mae && [ ${#args[@]} -gt 0 ]; then
+if [ ${#tine[@]} -gt 0 ] && { $mae || [ ${#args[@]} -gt 0 ]; }; then
+  echo "--tine se folosește singur (cel mult cu --dry-run, --max-source, --timeout)" >&2
+  usage
+fi
+if $mae && [ $((${#args[@]} + ${#limits[@]})) -gt 0 ]; then
   echo "--mae se folosește singur (cel mult cu --dry-run)" >&2
   usage
 fi
@@ -139,36 +153,60 @@ fi
 suffix=""
 n=1
 while git ls-remote --exit-code -q origin "refs/heads/rezumate/$day$suffix" >/dev/null 2>&1 \
-    || [ -e "$root/data/review/rezumate-$day$suffix.md" ]; do
+    || [ -e "$root/data/review/rezumate-$day$suffix.md" ] || [ -e "$root/data/review/rezumate-$day$suffix-pentru-tine.md" ]; do
   n=$((n + 1)); suffix="-$n"
 done
 branch="rezumate/$day$suffix"
 report="$root/data/review/rezumate-$day$suffix.md"
+report_tine="$root/data/review/rezumate-$day$suffix-pentru-tine.md"
 mkdir -p "$root/data/review"
 
 git fetch -q origin main data
 git worktree add -q --detach "$work/main" origin/main
 git worktree add -q --detach "$work/data" origin/data
 cd "$work/main"
-uv run python -m pipeline.summarize --data "$work/data/data" --report "$report" "${args[@]+"${args[@]}"}"
-if $only_ask; then
-  exit 0
+if [ ${#tine[@]} -gt 0 ]; then
+  uv run python -m pipeline.personal_round --data "$work/data/data" --report "$report_tine" --write \
+    "${limits[@]+"${limits[@]}"}" "${tine[@]}"
+  reports="$report_tine"
+else
+  mkdir "$work/inainte"
+  cp content/summaries.yaml content/regulation_summaries.yaml "$work/inainte/"
+  uv run python -m pipeline.summarize --data "$work/data/data" --report "$report" "${args[@]+"${args[@]}"}" \
+    "${limits[@]+"${limits[@]}"}"
+  if $only_ask; then
+    exit 0
+  fi
+  reports=""
+  [ -e "$report" ] && reports="$report"
+  # Secțiunea „Ce înseamnă pentru tine”, numai pentru actele al căror rezumat tocmai a fost aprobat (nou sau rescris);
+  # o eroare aici nu pierde rezumatele aprobate mai sus.
+  if uv run python -m pipeline.personal_round --data "$work/data/data" --report "$report_tine" --write \
+      "${limits[@]+"${limits[@]}"}" --fresh-from "$work/inainte"; then
+    [ -e "$report_tine" ] && reports="${reports:+$reports, }$report_tine"
+  else
+    echo "avertisment: secțiunile „Ce înseamnă pentru tine” nu s-au scris; rezumatele merg mai departe;" \
+      "reia actele noi cu --tine CELEX…" >&2
+    git checkout -q -- content/personal.yaml
+  fi
 fi
 
 if git diff --quiet -- content; then
-  echo "niciun rezumat nou aprobat; raportul: $report"
+  echo "nimic nou aprobat; raportul: $reports"
   exit 0
 fi
 git diff --stat -- content
 if $dry_run; then
   git diff -- content
-  echo "--dry-run: fără commit și push; raportul: $report"
+  echo "--dry-run: fără commit și push; raportul: $reports"
   exit 0
 fi
 git switch -q -c "$branch"
-git add content
-git commit -qm "Rezumate verificate de modelele-recenzent ($day$suffix)" \
+git add content/summaries.yaml content/regulation_summaries.yaml content/personal.yaml
+subject="Rezumate verificate de modelele-recenzent ($day$suffix)"
+[ ${#tine[@]} -eq 0 ] || subject="„Ce înseamnă pentru tine”, verificat de modelele-recenzent ($day$suffix)"
+git commit -qm "$subject" \
   -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/." \
   --trailer "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push -q -u origin "$branch"
-echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $report"
+echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $reports"

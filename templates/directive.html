@@ -68,7 +68,7 @@
     {#- D-005: răspunsul imediat sub titlu, cu dovada lui. Prima propoziție a panoului este cea din antet:
         o singură propoziție, ca să se copieze dintr-o dată. -#}
     <section class="ro-status" aria-labelledby="h-ro-status">
-      <div class="ro-status-top"><h2 id="h-ro-status">Stadiul României</h2> <span>la <time datetime="{{ r.retrieved.isoformat() }}">{{ r.retrieved | date_short }}</time></span></div>
+      <div class="ro-status-top"><h2 id="h-ro-status" tabindex="-1">Stadiul României</h2> <span>la <time datetime="{{ r.retrieved.isoformat() }}">{{ r.retrieved | date_short }}</time></span></div>
       <p class="ro-now">România: {{ pill(ro.stage, ro.stage_label_ro) }}, <span>{% if same_as_ro > 0 %}împreună cu încă {{ same_as_ro | cate("stat", "state") }}{% else %}singurul stat în acest stadiu{% endif %}.</span></p>
       {#- Eticheta reală a ultimei decizii: o procedură se poate închide și prin retragerea acțiunii, deci nu
           spunem „clasare” decât când registrul o spune. -#}
@@ -145,6 +145,17 @@
     </details>
   </div>
 </section>
+
+{% if personal is defined and personal %}
+{% set many = personal.sources | length > 1 %}
+<section class="personal" id="ce-inseamna-pentru-tine" aria-labelledby="h-personal" tabindex="-1">
+  <h2 id="h-personal">Ce înseamnă pentru tine</h2>
+  <p class="personal-scope">Reguli ale UE pe care România trebuie să le preia în lege.</p>
+  <p class="personal-note"><strong>Scris automat</strong> după {{ "sursele" if many else "sursa" }} de mai jos. La <time datetime="{{ personal.checked.isoformat() }}">{{ personal.checked | date_ro }}</time>, {{ personal.reviewers | in_litere }} modele AI independente au verificat fiecare afirmație cu {{ "sursele" if many else "sursa" }}. Nu a fost citit încă de un om.</p>
+  <ul class="personal-links" role="list">{% for s in personal.sources %}<li><a href="{{ s.url }}">{% if loop.first %}{{ "Sinteza oficială pe EUR-Lex" if "/LSU/" in s.url else "Textul directivei pe EUR-Lex" }}{% else %}{{ s.label }}{% endif %}</a></li>{% endfor %}<li><a href="#h-ro-status">Stadiul României</a></li></ul>
+  <p class="personal-text">{{ personal.text }}</p>
+</section>
+{% endif %}
 
 {% if romania is defined and romania %}
 <section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">

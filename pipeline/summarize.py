@@ -181,7 +181,7 @@ class Source:
     amendments: list[tuple[str, str, str]] = field(default_factory=list)  # (eticheta, adresa, textul)
     writer: str = "scriitor.md"  # instrucțiunile scriitorului (pipeline/prompts/)
     reviewer: str = "recenzent.md"
-    max_words: int | None = None  # o limită de cuvinte peste cea de 2-3 fraze (pipeline/impact.py: 79)
+    reviser: str = "scriitor_revizie.md"  # instrucțiunile rundei de corectură
 
 
 def amending_label(celex: str) -> str:
@@ -248,7 +248,7 @@ def writer_prompt(act: Act, src: Source) -> str:
 
 def revision_prompt(act: Act, src: Source, text: str, objections: list[dict]) -> str:
     return (f"{writer_prompt(act, src)}\n\n## Rezumatul tău\n\n{text}\n\n## Obiecțiile recenzenților\n\n"
-            f"{json.dumps(objections, ensure_ascii=False, indent=1)}\n\n{prompt('scriitor_revizie.md')}")
+            f"{json.dumps(objections, ensure_ascii=False, indent=1)}\n\n{prompt(src.reviser)}")
 
 
 def reviewer_prompt(act: Act, src: Source, text: str) -> str:
@@ -277,16 +277,14 @@ def objections(verdicts: dict[str, dict]) -> list[dict]:
     return out
 
 
-def shape_problem(text: str, max_words: int | None = None) -> str | None:
-    """Ce validează pipeline-ul pentru orice rezumat (2-3 fraze, plus limita de cuvinte a sursei, dacă are),
-    înainte să-l vadă recenzenții."""
+def shape_problem(text: str) -> str | None:
+    """Ce validează pipeline-ul pentru orice text nou al unui model (rezumat, paragraful despre România, secțiunea
+    pentru cititor: 2-5 fraze, models.SENTENCES), înainte să-l vadă recenzenții."""
     try:
         Summary(text=text, checked=date.today(),
                 sources=[{"label": "x", "url": "https://eur-lex.europa.eu/", "retrieved": date.today()}])
     except ValidationError as e:
         return "; ".join(err["msg"] for err in e.errors())
-    if max_words and (n := len(text.split())) > max_words:
-        return f"textul are {n} de cuvinte; limita este {max_words}"
     return None
 
 
@@ -302,23 +300,25 @@ class Result:
 
 
 def reshape(act: Act, src: Source, writer: Agent, draft: dict) -> dict:
-    """Un rezumat care nu are forma cerută (2-3 fraze) se întoarce o dată la scriitor înainte să-l vadă
+    """Un rezumat care nu are forma cerută (2-5 fraze) se întoarce o dată la scriitor înainte să-l vadă
     recenzenții; corectura de formă nu consumă runda de corectură pe fond."""
     text = " ".join(str(draft.get("text") or "").split())
-    if problem := shape_problem(text, src.max_words):
+    if problem := shape_problem(text):
         return ask(writer, revision_prompt(act, src, text, [{"obiectie_de_ansamblu": problem}]))
     return draft
 
 
-def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Result:
+def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent], draft: dict | None = None) -> Result:
+    """`draft`: prima variantă a scriitorului, dacă a fost deja cerută (pipeline/personal_round.py o citește întâi,
+    fiindcă scriitorul poate răspunde că secțiunea nu e cazul)."""
     res = Result(act, src)
     try:
-        draft = ask(writer, writer_prompt(act, src))
+        draft = draft if draft is not None else ask(writer, writer_prompt(act, src))
         for attempt in (1, 2):
             draft = reshape(act, src, writer, draft)
             text = " ".join(str(draft.get("text") or "").split())
             res.text, res.claims = text, draft.get("claims") or []
-            if problem := shape_problem(text, src.max_words):
+            if problem := shape_problem(text):
                 verdicts = {"pipeline": {"claims": [], "overall_objection": problem, "pass": False}}
             else:
                 with ThreadPoolExecutor(len(reviewers)) as pool:
@@ -330,6 +330,9 @@ def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent]) -> Resu
                 return res
             if attempt == 1:
                 draft = ask(writer, revision_prompt(act, src, text, objections(verdicts)))
+                if not str(draft.get("text") or "").strip():  # scriitorul renunță la corectură: nu se mai cere nimic
+                    res.text, res.error = "", "scriitorul a renunțat la text la corectură"
+                    return res
     except AgentError as e:
         res.error = str(e)
     except (AttributeError, KeyError, TypeError, ValueError) as e:  # un răspuns JSON valid, dar cu altă formă
