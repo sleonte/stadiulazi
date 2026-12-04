@@ -158,6 +158,71 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
 WATCH = ("links", "proposals", "titles", "watch_acts", "relations")
 
 
+# Situațiile finale ale unei proceduri de propunere: numai prima apariție a uneia dintre ele dă o alertă.
+FINAL_FLAGS = ("adopted", "withdrawn")
+
+
+def _final(procedures: dict[str, list[str]]) -> set[str]:
+    return {f for flags in procedures.values() for f in flags if f in FINAL_FLAGS}
+
+
+def _history(snapshot: dict | None) -> dict[str, set[str]]:
+    """{celex: situațiile finale văzute vreodată}: `final_seen` din instantaneu, plus cele de pe procedurile
+    propunerilor lui (un instantaneu mai vechi nu are `final_seen`)."""
+    out: dict[str, set[str]] = {c: set(f) for c, f in ((snapshot or {}).get("final_seen") or {}).items()}
+    for celex, p in ((snapshot or {}).get("proposals") or {}).items():
+        out.setdefault(celex, set()).update(_final(p["procedures"]))
+    return out
+
+
+def remember_final(base: dict | None, latest: dict | None, new: dict) -> None:
+    """La 2026-12-04, Cellar a pierdut la 19 propuneri referința procedurii ("2016/0397/COD adopted" a devenit
+    "procedură fără referință adopted") sau procedura întreagă ("pending" a devenit "fără procedură"), fără vreo
+    schimbare reală; o potrivire a procedurilor fără referință cu cele cunoscute s-a dovedit nesigură. Situația
+    unei propuneri merge numai înainte (în curs, apoi adoptată sau retrasă), deci instantaneul ține, pe CELEX,
+    situațiile finale văzute vreodată (`final_seen`), și pentru o propunere care lipsește azi: din baza comparației,
+    din ultimul instantaneu (la a doua rulare din aceeași zi, cel al zilei) și din ce se vede azi. Alertă dă numai
+    una nouă (diff); orice altă schimbare a procedurilor se listează fără alertă (`proposal_reference`). Istoricul nu
+    se curăță (circa 270 de propuneri și 8 KB la 2026-12-04). Nu schimbă nimic din ce se arată pe site."""
+    if new.get("proposals") is None:
+        return
+    seen: dict[str, set[str]] = {}
+    for snapshot in (base, latest, {"proposals": new["proposals"]}):
+        for celex, flags in _history(snapshot).items():
+            seen.setdefault(celex, set()).update(flags)
+    new["final_seen"] = {c: sorted(f) for c, f in sorted(seen.items()) if f}
+    # O propunere cu o situație finală nouă față de bază, văzută la o rulare anterioară din aceeași zi: actele
+    # urmărite pe care le viza la acele rulări, ca raportul zilei (care îl înlocuiește pe cel anterior) să păstreze
+    # situația și când propunerea lipsește acum sau nu mai vizează niciunul dintre ele (diff). Numai dintr-un
+    # instantaneu al aceleiași zile: cel de ieri are rapoartele lui, nu pe ale zilei.
+    new["final_earlier"] = {}
+    if not latest or latest.get("day") != new.get("day"):
+        return
+    old_seen, then_seen, asked = _history(base), _history(latest), _asked(base)
+    before = set((base or {}).get("proposals") or {})  # proposal_status nu filtrează actele vizate (diff)
+    # {celex: {situație: acte}}: fiecare situație finală rămâne legată de actele pe care propunerea le viza când
+    # s-a văzut (vizibilă atunci sau ținută din rulările anterioare, `final_seen`).
+    earlier: dict[str, dict[str, set[str]]] = {
+        c: {f: set(t) for f, t in by.items()} for c, by in (latest.get("final_earlier") or {}).items()}
+    for c, p in (latest.get("proposals") or {}).items():
+        for f in then_seen.get(c, set()) - old_seen.get(c, set()):
+            earlier.setdefault(c, {}).setdefault(f, set()).update(p["targets"])
+    new["final_earlier"] = {}
+    for c, by in sorted(earlier.items()):
+        fresh = seen.get(c, set()) - old_seen.get(c, set())
+        kept = {f: sorted(t if c in before else t & asked) for f, t in sorted(by.items()) if f in fresh}
+        kept = {f: t for f, t in kept.items() if t}
+        if kept:
+            new["final_earlier"][c] = kept
+
+
+def _asked(base: dict | None) -> set[str]:
+    """Actele despre care a întrebat monitorizarea bazei comparației (toate actele ei, dacă e mai veche)."""
+    if not base:
+        return set()
+    return set(base.get("acts") or {} if base.get("watch_acts") is None else base["watch_acts"])
+
+
 def carry_over(latest: dict | None, new: dict) -> dict:
     """O parte care îi lipsește acestei rulări (sursa ei a eșuat, sau o arhivă fără ea) o păstrează pe
     cea din ultimul instantaneu (la a doua rulare din aceeași zi, pe cea a zilei, nu pe cea cu care se
@@ -448,7 +513,7 @@ def diff(base: dict | None, new: dict) -> list[dict]:
 
     # Actele ulterioare asupra unui act urmărit, pentru actele urmărite în ambele rulări (un act urmărit
     # de curând își aduce istoricul).
-    asked = set(old_acts if base.get("watch_acts") is None else base["watch_acts"])
+    asked = _asked(base)
     # Despre ce a întrebat monitorizarea acestei rulări: numai acolo poate dispărea o relație sau o
     # propunere.
     watched_now = set(new_acts if new.get("watch_acts") is None else new["watch_acts"])
@@ -469,25 +534,43 @@ def diff(base: dict | None, new: dict) -> list[dict]:
     # și schimbările de situație.
     if base.get("proposals") is not None and new.get("proposals") is not None:
         olds, news = base["proposals"], new["proposals"]
+        old_seen, new_seen = _history(base), _history(new)
+        reported = set()  # propunerile a căror situație finală nouă e deja într-o linie a raportului
         for celex in sorted(set(olds) | set(news)):
             o, p = olds.get(celex), news.get(celex)
             url = oeil(cellar.main_procedure(p or o)) or eurlex(celex)
+            # Adoptată sau retrasă pentru prima dată (și văzută numai la o rulare anterioară din aceeași zi).
+            final = sorted(new_seen.get(celex, set()) - old_seen.get(celex, set()))
             if p is None:
                 if [t for t in o["targets"] if t in watched_now]:
-                    out.append(_change("proposal_gone", url, proposal=celex, targets=o["targets"]))
+                    out.append(_change("proposal_gone", url, proposal=celex, targets=o["targets"],
+                                       **({"final": final} if final else {})))
+                    reported.add(celex)
                 continue
             if o is None:
                 if targets := [t for t in p["targets"] if t in asked]:
                     out.append(_change("proposal_new", url, proposal=celex, procedures=p["procedures"],
-                                       date=p["date"], targets=targets, title=new["titles"].get(celex)))
+                                       date=p["date"], targets=targets, title=new["titles"].get(celex),
+                                       **({"final": final} if final else {})))
+                    reported.add(celex)
                 continue
-            if o["procedures"] != p["procedures"]:
+            if final:
                 out.append(_change("proposal_status", url, proposal=celex, before=o["procedures"],
+                                   after=p["procedures"], targets=p["targets"], final=final))
+                reported.add(celex)
+            elif o["procedures"] != p["procedures"]:
+                out.append(_change("proposal_reference", url, proposal=celex, before=o["procedures"],
                                    after=p["procedures"], targets=p["targets"]))
             if added := [t for t in p["targets"] if t not in o["targets"] and t in asked]:
                 out.append(_change("proposal_targets", url, proposal=celex, targets=added))
             if removed := [t for t in o["targets"] if t not in p["targets"] and t in watched_now]:
                 out.append(_change("proposal_targets_gone", url, proposal=celex, targets=removed))
+        for celex, by in sorted((new.get("final_earlier") or {}).items()):
+            fresh = new_seen.get(celex, set()) - old_seen.get(celex, set())
+            by = {f: [t for t in targets if celex in olds or t in asked] for f, targets in by.items() if f in fresh}
+            if celex not in reported and (final := sorted(f for f, t in by.items() if t)):
+                targets = sorted({t for f in final for t in by[f]})
+                out.append(_change("proposal_seen_earlier", eurlex(celex), proposal=celex, targets=targets, final=final))
     return out
 
 
@@ -498,6 +581,12 @@ def _procedures(procs: dict[str, list[str]]) -> str:
     if not procs:
         return "fără procedură sau situație în Cellar"
     return ", ".join(f"{ref or 'procedură fără referință'} {'+'.join(f) or 'fără situație'}" for ref, f in sorted(procs.items()))
+
+
+def _earlier(c: dict, procedures: dict[str, list[str]]) -> str:
+    """Situațiile finale noi pe care Cellar nu le mai arată acum (văzute la o rulare anterioară din aceeași zi)."""
+    hidden = [f for f in c.get("final", []) if not any(f in flags for flags in procedures.values())]
+    return f" (situație văzută azi la o rulare anterioară: {', '.join(hidden)})" if hidden else ""
 
 
 def line(c: dict) -> str:
@@ -567,16 +656,23 @@ def line(c: dict) -> str:
         case "proposal_new":
             title = f": {c['title'][:120]}" if c.get("title") else ""
             return (f"propunerea {c['proposal']}{when} de modificare, acte vizate: {', '.join(c['targets'])} "
-                    f"({_procedures(c['procedures'])}){title}")
+                    f"({_procedures(c['procedures'])}{_earlier(c, c['procedures'])}){title}")
+        case "proposal_reference":
+            return (f"propunerea {c['proposal']}: Cellar îi arată altfel procedura, fără o situație finală nouă: "
+                    f"{_procedures(c['before'])} -> {_procedures(c['after'])}; acte vizate: {', '.join(c['targets'])}")
         case "proposal_status":
-            return (f"propunerea {c['proposal']}: {_procedures(c['before'])} -> {_procedures(c['after'])}; "
+            return (f"propunerea {c['proposal']}: {_procedures(c['before'])} -> {_procedures(c['after'])}{_earlier(c, c['after'])}; "
                     f"acte vizate: {', '.join(c['targets'])}")
         case "proposal_targets":
             return f"propunerea {c['proposal']} vizează acum și: {', '.join(c['targets'])}"
         case "proposal_targets_gone":
             return f"propunerea {c['proposal']} nu mai este legată de: {', '.join(c['targets'])}"
+        case "proposal_seen_earlier":
+            return (f"propunerea {c['proposal']}: {', '.join(c['final'])}, situație văzută azi la o rulare anterioară; "
+                    f"acte urmărite pe care le viza azi: {', '.join(c['targets'])}")
         case "proposal_gone":
-            return f"propunerea {c['proposal']} nu mai este legată de niciun act urmărit ({', '.join(c['targets'])})"
+            return (f"propunerea {c['proposal']} nu mai este legată de niciun act urmărit ({', '.join(c['targets'])})"
+                    f"{_earlier(c, {})}")
     raise ValueError(f"fel de schimbare necunoscut: {c['kind']!r}")
 
 
@@ -584,8 +680,8 @@ def line(c: dict) -> str:
 # ușor de pierdut printre proceduri.
 GROUPS = [
     ("Acte ulterioare în Cellar", {"link_new", "link_gone"}),
-    ("Propuneri de modificare a unui act urmărit", {"proposal_new", "proposal_status", "proposal_targets",
-                                                    "proposal_targets_gone", "proposal_gone"}),
+    ("Propuneri de modificare a unui act urmărit", {"proposal_new", "proposal_status", "proposal_reference", "proposal_targets",
+                                                    "proposal_targets_gone", "proposal_gone", "proposal_seen_earlier"}),
     ("Termene și acte urmărite", {"deadline", "deadlines", "tracked_added", "tracked_removed", "act_kind", "tracked_reason"}),
     ("Comisia și Curtea", {"stage", "case_new", "case_listed", "case_unlisted", "decision", "decision_gone", "court_case", "case_closed",
                            "case_reopened", "case_kind", "case_gone", "court_ruling", "court_ruling_gone"}),
@@ -645,14 +741,14 @@ def step_summary(found: list[dict], since: str, path: str | None = None) -> None
 # România; pentru orice stat, o procedură nouă, o schimbare de stadiu sau o decizie a Curții; un act
 # ulterior care schimbă un act urmărit (nu rectificările, despre care Cellar nu spune în ce limbă sunt,
 # nici derogările prin acte de punere în aplicare sau interpretările Comisiei, câteva pe săptămână); o
-# propunere nouă, dispărută sau care își schimbă situația; un termen principal sau datele de transpunere
+# propunere nouă, dispărută sau adoptată ori retrasă pentru prima dată; un termen principal sau datele de transpunere
 # ale unei directive care se schimbă; un act care intră în listă sau iese din ea. Restul rămâne în
 # fișierul zilei și în rezumatul jobului.
 ALERT = "alert.md"
 ALERT_ANY_STATE = {"case_new", "stage", "court_ruling"}
 ALERT_RELATIONS = {"amends", "repeals", "implicitly_repeals", "does_replacement_of", "suspends",
                    "partially_suspends", "extends_validity_of", "extends_application", "does_deletion_of"}
-ALERT_KINDS = {"proposal_new", "proposal_status", "proposal_gone", "deadline", "tracked_added", "tracked_removed"}
+ALERT_KINDS = {"proposal_new", "proposal_status", "proposal_gone", "proposal_seen_earlier", "deadline", "tracked_added", "tracked_removed"}
 ALERT_MAX = 60000  # limita GitHub pentru corpul unui issue este de 65.536 de caractere
 
 

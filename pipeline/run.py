@@ -1158,6 +1158,7 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         # Întâi se păstrează ce lipsește: la a doua rulare din aceeași zi, a cărei monitorizare a eșuat,
         # monitorizarea zilei (de la prima ei rulare) se compară totuși cu ziua precedentă.
         changes.carry_over(latest, new)
+        changes.remember_final(base, latest, new)  # situațiile finale văzute vreodată la propuneri
         found = changes.diff(base, new)
         lines = changes.report(found, new, since)  # înainte de salvare: un raport care eșuează nu avansează instantaneul
         if changes.save(CHANGES, base, new, found, since) is None:
