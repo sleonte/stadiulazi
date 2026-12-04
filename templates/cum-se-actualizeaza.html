@@ -7,14 +7,14 @@
 {# Tabelele și forma lor îngustă (un H3 și un <dl> pe rând) se scriu din aceleași rânduri;
    CSS-ul arată una singură, după lățimea coloanei de conținut (D-010, varianta A). #}
 {% set schedule = [
-  ["13:47 ora României (14:47 pe ora de vară)",
-   "Se cere pornirea actualizării zilnice.",
+  [checks.winter_first ~ " ora României (" ~ checks.summer_first ~ " pe ora de vară)",
+   "Prima verificare automată a zilei: dacă datele zilei nu sunt încă salvate și nu se vede nicio actualizare în curs, se poate cere pornirea actualizării zilnice.",
    "Ora e aleasă ca să prindă hotărârile Curții de Justiție din ziua respectivă, care de obicei au apărut până atunci în EUR-Lex."],
   ["în timpul actualizării",
    "Se preiau datele, se calculează situația fiecărui act în fiecare stat, se construiește și se publică site-ul, se păstrează datele zilei, iar când există date comparabile dintr-o zi anterioară, se notează ce s-a schimbat față de ele.",
    "Data preluării arată cât de recente sunt datele afișate."],
-  ["mai târziu, în aceeași după-amiază",
-   "Dacă datele zilei nu sunt încă salvate, o încercare programată ulterior poate relua actualizarea.",
+  ["la fiecare " ~ checks.step ~ " de minute, până la " ~ checks.winter_last ~ " (" ~ checks.summer_last ~ " pe ora de vară)",
+   "Dacă datele zilei nu sunt încă salvate și nu se vede nicio actualizare în curs, o verificare automată poate cere din nou actualizarea. Pe zi se cer cel mult " ~ checks.starts ~ " porniri automate în total, inclusiv prima, la cel puțin o oră una de alta.",
    "O pană nu lasă neapărat site-ul fără actualizarea zilei."],
   ["oricând",
    "Integrarea unei corecturi de text sau de calcul pornește republicarea site-ului din datele ultimei actualizări zilnice, fără o preluare nouă; de obicei, corectura apare pe site în circa zece minute. Textul paginii se poate schimba fără ca data datelor să se schimbe.",
@@ -147,7 +147,8 @@
 <section aria-labelledby="cand-ceva-nu-merge">
   <h2 id="cand-ceva-nu-merge" tabindex="-1">Când ceva nu merge</h2>
   <ul class="method">
-    <li><strong>Actualizarea eșuează înainte de publicare:</strong> rămâne ultima versiune publicată; o încercare programată ulterior poate relua actualizarea în aceeași zi. Un eșec de după publicare poate lăsa datele noi deja vizibile.</li>
+    <li><strong>Actualizarea eșuează înainte de publicare:</strong> rămâne ultima versiune publicată; o încercare programată ulterior poate relua actualizarea în aceeași zi, iar după ultima verificare a zilei, programul reîncepe a doua zi. Un eșec de după publicare poate lăsa datele noi deja vizibile.</li>
+    <li><strong>Cum se vede pe site:</strong> antetul fiecărei pagini arată ziua datelor afișate. Cu JavaScript, după prima verificare a zilei, dacă datele zilei lipsesc (și ceasul cititorului și ziua datelor sunt plauzibile), spune asta și ora următoarei verificări automate, în ora României; fără JavaScript, arată programul verificărilor. Ziua datelor este ziua preluării după ora UTC, care pentru România se schimbă la 2:00 iarna și la 3:00 vara. Antetul nu spune de ce lipsesc datele.</li>
     <li><strong>O sursă nu răspunde:</strong> după caz, se păstrează ultima versiune disponibilă, cu data ei, se publică fără detaliul lipsă sau actualizarea se oprește. De exemplu, dacă registrul Comisiei nu răspunde la căutarea săptămânală, se folosește ultima căutare reușită, dacă nu e mai veche de 28 de zile; pagina Registru arată data ei.</li>
     <li><strong>Un text nu trece de verificare:</strong> nu apare pe site.</li>
   </ul>

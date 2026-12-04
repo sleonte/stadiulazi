@@ -49,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --version
-      - run: node --test worker/test/dispecer.test.mjs worker/test/pagini.test.mjs
+      - run: node --test worker/test/dispecer.test.mjs worker/test/pagini.test.mjs tests/stare.test.mjs
 
   workflows:
     runs-on: ubuntu-24.04

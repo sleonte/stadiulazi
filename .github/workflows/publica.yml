@@ -44,6 +44,7 @@ on:
       - ".python-version"
       - "scripts/ci_state.sh"
       - "scripts/ultima_publicare.sh"
+      - "worker/dispecer.mjs"  # programul verificărilor din antet (build.check_schedule)
       - ".github/workflows/publica.yml"
   pull_request:
     paths:
@@ -56,6 +57,7 @@ on:
       - ".python-version"
       - "scripts/ci_state.sh"
       - "scripts/ultima_publicare.sh"
+      - "worker/dispecer.mjs"  # programul verificărilor din antet (build.check_schedule)
       - ".github/workflows/publica.yml"
   # Pornit și de jobul `republish` din daily.yml.
   workflow_dispatch:
@@ -246,7 +248,7 @@ jobs:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
           USED: ${{ needs.fetch.outputs.arhiva }}
           SHA: ${{ github.sha }}
-          PATHS: '^(templates|static|pipeline|content)/|^(pyproject\.toml|uv\.lock|\.python-version|scripts/ci_state\.sh|scripts/ultima_publicare\.sh|\.github/workflows/publica\.yml)$'
+          PATHS: '^(templates|static|pipeline|content)/|^(pyproject\.toml|uv\.lock|\.python-version|scripts/ci_state\.sh|scripts/ultima_publicare\.sh|worker/dispecer\.mjs|\.github/workflows/publica\.yml)$'
         run: |
           now=$(tools/scripts/ultima_publicare.sh publicat)
           arhiva=$(sed -n 's/^arhiva=//p' <<< "$now")
