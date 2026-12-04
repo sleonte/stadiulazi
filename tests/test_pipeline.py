@@ -3667,6 +3667,7 @@ def test_not_found_page_is_built_and_every_link_starts_at_the_sites_root(raw, st
     monkeypatch.setattr(build, "SITE_URL", "https://example.org/ro/legi")
     env = build._env()
     env.globals["regs"], env.globals["state_page"] = {"total": 2, "open": 1, "ro_open": 0}, True  # fiecare legătură pe care o poate avea pagina
+    env.globals["edition"] = DAY  # cu ediție, antetul are și legătura din banda stării actualizării (D-014)
     under = addresses(build.render_not_found(env))
     assert len(under) == len(addresses(html)) and all(u == "#main" or u.startswith("/ro/legi/") for u in under), under
 
