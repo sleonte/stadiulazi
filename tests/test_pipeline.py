@@ -4492,3 +4492,48 @@ def test_home_long_lead_title_end_to_end_from_the_data(raw, statuses):
     assert ctx["lead_kind"] == "decision" and ctx["lead_length"] == "extra-long"
     story = build.render_home(env, [r], {}).split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
     assert story.startswith(' is-decision has-long-title"') and f'data-length="extra-long">{name}</h1>' in story
+
+
+def _meta(celex: str, eli: bool = True) -> dict:
+    cdm = "http://publications.europa.eu/ontology/cdm#"
+    rows = [{"p": cdm + "directive_date_transposition", "o": "2028-07-02"}]
+    if eli:
+        rows.append({"p": cdm + "resource_legal_eli", "o": f"http://data.europa.eu/eli/dir/{celex[1:5]}/{int(celex[6:])}/oj"})
+    return {"cellar_directive": _sparql(rows)}
+
+
+def test_directive_without_cellar_metadata_is_left_out_not_built_from_partial_data(capsys):
+    from pipeline import run
+    # 2026-12-04: SPARQL nu mai întorcea metadatele lui 32026L1472 (numai tipurile de resursă); trei fără ELI sunt
+    # încă sub prag: ies din `raws`, iar ce rămâne ajunge la make_directive.
+    raws = {"32026L1472": {"cellar_directive": _sparql([])}, "32023L2225": _meta("32023L2225"),
+            "32024L1275": _meta("32024L1275", eli=False), "32025L0001": _meta("32025L0001", eli=False)}
+    assert run.drop_without_cellar_metadata(raws) == ["32024L1275", "32025L0001", "32026L1472"]
+    assert list(raws) == ["32023L2225"]
+    out = capsys.readouterr().out
+    assert "32026L1472: Cellar nu întoarce azi metadatele directivei (nici ELI-ul)" in out
+    assert "32023L2225" not in out
+
+
+def test_main_drops_directives_without_cellar_metadata_before_building_them():
+    import inspect
+    from pipeline import run
+    src = inspect.getsource(run.main)
+    assert src.index("drop_without_cellar_metadata(raws") < src.index("make_directive(")
+
+
+def test_a_directive_needed_by_the_sanctions_page_without_cellar_metadata_stops_the_run():
+    import pytest
+    from pipeline import run
+    raws = {"32015L0849": {"cellar_directive": _sparql([])}, "32023L2225": _meta("32023L2225")}
+    with pytest.raises(ValueError, match="cerute de content/sanctiuni.yaml: 32015L0849"):
+        run.drop_without_cellar_metadata(raws, {"32015L0849", "31999L0031"})
+    assert "32015L0849" in raws  # nicio stare schimbată înainte de oprire
+
+
+def test_too_many_directives_without_cellar_metadata_stop_the_run():
+    import pytest
+    from pipeline import run
+    raws = {f"3202{i}L000{i}": {"cellar_directive": _sparql([])} for i in range(run.MAX_WITHOUT_METADATA + 1)}
+    with pytest.raises(ValueError, match="fără metadate în Cellar"):
+        run.drop_without_cellar_metadata(raws)
