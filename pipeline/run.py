@@ -200,6 +200,18 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             "cellar_regulations_measures": reg_measures,
             "themis_open_scan": open_scan,
         }
+        # Actele cu pagină la rularea anterioară care nu mai sunt urmărite azi: metadatele lor, ca să se vadă dacă au
+        # ieșit cu adevărat din listă sau numai Cellar nu le mai întoarce azi (kept_in_listing). Cele pierdute de
+        # Cellar rămân în listă (select, select_regulations), prin termenul de pe pagina lor.
+        dropped = dropped_today(bulk, day)
+        bulk["cellar_dropped"] = {"asked": dropped, "meta": cellar.run_chunked(
+            client, cellar.bulk_regulation_query, dropped) if dropped else EMPTY}
+        bulk["cellar_kept"] = kept_in_listing(bulk, day)
+        # Verificarea săptămânală refolosită întreabă numai despre actele din listele Cellar de azi: un regulament
+        # pierdut de Cellar și-ar pierde procedurile deschise. Registrul este întrebat despre el la fiecare rulare.
+        kept_regs = [c for c in bulk["cellar_kept"] if c[5] != "L"]
+        with phase("Themis: regulamentele pierdute de Cellar (themis_kept_scan)"):
+            bulk["themis_kept_scan"] = themis.scan_open_cases(client, kept_regs) if kept_regs else {}
         celexes = list(select(bulk, day))
         # Directivele urmărite printr-o procedură deschisă pot avea termenul cu mult înaintea perioadei urmărite:
         # și notele datelor lor.
@@ -255,6 +267,9 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         reg_list = sorted(regs)
         detailed = [c for c in reg_list if {"open_case", "measures"} & set(regs[c])]
         bulk["reg_meta"] = cellar.run_chunked(client, cellar.bulk_regulation_query, reg_list) if reg_list else EMPTY
+        # Ce regulamente își iau datele de pe pagina anterioară (după paginile de acum): o rulare --offline fără
+        # pagina lor locală le lasă afară, în loc să le construiască din metadatele parțiale.
+        bulk["reg_reused"] = regulations_without_cellar_metadata(bulk, day)
         bulk["reg_titles"] = cellar.run_chunked(client, cellar.bulk_title_query, reg_list) if reg_list else EMPTY
         titled = set(cellar.split_by_celex(bulk["reg_titles"]))
         untitled = [c for c in reg_list if c not in titled]
@@ -329,13 +344,14 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         # Actele din Monitorul Oficial care spun că transpun o directivă urmărită (decizia proprietarului din
         # 2026-11-30): Portalul legislativ. Nu oprește niciodată rularea; ce nu se poate întreba azi își
         # păstrează rezultatul din arhiva anterioară.
+        asked_ro = select(bulk, day)
         try:
             # Pe GitHub (LEGISLATIE=remote), portalul refuză conexiunea: îl întreabă proprietarul, din România
             # (scripts/legislatie_local.sh), iar aici se păstrează rezultatele lui anterioare.
             if os.environ.get("LEGISLATIE") == "remote":
-                bulk["legislatie_ro"] = legislatie.carry(select(bulk, day), day, _previous_legislatie())
+                bulk["legislatie_ro"] = legislatie.carry(asked_ro, day, _previous_legislatie())
             else:
-                bulk["legislatie_ro"] = legislatie.fetch(client, select(bulk, day), day, _previous_legislatie())
+                bulk["legislatie_ro"] = legislatie.fetch(client, asked_ro, day, _previous_legislatie())
                 if bulk["legislatie_ro"]["failed"]:  # fetch nu ridică: eșecurile lui sunt în `failed`
                     handled()
         except Exception:  # noqa: BLE001 - fetch nu ridică; aceasta e numai plasa de siguranță
@@ -539,6 +555,10 @@ def select(bulk: dict[str, dict], day: date) -> dict[str, str]:
             cases = [c for c in cases if c.get("open")]
         if celex not in out and themis.has_open_case(cases):
             out[celex] = "open_case"
+    # Și cele pe care Cellar le-a pierdut azi (kept_in_listing), prin termenul de pe pagina lor anterioară.
+    for celex, reason in bulk.get("cellar_kept", {}).items():
+        if celex[5] == "L" and out.get(celex, "open_case") == "open_case":
+            out[celex] = reason
     return out
 
 
@@ -559,6 +579,14 @@ def select_regulations(bulk: dict[str, dict], day: date) -> dict[str, list[str]]
         celex, d = row["celex"]["value"], date.fromisoformat(row["d"]["value"])
         if start <= d <= end and "deadline" not in out.get(celex, []):
             out.setdefault(celex, []).append("deadline")
+    kept_scan = bulk.get("themis_kept_scan")
+    for celex, reasons in bulk.get("cellar_kept", {}).items():  # pierdute azi de Cellar (kept_in_listing)
+        if celex[5] != "L":
+            before = out.get(celex, [])
+            if kept_scan is not None:  # registrul, întrebat azi despre el (themis_kept_scan), are ultimul cuvânt
+                before = [r for r in before if r != "open_case"]
+                before += ["open_case"] if themis.has_open_case(kept_scan.get(celex, [])) else []
+            out[celex] = sorted({*before, *reasons})
     return out
 
 
@@ -647,11 +675,15 @@ def make_regulation(celex: str, reasons: list[str], raw: dict[str, dict], day: d
 
 
 def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
-                       summaries: dict[str, Summary] | None = None) -> list[RegulationReport]:
+                       summaries: dict[str, Summary] | None = None,
+                       previous: dict[str, Regulation] | None = None, skip: set[str] = frozenset()) -> list[RegulationReport]:
     """Toate regulamentele urmărite, cu situațiile lor și rezumatul lor automat (content/regulation_summaries.yaml).
     Procedurile vin din registru numai pentru cele cu o procedură deschisă sau cu măsuri; pentru celelalte
-    pagina dă răspunsul verificării săptămânale și o legătură spre registru."""
+    pagina dă răspunsul verificării săptămânale și o legătură spre registru. `previous`: regulamentele pentru care
+    Cellar nu întoarce azi metadatele (regulations_without_cellar_metadata), cu datele de pe pagina lor anterioară;
+    `skip`: cele fără metadate și fără pagină anterioară, care lipsesc din rulare."""
     regs = select_regulations(bulk, day)
+    previous = previous or {}
     if summaries:
         report_untracked(summaries, regs, "content/regulation_summaries.yaml")
     split = {k: cellar.split_by_celex(bulk.get(k, EMPTY)) for k in ("reg_meta", "reg_titles", "reg_titles_en", "reg_deadline_notes", "reg_measures")}
@@ -659,17 +691,24 @@ def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
     scan = bulk.get("themis_open_scan", {})
     asked = set(scan.get("asked", [])) if scan.get("rule") == SCAN_RULE else set()
     asked_on = scan.get("asked_on", {})
+    # Regulamentele pierdute de Cellar despre care registrul a fost întrebat azi (themis_kept_scan), cu sau fără rezultat.
+    kept_asked = {c for c in bulk.get("cellar_kept", {}) if c[5] != "L"} if "themis_kept_scan" in bulk else set()
     out = []
     for celex, reasons in sorted(regs.items()):
-        if celex not in split["reg_meta"]:
+        if celex in skip:
+            continue
+        if celex not in split["reg_meta"] and celex not in previous:
             raise ValueError(f"{celex}: regulament urmărit, fără metadate Cellar")
         detailed = bool({"open_case", "measures"} & set(reasons))
         if detailed and celex not in themis_raw:
             raise ValueError(f"{celex}: regulament cu o procedură deschisă sau cu măsuri, dar fără răspuns Themis arhivat")
-        reg = make_regulation(celex, reasons, {
-            "meta": split["reg_meta"][celex], "title": split["reg_titles"].get(celex, EMPTY),
-            "title_en": split["reg_titles_en"].get(celex), "deadline_notes": split["reg_deadline_notes"].get(celex, EMPTY),
-        }, day)
+        if celex in previous:  # datele regulamentului de pe pagina anterioară; situațiile, din procedurile de azi
+            reg = previous[celex].model_copy(deep=True, update={"tracked": reasons})
+        else:
+            reg = make_regulation(celex, reasons, {
+                "meta": split["reg_meta"][celex], "title": split["reg_titles"].get(celex, EMPTY),
+                "title_en": split["reg_titles_en"].get(celex), "deadline_notes": split["reg_deadline_notes"].get(celex, EMPTY),
+            }, day)
         reg.summary = (summaries or {}).get(celex)
         cases = []
         if detailed:
@@ -681,7 +720,8 @@ def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
                     if d.court_case:
                         d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
         measures = cellar.parse_measures(split["reg_measures"].get(celex, EMPTY))
-        scanned = date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None
+        scanned = day if celex in kept_asked else (
+            date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None)
         out.append(RegulationReport(
             regulation=reg, retrieved=day, cases_fetched=detailed, scanned=scanned,
             statuses=regulation_statuses(reg, measures, cases, day, day if detailed else scanned),
@@ -1140,34 +1180,183 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         return False
 
 
-# Cât de multe directive urmărite pot lipsi dintr-o rulare pentru că interogarea SPARQL nu le mai întoarce metadatele
-# (drop_without_cellar_metadata); peste atât, Cellar pare să aibă o problemă generală și rularea se oprește.
+# Cât de multe directive urmărite (MAX_WITHOUT_METADATA) și regulamente urmărite (MAX_REGULATIONS_WITHOUT_METADATA) pot
+# avea la o rulare metadatele lipsă în Cellar (drop_without_cellar_metadata, regulations_without_cellar_metadata); peste atât, Cellar pare să
+# aibă o problemă generală și rularea se oprește.
 MAX_WITHOUT_METADATA = 3
+MAX_REGULATIONS_WITHOUT_METADATA = 10
+# Câte zile se păstrează pagina unui act pe care Cellar l-a pierdut (keep_previous_pages); după aceea rularea se
+# oprește: actul trebuie verificat de mână în EUR-Lex (decizia proprietarului din 2026-12-04).
+MAX_DAYS_KEPT = 3
+
+
+def _previous_page(celex: str) -> Path:
+    """Fișierul prelucrat al actului la rularea anterioară: al unei directive sau al unui regulament cu pagina lui."""
+    return PROCESSED / f"{celex}.json" if celex[5] == "L" else PROCESSED / "regulations" / f"{celex}.json"
+
+
+def previous_pages() -> set[str]:
+    """CELEX-urile actelor (directive și regulamente) cu o pagină la rularea anterioară."""
+    return {p.stem for p in PROCESSED.glob("3*.json")} | {p.stem for p in (PROCESSED / "regulations").glob("3*.json")}
 
 
 def drop_without_cellar_metadata(raws: dict[str, dict[str, dict]], required: set[str] = frozenset()) -> list[str]:
-    """Scoate din `raws` (și întoarce) directivele urmărite pentru care interogarea SPARQL a Cellar nu întoarce azi
-    metadatele (nici ELI-ul, pe care fiecare directivă urmărită îl avea la 2026-12-03). La 2026-12-04, 32026L1472 a
-    avut în endpoint numai tipurile de resursă, după o modificare a notiței ei în Cellar din 3.12, ora 20:28: notița
-    REST avea în continuare ELI-ul, CELEX-ul și datele de transpunere, dar SPARQL nu le mai întorcea, deci directiva
-    ar fi apărut fără nicio dată de transpunere. O asemenea directivă nu se construiește din date parțiale: lipsește
-    din această rulare (cu un rând în jurnal, iar raportul schimbărilor o arată ieșită din listă) și revine când
-    Cellar îi întoarce iar metadatele. Rularea se oprește, înainte să se rescrie vreo stare, peste
-    MAX_WITHOUT_METADATA asemenea directive sau când una dintre ele e cerută de alt conținut (`required`: cele din
-    content/sanctiuni.yaml, fără de care pagina Sancțiuni nu se poate construi)."""
+    """Directivele urmărite pentru care interogarea SPARQL a Cellar nu întoarce azi metadatele (nici ELI-ul, pe care
+    fiecare directivă urmărită îl avea la 2026-12-03). La 2026-12-04, 32026L1472 a avut în endpoint numai tipurile de
+    resursă, după o modificare a notiței ei în Cellar din 3.12, ora 20:28: notița REST avea în continuare ELI-ul,
+    CELEX-ul și datele de transpunere, dar SPARQL nu le mai întorcea, deci directiva ar fi apărut fără nicio dată de
+    transpunere. O asemenea directivă nu se construiește din date parțiale: cu o pagină din rularea anterioară, își
+    păstrează datele directivei de acolo (keep_previous_pages), iar situațiile pe state se calculează din măsurile și
+    procedurile de azi; fără una, iese din `raws` și lipsește din rulare. Rularea se oprește, înainte să se rescrie
+    vreo stare, peste MAX_WITHOUT_METADATA asemenea directive sau când una dintre ele e cerută de alt conținut
+    (`required`: cele din content/sanctiuni.yaml, fără de care pagina Sancțiuni nu se poate construi) și nu are o
+    pagină din rularea anterioară."""
     gone = sorted(c for c, raw in raws.items() if not cellar.parse_directive(raw["cellar_directive"]).get("eli"))
     if len(gone) > MAX_WITHOUT_METADATA:
         shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
         raise ValueError(f"directive urmărite fără metadate în Cellar (nici ELI-ul): {len(gone)} ({shown}); datele "
                          f"Cellar par incomplete")
-    if needed := [c for c in gone if c in required]:
-        raise ValueError(f"directive fără metadate în Cellar (nici ELI-ul) cerute de content/sanctiuni.yaml: "
-                         f"{', '.join(needed)}; fără ele pagina Sancțiuni nu se poate construi")
+    if needed := [c for c in gone if c in required and not _previous_page(c).exists()]:
+        raise ValueError(f"directive fără metadate în Cellar (nici ELI-ul) și fără o pagină anterioară, cerute de "
+                         f"content/sanctiuni.yaml: {', '.join(needed)}; fără ele pagina Sancțiuni nu se poate construi")
     for celex in gone:
-        print(f"{celex}: Cellar nu întoarce azi metadatele directivei (nici ELI-ul); nu se construiește din date "
-              f"parțiale și lipsește din această rulare")
-        del raws[celex]
+        if not _previous_page(celex).exists():
+            del raws[celex]
     return gone
+
+
+def _page_eli(celex: str) -> str | None:
+    """ELI-ul de pe pagina actului de la rularea anterioară; None fără pagină sau fără ELI (31962R0031 nu are)."""
+    path = _previous_page(celex)
+    if not path.exists():
+        return None
+    page = json.loads(path.read_text())
+    return (page.get("directive") or page.get("regulation") or {}).get("eli")
+
+
+# Ce întorcea SPARQL la 2026-12-04 pentru un act pierdut: numai tipurile de resursă.
+_TYPE_ONLY = ("#work_has_resource-type",)
+
+
+def dropped_today(bulk: dict[str, dict], day: date) -> list[str]:
+    """Actele urmărite ieri printr-un termen (pagina lor) pe care selecția de azi nu le mai cuprinde printr-un termen:
+    au ieșit din listă, au rămas numai printr-o procedură deschisă sau prin măsuri (și și-ar pierde pagina când
+    acestea se închid sau se retrag). De întrebat în Cellar dacă le-a pierdut termenul odată cu metadatele
+    (kept_in_listing)."""
+    directives, regulations = select(bulk, day), select_regulations(bulk, day)
+    out = []
+    for celex in sorted(previous_pages()):
+        page = json.loads(_previous_page(celex).read_text())
+        if "directive" in page:
+            if page["directive"].get("tracked_reason") in ("deadline", "partial") and directives.get(celex) != "deadline":
+                out.append(celex)
+        elif "deadline" in (page["regulation"].get("tracked") or []) and "deadline" not in regulations.get(celex, []):
+            out.append(celex)
+    return out
+
+
+def kept_in_listing(bulk: dict[str, dict], day: date) -> dict[str, str | list[str]]:
+    """Actele cu pagină la rularea anterioară care ar ieși azi din listă (run.fetch_raw le întreabă metadatele în
+    `cellar_dropped`) numai pentru că Cellar nu le mai întoarce: pagina lor are un ELI, iar SPARQL nu mai întoarce
+    azi pentru ele nimic în afara tipurilor de resursă. La 2026-12-04, regulamentele 32026R1030, 32026R1184 și
+    32026R1384 au ieșit așa din listă, iar paginile lor au fost șterse. Ele rămân în listă (select,
+    select_regulations) numai prin termen ({celex: "deadline"} pentru o directivă, {celex: ["deadline"]} pentru un
+    regulament), deci registrul, măsurile, monitorizarea și Portalul legislativ le întreabă în continuare;
+    datele actului vin de pe pagina anterioară (keep_previous_pages). Nu rămân:
+    - un act ieșit cu metadatele încă în Cellar (termenul a ieșit din perioada urmărită, nu mai este în vigoare);
+    - un act urmărit numai printr-o procedură deschisă: ieșirea lui poate veni din închiderea procedurii;
+    - un regulament a cărui valabilitate (valid_until de pe pagină) s-a încheiat.
+    O arhivă fără `cellar_dropped` (o rulare --offline mai veche) nu păstrează nimic."""
+    dropped = bulk.get("cellar_dropped")
+    if not dropped:
+        return {}
+    meta = cellar.split_by_celex(dropped["meta"])
+    out: dict[str, str | list[str]] = {}
+    for celex in dropped["asked"]:
+        rows = cellar._rows(meta.get(celex, EMPTY))
+        # Fără niciun rând, Cellar nu mai leagă CELEX-ul de act (nici monitorizarea nu l-ar găsi): actul iese ca înainte.
+        if not _page_eli(celex) or not rows or not all(row["p"].endswith(_TYPE_ONLY) for row in rows):
+            continue
+        page = json.loads(_previous_page(celex).read_text())
+        if "directive" in page:
+            if page["directive"].get("tracked_reason") in ("deadline", "partial"):
+                out[celex] = "deadline"  # „partial” îl pune din nou main, după termen
+        else:
+            # Numai termenul vine din Cellar (îl pierde odată cu metadatele); procedurile și măsurile se iau azi.
+            reasons = [r for r in page["regulation"].get("tracked") or [] if r == "deadline"]
+            until = page["regulation"].get("valid_until")
+            if reasons and not (until and date.fromisoformat(until) < day):
+                out[celex] = reasons
+    return out
+
+
+def regulations_without_cellar_metadata(bulk: dict[str, dict], day: date) -> list[str]:
+    """Regulamentele încă urmărite (select_regulations: o procedură deschisă, măsuri, un termen) pentru care Cellar
+    nu întoarce azi ELI-ul, deși pagina lor îl are (sau azi întoarce numai tipul de resursă, ori arhiva le ține în
+    listă): ca la directive (drop_without_cellar_metadata), nu se construiesc din date parțiale, ci își păstrează
+    datele regulamentului de pe pagina anterioară (keep_previous_pages); fără una, lipsesc din rulare."""
+    meta = cellar.split_by_celex(bulk.get("reg_meta", EMPTY))
+    kept = bulk.get("cellar_kept", {})
+
+    def types_only(c: str) -> bool:
+        rows = cellar._rows(meta.get(c, EMPTY))
+        return bool(rows) and all(row["p"].endswith(_TYPE_ONLY) for row in rows)
+
+    return sorted(c for c in select_regulations(bulk, day)
+                  if not (c in meta and cellar.parse_regulation(meta[c]).get("eli"))
+                  and (_page_eli(c) or c in kept or types_only(c)))
+
+
+def act_data_day(report: DirectiveReport | RegulationReport) -> date:
+    """Ziua în care datele actului (nu situațiile pe state) au fost construite ultima dată din Cellar: cea mai nouă
+    dată a surselor actului. Un act încă urmărit, fără metadate în Cellar, se reconstruiește zilnic cu datele de pe
+    pagina anterioară (sursele lor rămân cele vechi), deci raportul are data de azi, dar datele actului nu."""
+    act = report.directive if isinstance(report, DirectiveReport) else report.regulation
+    return max([s.retrieved for s in act.sources], default=report.retrieved)
+
+
+def check_lost(gone: list[str], reg_gone: list[str]) -> None:
+    """Oprește rularea peste MAX_WITHOUT_METADATA directive sau peste MAX_REGULATIONS_WITHOUT_METADATA regulamente fără
+    metadate în Cellar (urmărite sau ieșite din listă din acest motiv): atunci Cellar pare să aibă o problemă generală."""
+    directives, regulations = sorted(gone), sorted(reg_gone)
+    if len(directives) > MAX_WITHOUT_METADATA:
+        raise ValueError(f"directive fără metadate în Cellar (nici ELI-ul): {len(directives)} ({', '.join(directives[:20])}); "
+                         "datele Cellar par incomplete")
+    if len(regulations) > MAX_REGULATIONS_WITHOUT_METADATA:
+        raise ValueError(f"regulamente fără metadate în Cellar (nici ELI-ul): {len(regulations)} "
+                         f"({', '.join(regulations[:20])}); datele Cellar par incomplete")
+
+
+def keep_previous_pages(celexes: list[str], day: date) -> tuple[dict[str, DirectiveReport], dict[str, RegulationReport]]:
+    """Paginile anterioare ale actelor urmărite pentru care Cellar nu întoarce azi metadatele
+    (drop_without_cellar_metadata, regulations_without_cellar_metadata; printre ele, cele ținute în listă de
+    kept_in_listing): de pe ele se iau datele actului (titlu, termene, date), iar situațiile pe state se calculează
+    din datele de azi (decizia proprietarului din 2026-12-04: pagina rămâne, fără alertă). Un act fără o pagină
+    anterioară lipsește din rulare. Rularea se oprește când datele actului sunt mai vechi de MAX_DAYS_KEPT zile
+    (act_data_day): actul lipsește din Cellar de atâta vreme (sau rulările au eșuat de atâta vreme) și trebuie
+    verificat de mână (docs/operare.md); la fel pentru o pagină mai nouă decât ziua rulării (o rulare --offline pe o
+    arhivă mai veche), înainte să fie ștearsă."""
+    directives, regulations = {}, {}
+    for celex in sorted(set(celexes)):
+        path = _previous_page(celex)
+        if not path.exists():
+            print(f"{celex}: Cellar nu întoarce azi metadatele actului (nici ELI-ul) și nu are o pagină dintr-o rulare "
+                  "anterioară; lipsește din această rulare")
+            continue
+        model = DirectiveReport if celex[5] == "L" else RegulationReport
+        report = model.model_validate_json(path.read_text())
+        built = act_data_day(report)
+        if report.retrieved > day:  # o rulare --offline pe o arhivă mai veche: nicio pagină mai nouă nu se șterge
+            raise ValueError(f"{celex}: Cellar nu întoarce metadatele actului, iar pagina lui e din {report.retrieved}, "
+                             f"după ziua rulării ({day}); rularea se oprește înainte să o șteargă")
+        if (day - built).days > MAX_DAYS_KEPT:
+            raise ValueError(f"{celex}: Cellar nu întoarce metadatele actului (nici ELI-ul), iar datele lui sunt din "
+                             f"{built}, de peste {MAX_DAYS_KEPT} zile; de verificat în EUR-Lex dacă mai trebuie "
+                             "urmărit (docs/operare.md)")
+        print(f"{celex}: Cellar nu întoarce azi metadatele actului (nici ELI-ul); se păstrează datele lui din rularea "
+              f"din {built}")
+        (directives if model is DirectiveReport else regulations)[celex] = report
+    return directives, regulations
 
 
 def check_directive_count(n: int) -> None:
@@ -1217,7 +1406,17 @@ def main() -> None:
     missing = set(entries) - set(raws)
     if missing:
         raise ValueError(f"content/directives.yaml listează directive din afara perioadei urmărite: {sorted(missing)}")
-    drop_without_cellar_metadata(raws, {c.celex for c in content.load_sanctions(CONTENT / "sanctiuni.yaml").cases})
+    gone = drop_without_cellar_metadata(raws, {c.celex for c in content.load_sanctions(CONTENT / "sanctiuni.yaml").cases})
+    reg_gone = sorted({*regulations_without_cellar_metadata(bulk, day), *bulk.get("reg_reused", [])})
+    check_lost(gone, reg_gone)
+    # O rulare --offline pe o arhivă care ține în listă un act fără pagina lui locală l-ar construi din date parțiale.
+    if without := [c for c in bulk.get("cellar_kept", {}) if not _previous_page(c).exists()]:
+        raise ValueError(f"arhiva ține în listă acte pierdute de Cellar fără pagina lor anterioară: "
+                         f"{', '.join(f'{c} ({_previous_page(c).relative_to(ROOT)})' for c in sorted(without))}")
+    previous, previous_regs = keep_previous_pages([*gone, *reg_gone], day)
+    for celex in gone:  # fără o pagină anterioară: lipsește din rulare
+        if celex not in previous:
+            raws.pop(celex, None)
     check_directive_count(len(raws))
     auto_summaries = content.load_auto_summaries(CONTENT / "summaries.yaml")
     report_untracked(auto_summaries, raws)
@@ -1239,7 +1438,10 @@ def main() -> None:
     for celex, raw in raws.items():
         themis.check_response(raw["themis_ro"], celex)
         themis.check_response(raw["themis_en"], celex)
-        directive = make_directive(entries.get(celex), raw, day, celex, auto_summaries.get(celex))
+        if celex in gone:  # datele directivei de pe pagina anterioară; situațiile, din măsurile și procedurile de azi
+            directive = previous[celex].directive.model_copy(deep=True, update={"tracked_reason": raw.get("tracked_reason", "deadline")})
+        else:
+            directive = make_directive(entries.get(celex), raw, day, celex, auto_summaries.get(celex))
         directive.acronym = acronyms.get(celex)
         if directive.tracked_reason == "deadline" and directive.main_deadline and directive.main_deadline < cellar.window(day)[0]:
             # Un termen general înaintea perioadei urmărite (corectat în content/directives.yaml): urmărită pentru
@@ -1280,7 +1482,8 @@ def main() -> None:
         print(f"directive prelucrate pentru prima dată: {first}")
     print(f"directive: {len(reports)}, preluate la {day}")
 
-    reg_reports = regulation_reports(bulk, day, rulings, content.load_auto_summaries(CONTENT / "regulation_summaries.yaml"))
+    reg_reports = regulation_reports(bulk, day, rulings, content.load_auto_summaries(CONTENT / "regulation_summaries.yaml"),
+                                     {c: r.regulation for c, r in previous_regs.items()}, set(reg_gone) - set(previous_regs))
     write_regulations(reg_reports)
 
     glossary = content.load_glossary(CONTENT / "glossary.yaml")

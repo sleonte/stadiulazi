@@ -4503,41 +4503,192 @@ def _meta(celex: str, eli: bool = True) -> dict:
     return {"cellar_directive": _sparql(rows)}
 
 
-def test_directive_without_cellar_metadata_is_left_out_not_built_from_partial_data(capsys):
+def test_directive_without_cellar_metadata_is_not_built_from_partial_data(tmp_path, monkeypatch):
     from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
     # 2026-12-04: SPARQL nu mai întorcea metadatele lui 32026L1472 (numai tipurile de resursă); trei fără ELI sunt
-    # încă sub prag: ies din `raws`, iar ce rămâne ajunge la make_directive.
+    # încă sub prag: ies din `raws` (keep_previous_pages le păstrează pagina), iar ce rămâne ajunge la make_directive.
     raws = {"32026L1472": {"cellar_directive": _sparql([])}, "32023L2225": _meta("32023L2225"),
             "32024L1275": _meta("32024L1275", eli=False), "32025L0001": _meta("32025L0001", eli=False)}
     assert run.drop_without_cellar_metadata(raws) == ["32024L1275", "32025L0001", "32026L1472"]
     assert list(raws) == ["32023L2225"]
-    out = capsys.readouterr().out
-    assert "32026L1472: Cellar nu întoarce azi metadatele directivei (nici ELI-ul)" in out
-    assert "32023L2225" not in out
 
 
-def test_main_drops_directives_without_cellar_metadata_before_building_them():
+def test_main_keeps_the_previous_data_of_acts_lost_in_cellar_before_building_them():
     import inspect
     from pipeline import run
     src = inspect.getsource(run.main)
-    assert src.index("drop_without_cellar_metadata(raws") < src.index("make_directive(")
+    assert src.index("drop_without_cellar_metadata(raws") < src.index("keep_previous_pages(") < src.index("make_directive(")
+    assert src.index("previous[celex].directive") < src.index("make_directive(")  # o directivă din `gone`: datele anterioare
+    assert src.index("keep_previous_pages(") < src.index("stale.unlink()") and src.index("previous_regs") < src.index("write_regulations(")
+    # --offline: un act ținut în listă de arhivă, fără pagina lui locală, oprește rularea înaintea oricărei scrieri.
+    assert src.index("fără pagina lor anterioară") < src.index("stale.unlink()")
+    # Actele ieșite din listă numai din cauza Cellar se hotărăsc înaintea selecției, care le cuprinde apoi.
+    fetch = inspect.getsource(run.fetch_raw)
+    assert fetch.index('bulk["cellar_kept"] = kept_in_listing(bulk, day)') < fetch.index("celexes = list(select(bulk, day))")
 
 
-def test_a_directive_needed_by_the_sanctions_page_without_cellar_metadata_stops_the_run():
+def test_a_directive_needed_by_the_sanctions_page_without_cellar_metadata_stops_the_run(tmp_path, monkeypatch):
     import pytest
     from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
     raws = {"32015L0849": {"cellar_directive": _sparql([])}, "32023L2225": _meta("32023L2225")}
     with pytest.raises(ValueError, match="cerute de content/sanctiuni.yaml: 32015L0849"):
         run.drop_without_cellar_metadata(raws, {"32015L0849", "31999L0031"})
     assert "32015L0849" in raws  # nicio stare schimbată înainte de oprire
+    # Cu o pagină din rularea anterioară, pagina Sancțiuni o are în continuare: rularea merge mai departe.
+    (tmp_path / "32015L0849.json").write_text("{}")
+    assert run.drop_without_cellar_metadata(raws, {"32015L0849"}) == ["32015L0849"]
 
 
-def test_too_many_directives_without_cellar_metadata_stop_the_run():
+def _page(folder, celex, eli=True, reason="deadline", until=None):
+    act = {"celex": celex, "eli": f"http://data.europa.eu/eli/x/{celex}" if eli else None}
+    act |= {"tracked_reason": reason} if celex[5] == "L" else {"tracked": [reason], "valid_until": until}
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{celex}.json").write_text(json.dumps({"directive" if celex[5] == "L" else "regulation": act}))
+
+
+def _dropped(asked, with_meta):
+    cdm = "http://publications.europa.eu/ontology/cdm#"
+    rows = [{"celex": {"value": c}, "p": {"value": cdm + p}, "o": {"value": o}}
+            for c in asked for p, o in [("work_has_resource-type", "REG")] + with_meta.get(c, [])]
+    return {"cellar_dropped": {"asked": asked, "meta": {"results": {"bindings": rows}}}}
+
+
+def test_acts_lost_in_cellar_stay_in_the_listing_and_acts_that_really_left_do_not(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # 2026-12-04: 32026R1030 a ieșit din listă fiindcă SPARQL nu-i mai întorcea decât tipul de resursă; 32019R0001
+    # iese cu ELI-ul încă în Cellar (termenul a ieșit din perioada urmărită); 32018R0002 nu mai e în vigoare (are
+    # metadate, fără ELI); 31962R0031 nu avea ELI nici pe pagina lui; 32016R0005 nu mai e valabil după pagina lui.
+    for celex in ("32026R1030", "32019R0001", "32018R0002"):
+        _page(tmp_path / "regulations", celex)
+    _page(tmp_path / "regulations", "31962R0031", eli=False)
+    _page(tmp_path / "regulations", "32016R0005", until="2026-10-01")
+    _page(tmp_path, "32026L1472")
+    # Urmărite numai printr-o procedură deschisă: ies poate chiar pentru că procedura s-a închis.
+    _page(tmp_path / "regulations", "32017R0003", reason="open_case")
+    _page(tmp_path, "32020L0004", reason="open_case")
+    assert run.previous_pages() == {"32026R1030", "32019R0001", "32018R0002", "31962R0031", "32016R0005", "32026L1472",
+                                    "32017R0003", "32020L0004"}
+    asked = sorted(run.previous_pages())
+    bulk = _dropped(asked, {"32019R0001": [("resource_legal_eli", "eli")], "32018R0002": [("resource_legal_in-force", "0")]})
+    kept = run.kept_in_listing(bulk, DAY)
+    assert kept == {"32026L1472": "deadline", "32026R1030": ["deadline"]}
+    assert run.kept_in_listing({}, DAY) == {}  # o arhivă fără întrebare: nimic păstrat, ca înainte
+    # Un regulament urmărit numai prin măsuri: măsurile se iau azi (cea retrasă îl scoate din listă), nu de pe pagină.
+    _page(tmp_path / "regulations", "32015R0006", reason="measures")
+    assert run.kept_in_listing(_dropped(["32015R0006"], {}), DAY) == {}
+    # Fără niciun rând (nici tipul): Cellar nu mai leagă CELEX-ul de act, iar monitorizarea nu l-ar găsi.
+    empty = {"cellar_dropped": {"asked": ["32026R1030"], "meta": {"results": {"bindings": []}}}}
+    assert run.kept_in_listing(empty, DAY) == {}
+    # Rămân în listă, cu motivul de pe pagina lor.
+    bulk |= {"cellar_kept": kept, "cellar_registry": _sparql([]), "themis_open_scan": {}}
+    assert run.select(bulk, DAY) == {"32026L1472": "deadline"}
+    assert run.select_regulations(bulk, DAY) == {"32026R1030": ["deadline"]}
+
+
+def test_an_act_left_only_with_an_open_case_is_asked_about_too(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # 32026L1472 urmărită ieri printr-un termen, azi numai printr-o procedură deschisă: dacă Cellar i-a pierdut
+    # termenul, rămâne urmărită prin termen (altfel pagina s-ar șterge la închiderea procedurii).
+    _page(tmp_path, "32026L1472")
+    _page(tmp_path, "32023L2225")
+    scan = {"rule": run.SCAN_RULE, "cases": {"32026L1472": [{"open": True, "country": "RO", "number": "INFR(2026)1"}]}}
+    bulk = {"cellar_registry": _sparql([]), "themis_open_scan": scan}
+    monkeypatch.setattr(run.themis, "has_open_case", lambda cases: bool(cases))
+    assert run.dropped_today(bulk, DAY) == ["32023L2225", "32026L1472"]
+    bulk |= {"cellar_kept": {"32026L1472": "deadline"}}
+    assert run.select(bulk, DAY)["32026L1472"] == "deadline"
+
+
+def test_a_regulation_left_only_with_measures_keeps_its_lost_deadline(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # 32023R1113, urmărit prin termen și prin măsuri: Cellar îi pierde termenul, măsurile rămân. Altfel pagina s-ar
+    # rescrie numai cu „measures” și s-ar șterge la retragerea măsurii.
+    (tmp_path / "regulations").mkdir()
+    (tmp_path / "regulations" / "32023R1113.json").write_text(json.dumps(
+        {"regulation": {"celex": "32023R1113", "eli": "eli", "tracked": ["deadline", "measures"], "valid_until": None}}))
+    bulk = {"cellar_registry": _sparql([]), "themis_open_scan": {},
+            "cellar_regulations_measures": _sparql([{"celex": "32023R1113"}])}
+    assert run.dropped_today(bulk, DAY) == ["32023R1113"]
+    bulk |= _dropped(["32023R1113"], {})
+    bulk["cellar_kept"] = run.kept_in_listing(bulk, DAY)
+    assert run.select_regulations(bulk, DAY) == {"32023R1113": ["deadline", "measures"]}
+
+
+def test_a_regulation_with_only_its_resource_type_in_cellar_is_never_built_from_it(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # Urmărit prin măsuri, fără pagină anterioară (o rulare --offline fără fișierul local, sau unul nou): lipsește
+    # din rulare, în loc să fie construit fără ELI și fără termene.
+    cdm = "http://publications.europa.eu/ontology/cdm#"
+    bulk = {"cellar_regulations_measures": _sparql([{"celex": "32024R0007"}]),
+            "reg_meta": {"results": {"bindings": [
+                {"celex": {"value": "32024R0007"}, "p": {"value": cdm + "work_has_resource-type"}, "o": {"value": "REG"}}]}}}
+    assert run.regulations_without_cellar_metadata(bulk, DAY) == ["32024R0007"]
+    assert run.keep_previous_pages(["32024R0007"], DAY) == ({}, {})
+
+
+def test_a_tracked_regulation_without_cellar_metadata_keeps_its_previous_data(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    _page(tmp_path / "regulations", "32026R1384")
+    _page(tmp_path / "regulations", "31962R0031", eli=False)
+    cdm = "http://publications.europa.eu/ontology/cdm#"
+    bulk = {"cellar_regulations_measures": _sparql([{"celex": c} for c in ("32026R1384", "31962R0031", "32020R0001")]),
+            "reg_meta": {"results": {"bindings": [
+                {"celex": {"value": "32020R0001"}, "p": {"value": cdm + "resource_legal_eli"}, "o": {"value": "eli"}},
+                {"celex": {"value": "32026R1384"}, "p": {"value": cdm + "work_has_resource-type"}, "o": {"value": "REG"}}]}}}
+    assert run.regulations_without_cellar_metadata(bulk, DAY) == ["32026R1384"]  # 31962R0031 nu a avut niciodată ELI
+
+
+def test_too_many_acts_without_cellar_metadata_stop_the_run():
     import pytest
     from pipeline import run
-    raws = {f"3202{i}L000{i}": {"cellar_directive": _sparql([])} for i in range(run.MAX_WITHOUT_METADATA + 1)}
-    with pytest.raises(ValueError, match="fără metadate în Cellar"):
-        run.drop_without_cellar_metadata(raws)
+    regs = [f"32026R{i:04d}" for i in range(run.MAX_REGULATIONS_WITHOUT_METADATA + 1)]
+    with pytest.raises(ValueError, match="regulamente fără metadate în Cellar"):
+        run.check_lost([], regs)
+    gone = [f"3202{i}L000{i}" for i in range(run.MAX_WITHOUT_METADATA)]
+    with pytest.raises(ValueError, match="directive fără metadate în Cellar"):
+        run.check_lost([*gone, "32026L1472"], [])
+    run.check_lost(gone, regs[:-1])  # la prag: rularea merge mai departe
+
+
+def test_the_previous_page_of_an_act_lost_in_cellar_is_kept_for_a_few_days(raw, statuses, tmp_path, monkeypatch, capsys):
+    import pytest
+    from pipeline import run
+    from test_open_data import _full
+    from pipeline.models import RegulationReport
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    directive = _home_report(raw, statuses)
+    (tmp_path / f"{directive.directive.celex}.json").write_text(directive.model_dump_json(indent=1))
+    regulation = RegulationReport.model_validate(_full(RegulationReport))
+    sources = [x.model_copy(update={"retrieved": DAY}) for x in regulation.regulation.sources]
+    regulation = regulation.model_copy(update={"retrieved": DAY, "regulation": regulation.regulation.model_copy(
+        update={"celex": "32026R1030", "sources": sources})})
+    (tmp_path / "regulations").mkdir()
+    (tmp_path / "regulations" / "32026R1030.json").write_text(regulation.model_dump_json(indent=1))
+    later = DAY + timedelta(days=run.MAX_DAYS_KEPT)
+    kept, kept_regs = run.keep_previous_pages([directive.directive.celex, "32026R1030", "32026L1472"], later)
+    assert kept == {directive.directive.celex: directive} and kept_regs == {"32026R1030": regulation}  # neschimbate
+    out = capsys.readouterr().out
+    assert f"{directive.directive.celex}: Cellar nu întoarce azi metadatele actului (nici ELI-ul); se păstrează datele lui din rularea din {DAY}" in out
+    assert "32026L1472: Cellar nu întoarce azi metadatele actului (nici ELI-ul) și nu are o pagină" in out
+    with pytest.raises(ValueError, match=f"de peste {run.MAX_DAYS_KEPT} zile"):
+        run.keep_previous_pages([directive.directive.celex], later + timedelta(days=1))
+    # Un act încă urmărit, reconstruit zilnic din datele anterioare: raportul are data rulării, dar vechimea se
+    # măsoară de la sursele actului, deci rularea se oprește tot după MAX_DAYS_KEPT zile.
+    rebuilt = directive.model_copy(update={"retrieved": later})
+    (tmp_path / f"{directive.directive.celex}.json").write_text(rebuilt.model_dump_json(indent=1))
+    assert run.act_data_day(rebuilt) == DAY
+    with pytest.raises(ValueError, match=f"datele lui sunt din {DAY}, de peste {run.MAX_DAYS_KEPT} zile"):
+        run.keep_previous_pages([directive.directive.celex], later + timedelta(days=1))
+    # O rulare --offline pe o arhivă mai veche decât pagina: se oprește înainte să o șteargă.
+    with pytest.raises(ValueError, match="rularea se oprește înainte să o șteargă"):
+        run.keep_previous_pages(["32026R1030"], DAY - timedelta(days=1))
 
 
 def test_check_schedule_comes_from_the_dispatcher(tmp_path):
@@ -4585,3 +4736,66 @@ def test_every_page_carries_the_update_status(raw, statuses, tmp_path, monkeypat
         assert "data-update-note hidden" in html and "static/stare.js?v=" in html, page
     update = (site / "cum-se-actualizeaza" / "index.html").read_text()
     assert 'id="cand-ceva-nu-merge"' in update and "13:47 ora României (14:47 pe ora de vară)" in update
+
+
+def test_a_regulation_lost_in_cellar_keeps_its_open_cases_until_they_close(tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # 32011R1178, urmărit prin termen și printr-o procedură deschisă: Cellar îl scoate din regulamentele în vigoare,
+    # deci verificarea săptămânală refolosită nu-l mai cuprinde. Registrul este întrebat despre el (themis_kept_scan).
+    (tmp_path / "regulations").mkdir()
+    (tmp_path / "regulations" / "32011R1178.json").write_text(json.dumps(
+        {"regulation": {"celex": "32011R1178", "eli": "eli", "tracked": ["deadline", "open_case"], "valid_until": None}}))
+    bulk = {"cellar_registry": _sparql([]), "themis_open_scan": {}} | _dropped(["32011R1178"], {})
+    bulk["cellar_kept"] = run.kept_in_listing(bulk, DAY)
+    still_open = {"32011R1178": [{"number": "INFR(2024)1", "state": "Romania", "type": "LFN"}]}
+    assert run.select_regulations(bulk | {"themis_kept_scan": still_open}, DAY) == {"32011R1178": ["deadline", "open_case"]}
+    # După închiderea ultimei proceduri (sau numai cu una împotriva Regatului Unit): numai prin termen.
+    uk = {"32011R1178": [{"number": "INFR(2019)1", "state": "United Kingdom", "type": "LFN"}]}
+    for scan in ({}, uk):
+        assert run.select_regulations(bulk | {"themis_kept_scan": scan}, DAY) == {"32011R1178": ["deadline"]}
+    # Verificarea săptămânală refolosită îl arată cu o procedură deschisă (un regulament delegat rămâne în ea), dar
+    # registrul, întrebat azi, nu: are ultimul cuvânt. O arhivă fără themis_kept_scan păstrează ce dă verificarea.
+    weekly = {"rule": run.SCAN_RULE, "cases": still_open}
+    assert run.select_regulations(bulk | {"themis_open_scan": weekly, "themis_kept_scan": {}}, DAY) == {"32011R1178": ["deadline"]}
+    assert run.select_regulations(bulk | {"themis_open_scan": weekly}, DAY) == {"32011R1178": ["deadline", "open_case"]}
+    import inspect
+    fetch = inspect.getsource(run.fetch_raw)
+    assert fetch.index('bulk["themis_kept_scan"]') < fetch.index("regs = select_regulations(bulk, day)")
+
+
+def test_offline_follows_the_online_decision_to_reuse_a_regulation_page(tmp_path, monkeypatch):
+    import inspect
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    # 32022R2036: online avea pagină și Cellar îi întorcea numai tipul și data (fără ELI, fără termene). La --offline,
+    # fără pagina locală, nu se mai vede că trebuia păstrată; arhiva o spune (reg_reused).
+    cdm = "http://publications.europa.eu/ontology/cdm#"
+    bulk = {"cellar_regulations_measures": _sparql([{"celex": "32022R2036"}]),
+            "reg_meta": {"results": {"bindings": [
+                {"celex": {"value": "32022R2036"}, "p": {"value": cdm + p}, "o": {"value": o}}
+                for p, o in (("work_has_resource-type", "REG"), ("work_date_document", "2022-10-20"))]}}}
+    _page(tmp_path / "regulations", "32022R2036")
+    assert run.regulations_without_cellar_metadata(bulk, DAY) == ["32022R2036"]
+    (tmp_path / "regulations" / "32022R2036.json").unlink()
+    assert run.regulations_without_cellar_metadata(bulk, DAY) == []
+    assert run.keep_previous_pages(["32022R2036"], DAY) == ({}, {})  # fără pagină: lipsește din rulare (skip)
+    src, fetch = inspect.getsource(run.main), inspect.getsource(run.fetch_raw)
+    assert 'bulk.get("reg_reused", [])' in src and src.index("reg_gone =") < src.index("keep_previous_pages(")
+    assert fetch.index('bulk["reg_meta"] =') < fetch.index('bulk["reg_reused"] = regulations_without_cellar_metadata')
+
+
+def test_a_regulation_lost_in_cellar_shows_todays_registry_check(raw, tmp_path, monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    # 32023R1804 ținut în listă (cellar_kept): verificarea săptămânală refolosită (2026-10-01) îl arată cu o procedură
+    # deschisă, registrul întrebat azi nu. Pagina: fără proceduri preluate, verificat azi (nu „neverificat încă”).
+    bulk = _reg_bulk(raw, {"32023R1804": brief}) | {"cellar_kept": {"32023R1804": ["deadline"]}, "themis_kept_scan": {}}
+    report = {r.regulation.celex: r for r in run.regulation_reports(bulk, DAY, {})}["32023R1804"]
+    assert report.regulation.tracked == ["deadline"]
+    assert (report.cases_fetched, report.scanned) == (False, DAY)
+    # O arhivă fără themis_kept_scan: data verificării săptămânale, ca înainte.
+    old = _reg_bulk(raw, {}) | {"cellar_kept": {"32023R1804": ["deadline"]}}
+    report = {r.regulation.celex: r for r in run.regulation_reports(old, DAY, {})}["32023R1804"]
+    assert (report.cases_fetched, report.scanned) == (False, date(2026, 10, 1))

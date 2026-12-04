@@ -35,6 +35,22 @@ concurență `daily` (`queue: max`): una pornită cât alta rulează nu o mai î
 Arhiva brută ajunge în R2 sub `raw/raw-<zi>-<sha256>.tar.gz`, cu sha256-ul din commit-ul stării („Arhiva:
 ...”), deci reluarea arhivării unei rulări mai vechi din aceeași zi nu suprascrie arhiva alteia.
 
+### Un act pe care Cellar îl pierde
+
+Când interogarea SPARQL a Cellar nu mai întoarce metadatele unui act urmărit (2026-12-04: 32026L1472 și trei
+regulamente), rularea nu-l scoate de pe site și nu dă alertă, ci spune în jurnal „Cellar nu întoarce azi
+metadatele actului (nici ELI-ul); se păstrează datele lui din rularea din <zi>”. Actul rămâne în listă cu
+datele lui (titlu, termene, date) din ultima rulare care le-a luat din Cellar, iar situațiile pe state,
+procedurile, măsurile și monitorizarea se iau ca de obicei. Dacă datele actului sunt mai vechi de trei zile
+(ziua celei mai noi surse a actului), rularea se oprește cu „de verificat în EUR-Lex dacă mai trebuie urmărit”:
+
+- dacă actul are în EUR-Lex datele lui (ELI-ul, data intrării în vigoare) și ar trebui să fie urmărit, problema
+  e în Cellar: rularea așteaptă să-și revină (fiecare pornire se oprește la fel), iar ziua se reia de mână după
+  aceea;
+- dacă actul nu mai trebuie urmărit (abrogat, termen ieșit din perioada urmărită), se șterge fișierul lui
+  prelucrat de pe ramura `data` (`data/processed/<celex>.json` sau `data/processed/regulations/<celex>.json`) și
+  se pornește rularea de mână.
+
 ## Publicarea fără preluare
 
 `.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
