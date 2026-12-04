@@ -2,30 +2,19 @@
 # dată de transpunere în 2024-2030); acest fișier adaugă numai conținutul scris de mână pentru unele dintre ele.
 #
 # main_deadline: care dintre datele de transpunere înregistrate de EUR-Lex este termenul principal.
-#   Trebuie să fie una dintre datele înregistrate. Dacă lipsește, se folosește cea mai timpurie.
-# summary: 2-3 propoziții pe care le poate înțelege oricine, scrise după sinteza oficială EUR-Lex.
-#   Fiecare rezumat are nevoie de o sursă și de data la care l-a verificat un om. Altfel construirea eșuează.
-# other_dates: etichete pentru celelalte date de transpunere înregistrate de EUR-Lex, cu o sursă.
+#   Trebuie să fie una dintre datele înregistrate. Dacă lipsește, se folosește regula implicită (cellar.default_deadline).
+# other_dates: etichete pentru celelalte date de transpunere înregistrate de EUR-Lex, cu o sursă, și `checked`,
+#   data la care un om le-a verificat. O intrare care nu corectează termenul principal le explică pe toate.
 #
-# O intrare poate și doar să corecteze termenul principal, fără rezumat: main_deadline,
+# Rezumatele nu stau aici: toate sunt în content/summaries.yaml (cele citite de un om, cu `reviewed: om`).
+#
+# O intrare poate corecta termenul principal: main_deadline,
 # main_deadline_reason (afișat pe pagină), main_deadline_source (articolul) și checked.
 # Folosită unde cea mai timpurie dată a EUR-Lex din perioada urmărită este doar o dată de aplicare ("se aplică de la"):
 # Comisia urmărește respectarea termenului de adoptare a legilor (revăzut la 2026-10-05, aprobat de proprietar).
 - celex: 32023L2225
   short_name_ro: "Creditele de consum"
-  main_deadline: 2025-11-20
-  summary:
-    checked: 2026-11-12
-    text: >-
-      Stabilește reguli comune în UE pentru creditele, în general de până la 100.000 de euro, pe care oamenii
-      le iau în nume personal, nu pentru o afacere (nu și pentru creditele ipotecare).
-      Înainte să semnezi, creditorul trebuie să-ți arate clar cât te costă creditul și să verifice
-      dacă îți permiți ratele, iar după semnare poți renunța în 14 zile fără să dai vreun motiv.
-      Statele trebuie să împiedice dobânzile excesive și să se asigure că oamenii care nu își mai
-      pot plăti datoriile au acces la consiliere.
-    sources:
-      - label: "EUR-Lex, sinteza oficială a Directivei (UE) 2023/2225"
-        url: "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225"
+  checked: 2026-11-12
   other_dates:
     2026-11-20:
       label: "data de la care statele aplică noile reguli"

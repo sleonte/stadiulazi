@@ -1,6 +1,8 @@
 # Rezumate în limbaj simplu scrise de un model și verificate afirmație cu afirmație de două modele-recenzent independente
 # (Fable și Codex), care au fost de acord asupra fiecărei afirmații; pagina o spune (decizia proprietarului din 2026-11-01).
-# Rezumatele scrise de mână și verificate de un om rămân în directives.yaml; o directivă este într-un fișier sau în celălalt.
+# Toate rezumatele directivelor sunt aici, niciunul în directives.yaml. O intrare cu `reviewed: om` a fost scrisă sau citită
+# de un om față de sursă (`checked` este data acelei citiri; fără `reviewers`): pagina nu o numește automată, iar runda de
+# rezumate nu o rescrie.
 #
 # basis: "sinteza" = din sinteza oficială EUR-Lex (LSU), "text" = din directiva însăși.
 # checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
@@ -2203,6 +2205,18 @@
   sources:
   - label: EUR-Lex, textul Directivei 2023/2123
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2123
+- celex: 32023L2225
+  basis: sinteza
+  text: Stabilește reguli comune în UE pentru creditele, în general de până la 100.000 de euro, pe care oamenii le iau în
+    nume personal, nu pentru o afacere (nu și pentru creditele ipotecare). Înainte să semnezi, creditorul trebuie să-ți arate
+    clar cât te costă creditul și să verifice dacă îți permiți ratele, iar după semnare poți renunța în 14 zile fără să dai
+    vreun motiv. Statele trebuie să împiedice dobânzile excesive și să se asigure că oamenii care nu își mai pot plăti datoriile
+    au acces la consiliere.
+  checked: '2026-11-12'
+  reviewed: om
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei (UE) 2023/2225
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225
 - celex: 32023L2226
   basis: text
   text: Modifică Directiva 2011/16/UE privind cooperarea administrativă în domeniul fiscal. Autoritățile fiscale

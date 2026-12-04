@@ -89,7 +89,7 @@
     </div>
   </dl>
   <p>Legăm o procedură de directiva ei prin temeiul juridic din registrul Comisiei, adică prin numărul CELEX al directivei (identificatorul ei în EUR-Lex), nu după titlul cauzei. O cauză cu mai multe directive ca temei juridic apare la fiecare dintre ele.{% if n_refiled %} Excepția de la regulă este făcută de mână și semnalată pe pagina directivei: {{ n_refiled | cate("cauză trecută", "cauze trecute") }} în registru la o altă directivă decât cea la care trimit obiectul cauzei sau comunicatul Comisiei.{% endif %}</p>
-  <p>Scrise de mână, fiecare cu sursa ei, sunt: explicațiile stadiilor, corecturile de termen și de sursă a unui citat, explicațiile celorlalte date de transpunere ale directivelor corectate, mutarea cauzelor de mai sus, rezumatele verificate de un om și faptele de pe pagina de sancțiuni care nu se pot extrage automat.</p>
+  <p>Scrise de mână, fiecare cu sursa ei, sunt: explicațiile stadiilor, corecturile de termen și de sursă a unui citat, explicațiile celorlalte date de transpunere ale directivelor corectate, mutarea cauzelor de mai sus și faptele de pe pagina de sancțiuni care nu se pot extrage automat. Tot un om a verificat, față de sursă, rezumatele care nu poartă mențiunea „scris automat”.</p>
   <p><strong>Numele scurte și acronimele.</strong> Numele scurt al unui act este extras din titlul lui oficial, fără cuvinte adăugate (de regulă, ce urmează după „privind”; forma primului cuvânt se poate adapta){% if n_short_manual %}; {{ n_short_manual | cate("nume scurt de directivă este scris", "nume scurte de directive sunt scrise") }} de mână{% endif %}. Un acronim (de exemplu „MiFID II”) apare lângă numărul directivei numai când o sursă oficială în limba română îl folosește pentru exact acea directivă; pe pagina directivei sunt sursa lui și ziua verificării. Fiecare acronim a fost verificat față de citatul din sursă de cel puțin doi recenzenți, modele AI diferite, înainte să intre pe site.{% if n_acronyms %} Acum, {{ n_acronyms | cate("directivă are", "directive au") }} un acronim.{% endif %}</p>
   {{ src(sources.registers) }}
 </section>
@@ -219,7 +219,7 @@
   <h2 id="rezumate" tabindex="-1">Rezumatele și paragrafele despre România</h2>
   <p>Pe pagina unei directive, sub stadiul României și datele de bază, un rezumat de două sau trei fraze spune ce face directiva, cu sursa lui.</p>
   <ul class="method">
-    {% if n_human %}<li>{{ n_human | cate("rezumat este scris", "rezumate sunt scrise") }} de mână și {{ "verificat" if n_human == 1 else "verificate" }} de un om.</li>{% endif %}
+    {% if n_human %}<li>{{ n_human | cate("rezumat este verificat", "rezumate sunt verificate") }} de un om, față de sursă.</li>{% endif %}
     {% if n_auto %}<li>{{ n_auto | cate("rezumat este scris", "rezumate sunt scrise") }} automat, de un model AI, după sinteza oficială în română de pe EUR-Lex, când o avem în arhivă, sau după textul directivei; la rescriere se poate folosi și textul actului de modificare. Cel puțin două modele AI independente au confruntat fiecare afirmație cu sursa; pagina spune câte și numește sursa. Aceste rezumate nu au fost citite încă de un om, iar pagina spune asta sub fiecare.</li>{% endif %}
     {% if n_none %}<li>{{ n_none | cate("directivă nu are", "directive nu au") }} încă rezumat; pagina spune asta.</li>{% endif %}
   </ul>

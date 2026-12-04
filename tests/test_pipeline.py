@@ -171,21 +171,59 @@ def test_summary_must_have_two_or_three_sentences():
         Summary(text="Unu. Doi. Trei. Patru.", checked=DAY, sources=src)
 
 
-def test_summary_needs_a_source(raw):
-    entry = copy.deepcopy(ENTRY)
-    entry["summary"]["sources"] = []
-    with pytest.raises(ValidationError):
+def test_a_summary_in_directives_yaml_fails(raw):
+    """Rezumatele stau toate în content/summaries.yaml (cele citite de un om, cu `reviewed: om`)."""
+    entry = {**ENTRY, "summary": {"checked": DAY, "text": "Unu. Doi.", "sources": []}}
+    with pytest.raises(ValueError, match="rezumatul stă în content/summaries\\.yaml"):
         make_directive(entry, raw, DAY)
 
 
-def test_directive_without_summary_fails(raw):
-    entry = {k: v for k, v in ENTRY.items() if k != "summary"}
-    with pytest.raises(ValueError, match="niciun rezumat în limbaj simplu"):
-        make_directive(entry, raw, DAY)
+def test_an_entry_that_corrects_nothing_fails(raw):
+    with pytest.raises(ValueError, match="nu corectează nimic"):
+        make_directive({"celex": "32023L2225", "checked": DAY}, raw, DAY)
+    with pytest.raises(ValueError, match="main_deadline_reason fără main_deadline"):
+        make_directive({**ENTRY, "main_deadline_reason": None}, raw, DAY)
+
+
+def test_a_labelled_date_cannot_become_the_main_deadline(raw, monkeypatch):
+    """Fără termenul de adoptare în Cellar, data aplicării etichetată ar deveni termen principal: rularea se oprește.
+    Fără nicio dată, etichetele ar dispărea în tăcere: rularea se oprește la fel."""
+    parse = cellar.parse_directive
+
+    def keeping(kept):
+        def parse_directive(r):
+            meta = parse(r)
+            return {**meta, "transposition_dates": [d for d in meta["transposition_dates"] if d in kept]}
+        return parse_directive
+
+    monkeypatch.setattr(cellar, "parse_directive", keeping({date(2026, 11, 20)}))
+    with pytest.raises(ValueError, match="este etichetat în content/directives.yaml ca altă dată"):
+        make_directive(ENTRY, raw, DAY)
+    monkeypatch.setattr(cellar, "parse_directive", keeping({date(2025, 11, 20)}))
+    with pytest.raises(ValueError, match="pe care EUR-Lex nu le mai înregistrează: 2026-11-20"):
+        make_directive(ENTRY, raw, DAY)
+    monkeypatch.setattr(cellar, "parse_directive", keeping(set()))
+    with pytest.raises(ValueError, match="Cellar nu mai înregistrează niciuna"):
+        make_directive(ENTRY, raw, DAY)
+
+
+def test_ccd2_summary_is_read_by_a_person_and_its_main_deadline_is_the_default(raw):
+    """Rezumatul CCD2, mutat din content/directives.yaml la 2026-12-04, rămâne cel citit de un om, cu aceeași
+    sursă și aceeași zi; termenul principal implicit este cel pe care îl fixa intrarea de mână."""
+    human = content.load_auto_summaries(CONTENT / "summaries.yaml")["32023L2225"]
+    assert human.reviewed == "human" and human.basis == "sinteza" and not human.reviewers
+    assert human.checked == date(2026, 11, 12) and [(s.label, str(s.url)) for s in human.sources] == [
+        ("EUR-Lex, sinteza oficială a Directivei (UE) 2023/2225",
+         "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2225")]
+    assert "main_deadline" not in ENTRY and "summary" not in ENTRY
+    d = make_directive(ENTRY, raw, DAY, auto_summary=human)
+    assert d.main_deadline == date(2025, 11, 20) and d.main_deadline_note is None and d.summary == human
+    assert d.other_dates[0].sources[0].retrieved == date(2026, 11, 12)
 
 
 def test_every_recorded_date_must_be_explained(raw):
-    entry = {k: v for k, v in ENTRY.items() if k != "other_dates"}
+    """O intrare care etichetează date fără să corecteze termenul principal le explică pe toate."""
+    entry = {**ENTRY, "other_dates": {}}
     with pytest.raises(ValueError, match="nu o explică"):
         make_directive(entry, raw, DAY)
     d = make_directive(ENTRY, raw, DAY)
@@ -641,10 +679,10 @@ def test_default_deadline_skips_application_only_dates():
 
 def test_main_deadline_override_needs_reason_and_source():
     entry = {"celex": "32019L0882", "main_deadline": date(2022, 6, 28)}
-    with pytest.raises(ValueError, match="niciun rezumat în limbaj simplu"):
-        content.summary(entry)
+    with pytest.raises(ValueError, match="nu corectează nimic"):
+        content.check_entry(entry)
     entry["main_deadline_reason"] = "termenul de adoptare (art. 31 alin. (1))"
-    assert content.summary(entry) is None
+    content.check_entry(entry)
     with pytest.raises(ValueError, match="main_deadline_source, checked"):
         content.main_deadline_note(entry)
     entry |= {"main_deadline_source": {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0882"},
@@ -678,8 +716,9 @@ def test_quote_drops_the_heading_and_marks_skipped_sentences():
         "contractele încheiate înainte de 16 martie 2013.", "12")
 
 
-def test_partial_dates_are_labelled_without_a_summary():
+def test_partial_dates_are_labelled_next_to_a_deadline_correction():
     entry = {"celex": "32024L1275", "main_deadline": date(2026, 5, 29), "checked": date(2026, 11, 1),
+             "main_deadline_reason": "termenul de adoptare",
              "other_dates": {date(2025, 1, 1): {"label": "termen pentru art. 17 alin. (15)",
                                                  "source": {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/"}}}}
     record = {"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/", "retrieved": date(2026, 10, 31)}
@@ -1542,6 +1581,8 @@ def test_infographic_sheet_examples(raw, statuses, tmp_path, monkeypatch):
 
 def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     report, _ = _sanctions_report(raw, statuses)
+    human = content.load_auto_summaries(CONTENT / "summaries.yaml")["32023L2225"]  # citit de un om
+    report = report.model_copy(update={"directive": report.directive.model_copy(update={"summary": human})})
     glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
     ctx = build.methodology_context([report], glossary, date(2026, 10, 1))
     assert ctx["n"] == 1 and sum(ctx["by_reason"].values()) == 1 and ctx["window"][0] == date(2024, 1, 1)
@@ -1567,9 +1608,9 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     # Singurul "transpus" de pe pagină este propoziția care spune că site-ul nu îl spune niciodată.
     assert html.count("transpus") == html.count("„transpusă”") + html.count("transpusă complet și corect") == 2
     assert 'href="../metodologie/" aria-current="page"' in html
-    # Singura directivă din datele de test: rezumat scris de mână, titlu românesc, nicio procedură mutată, urmărită după termen.
+    # Singura directivă din datele de test: rezumat verificat de un om, titlu românesc, nicio procedură mutată, urmărită după termen.
     assert (ctx["n_human"], ctx["n_auto"], ctx["n_none"], ctx["n_english"], ctx["n_refiled"]) == (1, 0, 0, 0, 0)
-    assert "1 rezumat este scris de mână" in html and "automat, de un model AI" not in html
+    assert "1 rezumat este verificat de un om, față de sursă" in html and "automat, de un model AI" not in html
     assert "titlu în română" not in html and "Excepția de la regulă" not in html and "rămân în listă printr-un termen" not in html
 
     # Nicio dată a verificării săptămânale, o directivă încă fără rezumat, una cu titlu englezesc, o procedură mutată de mână.
@@ -1641,8 +1682,11 @@ def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
     la începutul secțiunii celor 27 de state (cronologia o desparte acum de antet), cu legătura spre tabel."""
     glossary = content.load_glossary(CONTENT / "glossary.yaml")
     report = _home_report(raw, statuses)
+    human = content.load_auto_summaries(CONTENT / "summaries.yaml")["32023L2225"]  # citit de un om
+    report = report.model_copy(update={"directive": report.directive.model_copy(update={"summary": human})})
     html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
     assert html.count('class="ro-now"') == 1
+    assert f'<p class="lead">{human.text}</p>' in html
     assert html.index("</h1>") < html.index('class="ro-now"') < html.index('class="lead"') < html.index('id="eu-h"')
     sentence = re.sub(r"<[^>]+>", "", re.search(r'<p class="ro-now">(.*?)</p>', html, re.S)[1])
     ro = statuses["RO"]
@@ -1915,14 +1959,14 @@ def test_the_content_files_no_other_test_opens_load():
     assert content.load_sanctions(CONTENT / "sanctiuni.yaml").cases
 
 
-def test_a_summary_in_both_files_fails(raw, tmp_path):
+def test_a_directive_gets_its_summary_from_summaries_yaml(raw, tmp_path):
     f = tmp_path / "summaries.yaml"
     f.write_text(yaml.safe_dump([AUTO]))
     auto = content.load_auto_summaries(f)["32023L2225"]
-    with pytest.raises(ValueError, match="atât în content/directives\\.yaml, cât și"):
-        make_directive(ENTRY, raw, DAY, auto_summary=auto)
+    assert make_directive(ENTRY, raw, DAY, auto_summary=auto).summary.reviewed == "auto"
     d = make_directive(None, raw, DAY, "32023L2225", auto_summary=auto)
     assert d.summary.reviewed == "auto"
+    assert make_directive(ENTRY, raw, DAY).summary is None
 
 
 def test_summary_of_a_directive_no_longer_tracked_is_reported_not_fatal(capsys):

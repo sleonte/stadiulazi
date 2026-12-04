@@ -29,18 +29,23 @@ def load_glossary(path: Path) -> Glossary:
     return Glossary(stages=with_dates(raw["stages"]), terms=with_dates(raw["terms"]), regulation_stages=reg)
 
 
-def summary(entry: dict | None) -> Summary | None:
-    """O directivă listată în content/directives.yaml are un rezumat verificat, afară numai dacă intrarea
-    corectează doar termenul ei principal (atunci îi trebuie în schimb motivul și sursa lui), citatele ei
-    sau procedurile încadrate la ea."""
+# Ce poate face o intrare din content/directives.yaml; una care nu face nimic dintre acestea este o greșeală.
+ENTRY_KEYS = ("short_name_ro", "main_deadline_reason", "other_dates", "quotes", "cases_from")
+
+
+def check_entry(entry: dict | None) -> None:
+    """Rezumatele stau toate în content/summaries.yaml (cele citite de un om, cu `reviewed: om`), niciunul în
+    content/directives.yaml; o intrare de acolo corectează sau completează ceva (ENTRY_KEYS)."""
     if entry is None:
-        return None
-    s = entry.get("summary")
-    if not s and not entry.get("main_deadline_reason") and not entry.get("quotes") and not entry.get("cases_from"):
-        raise ValueError(f"{entry['celex']}: niciun rezumat în limbaj simplu în content/directives.yaml")
-    if not s:
-        return None
-    return Summary(text=s["text"], checked=s["checked"], sources=_sources(s.get("sources"), s["checked"]))
+        return
+    if "summary" in entry:
+        raise ValueError(f"{entry['celex']}: rezumatul stă în content/summaries.yaml (cu `reviewed: om` dacă l-a citit "
+                         "un om), nu în content/directives.yaml")
+    if "main_deadline_reason" in entry and "main_deadline" not in entry:
+        raise ValueError(f"{entry['celex']}: main_deadline_reason fără main_deadline în content/directives.yaml")
+    if not any(entry.get(k) for k in ENTRY_KEYS):
+        raise ValueError(f"{entry['celex']}: o intrare din content/directives.yaml nu corectează nimic "
+                         f"(niciuna dintre {', '.join(ENTRY_KEYS)})")
 
 
 def _joins(ch: str) -> bool:
@@ -124,22 +129,28 @@ UNEXPLAINED_DATE = "Altă dată de transpunere (EUR-Lex)"
 def other_dates(entry: dict | None, recorded: list[date], main: date, record: dict) -> list[LabelledDate]:
     """Toate datele de transpunere înregistrate, în afară de cea principală, fiecare cu eticheta ei.
 
-    O directivă listată în content/directives.yaml trebuie să le explice pe fiecare, cu o sursă.
-    Celelalte primesc UNEXPLAINED_DATE, cu sursa în înregistrarea EUR-Lex care listează data.
+    O intrare din content/directives.yaml care etichetează date fără să corecteze termenul principal trebuie să le
+    explice pe fiecare, cu o sursă. Celelalte primesc UNEXPLAINED_DATE, cu sursa în înregistrarea EUR-Lex care
+    listează data.
     """
+    strict = entry is not None and "other_dates" in entry and not entry.get("main_deadline_reason")
     out = []
     labels = (entry or {}).get("other_dates") or {}
+    if strict and (gone := sorted(set(labels) - set(recorded))):
+        raise ValueError(f"{entry['celex']}: content/directives.yaml etichetează date pe care EUR-Lex nu le mai înregistrează: "
+                         f"{', '.join(map(str, gone))}")
+    if strict and main in labels:  # de exemplu, Cellar nu mai are termenul de adoptare și ar rămâne data aplicării
+        raise ValueError(f"{entry['celex']}: termenul principal {main} este etichetat în content/directives.yaml ca altă dată")
     for d in recorded:
         if d == main:
             continue
-        if d in labels:  # o intrare cu rezumat, sau una care stabilește termenul principal, poate eticheta date
+        if d in labels:
             item = labels[d]
-            checked = entry["summary"]["checked"] if "summary" in entry else entry.get("checked")
+            checked = entry.get("checked")
             if checked is None:
-                raise ValueError(f"{entry['celex']}: datele etichetate din content/directives.yaml au nevoie de un rezumat "
-                                 "sau de `checked`")
+                raise ValueError(f"{entry['celex']}: datele etichetate din content/directives.yaml au nevoie de `checked`")
             out.append(LabelledDate(date=d, label_ro=item["label"], sources=_sources([item["source"]], checked)))
-        elif entry is not None and "summary" in entry:
+        elif strict:
             raise ValueError(f"{entry['celex']}: EUR-Lex înregistrează data {d}, dar content/directives.yaml nu o explică")
         else:
             out.append(LabelledDate(date=d, label_ro=UNEXPLAINED_DATE, sources=[record]))
@@ -148,7 +159,7 @@ def other_dates(entry: dict | None, recorded: list[date], main: date, record: di
 
 def main_deadline_note(entry: dict | None) -> LabelledDate | None:
     """De ce un termen principal fixat de mână diferă de regula implicită, cu sursa lui (articolul)."""
-    if not entry or "main_deadline" not in entry or "summary" in entry and "main_deadline_reason" not in entry:
+    if not entry or "main_deadline" not in entry:
         return None
     missing = [k for k in ("main_deadline_reason", "main_deadline_source", "checked") if k not in entry]
     if missing:

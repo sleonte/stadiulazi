@@ -224,11 +224,12 @@ def sentence_count(text: str) -> int:
 
 
 class Summary(Explainer):
-    # "human": scris de mână și verificat de un om (content/directives.yaml). "auto": scris de un model
+    # "human": scris sau citit de un om față de sursă (`reviewed: om` în content/summaries.yaml). "auto": scris de un model
     # din sinteza oficială EUR-Lex sau din textul directivei și verificat afirmație cu afirmație de două
     # modele-recenzent independente, de acord între ele (content/summaries.yaml, decizia proprietarului
-    # din 2026-11-01; de la 2026-12-01, trei, prin pipeline/summarize.py); pagina spune în care dintre cele două feluri a fost scris rezumatul.
-    reviewed: Literal["human", "auto"] = "human"
+    # din 2026-11-01; de la 2026-12-01, recenzenții activi din pipeline/summarize.py, numiți în `reviewers`); pagina spune în care dintre
+    # cele două feluri a fost scris rezumatul.
+    reviewed: Literal["human", "auto"] = "auto"  # „human” numai când un om a citit rezumatul (content.load_auto_summaries)
     basis: Literal["sinteza", "text"] = "sinteza"  # din ce a fost scris
     # Modelele-recenzent care au aprobat un rezumat "auto" (summarize.py le scrie de la 2026-12-01). Lipsesc la cele
     # mai vechi, verificate de două modele; pagina spune câte au fost (`reviewer_count`), nu un număr scris de mână.
@@ -323,7 +324,7 @@ class Directive(BaseModel):
     in_force: date | None
     title_in_english: bool = False  # nicio versiune românească în Cellar (directive abrogate înainte de 2007)
     short_name_derived: bool = False  # True: derivat din titlul oficial, nu scris de mână
-    summary: Summary | None  # de mână (content/directives.yaml) sau automat (content/summaries.yaml): `reviewed`
+    summary: Summary | None  # din content/summaries.yaml, citit de un om sau automat: `reviewed`
     acronym: Acronym | None = None  # content/acronyms.yaml; cele mai multe directive nu au
     areas: list[str] = []  # capitolele de prim nivel din Repertoriul EUR-Lex ("15")
     # Gol, cu main_deadline None, pentru o directivă pentru care Cellar nu înregistrează nicio dată de
