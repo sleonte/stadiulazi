@@ -7,9 +7,11 @@ import { test } from "node:test";
 
 import worker, {
   ALERT_MINUTE,
+  ALERT_RETRY_MS,
   ARCHIVE,
   DONE,
   MAX_READS,
+  PAUSE_MS,
   RELAUNCH,
   UNKNOWN,
   Stare,
@@ -180,7 +182,7 @@ test("setările lipsă opresc trecerea înaintea oricărei cereri", async () => 
 
 // --- Pragul, pauza, soarta cererilor ----------------------------------------------------------------
 
-test("pauza de o oră între porniri, apoi pragul de 3 și alerta lui", async () => {
+test("pauza între porniri, apoi pragul de 3 și alerta lui", async () => {
   const s = setup({ commits: [] });
   await s.run(at("11:47"));
   await s.run(at("12:17")); // pauză
@@ -212,13 +214,13 @@ test("o cerere fără răspuns rămâne numărată, e găsită după identificat
   assert.equal(posts(s.gh.calls).length, 1);
   assert.equal(s.store.day().starts[0].outcome, "acceptat");
   assert.equal(s.store.day().starts[0].found, true);
-  // După o oră, o nouă pornire, în buget.
+  // La trecerea de peste o oră (după pauza de 55 de minute), o nouă pornire, în buget.
   await s.run(at("12:47"));
   assert.equal(posts(s.gh.calls).length, 2);
   assert.equal(s.store.day().starts.length, 2);
 });
 
-test("o cerere fără răspuns care nu apare se reîncearcă după o oră", async () => {
+test("o cerere fără răspuns care nu apare se reîncearcă după pauză", async () => {
   const s = setup({ commits: [], post: () => 503 });
   await s.run(at("11:47"));
   await s.run(at("12:17"));
@@ -461,7 +463,7 @@ test("rulările active necitite de două ori, cu verdictul „arhiva de reîncă
   assert.deepEqual(posts(s.gh.calls).map((p) => p.path), [`actions/runs/${c.asteptat[1]}/rerun-failed-jobs`]);
 });
 
-test("reluarea joburilor fără răspuns rămâne numărată și incertă o oră", async () => {
+test("reluarea joburilor fără răspuns rămâne numărată și incertă cât pauza", async () => {
   const c = CASES.cazuri.find((x) => x.dispecer === "reincarcare" && !x.active);
   const s = setup({ commits: c.commits, runs: c.rulari, post: () => new Error("timeout") });
   await s.run(at("12:17"));
@@ -479,14 +481,48 @@ test("o citire eșuată numai a rulărilor cerute sau a alertelor nu schimbă ve
   assert.equal(s.store.day().unknown, 0);
 });
 
-test("pauza se măsoară pe ceasul Durable Object-ului, între rezervări", async () => {
+test("pauza de 55 de minute se măsoară pe ceasul Durable Object-ului, între rezervări", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"), 90_000); // rezervată la 11:48:30
-  await s.run(at("12:47"), 10_000); // 59 de minute și 40 de secunde mai târziu: încă pauză
+  await s.run(at("11:47"), 300_001); // rezervată la 11:52:00.001
+  await s.run(at("12:17"));
+  await s.run(at("12:47")); // 54 de minute, 59,999 secunde mai târziu: încă pauză
   assert.equal(posts(s.gh.calls).length, 1);
   await s.run(at("13:17"));
   assert.equal(posts(s.gh.calls).length, 2);
   assert.equal(s.store.day().starts[1].at, at("13:17"));
+  await s.run(at("14:12")); // exact 55 de minute (o oră în afara trecerilor, numai pentru prag): pornește
+  assert.equal(posts(s.gh.calls).filter((p) => p.path === "actions/workflows/daily.yml/dispatches").length, 3);
+});
+
+test("o rezervare cu câteva secunde după ora programată nu amână trecerea de peste o oră (2026-12-04)", async () => {
+  const s = setup({ commits: [] });
+  await s.run(at("12:47"), 33_963); // rezervată la 12:47:33.963
+  await s.run(at("13:47"), 33_000); // la 13:47:33.000, cu 0,963 s mai puțin decât o oră
+  assert.equal(posts(s.gh.calls).length, 2);
+});
+
+test("o alertă se retrimite după ALERT_RETRY_MS (o oră), nu după pauza pornirilor", async () => {
+  assert.ok(ALERT_RETRY_MS > PAUSE_MS);
+  // Trimisă și nevăzută (cererea fără răspuns): măsurat de la rezervare (`at`).
+  const s = setup({ commits: [], active: [{ status: "queued" }], post: () => 503 });
+  await s.run(at("18:17"));
+  s.world.post = () => 204;
+  await s.run(at("19:17"), -1); // 59:59,999
+  assert.equal(posts(s.gh.calls).length, 1);
+  await s.run(at("19:17")); // 60:00
+  assert.equal(posts(s.gh.calls).length, 2);
+  // Văzută „în curs”, apoi nevăzută: măsurat de la ultima vedere (`seenAt`).
+  const t = setup({ commits: [], active: [{ status: "queued" }] });
+  t.world.post = () => 204;
+  await t.run(at("18:17"));
+  t.world.alertRuns[0].status = "queued";
+  await t.run(at("18:47"));
+  assert.equal(t.store.day().alerts["zi-fara-date"].outcome, "în curs");
+  t.world.fail = (p) => p.includes("alerta-zi.yml/runs");
+  await t.run(at("19:47"), -1); // 59:59,999 de la ultima vedere
+  assert.equal(posts(t.gh.calls).length, 1);
+  await t.run(at("19:47")); // 60:00
+  assert.equal(posts(t.gh.calls).length, 2);
 });
 
 test("după 19:47 (un cron schimbat din panou) nu citește și nu pornește nimic", async () => {
@@ -706,8 +742,9 @@ test("drumul cel mai lung: citirile se opresc la MAX_READS, iar fiecare trecere 
   assert.equal(first, MAX_READS); // verdictul a consumat restul; rulările cerute și alertele nu mai încap
   const second = await perPass(s, at("18:47")); // a doua necunoscută: pornire, alertă de seară
   assert.equal(second, MAX_READS + 2);
-  const third = await perPass(s, at("19:47")); // pauză măsurată de la 18:47: nimic
+  const third = await perPass(s, at("19:47")); // prima necunoscută după pornire: amână, fără cerere
   assert.equal(third, MAX_READS);
+  assert.match(s.logs.at(-1), /stare necunoscută: amân o trecere/);
   for (const n of [first, second, third]) assert.ok(n <= 50);
 });
 

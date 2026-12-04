@@ -4695,7 +4695,9 @@ def test_check_schedule_comes_from_the_dispatcher(tmp_path):
     """Programul verificărilor din antet (D-014) se citește din worker/dispecer.mjs; o formă necunoscută sau un
     program care nu e o serie din 30 în 30 de minute oprește construirea, în loc să publice alt program."""
     s = build.check_schedule()
-    assert (s["first"], s["last"], s["step"], s["starts"]) == (11 * 60 + 47, 19 * 60 + 47, 30, 3)
+    assert (s["first"], s["last"], s["step"], s["starts"], s["pause"]) == (11 * 60 + 47, 19 * 60 + 47, 30, 3, "55 de minute")
+    assert (build.minute_ro(1), build.minute_ro(5), build.minute_ro(19), build.minute_ro(20), build.minute_ro(90)) == (
+        "1 minut", "5 minute", "19 minute", "20 de minute", "90 de minute")
     assert s["text"] == ("Verificări automate zilnice la fiecare 30 de minute, între 13:47 și 21:47 iarna "
                          "și între 14:47 și 22:47 vara (ora României).")
     bad = tmp_path / "dispecer.mjs"
@@ -4705,7 +4707,10 @@ def test_check_schedule_comes_from_the_dispatcher(tmp_path):
     bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 50;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 60 * 60 * 1000;\n")
     with pytest.raises(ValueError, match="serie"):
         build.check_schedule(bad)
-    bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 30 * 60 * 1000;\n")
+    bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 0 * 60 * 1000;\n")
+    with pytest.raises(ValueError, match="PAUSE_MS"):
+        build.check_schedule(bad)
+    bad.write_text("export const FIRST_MINUTE = 11 * 60 + 47;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\nexport const PAUSE_MS = 55 * 60_000;\n")
     with pytest.raises(ValueError, match="PAUSE_MS"):
         build.check_schedule(bad)
 
