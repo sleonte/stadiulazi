@@ -4804,3 +4804,11 @@ def test_a_regulation_lost_in_cellar_shows_todays_registry_check(raw, tmp_path, 
     old = _reg_bulk(raw, {}) | {"cellar_kept": {"32023R1804": ["deadline"]}}
     report = {r.regulation.celex: r for r in run.regulation_reports(old, DAY, {})}["32023R1804"]
     assert (report.cases_fetched, report.scanned) == (False, date(2026, 10, 1))
+
+
+def test_the_final_proposal_statuses_are_remembered_before_the_comparison():
+    import inspect
+    from pipeline import run
+    src = inspect.getsource(run.report_day_changes)
+    assert src.index("changes.carry_over(latest, new)") < src.index("changes.remember_final(base, latest, new)") < src.index(
+        "changes.diff(base, new)")

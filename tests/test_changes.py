@@ -233,6 +233,249 @@ def test_proposals_new_status_targets_and_gone(ccd2):
     assert [(c["kind"], c["targets"]) for c in found] == [("proposal_targets_gone", ["32099L0001"])]
 
 
+def _props(procs):
+    return {c: {"date": "2026-01-01", "procedures": p, "targets": ["32022L2464"]} for c, p in procs.items()}
+
+
+def _run(ccd2, base_procs, *runs):
+    """Rulările succesive (ca run.report_day_changes: remember_final cu instantaneul anterior), comparate fiecare cu
+    `base` dacă run e (procs, "aceeași zi"), altfel cu rularea anterioară. Întoarce felurile cu alertă, pe rulări."""
+    base = _snap(DAY, [ccd2], links=[], proposals=_props(base_procs))
+    latest, out = base, []
+    for procs, same_day in runs:
+        new = _snap(DAY, [ccd2], links=[], proposals=_props(procs))
+        changes.remember_final(base, latest, new)
+        found = changes.diff(base, new)
+        out.append([(c["kind"], changes.alerting(c)) for c in found])
+        latest = new
+        if not same_day:
+            base = new
+    return out
+
+
+def test_a_cellar_gap_in_proposal_procedures_does_not_alert_and_an_adoption_does(ccd2):
+    # 2026-12-04 (din instantaneele reale): referința pierdută, procedura pierdută, o procedură fără referință în
+    # plus; numai 52026PC0515 a fost adoptată cu adevărat. A doua zi, Cellar le arată din nou ca înainte.
+    before = {"52016PC0815": {"2016/0397/COD": ["adopted"]}, "52023PC0445": {"2023/0265/COD": ["pending"]},
+              "52025PC0501": {"2025/0130/COD": ["pending"]}, "52026PC0515": {"2026/0292/CNS": ["pending"]}}
+    gap = {"52016PC0815": {"": ["adopted"]}, "52023PC0445": {},
+           "52025PC0501": {"": ["pending"], "2025/0130/COD": ["pending"]}, "52026PC0515": {"2026/0292/CNS": ["adopted"]}}
+    after = {**before, "52026PC0515": {"2026/0292/CNS": ["adopted"]}}
+    a = _snap(DAY, [ccd2], links=[], proposals=_props(before))
+    b = _snap(DAY, [ccd2], links=[], proposals=_props(gap))
+    changes.remember_final(a, a, b)
+    found = changes.diff(a, b)
+    assert [(c["proposal"], c["kind"], changes.alerting(c)) for c in found] == [
+        ("52016PC0815", "proposal_reference", False), ("52023PC0445", "proposal_reference", False),
+        ("52025PC0501", "proposal_reference", False), ("52026PC0515", "proposal_status", True)]
+    assert changes.line(found[0]) == ("propunerea 52016PC0815: Cellar îi arată altfel procedura, fără o situație finală "
+                                      "nouă: 2016/0397/COD adopted -> procedură fără referință adopted; acte vizate: 32022L2464")
+    assert changes.line(found[3]) == "propunerea 52026PC0515: 2026/0292/CNS pending -> 2026/0292/CNS adopted; acte vizate: 32022L2464"
+    c = _snap(DAY, [ccd2], links=[], proposals=_props(after))
+    changes.remember_final(b, b, c)
+    assert [changes.alerting(x) for x in changes.diff(b, c)] == [False, False, False]
+    # Instantaneul de la 2026-12-04 a fost scris fără final_seen: se iau situațiile de pe procedurile lui.
+    old = _snap(DAY, [ccd2], links=[], proposals=_props(gap))
+    assert "final_seen" not in old and changes._history(old)["52016PC0815"] == {"adopted"}
+
+
+def test_only_a_first_final_status_alerts_across_days_and_runs(ccd2):
+    alert = [("proposal_status", True)]
+    quiet = [("proposal_reference", False)]
+    # În curs -> fără procedură -> adoptată (fără referință) -> adoptată cu referință: o singură alertă.
+    assert _run(ccd2, {"P": {"A": ["pending"]}}, ({"P": {}}, False), ({"P": {"": ["adopted"]}}, False),
+                ({"P": {"A": ["adopted"]}}, False)) == [quiet, alert, quiet]
+    # Retrasă după ce fusese adoptată pe o altă procedură: o situație finală nouă.
+    assert _run(ccd2, {"P": {"A": ["adopted"]}}, ({"P": {"A": ["adopted"], "B": ["withdrawn"]}}, False)) == [alert]
+    # O procedură nouă în curs nu e o situație finală; adoptarea ei, după una adoptată deja, nu mai dă alertă
+    # (limită cunoscută: la 2026-12-04, o singură propunere din 596 avea două proceduri cu referință).
+    assert _run(ccd2, {"P": {"A": ["adopted"]}}, ({"P": {"A": ["adopted"], "B": ["pending"]}}, False),
+                ({"P": {"A": ["adopted"], "B": ["adopted"]}}, False)) == [quiet, quiet]
+    # Două rulări în aceeași zi: dimineața adoptată, seara Cellar n-o mai arată (sau o arată din nou în curs);
+    # alerta rămâne în raportul zilei, iar a doua zi nu se repetă.
+    for evening in ({"P": {}}, {"P": {"A": ["pending"]}}):
+        assert _run(ccd2, {"P": {"A": ["pending"]}}, ({"P": {"A": ["adopted"]}}, True), (evening, False),
+                    ({"P": {"A": ["adopted"]}}, False)) == [alert, alert, quiet]
+    base = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["pending"]}}))
+    morning = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["adopted"]}}))
+    evening = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {}}))
+    changes.remember_final(base, base, morning)
+    changes.remember_final(base, morning, evening)
+    assert [changes.line(c) for c in changes.diff(base, evening)] == [
+        "propunerea P: A pending -> fără procedură sau situație în Cellar (situație văzută azi la o rulare anterioară: "
+        "adopted); acte vizate: 32022L2464"]
+
+
+def test_the_final_statuses_outlive_a_proposal_that_disappears_for_a_while(ccd2):
+    # Adoptată ieri; azi dimineață lipsește din Cellar, seara revine fără procedură (sau revine abia a doua zi);
+    # apoi din nou adoptată: nicio alertă de situație, iar istoricul rămâne și cât timp lipsește.
+    for gone_same_day in (True, False):
+        runs = _run(ccd2, {"P": {"A": ["adopted"]}}, ({}, gone_same_day), ({"P": {}}, False), ({"P": {"A": ["adopted"]}}, False))
+        assert all(kind != "proposal_status" for run in runs for kind, _ in run), runs
+    base = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["adopted"]}}))
+    empty = _snap(DAY, [ccd2], links=[], proposals={})
+    changes.remember_final(base, base, empty)
+    assert empty["final_seen"] == {"P": ["adopted"]}
+
+
+def test_the_first_run_after_the_change_keeps_a_final_status_only_in_the_base(ccd2):
+    # Ieri adoptată; azi dimineață versiunea veche a scris-o fără procedură și fără final_seen; seara rulează versiunea
+    # nouă; mâine Cellar o arată din nou adoptată: nicio alertă falsă.
+    base = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["adopted"]}}))
+    morning = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {}}))
+    evening = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {}}))
+    changes.remember_final(base, morning, evening)
+    assert evening["final_seen"] == {"P": ["adopted"]}
+    tomorrow = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["adopted"]}}))
+    changes.remember_final(evening, evening, tomorrow)
+    assert [changes.alerting(c) for c in changes.diff(evening, tomorrow)] == [False]
+
+
+def test_an_adoption_seen_in_the_morning_survives_an_evening_without_monitoring(ccd2):
+    # Ieri în curs; dimineața adoptată (alertă); seara monitorizarea Cellar eșuează: carry_over păstrează propunerile
+    # de dimineață, cu istoricul lor, iar alerta rămâne în raportul zilei.
+    base = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["pending"]}}))
+    morning = _snap(DAY, [ccd2], links=[], proposals=_props({"P": {"A": ["adopted"]}}))
+    changes.remember_final(base, base, morning)
+    evening = _snap(DAY, [ccd2], links=None, proposals=None)
+    changes.carry_over(morning, evening)
+    changes.remember_final(base, morning, evening)
+    assert [(c["kind"], changes.alerting(c)) for c in changes.diff(base, evening)] == [("proposal_status", True)]
+    assert evening["final_seen"] == {"P": ["adopted"]} and "watch" in evening["carried"]
+
+
+def test_an_earlier_adoption_stays_in_the_evening_report_of_a_proposal_gone_or_new(ccd2):
+    tracked = ["32023L2225"]  # urmărit de ccd2
+
+    def snap(procs):
+        return _snap(DAY, [ccd2], links=[], proposals={c: {"date": "2026-01-01", "procedures": p, "targets": tracked}
+                                                        for c, p in procs.items()})
+    # Ieri în curs, dimineața adoptată, seara lipsește: raportul de seară (care îl înlocuiește pe cel de dimineață)
+    # păstrează adoptarea pe proposal_gone.
+    base, morning, evening = snap({"P": {"A": ["pending"]}}), snap({"P": {"A": ["adopted"]}}), snap({})
+    changes.remember_final(base, base, morning)
+    changes.remember_final(base, morning, evening)
+    [gone] = changes.diff(base, evening)
+    assert (gone["kind"], gone["final"], changes.alerting(gone)) == ("proposal_gone", ["adopted"], True)
+    assert changes.line(gone).endswith("(situație văzută azi la o rulare anterioară: adopted)")
+    # Ieri absentă, dimineața adoptată, seara fără procedură: proposal_new spune și adoptarea.
+    base, morning, evening = snap({}), snap({"P": {"A": ["adopted"]}}), snap({"P": {}})
+    changes.remember_final(base, base, morning)
+    changes.remember_final(base, morning, evening)
+    [new] = changes.diff(base, evening)
+    assert (new["kind"], new["final"]) == ("proposal_new", ["adopted"])
+    assert "(fără procedură sau situație în Cellar (situație văzută azi la o rulare anterioară: adopted))" in changes.line(new)
+    # Fără o rulare anterioară cu o situație ascunsă acum: liniile rămân ca înainte.
+    [new] = changes.diff(base, morning)
+    assert "situație văzută" not in changes.line(new)
+    # Ieri absentă, dimineața adoptată, seara iar absentă (iar Q e retrasă seara): raportul de seară le are pe amândouă,
+    # și la o a treia rulare din zi.
+    base = snap({"Q": {"B": ["pending"]}})
+    morning = snap({"P": {"A": ["adopted"]}, "Q": {"B": ["pending"]}})
+    evening = snap({"Q": {"B": ["withdrawn"]}})
+    changes.remember_final(base, base, morning)
+    changes.remember_final(base, morning, evening)
+    found = changes.diff(base, evening)
+    assert [(c["kind"], c["proposal"], changes.alerting(c)) for c in found] == [
+        ("proposal_status", "Q", True), ("proposal_seen_earlier", "P", True)]
+    assert changes.line(found[1]) == ("propunerea P: adopted, situație văzută azi la o rulare anterioară; acte "
+                                      "urmărite pe care le viza azi: 32023L2225")
+    third = snap({"Q": {"B": ["withdrawn"]}})
+    changes.remember_final(base, evening, third)
+    assert [c["kind"] for c in changes.diff(base, third)] == ["proposal_status", "proposal_seen_earlier"]
+    # A doua zi (baza = seara): nimic de spus despre P, iar dacă revine adoptată, numai proposal_new, fără alertă de situație nouă.
+    tomorrow = snap({"Q": {"B": ["withdrawn"]}})
+    changes.remember_final(third, third, tomorrow)
+    assert changes.diff(third, tomorrow) == [] and tomorrow["final_earlier"] == {}
+    back = snap({"P": {"A": ["adopted"]}, "Q": {"B": ["withdrawn"]}})
+    changes.remember_final(third, third, back)
+    [new] = changes.diff(third, back)
+    assert new["kind"] == "proposal_new" and "final" not in new
+
+
+
+def test_an_earlier_adoption_stays_when_the_proposal_no_longer_targets_an_act_watched_yesterday(ccd2):
+    # A urmărit ieri și azi; B intră azi în monitorizare. Ieri P lipsea; dimineața e adoptată și vizează A și B
+    # (alertă pentru A); seara Cellar o mai leagă numai de B, iar la a treia rulare nu mai apare deloc. Raportul zilei
+    # păstrează adoptarea pentru A la fiecare rulare.
+    a, b = "32023L2225", "32099L0001"
+
+    def snap(procs, targets, watch):
+        s = _snap(DAY, [ccd2], links=[], proposals={c: {"date": "2026-01-01", "procedures": p, "targets": targets}
+                                                    for c, p in procs.items()})
+        s["watch_acts"] = watch
+        return s
+    base = snap({}, [], [a])
+    morning = snap({"P": {"X": ["adopted"]}}, [a, b], [a, b])
+    evening = snap({"P": {"X": ["adopted"]}}, [b], [a, b])
+    third = snap({}, [], [a, b])
+    latest = base
+    for run in (morning, evening, third):
+        changes.remember_final(base, latest, run)
+        body = changes.alert(changes.diff(base, run), "baza", "2026-12-04")
+        assert body and "P" in body and a in body, body
+        latest = run
+    [kept] = [c for c in changes.diff(base, evening) if c["proposal"] == "P"]
+    assert changes.line(kept) == ("propunerea P: adopted, situație văzută azi la o rulare anterioară; acte "
+                                  "urmărite pe care le viza azi: 32023L2225")
+    assert third["final_earlier"] == {"P": {"adopted": [a]}}
+
+
+def test_the_earlier_runs_count_only_on_the_same_day_and_with_a_status_hidden_at_noon(ccd2):
+    a, b = "32023L2225", "32099L0001"
+    yesterday, today = date(2026, 12, 3), date(2026, 12, 4)
+
+    def snap(day, procs, targets, watch):
+        s = _snap(day, [ccd2], links=[], proposals={c: {"date": "2026-01-01", "procedures": p, "targets": targets}
+                                                    for c, p in procs.items()})
+        s["watch_acts"] = watch
+        return s
+    # Ieri: P adoptată pentru A, văzută dimineața și lipsă seara (final_earlier al serii o ține). Azi, la prima rulare,
+    # Cellar o arată retrasă numai pentru B, intrat azi în monitorizare: nicio linie despre A, nicio alertă.
+    before = snap(date(2026, 12, 2), {}, [], [a])
+    morning = snap(yesterday, {"P": {"X": ["adopted"]}}, [a], [a])
+    evening = snap(yesterday, {}, [], [a])
+    changes.remember_final(before, before, morning)
+    changes.remember_final(before, morning, evening)
+    assert evening["final_earlier"] == {"P": {"adopted": [a]}}
+    first = snap(today, {"P": {"X": ["withdrawn"]}}, [b], [a, b])
+    changes.remember_final(evening, evening, first)
+    assert first["final_earlier"] == {}
+    assert all(c.get("proposal") != "P" for c in changes.diff(evening, first))
+    # Dimineața P (absentă ieri) e adoptată numai pentru B (neurmărit ieri): nicio linie. La prânz Cellar n-o mai arată
+    # adoptată, dar o leagă de A: proposal_new păstrează adoptarea (din final_seen). Seara P lipsește: issue-ul de seară
+    # păstrează adoptarea pentru A.
+    base = snap(yesterday, {}, [], [a])
+    morning = snap(today, {"P": {"X": ["adopted"]}}, [b], [a, b])
+    noon = snap(today, {"P": {}}, [a], [a, b])
+    night = snap(today, {}, [], [a, b])
+    latest = base
+    bodies = []
+    for run in (morning, noon, night):
+        changes.remember_final(base, latest, run)
+        bodies.append(changes.alert(changes.diff(base, run), "baza", "2026-12-04") or "")
+        latest = run
+    assert "P" not in bodies[0] and all("adopted" in x and a in x for x in bodies[1:]), bodies
+    # Fiecare situație rămâne legată de actele ei: dimineața adoptată pentru A, seara retrasă numai pentru B
+    # (neurmărit ieri): seara se păstrează adoptarea pentru A, fără retragerea.
+    morning = snap(today, {"P": {"X": ["adopted"]}}, [a], [a, b])
+    evening = snap(today, {"P": {"X": ["adopted"], "Y": ["withdrawn"]}}, [b], [a, b])
+    changes.remember_final(base, base, morning)
+    changes.remember_final(base, morning, evening)
+    [kept] = [c for c in changes.diff(base, evening) if c.get("proposal") == "P"]
+    assert (kept["kind"], kept["final"], kept["targets"]) == ("proposal_seen_earlier", ["adopted"], [a])
+    # Ieri P în curs pentru A; azi e urmărit numai B. Dimineața P e adoptată pentru B (proposal_status), seara lipsește:
+    # raportul de seară păstrează exact o linie cu adoptarea pentru B.
+    base = snap(yesterday, {"P": {"X": ["pending"]}}, [a], [a])
+    morning = snap(today, {"P": {"X": ["adopted"]}}, [b], [b])
+    evening = snap(today, {}, [], [b])
+    latest = base
+    for run in (morning, evening):
+        changes.remember_final(base, latest, run)
+        lines = [c for c in changes.diff(base, run) if c.get("proposal") == "P" and changes.alerting(c)]
+        assert len(lines) == 1 and lines[0]["final"] == ["adopted"] and b in lines[0]["targets"], lines
+        latest = run
+
 # --- Baza comparației și salvarea -----------------------------------------------------------------
 
 def test_second_run_on_a_day_compares_with_the_day_before(ccd2, tmp_path):
