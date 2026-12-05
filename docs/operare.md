@@ -368,23 +368,29 @@ scripts/rezumate_local.sh             # runda; push pe ramura rezumate/<zi>, pen
 
 Un act cu sursa mai lungă de 400.000 de caractere este sărit, iar raportul o spune. Pentru un asemenea act,
 limita se ridică explicit, numai pentru el: `scripts/rezumate_local.sh --only CELEX --max-source 900000 --timeout 3600`.
-Opus 5.5 și Fable 5.2 au context de 1M de tokeni; pentru Astra, `agenti.toml` ridică fereastra lui Codex la 872.000.
+Opus 5.5 are context de 1M de tokeni; pentru Astra, `agenti.toml` ridică fereastra lui Codex la 872.000. Scriitorul,
+Gemini 4 Neon (agy), primește promptul ca argument: o cerere mai mare de 900.000 de octeți nu poate fi trimisă și
+eșuează, iar raportul o spune.
 
 Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` verifică afirmație cu afirmație
-față de aceeași sursă; intră numai ce aprobă toți. Gemini 4 Carbon este scos temporar (`enabled = false`), deci
-acum verifică doi: Fable 5.2 și GPT-6.2 Astra. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
+față de aceeași sursă; intră numai ce aprobă toți. De la 2026-12-05 (decizia proprietarului) scrie Gemini 4 Neon
+și verifică Opus 5.5 și GPT-6.2 Astra, toți cu efort medium; Gemini 4 Carbon rămâne scos din recenzii
+(`enabled = false`). Instrucțiunile celor trei tipuri de text (rezumat, „Ce înseamnă pentru tine”, „Ce înseamnă
+pentru România”) au o parte comună, în `pipeline/prompts/comun/` (vezi `docs/dezvoltare.md`). Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
 și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.2 Astra; GPT-6.2 Sol este rezervat designului.
 
 Fiecare raport (rezumate, „Ce înseamnă pentru tine”, „Ce înseamnă pentru România”) are la final secțiunea „Consum”:
 pe agent, cererile (și cele reîncercate sau eșuate), tokenii de intrare, citiți și scriși în cache, de ieșire,
 durata însumată a cererilor și, pentru claude, costul echivalent API (preț de listă, nu o sumă plătită: modelele
-rulează pe abonamente). Pentru asta, `pipeline/summarize.py` cere de la claude `--output-format json` și de la
-`codex exec` `--json`, iar răspunsul îl scoate din plic, respectiv din evenimente; `agenti.toml` rămâne neschimbat,
-iar formatul de ieșire scris acolo pentru claude nu mai are efect în aceste runde. Tabelul are un rând pe agent: o
+rulează pe abonamente). Pentru agy (Gemini), care raportează tokenii, dar nu costul, costul e estimat din tokeni la
+prețul de listă din `agenti.toml` (`pret_usd`) și e marcat cu „≈”. Pentru asta, `pipeline/summarize.py` cere de la
+claude și de la agy `--output-format json` și de la `codex exec` `--json`, iar răspunsul îl scoate din plic, respectiv
+din evenimente; formatul de ieșire scris în `agenti.toml` pentru claude nu are efect în aceste runde. La agy, un plic
+fără `"status": "SUCCESS"` sau fără răspuns e o cerere eșuată. Tabelul are un rând pe agent: o
 cerere oprită la timeout sau fără consum raportat se numără în coloana „Fără consum raportat”, iar sumele cuprind
 numai valorile raportate de celelalte cereri; o valoare pe care nu a raportat-o nicio cerere apare cu „–”, nu cu
-zero. Se măsoară numai comenzile care încep direct cu `claude -p` sau `codex exec`; una învelită (de exemplu `env …
+zero. Se măsoară numai comenzile care încep direct cu `claude -p`, `codex exec` sau `agy` (cu `-p`); una învelită (de exemplu `env …
 claude`) rulează cum e scrisă și apare la „Fără consum raportat”; dacă scoate totuși plicul JSON al lui claude sau
-evenimentele codex, cererea e respinsă, nu citită ca verdict; la fel și când răspunsul scos din plic e el însuși un
+al lui agy ori evenimentele codex, cererea e respinsă, nu citită ca verdict; la fel și când răspunsul scos din plic e el însuși un
 eveniment sau un plic al unui CLI. Răspunsul trebuie să fie UTF-8 valid; altfel cererea e eșuată și se reîncearcă.
 `scripts/rezumate_local.sh --check` arată consumul cererilor de probă.

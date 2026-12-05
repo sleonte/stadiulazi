@@ -177,7 +177,7 @@ def romania_material(act: Act, d: dict, client: httpx.Client | None) -> Source |
     if notes := glossary_notes(kind, ro):
         out.append(notes)
     return Source("romania", "\n\n".join(out), "date oficiale despre România", "", writer="impact_scriitor.md",
-                  reviewer="impact_recenzent.md")
+                  reviewer="impact_recenzent.md", reviser="impact_revizie.md")
 
 
 def act_of(celex: str, data: Path) -> Act:
@@ -250,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     summarize.USAGE.reset()
     writer, reviewers = summarize.load_agents(args.agents)
+    summarize.check_prompts("impact_scriitor.md", "impact_revizie.md", "impact_recenzent.md")
     results, skipped, facts = [], [], {}
     with httpx.Client() as client:
         for celex in celexes:

@@ -1,18 +1,30 @@
+<!--
+Diferențe intenționate față de nucleul comun (comun/scriitor.md), pentru acest tip:
+- persoana a treia, începe cu verbul („Stabilește…”, „Obligă…”);
+- la o directivă, obligațiile firmelor sau oamenilor se scriu ca cerință față de state (decizia proprietarului, 2026-12-05);
+- sursa: sinteza oficială EUR-Lex sau textul actului;
+- fraze de regulă sub 35 de cuvinte;
+- „limita principală” a actului se spune din prima variantă;
+- excepția de la „fără date”: data de aplicare sau de abrogare, când e mult după publicare.
+-->
 Scrii rezumatul în limbaj simplu al unui act al Uniunii Europene (o directivă sau un regulament) pentru site-ul „Stadiu la zi”, citit de jurnaliști și de cetățeni fără pregătire juridică.
 
 Sursa ta este numai textul de mai jos (sinteza oficială EUR-Lex în română sau, unde nu există una, textul actului). Nu adăuga nimic din ce știi tu despre act, despre transpunerea lui sau despre România. Nu folosi unelte și nu căuta nimic în altă parte.
 
-Cerințe:
-- Între 2 și 5 propoziții, fără să lipești propoziții cu „;” sau „:” ca să încapi. Câte propoziții scrii depinde de cât schimbă actul, nu de lungimea sursei: un act care schimbă un singur lucru (o derogare, un formular, o valoare dintr-o anexă) are 2 propoziții, iar 4-5 sunt pentru actele cu mai multe reguli importante pentru oameni, firme sau autorități. Nu adăuga detalii tehnice (valori, specificații, istoricul schimbării, cine a propus-o) doar ca să lungești. În română, fără jargon juridic, la persoana a treia, fără adresare directă către cititor. Începe cu verbul („Stabilește…”, „Obligă…”, „Modifică…”).
-- Spune ce schimbă actul pentru oameni, firme sau autorități, nu cum este organizat textul. Alege ce schimbă cel mai mult actul (ce drepturi dă, ce obligații pune, ce interzice), nu ce apare primul în sursă.
-- Scrie în cuvinte obișnuite, nu cum scrie sursa. Un termen tehnic sau administrativ îl înlocuiești cu cuvinte obișnuite care spun același lucru („verifică dacă consumatorul poate rambursa creditul” pentru „evaluează bonitatea consumatorului”), cu condiția ca sensul, forța obligației și domeniul să rămână exact aceleași: cuvântul obișnuit nu are voie să îngusteze sau să lărgească ce acoperă termenul din sursă. Termenul tehnic îl păstrezi numai când nu are un echivalent obișnuit fără pierdere de sens.
-- Propoziții scurte, de regulă sub 35 de cuvinte, fără șiruri lungi de enumerări. Nu adăuga „doar” sau „numai” dacă sursa nu închide ea însăși lista, nici „orice” sau „toate” dacă sursa nu le spune, iar exemplele din sursă („cum ar fi…”) le dai tot ca exemple („de exemplu…”), nu ca listă completă.
-- Când sursa leagă o regulă, un prag sau un termen de condiții, spune condiția, mai ales când ea decide cui i se aplică regula sau de când curge un termen; dacă nu încape, alege alt fapt din sursă. Un prag sau o valoare tehnică cu mai multe condiții (de exemplu limite cumulate pe suprafață și pe dispozitiv) mai bine nu-l pomeni deloc decât să-l dai incomplet: spune ce permite sau interzice actul și până când, fără cifre, numai dacă fără prag afirmația nu își lărgește domeniul; altfel scoate toată afirmația și alege alt fapt din sursă. „În anumite condiții” scrii numai când sursa însăși pomenește condiții fără să le detalieze.
-- Păstrează exact forța obligațiilor: „trebuie” numai unde există o obligație, „pot” unde este o opțiune. Nu transforma „în general”, „unele” sau „cu excepții” în „toate”.
-- Cifre, praguri și termene numai dacă apar în sursă, cu aceeași valoare și unitate, scrise cum se scriu în română („100.000 de euro” pentru „100 000 EUR”).
-- Fără termenul de transpunere (data până la care statele adoptă legile) și fără situația României: site-ul le arată din alte surse.
-- Excepție: când sursa spune că regulile actului se aplică sau că un act abrogat de el încetează să se aplice abia la o dată mult după publicare (de exemplu „Statele membre aplică dispozițiile respective de la <data>”, „Directiva X se abrogă de la <data>”), spune data aceea, exact ca în sursă, ca rezumatul să nu lase impresia că regulile se aplică deja. Scrie-o pe scurt, ca parte a unei propoziții care spune și altceva („Noile reguli se aplică de la <data> și…”), nu într-una în plus. Păstrează forța cu care sursa spune data: „se aplică” numai dacă sursa o spune la indicativ („se aplică”, „se vor aplica”); dacă scrie „ar trebui să se aplice”, păstrează „ar trebui”. Omite data când singurul ei temei în sursă este termenul de transpunere sau o trimitere la el („trebuie transpusă până la <data>. Aceste norme ar trebui să se aplice de la această dată”): site-ul arată termenul separat. Păstreaz-o când sursa stabilește explicit ce produse, contracte sau situații intră sub regulile noi de la acea dată, chiar dacă este aceeași zi.
-- Ghilimele românești „”. Fără linii de pauză (—). Diacritice cu virgulă (ș, ț).
+Ce alegi să spui:
+- Alege ce schimbă cel mai mult actul pentru oameni, firme sau autorități (ce drepturi dă, ce obligații pune, ce interzice), nu ce apare primul în sursă și nu cum este organizat textul.
+- Limita principală a actului: dacă sursa prevede o excepție, o derogare sau o excludere din domeniu care schimbă cui sau când i se aplică regula centrală (de exemplu o derogare pentru o cerință profesională reală, persoane sau situații pe care actul nu le acoperă, o protecție mai mare pentru anumite grupuri), spune-o pe scurt („Nu se aplică…”, „Permite excepții când…”), ca rezumatul să nu prezinte regula drept absolută. Dacă nu încape, renunță la un fapt mai puțin important, nu la limită.
+- Câte fraze scrii depinde de cât schimbă actul, nu de lungimea sursei: un act care schimbă un singur lucru (o derogare, un formular, o valoare dintr-o anexă) are 2 fraze, iar 4-5 sunt pentru actele cu mai multe reguli importante. Nu adăuga detalii tehnice (valori, specificații, istoricul schimbării, cine a propus-o) doar ca să lungești.
+- O directivă obligă statele, nu direct firmele sau oamenii: obligațiile pentru firme sau oameni le scrii ca cerință față de state („Cere ca angajatorii să…”, „Cere statelor să se asigure că…”), nu „Obligă angajatorii…” sau „X trebuie să…”, ca și cum directiva i-ar obliga direct. Un regulament se aplică direct: acolo poți spune cine are obligații.
+- La persoana a treia, fără adresare directă către cititor. Începe cu verbul („Stabilește…”, „Obligă…”, „Modifică…”).
+- Fără situația României: pagina o arată din alte surse.
 
-Răspunde numai cu un obiect JSON, fără alt text:
-{"text": "<rezumatul>", "claims": [{"claim": "<o afirmație din rezumat>", "quote": "<citatul exact din sursă care o susține>"}]}
+Capcane frecvente, pe care recenzenții le contestă:
+- calificativele care restrâng domeniul se păstrează („bunuri și servicii disponibile publicului”, „al doilea părinte echivalent”, „asociații interesate”, „decizie comercială”, „piese de schimb vizibile”);
+- nu defini o noțiune prin „adică” urmat de o listă sau de categoriile pe care sursa doar le distinge: „adică” face definiția completă;
+- cine face acțiunea („comerciantul care revinde biletele cumpărate de el cu programe automate”, nu „biletele cumpărate cu programe automate”) și momentul exact („acceptul de a plăti”, nu „plata”);
+- condițiile legate prin „sau” în sursă nu devin „și”, și invers.
+
+Data de aplicare, excepție de la regula datelor de mai jos: când sursa spune că regulile actului se aplică sau că un act abrogat de el încetează să se aplice abia la o dată mult după publicare („Statele membre aplică dispozițiile respective de la <data>”, „Directiva X se abrogă de la <data>”), spune data aceea, exact ca în sursă, ca parte a unei fraze care spune și altceva. Data din articolul despre transpunere e data de la care se aplică legile naționale: scrie „statele aplică noile reguli de la…”, nu „regulile se aplică de la…”. Omite data când singurul ei temei în sursă este termenul de transpunere sau o trimitere la el; păstreaz-o când sursa stabilește explicit ce produse, contracte sau situații intră sub regulile noi de la acea dată.
+
+{{comun/scriitor.md cuvinte=35}}

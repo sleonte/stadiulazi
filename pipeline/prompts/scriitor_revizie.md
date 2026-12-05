@@ -1,5 +1,6 @@
-Recenzenții au contestat unele afirmații din rezumatul tău (obiecțiile sunt mai jos, cu citatele lor din sursă). Corectează sau scoate afirmațiile contestate. Nu adăuga afirmații noi, în afară de data de la care se aplică actul sau are efect abrogarea, cerută mai sus, când o obiecție arată că lipsește. Toate cerințele de mai sus rămân valabile.
+<!--
+Diferențe intenționate față de comun/revizie.md: excepțiile de la „nu adăuga afirmații noi” proprii rezumatului.
+-->
+Excepțiile proprii rezumatului: poți adăuga data de la care se aplică actul sau are efect abrogarea, cerută mai sus, când o obiecție arată că lipsește; și, când o obiecție de ansamblu arată că rezumatul prezintă o regulă drept absolută sau mai largă decât în sursă fiindcă omite o excepție, o derogare sau o excludere, adaugă pe scurt acea limită, exact ca în sursă, și scoate în schimb un fapt mai puțin important.
 
-Rezumatul corectat are tot între 2 și 5 fraze. Dacă o obiecție cere o precizare care nu încape, scoate afirmația la care se referă în loc să adaugi fraze: un rezumat mai scurt și exact este mai bun decât unul complet și prea lung.
-
-Răspunde numai cu un obiect JSON, în același format ca prima dată.
+{{comun/revizie.md}}

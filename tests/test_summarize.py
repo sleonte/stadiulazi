@@ -4,6 +4,7 @@ stdin și răspund cu JSON, ca CLI-urile adevărate."""
 import json
 import os
 import sys
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -109,11 +110,16 @@ def test_queue_lists_tracked_acts_without_a_summary(tmp_path):
 
 def test_agents_file_names_one_writer_and_three_reviewers_with_gemini_set_aside():
     writer, reviewers = summarize.load_agents()
-    assert writer.name == "Opus 5.5"
+    # Decizia proprietarului (2026-12-05): Gemini 4 Neon scrie, prin agy, cu promptul ca argument și cu prețul de
+    # listă pentru costul estimat; Opus 5.5 și GPT-6.2 Astra verifică.
+    assert writer.name == "Gemini 4 Neon" and summarize.cli(writer) == "agy" and writer.prompt_as_arg
+    assert "gemini-4-neon-medium" in writer.command and writer.command[-1] == "-p"
+    assert writer.price == {"intrare": 3.0, "cache": 0.3, "iesire": 15.0}
+    assert [r.name for r in reviewers] == ["Opus 5.5", "GPT-6.2 Astra"]
+    assert "claude-opus-5-5" in reviewers[0].command and "medium" in reviewers[0].command
     # Decizia proprietarului (2026-12-01): Gemini este scos temporar din recenzii, fără să fie șters.
-    assert [r.name for r in reviewers] == ["Fable 5.2", "GPT-6.2 Astra"]
     assert [r.name for r in summarize.load_agents(include_disabled=True)[1]] == [
-        "Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]
+        "Opus 5.5", "GPT-6.2 Astra", "Gemini 4 Carbon"]
 
 
 def test_the_codex_reviewer_is_astra_never_sol():
@@ -343,9 +349,9 @@ def test_codex_without_a_finished_turn_is_an_error(tmp_path, monkeypatch, usage)
 
 def test_the_agents_file_keeps_its_commands_and_mae_review_still_sets_its_own_format():
     from pipeline import mae_recenzie
-    writer, reviewers = summarize.load_agents()
-    assert "text" in writer.command and "--json" not in reviewers[1].command  # agenti.toml neschimbat
-    claude = mae_recenzie.image_command(writer, [])
+    _, reviewers = summarize.load_agents()
+    assert "text" in reviewers[0].command and "--json" not in reviewers[1].command  # agenti.toml neschimbat
+    claude = mae_recenzie.image_command(reviewers[0], [])
     assert claude.count("--output-format") == 1 and "stream-json" in claude
     codex = mae_recenzie.image_command(reviewers[1], [])
     assert codex.count("--json") == 1
@@ -648,3 +654,179 @@ def test_an_error_reported_with_exit_code_zero_is_still_an_error(tmp_path, monke
     with pytest.raises(summarize.AgentError, match="limită"):
         summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
     assert [c["ok"] for c in usage.calls] == [False, False]
+
+
+# --- agy (Gemini) ----------------------------------------------------------------------------------------
+# Plicul lui `agy --output-format json` (agy 1.5.5, 2026-12-05), prescurtat: input_tokens cuprinde și tokenii citiți
+# din cache, output_tokens și gândirea.
+AGY_OUT = {"conversation_id": "x", "status": "SUCCESS", "response": '{"ok": true}\n', "duration_seconds": 3.5,
+           "num_turns": 1, "usage": {"input_tokens": 16475, "output_tokens": 99, "thinking_tokens": 93,
+                                     "cache_read_tokens": 6141, "total_tokens": 16574}}
+NEON_PRICE = {"intrare": 3.0, "cache": 0.3, "iesire": 15.0}
+
+
+def neon(*extra: str) -> Agent:
+    return Agent("Neon", ["agy", "--mode", "plan", "--model", "gemini-4-neon-medium", *extra, "-p"],
+                 prompt_as_arg=True, price=NEON_PRICE)
+
+
+def test_agy_answers_through_its_envelope_with_an_estimated_cost(tmp_path, monkeypatch, usage):
+    log = fake_cli(tmp_path, monkeypatch, "agy", json.dumps(AGY_OUT))
+    assert summarize.ask(neon("--output-format", "text"), "promptul") == {"ok": True}
+    args = json.loads(log.read_text())
+    # formatul e înlocuit, nu repetat, și stă înaintea lui -p, urmat de prompt
+    assert args.count("--output-format") == 1 and args[-4:] == ["--output-format", "json", "-p", "promptul"]
+    [call] = usage.calls
+    cost = (10334 * 3.0 + 6141 * 0.3 + 99 * 15.0) / 1e6
+    assert call["ok"] and call["tokens"] == {"input": 10334, "cache_read": 6141, "output": 99,
+                                             "cost_usd": pytest.approx(cost), "cost_estimated": True}
+    text = "\n".join(usage.section())
+    assert f"| Neon | 1 | 0 | 0 | 10,334 | 6,141 | – | 99 | ≈{cost:.2f} |" in text and "„≈”" in text
+
+
+def test_agy_without_a_price_or_with_missing_tokens_has_no_cost(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "agy", json.dumps(AGY_OUT))
+    summarize.ask(replace(neon(), price=None), "x")
+    partial = {**AGY_OUT, "usage": {"input_tokens": 16475, "output_tokens": 99}}  # fără cache: intrarea proaspătă nu se știe
+    fake_cli(tmp_path, monkeypatch, "agy", json.dumps(partial))
+    summarize.ask(neon(), "x")
+    for contradictory in ({"input_tokens": 5, "cache_read_tokens": 10, "output_tokens": 99},  # cache-ul e cuprins în intrare
+                          {"input_tokens": 10, "cache_read_tokens": 0, "output_tokens": 2, "thinking_tokens": 90},  # și gândirea în ieșire
+                          {"input_tokens": 10, "cache_read_tokens": 0, "output_tokens": 2, "total_tokens": 200},
+                          {"cache_read_tokens": 5, "output_tokens": 9, "total_tokens": 10},  # intrarea lipsă: cel puțin 14
+                          {"cache_read_tokens": 5, "thinking_tokens": 9, "total_tokens": 10}):  # și ieșirea: gândirea e în ea
+        fake_cli(tmp_path, monkeypatch, "agy", json.dumps({**AGY_OUT, "usage": contradictory}))
+        assert summarize.ask(neon(), "x") == {"ok": True}
+    huge = {**AGY_OUT, "usage": {"input_tokens": 10**320, "cache_read_tokens": 0, "output_tokens": 1}}
+    fake_cli(tmp_path, monkeypatch, "agy", json.dumps(huge))  # un cost care nu se poate calcula nu oprește runda
+    assert summarize.ask(neon(), "x") == {"ok": True}
+    assert [c["tokens"] for c in usage.calls] == [{"input": 10334, "cache_read": 6141, "output": 99}, {"output": 99},
+                                                   None, None, None, None, None, {"input": 10**320, "cache_read": 0, "output": 1}]
+
+
+@pytest.mark.parametrize("out, match", [
+    (json.dumps({**AGY_OUT, "status": "ERROR", "error": "cota depășită"}), "cota depășită"),
+    (json.dumps({**AGY_OUT, "response": None}), "fără răspuns"),
+    (json.dumps({"status": "ERROR", "error": "cota depășită"}), "cota depășită"),  # plicul de eroare, fără răspuns
+    ('{"ok": true}', "plic"),
+    ("nu e JSON", "plicul JSON"),
+])
+def test_an_agy_envelope_that_is_not_a_success_is_a_failed_request(tmp_path, monkeypatch, usage, out, match):
+    fake_cli(tmp_path, monkeypatch, "agy", out)
+    with pytest.raises(summarize.AgentError, match=match):
+        summarize.ask(neon(), "x", tries=1)
+    [call] = usage.calls
+    assert not call["ok"]
+
+
+def test_an_agy_envelope_is_never_read_as_a_verdict(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "agy", json.dumps(AGY_OUT))
+    wrapped = Agent("Neon", ["env", "agy", "-p"], prompt_as_arg=True)
+    assert summarize.cli(wrapped) is None
+    with pytest.raises(summarize.AgentError, match="plicul JSON"):
+        summarize.ask(wrapped, "x", tries=1)
+    for answer in ({"status": "SUCCESS", "response": "{}"}, {"status": "ERROR", "error": "cotă"}):
+        fake_cli(tmp_path, monkeypatch, "agy", json.dumps({"status": "ERROR", "error": "cotă"}))
+        with pytest.raises(summarize.AgentError, match="plicul JSON"):  # comanda învelită: și plicul de eroare
+            summarize.ask(wrapped, "x", tries=1)
+        fake_cli(tmp_path, monkeypatch, "agy", json.dumps({**AGY_OUT, "response": json.dumps(answer)}))  # plic în plic
+        with pytest.raises(summarize.AgentError, match="plicul JSON al unui CLI"):
+            summarize.ask(neon(), "x", tries=1)
+
+
+def test_an_agy_agent_must_take_its_prompt_after_p_and_a_price_must_be_complete(tmp_path):
+    path = tmp_path / "agenti.toml"
+    rev = '[[reviewers]]\nname = "A"\ncommand = ["a"]\n[[reviewers]]\nname = "B"\ncommand = ["b"]\n'
+    for writer in ('command = ["agy", "-p"]\n',  # promptul nu poate veni pe stdin
+                   'command = ["agy", "-p", "--model", "m"]\nprompt = "arg"\n',  # promptul ar urma după --model
+                   'command = ["agy", "--model", "m"]\nprompt = "arg"\n',  # fără -p
+                   'command = ["agy", "--output-format", "-p"]\nprompt = "arg"\n',  # -p ar fi citit ca format
+                   'command = ["x"]\npret_usd = { intrare = 3.0, iesire = 15.0 }\n',
+                   'command = ["x"]\npret_usd = { intrare = 3.0, cache = -1, iesire = 15.0 }\n'):
+        path.write_text(f'[writer]\nname = "W"\n{writer}{rev}')
+        with pytest.raises(ValueError):
+            summarize.load_agents(path)
+    path.write_text('[writer]\nname = "W"\ncommand = ["agy", "-p"]\nprompt = "arg"\n'
+                    'pret_usd = { intrare = 3, cache = 0.3, iesire = 15 }\n' + rev)
+    assert summarize.load_agents(path)[0].price == NEON_PRICE
+
+
+# --- Prompturile compuse ----------------------------------------------------------------------------------
+
+def test_a_prompt_is_composed_from_the_common_part(tmp_path, monkeypatch):
+    (tmp_path / "comun").mkdir()
+    (tmp_path / "comun" / "baza.md").write_text("<!-- notă -->\nAzi: {azi}. Fraze sub {cuvinte} de cuvinte.\n")
+    (tmp_path / "comun" / "fix.md").write_text("Răspunde cu {\"ok\": true}.\n")
+    (tmp_path / "x.md").write_text("<!--\nDiferențe intenționate: niciuna.\n-->\nPartea proprie.\n\n"
+                                   "{{comun/baza.md cuvinte=25}}\n\n{{comun/fix.md}}\n")
+    monkeypatch.setattr(summarize, "PROMPTS", tmp_path)
+    assert summarize.prompt("x.md", date(2026, 12, 5)) == (
+        "Partea proprie.\n\nAzi: 05.12.2026. Fraze sub 25 de cuvinte.\n\nRăspunde cu {\"ok\": true}.")
+    assert "Azi: " + date.today().strftime("%d.%m.%Y") in summarize.prompt("x.md")
+    bad = {"{{comun/baza.md}}": "parametri nedați: cuvinte",  # parametrul lipsă
+           "{{comun/baza.md cuvinte=25 fraze=3}}": "nu are parametrul fraze",  # unul pe care partea comună nu îl are
+           "{{comun/baza.md cuvinte={fantoma} fantoma=7}}": "acolade",  # o valoare nu devine alt parametru
+           "{{comun/baza.md cuvinte={azi}}}": "acolade",
+           "{{comun/baza.md cuvinte={fantoma} cuvinte=25}}": "de două ori",
+           "{{comun/baza.md azi=01.01.2000 cuvinte=25}}": "îl pune codul",
+           "{{x.md}}": "numai fișiere din comun",
+           "{{comun/../x.md}}": "numai fișiere din comun",
+           "{{comun/baza.md cuvinte=25}} în plus": "necompus",
+           "<!-- neînchis": "necompus"}
+    for line, match in bad.items():
+        (tmp_path / "y.md").write_text(f"Text.\n{line}\n")
+        with pytest.raises(ValueError, match=match):
+            summarize.prompt("y.md")
+
+
+TYPES = {"rezumat": ("scriitor.md", "scriitor_revizie.md", "recenzent.md", 35),
+         "pentru tine": ("tine_scriitor.md", "tine_revizie.md", "tine_recenzent.md", 25),
+         "pentru România": ("impact_scriitor.md", "impact_revizie.md", "impact_recenzent.md", 30)}
+
+
+@pytest.mark.parametrize("kind", TYPES)
+def test_each_kind_of_text_shares_the_common_part(kind):
+    writer, reviser, reviewer, words = TYPES[kind]
+    today = date(2026, 12, 5)
+    w, rv, r = (summarize.prompt(n, today) for n in (writer, reviser, reviewer))
+    for text in (w, rv, r):
+        assert "{{" not in text and "<!--" not in text and "{azi}" not in text and "{cuvinte}" not in text
+    common = lambda part: summarize.COMMENT.sub("", (summarize.PROMPTS / "comun" / part).read_text()).strip()  # noqa: E731
+    assert common("scriitor.md").replace("{azi}", "05.12.2026").replace("{cuvinte}", str(words)) in w
+    assert f"de regulă în sub {words} de cuvinte" in w and "Data de azi: 05.12.2026." in w
+    assert common("revizie.md") in rv
+    assert common("recenzent.md").replace("{azi}", "05.12.2026") in r and r.endswith(common("recenzent_json.md"))
+
+
+def test_the_rules_settled_on_2026_12_05_reach_the_models():
+    # o directivă obligă statele, nu direct firmele (rezumat: scriitorul și recenzentul)
+    assert "Cere ca angajatorii să…" in summarize.prompt("scriitor.md")
+    assert "prezintă o directivă ca obligând direct firmele sau oamenii" in summarize.prompt("recenzent.md")
+    # „pentru tine”: după prima frază despre stat, frazele pot vorbi direct
+    assert "frazele următoare pot vorbi direct" in summarize.prompt("tine_recenzent.md")
+    # „pentru România”: contează termenul de transpunere, nu termenul de răspuns de două luni
+    r = summarize.prompt("impact_recenzent.md")
+    assert "un termen de transpunere de care ține ea" in r and "nu obiecta pentru lipsa lor" in r
+
+
+def test_a_round_with_a_broken_prompt_stops_before_any_model_works(tmp_path, monkeypatch, usage):
+    from pipeline import impact, personal_round
+    broken = tmp_path / "prompts"
+    broken.mkdir()
+    for f in summarize.PROMPTS.glob("*.md"):
+        (broken / f.name).write_text(f.read_text())
+    (broken / "comun").mkdir()
+    for f in (summarize.PROMPTS / "comun").glob("*.md"):
+        (broken / "comun" / f.name).write_text(f.read_text().replace("{cuvinte}", "{lungime}"))
+    monkeypatch.setattr(summarize, "PROMPTS", broken)
+    agents = tmp_path / "agenti.toml"
+    agents.write_text('[writer]\nname = "W"\ncommand = ["nu-exista"]\n[[reviewers]]\nname = "A"\ncommand = ["a"]\n'
+                      '[[reviewers]]\nname = "B"\ncommand = ["b"]\n')
+    for main, args in ((summarize.main, ["--data", str(tmp_path), "--agents", str(agents)]),
+                       (personal_round.main, ["--data", str(tmp_path), "--agents", str(agents), "32026L0001"]),
+                       (impact.main, ["--data", str(tmp_path), "--agents", str(agents), "32026L0001"])):
+        monkeypatch.setattr(personal_round, "summaries", lambda: {})
+        monkeypatch.setattr(personal_round, "processed", lambda *a: {"32026L0001": None})
+        with pytest.raises(ValueError, match="nu are parametrul cuvinte"):
+            main(args)
+        assert usage.calls == []  # după fiecare rundă: următoarea ar șterge dovada

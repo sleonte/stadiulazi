@@ -4,12 +4,12 @@
 Un model scrie rezumatul numai din sursă (sinteza oficială EUR-Lex în română, altfel textul românesc al
 actului), iar modelele-recenzent active din agenti.toml verifică independent fiecare afirmație față de aceeași
 sursă. Un rezumat intră numai dacă toți recenzenții activi îl aprobă; altfel scriitorul are o singură rundă de corectură, cu obiecțiile lor,
-și o a doua verificare. Ce nu trece rămâne doar în raport, pentru proprietar (decizia lui din 2026-12-01:
-Opus 5.5 scrie; Fable 5.2, GPT-6.2 Astra și Gemini 4 Carbon verifică; Gemini este scos temporar din
-2026-12-01). Recenzenții nu văd verdictele
+și o a doua verificare. Ce nu trece rămâne doar în raport, pentru proprietar (decizia lui din 2026-12-05:
+Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică). Recenzenții nu văd verdictele
 celorlalți, nici notele scriitorului despre de unde vine fiecare afirmație.
 
-Instrucțiunile agenților sunt în pipeline/prompts/ (scriitor.md, scriitor_revizie.md, recenzent.md), iar
+Instrucțiunile agenților sunt în pipeline/prompts/ (scriitor.md, scriitor_revizie.md, recenzent.md), compuse
+din partea comună (pipeline/prompts/comun/) și partea proprie fiecărui tip de text (vezi prompt()), iar
 comenzile care îi pornesc în pipeline/prompts/agenti.toml. Se rulează de mână, pe calculatorul proprietarului,
 prin scripts/rezumate_local.sh; rularea zilnică nu cheamă niciodată un model.
 
@@ -65,13 +65,24 @@ class Agent:
     command: list[str]
     prompt_as_arg: bool = False  # promptul se adaugă la sfârșitul comenzii, nu pe stdin (agy -p nu citește stdin)
     timeout: int = TIMEOUT  # secunde pentru o cerere
+    price: dict | None = None  # USD pe milion de tokeni (intrare, cache, iesire), pentru un CLI care nu dă costul
 
 
 def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = False) -> tuple[Agent, list[Agent]]:
     """Scriitorul și recenzenții activi (cei fără `enabled = false`)."""
     raw = tomllib.loads(path.read_text())
     def agent(a: dict) -> Agent:
-        return Agent(a["name"], list(a["command"]), a.get("prompt") == "arg")
+        out = Agent(a["name"], list(a["command"]), a.get("prompt") == "arg", price=price(a.get("pret_usd"), a["name"]))
+        if out.command and Path(out.command[0]).name == "agy":
+            # agy -p nu citește stdin: promptul vine ca argument, imediat după -p (și după formatul pus de măsurare)
+            try:
+                measured = measured_command(out)
+            except ValueError:
+                measured = []
+            if not out.prompt_as_arg or out.command[-1] != "-p" or measured[-1:] != ["-p"]:
+                raise ValueError(f"{path.name}: {a['name']}: agy cere `prompt = \"arg\"`, `-p` la sfârșitul comenzii "
+                                 "și o valoare după fiecare `--output-format`")
+        return out
     writer = agent(raw["writer"])
     reviewers = [agent(r) for r in raw["reviewers"] if include_disabled or r.get("enabled", True)]
     names = {r.name.strip() for r in reviewers}
@@ -79,6 +90,35 @@ def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = F
         # content.load_auto_summaries respinge un rezumat automat cu mai puțin de doi recenzenți: aici, înainte de generare.
         raise ValueError(f"{path.name}: trebuie cel puțin doi recenzenți activi, cu nume diferite")
     return writer, reviewers
+
+
+PRICE_KEYS = ("intrare", "cache", "iesire")
+
+
+def price(value, name: str) -> dict | None:
+    """`pret_usd` din agenti.toml: prețul de listă, în USD pe milion de tokeni, pentru intrare, citire din cache și
+    ieșire. Fără el, costul unui CLI care nu îl raportează rămâne necunoscut."""
+    if value is None:
+        return None
+    ok = (isinstance(value, dict) and set(value) == set(PRICE_KEYS)
+          and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                  for v in value.values()))
+    if not ok:
+        raise ValueError(f"{name}: pret_usd are cheile {', '.join(PRICE_KEYS)}, cu numere nenegative: {value!r}")
+    return {k: float(v) for k, v in value.items()}
+
+
+def estimated(agent: Agent, tokens: dict | None) -> dict | None:
+    """Tokenii, cu costul estimat la prețul de listă al agentului, când CLI-ul nu dă costul, dar dă toți tokenii."""
+    if (agent.price is None or tokens is None or "cost_usd" in tokens
+            or not all(k in tokens for k in ("input", "cache_read", "output"))):
+        return tokens
+    p = agent.price
+    try:
+        cost = (tokens["input"] * p["intrare"] + tokens["cache_read"] * p["cache"] + tokens["output"] * p["iesire"]) / 1e6
+    except OverflowError:  # un contor absurd de mare: tokenii rămân, costul e necunoscut
+        return tokens
+    return {**tokens, "cost_usd": cost, "cost_estimated": True} if math.isfinite(cost) else tokens
 
 
 def parse_json(out: str) -> dict:
@@ -135,6 +175,7 @@ def _ask_once(agent: Agent, prompt: str) -> dict:
     except UnicodeDecodeError as e:
         stdout, invalid = done.stdout.decode("utf-8", "replace"), f"ieșirea nu e UTF-8 valid (octetul {e.start})"
     text, tokens, problem = unwrap(exe, stdout)  # consumul se păstrează și când răspunsul e greșit
+    tokens = estimated(agent, tokens)
     if invalid:
         problem = invalid + (f"; {problem}" if problem else "")
     if done.returncode != 0:
@@ -164,34 +205,45 @@ def _ask_once(agent: Agent, prompt: str) -> dict:
 
 # --- Consumul ------------------------------------------------------------------------------------------
 # Fiecare cerere către un agent (și cele reîncercate sau eșuate) se notează: tokenii pe care îi raportează CLI-ul,
-# costul echivalent API când îl dă (claude) și durata. Rapoartele rundelor îl arată la final, pe agent. claude
-# primește `--output-format json` (în locul formatului din agenti.toml), iar `codex exec` primește `--json`;
-# răspunsul agentului se scoate din plicul JSON, respectiv din evenimentele JSONL. Alte CLI-uri (agy) rămân
-# cum sunt, cu consum necunoscut. agenti.toml nu se schimbă: pipeline/mae_recenzie.py își pune singur formatul.
+# costul echivalent API când îl dă (claude) sau, estimat, din prețul de listă din agenti.toml (agy), și durata.
+# Rapoartele rundelor îl arată la final, pe agent. claude și agy primesc `--output-format json` (în locul formatului
+# din agenti.toml), iar `codex exec` primește `--json`; răspunsul agentului se scoate din plicul JSON, respectiv din
+# evenimentele JSONL. Alte CLI-uri rămân cum sunt, cu consum necunoscut. pipeline/mae_recenzie.py își pune singur
+# formatul.
 
 TOKEN_KEYS = ("input", "cache_read", "cache_write", "output")
 
 
 def cli(agent: Agent) -> str | None:
-    """„claude” sau „codex” când știm să le cerem consumul, altfel None."""
+    """„claude”, „codex” sau „agy” când știm să le cerem consumul, altfel None."""
     exe = Path(agent.command[0]).name if agent.command else ""
     second = agent.command[1] if len(agent.command) > 1 else ""
     if exe == "claude" and second == "-p":
         return "claude"
     if exe == "codex" and second == "exec":
         return "codex"
+    if exe == "agy" and "-p" in agent.command:
+        return "agy"
     return None
+
+
+def _without_format(command: list[str]) -> list[str]:
+    while "--output-format" in command:
+        at = command.index("--output-format")
+        del command[at:at + 2]
+    return [c for c in command if not c.startswith("--output-format=")]
 
 
 def measured_command(agent: Agent) -> list[str]:
     command = list(agent.command)
     exe = cli(agent)
     if exe == "claude":  # formatul din agenti.toml (text) e înlocuit, nu repetat
-        while "--output-format" in command:
-            at = command.index("--output-format")
-            del command[at:at + 2]
-        command = [c for c in command if not c.startswith("--output-format=")]
+        command = _without_format(command)
         at = command.index("-p") + 1
+        return [*command[:at], "--output-format", "json", *command[at:]]
+    if exe == "agy":  # înaintea lui -p, care rămâne ultimul: promptul vine după el
+        command = _without_format(command)
+        at = command.index("-p")
         return [*command[:at], "--output-format", "json", *command[at:]]
     if exe == "codex" and "--json" not in command:
         at = command.index("exec") + 1
@@ -219,19 +271,20 @@ def _cost(value) -> float | None:
     return cost if math.isfinite(cost) and cost >= 0 else None
 
 
-# Evenimentele lui `codex exec --json`, plicul și evenimentele lui `claude -p` nu sunt niciodată verdicte:
-# nici la o comandă nemăsurată (de exemplu învelită în `env`), nici în răspunsul scos din plic. De aceea schemele
-# de răspuns din pipeline/prompts/ nu folosesc cheia `type` la nivelul de sus.
+# Evenimentele lui `codex exec --json`, plicul și evenimentele lui `claude -p` și plicul lui agy nu sunt niciodată
+# verdicte: nici la o comandă nemăsurată (de exemplu învelită în `env`), nici în răspunsul scos din plic. De aceea
+# schemele de răspuns din pipeline/prompts/ nu folosesc la nivelul de sus cheile `type`, `status` sau `response`.
 SURROGATE = "răspunsul are un surogat Unicode izolat (de exemplu \\ud800), deci nu e text valid"
 CLI_OUTPUT = "răspunsul e un eveniment sau plicul JSON al unui CLI, nu un verdict"
-WRAPPED = ("ieșirea e un eveniment sau plicul JSON al unui CLI, dar comanda nu începe cu `claude -p` sau "
-           "`codex exec`, deci nu se despachetează")
+WRAPPED = ("ieșirea e un eveniment sau plicul JSON al unui CLI, dar comanda nu începe cu `claude -p`, "
+           "`codex exec` sau `agy … -p`, deci nu se despachetează")
 
 
 def cli_event(value) -> bool:
-    """Orice obiect cu cheia `type` la nivelul de sus: plicul și evenimentele claude („result”, „assistant”, …)
-    și evenimentele codex. Niciun verdict nu are această cheie."""
-    return isinstance(value, dict) and "type" in value
+    """Orice obiect cu cheia `type` la nivelul de sus (plicul și evenimentele claude, „result”, „assistant”, …, și
+    evenimentele codex) sau cu una dintre cheile `status` și `response` (plicul agy, și cel de eroare, care poate
+    avea numai `status` și `error`). Niciun verdict nu le are."""
+    return isinstance(value, dict) and bool({"type", "status", "response"} & value.keys())
 
 
 def reported(values: dict) -> dict | None:
@@ -306,7 +359,38 @@ def unwrap(exe: str | None, out: str) -> tuple[str, dict | None, str | None]:
         if problem is None and (not isinstance(answer, str) or not done):
             problem = f"codex: niciun răspuns final într-o tură încheiată: {out[-200:]!r}"
         return answer if isinstance(answer, str) else "", tokens, problem
-    # O comandă nemăsurată care scoate totuși plicul claude sau evenimentele codex, pe oricare rând.
+    if exe == "agy":
+        # Plicul lui `agy --output-format json` (agy 1.5.5, verificat la 2026-12-05): {"status": "SUCCESS",
+        # "response": "…", "usage": {"input_tokens", "output_tokens", "thinking_tokens", "cache_read_tokens",
+        # "total_tokens"}}. input_tokens cuprinde și tokenii citiți din cache, iar output_tokens și gândirea
+        # (total_tokens = input_tokens + output_tokens).
+        try:
+            envelope = json.loads(out)
+        except (ValueError, RecursionError):
+            return out, None, f"agy: ieșirea nu e plicul JSON: {out[:200]!r}"
+        if not isinstance(envelope, dict) or "status" not in envelope:
+            return out, None, f"agy: plic de formă neașteptată: {out[:200]!r}"
+        usage = envelope.get("usage") if isinstance(envelope.get("usage"), dict) else {}
+        total, cached = _count(usage.get("input_tokens")), _count(usage.get("cache_read_tokens"))
+        output, thinking = _count(usage.get("output_tokens")), _count(usage.get("thinking_tokens"))
+        whole = _count(usage.get("total_tokens"))
+        # Contoarele care se contrazic (cache peste intrare, gândire peste ieșire, alt total) fac consumul necunoscut.
+        if ((total is not None and cached is not None and cached > total)
+                or (output is not None and thinking is not None and thinking > output)
+                or (whole is not None and total is not None and output is not None and whole != total + output)
+                # cu un contor lipsă, totalul tot nu poate fi mai mic decât ce se știe din el
+                or (whole is not None and whole < (total if total is not None else cached or 0) + (output if output is not None else thinking or 0))):
+            tokens = None
+        else:
+            fresh = total - cached if total is not None and cached is not None else None
+            tokens = reported({"input": fresh, "cache_read": cached, "output": output})
+        result = envelope.get("response")
+        if envelope.get("status") != "SUCCESS":
+            return "", tokens, f"agy: eroare (status={envelope.get('status')!r}): {str(envelope.get('error') or result)[:200]}"
+        if not isinstance(result, str):
+            return "", tokens, f"agy: plic fără răspuns: {out[:200]!r}"
+        return result, tokens, None
+    # O comandă nemăsurată care scoate totuși plicul claude sau agy ori evenimentele codex, pe oricare rând.
     for candidate in (out, *out.split("\n")):
         if not candidate.strip():
             continue
@@ -343,7 +427,8 @@ class Usage:
         if not calls:
             return [*out, "Nicio cerere către modele.", ""]
         out += ["Toate cererile rundei, inclusiv cele reîncercate sau eșuate. „Intrare” nu cuprinde tokenii citiți "
-                "sau scriși în cache. Costul echivalent API (preț de listă, nu o sumă plătită) îl dă numai claude. "
+                "sau scriși în cache. Costul echivalent API (preț de listă, nu o sumă plătită) îl dă claude; cel "
+                "marcat cu „≈” e estimat din tokeni, la prețul de listă din agenti.toml (agy). "
                 "Cererile fără consum raportat (oprite la timeout sau cu altă ieșire) se numără în coloana lor și "
                 "nu intră în sume, care cuprind numai valorile raportate; „–” înseamnă că nu există nicio "
                 "măsurătoare. Durata e suma duratelor cererilor: recenzenții lucrează în "
@@ -357,7 +442,8 @@ class Usage:
             sums = [f"{sum(t[k] for t in known if k in t):,}" if any(k in t for t in known) else "–"
                     for k in TOKEN_KEYS]
             costs = [t["cost_usd"] for t in known if "cost_usd" in t]
-            cost = f"{sum(costs):.2f}" if costs else "–"
+            approx = "≈" if any(t.get("cost_estimated") for t in known) else ""
+            cost = f"{approx}{sum(costs):.2f}" if costs else "–"
             out.append(f"| {_printable(name)} | {len(mine)} | {sum(not c['ok'] for c in mine)} | {len(mine) - len(known)} | "
                        + " | ".join(sums) + f" | {cost} | {sum(c['seconds'] for c in mine) / 60:.1f} |")
         return [*out, ""]
@@ -473,8 +559,48 @@ def source(act: Act, data: Path, client: httpx.Client | None) -> Source | None:
 
 # --- Runda --------------------------------------------------------------------------------------------
 
-def prompt(name: str) -> str:
-    return (PROMPTS / name).read_text().strip()
+# Prompturile sunt compuse (decizia proprietarului din 2026-12-05): fiecare fișier din pipeline/prompts/ are partea
+# proprie tipului de text și rânduri `{{comun/X.md cheie=valoare}}`, înlocuite cu partea comună din comun/, în care
+# `{cheie}` devine valoarea. Comentariile `<!-- … -->` (diferențele intenționate față de partea comună) nu ajung la
+# model, iar `{azi}` devine data zilei.
+INCLUDE = re.compile(r"^\{\{(\S+)((?:[ \t]+\w+=\S+)*)\}\}[ \t]*$", re.M)
+COMMENT = re.compile(r"<!--.*?-->\s*", re.S)
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def prompt(name: str, today: date | None = None) -> str:
+    """Instrucțiunile din pipeline/prompts/<name>, compuse. ValueError pentru o includere sau un parametru greșit."""
+    def expand(m: re.Match) -> str:
+        part = (PROMPTS / m[1]).resolve()
+        if part.parent != (PROMPTS / "comun").resolve() or part.suffix != ".md":
+            raise ValueError(f"{name}: se pot include numai fișiere din comun/: {m[1]}")
+        pairs = [p.split("=", 1) for p in m[2].split()]
+        params = dict(pairs)
+        if len(params) != len(pairs):
+            raise ValueError(f"{name}: un parametru dat de două ori: {m[0]}")
+        text = COMMENT.sub("", part.read_text()).strip()
+        if "azi" in params:
+            raise ValueError(f"{name}: {{azi}} îl pune codul, nu o includere")
+        if any("{" in v or "}" in v for v in params.values()):
+            raise ValueError(f"{name}: valoarea unui parametru nu poate avea acolade: {m[0]}")
+        if extra := sorted(set(params) - set(PLACEHOLDER.findall(text))):
+            raise ValueError(f"{name}: {m[1]} nu are parametrul {', '.join(extra)}")
+        # într-o singură trecere, ca o valoare să nu fie citită ca alt parametru
+        return PLACEHOLDER.sub(lambda p: params.get(p[1], p[0]), text)
+
+    text = INCLUDE.sub(expand, COMMENT.sub("", (PROMPTS / name).read_text())).strip()
+    if "{{" in text or "<!--" in text or "-->" in text:
+        raise ValueError(f"{name}: o includere sau un comentariu rămas necompus")
+    if left := sorted({k for k in PLACEHOLDER.findall(text) if k != "azi"}):
+        raise ValueError(f"{name}: parametri nedați: {', '.join(left)}")
+    return text.replace("{azi}", (today or date.today()).strftime("%d.%m.%Y"))
+
+
+def check_prompts(*names: str) -> None:
+    """Compune o dată prompturile unei runde, înainte ca vreun model să lucreze: un prompt care nu se poate compune
+    oprește runda de la început (ValueError, OSError), nu o dată cu fiecare act."""
+    for name in names:
+        prompt(name)
 
 
 AMENDED = ("Actul a fost modificat după sursa de mai sus, prin actele de modificare de mai jos. Rezumatul descrie "
@@ -700,6 +826,7 @@ def main(argv: list[str] | None = None) -> int:
 
     USAGE.reset()
     writer, reviewers = load_agents(args.agents)
+    check_prompts("scriitor.md", "scriitor_revizie.md", "recenzent.md")
     writer = replace(writer, timeout=args.timeout)
     reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
     if args.check:
