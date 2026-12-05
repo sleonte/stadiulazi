@@ -11,7 +11,7 @@
     <h1>Registrul directivelor</h1>
     <p class="lead">Găsește o directivă după nume sau număr. Fiecare rând arată stadiul României, termenul și câte state au o procedură deschisă; fișa directivei are cele 27 de state, cronologia și sursa fiecărui stadiu.</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/toate.csv">Descarcă CSV (CC BY 4.0)</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/toate.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
 
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează directivele" hidden>
@@ -92,7 +92,7 @@
     </div>
     <div class="ledger-deadline">
       <span class="cell-label">Termen</span>
-      {% if r.deadline %}<time datetime="{{ r.deadline.isoformat() }}">{{ r.deadline | date_short }}</time><small>{{ r.relative }}</small>{% else %}<small>fără dată de transpunere în EUR-Lex</small>{% endif %}
+      {% if r.deadline %}<time datetime="{{ r.deadline.isoformat() }}">{{ r.deadline | date_short }}</time><small>{{ r.relative | volatile_count }}</small>{% else %}<small>fără dată de transpunere în EUR-Lex</small>{% endif %}
     </div>
     <div class="ledger-eu">
       <span class="cell-label">State cu procedură deschisă</span>
@@ -113,7 +113,7 @@
     <li>Stadiul vine din registrul Comisiei Europene: ultima decizie din procedura deschisă împotriva fiecărui stat, de orice tip: necomunicarea legilor de transpunere, transpunere neconformă sau aplicare greșită. Cu mai multe proceduri deschise, contează cea mai avansată; tipul ei apare sub stadiul României când nu este necomunicare. Nu spunem că o directivă este „transpusă”; numărul de măsuri notificate nu decide stadiul.</li>
     <li>Rândurile sunt ordonate după termen, de la cel mai vechi la cel mai nou{% if n_undated %}; întâi vin directivele fără termen principal (EUR-Lex nu le înregistrează nicio dată de transpunere){% endif %}. Când o directivă are mai multe termene, folosim termenul ei principal (regula și corecturile sunt în metodologie); toate termenele sunt pe pagina directivei.</li>
     <li>Lista se actualizează singură: intră orice directivă cu un termen de adoptare a legilor naționale între {{ window[0] | date_ro }} și {{ window[1] | date_ro }}, de îndată ce EUR-Lex îi înregistrează termenul. O directivă care are în această perioadă doar o dată de aplicare (de exemplu, o prevedere care se aplică din 2024 a unei directive cu termen în 2020) nu intră. Limita de sus este mereu sfârșitul celui de-al cincilea an de acum și avansează în fiecare ianuarie.</li>
-    <li>Intră și directivele cu termen mai vechi, din orice an, pentru care Comisia are încă o procedură deschisă, de orice tip, împotriva cel puțin unui stat. Registrul Comisiei este verificat, de regulă, săptămânal{% if scanned %} (ultima verificare: {{ scanned | date_ro }}){% endif %}, iar directiva iese din listă la prima verificare săptămânală reușită de după închiderea ultimei proceduri. Pentru o directivă veche, termenul arătat este primul ei termen de transpunere. {% if n_undated %}Unele directive nu au nicio dată de transpunere în EUR-Lex și niciun alt termen pe care textul lor să-l confirme ca termen de transpunere: apar fără termen, iar stadiul lor este dat doar de procedurile deschise.{% endif %}</li>
+    <li>Intră și directivele cu termen mai vechi, din orice an, pentru care Comisia are încă o procedură deschisă, de orice tip, împotriva cel puțin unui stat. Registrul Comisiei este verificat, de regulă, săptămânal{% if scanned %} <span data-volatil>(ultima verificare: {{ scanned | date_ro }})</span>{% endif %}, iar directiva iese din listă la prima verificare săptămânală reușită de după închiderea ultimei proceduri. Pentru o directivă veche, termenul arătat este primul ei termen de transpunere. {% if n_undated %}Unele directive nu au nicio dată de transpunere în EUR-Lex și niciun alt termen pe care textul lor să-l confirme ca termen de transpunere: apar fără termen, iar stadiul lor este dat doar de procedurile deschise.{% endif %}</li>
     <li>Lista se deschide cu directivele pentru care Comisia are o procedură deschisă împotriva României. Alege „Orice stadiu” la „Stadiul României” sau apasă „Șterge filtrele” pentru toate directivele; numărul de deasupra listei arată câte sunt afișate din total.</li>
     <li>„State cu procedură deschisă” numără statele, din cele 27, împotriva cărora Comisia are o procedură deschisă pentru directivă; stadiul fiecărui stat, cu sursa lui, este pe pagina directivei.</li>
     <li>„Față de cele mai multe state” compară cât de avansată este procedura Comisiei împotriva României cu nivelul cel mai des întâlnit printre cele 27 de state. „Înaintea celor mai multe state” înseamnă că procedura României este mai puțin avansată decât acest nivel (inclusiv când România nu are nicio procedură deschisă, iar nivelul cel mai des întâlnit este unul cu procedură deschisă); grupul cel mai mare de state nu este neapărat o majoritate. Când mai multe niveluri sunt la egalitate pe primul loc, „la fel” înseamnă că România este pe unul dintre ele sau între ele.</li>
@@ -123,7 +123,7 @@
     <details>
       <summary>Surse</summary>
       <p class="src-line">Surse:
-    {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     </details>
   </div>
 </section>

@@ -14,7 +14,7 @@
     <h1 id="h-inf">Infografice</h1>
     <p class="lead">Imagini de distribuit, refăcute din aceleași date ca site-ul la fiecare actualizare. Fiecare are o fișă care se citește și fără imagine: afirmația, valorile, sfera, ziua și sursele, apoi PNG-ul publicat.</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
 </section>
 <p class="stamp infog-stamp"><span>EUR-Lex, registrul Comisiei Europene{% if sheets | selectattr("kind", "equalto", "sanctiuni") | list %} și Curtea de Justiție a UE{% endif %}</span><span>PNG · CC BY 4.0</span></p>
 
@@ -22,7 +22,7 @@
   {% for s in sheets %}
   <li>
     <div class="infog-art{% if s.plate.tone %} is-{{ s.plate.tone }}{% endif %}" aria-hidden="true">
-      <p class="infog-art-band">{% if site_name == logo_name %}{% include "_logo-compact.svg" %}{% else %}<b>{{ site_name }}</b>{% endif %}<span>{{ retrieved | date_ro }}</span></p>
+      <p class="infog-art-band">{% if site_name == logo_name %}{% include "_logo-compact.svg" %}{% else %}<b>{{ site_name }}</b>{% endif %}<span data-volatil>{{ retrieved | date_ro }}</span></p>
       <p class="infog-art-value"><strong>{{ s.plate.value }}</strong><small>{{ s.plate.line }}</small></p>
       <p class="infog-art-source">{{ s.plate.source }}</p>
     </div>

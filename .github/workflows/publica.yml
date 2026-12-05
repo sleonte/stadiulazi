@@ -44,6 +44,7 @@ on:
       - ".python-version"
       - "scripts/ci_state.sh"
       - "scripts/ultima_publicare.sh"
+      - "scripts/indexare_deploy.sh"
       - "worker/dispecer.mjs"  # programul verificărilor din antet (build.check_schedule)
       - ".github/workflows/publica.yml"
   pull_request:
@@ -57,6 +58,7 @@ on:
       - ".python-version"
       - "scripts/ci_state.sh"
       - "scripts/ultima_publicare.sh"
+      - "scripts/indexare_deploy.sh"
       - "worker/dispecer.mjs"  # programul verificărilor din antet (build.check_schedule)
       - ".github/workflows/publica.yml"
   # Pornit și de jobul `republish` din daily.yml.
@@ -210,6 +212,38 @@ jobs:
           path: site/
           include-hidden-files: true # site/.well-known/security.txt
           retention-days: 1
+      # Rezerva indexării (docs/operare.md, „Indexare”): starea servită acum, citită și validată aici, pentru cazul în
+      # care deploy nu o poate citi. Opțională: un eșec nu oprește nimic, iar deploy finalizează și fără ea.
+      - id: rezerva
+        name: Citește starea indexării (rezervă)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
+          BAZA: https://stadiulazi.ro
+        run: |
+          mkdir -p "$RUNNER_TEMP/rezerva"
+          f="$RUNNER_TEMP/rezerva/indexare.json"
+          # Fără || pe cod: un transfer întrerupt sau prea mare iese nenul și nu trece drept 200.
+          if ! code=$(curl -sS --max-time 12 --retry 2 --max-filesize 2000000 -o "$f" -w '%{http_code}' "$SITE/indexare.json?t=$(date +%s%N)"); then
+            code="eroare ${code:-}"
+          fi
+          if [ "$code" = 404 ]; then rm -f "$f"; echo "::notice::site-ul nu are încă indexare.json"; exit 0; fi
+          if [ "$code" != 200 ] || ! uv run python -m pipeline.indexare valideaza "$f" --azi "$(TZ=Europe/Bucharest date +%F)" --baza "$BAZA"; then
+            rm -f "$f"
+            echo "::warning::starea indexării nu a putut fi citită sau nu e validă (cod ${code:-fără răspuns}); fără rezervă"
+            exit 1
+          fi
+      - if: steps.rezerva.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
+        timeout-minutes: 1
+        with:
+          name: indexare-rezerva
+          path: ${{ runner.temp }}/rezerva/indexare.json
+          if-no-files-found: ignore
+          retention-days: 1
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -223,7 +257,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment: production
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     # Același grup ca jobul de publicare din daily.yml (vezi comentariul de sus).
     concurrency:
       group: pages
@@ -248,7 +282,7 @@ jobs:
           SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
           USED: ${{ needs.fetch.outputs.arhiva }}
           SHA: ${{ github.sha }}
-          PATHS: '^(templates|static|pipeline|content)/|^(pyproject\.toml|uv\.lock|\.python-version|scripts/ci_state\.sh|scripts/ultima_publicare\.sh|worker/dispecer\.mjs|\.github/workflows/publica\.yml)$'
+          PATHS: '^(templates|static|pipeline|content)/|^(pyproject\.toml|uv\.lock|\.python-version|scripts/ci_state\.sh|scripts/ultima_publicare\.sh|scripts/indexare_deploy\.sh|worker/dispecer\.mjs|\.github/workflows/publica\.yml)$'
         run: |
           now=$(tools/scripts/ultima_publicare.sh publicat)
           arhiva=$(sed -n 's/^arhiva=//p' <<< "$now")
@@ -291,6 +325,120 @@ jobs:
         with:
           name: site
           path: site
+      # Fatal: versiune.json poartă încercarea care publică („Re-run failed jobs” pe acest job o schimbă), ca
+      # o reluare să nu poată fi confundată cu publicarea anterioară la confirmarea pe domeniu.
+      - name: Marchează încercarea
+        if: steps.latest.outputs.publish == 'true'
+        timeout-minutes: 1
+        env:
+          INCERCARE: ${{ github.run_attempt }}
+        run: |
+          jq --argjson a "$INCERCARE" '.incercare = $a' site/versiune.json > "$RUNNER_TEMP/versiune.json"
+          mv "$RUNNER_TEMP/versiune.json" site/versiune.json
+      # Indexarea (docs/operare.md, „Indexare”): lastmod în sitemap, dateModified în JSON-LD, indexare.json și
+      # IndexNow. Niciun pas de aici nu oprește publicarea (continue-on-error); la orice eșec se publică site-ul
+      # build-ului. Scriptul și finalizatorul vin într-un folder separat, doar ele, ca la `tools` din publica.yml:
+      # rulează cu python3 al runner-ului și biblioteca standard, fără mediul proiectului.
+      - id: seo
+        name: Ia scripturile de indexare
+        if: steps.latest.outputs.publish == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: seo-tools
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline/indexare.py
+            scripts/indexare_deploy.sh
+          sparse-checkout-cone-mode: false
+      - name: Descarcă rezerva indexării
+        if: steps.latest.outputs.publish == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: indexare-rezerva
+          path: ${{ runner.temp }}/rezerva
+      - id: citire
+        name: Citește starea indexării servită acum
+        if: steps.latest.outputs.publish == 'true' && steps.seo.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          SITE: https://${{ vars.CF_PAGES_PROJECT }}.pages.dev
+        run: seo-tools/scripts/indexare_deploy.sh citeste "$RUNNER_TEMP/servit/indexare.json"
+      - id: finalizeaza
+        name: Finalizează indexarea
+        if: steps.latest.outputs.publish == 'true' && steps.seo.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          STARE: ${{ steps.citire.outputs.stare || 'necunoscut' }}
+          BAZA: https://stadiulazi.ro
+        run: |
+          python3 -I seo-tools/pipeline/indexare.py finalizeaza --site site --candidat site-seo --stare "$STARE" \
+            --anterior "$RUNNER_TEMP/servit/indexare.json" --rezerva "$RUNNER_TEMP/rezerva/indexare.json" \
+            --azi "$(TZ=Europe/Bucharest date +%F)" --baza "$BAZA" --lista "$RUNNER_TEMP/indexnow.json"
+      - id: aplica
+        name: Aplică indexarea
+        if: steps.latest.outputs.publish == 'true' && steps.finalizeaza.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: seo-tools/scripts/indexare_deploy.sh aplica
+      # Fatal: fără mutarea confirmată (mutat=da), site-ul build-ului revine în site/ ori de câte ori copia lui
+      # există, și după o întrerupere între cele două redenumiri, și după a doua (candidatul nu se publică
+      # neconfirmat).
+      - name: Verifică site/ după indexare
+        if: steps.latest.outputs.publish == 'true'
+        timeout-minutes: 1
+        env:
+          MUTAT: ${{ steps.aplica.outputs.mutat }}
+        run: |
+          if [ "$MUTAT" != da ] && [ -d site-build ]; then
+            rm -rf site
+            mv -T site-build site
+            echo "::warning::mutarea indexării nu a fost confirmată; se publică site-ul build-ului"
+          fi
+          [ -d site ]
+      # Nu depinde de checkout-ul de mai sus: dacă lipsește oricare dintre cele două fișiere, rămâne rezerva
+      # build-ului (validată integral acolo).
+      - name: Păstrează starea indexării
+        if: steps.latest.outputs.publish == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          STARE: ${{ steps.citire.outputs.stare || 'necunoscut' }}
+          MUTAT: ${{ steps.aplica.outputs.mutat }}
+          BAZA: https://stadiulazi.ro
+        run: |
+          if [ "$MUTAT" = da ]; then echo "indexarea e aplicată; nimic de păstrat"; exit 0; fi
+          rezerva="$RUNNER_TEMP/rezerva/indexare.json"
+          if [ -f seo-tools/scripts/indexare_deploy.sh ] && [ -f seo-tools/pipeline/indexare.py ]; then
+            AZI=$(TZ=Europe/Bucharest date +%F) bash seo-tools/scripts/indexare_deploy.sh pastreaza \
+              "$RUNNER_TEMP/servit/indexare.json" "$STARE" "$rezerva"
+          else
+            # Fără mutare, ce e în site/ vine din artefactul build-ului: manifestul de acolo nu se publică.
+            rm -rf site/indexare.json site/indexare-amprente.json
+            tmp=""
+            if [ -f "$rezerva" ] && jq -e '(.versiune == 1) and (.pagini | type == "object")' "$rezerva" > /dev/null \
+                && tmp=$(mktemp site/.indexare.XXXXXX) && cp "$rezerva" "$tmp" && chmod 644 "$tmp" \
+                && mv -f "$tmp" site/indexare.json; then
+              echo "::notice::scripturile de indexare lipsesc; se păstrează starea citită de build"
+            else
+              if [ -n "$tmp" ]; then rm -f "$tmp"; fi
+              rm -rf site/indexare.json
+              echo "::warning::scripturile de indexare lipsesc și nu există rezervă; istoricul lastmod se pierde"
+            fi
+          fi
+      - name: Scrie cheia IndexNow
+        if: steps.latest.outputs.publish == 'true' && steps.seo.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: seo-tools/scripts/indexare_deploy.sh cheie
       - if: steps.latest.outputs.publish == 'true'
         name: Publică site-ul
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -316,3 +464,20 @@ jobs:
           done
           echo "site-ul nu servește această publicare după 5 minute: $want" >&2
           exit 1
+      - id: domeniu
+        name: Confirmă publicarea pe stadiulazi.ro
+        if: steps.latest.outputs.publish == 'true' && steps.aplica.outputs.mutat == 'da'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          DOMENIU: https://stadiulazi.ro
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: seo-tools/scripts/indexare_deploy.sh domeniu
+      - name: Anunță IndexNow
+        if: steps.latest.outputs.publish == 'true' && steps.aplica.outputs.mutat == 'da' && steps.domeniu.outcome == 'success' && steps.finalizeaza.outputs.stare_finala == 'valid'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          BAZA: https://stadiulazi.ro
+        run: python3 -I seo-tools/pipeline/indexare.py trimite --lista "$RUNNER_TEMP/indexnow.json" --baza "$BAZA"

@@ -1508,7 +1508,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
         assert 'id="afirmatia"' in html and "<b>Sfera.</b>" in html and 'class="infog-src"' in html, slug
         assert 'aria-current="true"' in html and 'href="../">Înapoi la infografice</a>' in html, slug
         assert 'src="../../static/presa.js' in html and 'id="copy-status"' in html, slug
-        claim = html.split('id="afirmatia">', 1)[1].split("</p>", 1)[0]
+        claim = re.sub(r"</?span[^>]*>", "", html.split('id="afirmatia">', 1)[1].split("</p>", 1)[0])  # fără marcajul datei
         button = html.split("data-text=\"", 1)[1].split('"', 1)[0]
         assert button.startswith(claim) and "Sursa: " in button and "https://" in button, slug
         assert "transpus" not in html, slug
@@ -1602,12 +1602,12 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     assert len(anchors) == 14 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
         section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
-        assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> \((preluat|verificat) la \d\d\.\d\d\.\d{4}\)', section), a
+        assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> <span data-volatil>\((preluat|verificat) la \d\d\.\d\d\.\d{4}\)</span>', section), a
     assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu" tabindex="-1">', 1)[1].split("<h3>", 1)[0]
     # România față de majoritate: cele trei numere ale primei pagini într-o propoziție care se citește fără script.
     cmp = build.home_context([report], {})["compare_counts"]
     assert ctx["compare_counts"] == cmp and sum(cmp.values()) == 1
-    assert (f"La 4 octombrie 2026, din 1 directivă urmărită, România este „înainte” la {cmp['ahead']}, „la fel” la {cmp['same']} "
+    assert (f"La <span data-volatil>4 octombrie 2026</span>, din 1 directivă urmărită, România este „înainte” la {cmp['ahead']}, „la fel” la {cmp['same']} "
             f"și „în urmă” la {cmp['behind']}.") in html
     # Singurul "transpus" de pe pagină este propoziția care spune că site-ul nu îl spune niciodată.
     assert html.count("transpus") == html.count("„transpusă”") + html.count("transpusă complet și corect") == 2
@@ -2064,7 +2064,7 @@ def test_mae_claims_render_under_romanias_cases(raw, statuses):
     blocks = re.findall(r'<div class="mae-claim">(.*?)</div>', html, re.S)
     assert len(blocks) == 3
     assert all("„Transpunere totală” — „Toate măsurile naționale de transpunere au fost comunicate Comisiei.”" in b
-               and "rândul 4, preluat la 11.11.2026" in b for b in blocks)
+               and "rândul 4<span data-volatil>, preluat la 11.11.2026</span>" in b for b in blocks)
     assert "nu mai figurează" not in blocks[0] and "după data raportului" not in blocks[0]
     assert "Cauza nu mai figurează în edițiile MAE ulterioare luate în calcul pe site (cea mai recentă: 30 septembrie 2026)." in blocks[1]
     assert "verificat automat" not in html  # nicio ediție automată, niciun marcaj
@@ -2641,7 +2641,7 @@ def test_directive_page_lists_delegated_regulations_and_their_cases(raw, statuse
     assert "procedura INFR(2026)0001 privește" not in html and "Registrul o leagă și de directivă" in html
     # Nicio procedură pe niciunul dintre ele, toate întrebate la verificarea săptămânală: pagina o spune, cu data verificării.
     quiet = [a.model_copy(update={"cases": []}) for a in acts]
-    assert "nu avea nicio procedură deschisă pentru vreunul dintre ele la 1 octombrie 2026" in page(quiet)
+    assert "nu avea nicio procedură deschisă pentru vreunul dintre ele<span data-volatil> la 1 octombrie 2026</span>" in page(quiet)
     mixed = [quiet[0].model_copy(update={"scanned": date(2026, 10, 3)}), *quiet[1:]]
     assert "la verificările din 1 octombrie 2026 – 3 octombrie 2026" in page(mixed)
     assert "nicio procedură deschisă" not in page([a.model_copy(update={"scanned": None}) for a in quiet])
@@ -2744,7 +2744,7 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
 
     env = build._env()
     html = env.get_template("regulament.html").render(root="../../", **build.regulation_context(afir, {}))
-    assert "nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la 1 octombrie 2026" in html
+    assert "nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la <span data-volatil>1 octombrie 2026</span>" in html
     assert "art. 5 alin. (1)" in html and "nu se transpune" in html and "Procedurile închise nu sunt preluate" in html
     assert "Stadiu CE" not in html  # niciun tabel al statelor fără o procedură sau măsuri
     assert "Nicio procedură deschisă împotriva României." in html and "la verificarea din 04.10.2026" not in html
@@ -2768,7 +2768,18 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     html = (tmp_path / "site" / "regulament" / impl.regulation.celex / "index.html").read_text()
     assert notes[Stage.reasoned_opinion].explain in html
     assert re.search(r'Sursă: <a [^>]*href="https://commission\.europa\.eu/law/application-eu-law/implementing-eu-law/'
-                     r'infringement-procedure_en">[^<]+</a> \(verificat la \d\d\.\d\d\.\d{4}\)', html)
+                     r'infringement-procedure_en">[^<]+</a> <span data-volatil>\(verificat la \d\d\.\d\d\.\d{4}\)</span>', html)
+    # O reverificare a glosarului doar de dată (regulation_checked) nu schimbă amprenta fișei (docs/operare.md).
+    from pipeline import amprenta
+    later = glossary.model_copy(update={"regulation_stages": {
+        k: v.model_copy(update={"sources": [s.model_copy(update={"retrieved": s.retrieved + timedelta(days=1)})
+                                            for s in v.sources]}) for k, v in notes.items()}})
+    monkeypatch.setattr(build, "SITE", tmp_path / "site-later")
+    build.write_regulations(env, [misapplied], {}, DAY, later)
+    html_later = (tmp_path / "site-later" / "regulament" / impl.regulation.celex / "index.html").read_text()
+    assert html_later != html
+    assert amprenta.fingerprint(html_later, tmp_path / "site-later", build.SITE_URL)[0] == \
+        amprenta.fingerprint(html, tmp_path / "site", build.SITE_URL)[0]
     assert all("transpun" not in n.explain and "transpus" not in n.explain for n in notes.values())
     # Sesizarea: afirmația despre art. 260, cu sursa ei; nu pentru o procedură de necomunicare (aceea privește directivele).
     ref = misapplied.model_copy(deep=True)
@@ -2866,10 +2877,10 @@ def test_regulation_deadline_details_on_page_and_links(raw, tmp_path, monkeypatc
     build.validate_regulation_links(report)  # legătura rectificării trece verificarea formatului EUR-Lex
     page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
     assert "Ce spune regulamentul (art. 154)" in page and "uri=CELEX:32018R0605R(01)" in page
-    assert "Cellar nu avea textul regulamentului în română la 4 octombrie 2026" in page
+    assert "Cellar nu avea textul regulamentului în română<span data-volatil> la 4 octombrie 2026</span>" in page
     report.regulation.text_unavailable, report.regulation.text_too_large = None, DAY  # Cellar îl avea: pagina o spune
     page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
-    assert "Cellar nu avea" not in page and "depășea la 4 octombrie 2026 limita arhivei noastre" in page
+    assert "Cellar nu avea" not in page and "depășea<span data-volatil> la 4 octombrie 2026</span> limita arhivei noastre" in page
     report.regulation.deadlines[0].amended_by = ["32018R0605R(1)"]
     with pytest.raises(ValueError, match="legătură EUR-Lex cu format greșit"):
         build.validate_regulation_links(report)
@@ -4076,7 +4087,7 @@ def test_validity_band_renders_near_and_same_day(raw):
 
     near = render(date(2026, 10, 6))
     assert 'class="validity is-near"' in near and near.count('class="v-stem') == 2
-    assert 'v-dot is-today' in near and "termen 06.10.2026" in near and "Până la termen mai sunt 2 zile." in near
+    assert 'v-dot is-today' in near and "termen 06.10.2026" in near and "Până la termen mai sunt <span data-volatil>2 zile</span>." in near
     same = render(DAY)
     assert 'class="validity is-same"' in same and "v-stem" not in same and 'v-dot is-today' not in same
     assert "termen și azi 04.10.2026" in same and "Termenul este azi." in same
@@ -4181,7 +4192,7 @@ def test_structured_data(raw, statuses, tmp_path, monkeypatch):
             assert ds["name"] == title and ds["description"].startswith(" ".join(description.split()).rstrip(".") + ". Date deschise:"), path
         assert 50 <= len(ds["description"]) <= 5000 and ds["url"] in listed, path
         assert ds["license"] == "https://creativecommons.org/licenses/by/4.0/" and ds["isAccessibleForFree"] is True
-        assert ds["creator"]["name"] == "Stadiu la zi" and ds["dateModified"] == DAY.isoformat()
+        assert ds["creator"]["name"] == "Stadiu la zi" and "dateModified" not in ds  # îl pune finalizarea din deploy (indexare.py)
         assert len(ds["distribution"]) == n_files, path
         if n_files == 2 and path.count("/") == 2:  # fișele: CSV-ul și JSON-ul actului, fiecare cu tipul lui
             base = ds["url"].replace("https://stadiulazi.ro/", "https://stadiulazi.ro/date/").replace("directiva/", "")
@@ -4235,7 +4246,7 @@ def test_structured_data_survives_hostile_titles():
     page = env.from_string(
         '{% extends "base.html" %}{% block title %}{{ t }}{% endblock %}{% block description %}{{ d }}{% endblock %}')
     hostile = 'A & „B” "C" </script><b>x</b> <!--'
-    graph = build.register_ld(DAY)
+    graph = build.register_ld()
     html = page.render(root="", t=hostile, d="Text.”", ld=graph)
     assert html.count('<script type="application/ld+json">') == 1 and html.count("</head>") == 1
     block = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
@@ -4251,7 +4262,7 @@ def test_structured_data_survives_hostile_titles():
 
     law = build._ld_legislation("Directive X", "31990L0001", "directive", "https://e", None, True)
     assert law["inLanguage"] == "en" and "legislationDate" not in law
-    assert build.state_ld(DAY)[0]["spatialCoverage"]["name"] == "România"
+    assert build.state_ld()[0]["spatialCoverage"]["name"] == "România"
 
 
 def test_indexing_escapes_addresses(tmp_path, monkeypatch):

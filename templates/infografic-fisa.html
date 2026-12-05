@@ -19,13 +19,13 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
-  <p class="infog-claim" id="afirmatia">{{ s.claim }}</p>
+  <p class="infog-claim" id="afirmatia">{{ s.claim | volatile_in(retrieved | date_ro) }}</p>
 
   {% if s.kind == "scurt" %}
   {% set ro_open = s.ro_open %}
@@ -88,7 +88,7 @@
   </dl>
   {% if s.longest %}
   <figure class="infog-figure">
-    <p class="infog-value">{{ s.longest.days | zile_nr }}</p>
+    <p class="infog-value" data-volatil>{{ s.longest.days | zile_nr }}</p>
     <figcaption>Cea mai lungă procedură deschisă: {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
   </figure>
   {% endif %}
@@ -138,7 +138,7 @@
   <p class="infog-scope"><b>Sfera.</b> {{ s.scope }}</p>
   <h3 class="infog-h" id="h-surse">{{ "Surse" if s.sources | length > 1 else "Sursa" }}</h3>
   <ul class="infog-src" aria-labelledby="h-surse">
-    {% for x in s.sources %}<li><a href="{{ x.url }}">{{ x.label }}</a> <span>preluat la {{ x.retrieved | date_short }}</span></li>
+    {% for x in s.sources %}<li><a href="{{ x.url }}">{{ x.label }}</a> <span data-volatil>preluat la {{ x.retrieved | date_short }}</span></li>
     {% endfor %}
   </ul>
   <p class="infog-note infog-verdict">Stadiul procedurilor, nu un verdict juridic.</p>

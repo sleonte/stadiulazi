@@ -10,7 +10,7 @@
     <h1>Procedurile Comisiei împotriva României</h1>
     <p class="lead">Registrul Comisiei Europene listează {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor {% if total == 1 %}deschisă{% else %}deschise{% endif %} împotriva României, cu prima decizie între {{ first | date_ro }} și {{ newest | date_ro }}. {{ n_open | cate("procedură", "proceduri") }} {% if n_open == 1 %}este încă deschisă{% else %}sunt încă deschise{% endif %}, {{ (total - n_open) | cate("procedură", "proceduri") }} {% if total - n_open == 1 %}este închisă{% else %}sunt închise{% endif %}. Le arătăm pe toate, de orice tip și oricare ar fi actul pe care îl privesc, cele mai noi primele, fiecare cu fișa ei din registru.</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/proceduri-romania.csv">Descarcă CSV (CC BY 4.0)</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/proceduri-romania.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
 
 <dl class="ledger-totals">
@@ -18,7 +18,7 @@
   <div><dt>{{ n_open }}</dt><dd>{% if n_open == 1 %}deschisă{% else %}deschise{% endif %}</dd></div>
   <div><dt>{{ total - n_open }}</dt><dd>{% if total - n_open == 1 %}închisă{% else %}închise{% endif %}</dd></div>
 </dl>
-<p class="ledger-note">România și încă 26 de state: la {{ retrieved | date_ro }}, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
+<p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
 
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>
   <p class="reg-scope">Cauți în {{ total | cate("procedură", "proceduri") }} împotriva României, după număr, titlul din registru, actul vizat sau numărul cauzei de la Curte.</p>
@@ -141,7 +141,7 @@
     </details>
     <details open>
       <summary id="h-state">Procedurile deschise ale fiecărui stat</summary>
-      <p class="note">Câte proceduri deschise are fiecare stat la {{ retrieved | date_ro }}, de orice tip, în ordinea oficială a statelor UE. Mediana celor 27 este {{ compare.median }}. Numărul total de proceduri de la aderare nu este comparabil între state: statele au aderat în ani diferiți.</p>
+      <p class="note">Câte proceduri deschise are fiecare stat la <span data-volatil>{{ retrieved | date_ro }}</span>, de orice tip, în ordinea oficială a statelor UE. Mediana celor 27 este {{ compare.median }}. Numărul total de proceduri de la aderare nu este comparabil între state: statele au aderat în ani diferiți.</p>
       <div class="table-wrap">
       <table class="states">
         <thead><tr><th scope="col">Stat</th><th scope="col" class="num">Proceduri deschise</th></tr></thead>
@@ -156,7 +156,7 @@
     <details>
       <summary>Surse</summary>
       <p class="src-line">Surse:
-        {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}; fiecare procedură, la fișa ei din registru, în rândul deschis.</p>
+        {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}; fiecare procedură, la fișa ei din registru, în rândul deschis.</p>
     </details>
   </div>
 </section>

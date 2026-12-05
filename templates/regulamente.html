@@ -17,7 +17,7 @@
     <h1>Regulamentele UE</h1>
     <p class="lead">Un regulament se aplică direct, fără transpunere, așa că nu are un stadiu al transpunerii. Urmărim {{ total | cate("regulament", "regulamente") }} pe trei căi: Comisia are o procedură deschisă împotriva unui stat, statele au notificat măsuri naționale, sau EUR-Lex înregistrează un termen între {{ window[0] | date_ro }} și {{ window[1] | date_ro }}.</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/regulamente.csv">CSV pe state</a><a href="{{ root }}date/regulamente-termene.csv">CSV cu termenele</a><a href="{{ root }}metodologie/#regulamente">Cum le alegem</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/regulamente.csv">CSV pe state</a><a href="{{ root }}date/regulamente-termene.csv">CSV cu termenele</a><a href="{{ root }}metodologie/#regulamente">Cum le alegem</a></p>
 </section>
 
 <form class="reg-filters" id="regfinder" role="search" aria-label="Caută și filtrează regulamentele" hidden>
@@ -74,7 +74,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="prose">Niciun regulament nu are o procedură deschisă a Comisiei la {{ retrieved | date_ro }}.</p>
+  <p class="prose">Niciun regulament nu are o procedură deschisă a Comisiei la <span data-volatil>{{ retrieved | date_ro }}</span>.</p>
   {% endif %}
   {% if closed_rows %}<p class="note">{{ closed_rows | length | cate("regulament avea", "regulamente aveau") }} o procedură deschisă la verificarea săptămânală, închisă între timp: {% for x in closed_rows %}<a href="{{ root }}regulament/{{ x.celex }}/">{{ x.number }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 </section>

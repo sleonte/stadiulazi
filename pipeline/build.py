@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import markdown, open_data, personal, romania, texts
+from . import amprenta, indexare, markdown, open_data, personal, romania, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
@@ -874,7 +874,8 @@ def _road(case, entry, directive, ruling_dec, today: date, running: dict | None)
                          "meta": [f"{pay.source.label} (verificat la {date_short(pay.checked)})"], "link": str(pay.source.url)})
     else:
         rows.append({"date": None, "date_text": "plata", "kind": "pay",
-                     "title": f"Nicio sursă oficială publicată, verificat la {date_ro(entry_checked(entry, today))}", "meta": [entry.payment_note]})
+                     "title": "Nicio sursă oficială publicată", "checked": entry_checked(entry, today),
+                     "meta": [entry.payment_note]})
     # Rândurile datate în ordine cronologică (o plată poate veni înaintea clasării: C-549/18, plătită la 10.12.2020,
     # clasată la 9.06.2021); numai rândul „plata” fără dată rămâne ultimul. Sortarea e stabilă: la aceeași dată,
     # ordinea de mai sus (decizia, apoi hotărârea, apoi ziua de azi).
@@ -1653,10 +1654,31 @@ def write_register_data(reports: list[DirectiveReport], out: Path) -> None:
 
 def json_data(value) -> Markup:
     """JSON pentru un bloc <script type="application/json">: UTF-8 ca atare (jumătate din mărimea textului
-    scăpat), cu cele trei caractere care ar putea încheia blocul scăpate."""
-    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    scăpat), cu cele trei caractere care ar putea încheia blocul scăpate (indexare.json_text, aceeași funcție
+    cu care finalizarea din deploy rescrie JSON-LD-ul)."""
     # Sigur: JSON-ul nu poate ieși din blocul <script>, fiindcă <, > și & sunt scăpate.
-    return Markup(text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))  # noqa: S704
+    return Markup(indexare.json_text(value))  # noqa: S704
+
+
+def volatile_in(text: str, *values: str) -> Markup:
+    """`text` escapat, cu prima apariție a fiecărei valori din `values` (o dată scrisă în frază, de exemplu)
+    marcată `data-volatil`: amprenta paginii (pipeline/amprenta.py) o ignoră, iar restul frazei rămâne în ea.
+    Limită: o dată reală egală cu ziua preluării și scrisă înaintea ei în frază ar fi marcată în locul ei."""
+    out = str(Markup.escape(text))
+    for value in values:
+        v = str(Markup.escape(value))
+        if v:  # numai o dată întreagă: „5 decembrie” nu se potrivește în „15 decembrie”
+            out = re.sub(rf"(?<!\d){re.escape(v)}(?!\d)", lambda m: f"<span data-volatil>{m.group(0)}</span>", out, count=1)
+    return Markup(out)  # noqa: S704
+
+
+def volatile_count(text: str) -> Markup:
+    """O distanță față de azi („peste 12 zile”, „acum 3 zile”, „azi”) cu numărătoarea marcată `data-volatil`:
+    în amprentă rămâne starea (viitor, azi, trecut), nu numărul zilelor."""
+    m = re.fullmatch(r"(peste|acum) (.+)", text)
+    if not m:
+        return Markup.escape(text)
+    return Markup(f"{m.group(1)} <span data-volatil>{Markup.escape(m.group(2))}</span>")  # noqa: S704
 
 
 def site_address(path: str = "") -> str:
@@ -1673,6 +1695,8 @@ def _env() -> Environment:
         lstrip_blocks=True,
     )
     env.filters["date_ro"] = date_ro
+    env.filters["volatile_in"] = volatile_in
+    env.filters["volatile_count"] = volatile_count
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
     env.filters["date_short"] = date_short
@@ -1997,11 +2021,12 @@ def retrieved_days(sources: list) -> str:
 
 
 def _fact(group: str, text: str, cite: str, sources: list, page: tuple[str, str], summary: bool = False,
-          from_court: bool = False) -> dict:
+          from_court: bool = False, volatile: tuple[str, ...] = ()) -> dict:
     """O propoziție de citat. `from_court`: printre sursele ei este o hotărâre a Curții (numai atunci pagina și
-    rezumatul numesc Curtea ca sursă)."""
+    rezumatul numesc Curtea ca sursă). `volatile`: ziua preluării, scrisă în propoziție, pe care pagina o marchează
+    `data-volatil` (filtrul volatile_in); celelalte date din text rămân în amprentă."""
     return {"group": group, "text": text, "cite": cite, "sources": list(sources), "page": page, "summary": summary,
-            "from_court": from_court}
+            "from_court": from_court, "volatile": volatile}
 
 
 def check_facts(facts: list[dict]) -> None:
@@ -2092,7 +2117,8 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
             f"României, de orice tip; {cate(c['more'], 'stat are', 'state au')} mai multe, {cate(c['fewer'], 'stat', 'state')} mai puține"
             + (f", iar {_si(same)} {'are' if len(same) == 1 else 'au'} tot {c['me']}" if same else "") + ".",
             # Procedurile României și registrul însuși: celelalte 26 de numere sunt ale fiecărui stat.
-            register, [*sc["sources"], registers[1]], ("Proceduri: cifrele fiecărui stat", "proceduri/#h-state"), summary=True))
+            register, [*sc["sources"], registers[1]], ("Proceduri: cifrele fiecărui stat", "proceduri/#h-state"), summary=True,
+            volatile=(date_ro(sc["retrieved"]),)))
         at = [f"{k} la „{label}”" for st, label, k in reversed(sc["stages"]) if st != Stage.case_closed and k]
         if at:
             facts.append(_fact(
@@ -2105,7 +2131,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
             f"De la începutul anului {sc['retrieved'].year} până la {date_ro(sc['retrieved'])}, Comisia a deschis "
             f"{cate(sc['this_year'], 'procedură', 'proceduri')} împotriva României (după data primei decizii din fiecare procedură, de "
             "regulă punerea în întârziere).",
-            register, sc["sources"], page))
+            register, sc["sources"], page, volatile=(date_ro(sc["retrieved"]),)))
         facts.append(_fact(
             "Toate procedurile împotriva României",
             f"De la aderare, Comisia a decis sesizarea Curții de Justiție în {cate(sc['n_referred_ever'], 'procedură', 'proceduri')} "
@@ -2264,7 +2290,7 @@ def build_site(
     present = {a for r in rows for a in r["areas"]}
     register = env.get_template("registru.html").render(
         root="../",
-        ld=register_ld(retrieved),
+        ld=register_ld(),
         rows=rows,
         retrieved=retrieved,
         scanned=scanned,
@@ -2288,7 +2314,7 @@ def build_site(
     if state:
         (SITE / "proceduri").mkdir(parents=True, exist_ok=True)
         (SITE / "proceduri" / "index.html").write_text(external_links_in_new_tab(
-            env.get_template("proceduri.html").render(root="../", ld=state_ld(state.retrieved), **state_context(state))))
+            env.get_template("proceduri.html").render(root="../", ld=state_ld(), **state_context(state))))
         write_state_data(state, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
@@ -2304,7 +2330,8 @@ def build_site(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
     markdown.write_markdown(SITE, SITE_URL)
     write_markdown_headers(SITE, SITE_URL)
-    write_indexing(SITE)
+    urls = write_indexing(SITE)
+    amprenta.write_fingerprints(SITE, urls, SITE_URL)
     write_worker(SITE)
     return SITE
 
@@ -2465,7 +2492,7 @@ def home_ld() -> list[dict]:
     ]
 
 
-def _ld_dataset(path: str, about_files: str, files: list[str], modified: date, about: dict | None = None,
+def _ld_dataset(path: str, about_files: str, files: list[str], about: dict | None = None,
                 coverage: str = "Uniunea Europeană", topic: str = "directive") -> dict:
     """Dataset-ul paginii de la `path` ('registru/'); `about_files` este fraza adăugată la descrierea paginii,
     `files` sunt căile de sub date/."""
@@ -2473,7 +2500,7 @@ def _ld_dataset(path: str, about_files: str, files: list[str], modified: date, a
     node = {
         "@type": "Dataset", "@id": f"{url}#date", "url": url, "description": about_files, "inLanguage": "ro",
         "keywords": LD_TOPIC[topic] + LD_KEYWORDS, "isAccessibleForFree": True, "license": LICENSE_URL,
-        "creator": _ld_editor(), "publisher": _ld_editor(), "dateModified": modified.isoformat(),
+        "creator": _ld_editor(), "publisher": _ld_editor(),
         "spatialCoverage": {"@type": "Place", "name": coverage},
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": LD_FORMAT[f.rsplit(".", 1)[1]], "contentUrl": f"{SITE_URL}/date/{f}"}
@@ -2509,7 +2536,7 @@ def directive_ld(report: DirectiveReport) -> list[dict]:
         _ld_breadcrumb(("Acasă", ""), ("Registru", "registru/"), (official_number(d), path)),
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii Comisiei, "
                     "măsurile naționale notificate și sursele, în CSV și JSON.",
-                    [f"{d.celex}.csv", f"{d.celex}.json"], report.retrieved,
+                    [f"{d.celex}.csv", f"{d.celex}.json"],
                     _ld_legislation(d.title_ro, d.celex, "directive", str(d.eli), d.signed, d.title_in_english)),
     ]
 
@@ -2521,27 +2548,27 @@ def regulation_ld(report: RegulationReport) -> list[dict]:
         _ld_breadcrumb(("Acasă", ""), ("Regulamente", "regulamente/"), (regulation_number(g), path)),
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, procedurile Comisiei și măsurile "
                     "naționale notificate, cu sursele, în CSV și JSON.",
-                    [f"regulamente/{g.celex}.csv", f"regulamente/{g.celex}.json"], report.retrieved,
+                    [f"regulamente/{g.celex}.csv", f"regulamente/{g.celex}.json"],
                     topic="regulation", about=_ld_legislation(
                         g.title_ro, g.celex, g.kind, str(g.eli) if g.eli else eurlex_text(g.celex), g.adopted,
                         g.title_in_english)),
     ]
 
 
-def register_ld(retrieved: date) -> list[dict]:
+def register_ld() -> list[dict]:
     return [_ld_dataset("registru/", "Date deschise: câte un rând pentru fiecare directivă și fiecare stat, cu stadiul, "
-                        "procedurile Comisiei și sursele, în CSV.", ["toate.csv"], retrieved)]
+                        "procedurile Comisiei și sursele, în CSV.", ["toate.csv"])]
 
 
-def regulations_ld(retrieved: date) -> list[dict]:
+def regulations_ld() -> list[dict]:
     return [_ld_dataset("regulamente/", "Date deschise: câte un rând pentru fiecare regulament și fiecare stat, cu "
                         "stadiul și sursele, și termenele fiecărui regulament, în CSV.",
-                        ["regulamente.csv", "regulamente-termene.csv"], retrieved, topic="regulation")]
+                        ["regulamente.csv", "regulamente-termene.csv"], topic="regulation")]
 
 
-def state_ld(retrieved: date) -> list[dict]:
+def state_ld() -> list[dict]:
     return [_ld_dataset("proceduri/", "Date deschise: câte un rând pentru fiecare procedură, cu stadiul, datele "
-                        "deciziilor și sursa, în CSV.", ["proceduri-romania.csv"], retrieved, coverage="România", topic="state")]
+                        "deciziilor și sursa, în CSV.", ["proceduri-romania.csv"], coverage="România", topic="state")]
 
 
 def _plain(text) -> str:
@@ -3187,5 +3214,5 @@ def write_regulations(env: Environment, regulations: list[RegulationReport], are
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)
     (SITE / "regulamente" / "index.html").write_text(external_links_in_new_tab(env.get_template("regulamente.html").render(
-        root="../", retrieved=retrieved, window=window(retrieved), ld=regulations_ld(max((r.retrieved for r in regulations), default=retrieved)),
+        root="../", retrieved=retrieved, window=window(retrieved), ld=regulations_ld(),
         **regulation_rows(regulations, retrieved))))

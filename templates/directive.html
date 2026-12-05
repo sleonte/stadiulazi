@@ -46,9 +46,9 @@
   </div>
   {% else %}
   {% if wd %}
-  <p class="ruling ruling-none">{{ withdrawn(wd) }}; nicio ordonanță a Curții în cauza {{ dec.court_case }} publicată în EUR-Lex la {{ retrieved | date_short }}.</p>
+  <p class="ruling ruling-none">{{ withdrawn(wd) }}; nicio ordonanță a Curții în cauza {{ dec.court_case }} publicată în EUR-Lex<span data-volatil> la {{ retrieved | date_short }}</span>.</p>
   {% else %}
-  <p class="ruling ruling-none">Nicio hotărâre sau ordonanță a Curții în cauza {{ dec.court_case }} publicată în EUR-Lex la {{ retrieved | date_short }}.</p>
+  <p class="ruling ruling-none">Nicio hotărâre sau ordonanță a Curții în cauza {{ dec.court_case }} publicată în EUR-Lex<span data-volatil> la {{ retrieved | date_short }}</span>.</p>
   {% endif %}
   {% endif %}
 {% endmacro %}
@@ -69,7 +69,7 @@
     {#- D-005: răspunsul imediat sub titlu, cu dovada lui. Prima propoziție a panoului este cea din antet:
         o singură propoziție, ca să se copieze dintr-o dată. -#}
     <section class="ro-status" aria-labelledby="h-ro-status">
-      <div class="ro-status-top"><h2 id="h-ro-status" tabindex="-1">Stadiul României</h2> <span>la <time datetime="{{ r.retrieved.isoformat() }}">{{ r.retrieved | date_short }}</time></span></div>
+      <div class="ro-status-top"><h2 id="h-ro-status" tabindex="-1">Stadiul României</h2> <span data-volatil>la <time datetime="{{ r.retrieved.isoformat() }}">{{ r.retrieved | date_short }}</time></span></div>
       <p class="ro-now">România: {{ pill(ro.stage, ro.stage_label_ro) }}, <span>{% if same_as_ro > 0 %}împreună cu încă {{ same_as_ro | cate("stat", "state") }}{% else %}singurul stat în acest stadiu{% endif %}.</span></p>
       {#- Eticheta reală a ultimei decizii: o procedură se poate închide și prin retragerea acțiunii, deci nu
           spunem „clasare” decât când registrul o spune. -#}
@@ -110,7 +110,9 @@
   {% endif %}
 
   {% if vband %}
-  <div class="validity{% if vband.mode == 'near' %} is-near{% elif vband.mode == 'same' %} is-same{% endif %}" role="img" aria-label="{% if vband.signed %}Adoptată la {{ vband.signed | date_ro }}; {% endif %}termen pentru legile naționale {{ d.main_deadline | date_ro }}; azi {{ r.retrieved | date_ro }}">
+  {# Banda se mișcă zilnic (poziția lui „azi”, locul etichetei „adoptată” la pragul de 15%): toată e volatilă pentru amprentă,
+     iar datele juridice intră din reperul ascuns de dedesubt. #}
+  <div class="validity{% if vband.mode == 'near' %} is-near{% elif vband.mode == 'same' %} is-same{% endif %}" data-volatil role="img" aria-label="{% if vband.signed %}Adoptată la {{ vband.signed | date_ro }}; {% endif %}termen pentru legile naționale {{ d.main_deadline | date_ro }}; azi {{ r.retrieved | date_ro }}">
     <i class="v-line"></i>
     {% if vband.future %}
     <i class="v-run" style="left:0;width:{{ vband.today }}%"></i>
@@ -129,9 +131,10 @@
     <span class="v-lab is-below is-start" style="left:0">adoptată {{ vband.signed | date_short }}</span>
     {% endif %}
   </div>
-  <p class="v-say">{% if days > 0 %}Termenul a trecut acum {{ days | zile }}.{% elif days == 0 %}Termenul este azi.{% else %}Până la termen mai sunt {{ days | abs | zile }}.{% endif %}</p>
+  <p class="v-anchor" hidden>{% if vband.signed %}Adoptată <time datetime="{{ vband.signed.isoformat() }}">{{ vband.signed | date_short }}</time>; {% endif %}termen <time datetime="{{ d.main_deadline.isoformat() }}">{{ d.main_deadline | date_short }}</time></p>
+  <p class="v-say">{% if days > 0 %}Termenul a trecut acum <span data-volatil>{{ days | zile }}</span>.{% elif days == 0 %}Termenul este azi.{% else %}Până la termen mai sunt <span data-volatil>{{ days | abs | zile }}</span>.{% endif %}</p>
   {% endif %}
-  <p class="stamp"><span>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span><a href="#share-h">Distribuie</a></p>
+  <p class="stamp"><span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span><a href="#share-h">Distribuie</a></p>
 
   <div class="inline-drawers">
     <details>
@@ -183,10 +186,14 @@
   {% endif %}
   {% set n_lanes = calendar | map(attribute="lane") | max %}
   {% if n_lanes %}<p class="cal-key">Pe linia din stânga sunt datele directivei și actele României. Fiecare cauză a Comisiei împotriva României se desprinde din ea pe o ramură proprie, cu deciziile Comisiei și ale Curții de Justiție în acea cauză. Ramura unei cauze închise se oprește la ultimul ei eveniment; a unei cauze deschise continuă până azi.</p>{% endif %}
+  {# Rândul „Azi” și intervalele lui sunt volatile pentru amprentă; locul lui între evenimente intră din reperul ascuns de după listă. #}
+  {% set today_at = namespace(n=none) %}
   <ol class="cal{% if n_lanes %} cal-tree{% endif %}" role="list" style="--lanes: {{ n_lanes }}">
     {% for e in calendar %}
-      {% if e.gap %}<li class="cal-gap" aria-hidden="true">{% for x in e.gap_lanes %}<i class="br br-through" style="--x: {{ x }}"></i>{% endfor %}<span>{{ e.gap }}</span></li>{% endif %}
-      <li class="cal-row cal-{{ e.kind }}{% if e.future %} is-future{% endif %}" style="--x: {{ e.lane }}">
+      {% set by_today = e.kind == "today" or (not loop.first and loop.previtem.kind == "today") %}
+      {% if e.kind == "today" %}{% set today_at.n = loop.index0 %}{% endif %}
+      {% if e.gap %}<li class="cal-gap" aria-hidden="true"{% if by_today %} data-volatil{% endif %}>{% for x in e.gap_lanes %}<i class="br br-through" style="--x: {{ x }}"></i>{% endfor %}<span>{{ e.gap }}</span></li>{% endif %}
+      <li class="cal-row cal-{{ e.kind }}{% if e.future %} is-future{% endif %}" style="--x: {{ e.lane }}"{% if e.kind == "today" %} data-volatil{% endif %}>
         {% for b in e.lanes %}{% if b.top %}<i class="br br-top" style="--x: {{ b.x }}" aria-hidden="true"></i>{% endif %}{% if b.bottom %}<i class="br br-bottom" style="--x: {{ b.x }}" aria-hidden="true"></i>{% endif %}{% if b.fork %}<i class="br br-fork" style="--x: {{ b.x }}" aria-hidden="true"></i>{% endif %}{% endfor %}
         <time class="cal-date" datetime="{{ e.date }}">{{ e.date_text }}</time>
         <span class="cal-mark{% if e.stage %} st-{{ e.stage.value }}{% endif %}" aria-hidden="true"></span>
@@ -211,7 +218,7 @@
           {% if e.quote %}
             <details class="cal-more cal-quote"><summary>Ce spune directiva{% if e.quote_ref %} ({{ e.quote_ref }}){% endif %}</summary>
               <blockquote lang="ro">„{{ e.quote }}”</blockquote>
-              <p class="src-line">{% if e.quote_src %}<a href="{{ e.quote_src.url }}">{{ e.quote_src.label }}</a>, preluat la <time datetime="{{ e.quote_src.retrieved.isoformat() }}">{{ e.quote_src.retrieved | date_short }}</time>{% else %}<a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a>, preluat din Cellar{% endif %}</p>
+              <p class="src-line">{% if e.quote_src %}<a href="{{ e.quote_src.url }}">{{ e.quote_src.label }}</a><span data-volatil>, preluat la <time datetime="{{ e.quote_src.retrieved.isoformat() }}">{{ e.quote_src.retrieved | date_short }}</time></span>{% else %}<a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a>, preluat din Cellar{% endif %}</p>
             </details>
           {% elif e.kind in ("deadline", "td") %}
             <p class="cal-meta">Fraza care stabilește această dată nu a fost găsită în textul românesc; data este cea înregistrată de <a href="{{ e.record.url }}">EUR-Lex</a>.</p>
@@ -229,6 +236,7 @@
       </li>
     {% endfor %}
   </ol>
+  {% if today_at.n is not none %}<p class="cal-anchor" hidden>Azi, după evenimentul {{ today_at.n }}</p>{% endif %}
   {% if closed_cases %}
   <div class="closed-cases">
     <h3>{% if closed_cases | length == 1 %}Altă procedură, închisă{% else %}Alte proceduri, închise{% endif %}</h3>
@@ -249,7 +257,7 @@
     {% endfor %}
   </div>
   {% endif %}
-  <p class="src-line">Surse: {{ src_links(d.sources[1:]) }} (datele directivei) · {{ src_links(ro.sources) }}. Preluate la {{ r.retrieved | date_short }}.</p>
+  <p class="src-line">Surse: {{ src_links(d.sources[1:]) }} (datele directivei) · {{ src_links(ro.sources) }}.<span data-volatil> Preluate la {{ r.retrieved | date_short }}.</span></p>
 </section>
 
 
@@ -307,8 +315,8 @@
             {% for c, dec in ro_court %}{% set wd = withdrawal(c, dec) %}
               <li>Cauza {{ dec.court_case }} (Comisia a decis sesizarea Curții la {{ dec.date | date_short }}, procedura Comisiei {{ c.number }}):
                 {% if dec.court_ruling %}încheiată prin {% if dec.court_ruling.kind == "judgment" %}hotărârea{% else %}decizia{% endif %} din {{ dec.court_ruling.date | date_short }}{% if dec.court_ruling.outcome_ro %} ({{ dec.court_ruling.outcome_ro }}){% endif %}
-                {% elif wd %}{{ withdrawn(wd) }}; nicio ordonanță publicată în EUR-Lex la {{ r.retrieved | date_short }}
-                {% else %}nicio hotărâre sau ordonanță publicată în EUR-Lex la {{ r.retrieved | date_short }}{% endif %}.</li>
+                {% elif wd %}{{ withdrawn(wd) }}; nicio ordonanță publicată în EUR-Lex<span data-volatil> la {{ r.retrieved | date_short }}</span>
+                {% else %}nicio hotărâre sau ordonanță publicată în EUR-Lex<span data-volatil> la {{ r.retrieved | date_short }}</span>{% endif %}.</li>
             {% endfor %}
           </ul>
           {% if ro_open_after_ruling %}<p class="src-line">{% for c in ro_open_after_ruling %}Procedura Comisiei {{ c.number }} figurează în continuare ca deschisă în registrul Comisiei, deși cauzele ei la Curte s-au încheiat. {% endfor %}</p>{% endif %}
@@ -335,7 +343,7 @@
               <div class="mae-claim">
                 <p><span class="mae-who">MAE raportează, situația la {{ m.edition | date_ro }}:</span> „{{ m.claim }}”{% if m.note_ro %} — „{{ m.note_ro }}”{% endif %}</p>
                 {% if m.auto %}<p class="mae-auto"><strong>{{ mae_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></p>{% endif %}
-                <p class="src-line"><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a>, rândul {{ m.row }}, preluat la {{ m.sources[0].retrieved | date_short }}.</p>
+                <p class="src-line"><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a>, rândul {{ m.row }}<span data-volatil>, preluat la {{ m.sources[0].retrieved | date_short }}</span>.</p>
                 {% if m.edition < m.latest_edition %}<p class="src-line">Cauza nu mai figurează în edițiile MAE ulterioare luate în calcul pe site (cea mai recentă: {{ m.latest_edition | date_ro }}).</p>
                 {% if m.absence_auto %}<p class="mae-auto"><strong>{{ mae_absence_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></p>{% endif %}{% endif %}
                 {% if m.decided_after %}<p class="src-line">{% if c.decisions[-1].stage == "case_closed" %}Comisia a clasat cauza după data raportului.{% else %}Comisia a luat o decizie în această procedură după data raportului.{% endif %}</p>{% endif %}
@@ -390,7 +398,7 @@
             <li><span class="muted">{{ a.journal_date | date_short }}</span> {{ a.title }}
               <span class="journal">Monitorul Oficial al României nr. {{ a.journal_number }} · {% if a.notified %}EUR-Lex listează, pentru această directivă, o măsură notificată publicată în același număr al Monitorului Oficial{% else %}EUR-Lex nu listează, pentru această directivă, o măsură notificată publicată în acest număr al Monitorului Oficial{% endif %}</span>
               <blockquote class="act-quote">„{{ a.quote }}”</blockquote>
-              <p class="src-line">{% if a.inserted %}Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el. {% endif %}<a href="{{ a.sources[0].url }}">Portalul legislativ</a>, preluat la {{ a.sources[0].retrieved | date_short }}</p>
+              <p class="src-line">{% if a.inserted %}Fraza este a altui act: actul o introduce în textul aceluia sau o reproduce din el. {% endif %}<a href="{{ a.sources[0].url }}">Portalul legislativ</a><span data-volatil>, preluat la {{ a.sources[0].retrieved | date_short }}</span></p>
             </li>
             {% endfor %}
           </ul>
@@ -398,7 +406,7 @@
           <p class="note">Ce spune un act despre el însuși nu arată dacă legislația României respectă integral și corect directiva; stadiul de mai sus vine numai din registrul Comisiei. Textul oficial este cel publicat în Monitorul Oficial.</p>
         </div>
         {% endif %}
-        <p class="src-line">Surse: {{ src_links(s.sources) }} (preluate la {{ s.sources[0].retrieved | date_short }})</p>
+        <p class="src-line">Surse: {{ src_links(s.sources) }} <span data-volatil>(preluate la {{ s.sources[0].retrieved | date_short }})</span></p>
       </article>
       {% endfor %}
     </div>
@@ -461,7 +469,7 @@
   <p class="prose">În temeiul acestei directive, Comisia Europeană a adoptat {{ delegated | length | cate("regulament delegat", "regulamente delegate") }}{% if delegated | length == 1 %}, act care completează directiva sau îi modifică elemente neesențiale (de exemplu praguri sau anexe), ori care modifică sau rectifică un alt astfel de regulament{% else %}: acte care completează directiva sau îi modifică elemente neesențiale (de exemplu praguri sau anexe), ori care modifică sau rectifică alte astfel de regulamente{% endif %}. Un regulament se aplică direct în fiecare stat, fără transpunere, așa că nu schimbă stadiul statelor de mai sus.
   {%- if delegated_open %} {% if delegated_open == 1 %}Unul are{% else %}{{ delegated_open }} au{% endif %} cel puțin o procedură deschisă a Comisiei împotriva unui stat membru; procedurile sunt arătate sub regulament.
   {%- elif delegated_any_case %} Procedurile Comisiei pentru ele sunt arătate sub regulament.
-  {%- elif delegated_scanned %} Registrul Comisiei nu avea nicio procedură deschisă pentru {% if delegated | length == 1 %}el{% else %}vreunul dintre ele{% endif %} la {% if delegated_scanned[0] == delegated_scanned[1] %}{{ delegated_scanned[0] | date_ro }}{% else %}verificările din {{ delegated_scanned[0] | date_ro }} – {{ delegated_scanned[1] | date_ro }}{% endif %} (legătura „registrul Comisiei” de la {% if delegated | length == 1 %}regulament{% else %}fiecare regulament{% endif %}).{% endif %}</p>
+  {%- elif delegated_scanned %} Registrul Comisiei nu avea nicio procedură deschisă pentru {% if delegated | length == 1 %}el{% else %}vreunul dintre ele{% endif %}<span data-volatil> la {% if delegated_scanned[0] == delegated_scanned[1] %}{{ delegated_scanned[0] | date_ro }}{% else %}verificările din {{ delegated_scanned[0] | date_ro }} – {{ delegated_scanned[1] | date_ro }}{% endif %}</span> (legătura „registrul Comisiei” de la {% if delegated | length == 1 %}regulament{% else %}fiecare regulament{% endif %}).{% endif %}</p>
   {% set listed = delegated | length > 5 and not delegated_any_case %}
   {% if listed %}<details><summary>Lista regulamentelor delegate</summary>{% endif %}
   <ul class="measures">
@@ -480,7 +488,7 @@
     {% endfor %}
   </ul>
   {% if listed %}</details>{% endif %}
-  <p class="src-line">Surse, la fiecare regulament: textul și temeiul juridic în EUR-Lex (preluate din Cellar), procedurile în registrul Comisiei Europene. Preluate la {{ r.retrieved | date_short }}; datele intrării în vigoare și ale sfârșitului valabilității sunt cele din EUR-Lex.</p>
+  <p class="src-line">Surse, la fiecare regulament: textul și temeiul juridic în EUR-Lex (preluate din Cellar), procedurile în registrul Comisiei Europene. <span data-volatil>Preluate la {{ r.retrieved | date_short }};</span> datele intrării în vigoare și ale sfârșitului valabilității sunt cele din EUR-Lex.</p>
 </section>
 {% endif %}
 
@@ -506,15 +514,15 @@
 <section aria-labelledby="about-h">
   <h2 id="about-h">Surse și documente</h2>
   <ul class="evidence">
-    <li><a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a><small>{{ d | official_number }} · textul oficial în română{% if d.title_in_english %} nu există; EUR-Lex îl are în engleză{% endif %} · preluat la {{ d.sources[0].retrieved | date_ro }}.</small></li>
-    {% for s in (d.summary.sources if d.summary else []) if "/LSU/" in s.url | string %}<li><a href="{{ s.url }}">Sinteza oficială pe EUR-Lex</a><small>Sursa rezumatului de mai sus · preluată la {{ s.retrieved | date_ro }}.</small></li>{% endfor %}
+    <li><a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a><small>{{ d | official_number }} · textul oficial în română{% if d.title_in_english %} nu există; EUR-Lex îl are în engleză{% endif %}<span data-volatil> · preluat la {{ d.sources[0].retrieved | date_ro }}</span>.</small></li>
+    {% for s in (d.summary.sources if d.summary else []) if "/LSU/" in s.url | string %}<li><a href="{{ s.url }}">Sinteza oficială pe EUR-Lex</a><small>Sursa rezumatului de mai sus<span data-volatil> · preluată la {{ s.retrieved | date_ro }}</span>.</small></li>{% endfor %}
     {% if d.acronym %}<li><a href="{{ d.acronym.sources[0].url }}">{{ d.acronym.sources[0].label }}</a><small>Sursa acronimului {{ d.acronym.text }} · verificată la {{ d.acronym.checked | date_ro }}.</small></li>{% endif %}
-    <li><a href="{{ ro.sources[0].url }}">Acte naționale notificate, pe EUR-Lex</a><small>România: {{ ro.measures | length | cate("înregistrare", "înregistrări") }}{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %}, {{ na | cate("act distinct", "acte distincte") }}{% endif %} · preluat la {{ ro.sources[0].retrieved | date_ro }}.</small></li>
-    <li><a href="{{ ro.sources[1].url }}">Deciziile Comisiei pentru această directivă</a><small>Registrul Comisiei Europene, căutare după temeiul juridic · preluat la {{ ro.sources[1].retrieved | date_ro }}.</small></li>
-    {% if ro_lead %}<li><a href="{{ ro_lead_url }}">Fișa cauzei {{ ro_lead.number }}</a><small>Procedura care dă stadiul României · preluată la {{ ro.sources[1].retrieved | date_ro }}.</small></li>{% endif %}
-    {% for c in ro.cases %}{% for dec in c.decisions if dec.court_ruling %}<li><a href="{{ dec.court_ruling.sources[0].url }}">{% if dec.court_ruling.kind == "judgment" %}Hotărârea{% else %}Ordonanța{% endif %} Curții de Justiție, cauza {{ dec.court_case }}</a><small>{{ dec.court_ruling.date | date_ro }}{% if dec.court_ruling.outcome_ro %}: {{ dec.court_ruling.outcome_ro }}{% endif %} · procedura {{ c.number }} · preluată la {{ dec.court_ruling.sources[0].retrieved | date_ro }}.</small></li>{% endfor %}{% endfor %}
-    {% for m in mae_reports %}<li><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a><small>Raportarea MAE, situația la {{ m.edition | date_ro }}; citată sub procedurile României · preluată la {{ m.sources[0].retrieved | date_ro }}.{% if m.auto %} <span class="mae-auto"><strong>{{ mae_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></span>{% endif %}</small></li>{% endfor %}
-    {% if ro.national_acts %}<li><a href="#acte-mo">Actele din Monitorul Oficial care spun că transpun directiva</a><small>Portalul legislativ al Ministerului Justiției, în dosarul României · preluat la {{ ro.national_acts | map(attribute="sources") | map("first") | map(attribute="retrieved") | max | date_ro }}.</small></li>{% endif %}
+    <li><a href="{{ ro.sources[0].url }}">Acte naționale notificate, pe EUR-Lex</a><small>România: {{ ro.measures | length | cate("înregistrare", "înregistrări") }}{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %}, {{ na | cate("act distinct", "acte distincte") }}{% endif %}<span data-volatil> · preluat la {{ ro.sources[0].retrieved | date_ro }}</span>.</small></li>
+    <li><a href="{{ ro.sources[1].url }}">Deciziile Comisiei pentru această directivă</a><small>Registrul Comisiei Europene, căutare după temeiul juridic<span data-volatil> · preluat la {{ ro.sources[1].retrieved | date_ro }}</span>.</small></li>
+    {% if ro_lead %}<li><a href="{{ ro_lead_url }}">Fișa cauzei {{ ro_lead.number }}</a><small>Procedura care dă stadiul României<span data-volatil> · preluată la {{ ro.sources[1].retrieved | date_ro }}</span>.</small></li>{% endif %}
+    {% for c in ro.cases %}{% for dec in c.decisions if dec.court_ruling %}<li><a href="{{ dec.court_ruling.sources[0].url }}">{% if dec.court_ruling.kind == "judgment" %}Hotărârea{% else %}Ordonanța{% endif %} Curții de Justiție, cauza {{ dec.court_case }}</a><small>{{ dec.court_ruling.date | date_ro }}{% if dec.court_ruling.outcome_ro %}: {{ dec.court_ruling.outcome_ro }}{% endif %} · procedura {{ c.number }}<span data-volatil> · preluată la {{ dec.court_ruling.sources[0].retrieved | date_ro }}</span>.</small></li>{% endfor %}{% endfor %}
+    {% for m in mae_reports %}<li><a href="{{ m.sources[0].url }}">{{ m.sources[0].label }}</a><small>Raportarea MAE, situația la {{ m.edition | date_ro }}; citată sub procedurile României<span data-volatil> · preluată la {{ m.sources[0].retrieved | date_ro }}</span>.{% if m.auto %} <span class="mae-auto"><strong>{{ mae_auto_text }}</strong> <a href="{{ root }}metodologie/#mae-verificare">Cum verificăm citirea</a></span>{% endif %}</small></li>{% endfor %}
+    {% if ro.national_acts %}<li><a href="#acte-mo">Actele din Monitorul Oficial care spun că transpun directiva</a><small>Portalul legislativ al Ministerului Justiției, în dosarul României<span data-volatil> · preluat la {{ ro.national_acts | map(attribute="sources") | map("first") | map(attribute="retrieved") | max | date_ro }}</span>.</small></li>{% endif %}
   </ul>
   <h3 class="about-sub">Despre date</h3>
   <p class="about-links"><a href="#tabel-state">Tabel pe state</a> · Date deschise (CC BY 4.0): <a href="{{ root }}date/{{ d.celex }}.csv">CSV</a> · <a href="{{ root }}date/{{ d.celex }}.json">JSON</a></p>
@@ -548,7 +556,7 @@
       <summary>Toate sursele</summary>
       <ol class="sources">
         {% for s in all_sources %}
-          <li><a href="{{ s.url }}">{{ s.label }}</a> <span class="muted">preluat la {{ s.retrieved | date_short }}</span></li>
+          <li><a href="{{ s.url }}">{{ s.label }}</a> <span class="muted" data-volatil>preluat la {{ s.retrieved | date_short }}</span></li>
         {% endfor %}
       </ol>
     </details>

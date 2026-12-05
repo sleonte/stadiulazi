@@ -6,7 +6,7 @@
 {% block wrap_class %}doc press{% endblock %}
 {% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
 
-{% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
+{% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
 {% macro copy(text, of, label="Copiază") %}<button type="button" class="btn" data-text="{{ text }}" aria-describedby="{{ of }}" hidden>{{ label }}</button>{% endmacro %}
 
 {% block content %}
@@ -15,7 +15,7 @@
     <h1>Pentru presă</h1>
     <p class="lead">Cifrele de pe site, în propoziții de citat, fiecare cu sursa oficială, ziua în care am preluat-o și pagina care o arată pe larg. Registrele se schimbă: verifică în sursă înainte de publicare.</p>
   </div>
-  <p class="as-of"><span class="kicker">Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
 </section>
 <p class="stamp press-stamp"><span>{% if has_court %}EUR-Lex, registrul Comisiei Europene și Curtea de Justiție a UE{% else %}EUR-Lex și registrul Comisiei Europene{% endif %}</span><span>CC BY 4.0</span></p>
 <nav aria-label="Cuprins">
@@ -30,13 +30,13 @@
 <div class="press-layout">
 <section class="press-facts" aria-labelledby="cifre">
   <h2 id="cifre">Cifre de citat</h2>
-  <p class="press-note">Aceleași cifre ca pe paginile site-ului, la {{ retrieved | date_ro }}.<span id="copy-hint" hidden> Butonul copiază propoziția împreună cu sursa, ziua preluării și adresele surselor.</span></p>
+  <p class="press-note">Aceleași cifre ca pe paginile site-ului, la <span data-volatil>{{ retrieved | date_ro }}</span>.<span id="copy-hint" hidden> Butonul copiază propoziția împreună cu sursa, ziua preluării și adresele surselor.</span></p>
   {% for group, items in groups %}
   <h3 class="kicker press-group">{{ group }}</h3>
   <ul class="facts">
     {% for f in items %}
     <li>
-      <p class="fact" id="{{ f.id }}">{{ f.text }}</p>
+      <p class="fact" id="{{ f.id }}">{{ f.text | volatile_in(*f.volatile) }}</p>
       <div class="fact-actions">{{ copy(f.to_copy, f.id, "Copiază cu sursa") }}<a href="{{ root }}{{ f.page[1] }}">{{ f.page[0] }}</a></div>
       <p class="src-line">{{ "Surse" if f.sources | length > 1 else "Sursa" }}: {{ src(f.sources) }}</p>
     </li>
@@ -57,7 +57,7 @@
     <li><a href="{{ root }}registru/">Fișierul fiecărei directive</a> <span>de pe pagina ei: CSV și JSON, cu sursele fiecărui stadiu.</span></li>
     <li><a href="{{ root }}infografice/">Infografice</a> <span>imagini de distribuit (PNG), cu sursa scrisă pe ele; fiecare pagină de directivă are și cardul ei.</span></li>
   </ul>
-  <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} · {% endif %}{% endfor %}. Toate datele deschise: CC BY 4.0.</p>
+  <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}. Toate datele deschise: CC BY 4.0.</p>
 </aside>
 </div>
 
@@ -65,9 +65,9 @@
   <h2 id="rezumat">Rezumat de copiat</h2>
   <p>{{ brief | length | cate("propoziție", "propoziții") }} dintre cele de mai sus, cu data și sursele, de lipit într-un articol sau într-un mesaj.</p>
   <div class="sheet brief">
-    <p class="brief-head" id="rezumat-titlu">România și legile Uniunii Europene, la {{ retrieved | date_ro }}</p>
+    <p class="brief-head" id="rezumat-titlu">România și legile Uniunii Europene, la <span data-volatil>{{ retrieved | date_ro }}</span></p>
     <ul>
-      {% for f in brief %}<li>{{ f.text }}</li>
+      {% for f in brief %}<li>{{ f.text | volatile_in(*f.volatile) }}</li>
       {% endfor %}
     </ul>
     <p class="src-line">Surse: {{ src(brief_sources) }}. Stadiul procedurilor, nu un verdict juridic.</p>
@@ -78,7 +78,7 @@
 <section aria-labelledby="citare">
   <h2 id="citare">Cum citezi</h2>
   <ul class="method">
-    <li><strong>Sursa și ziua.</strong> Numește sursa primară și ziua preluării: „după registrul Comisiei Europene și EUR-Lex, date preluate la {{ retrieved | date_ro }} ({{ site_name }}, {{ "" | site_address }})”. O cifră este adevărată pentru ziua ei: registrul se schimbă cu fiecare decizie nouă a Comisiei.</li>
+    <li><strong>Sursa și ziua.</strong> Numește sursa primară și ziua preluării: „după registrul Comisiei Europene și EUR-Lex, date preluate la <span data-volatil>{{ retrieved | date_ro }}</span> ({{ site_name }}, {{ "" | site_address }})”. O cifră este adevărată pentru ziua ei: registrul se schimbă cu fiecare decizie nouă a Comisiei.</li>
     <li><strong>Legătura.</strong> Online, trimite la pagina directivei{% if has_state %} sau la <a href="{{ root }}proceduri/">Proceduri</a>{% endif %}: acolo sunt sursa fiecărui stadiu și ziua preluării.</li>
     <li><strong>Stadiu, nu verdict.</strong> Site-ul arată stadiul procedurii Comisiei, nu spune dacă o lege europeană este respectată. „{{ labels["due_no_action"] }}” și „{{ labels["case_closed"] }}” înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</li>
     <li><strong>Comparații între state.</strong> Compară procedurile deschise în aceeași zi, nu numărul total de proceduri: statele au aderat în ani diferiți. Site-ul nu face clasamente; lângă cifra României scrie câte state au mai multe și câte au mai puține.</li>
