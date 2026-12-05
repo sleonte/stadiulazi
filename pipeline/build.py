@@ -664,7 +664,7 @@ def directive_data(rows: list[dict], retrieved: date, names: dict[str, str], are
         "areas": {code: areas.get(code, code) for code in sorted({a for r in rows for a in r["areas"]})},
         "directives": [
             {
-                "c": r["celex"], "n": r["number"], "s": r["name"], "d": r["deadline"].isoformat() if r["deadline"] else None,
+                "c": r["celex"], "n": r["official"], "s": r["name"], "d": r["deadline"].isoformat() if r["deadline"] else None,
                 "a": r["areas"], "r": r["tracked_reason"],
                 "st": "".join(STAGE_LETTER[s.stage] for s in r["cells"]),
                 "k": "".join(KIND_LETTER[s.stage_kind] for s in r["cells"]),
@@ -782,19 +782,52 @@ def compare_chart(states: list[dict]) -> dict:
 # Fiecare cifră vine din dispozitivul unei hotărâri (court.parse_sanctions) sau din
 # content/sanctiuni.yaml, cu sursa ei; aici nu se înmulțește nimic.
 
-OFFICIAL_NUMBER = re.compile(r"^Directiva\s+(?:\(UE\)\s+)?\d{2,4}/\d+(?:/(?:CEE|CE|UE|Euratom))?")
+OFFICIAL_NUMBER = re.compile(
+    r"^Directiva(?: delegată| de punere în aplicare)?\s+(?:\((?:UE|UE, Euratom)\)\s+)?\d{2,4}/\d+(?:/(?:CEE|CE|UE|Euratom))?")
+# Directivele fără versiune românească (abrogate înainte de 2007) au titlul în engleză: „Council Directive 75/442/EEC”.
+EN_SUFFIX = {"EEC": "CEE", "EC": "CE", "EU": "UE", "Euratom": "Euratom"}
+# Directivele dinainte de 1993 al căror titlu românesc din Cellar nu are numărul („Directiva Consiliului din 21 mai
+# 1991 …”), cu sufixul verificat în titlul lor oficial din EUR-Lex („91/271/EEC”), la 5 decembrie 2026. Sufixul nu se
+# deduce din an (o directivă Euratom din aceeași perioadă are /Euratom): una nouă rămâne cu numărul neutru până
+# când e verificată și adăugată aici.
+VERIFIED_CEE = {"31977L0249", "31985L0337", "31989L0665", "31991L0271", "31991L0628", "31991L0676", "31991L0689"}
 
 
 def official_number(d) -> str:
-    """'Directiva 1999/31/CE', '(UE) 2015/849', '91/271/CEE': din titlul oficial, altfel după perioadă."""
-    m = OFFICIAL_NUMBER.match(d.title_ro.replace("\u00a0", " "))
+    """Numărul directivei în forma oficială românească, cea din Jurnalul Oficial, din legislația română și din
+    căutările oamenilor: „Directiva 92/43/CEE”, „Directiva 2004/38/CE”, „Directiva (UE) 2022/2555”, „Directiva
+    delegată (UE) 2023/1437”. Numai forme atestate: din titlul oficial românesc; din titlul englezesc, cu sufixul în
+    română (EEC devine CEE), când doar acela există; pentru o directivă veche al cărei titlu românesc nu are numărul,
+    sufixul verificat în VERIFIED_CEE. Altfel numărul neutru („Directiva 2009/103”), fără sufix ghicit."""
+    title = d.title_ro.replace("\u00a0", " ")
+    m = OFFICIAL_NUMBER.match(title)
     if m:
         return m.group(0)
     year = int(d.celex[1:5])
-    if year >= 2015:
-        return f"Directiva (UE) {d.number}"
-    number = d.number if year >= 1999 else d.number[2:]  # 91/271, nu 1991/271
-    return f"Directiva {number}/{'UE' if year >= 2010 else 'CE' if year >= 1993 else 'CEE'}"
+    own = d.number[2:] if year < 1999 else d.number  # numărul actului însuși, cum îl scrie titlul: 75/442, 2004/38
+    if d.title_in_english:
+        # numai citarea propriului număr, la începutul titlului („Council Directive 75/442/EEC of …”), nu a actului
+        # modificat („… amending Directive 2000/53/EC”)
+        en = re.match(rf"^(?:\w+ )*?Directive\s+{re.escape(own)}/(EEC|EC|EU|Euratom)\b", title)
+        if en:
+            return f"Directiva {own}/{EN_SUFFIX[en.group(1)]}"
+    elif d.celex in VERIFIED_CEE:
+        return f"Directiva {own}/CEE"  # 91/271/CEE, nu 1991/271
+    return f"Directiva {d.number}"
+
+
+def genitive_lower(official: str) -> str:
+    """„Directiva 92/43/CEE” -> „directivei 92/43/CEE”, „Directiva delegată (UE) 2023/1437” -> „directivei delegate
+    (UE) 2023/1437”: forma oficială după un substantiv („Pagina …”)."""
+    out = official.replace("Directiva delegată", "directivei delegate", 1)
+    out = out.replace("Directiva de punere în aplicare", "directivei de punere în aplicare", 1)
+    return out.replace("Directiva", "directivei", 1)
+
+
+def official_short(d) -> str:
+    """Forma oficială fără cuvântul „Directiva”, pentru textele care îl scriu deja: „92/43/CEE”, „(UE) 2022/2555”,
+    „delegată (UE) 2023/1437” (deci „Directiva {official_short}” reface forma întreagă)."""
+    return official_number(d).removeprefix("Directiva ")
 
 
 def _decision_pill(dec) -> str:
@@ -1179,7 +1212,7 @@ def card_context(report: DirectiveReport) -> dict:
         by_stage.setdefault(s.stage, []).append(s)
     d, peers = report.directive, len(by_stage[ro.stage]) - 1
     height = card_title_budget(
-        2, f"Directiva {d.number} · " + (f"termen {date_ro(d.main_deadline)}" if d.main_deadline else "fără dată de transpunere în EUR-Lex"),
+        2, f"{official_number(d)} · " + (f"termen {date_ro(d.main_deadline)}" if d.main_deadline else "fără dată de transpunere în EUR-Lex"),
         f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
     return {
         "w": 1200, "h": 630, "retrieved": report.retrieved, "d": d, "ro": ro,
@@ -1236,7 +1269,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
             ref = note_ref(note)
             src = (note.sources[1] if note.quote and len(note.sources) > 1 else note.sources[0]) if note else (
                 d.sources[1] if len(d.sources) > 1 else d.sources[0])
-            example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "act": act.title,
+            example = {"name": d.short_name_ro, "celex": d.celex, "number": d.number, "official": official_short(d), "act": act.title,
                        "journal": journal_ref(act), "measures_url": nim_url(d.celex),
                        "published": min(dates), "deadline": d.main_deadline, "deadline_ref": ref,
                        "deadline_source": src, "days": late}
@@ -1396,7 +1429,7 @@ def home_decisions(reports: list[DirectiveReport], until: date) -> list[dict]:
                     seen.add(key)
                     case_url = PUBLIC_CASE.format(number=c.number)
                     out.append({
-                        "date": dec.date, "celex": d.celex, "number": d.number, "name": d.short_name_ro,
+                        "date": dec.date, "celex": d.celex, "number": d.number, "official": official_short(d), "name": d.short_name_ro,
                         "stage": dec.label_ro, "case": c.number, "kind_ro": c.kind_ro,
                         "summary": first_sentence(d.summary.text) if d.summary else "",
                         "summary_auto": bool(d.summary and d.summary.reviewed == "auto"),
@@ -1436,7 +1469,7 @@ def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: da
         if other:
             source, label = str(other[0].url), "Textul care stabilește data, pe EUR-Lex"
         out.append({
-            "date": r["deadline"], "celex": r["celex"], "number": r["number"], "name": r["name"],
+            "date": r["deadline"], "celex": r["celex"], "number": r["number"], "official": r["official"], "name": r["name"],
             "topic": r["area_names"][0] if r["area_names"] else "", "relative": r["relative"],
             "summary": first_sentence(s.text) if s else "", "summary_auto": bool(s and s.reviewed == "auto"),
             "summary_source": summary_source(s)[0], "summary_source_label": summary_source(s)[1],
@@ -1568,6 +1601,7 @@ def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list
         rows.append({
             "celex": d.celex,
             "number": d.number,
+            "official": official_short(d),
             "name": d.short_name_ro,
             "title": d.title_ro,
             "english": d.title_in_english,
@@ -1587,7 +1621,7 @@ def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list
             "compare": compare_with_majority(r),
             "acronym": d.acronym.text if d.acronym else None,
             # Acronimul și forma lui lipită („NIS 2” și „NIS2”), ca oricare să găsească directiva.
-            "search": _fold(" ".join([d.short_name_ro, d.number, d.celex, d.title_ro, *(areas.get(a, "") for a in d.areas),
+            "search": _fold(" ".join([d.short_name_ro, d.number, official_number(d), d.celex, d.title_ro, *(areas.get(a, "") for a in d.areas),
                                       *((d.acronym.text, re.sub(r"[\s-]", "", d.acronym.text)) if d.acronym else ())])),
         })
     rows.sort(key=lambda x: (x["deadline"] or date.min, x["celex"]))  # cele fără termen primele
@@ -1674,6 +1708,13 @@ def _env() -> Environment:
     env.globals["checks"] = check_schedule()
     env.filters["site_address"] = site_address
     env.filters["directive_title"] = directive_title
+    env.filters["regulation_title"] = regulation_title
+    env.filters["official_number"] = official_number
+    env.filters["official_short"] = official_short
+    env.filters["genitive_lower"] = genitive_lower
+    env.filters["regulation_number"] = regulation_number
+    env.filters["directive_description"] = directive_description
+    env.filters["regulation_description"] = regulation_description
     env.filters["ld_json"] = ld_json
     return env
 
@@ -1682,13 +1723,90 @@ TITLE_MAX = 60  # caracterele dinaintea „ – Stadiu la zi” din <title>; Goo
 
 
 def directive_title(d) -> str:
-    """<title>-ul fișei unei directive, fără numele site-ului (decizia de design din 2026-12-02): numărul întâi,
-    apoi acronimul verificat sau numele scurt, și România; cu numele scurt prea lung, fără el."""
-    if d.acronym:
-        return f"Directiva {d.number} ({d.acronym.text}) – transpunere în România"
-    title = f"Directiva {d.number} în România – {d.short_name_ro}"
+    """<title>-ul fișei unei directive, fără numele site-ului (decizia de design din 2026-12-02): numărul în forma
+    oficială întâi (official_number), apoi acronimul verificat sau numele scurt, și România; ce nu încape în
+    TITLE_MAX cade, în ordinea: numele scurt, „transpunere”, „în România”, acronimul."""
+    number = official_number(d)
+    named = f"{number} ({d.acronym.text})" if d.acronym else number
+    options = [f"{named} – transpunere în România", f"{named} în România", named, number]
     # numele scurt al unei directive fără versiune românească vine din titlul englezesc
-    return title if len(title) <= TITLE_MAX and not d.title_in_english else f"Directiva {d.number} – transpunere în România"
+    if not d.acronym and not d.title_in_english:
+        options.insert(0, f"{number} în România – {d.short_name_ro}")
+    return next((t for t in options if len(t) <= TITLE_MAX), options[-1])
+
+
+REG_TITLE_MAX = 75  # regulamentele nu au nume scurte scrise de mână: numărul și începutul subiectului
+EN_REGULATION = (("Regulation No", "Regulamentul nr."), ("(EEC)", "(CEE)"), ("(EAEC)", "(CEEA)"))
+
+
+def regulation_number(g) -> str:
+    """Numărul oficial al regulamentului, în română: cel din titlu (Regulation.official_ro); pentru un regulament
+    fără versiune românească („Regulation No 31 (EEC), 11 (EAEC)”), cu termenii din citarea românească a
+    Jurnalului Oficial („Regulamentul nr. 31 (CEE), 11 (CEEA)”)."""
+    out = g.official_ro.replace("Regulamentul de Punere în Aplicare", "Regulamentul de punere în aplicare")
+    for en, ro in EN_REGULATION:
+        out = out.replace(en, ro)
+    return out
+
+
+def shorten(text: str, room: int) -> str:
+    """Textul întreg dacă încape în `room` caractere, altfel tăiat la ultimul cuvânt întreg, cu „…”."""
+    if len(text) <= room:
+        return text
+    return text[:room - 1].rsplit(" ", 1)[0].rstrip(" ,;:–-") + "…"
+
+
+def regulation_title(g) -> str:
+    """<title>-ul fișei unui regulament, fără numele site-ului: numărul oficial, apoi subiectul (numele scurt, tăiat
+    dacă nu încape în REG_TITLE_MAX); fără subiect pentru un regulament cu titlul numai în engleză."""
+    number = regulation_number(g)
+    if g.title_in_english:
+        return number
+    return f"{number} – {shorten(g.short_name_ro, REG_TITLE_MAX - len(number) - 3)}"
+
+
+DESCRIPTION_MAX = 160  # <meta name="description">: Google arată în jur de 155 de caractere
+SUBJECT_MIN = 20  # sub atâtea caractere libere, descrierea rămâne fără subiect, nu cu un cuvânt tăiat
+
+
+def _sentence(text: str, room: int) -> str:
+    """Numele scurt ca frază în `room` caractere: cu punct la sfârșit, afară de cazul în care a fost tăiat („…”)."""
+    if room < SUBJECT_MIN:
+        return ""
+    out = shorten(text.rstrip("."), room - 1)
+    return out if out.endswith("…") else out + "."
+
+
+def directive_description(report: DirectiveReport) -> str:
+    """Descrierea scurtă a fișei (meta description, og:description): actul și un fapt verificabil de pe pagină,
+    stadiul României așa cum îl arată fișa, după registrul Comisiei. Rezumatul întreg rămâne în JSON-LD."""
+    d = report.directive
+    ro = next(s for s in report.statuses if s.country == "RO")
+    head = official_number(d) + (f" ({d.acronym.text})" if d.acronym else "")
+    # „Termen neîmplinit” vine din termenul înregistrat în EUR-Lex; celelalte stadii, din registrul Comisiei
+    source = "după termenul din EUR-Lex" if ro.stage == Stage.not_due else "după registrul Comisiei"
+    tail = f" Stadiul României: „{ro.stage_label_ro}”, {source}."
+    if len(head) + 1 + len(tail) > DESCRIPTION_MAX:
+        head = official_number(d)  # fără loc nici pentru acronim: numărul și stadiul
+    subject = "" if d.title_in_english else _sentence(d.short_name_ro, DESCRIPTION_MAX - len(head) - len(tail) - 3)
+    return (f"{head} – {subject}" if subject else head + ".") + tail
+
+
+def regulation_description(report: RegulationReport) -> str:
+    """Descrierea scurtă a fișei unui regulament: numărul, subiectul și următorul termen înregistrat în EUR-Lex; fără
+    termen viitor, stadiul României când are o procedură deschisă, altfel cele 27 de state."""
+    g = report.regulation
+    ro = next(s for s in report.statuses if s.country == "RO")
+    upcoming = [t.date for t in g.deadlines if t.date >= report.retrieved]
+    lead = lead_case(ro.cases, None) if ro.stage in OPEN_STAGES else None
+    # ca pe fișă: etapa numai când procedura are decizii în registru, altfel „procedură deschisă”
+    tail = (f" Următorul termen: {date_ro(upcoming[0])}." if upcoming
+            else f" Stadiul României: „{ro.stage_label_ro}”." if lead and lead.decisions
+            else " România: procedură deschisă." if ro.stage in OPEN_STAGES
+            else " Cele 27 de state, cu sursele oficiale.")
+    head = regulation_number(g)
+    subject = "" if g.title_in_english else _sentence(g.short_name_ro, DESCRIPTION_MAX - len(head) - len(tail) - 3)
+    return (f"{head} – {subject}" if subject else head + ".") + tail
 
 
 def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None) -> str:
@@ -1771,7 +1889,7 @@ def state_rows(record: StateRecord) -> list[dict]:
             "last": last, "recent": (record.retrieved - last).days <= RECENT_DAYS, "court": court,
             "dg": c.lead_dg_ro or "", "title": c.title, "pages": x.pages, "decisions": c.decisions,
             "source": x.sources[0],
-            "search": _fold(" ".join([c.number, c.title, c.lead_dg_ro or "", *(f"{p.number} {p.name}" for p in x.pages),
+            "search": _fold(" ".join([c.number, c.title, c.lead_dg_ro or "", *(f"{p.number} {p.official} {p.name}" for p in x.pages),
                                       *(k for k, _ in court)])),
         })
     return rows
@@ -2385,7 +2503,7 @@ def directive_ld(report: DirectiveReport) -> list[dict]:
     d = report.directive
     path = f"directiva/{d.celex}/"
     return [
-        _ld_breadcrumb(("Acasă", ""), ("Registru", "registru/"), (f"Directiva {d.number}", path)),
+        _ld_breadcrumb(("Acasă", ""), ("Registru", "registru/"), (official_number(d), path)),
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii Comisiei, "
                     "măsurile naționale notificate și sursele, în CSV și JSON.",
                     [f"{d.celex}.csv", f"{d.celex}.json"], report.retrieved,
@@ -2397,7 +2515,7 @@ def regulation_ld(report: RegulationReport) -> list[dict]:
     g = report.regulation
     path = f"regulament/{g.celex}/"
     return [
-        _ld_breadcrumb(("Acasă", ""), ("Regulamente", "regulamente/"), (g.official_ro, path)),
+        _ld_breadcrumb(("Acasă", ""), ("Regulamente", "regulamente/"), (regulation_number(g), path)),
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, procedurile Comisiei și măsurile "
                     "naționale notificate, cu sursele, în CSV și JSON.",
                     [f"regulamente/{g.celex}.csv", f"regulamente/{g.celex}.json"], report.retrieved,
@@ -2690,14 +2808,14 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     sheets.append(_sheet(
         "cardul-directivei", "Cardul unei directive",
         "Un exemplu: stadiul României și al celorlalte 26 de state pentru o directivă.",
-        f"La {date_ro(day)}, stadiul României pentru Directiva {d.number} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
+        f"La {date_ro(day)}, stadiul României pentru {official_number(d)} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
         + (f"încă {cate(peers, 'stat era', 'state erau')} în aceeași situație." if peers > 0
            else "niciun alt stat nu era în această situație.")
         + f" {cate(with_open, 'stat', 'state')} din {n_states} {'avea' if with_open == 1 else 'aveau'} o procedură deschisă a Comisiei.",
         both, [*ro.sources, *registers], f"directiva/{d.celex}/infografic.html", 1200, 630,
-        f"Cele 27 de state membre, pentru Directiva {d.number}. Fiecare dintre {_cele(n, 'pagină de directivă', 'pagini de directivă')} "
+        f"Cele 27 de state membre, pentru {official_number(d)}. Fiecare dintre {_cele(n, 'pagină de directivă', 'pagini de directivă')} "
         "are cardul ei, arătat pe pagina directivei.",
-        {"value": d.short_name_ro, "line": f"România · {ro.stage_label_ro}", "source": f"Directiva {d.number}", "tone": "dark"},
+        {"value": d.short_name_ro, "line": f"România · {ro.stage_label_ro}", "source": official_number(d), "tone": "dark"},
         kind="card", d=d, ro=ro, peers=peers, with_open=with_open, n_states=n_states, groups=card["groups"],
         open_cases=[(c.number, PUBLIC_CASE.format(number=c.number)) for c in ro.cases if c.active],
         eurlex=eurlex_text(d.celex)))
@@ -2973,7 +3091,7 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
     upcoming = [t for t in g.deadlines if t.date >= report.retrieved]
     shown = (upcoming or g.deadlines[-CARD_DEADLINES:])[:CARD_DEADLINES]
     peers = len(by_stage[ro.stage]) - 1
-    act = g.official_ro + (f" · următorul termen {date_ro(upcoming[0].date)}" if upcoming else "")
+    act = regulation_number(g) + (f" · următorul termen {date_ro(upcoming[0].date)}" if upcoming else "")
     if ctx["any_status"]:
         height = card_title_budget(2, act, f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
     else:  # textul gros are aici 30px; nota, în cea mai lungă formă a ei

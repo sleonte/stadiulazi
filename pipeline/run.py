@@ -1095,7 +1095,8 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
             pages[case_number].append(page)
     for r in reports:
         d = r.directive
-        here = PageLink(path=f"directiva/{d.celex}/", number=d.number, name=d.short_name_ro, english=d.title_in_english)
+        here = PageLink(path=f"directiva/{d.celex}/", number=d.number, official=build.official_short(d),
+                        name=d.short_name_ro, english=d.title_in_english)
         for s in r.statuses:
             if s.country == STATE:
                 for c in s.cases:

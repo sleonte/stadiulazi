@@ -93,7 +93,7 @@
           </summary>
           <div class="case-body">
             <p class="case-links">
-              {% for p in r.pages %}<a class="case-action" href="{{ root }}{{ p.path }}"><span>Deschide {% if "regulament" in p.path %}regulamentul{% else %}directiva{% endif %} <span{% if p.english %} lang="en"{% endif %}>{{ p.number }}</span></span></a>{% endfor %}
+              {% for p in r.pages %}<a class="case-action" href="{{ root }}{{ p.path }}"><span>Deschide {% if "regulament" in p.path %}regulamentul{% else %}directiva{% endif %} {% if p.official %}<span>{{ p.official }}</span>{% else %}<span{% if p.english %} lang="en"{% endif %}>{{ p.number }}</span>{% endif %}</span></a>{% endfor %}
               <a href="{{ r.source.url }}">Fișa cauzei {{ r.number }} în registrul Comisiei</a>
             </p>
             <p class="reg-title">{% if r.pages %}În registru: {% endif %}<span lang="">{{ r.title }}</span>{% if not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>

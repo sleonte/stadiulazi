@@ -83,7 +83,7 @@ h1 { font-size: 52px; max-width: none; }
   <div class="lbl">
     <p class="sum">{{ sh.lumps | map(attribute="amount_eur") | sum | eur }}</p>
     <p>hotărârea din {{ sh.ruling.date | date_ro }}, cauza {{ sh.court_case }}</p>
-    <p class="why">{{ sh.entry.short_ro }} · Directiva {{ sh.directive.number }}</p>
+    <p class="why">{{ sh.entry.short_ro }} · {{ sh.directive | official_number }}</p>
     <p class="st"><span class="pill st-{{ sh.stage.value }}">{{ sh.stage_label }}</span>{% if sh.closed %} <span class="when">{{ sh.closed | date_ro }}</span>{% endif %}</p>
   </div>
   <div class="grid">{% for i in range(n) %}<i class="u"></i>{% endfor %}</div>
@@ -111,7 +111,7 @@ h1 { font-size: 52px; max-width: none; }
 
 <div class="lanes" role="img" aria-label="Axe ale timpului, din {{ years[0][0] }} până în {{ retrieved.year }}: drumul fiecărei cauze de la termen la hotărâre">
   {% for lane in lanes %}
-  <p class="lane-h">{{ lane.sheet.directive.short_name_ro }} · Directiva {{ lane.sheet.directive.number }}</p>
+  <p class="lane-h">{{ lane.sheet.directive.short_name_ro }} · {{ lane.sheet.directive | official_number }}</p>
   <div class="lane">
     {% if lane.run_from is not none %}<span class="ax" style="right: {{ 100 - lane.run_from }}%"></span><span class="ax run" style="left: {{ lane.run_from }}%"></span>{% else %}<span class="ax"></span>{% endif %}
     {% for e in lane.events %}
