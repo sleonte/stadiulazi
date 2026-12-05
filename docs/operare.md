@@ -314,3 +314,17 @@ Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` ver
 față de aceeași sursă; intră numai ce aprobă toți. Gemini 4 Carbon este scos temporar (`enabled = false`), deci
 acum verifică doi: Fable 5.2 și GPT-6.2 Astra. Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
 și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.2 Astra; GPT-6.2 Sol este rezervat designului.
+
+Fiecare raport (rezumate, „Ce înseamnă pentru tine”, „Ce înseamnă pentru România”) are la final secțiunea „Consum”:
+pe agent, cererile (și cele reîncercate sau eșuate), tokenii de intrare, citiți și scriși în cache, de ieșire,
+durata însumată a cererilor și, pentru claude, costul echivalent API (preț de listă, nu o sumă plătită: modelele
+rulează pe abonamente). Pentru asta, `pipeline/summarize.py` cere de la claude `--output-format json` și de la
+`codex exec` `--json`, iar răspunsul îl scoate din plic, respectiv din evenimente; `agenti.toml` rămâne neschimbat,
+iar formatul de ieșire scris acolo pentru claude nu mai are efect în aceste runde. Tabelul are un rând pe agent: o
+cerere oprită la timeout sau fără consum raportat se numără în coloana „Fără consum raportat”, iar sumele cuprind
+numai valorile raportate de celelalte cereri; o valoare pe care nu a raportat-o nicio cerere apare cu „–”, nu cu
+zero. Se măsoară numai comenzile care încep direct cu `claude -p` sau `codex exec`; una învelită (de exemplu `env …
+claude`) rulează cum e scrisă și apare la „Fără consum raportat”; dacă scoate totuși plicul JSON al lui claude sau
+evenimentele codex, cererea e respinsă, nu citită ca verdict; la fel și când răspunsul scos din plic e el însuși un
+eveniment sau un plic al unui CLI. Răspunsul trebuie să fie UTF-8 valid; altfel cererea e eșuată și se reîncearcă.
+`scripts/rezumate_local.sh --check` arată consumul cererilor de probă.

@@ -248,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     if not celexes:
         print("niciun act de făcut")
         return 0
+    summarize.USAGE.reset()
     writer, reviewers = summarize.load_agents(args.agents)
     results, skipped, facts = [], [], {}
     with httpx.Client() as client:
@@ -272,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         "# Runda de rezumate", "# Paragrafele „Ce înseamnă pentru România”", 1)
     rep += "\n\n# Materialul primit de scriitor și recenzenți\n" + "".join(
         f"\n## {r.act.celex}\n\n{summarize.material(r.act, r.source)}\n" for r in results)
+    rep += summarize.USAGE.text(level=1)  # la final, nu sub material
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(rep)  # raportul întâi: o scriere refuzată nu pierde runda
     if args.write and (ok := [r for r in results if r.accepted]):
