@@ -33,6 +33,7 @@ vin dintr-o căutare pe Portalul legislativ pornită manual.
 - **Cum stabilim fiecare stadiu:** [stadiulazi.ro/metodologie/](https://stadiulazi.ro/metodologie/)
 - **Cum se actualizează:** [stadiulazi.ro/cum-se-actualizeaza/](https://stadiulazi.ro/cum-se-actualizeaza/), programul zilnic, sursele și verificările
 - **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/presa/#date](https://stadiulazi.ro/presa/#date)
+- **Confidențialitate:** [stadiulazi.ro/confidentialitate/](https://stadiulazi.ro/confidentialitate/), ce date ajung la noi și ce facem cu ele
 
 Proiectul este în faza de prototip: site-ul este public și se actualizează zilnic, iar ce acoperă și cum arată
 se pot încă schimba.

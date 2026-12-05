@@ -127,6 +127,7 @@
         <a href="{{ root }}metodologie/">Metodologie</a>
         <a href="{{ root }}presa/">Pentru presă</a>
         <a href="{{ root }}date/toate.csv">Date deschise · CSV</a>
+        <a href="{{ root }}confidentialitate/"{% if (active | default("")) == "confidentialitate" %} aria-current="page"{% endif %}>Confidențialitate</a>
       </nav>
     </div>
     {% endblock %}

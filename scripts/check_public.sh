@@ -60,8 +60,18 @@ check() {  # check <descriere> <tipar grep -E> [text permis, scos din fiecare po
 # șiruri întregi, nu o clasă între paranteze drepte: în localizarea C, grep citește o asemenea clasă octet
 # cu octet și prinde și alte litere care se termină cu același octet. Contul `@sleonte` este permis numai ca
 # proprietar la capătul unui rând din .github/CODEOWNERS: se scoate doar el, iar restul rândului se retestează.
+# Numele proprietarului este permis numai ca operator, la începutul rândului „Cine răspunde” din nota de
+# confidențialitate (templates/confidentialitate.html, hotărârea lui din 2026-12-05), în propoziția aprobată, o
+# singură dată în fișier: se scoate doar el, la fel, iar o a doua asemenea propoziție face verificarea să eșueze.
 check "nume personale" $'[Ss]tefan|\xc8\x98tefan|\xc8\x99tefan|\xc5\x9etefan|\xc5\x9ftefan|[Ll]eonte' 'github\.com/sleonte/stadiulazi' \
-  's#^(\.github/CODEOWNERS:[0-9]+:[^#[:space:]][^[:space:]]*[[:space:]]+)@sleonte$#\1#'
+  's#^(\.github/CODEOWNERS:[0-9]+:[^#[:space:]][^[:space:]]*[[:space:]]+)@sleonte$#\1#; s#^(templates/confidentialitate\.html:[0-9]+:[[:space:]]*<p>)Stefan Leonte(, persoană fizică, care face acest site\.)#\1\2#'
+note=0
+for f in "${files[@]}"; do if [ "$f" = templates/confidentialitate.html ]; then note=1; fi; done
+if [ "$note" -eq 1 ] \
+  && [ "$(grep -cE '^[[:space:]]*<p>Stefan Leonte, ' templates/confidentialitate.html)" -gt 1 ]; then
+  echo "EȘEC: nume personale (excepția notei de confidențialitate se aplică unei singure propoziții)" >&2
+  fail=1
+fi
 check "căi locale absolute" '/Users/|/private/tmp|/home/[a-z]'
 check "adrese de e-mail personale" '[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|proton)\.'
 check "trimiteri la fișiere private" '(PLAN|CLAUDE)\.md|research/0|research/raw|design/prima-pagina/prototip|\.impeccable/questions'

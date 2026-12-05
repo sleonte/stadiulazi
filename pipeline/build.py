@@ -2296,6 +2296,9 @@ def build_site(
     (SITE / "cum-se-actualizeaza").mkdir(parents=True, exist_ok=True)
     (SITE / "cum-se-actualizeaza" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("cum-se-actualizeaza.html").render(root="../")))
+    (SITE / "confidentialitate").mkdir(parents=True, exist_ok=True)
+    (SITE / "confidentialitate" / "index.html").write_text(external_links_in_new_tab(
+        env.get_template("confidentialitate.html").render(root="../")))
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
