@@ -264,6 +264,15 @@ def test_main_end_to_end_with_fake_agents(tmp_path, monkeypatch):
     assert personal_round.main(["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline",
                                 "--write", "32026L0001"]) == 0
     assert personal.load(out)["32026L0001"]["text"] == TEXT and "aprobat" in report.read_text()
+    assert "## Consum" in report.read_text() and "| Fable 5.2 | 1 |" in report.read_text()
+
+    def broken(*_):
+        raise ValueError("fișier refuzat")
+    monkeypatch.setattr(personal_round, "write", broken)
+    with pytest.raises(ValueError, match="fișier refuzat"):
+        personal_round.main(["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline",
+                             "--write", "32026L0001"])
+    assert "## Consum" in report.read_text()  # consumul rămâne și când scrierea eșuează
     with pytest.raises(SystemExit):
         personal_round.main(["--data", str(data), "--agents", str(agents), "32026L0001", "--fresh-from", str(tmp_path)])
 

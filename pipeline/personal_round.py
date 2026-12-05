@@ -192,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if missing := [c for c in celexes if c not in acts]:
         ap.error(f"nu sunt acte urmărite: {', '.join(missing)}")
+    summarize.USAGE.reset()
     writer, reviewers = summarize.load_agents(args.agents)
     writer = replace(writer, timeout=args.timeout)
     reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
@@ -233,15 +234,18 @@ def main(argv: list[str] | None = None) -> int:
     retry += [a.celex for a, _ in skipped]
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(rep)  # raportul întâi: o scriere refuzată nu pierde runda
-    if args.write and (refused := write([o for o in outcomes if o.reason is not None or o.result.accepted], today, reviewers)):
-        retry += [r.split(":", 1)[0] for r in refused]
-        with args.report.open("a") as f:
-            f.write("\n\n## Nescrise în content/personal.yaml\n\n" + "\n".join(f"- {r}" for r in refused) + "\n")
-    if retry:
-        with args.report.open("a") as f:
-            f.write("\n\n## De reluat\n\nNeaprobate, cu eroare, neîncercate sau nescrise; runda obișnuită nu le mai reia. "
-                    "După ce rezumatul lor e pe `main` (`--tine` citește rezumatele de acolo): "
-                    f"`scripts/rezumate_local.sh --tine {' '.join(dict.fromkeys(retry))}`\n")
+    try:  # „Consum” rămâne ultima secțiune și dacă scrierea ridică o excepție
+        if args.write and (refused := write([o for o in outcomes if o.reason is not None or o.result.accepted], today, reviewers)):
+            retry += [r.split(":", 1)[0] for r in refused]
+            with args.report.open("a") as f:
+                f.write("\n\n## Nescrise în content/personal.yaml\n\n" + "\n".join(f"- {r}" for r in refused) + "\n")
+        if retry:
+            with args.report.open("a") as f:
+                f.write("\n\n## De reluat\n\nNeaprobate, cu eroare, neîncercate sau nescrise; runda obișnuită nu le mai reia. "
+                        "După ce rezumatul lor e pe `main` (`--tine` citește rezumatele de acolo): "
+                        f"`scripts/rezumate_local.sh --tine {' '.join(dict.fromkeys(retry))}`\n")
+    finally:
+        summarize.USAGE.append_to(args.report)
     ok = sum(1 for o in outcomes if o.result is not None and o.result.accepted)
     print(f"aprobate: {ok}; nu e cazul: {len(na)}; din {len(outcomes)}; raportul: {args.report}")
     return 0

@@ -2,6 +2,7 @@
 stdin și răspund cu JSON, ca CLI-urile adevărate."""
 
 import json
+import os
 import sys
 from datetime import date
 
@@ -253,7 +254,397 @@ def test_max_source_lets_a_long_act_through_only_when_asked(tmp_path, capsys):
     base = ["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline", "--only", "32099L0001"]
     assert summarize.main([*base, "--max-source", "500"]) == 0
     assert "(limita: 500)" in report.read_text()
+    assert report.read_text().rstrip().endswith("Nicio cerere către modele.")
     assert summarize.main([*base, "--max-source", "100000", "--timeout", "60"]) == 0
-    assert "limita" not in report.read_text() and "neaprobat" in report.read_text()
+    text = report.read_text()
+    assert "limita" not in text and "neaprobat" in text
+    assert f"| {WRITER.name} | 2 |" in text and "| respinge2 | 2 |" in text  # consumul, la final
+    assert summarize.main([*base, "--max-source", "500"]) == 0  # runda nouă nu duce cererile celei vechi
+    assert report.read_text().rstrip().endswith("Nicio cerere către modele.")
     with pytest.raises(SystemExit):
         summarize.main([*base, "--max-source", "0"])
+
+
+# --- Consumul -----------------------------------------------------------------------------------------
+# Ieșirile CLI-urilor, în forma lor reală (claude 2.1.333 cu --output-format json, codex-cli 0.172.0 cu --json,
+# 2026-12-05), prescurtate la câmpurile folosite.
+CLAUDE_OUT = {"type": "result", "subtype": "success", "is_error": False, "result": '{"ok": true}',
+              "total_cost_usd": 0.2196284, "duration_ms": 3049,
+              "usage": {"input_tokens": 2, "cache_creation_input_tokens": 26912, "cache_read_input_tokens": 20722,
+                        "output_tokens": 9, "output_tokens_details": {"thinking_tokens": 0}}}
+CODEX_OUT = "\n".join(json.dumps(e) for e in [
+    {"type": "thread.started", "thread_id": "x"}, {"type": "turn.started"},
+    {"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": '{"ok": true}'}},
+    {"type": "turn.completed", "usage": {"input_tokens": 19942, "cached_input_tokens": 15104,
+                                         "cache_write_input_tokens": 0, "output_tokens": 9,
+                                         "reasoning_output_tokens": 0}}])
+
+
+def fake_cli(tmp_path, monkeypatch, exe: str, output: str, code: int = 0):
+    """Pune în PATH un `exe` fals care notează argumentele în args.json și tipărește `output`."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir(exist_ok=True)
+    log = tmp_path / f"{exe}-args.json"
+    script = bin_ / exe
+    script.write_text(f"#!{sys.executable}\nimport json, sys\nsys.stdin.read()\n"
+                      f"open({str(log)!r}, 'w').write(json.dumps(sys.argv[1:]))\n"
+                      f"sys.stdout.write({output!r})\nsys.exit({code})\n")
+    script.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_}:" + os.environ["PATH"])
+    return log
+
+
+@pytest.fixture
+def usage(monkeypatch):
+    fresh = summarize.Usage()
+    monkeypatch.setattr(summarize, "USAGE", fresh)
+    return fresh
+
+
+def test_claude_answers_through_the_json_envelope_and_reports_its_usage(tmp_path, monkeypatch, usage):
+    log = fake_cli(tmp_path, monkeypatch, "claude", json.dumps(CLAUDE_OUT))
+    agent = Agent("Opus", ["claude", "-p", "--model", "m", "--output-format", "text"])
+    assert summarize.ask(agent, "x") == {"ok": True}
+    args = json.loads(log.read_text())
+    assert args.count("--output-format") == 1 and args[args.index("--output-format") + 1] == "json"
+    [call] = usage.calls
+    assert call["ok"] and call["tokens"] == {"input": 2, "cache_read": 20722, "cache_write": 26912, "output": 9,
+                                             "cost_usd": 0.2196284}
+
+
+def test_a_claude_error_envelope_is_an_error_not_a_silent_rejection(tmp_path, monkeypatch, usage):
+    bad = {**CLAUDE_OUT, "is_error": True, "subtype": "error_during_execution", "result": "limită atinsă"}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bad), code=1)
+    with pytest.raises(summarize.AgentError, match="limită atinsă"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x")
+    assert len(usage.calls) == 2 and not any(c["ok"] for c in usage.calls)  # reîncercată o dată, ambele notate
+
+
+def test_claude_output_that_is_not_the_envelope_is_an_error(tmp_path, monkeypatch, usage):
+    # Fără despachetare, verdictul ar fi plicul însuși, iar passes() l-ar respinge pe tăcute.
+    fake_cli(tmp_path, monkeypatch, "claude", '{"ok": true}')
+    with pytest.raises(summarize.AgentError, match="plic"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+
+
+def test_codex_answers_through_jsonl_events_and_reports_its_usage(tmp_path, monkeypatch, usage):
+    log = fake_cli(tmp_path, monkeypatch, "codex", CODEX_OUT)
+    agent = Agent("Astra", ["codex", "exec", "--model", "gpt-6.2-astra", "-"])
+    assert summarize.ask(agent, "x") == {"ok": True}
+    assert json.loads(log.read_text())[:2] == ["exec", "--json"]
+    assert usage.calls[0]["tokens"] == {"input": 4838, "cache_read": 15104, "cache_write": 0, "output": 9}
+
+
+def test_codex_without_a_finished_turn_is_an_error(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "codex", CODEX_OUT.rsplit("\n", 1)[0])
+    with pytest.raises(summarize.AgentError, match="niciun răspuns final"):
+        summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+
+
+def test_the_agents_file_keeps_its_commands_and_mae_review_still_sets_its_own_format():
+    from pipeline import mae_recenzie
+    writer, reviewers = summarize.load_agents()
+    assert "text" in writer.command and "--json" not in reviewers[1].command  # agenti.toml neschimbat
+    claude = mae_recenzie.image_command(writer, [])
+    assert claude.count("--output-format") == 1 and "stream-json" in claude
+    codex = mae_recenzie.image_command(reviewers[1], [])
+    assert codex.count("--json") == 1
+
+
+def test_other_clis_run_unchanged_with_unknown_usage(usage):
+    echo = Agent("altul", fake("print(json.dumps({'ok': True}))"))
+    assert summarize.measured_command(echo) == echo.command
+    assert summarize.ask(echo, "x") == {"ok": True}
+    assert usage.calls[0]["ok"] and usage.calls[0]["tokens"] is None
+
+
+def test_a_timed_out_request_is_counted_with_unknown_usage(usage):
+    slow = Agent("lent", fake("import time; time.sleep(5)"), timeout=1)
+    with pytest.raises(summarize.AgentError):
+        summarize.ask(slow, "x", tries=1)
+    [call] = usage.calls
+    assert call["agent"] == "lent" and call["tokens"] is None and not call["ok"] and call["seconds"] >= 0.9
+
+
+def test_the_usage_section_sums_per_agent_and_marks_missing_measurements(tmp_path, usage):
+    usage.add("Opus", 60, {"input": 10, "cache_read": 5, "cache_write": 1, "output": 3, "cost_usd": 0.5}, ok=True)
+    usage.add("Opus", 30, None, ok=False)
+    usage.add("Astra", 120, {"input": 7, "cache_read": 0, "cache_write": 0, "output": 2}, ok=True)
+    usage.add("Carbon", 6, None, ok=True)
+    text = "\n".join(usage.section())
+    assert text.startswith("## Consum") and "Durată însumată (min)" in text
+    assert "| Opus | 2 | 1 | 1 | 10 | 5 | 1 | 3 | 0.50 | 1.5 |" in text
+    assert "| Astra | 1 | 0 | 0 | 7 | 0 | 0 | 2 | – | 2.0 |" in text
+    assert "| Carbon | 1 | 0 | 1 | – | – | – | – | – | 0.1 |" in text
+    assert "## Consum" not in summarize.report([], [], date(2026, 12, 5))
+    report = tmp_path / "r.md"
+    report.write_text("# Raport\n\n## Anexă\n")
+    usage.append_to(report)
+    assert report.read_text().rstrip().endswith("| Carbon | 1 | 0 | 1 | – | – | – | – | – | 0.1 |")
+    usage.reset()
+    assert usage.section() == ["## Consum", "", "Nicio cerere către modele.", ""]
+
+
+def test_a_codex_error_item_after_a_favourable_answer_fails(tmp_path, monkeypatch, usage):
+    error = json.dumps({"type": "item.completed", "item": {"id": "item_1", "type": "error", "message": "rupt"}})
+    out = CODEX_OUT.replace('{"type": "turn.completed"', error + '\n{"type": "turn.completed"')
+    fake_cli(tmp_path, monkeypatch, "codex", out)
+    with pytest.raises(summarize.AgentError, match="rupt"):
+        summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+    assert usage.calls[0]["tokens"]["cache_read"] == 15104 and not usage.calls[0]["ok"]  # consumul rămâne
+
+
+def test_a_codex_reconnect_error_followed_by_an_answer_is_fine(tmp_path, monkeypatch, usage):
+    error = json.dumps({"type": "error", "message": "Reconnecting... 1/5"})
+    out = CODEX_OUT.replace('{"type": "item.completed"', error + '\n{"type": "item.completed"', 1)
+    fake_cli(tmp_path, monkeypatch, "codex", out)
+    assert summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1) == {"ok": True}
+    late = CODEX_OUT + "\n" + error
+    fake_cli(tmp_path, monkeypatch, "codex", late)
+    with pytest.raises(summarize.AgentError, match="Reconnecting"):
+        summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+
+
+def test_a_claude_envelope_without_usage_has_unknown_usage(tmp_path, monkeypatch, usage):
+    bare = {k: v for k, v in CLAUDE_OUT.items() if k not in ("usage", "total_cost_usd")}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bare))
+    assert summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1) == {"ok": True}
+    assert usage.calls[0]["tokens"] is None
+
+
+def test_a_nonzero_exit_is_an_error_whatever_stdout_says(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "claude", "nu e plic", code=2)
+    with pytest.raises(summarize.AgentError, match="codul 2"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(CLAUDE_OUT), code=1)
+    with pytest.raises(summarize.AgentError, match="codul 1"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False, False]
+    assert usage.calls[0]["tokens"] is None and usage.calls[1]["tokens"]["output"] == 9
+
+
+def test_missing_usage_fields_stay_unknown_instead_of_zero(tmp_path, monkeypatch, usage):
+    cost_only = {**CLAUDE_OUT, "usage": {}}
+    partial = {**CLAUDE_OUT, "usage": {"output_tokens": 4}, "total_cost_usd": None}
+    for out in (cost_only, partial):
+        fake_cli(tmp_path, monkeypatch, "claude", json.dumps(out))
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    assert [c["tokens"] for c in usage.calls] == [{"cost_usd": 0.2196284}, {"output": 4}]
+    empty = CODEX_OUT.replace('"usage": {"input_tokens"', '"ignorat": {"input_tokens"')
+    fake_cli(tmp_path, monkeypatch, "codex", empty)
+    summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+    assert usage.calls[2]["tokens"] is None
+    assert "| Opus | 2 | 0 | 0 | – | – | – | 4 | 0.22 |" in "\n".join(usage.section())
+    assert "| Astra | 1 | 0 | 1 | – | – | – | – | – |" in "\n".join(usage.section())
+
+
+def test_codex_usage_of_several_turns_adds_up(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "codex", CODEX_OUT + "\n" + CODEX_OUT)
+    summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+    assert usage.calls[0]["tokens"] == {"input": 9676, "cache_read": 30208, "cache_write": 0, "output": 18}
+
+
+def test_a_nonzero_exit_keeps_the_envelope_error_next_to_stderr(tmp_path, monkeypatch, usage):
+    bad = {**CLAUDE_OUT, "is_error": True, "subtype": "error_during_execution", "result": "limită atinsă"}
+    bin_log = fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bad), code=1)
+    script = bin_log.parent / "bin" / "claude"
+    script.write_text(script.read_text().replace("sys.stdout.write", "sys.stderr.write('avertisment\\n'); sys.stdout.write"))
+    with pytest.raises(summarize.AgentError, match="limită atinsă.*avertisment"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+
+
+def test_a_deeply_nested_answer_is_an_error_not_a_crash(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "claude", "[" * 100000)
+    with pytest.raises(summarize.AgentError):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    with pytest.raises(summarize.AgentError):
+        summarize.parse_json('{"a": ' + "[" * 100000 + "]" * 100000 + "}")
+
+
+def test_invalid_bytes_in_a_favourable_answer_are_an_error_not_an_approval(tmp_path, monkeypatch, usage):
+    log = fake_cli(tmp_path, monkeypatch, "claude", "", code=0)
+    script = log.parent / "bin" / "claude"
+    verdict = json.dumps({**CLAUDE_OUT, "result": '{"ok": true, "note": "XX"}'}).encode().replace(b"XX", b"\xff")
+    patched = script.read_text().replace("sys.exit(", f"sys.stdout.buffer.write({verdict!r}); "
+                                         "sys.stderr.buffer.write(b'\\xfe'); sys.exit(")
+    assert patched != script.read_text()
+    script.write_text(patched)
+    with pytest.raises(summarize.AgentError, match="UTF-8"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    [call] = usage.calls
+    assert not call["ok"] and call["tokens"]["output"] == 9
+
+
+def test_a_wrapped_cli_envelope_is_never_read_as_a_verdict(tmp_path, monkeypatch, usage):
+    wrapped = Agent("Opus", ["env", "claude", "-p", "--output-format", "json"])
+    assert summarize.cli(wrapped) is None and summarize.measured_command(wrapped) == wrapped.command
+    assert summarize.cli(Agent("x", ["claude", "--model", "m", "-p"])) is None  # numai prefixul direct
+    bad = {**CLAUDE_OUT, "is_error": True, "result": "API Error: 500"}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bad))
+    with pytest.raises(summarize.AgentError, match="plicul JSON"):
+        summarize.ask(wrapped, "x", tries=1)
+    fake_cli(tmp_path, monkeypatch, "codex", CODEX_OUT)
+    with pytest.raises(summarize.AgentError, match="plicul JSON"):
+        summarize.ask(Agent("Astra", ["env", "codex", "exec", "--json", "-"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False, False]
+
+
+def test_the_report_with_its_usage_is_written_before_the_summaries(tmp_path, monkeypatch):
+    import gzip
+    data = tmp_path / "data"
+    (data / "processed" / "regulations").mkdir(parents=True)
+    (data / "processed" / "32099L0001.json").write_text(json.dumps(
+        {"directive": {"celex": "32099L0001", "number": "2099/1", "title_ro": "Directiva"}}))
+    (data / "raw" / "texts").mkdir(parents=True)
+    (data / "raw" / "texts" / "32099L0001.ron.xhtml.gz").write_bytes(gzip.compress(
+        b"<html><p>Articolul 1. Text scurt.</p></html>"))
+    agents = tmp_path / "agenti.toml"
+    q = lambda a: f'name = "{a.name}"\ncommand = {json.dumps(a.command)}\n'  # noqa: E731
+    agents.write_text(f"[writer]\n{q(WRITER)}\n[[reviewers]]\n{q(APPROVE)}\n"
+                      f"[[reviewers]]\n{q(Agent('aproba2', APPROVE.command))}")
+    monkeypatch.setattr(summarize, "remove", lambda *_: None)
+
+    def broken(*_):
+        raise ValueError("fișier refuzat")
+    monkeypatch.setattr(summarize, "insert", broken)
+    report = tmp_path / "raport.md"
+    with pytest.raises(ValueError, match="fișier refuzat"):
+        summarize.main(["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline",
+                        "--only", "32099L0001"])
+    assert f"| {WRITER.name} | 1 |" in report.read_text() and f"| {APPROVE.name} | 1 |" in report.read_text()
+
+
+def test_a_wrapped_cli_error_is_retried_not_read_as_a_verdict(tmp_path, monkeypatch, usage):
+    wrapped = Agent("Opus", ["env", "claude", "-p"])
+    status = "stare: pornit\n" + json.dumps({**CLAUDE_OUT, "is_error": True, "result": "limită"})
+    for out in (json.dumps({"type": "error", "message": "limită"}), status):
+        fake_cli(tmp_path, monkeypatch, "claude", out)
+        with pytest.raises(summarize.AgentError, match="plicul JSON"):
+            summarize.ask(wrapped, "x")
+    assert [c["ok"] for c in usage.calls] == [False] * 4  # fiecare reîncercată o dată
+
+
+def test_a_new_codex_thread_drops_the_answer_of_the_previous_one(tmp_path, monkeypatch, usage):
+    cut = CODEX_OUT + "\n" + json.dumps({"type": "thread.started", "thread_id": "y"})
+    fake_cli(tmp_path, monkeypatch, "codex", cut)
+    with pytest.raises(summarize.AgentError, match="niciun răspuns final"):
+        summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+    assert usage.calls[0]["tokens"]["cache_read"] == 15104 and not usage.calls[0]["ok"]
+
+
+def test_an_unrepresentable_cost_is_unknown_and_the_tokens_stay(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(CLAUDE_OUT).replace("0.2196284", "1" + "0" * 400))
+    assert summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1) == {"ok": True}
+    assert usage.calls[0]["tokens"] == {"input": 2, "cache_read": 20722, "cache_write": 26912, "output": 9}
+
+
+def test_the_usage_section_can_be_a_top_level_heading(usage):
+    usage.add("Opus", 60, None, ok=True)
+    assert usage.text(level=1).startswith("\n\n# Consum\n") and usage.text().startswith("\n\n## Consum\n")
+
+
+def test_a_cli_event_inside_the_envelope_is_retried_not_read_as_a_verdict(tmp_path, monkeypatch, usage):
+    inner = {**CLAUDE_OUT, "result": json.dumps({"type": "error", "message": "limită"})}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(inner))
+    with pytest.raises(summarize.AgentError, match="nu un verdict"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x")
+    assert [c["ok"] for c in usage.calls] == [False, False]
+    assert all(c["tokens"]["output"] == 9 for c in usage.calls)
+    # la o comandă nemăsurată, plicul pe mai multe rânduri după un rând de stare e prins pe obiectul extras
+    env = {**CLAUDE_OUT, "is_error": True, "result": "limită"}
+    fake_cli(tmp_path, monkeypatch, "claude", "stare\n" + json.dumps(env, indent=1))
+    with pytest.raises(summarize.AgentError, match="nu un verdict"):
+        summarize.ask(Agent("Opus", ["env", "claude", "-p"]), "x", tries=1)
+
+
+@pytest.mark.parametrize("flag", [None, "absent"])
+def test_a_claude_envelope_must_say_it_is_not_an_error(tmp_path, monkeypatch, usage, flag):
+    env = {k: v for k, v in CLAUDE_OUT.items() if k != "is_error"} if flag == "absent" else {**CLAUDE_OUT,
+                                                                                           "is_error": flag}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(env))
+    with pytest.raises(summarize.AgentError, match="eroare"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+
+
+def test_any_result_envelope_is_not_a_verdict_even_without_is_error(tmp_path, monkeypatch, usage):
+    bare = {"type": "result", "subtype": "error_max_turns", "result": "limită"}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bare))
+    with pytest.raises(summarize.AgentError):
+        summarize.ask(Agent("Opus", ["env", "claude", "-p"]), "x", tries=1)
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps({**CLAUDE_OUT, "result": json.dumps(bare)}))
+    with pytest.raises(summarize.AgentError, match="nu un verdict"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False, False]
+
+
+def test_a_lone_surrogate_is_never_approved_and_its_error_can_be_written(tmp_path, monkeypatch, usage):
+    approve = {**CLAUDE_OUT, "result": '{"ok": true, "text": "a\\ud800b"}'}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(approve))
+    with pytest.raises(summarize.AgentError, match="surogat"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    failed = {**CLAUDE_OUT, "is_error": True, "result": "a\ud800b"}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(failed))
+    with pytest.raises(summarize.AgentError) as e:
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    report = tmp_path / "r.md"
+    report.write_text(str(e.value), encoding="utf-8")  # nu ridică UnicodeEncodeError
+    usage.append_to(report)
+    assert "\\ud800" in report.read_text(encoding="utf-8") and "## Consum" in report.read_text(encoding="utf-8")
+
+
+def test_a_lone_surrogate_outside_the_verdict_still_fails_the_request(tmp_path, monkeypatch, usage):
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps({**CLAUDE_OUT, "result": 'notă \ud800\n{"ok": true}'}))
+    with pytest.raises(summarize.AgentError, match="surogat"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False]
+
+
+def test_romanian_diacritics_and_emoji_pass_unchanged(tmp_path, monkeypatch, usage):
+    text = "Țările își transpun directiva până în 2027 — șț ăâî ŞŢ 😀 🇷🇴"
+    escaped = json.dumps({"ok": True, "text": text})  # escape-uri \\uXXXX, perechi de surogate la emoji
+    for result in (json.dumps({"ok": True, "text": text}, ensure_ascii=False), escaped):
+        fake_cli(tmp_path, monkeypatch, "claude", json.dumps({**CLAUDE_OUT, "result": result}))
+        assert summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1) == {"ok": True, "text": text}
+    assert [c["ok"] for c in usage.calls] == [True, True]
+
+
+def test_errors_before_the_cli_answers_are_printable(tmp_path, usage):
+    with pytest.raises(summarize.AgentError) as e:
+        summarize.ask(Agent("lipsă\ud800", ["nu-exista-acest-cli-xyz"]), "x", tries=1)
+    assert "\\ud800" in str(e.value)
+    report = tmp_path / "r.md"
+    report.write_text(str(e.value), encoding="utf-8")
+    usage.append_to(report)  # și numele agentului se scrie în „Consum”
+    assert "| lipsă\\ud800 | 1 | 1 |" in report.read_text(encoding="utf-8")
+
+
+def test_a_prompt_too_long_for_an_argument_is_counted_as_failed_attempts(usage):
+    agent = Agent("agy", ["nu-exista-acest-cli-xyz"], prompt_as_arg=True)
+    with pytest.raises(summarize.AgentError, match="prea mult"):
+        summarize.ask(agent, "x" * (summarize.MAX_ARG + 1))
+    assert usage.calls == [{"agent": "agy", "seconds": 0.0, "tokens": None, "ok": False}] * 2
+    assert "| agy | 2 | 2 | 2 |" in "\n".join(usage.section())
+
+
+def test_any_claude_event_is_not_a_verdict(tmp_path, monkeypatch, usage):
+    event = {"type": "assistant", "error": "rate_limit", "message": {"content": []}}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(event))
+    with pytest.raises(summarize.AgentError):
+        summarize.ask(Agent("Opus", ["env", "claude", "-p"]), "x", tries=1)
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps({**CLAUDE_OUT, "result": json.dumps(event)}))
+    with pytest.raises(summarize.AgentError, match="nu un verdict"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False, False]
+
+
+def test_an_error_reported_with_exit_code_zero_is_still_an_error(tmp_path, monkeypatch, usage):
+    bad = {**CLAUDE_OUT, "is_error": True, "subtype": "success", "result": "API Error: 500"}
+    fake_cli(tmp_path, monkeypatch, "claude", json.dumps(bad))
+    with pytest.raises(summarize.AgentError, match="API Error: 500"):
+        summarize.ask(Agent("Opus", ["claude", "-p"]), "x", tries=1)
+    failed = CODEX_OUT.replace('{"type": "turn.completed"', '{"type": "turn.failed", "error": {"message": "limită"}}\n'
+                               '{"type": "turn.completed"')
+    fake_cli(tmp_path, monkeypatch, "codex", failed)
+    with pytest.raises(summarize.AgentError, match="limită"):
+        summarize.ask(Agent("Astra", ["codex", "exec", "-"]), "x", tries=1)
+    assert [c["ok"] for c in usage.calls] == [False, False]

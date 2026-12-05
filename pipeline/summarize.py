@@ -19,10 +19,13 @@ prin scripts/rezumate_local.sh; rularea zilnică nu cheamă niciodată un model.
 
 import argparse
 import json
+import math
 import re
 import subprocess  # noqa: S404  # pornește CLI-urile agenților, din comenzile fixe din agenti.toml
 import sys
 import tempfile
+import threading
+import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
@@ -85,7 +88,7 @@ def parse_json(out: str) -> dict:
     for candidate in (out, out[out.find("{"): out.rfind("}") + 1]):
         try:
             value = json.loads(candidate)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         if isinstance(value, dict):
             return value
@@ -107,23 +110,270 @@ def ask(agent: Agent, prompt: str, tries: int = 2) -> dict:
 def _ask_once(agent: Agent, prompt: str) -> dict:
     if agent.prompt_as_arg:
         if len(prompt.encode()) > MAX_ARG:
-            raise AgentError(f"{agent.name}: cererea are {len(prompt.encode()):,} octeți, prea mult pentru un argument")
-        command, stdin = [*agent.command, prompt], ""
+            USAGE.add(agent.name, 0.0, None, ok=False)  # refuzată înainte de pornire: tot o încercare eșuată
+            raise AgentError(_printable(f"{agent.name}: cererea are {len(prompt.encode()):,} octeți, "
+                                        "prea mult pentru un argument"))
+        command, stdin = [*measured_command(agent), prompt], ""
     else:
-        command, stdin = agent.command, prompt
+        command, stdin = measured_command(agent), prompt
+    exe = cli(agent)
+    start = time.monotonic()
     with tempfile.TemporaryDirectory() as empty:  # agentul nu pornește în repo
         try:
-            done = subprocess.run(command, input=stdin, capture_output=True, text=True,  # noqa: S603
+            done = subprocess.run(command, input=stdin.encode(), capture_output=True,  # noqa: S603
                                   timeout=agent.timeout, cwd=empty, check=False)
         except (OSError, subprocess.TimeoutExpired) as e:
-            raise AgentError(f"{agent.name}: {e}") from e
-    if done.returncode != 0:
-        said = (done.stderr.strip() or done.stdout.strip())[-300:]
-        raise AgentError(f"{agent.name}: codul {done.returncode}: {said}")
+            # oprită la timeout sau nepornită (CLI lipsă): consum necunoscut
+            USAGE.add(agent.name, time.monotonic() - start, None, ok=False)
+            raise AgentError(_printable(f"{agent.name}: {e}")) from e
+    seconds = time.monotonic() - start
+    stderr = done.stderr.decode("utf-8", "replace")
+    # Răspunsul se decodează strict: un octet invalid nu ajunge, înlocuit, într-un text aprobat. Numai pe ramura de
+    # eroare se decodează a doua oară, cu „replace”, ca mesajul să se poată tipări.
     try:
-        return parse_json(done.stdout)
+        stdout, invalid = done.stdout.decode("utf-8"), None
+    except UnicodeDecodeError as e:
+        stdout, invalid = done.stdout.decode("utf-8", "replace"), f"ieșirea nu e UTF-8 valid (octetul {e.start})"
+    text, tokens, problem = unwrap(exe, stdout)  # consumul se păstrează și când răspunsul e greșit
+    if invalid:
+        problem = invalid + (f"; {problem}" if problem else "")
+    if done.returncode != 0:
+        USAGE.add(agent.name, seconds, tokens, ok=False)
+        said = " / ".join(dict.fromkeys(x for x in (problem, stderr.strip()[-300:]) if x)) or stdout.strip()
+        raise AgentError(_printable(f"{agent.name}: codul {done.returncode}: {said[-600:]}"))
+    if problem is not None:
+        USAGE.add(agent.name, seconds, tokens, ok=False)
+        raise AgentError(_printable(f"{agent.name}: {problem[:300]}"))
+    try:
+        # Surogatele izolate (venite dintr-un escape JSON ca \ud800) se caută în tot textul despachetat, nu doar în
+        # obiectul extras, apoi și în obiect, unde pot apărea din escape-urile verdictului însuși.
+        if _printable(text) != text:
+            raise AgentError(SURROGATE)
+        answer = parse_json(text)
+        if cli_event(answer):  # obiectul extras e un eveniment sau un plic al unui CLI, nu un verdict
+            raise AgentError(f"{CLI_OUTPUT}: {json.dumps(answer, ensure_ascii=False)[:200]}")
+        dumped = json.dumps(answer, ensure_ascii=False)
+        if _printable(dumped) != dumped:
+            raise AgentError(SURROGATE)
     except AgentError as e:
-        raise AgentError(f"{agent.name}: {e}") from e
+        USAGE.add(agent.name, seconds, tokens, ok=False)
+        raise AgentError(_printable(f"{agent.name}: {e}")) from e
+    USAGE.add(agent.name, seconds, tokens, ok=True)
+    return answer
+
+
+# --- Consumul ------------------------------------------------------------------------------------------
+# Fiecare cerere către un agent (și cele reîncercate sau eșuate) se notează: tokenii pe care îi raportează CLI-ul,
+# costul echivalent API când îl dă (claude) și durata. Rapoartele rundelor îl arată la final, pe agent. claude
+# primește `--output-format json` (în locul formatului din agenti.toml), iar `codex exec` primește `--json`;
+# răspunsul agentului se scoate din plicul JSON, respectiv din evenimentele JSONL. Alte CLI-uri (agy) rămân
+# cum sunt, cu consum necunoscut. agenti.toml nu se schimbă: pipeline/mae_recenzie.py își pune singur formatul.
+
+TOKEN_KEYS = ("input", "cache_read", "cache_write", "output")
+
+
+def cli(agent: Agent) -> str | None:
+    """„claude” sau „codex” când știm să le cerem consumul, altfel None."""
+    exe = Path(agent.command[0]).name if agent.command else ""
+    second = agent.command[1] if len(agent.command) > 1 else ""
+    if exe == "claude" and second == "-p":
+        return "claude"
+    if exe == "codex" and second == "exec":
+        return "codex"
+    return None
+
+
+def measured_command(agent: Agent) -> list[str]:
+    command = list(agent.command)
+    exe = cli(agent)
+    if exe == "claude":  # formatul din agenti.toml (text) e înlocuit, nu repetat
+        while "--output-format" in command:
+            at = command.index("--output-format")
+            del command[at:at + 2]
+        command = [c for c in command if not c.startswith("--output-format=")]
+        at = command.index("-p") + 1
+        return [*command[:at], "--output-format", "json", *command[at:]]
+    if exe == "codex" and "--json" not in command:
+        at = command.index("exec") + 1
+        return [*command[:at], "--json", *command[at:]]
+    return command
+
+
+def _count(value) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def _printable(message: str) -> str:
+    """Textul fără surogate izolate (venite dintr-un escape JSON ca \\ud800), ca să se poată scrie în raport."""
+    return message.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
+def _cost(value) -> float | None:
+    """Costul raportat, dacă e un număr finit nenegativ; altfel necunoscut."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return None
+    try:
+        cost = float(value)
+    except OverflowError:
+        return None
+    return cost if math.isfinite(cost) and cost >= 0 else None
+
+
+# Evenimentele lui `codex exec --json`, plicul și evenimentele lui `claude -p` nu sunt niciodată verdicte:
+# nici la o comandă nemăsurată (de exemplu învelită în `env`), nici în răspunsul scos din plic. De aceea schemele
+# de răspuns din pipeline/prompts/ nu folosesc cheia `type` la nivelul de sus.
+SURROGATE = "răspunsul are un surogat Unicode izolat (de exemplu \\ud800), deci nu e text valid"
+CLI_OUTPUT = "răspunsul e un eveniment sau plicul JSON al unui CLI, nu un verdict"
+WRAPPED = ("ieșirea e un eveniment sau plicul JSON al unui CLI, dar comanda nu începe cu `claude -p` sau "
+           "`codex exec`, deci nu se despachetează")
+
+
+def cli_event(value) -> bool:
+    """Orice obiect cu cheia `type` la nivelul de sus: plicul și evenimentele claude („result”, „assistant”, …)
+    și evenimentele codex. Niciun verdict nu are această cheie."""
+    return isinstance(value, dict) and "type" in value
+
+
+def reported(values: dict) -> dict | None:
+    """Numai valorile raportate efectiv (un câmp lipsă nu devine zero); None dacă nu e niciuna."""
+    known = {k: v for k, v in values.items() if _count(v) is not None}
+    return known or None
+
+
+def unwrap(exe: str | None, out: str) -> tuple[str, dict | None, str | None]:
+    """Răspunsul agentului, consumul raportat de CLI (None dacă nu îl raportează) și problema, dacă ieșirea nu
+    are forma știută sau CLI-ul a raportat o eroare. Consumul se întoarce și când există o problemă."""
+    if exe == "claude":
+        try:
+            envelope = json.loads(out)
+        except (ValueError, RecursionError):
+            return out, None, f"claude: ieșirea nu e plicul JSON: {out[:200]!r}"
+        if not isinstance(envelope, dict) or envelope.get("type") != "result":
+            return out, None, f"claude: plic de formă neașteptată: {out[:200]!r}"
+        usage = envelope.get("usage") if isinstance(envelope.get("usage"), dict) else {}
+        tokens = reported({"input": usage.get("input_tokens"), "cache_read": usage.get("cache_read_input_tokens"),
+                           "cache_write": usage.get("cache_creation_input_tokens"),
+                           "output": usage.get("output_tokens")})
+        if (cost := _cost(envelope.get("total_cost_usd"))) is not None:
+            tokens = {**(tokens or {}), "cost_usd": cost}
+        result = envelope.get("result")
+        if envelope.get("is_error") is not False or envelope.get("subtype") != "success":
+            return "", tokens, (f"claude: eroare (subtype={envelope.get('subtype')!r}, "
+                                f"is_error={envelope.get('is_error')!r}): {str(result)[:200]}")
+        if not isinstance(result, str):
+            return "", tokens, f"claude: plic fără răspuns: {out[:200]!r}"
+        return result, tokens, None
+    if exe == "codex":
+        # Evenimentele lui `codex exec --json` (codex-cli 0.172.0, verificat la 2026-12-05). `turn.failed` și un
+        # element de tip „error” sunt eșecuri, ca în pipeline/mae_recenzie.py. Un eveniment `error` de sine
+        # stătător (de exemplu o reconectare) e eșec numai dacă după el nu mai vine un răspuns într-o tură încheiată.
+        answer, tokens, done, problem, pending = None, None, False, None, None
+        for line in out.split("\n"):
+            if not line.strip():
+                continue
+            try:
+                e = json.loads(line)
+            except (ValueError, RecursionError):
+                problem = problem or f"codex: eveniment care nu e JSON: {line[:200]!r}"
+                continue
+            if not isinstance(e, dict):
+                problem = problem or f"codex: eveniment de formă neașteptată: {line[:200]!r}"
+                continue
+            kind = e.get("type")
+            item = e.get("item") if isinstance(e.get("item"), dict) else {}
+            if kind in ("thread.started", "turn.started"):  # răspunsul unei ture vechi nu mai contează
+                answer, done = None, False
+            elif str(kind).startswith("item.") and item.get("type") == "error":
+                problem = problem or f"codex: eroare: {json.dumps(item, ensure_ascii=False)[:200]}"
+            elif kind == "item.completed" and item.get("type") == "agent_message":
+                answer, done, pending = item.get("text"), False, None
+            elif kind == "turn.completed":
+                done = True
+                usage = e.get("usage") if isinstance(e.get("usage"), dict) else {}
+                total, cached = _count(usage.get("input_tokens")), _count(usage.get("cached_input_tokens"))
+                # input_tokens cuprinde și tokenii citiți din cache
+                fresh = max(total - cached, 0) if total is not None and cached is not None else None
+                turn = reported({"input": fresh, "cache_read": cached,
+                                 "cache_write": usage.get("cache_write_input_tokens"),
+                                 "output": usage.get("output_tokens")})
+                if turn:  # mai multe ture se adună
+                    tokens = {k: (tokens or {}).get(k, 0) + turn.get(k, 0) for k in {*(tokens or {}), *turn}}
+            elif kind == "turn.failed":
+                problem = problem or f"codex: tură eșuată: {json.dumps(e, ensure_ascii=False)[:200]}"
+            elif kind == "error":
+                pending = f"codex: eroare: {json.dumps(e, ensure_ascii=False)[:200]}"
+        problem = problem or pending
+        if problem is None and (not isinstance(answer, str) or not done):
+            problem = f"codex: niciun răspuns final într-o tură încheiată: {out[-200:]!r}"
+        return answer if isinstance(answer, str) else "", tokens, problem
+    # O comandă nemăsurată care scoate totuși plicul claude sau evenimentele codex, pe oricare rând.
+    for candidate in (out, *out.split("\n")):
+        if not candidate.strip():
+            continue
+        try:
+            value = json.loads(candidate)
+        except (ValueError, RecursionError):
+            continue
+        if cli_event(value):
+            return out, None, WRAPPED
+    return out, None, None
+
+
+class Usage:
+    """Consumul cererilor din procesul curent (recenzenții lucrează în fire paralele)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.calls: list[dict] = []
+
+    def add(self, agent: str, seconds: float, tokens: dict | None, ok: bool) -> None:
+        with self.lock:
+            self.calls.append({"agent": agent, "seconds": seconds, "tokens": tokens, "ok": ok})
+
+    def reset(self) -> None:
+        """La începutul unei runde: raportul ei are numai cererile ei."""
+        with self.lock:
+            self.calls.clear()
+
+    def section(self) -> list[str]:
+        """Secțiunea „Consum” a raportului: pe agent, cererile, tokenii și durata."""
+        with self.lock:
+            calls = list(self.calls)
+        out = ["## Consum", ""]
+        if not calls:
+            return [*out, "Nicio cerere către modele.", ""]
+        out += ["Toate cererile rundei, inclusiv cele reîncercate sau eșuate. „Intrare” nu cuprinde tokenii citiți "
+                "sau scriși în cache. Costul echivalent API (preț de listă, nu o sumă plătită) îl dă numai claude. "
+                "Cererile fără consum raportat (oprite la timeout sau cu altă ieșire) se numără în coloana lor și "
+                "nu intră în sume, care cuprind numai valorile raportate; „–” înseamnă că nu există nicio "
+                "măsurătoare. Durata e suma duratelor cererilor: recenzenții lucrează în "
+                "paralel, deci nu e durata rundei.", "",
+                "| Agent | Cereri | Eșuate | Fără consum raportat | Intrare | Citiți din cache | Scriși în cache | "
+                "Ieșire | Cost echivalent API (USD) | Durată însumată (min) |",
+                "|---|---|---|---|---|---|---|---|---|---|"]
+        for name in dict.fromkeys(c["agent"] for c in calls):
+            mine = [c for c in calls if c["agent"] == name]
+            known = [c["tokens"] for c in mine if c["tokens"] is not None]
+            sums = [f"{sum(t[k] for t in known if k in t):,}" if any(k in t for t in known) else "–"
+                    for k in TOKEN_KEYS]
+            costs = [t["cost_usd"] for t in known if "cost_usd" in t]
+            cost = f"{sum(costs):.2f}" if costs else "–"
+            out.append(f"| {_printable(name)} | {len(mine)} | {sum(not c['ok'] for c in mine)} | {len(mine) - len(known)} | "
+                       + " | ".join(sums) + f" | {cost} | {sum(c['seconds'] for c in mine) / 60:.1f} |")
+        return [*out, ""]
+
+    def text(self, level: int = 2) -> str:
+        """Secțiunea, gata de lipit la un raport, cu titlul de nivelul cerut."""
+        title, *rest = self.section()
+        return "\n\n" + "#" * level + title.lstrip("#") + "\n" + "\n".join(rest)
+
+    def append_to(self, path: Path) -> None:
+        """Adaugă secțiunea la sfârșitul raportului."""
+        with path.open("a") as f:
+            f.write(self.text())
+
+
+USAGE = Usage()
 
 
 # --- Ce este de rezumat ---------------------------------------------------------------------------------
@@ -422,6 +672,7 @@ def check(writer: Agent, reviewers: list[Agent]) -> bool:
         except AgentError as e:
             print(f"eroare: {e}")
             good = False
+    print("\n".join(USAGE.section()))
     return good
 
 
@@ -447,6 +698,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_source <= 0 or args.timeout <= 0:
         ap.error("--max-source și --timeout trebuie să fie pozitive")
 
+    USAGE.reset()
     writer, reviewers = load_agents(args.agents)
     writer = replace(writer, timeout=args.timeout)
     reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
@@ -477,12 +729,12 @@ def main(argv: list[str] | None = None) -> int:
                 results.append(r := review(act, src, writer, reviewers))
                 print(f"{act.celex}: {'aprobat' if r.accepted else r.error or 'neaprobat'}", flush=True)
 
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(report(results, skipped, today) + USAGE.text())  # raportul întâi, cu consumul rundei
     for kind, path in FILES.items():
         if new := [entry(r, today, reviewers) for r in results if r.accepted and r.act.kind == kind]:
             remove(path, {e["celex"] for e in new})  # cu --redo, rezumatul vechi lasă locul celui nou
             insert(path, new)
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(report(results, skipped, today))
     print(f"aprobate: {sum(r.accepted for r in results)} din {len(results)}; raportul: {args.report}")
     return 0
 
