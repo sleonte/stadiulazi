@@ -878,7 +878,7 @@ def test_home_decisions_dedupe_filter_and_sources(raw, statuses):
 
 def test_home_deadlines_start_on_the_edition_day():
     edition = date(2026, 11, 21)
-    row = lambda celex, d: {"celex": celex, "deadline": d, "number": celex[1:], "name": celex, "area_names": ["Energie"], "relative": "x"}
+    row = lambda celex, d: {"celex": celex, "deadline": d, "number": celex[1:], "official": celex[1:], "name": celex, "area_names": ["Energie"], "relative": "x"}
     rows = [row("3b", date(2026, 12, 2)), row("3a", edition), row("3c", date(2026, 11, 20)), {**row("3d", None)}]
     out = build.home_deadlines(rows, [], edition)
     assert [x["celex"] for x in out] == ["3a", "3b"]
@@ -895,7 +895,7 @@ def test_home_deadline_source_is_the_act_that_set_the_date(raw, statuses):
     note = TranspositionDate(date=day, sources=[src(f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{own}"),
                                                 src("https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470")])
     amended = report.model_copy(update={"directive": report.directive.model_copy(update={"transposition_notes": [note]})})
-    row = {"celex": own, "deadline": day, "number": "n", "name": "n", "area_names": [], "relative": "x"}
+    row = {"celex": own, "deadline": day, "number": "n", "official": "n", "name": "n", "area_names": [], "relative": "x"}
     out = build.home_deadlines([row], [amended], DAY)
     assert (out[0]["source"], out[0]["source_label"]) == (
         "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470", "Textul care stabilește data, pe EUR-Lex")
@@ -919,7 +919,7 @@ LSU = "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1260"
 
 
 def _deadline_lead(**kw):
-    return {"date": DAY, "celex": "32024L1260", "number": "2024/1260", "name": "Confiscarea activelor", "topic": "Justiție",
+    return {"date": DAY, "celex": "32024L1260", "number": "2024/1260", "official": "(UE) 2024/1260", "name": "Confiscarea activelor", "topic": "Justiție",
             "relative": "azi", "summary": "Prima frază.", "summary_auto": True, "summary_source": LSU,
             "summary_source_label": "sinteza EUR-Lex", "source": build.eurlex_text("32024L1260"),
             "source_label": "Textul pe EUR-Lex", **kw}
@@ -939,7 +939,7 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
         assert expect in story, kind
     # D-003 (varianta B): faptul pe scurt, fișa și dovada, apoi prima frază a rezumatului cu sursa ei și nota.
     story = _lead_story(env, ctx, lead_kind="deadline", lead=deadline)
-    assert _in_order(story, ['class="lead-summary">Termen principal de transpunere · Directiva 2024/1260</p>',
+    assert _in_order(story, ['class="lead-summary">Termen principal de transpunere · Directiva (UE) 2024/1260</p>',
                              '<a class="lead-main-link" href="directiva/32024L1260/">Fișa directivei</a>',
                              f'<a class="lead-source" href="{build.eurlex_text("32024L1260")}"><span class="lead-source-text">Textul pe EUR-Lex</span></a>',
                              '<p class="lead-abstract">Prima frază.</p>',
@@ -958,7 +958,7 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
     for kind in ("decision-today", "decision"):
         story = _lead_story(env, ctx, lead_kind=kind, lead=dec)
         fact = (f'class="lead-summary">Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · '
-                f'Directiva {dec["number"]}</p>')
+                f'Directiva {dec["official"]}</p>')
         assert _in_order(story, [fact, f'<a class="lead-main-link" href="directiva/{dec["celex"]}/">Fișa directivei</a>',
                                  f'<a class="lead-source" href="{escape(dec["case_url"])}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{dec["case"]}</span></span></a>']), kind
         assert dec["case_url"] == themis.PUBLIC_CASE.format(number=dec["case"])
@@ -1015,7 +1015,7 @@ def test_home_lead_end_to_end_from_the_data(raw, statuses):
     assert ctx["lead_kind"] == "decision-today"
     dec = ctx["lead"]
     story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
-    assert _in_order(story, [f'Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · Directiva {d.number}',
+    assert _in_order(story, [f'Comisia: „{dec["stage"]}”, în procedura împotriva României ({dec["kind_ro"].lower()}) · {build.official_number(d)}',
                              f'href="{escape(themis.PUBLIC_CASE.format(number=dec["case"]))}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{dec["case"]}</span></span></a>',
                              '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
     # Termen: o ediție de dinaintea termenului principal; dovada e actul care a stabilit data, când nota EUR-Lex îl citează.
@@ -1027,7 +1027,7 @@ def test_home_lead_end_to_end_from_the_data(raw, statuses):
     ctx = build.home_context([r], {})
     assert ctx["lead_kind"] == "deadline"
     story = build.render_home(env, [r], {}).split('class="lead-story', 1)[1].split("</article>", 1)[0]
-    assert _in_order(story, [f'Termen principal de transpunere · Directiva {d.number}', f'href="directiva/{d.celex}/">Fișa directivei</a>',
+    assert _in_order(story, [f'Termen principal de transpunere · {build.official_number(d)}', f'href="directiva/{d.celex}/">Fișa directivei</a>',
                              f'href="{escape(other)}"><span class="lead-source-text">Textul care stabilește data, pe EUR-Lex</span></a>',
                              '<p class="lead-abstract">Prima frază a rezumatului.</p>', f'href="{LSU}">sinteza EUR-Lex</a>'])
 
@@ -1059,7 +1059,7 @@ def test_home_decision_lead_cases_from_the_data(raw, statuses):
     assert "Ultima decizie" in first and stamp(latest) in first and "În articolul principal" in first and "href=" not in first
     assert "Următorul termen" in second and stamp(latest) in second and "În articolul principal" not in second
     # La același act, reperul numește actul numai prin număr: titlul articolului îi dă deja numele.
-    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["number"]}</a>' in second
+    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["official"]}</a>' in second
     assert d.short_name_ro not in second
     # La fel cu un termen ulterior, la același act; cu alt act, numele întreg.
     d = report.directive.model_copy(update={"main_deadline": latest + timedelta(days=2)})
@@ -1067,7 +1067,7 @@ def test_home_decision_lead_cases_from_the_data(raw, statuses):
     ctx = build.home_context([r], {})
     assert ctx["deadlines"][0]["celex"] == ctx["lead"]["celex"]
     second = _render_parts(build.render_home(env, [r], {}))[1][1]
-    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["number"]}</a>' in second
+    assert f'href="directiva/{d.celex}/">Directiva {ctx["deadlines"][0]["official"]}</a>' in second
     assert stamp(latest + timedelta(days=2)) in second and stamp(latest) not in second  # data termenului, nu a deciziei
     other = {**ctx["deadlines"][0], "celex": "32099L0001", "name": "Alt act, numele întreg"}
     html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "deadlines": [other]})
@@ -1453,7 +1453,7 @@ def test_sanctions_page(raw, statuses):
     assert [r["kind"] for r in build._road(case, sanctions.cases[0], report.directive, case.decisions[-1], DAY, None)][-1] == "pay"
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
     assert info.count('<i class="u"></i>') == 30 and "amendă" not in info
-    assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271"})()) == "Directiva 91/271/CEE"
+    assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271", "title_in_english": False})()) == "Directiva 91/271/CEE"
 
 
 def test_infographics_render_from_the_data(raw, statuses):
@@ -1532,7 +1532,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     lump = sum(x.amount_eur for x in build.sanctions_context([report], {}, _sanctions(case))["sheets"][0]["lumps"])
     assert build.eur(lump) in sanc
     card = (site / "infografice" / "cardul-directivei" / "index.html").read_text()
-    assert card.count("<b>România</b>") == 1 and f"Directiva {report.directive.number}" in card
+    assert card.count("<b>România</b>") == 1 and build.official_number(report.directive) in card
 
 
 def test_infographic_sheet_examples(raw, statuses, tmp_path, monkeypatch):
@@ -2785,6 +2785,10 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     page = env.get_template("regulament.html").render(root="../../", **build.regulation_context(bare, {}))
     assert "registrul Comisiei nu listează nicio decizie" in page and "România: procedură deschisă." in page
     assert "Procedură deschisă, fără decizii în registru" in page and "deschisă, fără decizii în registru</p>" in page
+    # descrierea scurtă spune la fel: fără etapă, când procedura nu are decizii (și fără termen viitor)
+    bare.regulation.deadlines = [t for t in bare.regulation.deadlines if t.date < bare.retrieved]
+    desc = build.regulation_description(bare)
+    assert desc.endswith(" România: procedură deschisă.") and len(desc) <= build.DESCRIPTION_MAX
     assert "State cu procedură deschisă</dt><dd>23 din 27" in html and "legal-content/RO/NIM/?uri=CELEX:32019R0317\">EUR-Lex" in html
     build.validate_regulation_links(impl)
     rows = build.regulation_rows(list(reports.values()), DAY)
@@ -2884,7 +2888,9 @@ def test_regulation_summary_on_page(raw):
     page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(report, {}))
     lead = page.split('<p class="lead">')[1].split("</p>")[0]
     assert lead == summary.text and "Nu a fost citit încă de un om" in page and "Titlul oficial" in page
-    assert f'<meta property="og:description" content="{summary.text}">' in page
+    # og:description și meta description sunt descrierea scurtă (numărul, subiectul, termenul); rezumatul e pe pagină
+    assert f'<meta property="og:description" content="{escape(build.regulation_description(report))}">' in page
+    assert f'<meta property="og:title" content="{escape(build.regulation_title(report.regulation))}">' in page
     assert summary.sources[0] in build.regulation_context(report, {})["all_sources"]  # listat la "Toate sursele"
     build.validate_regulation_links(report)
     report.regulation.summary = summary.model_copy(update={"sources": [Source(
@@ -3339,7 +3345,14 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert '<details open>\n      <summary id="h-state">' in html  # legătura „Cifrele fiecărui stat” ajunge la tabel deschis
     assert html.count("data-year-link=") == 2 and 'href="../proceduri/#an-2016"' in html and '<section class="case-year" data-year="2016"' in html
     assert f'<a href="{escape(str(treaty.sources[0].url))}">Fișa cauzei INFR(2015)2001 în registrul Comisiei</a>' in html
-    assert '<a class="case-action" href="../directiva/32023L2225/"><span>Deschide directiva <span>2023/2225</span></span></a>' in html
+    assert '<a class="case-action" href="../directiva/32023L2225/"><span>Deschide directiva <span>(UE) 2023/2225</span></span></a>' in html
+    # căutarea găsește procedura și după numărul vechi, și după forma oficială
+    from pipeline.models import PageLink
+    old = record.model_copy(deep=True)
+    x = next(x for x in old.cases if x.pages)
+    x.pages = [PageLink(path="directiva/31992L0043/", number="1992/43", official="92/43/CEE", name="Habitatele")]
+    linked = next(r for r in build.state_rows(old) if r["pages"])
+    assert "1992/43" in linked["search"] and "92/43/cee" in linked["search"]
     assert "Numărul fiecărei proceduri duce" not in html  # instrucțiunea rândului vechi
     single = build._env().get_template("proceduri.html").render(root="../", **{**ctx, "total": 1, "n_open": 1})
     assert "1 procedură de constatare a neîndeplinirii obligațiilor deschisă împotriva României" in single
@@ -4159,7 +4172,12 @@ def test_structured_data(raw, statuses, tmp_path, monkeypatch):
         (ds,) = [n for n in nodes if n["@type"] == "Dataset"]
         title = unescape(re.search(r"<title>(.*) – Stadiu la zi</title>", html).group(1))
         description = unescape(re.search(r'<meta name="description" content="([^"]*)">', html).group(1))
-        assert ds["name"] == title and ds["description"].startswith(" ".join(description.split()).rstrip(".") + ". Date deschise:"), path
+        if path.startswith(("directiva/", "regulament/")):
+            # pe fișe, Dataset-ul păstrează rezumatul întreg; meta description e forma scurtă
+            assert ds["name"] == title and ". Date deschise:" in ds["description"], path
+            assert not ds["description"].startswith(description.rstrip(".")) and len(description) <= build.DESCRIPTION_MAX, path
+        else:
+            assert ds["name"] == title and ds["description"].startswith(" ".join(description.split()).rstrip(".") + ". Date deschise:"), path
         assert 50 <= len(ds["description"]) <= 5000 and ds["url"] in listed, path
         assert ds["license"] == "https://creativecommons.org/licenses/by/4.0/" and ds["isAccessibleForFree"] is True
         assert ds["creator"]["name"] == "Stadiu la zi" and ds["dateModified"] == DAY.isoformat()
@@ -4186,6 +4204,18 @@ def test_structured_data(raw, statuses, tmp_path, monkeypatch):
     assert law["url"] == "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R0317"
     assert law["legislationIdentifier"] == "CELEX:32019R0317" and "legislationDate" not in law
     assert "regulamente UE" in build.regulation_ld(reg)[1]["keywords"]
+
+    # fișa păstrează în Dataset rezumatul întreg, cu „&” și ghilimele, urmat de fraza despre fișiere
+    whole = 'Prima frază, despre „piețe” & "servicii". A doua frază, cea de la sfârșit.'
+    src = [Source(label="EUR-Lex", url="https://eur-lex.europa.eu/x", retrieved=DAY)]
+    report.directive.summary = Summary(text=whole, checked=DAY, sources=src)
+    page = build._env().get_template("directive.html").render(
+        root="../../", ld=build.directive_ld(report), romania=None, personal=None, **build._context(report, glossary, {}))
+    (block,) = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+    (ds,) = [n for n in json.loads(block)["@graph"] if n["@type"] == "Dataset"]
+    assert ds["description"] == whole + " Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii " \
+        "Comisiei, măsurile naționale notificate și sursele, în CSV și JSON."
+    assert "A doua frază" not in page.split('<meta name="description" content="', 1)[1].split('">', 1)[0]
 
     nodes, _ = graph("index.html")
     assert {n["@type"] for n in nodes} == {"WebSite", "Organization"}
@@ -4293,16 +4323,65 @@ def test_directive_title_puts_number_acronym_and_romania_first():
 
     class D:
         number, short_name_ro, acronym, title_in_english = "2023/2225", "Creditele de consum", None, False
+        celex, title_ro = "32023L2225", "Directiva (UE) 2023/2225 a Parlamentului European și a Consiliului din 18 octombrie 2023"
 
-    assert build.directive_title(D()) == "Directiva 2023/2225 în România – Creditele de consum"
+    assert build.directive_title(D()) == "Directiva (UE) 2023/2225 în România – Creditele de consum"
     D.title_in_english = True  # numele scurt vine din titlul englezesc; nu intră într-un titlu românesc
-    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    assert build.directive_title(D()) == "Directiva (UE) 2023/2225 – transpunere în România"
     D.title_in_english = False
     D.short_name_ro = "Cerințele de raportare în domeniul produselor și ingredientelor alimentare"
-    assert build.directive_title(D()) == "Directiva 2023/2225 – transpunere în România"
+    assert build.directive_title(D()) == "Directiva (UE) 2023/2225 – transpunere în România"
     D.number, D.acronym = "2022/2555", Acronym(text="NIS 2", checked=DAY, reviewers=["a", "b"], quote="(Directiva NIS 2)",
                                               sources=[{"label": "EUR-Lex", "url": "https://eur-lex.europa.eu/", "retrieved": DAY}])
-    assert build.directive_title(D()) == "Directiva 2022/2555 (NIS 2) – transpunere în România"
+    D.celex, D.title_ro = "32022L2555", "Directiva (UE) 2022/2555 a Parlamentului European și a Consiliului din 14 decembrie 2022"
+    assert build.directive_title(D()) == "Directiva (UE) 2022/2555 (NIS 2) – transpunere în România"
+    # ce nu încape în TITLE_MAX cade pe rând: „transpunere”, apoi „în România”; niciun titlu peste plafon
+    D.title_ro = "Directiva de punere în aplicare (UE) 2022/2555 a Comisiei"
+    assert build.directive_title(D()) == "Directiva de punere în aplicare (UE) 2022/2555 (NIS 2)"
+    D.acronym = D.acronym.model_copy(update={"text": "ACRONIM FOARTE LUNG"})  # ultima variantă: numărul singur
+    assert build.directive_title(D()) == "Directiva de punere în aplicare (UE) 2022/2555"
+    D.acronym = None
+    assert build.directive_title(D()) == "Directiva de punere în aplicare (UE) 2022/2555 în România"
+
+
+def test_official_number_takes_only_attested_forms():
+    """Numărul oficial: din titlul românesc (și pentru actele delegate și de punere în aplicare), din titlul englezesc
+    cu sufixul românesc, CEE pentru directivele de până în 1992 fără număr în titlu, altfel numărul neutru."""
+    def d(celex, number, title, english=False):
+        return type("D", (), {"celex": celex, "number": number, "title_ro": title, "title_in_english": english})()
+
+    assert build.official_number(d("31992L0043", "1992/43", "Directiva 92/43/CEE a Consiliului din 21 mai 1992")) == "Directiva 92/43/CEE"
+    assert build.official_number(d("32004L0038", "2004/38", "Directiva 2004/38/CE a Parlamentului European")) == "Directiva 2004/38/CE"
+    assert build.official_number(d("32023L1437", "2023/1437", "Directiva delegată (UE)\u00a02023/1437 a Comisiei")) == "Directiva delegată (UE) 2023/1437"
+    assert build.official_number(d("32024L2963", "2024/2963", "Directiva de punere în aplicare (UE) 2024/2963 a Comisiei")) == \
+        "Directiva de punere în aplicare (UE) 2024/2963"
+    # titlul numai în engleză: EEC devine CEE, iar o directivă din iunie 1993 rămâne CEE (nu CE, cum ar fi ghicit anul)
+    assert build.official_number(d("31993L0037", "1993/37", "Council Directive 93/37/EEC of 14 June 1993", True)) == "Directiva 93/37/CEE"
+    assert build.official_number(d("31977L0249", "1977/249", "Directiva Consiliului din 22 martie 1977 de facilitare")) == "Directiva 77/249/CEE"
+    # titlul englezesc al unui act care modifică altul: numai propriul număr, nu al actului modificat
+    assert build.official_number(d("32023L1437", "2023/1437", "Commission Delegated Directive (EU) 2023/1437 amending "
+                                   "Directive 2000/53/EC", True)) == "Directiva 2023/1437"
+    # o directivă veche fără număr în titlu și neverificată (aici una Euratom) nu primește un sufix ghicit
+    assert build.official_number(d("31989L0618", "1989/618", "Directiva Consiliului din 27 noiembrie 1989")) == "Directiva 1989/618"
+    # fără formă atestată: numărul neutru, fără sufix ghicit
+    assert build.official_number(d("31995L0046", "1995/46", "Directiva Consiliului din 24 octombrie 1995")) == "Directiva 1995/46"
+    assert build.official_short(d("32023L1437", "2023/1437", "Directiva delegată (UE) 2023/1437 a Comisiei")) == "delegată (UE) 2023/1437"
+
+
+def test_regulation_title_and_short_descriptions():
+    """Fișa regulamentului: numărul oficial în română și subiectul tăiat la REG_TITLE_MAX."""
+    g = type("G", (), {"official_ro": "Regulation No 31 (EEC), 11 (EAEC)", "title_in_english": True,
+                       "short_name_ro": "EEC/EAEC Council: Regulation No 31 (EEC)"})()
+    assert build.regulation_title(g) == "Regulamentul nr. 31 (CEE), 11 (CEEA)"
+    g.official_ro, g.title_in_english = "Regulamentul de Punere în Aplicare (UE) 2023/605", False
+    g.short_name_ro = "Autorizarea oleatului de etil, a nona-2,6-dien-1-olului și a altor substanțe ca aditivi în furaje"
+    title = build.regulation_title(g)
+    assert title.startswith("Regulamentul de punere în aplicare (UE) 2023/605 – Autorizarea") and title.endswith("…")
+    assert len(title) <= build.REG_TITLE_MAX
+    assert build.shorten("Creditele de consum", 40) == "Creditele de consum" and build.shorten("unu doi trei", 9) == "unu doi…"
+    assert build._sentence("Creditele de consum", 5) == "" and build._sentence("Creditele de consum", 40) == "Creditele de consum."
+    assert build.genitive_lower("Directiva delegată (UE) 2023/1437") == "directivei delegate (UE) 2023/1437"
+    assert build.genitive_lower("Directiva 92/43/CEE") == "directivei 92/43/CEE"
 
 
 def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, tmp_path, monkeypatch):
@@ -4323,11 +4402,22 @@ def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, 
     site = build.build_site([report], glossary, {}, _sanctions(case))
     d = report.directive
     page = (site / "directiva" / d.celex / "index.html").read_text()
-    assert f"<title>Directiva {d.number} (NIS 2) – transpunere în România – Stadiu la zi</title>" in page
-    assert f'<p class="num-line">Directiva {d.number} (NIS 2)' in page
+    assert f"<title>{build.official_number(d)} (NIS 2) – transpunere în România – Stadiu la zi</title>" in page
+    assert f'<p class="num-line">{build.official_number(d)} (NIS 2)' in page
+    desc = build.directive_description(report)
+    assert f'<meta name="description" content="{escape(desc)}">' in page and len(desc) <= build.DESCRIPTION_MAX
+    assert desc.startswith(f"{build.official_number(d)} (NIS 2) – ") and "Stadiul României: „" in desc
+    # numărul lung, un acronim lung și stadiul cel mai lung: acronimul cade, descrierea rămâne sub plafon
+    from pipeline.models import Stage as St
+    long = report.model_copy(deep=True)
+    long.directive.title_ro = "Directiva de punere în aplicare (UE) 2022/2555 a Comisiei"
+    long.directive.acronym = long.directive.acronym.model_copy(update={"text": "ACRONIM FOARTE LUNG"})
+    ro_long = next(s for s in long.statuses if s.country == "RO")
+    ro_long.stage, ro_long.stage_label_ro = St.fines, "Procedură de sancționare (art. 260 alin. (2) TFUE)"
+    assert len(build.directive_description(long)) <= build.DESCRIPTION_MAX
     assert 'href="https://eur-lex.europa.eu/acronim">EUR-Lex, titlul oficial</a><small>Sursa acronimului NIS 2' in page
     register = (site / "registru" / "index.html").read_text()
-    assert f'<span class="code">{d.number}</span> (NIS 2)' in register
+    assert f'<span class="code">{build.official_short(d)}</span> (NIS 2)' in register
     q = re.search(r'data-q="([^"]*)"', register).group(1)
     assert "nis 2" in q and "nis2" in q
     assert "<title>Transpunerea directivelor UE în România – Stadiu la zi</title>" in register

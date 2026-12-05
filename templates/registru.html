@@ -82,7 +82,7 @@
   <li class="ledger-row" data-celex="{{ r.celex }}" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
     <div class="ledger-name">
       <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}>{{ r.name }}</a>
-      <small><span class="code">{{ r.number }}</span>{% if r.acronym %} ({{ r.acronym }}){% endif %}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
+      <small><span class="code">{{ r.official }}</span>{% if r.acronym %} ({{ r.acronym }}){% endif %}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
     </div>
     <div class="ledger-ro">
       <span class="cell-label">Stadiul României</span>

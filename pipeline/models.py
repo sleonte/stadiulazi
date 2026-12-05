@@ -506,6 +506,8 @@ class PageLink(BaseModel):
 
     path: str  # "directiva/32011L0007/", relativ la rădăcina site-ului
     number: str  # "2011/7"
+    # forma oficială, fără „Directiva”, cea afișată ("2011/7/UE"; build.official_short); goală la regulamente
+    official: str = ""
     name: str  # numele scurt al paginii
     english: bool = False  # numele este titlul englezesc (niciunul românesc în Cellar)
 

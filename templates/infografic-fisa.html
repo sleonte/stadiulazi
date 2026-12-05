@@ -68,7 +68,7 @@
   {% if s.example %}{% set e = s.example %}
   <h3 class="infog-h">Un exemplu: cel mai recent prim act publicat după termen</h3>
   <dl class="infog-facts">
-    <div><dt>Directiva</dt><dd><a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a><small>Directiva {{ e.number }}</small></dd></div>
+    <div><dt>Directiva</dt><dd><a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a><small>Directiva {{ e.official }}</small></dd></div>
     <div><dt>Termenul principal{% if e.deadline_ref %}<small>{{ e.deadline_ref }}</small>{% endif %}</dt><dd><time datetime="{{ e.deadline.isoformat() }}">{{ e.deadline | date_ro }}</time><small>{% if not e.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ e.deadline_source.url }}">{{ e.deadline_source.label }}</a></small></dd></div>
     <div><dt>Primul act românesc publicat de la adoptare</dt><dd><time datetime="{{ e.published.isoformat() }}">{{ e.published | date_ro }}</time><small>{{ e.act }}{% if e.journal %} · {{ e.journal }}{% endif %} · <a href="{{ e.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
@@ -128,7 +128,7 @@
     {% for st, label, members in s.groups %}<div><dt><span class="stage" data-stage="{{ st.value }}">{{ label }}</span><small>{{ members | length | cate("stat", "state") }}</small></dt><dd>{% for m in members %}{{ "<b>%s</b>" | safe | format(m.name_ro) if m.country == "RO" else m.name_ro }}{{ ", " if not loop.last }}{% endfor %}</dd></div>
     {% endfor %}
   </dl>
-  <p class="infog-note"><a href="{{ root }}directiva/{{ s.d.celex }}/">Pagina directivei {{ s.d.number }}</a> · <a href="{{ s.eurlex }}">Textul directivei pe EUR-Lex</a></p>
+  <p class="infog-note"><a href="{{ root }}directiva/{{ s.d.celex }}/">Pagina {{ s.d | official_number | genitive_lower }}</a> · <a href="{{ s.eurlex }}">Textul directivei pe EUR-Lex</a></p>
   {% endif %}
 
   <p class="infog-scope"><b>Sfera.</b> {{ s.scope }}</p>

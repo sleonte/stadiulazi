@@ -16,11 +16,12 @@
 {%- endif -%}
 {%- endmacro %}
 {% block title %}{{ d | directive_title }}{% endblock %}
-{% block description %}{{ d.summary.text if d.summary else d.title_ro }}{% endblock %}
+{% block description %}{{ r | directive_description }}{% endblock %}
+{% block ld_text %}{{ d.summary.text if d.summary else d.title_ro }}{% endblock %}
 {% block head %}<script src="{{ root }}static/directive.js?v={{ v }}" defer></script>
 <meta property="og:type" content="article">
-<meta property="og:title" content="{{ d.short_name_ro }}: unde este România">
-<meta property="og:description" content="{{ d.summary.text if d.summary else d.title_ro }}">
+<meta property="og:title" content="{{ d.short_name_ro }}: unde este România · {{ d | official_number }}">
+<meta property="og:description" content="{{ r | directive_description }}">
 <meta property="og:url" content="{{ site_url }}/directiva/{{ d.celex }}/">
 <meta property="og:locale" content="ro_RO">
 <meta property="og:image" content="{{ site_url }}/directiva/{{ d.celex }}/infografic.png">
@@ -61,7 +62,7 @@
 {%- set deadline_src = d.main_deadline_note.sources[0] if d.main_deadline_note else (d.sources[1] if d.sources | length > 1 else d.sources[0]) %}
 <a class="back-link" href="{{ root }}registru/">Înapoi la registrul directivelor</a>
 <section class="dhead" aria-labelledby="h-title">
-  <p class="num-line">Directiva {{ d.number }}{% if d.acronym %} ({{ d.acronym.text }}){% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ d.celex }}</span></p>
+  <p class="num-line">{{ d | official_number }}{% if d.acronym %} ({{ d.acronym.text }}){% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ d.celex }}</span></p>
   <h1 id="h-title"{% if d.title_in_english %} lang="en"{% endif %}{% if d.short_name_ro | length > 200 %} class="is-longer"{% elif d.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ d.short_name_ro }}</h1>
 
   <div class="file-layout">
@@ -505,7 +506,7 @@
 <section aria-labelledby="about-h">
   <h2 id="about-h">Surse și documente</h2>
   <ul class="evidence">
-    <li><a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a><small>Directiva {{ d.number }} · textul oficial în română{% if d.title_in_english %} nu există; EUR-Lex îl are în engleză{% endif %} · preluat la {{ d.sources[0].retrieved | date_ro }}.</small></li>
+    <li><a href="{{ d.sources[0].url }}">Textul directivei pe EUR-Lex</a><small>{{ d | official_number }} · textul oficial în română{% if d.title_in_english %} nu există; EUR-Lex îl are în engleză{% endif %} · preluat la {{ d.sources[0].retrieved | date_ro }}.</small></li>
     {% for s in (d.summary.sources if d.summary else []) if "/LSU/" in s.url | string %}<li><a href="{{ s.url }}">Sinteza oficială pe EUR-Lex</a><small>Sursa rezumatului de mai sus · preluată la {{ s.retrieved | date_ro }}.</small></li>{% endfor %}
     {% if d.acronym %}<li><a href="{{ d.acronym.sources[0].url }}">{{ d.acronym.sources[0].label }}</a><small>Sursa acronimului {{ d.acronym.text }} · verificată la {{ d.acronym.checked | date_ro }}.</small></li>{% endif %}
     <li><a href="{{ ro.sources[0].url }}">Acte naționale notificate, pe EUR-Lex</a><small>România: {{ ro.measures | length | cate("înregistrare", "înregistrări") }}{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %}, {{ na | cate("act distinct", "acte distincte") }}{% endif %} · preluat la {{ ro.sources[0].retrieved | date_ro }}.</small></li>

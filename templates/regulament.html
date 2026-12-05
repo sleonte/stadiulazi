@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}{{ g.short_name_ro }}: regulamentul și statele membre{% endblock %}
-{% block description %}{{ g.summary.text if g.summary else g.title_ro }}{% endblock %}
+{% block title %}{{ g | regulation_title }}{% endblock %}
+{% block description %}{{ r | regulation_description }}{% endblock %}
+{% block ld_text %}{{ g.summary.text if g.summary else g.title_ro }}{% endblock %}
 {% block head %}<meta property="og:type" content="article">
-<meta property="og:title" content="{{ g.short_name_ro }}: regulamentul și statele membre">
-<meta property="og:description" content="{{ g.summary.text if g.summary else g.title_ro }}">
+<meta property="og:title" content="{{ g | regulation_title }}">
+<meta property="og:description" content="{{ r | regulation_description }}">
 <meta property="og:url" content="{{ site_url }}/regulament/{{ g.celex }}/">
 <meta property="og:locale" content="ro_RO">
 <meta property="og:image" content="{{ site_url }}/regulament/{{ g.celex }}/infografic.png">
@@ -20,7 +21,7 @@
 {% block content %}
 <a class="back-link" href="{{ root }}regulamente/">Înapoi la regulamente</a>
 <section class="dhead" aria-labelledby="h-title">
-  <p class="num-line">{% if g.title_in_english and not g.official_ro.startswith("Regulamentul") %}<span lang="en">{{ g.official_ro }}</span>{% else %}{{ g.official_ro }}{% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ g.celex }}</span></p>
+  <p class="num-line">{{ g | regulation_number }}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ g.celex }}</span></p>
   <h1 id="h-title"{% if g.title_in_english %} lang="en"{% endif %}{% if g.short_name_ro | length > 200 %} class="is-longer"{% elif g.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ g.short_name_ro }}</h1>
   {% if not g.title_in_english %}<p class="file-text-link"><a href="{{ text_url }}">Textul integral pe EUR-Lex</a></p>{% endif %}
 

@@ -17,7 +17,7 @@
     </div>
     <h1 id="titlu" data-length="{{ lead_length }}">{{ lead.name }}</h1>
     {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul automat). #}
-    <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.number }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.number }}{% endif %}</p>
+    <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.official }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.official }}{% endif %}</p>
     <div class="lead-links">
       <a class="lead-main-link" href="{{ root }}directiva/{{ lead.celex }}/">Fișa directivei</a>
       {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{{ lead.case }}</span></span></a>{% else %}<a class="lead-source" href="{{ lead.source }}"><span class="lead-source-text">{{ lead.source_label }}</span></a>{% endif %}
@@ -45,7 +45,7 @@
         {%- if not deadlines %}<p class="briefing-empty">Niciun termen principal de la data ediției</p>
         {%- elif lead_kind == "deadline" and lead == deadlines[0] %}<p class="briefing-empty">În articolul principal</p>
         {#- D-004: când termenul e la actul deciziei din articol, titlul articolului numește deja actul; aici, numai numărul. #}
-        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{% if lead_kind in ("decision-today", "decision") and lead.celex == deadlines[0].celex %}Directiva {{ deadlines[0].number }}{% else %}{{ deadlines[0].name }}{% endif %}</a>{% endif %}</li>
+        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{% if lead_kind in ("decision-today", "decision") and lead.celex == deadlines[0].celex %}Directiva {{ deadlines[0].official }}{% else %}{{ deadlines[0].name }}{% endif %}</a>{% endif %}</li>
     </ul>
   </section>
   {% endif %}
@@ -87,7 +87,7 @@
           {{ day(e.date, True) }}
           <div>
             <a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a>
-            <p>{{ e.stage }} · Directiva {{ e.number }} · {{ e.case }}</p>
+            <p>{{ e.stage }} · Directiva {{ e.official }} · {{ e.case }}</p>
           </div>
           <a class="feed-source" href="{{ e.source }}">{{ e.source_label }}<span class="sr-only"> pentru {{ e.case }}</span></a>
         </li>
@@ -106,9 +106,9 @@
           {{ day(e.date, True) }}
           <div>
             <a href="{{ root }}directiva/{{ e.celex }}/">{{ e.name }}</a>
-            <p>{% if e.topic %}{{ e.topic }} · {% endif %}Directiva {{ e.number }} · {{ e.relative }}</p>
+            <p>{% if e.topic %}{{ e.topic }} · {% endif %}Directiva {{ e.official }} · {{ e.relative }}</p>
           </div>
-          <a class="feed-source" href="{{ e.source }}">{{ e.source_label }}<span class="sr-only"> pentru Directiva {{ e.number }}</span></a>
+          <a class="feed-source" href="{{ e.source }}">{{ e.source_label }}<span class="sr-only"> pentru Directiva {{ e.official }}</span></a>
         </li>
         {% endfor %}
       </ul>
