@@ -933,7 +933,7 @@ def test_home_page_renders_every_lead_branch(raw, statuses):
     for kind, lead, expect in [("deadline", deadline, '<span class="lead-type kicker">Următorul termen</span>'),
                                ("decision-today", ctx["decisions"][0], '<span class="lead-type kicker">Decizie nouă</span>'),
                                ("decision", ctx["decisions"][0], '<span class="lead-type kicker">Cea mai recentă decizie</span>'),
-                               ("overview", None, '<h1 id="titlu">Unde este România în raport cu directivele UE?</h1>')]:
+                               ("overview", None, '<h2 id="titlu">Unde este România în raport cu directivele UE?</h2>')]:
         html = env.get_template("index.html").render(root="", sanctions=None, **{**ctx, "lead_kind": kind, "lead": lead})
         story = html.split('class="lead-story', 1)[1].split("</article>", 1)[0] if kind != "overview" else html
         assert expect in story, kind
@@ -1094,7 +1094,7 @@ def test_home_decision_layout_stays_on_phones():
     css = (Path(build.__file__).parent.parent / "static" / "buletin.css").read_text()
     block = css.split("@media (max-width: 645px) {", 1)[1].split("\n}\n", 1)[0]
     outside = css.replace(block, "")
-    for rule in (".home .lead-story.is-decision h1", ".lead-story.is-decision .lead-links",
+    for rule in (".home .lead-story.is-decision h2", ".lead-story.is-decision .lead-links",
                  ".home .lead-story.is-decision .lead-source", ".lead-case"):
         assert rule in block and rule not in outside, rule
     # D-011: săgeata ↗ stă în span la orice lățime, pentru orice dovadă a articolului (legătura este flex peste tot).
@@ -1156,7 +1156,7 @@ def test_home_page_leads_with_the_latest_decision_and_never_says_transpus(raw, s
     assert ctx["lead"]["date"] == latest.date and ctx["decisions"][0] is ctx["lead"]
     assert [d["date"] for d in ctx["decisions"]] == sorted((d["date"] for d in ctx["decisions"]), reverse=True)
     html = build.render_home(build._env(), [report], {})
-    assert '<h1 id="titlu" data-length="short">Creditele de consum</h1>' in html
+    assert '<h2 id="titlu" data-length="short">Creditele de consum</h2>' in html
     assert f'href="directiva/{report.directive.celex}/"' in html
     # Ancorele pe care le citează alte pagini și adresele distribuite rămân: #h-next, #h-eu, #explorer, #decizii.
     for anchor in ("h-next", "h-eu", "explorer", "decizii"):
@@ -3707,7 +3707,7 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
     record = run.state_record(_state_bulk(raw), DAY, [report], regulations)
     site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
 
-    header = re.compile(rf'<a class="wordmark" href="[^"]*">{name}<span aria-hidden="true">.</span></a>\s*<p class="descriptor">{descriptor}</p>')
+    header = re.compile(rf'<a class="wordmark" href="[^"]*">{name}<span aria-hidden="true">.</span></a>\s*<(p|h1) class="descriptor">{descriptor}</\1>')
     band = f"<b>{name}</b><span>{descriptor}</span>"
     pages = sorted(site.rglob("*.html"))
     boards = [p for p in pages if band in p.read_text()]
@@ -4525,16 +4525,16 @@ def test_home_lead_title_is_whole_with_its_length_step(raw, statuses):
         assert len(name) == n and build.lead_title_length(name) == step
         lead = _deadline_lead(name=name)
         story = _lead_story(env, {**ctx, "lead_length": build.lead_title_length(name)}, lead_kind="deadline", lead=lead)
-        assert f'<h1 id="titlu" data-length="{step}">{name}</h1>' in story, n
+        assert f'<h2 id="titlu" data-length="{step}">{name}</h2>' in story, n
         assert ("has-long-title" in story.split(">", 1)[0]) == (n >= 101), n
     # Titlul se scrie neschimbat, escapat: „&”, „<” și spațiile duble rămân, deși numărătoarea le comprimă.
     odd = "Taxe & accize <test>  pe  " + "a" * 40
     story = _lead_story(env, {**ctx, "lead_length": build.lead_title_length(odd)}, lead_kind="deadline", lead=_deadline_lead(name=odd))
-    assert f'<h1 id="titlu" data-length="short">{escape(odd)}</h1>' in story and len(odd) == 66
+    assert f'<h2 id="titlu" data-length="short">{escape(odd)}</h2>' in story and len(odd) == 66
     # Prezentarea (fără articol ales) nu are treaptă.
     overview = env.get_template("index.html").render(root="", sanctions=None, **{
         **ctx, "lead_kind": "overview", "lead": None, "lead_length": None})
-    assert '<h1 id="titlu">Unde este România în raport cu directivele UE?</h1>' in overview
+    assert '<h2 id="titlu">Unde este România în raport cu directivele UE?</h2>' in overview
     assert "data-length" not in overview and "has-long-title" not in overview
 
 
@@ -4548,19 +4548,19 @@ def test_home_lead_title_steps_in_every_width_block():
     blocks = [css.split("@media (max-width: 1199px) {", 1)[1].split("\n}\n", 1)[0]]
     for q in ("@media (max-width: 820px) {", "@media (max-width: 645px) {"):
         # Blocul din secțiunea primei pagini: cel care conține regulile titlului.
-        blocks.append(next(b.split("\n}\n", 1)[0] for b in css.split(q)[1:] if ".home .lead-story h1 {" in b.split("\n}\n", 1)[0]))
+        blocks.append(next(b.split("\n}\n", 1)[0] for b in css.split(q)[1:] if ".home .lead-story h2 {" in b.split("\n}\n", 1)[0]))
     base = css.split("@media (max-width: 1199px) {", 1)[0]
     for step, (big, *rest) in sizes.items():
-        assert f'.home .lead-story h1[data-length="{step}"] {{ font-size: {big}; max-width: {measures[step]}; }}' in base, step
+        assert f'.home .lead-story h2[data-length="{step}"] {{ font-size: {big}; max-width: {measures[step]}; }}' in base, step
         for block, size in zip(blocks, rest):
-            assert f'.home .lead-story h1[data-length="{step}"] {{ font-size: {size}; }}' in block, (step, size)
+            assert f'.home .lead-story h2[data-length="{step}"] {{ font-size: {size}; }}' in block, (step, size)
     # Ordinea contează (specificitate egală): 1199, apoi 820, apoi 645 px, ca fiecare interval mai îngust să câștige.
     assert css.index(blocks[0]) < css.index(blocks[1]) < css.index(blocks[2])
-    assert ('.home .lead-story h1:is([data-length="medium"], [data-length="long"], [data-length="extra-long"], '
+    assert ('.home .lead-story h2:is([data-length="medium"], [data-length="long"], [data-length="extra-long"], '
             '[data-length="very-long"]) { line-height: 1.08; letter-spacing: -.025em; }') in base
     phone = blocks[2]
-    assert '.home .lead-story.is-decision h1:is([data-length="short"], [data-length="medium"])' in phone
-    assert ".home .lead-story.is-decision h1 {" not in css
+    assert '.home .lead-story.is-decision h2:is([data-length="short"], [data-length="medium"])' in phone
+    assert ".home .lead-story.is-decision h2 {" not in css
     for rule in (".lead-summary { margin-top: .375rem; line-height: 1.35; }", ".lead-links { margin-top: .4rem; }",
                  ".lead-abstract { margin-top: .5rem; line-height: 1.45; }", ".lead-note { margin-top: .3rem; }"):
         assert f".home .lead-story.has-long-title {rule}" in phone, rule
@@ -4577,12 +4577,12 @@ def test_home_long_lead_title_end_to_end_from_the_data(raw, statuses):
     ctx = build.home_context([r], {})
     assert ctx["lead_kind"] == "deadline" and ctx["lead"]["name"] == name and ctx["lead_length"] == "extra-long"
     story = build.render_home(env, [r], {}).split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
-    assert story.startswith(' has-long-title"') and f'<h1 id="titlu" data-length="extra-long">{name}</h1>' in story
+    assert story.startswith(' has-long-title"') and f'<h2 id="titlu" data-length="extra-long">{name}</h2>' in story
     r = report.model_copy(update={"directive": d})
     ctx = build.home_context([r], {})
     assert ctx["lead_kind"] == "decision" and ctx["lead_length"] == "extra-long"
     story = build.render_home(env, [r], {}).split('<article class="lead-story', 1)[1].split("</article>", 1)[0]
-    assert story.startswith(' is-decision has-long-title"') and f'data-length="extra-long">{name}</h1>' in story
+    assert story.startswith(' is-decision has-long-title"') and f'data-length="extra-long">{name}</h2>' in story
 
 
 def _meta(celex: str, eli: bool = True) -> dict:
@@ -4902,3 +4902,67 @@ def test_the_final_proposal_statuses_are_remembered_before_the_comparison():
     src = inspect.getsource(run.report_day_changes)
     assert src.index("changes.carry_over(latest, new)") < src.index("changes.remember_final(base, latest, new)") < src.index(
         "changes.diff(base, new)")
+
+
+def test_home_has_a_stable_h1_and_sections_have_open_graph(raw, statuses, tmp_path, monkeypatch):
+    """SEO 4 (varianta A a lui Sol): pe Acasă singurul h1 e descriptorul site-ului, iar articolul zilei
+    e h2; pe celelalte pagini descriptorul rămâne paragraf. SEO 5: Acasă, Presă, galeria și fișele infograficelor au
+    Open Graph cu adresa canonică, o imagine publicată la o adresă absolută și cardul Twitter potrivit formei ei."""
+    import html as htmllib
+
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+
+    home = (site / "index.html").read_text()
+    assert re.findall(r"<h1\b[^>]*>.*?</h1>", home, re.S) == [f'<h1 class="descriptor">{build.SITE_DESCRIPTOR}</h1>']
+    assert '<h2 id="titlu"' in home
+    # Varianta Markdown a paginii Acasă începe tot cu titlul ei stabil; celelalte pagini își păstrează propriul „# ”.
+    md = (site / "index.md").read_text().split("---\n", 2)[2].lstrip()
+    assert md.startswith(f"# {build.SITE_DESCRIPTOR}\n") and md.count("\n# ") == 0
+    presa_md = (site / "presa" / "index.md").read_text()
+    assert build.SITE_DESCRIPTOR not in presa_md and presa_md.count("\n# ") == 1
+    for page in ("registru/index.html", "presa/index.html", f"directiva/{report.directive.celex}/index.html"):
+        html = (site / page).read_text()
+        assert f'<p class="descriptor">{build.SITE_DESCRIPTOR}</p>' in html and html.count("<h1") == 1, page
+
+    def og(html: str) -> dict:
+        tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', html))
+        return {k: htmllib.unescape(v) for k, v in tags.items()}
+
+    sheets = sorted(p.parent.name for p in (site / "infografice").glob("*/index.html"))
+    assert {"romania-pe-scurt", "cardul-directivei", "cele-sapte-stadii"} <= set(sheets)
+    pages = ["index.html", "presa/index.html", "infografice/index.html", *(f"infografice/{s}/index.html" for s in sheets)]
+    for page in pages:
+        html = (site / page).read_text()
+        tags = og(html)
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)">', html)[1]
+        assert tags["og:url"] == canonical and tags["og:type"] == "website" and tags["og:locale"] == "ro_RO", page
+        assert tags["og:site_name"] == build.SITE_NAME and tags["og:title"] and tags["og:image:alt"], page
+        assert html.count('property="og:type"') == 1 and html.count('name="twitter:card"') == 1, page
+        assert 0 < len(tags["og:description"]) <= 160, page
+        image = tags["og:image"].removeprefix("https://stadiulazi.ro/")
+        assert image != tags["og:image"] and image.endswith(".png"), page
+        # Imaginea e publicată: marca din static/ sau PNG-ul unei planșe construite aici (images.py îl face din ea).
+        assert (site / image).exists() or (site / image.removesuffix(".png")).with_suffix(".html").exists(), (page, image)
+        w, h = int(tags["og:image:width"]), int(tags["og:image:height"])
+        assert tags["twitter:card"] == ("summary_large_image" if w > h else "summary"), page
+        if image == "static/icon-512.png":
+            assert (w, h) == (512, 512) and tags["og:image:alt"] == f"Simbolul {build.SITE_NAME}", page
+        else:
+            assert tags["og:image:alt"].startswith("Infografic: "), page
+    # Planșele înalte nu se decupează în previzualizări: fișele lor folosesc marca; cele pătrate sau late, planșa lor.
+    assert og((site / "infografice/romania-pe-scurt/index.html").read_text())["og:image"].endswith("/infografice/scurt.png")
+    card = og((site / "infografice/cardul-directivei/index.html").read_text())
+    assert card["og:image"].endswith("/infografic.png") and (card["og:image:width"], card["og:image:height"]) == ("1200", "630")
+    assert og((site / "infografice/index.html").read_text())["og:image"] == card["og:image"]
+    assert og((site / "infografice/cele-sapte-stadii/index.html").read_text())["og:image"].endswith("/static/icon-512.png")
+    # Fișele de directivă își păstrează Open Graph-ul lor (articol, cardul directivei), fără blocul comun.
+    directive = (site / "directiva" / report.directive.celex / "index.html").read_text()
+    assert directive.count('property="og:type"') == 1 and og(directive)["og:type"] == "article"

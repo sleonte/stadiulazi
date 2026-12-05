@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% set active = "home" %}
+{% set og = {"path": "", "title": "România și directivele UE", "description": "Termenele de transpunere și stadiul procedurilor Comisiei Europene pentru România și celelalte 26 de state membre."} %}
 {% block title %}Directivele UE și cele 27 de state: unde este România{% endblock %}
 {% block description %}{{ n | cate("directivă", "directive") }} cu termen de transpunere între {{ window[0] | date_ro }} și {{ window[1] | date_ro }} sau cu proceduri ale Comisiei încă deschise: stadiul României și al celorlalte 26 de state, după registrul Comisiei Europene și EUR-Lex.{% endblock %}
 {% block head %}<script src="{{ root }}static/acasa.js?v={{ v }}" defer></script>{% endblock %}
@@ -15,7 +16,7 @@
       <span class="lead-type kicker">{{ {"decision-today": "Decizie nouă", "deadline": "Următorul termen", "decision": "Cea mai recentă decizie"}[lead_kind] }}</span>
       {{ day(lead.date) }}
     </div>
-    <h1 id="titlu" data-length="{{ lead_length }}">{{ lead.name }}</h1>
+    <h2 id="titlu" data-length="{{ lead_length }}">{{ lead.name }}</h2>
     {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul automat). #}
     <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.official }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.official }}{% endif %}</p>
     <div class="lead-links">
@@ -26,7 +27,7 @@
     <p class="lead-note">{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}</p>{% endif %}
     {% else %}
     <div class="lead-meta"><span class="lead-type kicker">Situația la zi</span></div>
-    <h1 id="titlu">Unde este România în raport cu directivele UE?</h1>
+    <h2 id="titlu">Unde este România în raport cu directivele UE?</h2>
     <p class="lead-summary">Registrul arată termenele de transpunere și stadiul procedurilor Comisiei Europene pentru fiecare stat membru.</p>
     <div class="lead-links"><a class="lead-main-link" href="{{ root }}registru/">Vezi registrul</a></div>
     {% endif %}

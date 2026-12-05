@@ -33,6 +33,7 @@ INLINE = {"a", "span", "small", "time", "strong", "b", "em", "i", "abbr", "code"
 MAIN = re.compile(r"<main\b.*?</main>", re.S)
 FOOTER = re.compile(r'<footer class="site-footer".*?</footer>', re.S)
 HEAD = re.compile(r"<head\b.*?</head>", re.S)
+H1 = re.compile(r"<h1\b[^>]*>.*?</h1>", re.S)
 
 
 def _meta(head: BeautifulSoup) -> tuple[str, str]:
@@ -51,7 +52,10 @@ def to_markdown(html: str, url: str) -> str:
     footer = FOOTER.search(html)
     if footer is None:  # pe prima pagină, subsolul poartă sursele cifrelor și ziua preluării lor
         raise ValueError(f"{url}: pagina nu are <footer class=\"site-footer\">")
-    soup = BeautifulSoup(main.group(0) + footer.group(0), "html.parser")
+    # Pe Acasă titlul paginii (h1) e descriptorul din antet, în afara lui <main>: Markdown-ul îl ia ca „# ” în cap.
+    h1 = H1.search(html)
+    lead = h1.group(0) if h1 and not H1.search(main.group(0)) else ""
+    soup = BeautifulSoup(lead + main.group(0) + footer.group(0), "html.parser")
     # Spațiile dintre elementele lipite se pun înainte de a desface legăturile interne și de a scoate butoanele:
     # după aceea vecinul ar fi text, iar cuvintele s-ar lipi („Comisiei EuropeneDistribuie”).
     for tag in soup.find_all(INLINE):
