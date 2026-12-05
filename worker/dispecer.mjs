@@ -1,12 +1,11 @@
-// Dispecerul rulării zilnice: un Worker Cloudflare cu Cron Trigger („17,47 11-19 * * *”, UTC) care se asigură
+// Dispecerul rulării zilnice: un Worker Cloudflare cu Cron Trigger („25,55 10-19 * * *”, UTC) care se asigură
 // că fiecare zi UTC are o rulare zilnică completă confirmată. Programările din GitHub Actions au pornit cu
 // 8-9 h întârziere în noiembrie 2026, iar după mutarea repo-ului, la 2026-11-29, niciuna nu pornise la
 // 2026-11-30 până la 13:18 UTC; de aceea rularea o cere Worker-ul. `daily.yml` nu mai are programări
 // (scoase la 2026-12-05): Worker-ul e singurul care cere rularea zilei, iar jobul `due` oprește orice rulare
 // care nu mai e necesară.
 //
-// La fiecare trecere, între 11:47 și 19:47 UTC (11:17 nu face nimic; de ce la această oră: comentariul din
-// daily.yml):
+// La fiecare trecere, între 10:25 și 19:55 UTC (de ce de la această oră: comentariul din daily.yml):
 //   1. aplică regula „completei confirmate a zilei”, aceeași ca scripts/completa_zilei.py (aceleași cazuri,
 //      tests/completa_cazuri.json): „reușită” → nimic;
 //   2. dacă o rulare a lui daily.yml pe main e activă (requested, queued, pending, waiting, in_progress),
@@ -15,7 +14,7 @@
 //      „de relansat” → cere o rulare nouă (workflow_dispatch) cu `mod: complet` și un identificator de
 //      operație, pe care daily.yml îl pune în numele rulării (`run-name`), ca o trecere următoare s-o
 //      găsească și după o cerere cu rezultat incert;
-//   4. de la 18:17 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de două ori la rând)
+//   4. de la 18:25 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de două ori la rând)
 //      primește o alertă („zi fără date”), chiar dacă o rulare e activă sau pragul e atins; odată cu a treia
 //      pornire automată a zilei, alerta „prag atins”.
 //
@@ -65,9 +64,9 @@ export const MAX_READS = 44;
 export const OP_PAGES = 3;
 
 // Orele (UTC) le dă cronul, dar le ține și codul: un cron schimbat din panou nu pornește rulări în afara lor.
-export const FIRST_MINUTE = 11 * 60 + 47;
-export const LAST_MINUTE = 19 * 60 + 47;
-export const ALERT_MINUTE = 18 * 60 + 17;
+export const FIRST_MINUTE = 10 * 60 + 25;
+export const LAST_MINUTE = 19 * 60 + 55;
+export const ALERT_MINUTE = 18 * 60 + 25;
 export const ALERT_TRIES = 3;
 const CLOCK_SKEW_MS = 60_000;
 export const START_LIMIT = 3;
@@ -444,6 +443,8 @@ async function attempt(log, day, what, fn, fallback) {
   }
 }
 
+const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
 // `now`: ora programată a trecerii (controller.scheduledTime), care dă ziua și ora; pauza dintre porniri o
 // măsoară Durable Object-ul pe ceasul lui.
 export async function tick({ now, env, fetchImpl = fetch, nonce = () => crypto.randomUUID().slice(0, 8), log = console.log }) {
@@ -453,7 +454,7 @@ export async function tick({ now, env, fetchImpl = fetch, nonce = () => crypto.r
   }
   const { day, minutes } = clock(now);
   if (minutes < FIRST_MINUTE || minutes > LAST_MINUTE) {
-    log(`dispecer ${day}: în afara orelor 11:47–19:47 UTC, nimic de făcut`);
+    log(`dispecer ${day}: în afara orelor ${hhmm(FIRST_MINUTE)}–${hhmm(LAST_MINUTE)} UTC, nimic de făcut`);
     return { day, note: "în afara orelor", gh: null };
   }
   const gh = new GitHub(env.GITHUB_REPO, env.GITHUB_TOKEN, fetchImpl);

@@ -40,7 +40,7 @@ LOGO_NAME = "Stadiu la zi"
 
 # Programul verificărilor automate ale zilei (D-014): îl citește antetul fiecărei pagini, ca un script mic
 # (static/stare.js) să spună cititorului dacă datele zilei au apărut și când e următoarea verificare. Orele le
-# ține dispecerul (worker/dispecer.mjs, FIRST_MINUTE și LAST_MINUTE, în UTC); cronul lui verifică la :17 și :47,
+# ține dispecerul (worker/dispecer.mjs, FIRST_MINUTE și LAST_MINUTE, în UTC); cronul lui verifică la :25 și :55,
 # deci din 30 în 30 de minute. Se citesc de acolo, ca site-ul să nu poată spune alt program decât cel care rulează.
 DISPATCHER = ROOT / "worker" / "dispecer.mjs"
 CHECK_STEP = 30  # minute între două verificări

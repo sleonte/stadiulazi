@@ -129,7 +129,7 @@ const posts = (calls) => calls.filter((c) => c.method === "POST");
 for (const c of CASES.cazuri) {
   test(`caz comun: ${c.nume}`, async () => {
     const s = setup({ commits: c.commits, runs: c.rulari, active: c.active });
-    const out = await s.run(at("12:17"));
+    const out = await s.run(at("12:25"));
     assert.deepEqual([out.result, out.run], c.asteptat);
     const sent = posts(s.gh.calls);
     if (c.dispecer === "nimic") {
@@ -140,7 +140,7 @@ for (const c of CASES.cazuri) {
       assert.deepEqual(sent.map((p) => p.path), ["actions/workflows/daily.yml/dispatches"]);
       assert.deepEqual(sent[0].body, {
         ref: "main",
-        inputs: { scheduled: "true", mod: "complet", operatie: "2026-12-03T1217Z-00000000" },
+        inputs: { scheduled: "true", mod: "complet", operatie: "2026-12-03T1225Z-00000000" },
       });
     }
     assert.ok(s.gh.calls.length <= 50);
@@ -154,11 +154,18 @@ test("cazurile comune acoperă toate rezultatele și toate acțiunile", () => {
 
 // --- Orele --------------------------------------------------------------------------------------------
 
-test("înainte de 11:47 UTC nu citește și nu pornește nimic", async () => {
+test("înainte de 10:25 UTC nu citește și nu pornește nimic", async () => {
   const s = setup();
-  await s.run(at("11:17"));
+  await s.run(at("10:24"));
+  await s.run(at("09:55"));
   assert.deepEqual(s.gh.calls, []);
   assert.equal(s.store.day(), undefined);
+});
+
+test("prima trecere, la 10:25 UTC, cere rularea unei zile neîncheiate", async () => {
+  const s = setup({ commits: [] });
+  await s.run(at("10:25"));
+  assert.deepEqual(posts(s.gh.calls).map((p) => p.path), ["actions/workflows/daily.yml/dispatches"]);
 });
 
 test("se poate apela ca handler `scheduled`", async () => {
@@ -166,7 +173,7 @@ test("se poate apela ca handler `scheduled`", async () => {
   const original = globalThis.fetch;
   globalThis.fetch = s.gh.fetchImpl;
   try {
-    await worker.scheduled({ scheduledTime: at("12:47"), cron: "17,47 11-19 * * *" }, s.env);
+    await worker.scheduled({ scheduledTime: at("12:55"), cron: "25,55 10-19 * * *" }, s.env);
   } finally {
     globalThis.fetch = original;
   }
@@ -175,8 +182,8 @@ test("se poate apela ca handler `scheduled`", async () => {
 
 test("setările lipsă opresc trecerea înaintea oricărei cereri", async () => {
   const s = setup();
-  await assert.rejects(tick({ now: at("12:17"), env: { ...s.env, GITHUB_REPO: "o" } }), /GITHUB_REPO/);
-  await assert.rejects(tick({ now: at("12:17"), env: { ...s.env, GITHUB_TOKEN: "a b" } }), /GITHUB_TOKEN/);
+  await assert.rejects(tick({ now: at("12:25"), env: { ...s.env, GITHUB_REPO: "o" } }), /GITHUB_REPO/);
+  await assert.rejects(tick({ now: at("12:25"), env: { ...s.env, GITHUB_TOKEN: "a b" } }), /GITHUB_TOKEN/);
   assert.deepEqual(s.gh.calls, []);
 });
 
@@ -184,12 +191,12 @@ test("setările lipsă opresc trecerea înaintea oricărei cereri", async () => 
 
 test("pauza între porniri, apoi pragul de 3 și alerta lui", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"));
-  await s.run(at("12:17")); // pauză
-  await s.run(at("12:47"));
-  await s.run(at("13:17")); // pauză
-  await s.run(at("13:47"));
-  await s.run(at("14:17")); // pragul de 3 e atins: alerta
+  await s.run(at("11:55"));
+  await s.run(at("12:25")); // pauză
+  await s.run(at("12:55"));
+  await s.run(at("13:25")); // pauză
+  await s.run(at("13:55"));
+  await s.run(at("14:25")); // pragul de 3 e atins: alerta
   const sent = posts(s.gh.calls).map((p) => p.path);
   assert.deepEqual(sent, [
     "actions/workflows/daily.yml/dispatches",
@@ -199,57 +206,57 @@ test("pauza între porniri, apoi pragul de 3 și alerta lui", async () => {
   ]);
   assert.deepEqual(posts(s.gh.calls).at(-1).body, { ref: "main", inputs: { zi: DAY, motiv: "prag-atins" } });
   assert.equal(s.store.day().starts.length, 3);
-  await s.run(at("14:47")); // alerta e trimisă o singură dată
+  await s.run(at("14:55")); // alerta e trimisă o singură dată
   assert.equal(posts(s.gh.calls).length, 4);
 });
 
 test("o cerere fără răspuns rămâne numărată, e găsită după identificator și nu se repetă în pauză", async () => {
   const s = setup({ commits: [], post: () => new Error("The operation was aborted due to timeout") });
-  await s.run(at("11:47"));
+  await s.run(at("11:55"));
   assert.equal(s.store.day().starts[0].outcome, "incert");
   // Rularea a pornit totuși și apare cu identificatorul ei; nu mai e activă, iar ziua e tot neîncheiată.
   s.world.post = () => 204;
   s.world.dispatched = [s.store.day().starts[0].id];
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   assert.equal(posts(s.gh.calls).length, 1);
   assert.equal(s.store.day().starts[0].outcome, "acceptat");
   assert.equal(s.store.day().starts[0].found, true);
   // La trecerea de peste o oră (după pauza de 55 de minute), o nouă pornire, în buget.
-  await s.run(at("12:47"));
+  await s.run(at("12:55"));
   assert.equal(posts(s.gh.calls).length, 2);
   assert.equal(s.store.day().starts.length, 2);
 });
 
 test("o cerere fără răspuns care nu apare se reîncearcă după pauză", async () => {
   const s = setup({ commits: [], post: () => 503 });
-  await s.run(at("11:47"));
-  await s.run(at("12:17"));
+  await s.run(at("11:55"));
+  await s.run(at("12:25"));
   assert.match(s.logs.at(-1), /soarta pornirii anterioare e incertă/);
   s.world.post = () => 204;
-  await s.run(at("12:47"));
+  await s.run(at("12:55"));
   assert.deepEqual(s.store.day().starts.map((x) => x.outcome), ["incert", "acceptat"]);
 });
 
 test("o cerere refuzată (4xx) se numără, fără reîncercare în pauză", async () => {
   const s = setup({ commits: [], post: () => 422 });
-  await s.run(at("11:47"));
-  await s.run(at("12:17"));
+  await s.run(at("11:55"));
+  await s.run(at("12:25"));
   assert.equal(posts(s.gh.calls).length, 1);
   assert.equal(s.store.day().starts[0].outcome, "refuzat");
 });
 
 test("o citire eșuată amână o trecere; la a doua la rând pornește, iar o citire bună resetează", async () => {
   const s = setup({ commits: [], fail: (p) => p.startsWith("commits") });
-  await s.run(at("11:47"));
+  await s.run(at("11:55"));
   assert.equal(posts(s.gh.calls).length, 0);
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   assert.deepEqual(posts(s.gh.calls).map((p) => p.path), ["actions/workflows/daily.yml/dispatches"]);
   s.world.fail = (p) => p.includes("status=queued");
   s.world.active = [];
-  await s.run(at("13:17"));
+  await s.run(at("13:25"));
   assert.equal(s.store.day().unknown, 1);
   s.world.fail = undefined;
-  await s.run(at("13:47"));
+  await s.run(at("13:55"));
   assert.equal(s.store.day().unknown, 0);
   assert.equal(posts(s.gh.calls).length, 2);
 });
@@ -257,49 +264,49 @@ test("o citire eșuată amână o trecere; la a doua la rând pornește, iar o c
 test("arhiva de reîncărcat: reia joburile eșuate ale rulării, în același buget", async () => {
   const c = CASES.cazuri.find((x) => x.dispecer === "reincarcare" && !x.active);
   const s = setup({ commits: c.commits, runs: c.rulari });
-  await s.run(at("11:47"));
+  await s.run(at("11:55"));
   assert.deepEqual(s.store.day().starts.map((x) => [x.kind, x.run]), [["reincarcare", c.asteptat[1]]]);
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   assert.equal(posts(s.gh.calls).length, 1);
 });
 
-test("alerta de seară: la 18:17, și cu o rulare activă; nu după ce ziua e încheiată", async () => {
+test("alerta de seară: la 18:25, și cu o rulare activă; nu după ce ziua e încheiată", async () => {
   const s = setup({ commits: [], active: [{ status: "in_progress" }] });
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   assert.deepEqual(posts(s.gh.calls).map((p) => p.body.inputs.motiv), ["zi-fara-date"]);
-  await s.run(at("18:47")); // trimisă o dată
+  await s.run(at("18:55")); // trimisă o dată
   assert.equal(posts(s.gh.calls).length, 1);
   const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
   const t = setup({ commits: done.commits, runs: done.rulari });
-  await t.run(at("19:47"));
+  await t.run(at("19:55"));
   assert.deepEqual(posts(t.gh.calls), []);
-  assert.equal(ALERT_MINUTE, 18 * 60 + 17);
+  assert.equal(ALERT_MINUTE, 18 * 60 + 25);
 });
 
 test("o alertă refuzată (4xx) se reîncearcă la trecerea următoare; una fără răspuns, după o oră", async () => {
   const s = setup({ commits: [], active: [{ status: "queued" }], post: () => 422 });
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   s.world.post = () => 204;
-  await s.run(at("18:47"));
+  await s.run(at("18:55"));
   assert.equal(posts(s.gh.calls).length, 2);
-  await s.run(at("19:17")); // rularea alertei, reușită, se vede la trecerea următoare
+  await s.run(at("19:25")); // rularea alertei, reușită, se vede la trecerea următoare
   assert.equal(posts(s.gh.calls).length, 2);
   assert.equal(s.store.day().alerts["zi-fara-date"].outcome, "confirmat");
   const t = setup({ commits: [], active: [{ status: "queued" }], post: () => 503 });
-  await t.run(at("18:17"));
+  await t.run(at("18:25"));
   t.world.post = () => 204;
-  await t.run(at("18:47"));
+  await t.run(at("18:55"));
   assert.equal(posts(t.gh.calls).length, 1);
-  await t.run(at("19:17"));
+  await t.run(at("19:25"));
   assert.equal(posts(t.gh.calls).length, 2);
 });
 
 test("rezultatul unei trimiteri vechi a alertei nu se socotește pentru una nouă", async () => {
   const s = setup({ commits: [], active: [{ status: "queued" }], alertConclusion: "failure" });
-  await s.run(at("18:17")); // A, eșuată
+  await s.run(at("18:25")); // A, eșuată
   s.world.post = (path) => (path.includes("alerta-zi") ? new Error("timeout") : 204);
-  await s.run(at("18:47")); // A văzută eșuată: B, fără răspuns
-  await s.run(at("19:17")); // în listă e tot numai A: B rămâne incertă, nu se retrimite încă
+  await s.run(at("18:55")); // A văzută eșuată: B, fără răspuns
+  await s.run(at("19:25")); // în listă e tot numai A: B rămâne incertă, nu se retrimite încă
   assert.equal(posts(s.gh.calls).length, 2);
   assert.equal(s.store.day().alerts["zi-fara-date"].outcome, "incert");
   assert.equal(s.store.day().alerts["zi-fara-date"].tries, 2);
@@ -307,20 +314,20 @@ test("rezultatul unei trimiteri vechi a alertei nu se socotește pentru una nou�
 
 test("alerta de prag refuzată se retrimite și cât timp o rulare e activă", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"));
-  await s.run(at("13:17"));
+  await s.run(at("11:55"));
+  await s.run(at("13:25"));
   s.world.post = (path) => (path.includes("alerta-zi") ? 422 : 204);
-  await s.run(at("14:47")); // a treia pornire; alerta de prag refuzată
+  await s.run(at("14:55")); // a treia pornire; alerta de prag refuzată
   s.world.post = () => 204;
   s.world.active = [{ status: "in_progress" }];
-  await s.run(at("15:17"));
+  await s.run(at("15:25"));
   assert.deepEqual(posts(s.gh.calls).slice(-1)[0].body.inputs, { zi: DAY, motiv: "prag-atins" });
 });
 
 test("o evidență nescrisă după o pornire nu oprește alertele rezervate odată cu ea", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("16:17"));
-  await s.run(at("17:47"));
+  await s.run(at("16:25"));
+  await s.run(at("17:55"));
   const real = s.env.STARE;
   s.env.STARE = {
     idFromName: (n) => n,
@@ -328,7 +335,7 @@ test("o evidență nescrisă după o pornire nu oprește alertele rezervate odat
       fetch: async (url, init) => (JSON.parse(init.body).op === "settle" ? new Response("eroare", { status: 500 }) : real.get().fetch(url, init)),
     }),
   };
-  await assert.rejects(s.run(at("19:47")), /evidența/);
+  await assert.rejects(s.run(at("19:55")), /evidența/);
   const motive = posts(s.gh.calls).map((p) => p.body?.inputs?.motiv).filter(Boolean);
   assert.deepEqual(motive, ["zi-fara-date", "prag-atins"]);
 });
@@ -336,23 +343,23 @@ test("o evidență nescrisă după o pornire nu oprește alertele rezervate odat
 test("o zi confirmată între două citiri eșuate întrerupe seria lor", async () => {
   const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
   const s = setup({ commits: done.commits, runs: done.rulari, fail: (p) => p.startsWith("commits") });
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   s.world.fail = undefined;
-  await s.run(at("12:47"));
+  await s.run(at("12:55"));
   s.world.fail = (p) => p.startsWith("commits");
-  await s.run(at("13:17"));
+  await s.run(at("13:25"));
   assert.deepEqual(posts(s.gh.calls), []);
 });
 
 test("rulările active necitite la ultima trecere nu amână alertele datorate", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"));
-  await s.run(at("13:17"));
+  await s.run(at("11:55"));
+  await s.run(at("13:25"));
   s.world.post = (path) => (path.includes("alerta-zi") ? 422 : 204);
-  await s.run(at("14:47")); // a treia pornire; alerta de prag refuzată
+  await s.run(at("14:55")); // a treia pornire; alerta de prag refuzată
   s.world.post = () => 204;
   s.world.fail = (p) => p.includes("status=");
-  await s.run(at("19:47")); // verdictul e cunoscut („de relansat”); numai rulările active nu s-au putut citi
+  await s.run(at("19:55")); // verdictul e cunoscut („de relansat”); numai rulările active nu s-au putut citi
   const motive = posts(s.gh.calls).map((p) => p.body?.inputs?.motiv).filter(Boolean);
   assert.deepEqual(motive, ["prag-atins", "zi-fara-date", "prag-atins"]);
   assert.equal(s.store.day().unknown, 1);
@@ -361,25 +368,25 @@ test("rulările active necitite la ultima trecere nu amână alertele datorate",
 test("o alertă văzută „în curs”, apoi nevăzută o oră, se retrimite", async () => {
   const s = setup({ commits: [], active: [{ status: "queued" }] });
   s.world.post = () => 204;
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   s.world.alertRuns[0].status = "queued"; // rularea alertei stă în coadă
-  await s.run(at("18:47"));
+  await s.run(at("18:55"));
   assert.equal(s.store.day().alerts["zi-fara-date"].outcome, "în curs");
   s.world.fail = (p) => p.includes("alerta-zi.yml/runs");
-  await s.run(at("19:17"));
+  await s.run(at("19:25"));
   assert.equal(posts(s.gh.calls).length, 1);
-  await s.run(at("19:47"));
+  await s.run(at("19:55"));
   assert.equal(posts(s.gh.calls).length, 2);
 });
 
 test("o stare a rulărilor active necitită nu ascunde o rulare activă găsită la alta", async () => {
   const s = setup({ commits: [], active: [{ status: "in_progress" }], fail: (p) => p.includes("status=requested") });
-  await s.run(at("12:17"));
-  await s.run(at("12:47"));
+  await s.run(at("12:25"));
+  await s.run(at("12:55"));
   assert.deepEqual(posts(s.gh.calls), []);
   assert.equal(s.store.day().unknown, 0);
   const t = setup({ commits: [], fail: (p) => p.includes("status=requested") });
-  await t.run(at("12:17")); // nimic activ găsit, o stare necitită: necunoscut, amânare
+  await t.run(at("12:25")); // nimic activ găsit, o stare necitită: necunoscut, amânare
   assert.deepEqual(posts(t.gh.calls), []);
   assert.equal(t.store.day().unknown, 1);
 });
@@ -387,117 +394,117 @@ test("o stare a rulărilor active necitită nu ascunde o rulare activă găsită
 test("alerta de prag refuzată se retrimite și după ce a treia pornire încheie ziua", async () => {
   const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
   const s = setup({ commits: [] });
-  await s.run(at("11:47"));
-  await s.run(at("13:17"));
+  await s.run(at("11:55"));
+  await s.run(at("13:25"));
   s.world.post = (path) => (path.includes("alerta-zi") ? 422 : 204);
-  await s.run(at("14:47"));
+  await s.run(at("14:55"));
   s.world.post = () => 204;
   Object.assign(s.world, { commits: done.commits, runs: done.rulari });
-  await s.run(at("15:17"));
+  await s.run(at("15:25"));
   assert.deepEqual(posts(s.gh.calls).at(-1).body.inputs, { zi: DAY, motiv: "prag-atins" });
   assert.equal(posts(s.gh.calls).length, 5);
 });
 
 test("jurnalul spune când o relansare incertă e găsită după identificator", async () => {
   const s = setup({ commits: [], post: () => new Error("timeout") });
-  await s.run(at("11:47"));
+  await s.run(at("11:55"));
   const id = s.store.day().starts[0].id;
   s.world.dispatched = [id];
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   assert.ok(s.logs.some((l) => l.includes(`relansarea ${id} a pornit`)));
 });
 
 test("o rulare a alertei de pe altă ramură nu confirmă alerta de pe main", async () => {
   const s = setup({ commits: [], active: [{ status: "queued" }], post: () => new Error("timeout") });
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   s.world.post = () => 204;
   s.world.alertRuns = [
-    { display_title: `alerta-zi [${DAY} zi-fara-date]`, status: "completed", conclusion: "success", head_branch: "ci/proba", created_at: new Date(at("18:20")).toISOString() },
+    { display_title: `alerta-zi [${DAY} zi-fara-date]`, status: "completed", conclusion: "success", head_branch: "ci/proba", created_at: new Date(at("18:28")).toISOString() },
   ];
-  await s.run(at("18:47"));
+  await s.run(at("18:55"));
   assert.equal(s.store.day().alerts["zi-fara-date"].outcome, "incert");
   assert.ok(s.gh.calls.some((c) => c.path.startsWith("actions/workflows/alerta-zi.yml/runs?branch=main&event=workflow_dispatch")));
 });
 
 test("o alertă a cărei rulare eșuează se retrimite, de cel mult 3 ori", async () => {
   const s = setup({ commits: [], active: [{ status: "queued" }], alertConclusion: "failure" });
-  for (const hhmm of ["18:17", "18:47", "19:17", "19:47"]) await s.run(at(hhmm));
+  for (const hhmm of ["18:25", "18:55", "19:25", "19:55"]) await s.run(at(hhmm));
   assert.equal(posts(s.gh.calls).length, 3);
   assert.equal(s.store.day().alerts["zi-fara-date"].outcome, "eșuat");
 });
 
 test("alerta de seară cu pragul atins: pleacă deși nu mai e nicio pornire", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"));
-  await s.run(at("13:17"));
-  await s.run(at("14:47")); // a treia pornire și alerta de prag
+  await s.run(at("11:55"));
+  await s.run(at("13:25"));
+  await s.run(at("14:55")); // a treia pornire și alerta de prag
   assert.deepEqual(posts(s.gh.calls).map((p) => p.body.inputs.motiv ?? "pornire"), ["pornire", "pornire", "pornire", "prag-atins"]);
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   assert.deepEqual(posts(s.gh.calls).at(-1).body.inputs, { zi: DAY, motiv: "zi-fara-date" });
   assert.equal(posts(s.gh.calls).length, 5);
 });
 
-test("a treia pornire la ultima trecere (19:47) trimite alerta de prag chiar dacă cererea e refuzată", async () => {
+test("a treia pornire la ultima trecere (19:55) trimite alerta de prag chiar dacă cererea e refuzată", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("16:17"));
-  await s.run(at("17:47"));
+  await s.run(at("16:25"));
+  await s.run(at("17:55"));
   s.world.post = (path) => (path.includes("daily.yml") ? 422 : 204);
-  await s.run(at("19:47"));
+  await s.run(at("19:55"));
   const motive = posts(s.gh.calls).map((p) => p.body?.inputs?.motiv).filter(Boolean);
   assert.deepEqual(motive, ["zi-fara-date", "prag-atins"]);
 });
 
-test("stare necunoscută la 18:17: alerta abia la a doua trecere, odată cu pornirea", async () => {
+test("stare necunoscută la 18:25: alerta abia la a doua trecere, odată cu pornirea", async () => {
   const s = setup({ commits: [], fail: (p) => p.startsWith("commits") });
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   assert.deepEqual(posts(s.gh.calls), []);
-  await s.run(at("18:47"));
+  await s.run(at("18:55"));
   assert.deepEqual(posts(s.gh.calls).map((p) => p.path), ["actions/workflows/daily.yml/dispatches", "actions/workflows/alerta-zi.yml/dispatches"]);
 });
 
 test("rulările active necitite de două ori, cu verdictul „arhiva de reîncărcat”: reia joburile, nu relansează", async () => {
   const c = CASES.cazuri.find((x) => x.dispecer === "reincarcare" && !x.active);
   const s = setup({ commits: c.commits, runs: c.rulari, fail: (p) => p.includes("status=") });
-  await s.run(at("12:17"));
-  await s.run(at("12:47"));
+  await s.run(at("12:25"));
+  await s.run(at("12:55"));
   assert.deepEqual(posts(s.gh.calls).map((p) => p.path), [`actions/runs/${c.asteptat[1]}/rerun-failed-jobs`]);
 });
 
 test("reluarea joburilor fără răspuns rămâne numărată și incertă cât pauza", async () => {
   const c = CASES.cazuri.find((x) => x.dispecer === "reincarcare" && !x.active);
   const s = setup({ commits: c.commits, runs: c.rulari, post: () => new Error("timeout") });
-  await s.run(at("12:17"));
-  await s.run(at("12:47"));
+  await s.run(at("12:25"));
+  await s.run(at("12:55"));
   assert.equal(posts(s.gh.calls).length, 1);
   assert.equal(s.store.day().starts[0].outcome, "incert");
-  await s.run(at("13:17"));
+  await s.run(at("13:25"));
   assert.equal(posts(s.gh.calls).length, 2);
 });
 
 test("o citire eșuată numai a rulărilor cerute sau a alertelor nu schimbă verdictul", async () => {
   const s = setup({ commits: [], fail: (p) => p.includes("event=workflow_dispatch") || p.includes("alerta-zi") });
-  await s.run(at("12:17"));
+  await s.run(at("12:25"));
   assert.equal(posts(s.gh.calls).length, 1);
   assert.equal(s.store.day().unknown, 0);
 });
 
 test("pauza de 55 de minute se măsoară pe ceasul Durable Object-ului, între rezervări", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("11:47"), 300_001); // rezervată la 11:52:00.001
-  await s.run(at("12:17"));
-  await s.run(at("12:47")); // 54 de minute, 59,999 secunde mai târziu: încă pauză
+  await s.run(at("11:55"), 300_001); // rezervată la 12:00:00.001
+  await s.run(at("12:25"));
+  await s.run(at("12:55")); // 54 de minute, 59,999 secunde mai târziu: încă pauză
   assert.equal(posts(s.gh.calls).length, 1);
-  await s.run(at("13:17"));
+  await s.run(at("13:25"));
   assert.equal(posts(s.gh.calls).length, 2);
-  assert.equal(s.store.day().starts[1].at, at("13:17"));
-  await s.run(at("14:12")); // exact 55 de minute (o oră în afara trecerilor, numai pentru prag): pornește
+  assert.equal(s.store.day().starts[1].at, at("13:25"));
+  await s.run(at("14:20")); // exact 55 de minute (o oră în afara trecerilor, numai pentru prag): pornește
   assert.equal(posts(s.gh.calls).filter((p) => p.path === "actions/workflows/daily.yml/dispatches").length, 3);
 });
 
 test("o rezervare cu câteva secunde după ora programată nu amână trecerea de peste o oră (2026-12-04)", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("12:47"), 33_963); // rezervată la 12:47:33.963
-  await s.run(at("13:47"), 33_000); // la 13:47:33.000, cu 0,963 s mai puțin decât o oră
+  await s.run(at("12:55"), 33_963); // rezervată la 12:55:33.963
+  await s.run(at("13:55"), 33_000); // la 13:55:33.000, cu 0,963 s mai puțin decât o oră
   assert.equal(posts(s.gh.calls).length, 2);
 });
 
@@ -505,40 +512,41 @@ test("o alertă se retrimite după ALERT_RETRY_MS (o oră), nu după pauza porni
   assert.ok(ALERT_RETRY_MS > PAUSE_MS);
   // Trimisă și nevăzută (cererea fără răspuns): măsurat de la rezervare (`at`).
   const s = setup({ commits: [], active: [{ status: "queued" }], post: () => 503 });
-  await s.run(at("18:17"));
+  await s.run(at("18:25"));
   s.world.post = () => 204;
-  await s.run(at("19:17"), -1); // 59:59,999
+  await s.run(at("19:25"), -1); // 59:59,999
   assert.equal(posts(s.gh.calls).length, 1);
-  await s.run(at("19:17")); // 60:00
+  await s.run(at("19:25")); // 60:00
   assert.equal(posts(s.gh.calls).length, 2);
   // Văzută „în curs”, apoi nevăzută: măsurat de la ultima vedere (`seenAt`).
   const t = setup({ commits: [], active: [{ status: "queued" }] });
   t.world.post = () => 204;
-  await t.run(at("18:17"));
+  await t.run(at("18:25"));
   t.world.alertRuns[0].status = "queued";
-  await t.run(at("18:47"));
+  await t.run(at("18:55"));
   assert.equal(t.store.day().alerts["zi-fara-date"].outcome, "în curs");
   t.world.fail = (p) => p.includes("alerta-zi.yml/runs");
-  await t.run(at("19:47"), -1); // 59:59,999 de la ultima vedere
+  await t.run(at("19:55"), -1); // 59:59,999 de la ultima vedere
   assert.equal(posts(t.gh.calls).length, 1);
-  await t.run(at("19:47")); // 60:00
+  await t.run(at("19:55")); // 60:00
   assert.equal(posts(t.gh.calls).length, 2);
 });
 
-test("după 19:47 (un cron schimbat din panou) nu citește și nu pornește nimic", async () => {
+test("după 19:55 (un cron schimbat din panou) nu citește și nu pornește nimic", async () => {
   const s = setup({ commits: [] });
-  await s.run(at("20:17"));
-  await s.run(at("23:47"));
+  await s.run(at("19:56"));
+  await s.run(at("20:25"));
+  await s.run(at("23:55"));
   assert.deepEqual(s.gh.calls, []);
 });
 
 test("rulările cerute se caută pe main, pe mai multe pagini", async () => {
   const s = setup({ commits: [], post: () => new Error("timeout") });
-  await s.run(at("11:47"));
+  await s.run(at("11:55"));
   const id = s.store.day().starts[0].id;
   s.world.post = () => 204;
-  s.world.dispatched = [...Array.from({ length: 25 }, (_, i) => `${DAY}T1147Z-${String(i).padStart(8, "a")}`), id];
-  await s.run(at("12:17"));
+  s.world.dispatched = [...Array.from({ length: 25 }, (_, i) => `${DAY}T1155Z-${String(i).padStart(8, "a")}`), id];
+  await s.run(at("12:25"));
   assert.equal(s.store.day().starts[0].outcome, "acceptat");
   assert.ok(s.gh.calls.some((c) => c.path.includes("branch=main&event=workflow_dispatch") && c.path.endsWith("page=2")));
 });
@@ -546,7 +554,7 @@ test("rulările cerute se caută pe main, pe mai multe pagini", async () => {
 test("un Durable Object indisponibil oprește trecerea înaintea oricărei cereri de scriere", async () => {
   const s = setup({ commits: [] });
   s.env.STARE = { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("eroare", { status: 500 }) }) };
-  await assert.rejects(s.run(at("12:17")), /Durable Object/);
+  await assert.rejects(s.run(at("12:25")), /Durable Object/);
   assert.deepEqual(posts(s.gh.calls), []);
 });
 
@@ -558,19 +566,19 @@ test("modulul de intrare exportă numai handler-ul și clasa Durable Object-ului
 
 test("evidența e pe zile: ziua nouă începe de la zero și se păstrează ultimele 7", async () => {
   const s = setup({ commits: [] });
-  for (let d = 1; d <= 9; d += 1) await s.run(at("12:17", `2026-12-${String(d).padStart(2, "0")}`));
+  for (let d = 1; d <= 9; d += 1) await s.run(at("12:25", `2026-12-${String(d).padStart(2, "0")}`));
   assert.deepEqual(Object.keys(s.store.data.get("zile")), [3, 4, 5, 6, 7, 8, 9].map((d) => `2026-12-0${d}`));
   assert.equal(s.store.day("2026-12-09").starts.length, 1);
 });
 
 test("rezervarea e atomică: două treceri simultane nu fac două porniri", async () => {
   const store = durableObject();
-  store.clock.t = at("12:17");
+  store.clock.t = at("12:25");
   const object = store.namespace.get();
   const ask = (nonce) =>
     object.fetch("https://stare/", {
       method: "POST",
-      body: JSON.stringify({ op: "decide", day: DAY, minutes: 737, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce }),
+      body: JSON.stringify({ op: "decide", day: DAY, minutes: 745, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
   const [a, b] = await Promise.all([ask("00000001"), ask("00000002")]);
   assert.equal([a, b].filter((x) => x.actions.length).length, 1);
@@ -585,13 +593,13 @@ test("două invocări necunoscute pentru aceeași oră programată numără o si
       method: "POST",
       body: JSON.stringify({ op: "decide", day: DAY, minutes, verdict: RELAUNCH, run: null, active: null, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
-  store.clock.t = at("12:17");
-  const first = await Promise.all([ask(737, "00000001"), ask(737, "00000002")]);
+  store.clock.t = at("12:25");
+  const first = await Promise.all([ask(745, "00000001"), ask(745, "00000002")]);
   assert.equal(first.filter((x) => x.actions.length).length, 0);
   assert.equal(store.day().starts.length, 0);
   assert.equal(store.day().unknown, 1);
-  store.clock.t = at("12:47");
-  const second = await Promise.all([ask(767, "00000003"), ask(767, "00000004")]);
+  store.clock.t = at("12:55");
+  const second = await Promise.all([ask(775, "00000003"), ask(775, "00000004")]);
   assert.equal(second.filter((x) => x.actions.length).length, 1);
   assert.equal(store.day().starts.length, 1);
 });
@@ -604,18 +612,18 @@ test("o invocare întârziată pentru o oră deja depășită nu crește seria n
       method: "POST",
       body: JSON.stringify({ op: "decide", day: DAY, minutes, verdict: RELAUNCH, run: null, active, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
-  store.clock.t = at("12:17");
-  await ask(737, null, "00000001");
-  store.clock.t = at("12:47");
-  await ask(767, true, "00000002");
-  store.clock.t = at("13:17");
-  await ask(797, null, "00000003");
-  const late = await ask(737, null, "00000004");
+  store.clock.t = at("12:25");
+  await ask(745, null, "00000001");
+  store.clock.t = at("12:55");
+  await ask(775, true, "00000002");
+  store.clock.t = at("13:25");
+  await ask(805, null, "00000003");
+  const late = await ask(745, null, "00000004");
   assert.equal(late.actions.length, 0);
   assert.equal(store.day().unknown, 1);
   assert.equal(store.day().starts.length, 0);
-  store.clock.t = at("13:47");
-  const next = await ask(827, null, "00000005");
+  store.clock.t = at("13:55");
+  const next = await ask(835, null, "00000005");
   assert.equal(next.actions.length, 1);
 });
 
@@ -627,31 +635,31 @@ test("după o trecere încheiată cu reușită, necunoscutele (duplicatul ei, or
       method: "POST",
       body: JSON.stringify({ op: "decide", day: DAY, minutes, verdict, run: null, active, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
-  store.clock.t = at("12:47");
-  await ask(767, RELAUNCH, true, "00000001");
-  store.clock.t = at("13:17");
-  await ask(797, DONE, false, "00000002");
-  const dup = await ask(797, UNKNOWN, null, "00000003");
+  store.clock.t = at("12:55");
+  await ask(775, RELAUNCH, true, "00000001");
+  store.clock.t = at("13:25");
+  await ask(805, DONE, false, "00000002");
+  const dup = await ask(805, UNKNOWN, null, "00000003");
   assert.equal(dup.actions.length, 0);
-  store.clock.t = at("13:47");
-  const next = await ask(827, UNKNOWN, null, "00000004");
+  store.clock.t = at("13:55");
+  const next = await ask(835, UNKNOWN, null, "00000004");
   assert.equal(next.actions.length, 0);
-  store.clock.t = at("14:17");
-  assert.equal((await ask(857, UNKNOWN, null, "00000005")).actions.length, 0);
+  store.clock.t = at("14:25");
+  assert.equal((await ask(865, UNKNOWN, null, "00000005")).actions.length, 0);
   assert.equal(store.day().unknown, 0);
   assert.equal(store.day().starts.length, 0);
 });
 
 test("alerta de prag refuzată se retrimite la ultima trecere și cu verdictul necitit", () => {
-  const starts = ["11:47", "13:17", "19:17"].map((h, i) => ({ id: `s${i}`, at: at(h), kind: "relansare", outcome: "acceptat" }));
+  const starts = ["11:55", "13:25", "19:25"].map((h, i) => ({ id: `s${i}`, at: at(h), kind: "relansare", outcome: "acceptat" }));
   const record = {
     ...emptyDay(DAY),
-    slot: 1157,
+    slot: 1165,
     starts,
-    alerts: { "prag-atins": { outcome: "refuzat", at: at("19:17"), tries: 1 } },
+    alerts: { "prag-atins": { outcome: "refuzat", at: at("19:25"), tries: 1 } },
   };
-  const input = { day: DAY, minutes: 1187, verdict: UNKNOWN, run: null, active: false, seen: [], alerts: {}, nonce: "00000009" };
-  const decision = decide(record, input, at("19:47"));
+  const input = { day: DAY, minutes: 1195, verdict: UNKNOWN, run: null, active: false, seen: [], alerts: {}, nonce: "00000009" };
+  const decision = decide(record, input, at("19:55"));
   assert.deepEqual(decision.actions.map((a) => [a.type, a.motiv]), [["alerta", "prag-atins"]]);
   assert.equal(decision.record.unknown, 1);
 });
@@ -662,17 +670,17 @@ test("o trecere întârziată, cu citiri dinaintea confirmării, nu redeschide z
   const ask = (verdict, nonce) =>
     object.fetch("https://stare/", {
       method: "POST",
-      body: JSON.stringify({ op: "decide", day: DAY, minutes: 1097, verdict, run: null, active: false, seen: [], alerts: {}, nonce }),
+      body: JSON.stringify({ op: "decide", day: DAY, minutes: 1105, verdict, run: null, active: false, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
-  store.clock.t = at("18:17");
+  store.clock.t = at("18:25");
   await ask(DONE, "00000001");
   const late = await ask(RELAUNCH, "00000002");
   assert.equal(late.actions.length, 0);
-  store.clock.t = at("18:47");
+  store.clock.t = at("18:55");
   const later = await object
     .fetch("https://stare/", {
       method: "POST",
-      body: JSON.stringify({ op: "decide", day: DAY, minutes: 1127, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce: "00000003" }),
+      body: JSON.stringify({ op: "decide", day: DAY, minutes: 1135, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce: "00000003" }),
     })
     .then((r) => r.json());
   assert.equal(later.actions.length, 0);
@@ -688,20 +696,20 @@ test("o trecere întârziată cu citiri bune nu șterge o necunoscută mai recen
       method: "POST",
       body: JSON.stringify({ op: "decide", day: DAY, minutes, verdict, run: null, active, seen: [], alerts: {}, nonce }),
     }).then((r) => r.json());
-  store.clock.t = at("19:17");
-  await ask(1157, UNKNOWN, false, "00000001");
-  await ask(1127, RELAUNCH, true, "00000002");
+  store.clock.t = at("19:25");
+  await ask(1165, UNKNOWN, false, "00000001");
+  await ask(1135, RELAUNCH, true, "00000002");
   assert.equal(store.day().unknown, 1);
-  store.clock.t = at("19:47");
-  const last = await ask(1187, UNKNOWN, false, "00000003");
+  store.clock.t = at("19:55");
+  const last = await ask(1195, UNKNOWN, false, "00000003");
   assert.equal(last.actions.filter((a) => a.type === "pornire").length, 1);
 });
 
 test("decide: o pornire rezervată, fără rezultat (Worker oprit după rezervare), amână ca una incertă", () => {
-  const record = { ...emptyDay(DAY), starts: [{ id: "x", at: at("12:17"), kind: "relansare", outcome: "rezervat" }] };
-  const input = { day: DAY, minutes: 767, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce: "00000009" };
-  assert.match(decide(record, input, at("12:47")).note, /incertă/);
-  assert.equal(decide(record, input, at("13:17")).actions[0].type, "pornire");
+  const record = { ...emptyDay(DAY), starts: [{ id: "x", at: at("12:25"), kind: "relansare", outcome: "rezervat" }] };
+  const input = { day: DAY, minutes: 775, verdict: RELAUNCH, run: null, active: false, seen: [], alerts: {}, nonce: "00000009" };
+  assert.match(decide(record, input, at("12:55")).note, /incertă/);
+  assert.equal(decide(record, input, at("13:25")).actions[0].type, "pornire");
 });
 
 // --- Limitele planului Workers Free ------------------------------------------------------------------
@@ -724,7 +732,7 @@ async function perPass(s, when) {
 
 test("drumul cu paginare: cel mult MAX_PAGES pagini de commit-uri, apoi stare necunoscută", async () => {
   const s = setup({ commits: Array.from({ length: 250 }, (_, i) => realisticCommit(i)) });
-  assert.equal(await perPass(s, at("12:17")), 5 + 2 + 1 + 1);
+  assert.equal(await perPass(s, at("12:25")), 5 + 2 + 1 + 1);
   assert.equal(s.gh.calls.filter((c) => c.path.startsWith("commits")).length, 2);
   assert.equal(s.store.day().unknown, 1);
 });
@@ -738,11 +746,11 @@ test("drumul cel mai lung: citirile se opresc la MAX_READS, iar fiecare trecere 
     runs[i] = { rulare: { path: ".github/workflows/daily.yml", head_branch: "main", created_at: `${DAY}T12:00:00Z`, run_attempt: 1 }, incercari: [[]] };
   }
   const s = setup({ commits, runs });
-  const first = await perPass(s, at("16:17"));
+  const first = await perPass(s, at("16:25"));
   assert.equal(first, MAX_READS); // verdictul a consumat restul; rulările cerute și alertele nu mai încap
-  const second = await perPass(s, at("18:47")); // a doua necunoscută: pornire, alertă de seară
+  const second = await perPass(s, at("18:55")); // a doua necunoscută: pornire, alertă de seară
   assert.equal(second, MAX_READS + 2);
-  const third = await perPass(s, at("19:47")); // prima necunoscută după pornire: amână, fără cerere
+  const third = await perPass(s, at("19:55")); // prima necunoscută după pornire: amână, fără cerere
   assert.equal(third, MAX_READS);
   assert.match(s.logs.at(-1), /stare necunoscută: amân o trecere/);
   for (const n of [first, second, third]) assert.ok(n <= 50);
@@ -775,7 +783,7 @@ test("CPU: drumurile de succes, eroare, paginare și cel mai lung, pe răspunsur
     eroare: { commits: [], fail: (p) => p.startsWith("commits") },
     relansare: {
       commits: Array.from({ length: 30 }, (_, i) => realisticCommit(i)),
-      dispatched: Array.from({ length: 59 }, (_, i) => `${DAY}T1147Z-${String(i).padStart(8, "0")}`),
+      dispatched: Array.from({ length: 59 }, (_, i) => `${DAY}T1155Z-${String(i).padStart(8, "0")}`),
       runPadding: { pad },
     },
     paginare: { commits: Array.from({ length: 250 }, (_, i) => realisticCommit(i)) },
@@ -786,7 +794,7 @@ test("CPU: drumurile de succes, eroare, paginare și cel mai lung, pe răspunsur
     for (let i = 0; i < 15; i += 1) {
       const s = setup(structuredClone({ ...world, fail: undefined, createdAt: undefined }));
       s.world.fail = world.fail;
-      samples.push(await cpuMs(() => s.run(at("12:17"))));
+      samples.push(await cpuMs(() => s.run(at("12:25"))));
     }
     samples.sort((a, b) => a - b);
     const median = samples[7];

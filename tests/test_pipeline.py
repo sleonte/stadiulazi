@@ -4372,7 +4372,7 @@ def test_the_update_page_and_the_links_to_it(raw, statuses, tmp_path, monkeypatc
     for anchor in re.findall(r'cum-se-actualizeaza/#([\w-]+)', (site / "metodologie" / "index.html").read_text()):
         assert anchor in ids, anchor
     text = re.sub(r"<[^>]+>", " ", page).lower()
-    for word in ("fable", "astra", "codex", "gemini", "claude", "gpt", "declanșator", "worker", "11:47", "12:47", "14:47 utc"):
+    for word in ("fable", "astra", "codex", "gemini", "claude", "gpt", "declanșator", "worker", "11:47", "12:47", "14:47 utc", "10:25 utc"):
         assert word not in text, word
 
     link = re.compile(r'<p class="footer-update"><a href="([^"]*)cum-se-actualizeaza/"( aria-current="page")?>')
@@ -4695,11 +4695,11 @@ def test_check_schedule_comes_from_the_dispatcher(tmp_path):
     """Programul verificărilor din antet (D-014) se citește din worker/dispecer.mjs; o formă necunoscută sau un
     program care nu e o serie din 30 în 30 de minute oprește construirea, în loc să publice alt program."""
     s = build.check_schedule()
-    assert (s["first"], s["last"], s["step"], s["starts"], s["pause"]) == (11 * 60 + 47, 19 * 60 + 47, 30, 3, "55 de minute")
+    assert (s["first"], s["last"], s["step"], s["starts"], s["pause"]) == (10 * 60 + 25, 19 * 60 + 55, 30, 3, "55 de minute")
     assert (build.minute_ro(1), build.minute_ro(5), build.minute_ro(19), build.minute_ro(20), build.minute_ro(90)) == (
         "1 minut", "5 minute", "19 minute", "20 de minute", "90 de minute")
-    assert s["text"] == ("Verificări automate zilnice la fiecare 30 de minute, între 13:47 și 21:47 iarna "
-                         "și între 14:47 și 22:47 vara (ora României).")
+    assert s["text"] == ("Verificări automate zilnice la fiecare 30 de minute, între 12:25 și 21:55 iarna "
+                         "și între 13:25 și 22:55 vara (ora României).")
     bad = tmp_path / "dispecer.mjs"
     bad.write_text("export const FIRST_MINUTE = 707;\nexport const LAST_MINUTE = 19 * 60 + 47;\nexport const START_LIMIT = 3;\n")
     with pytest.raises(ValueError, match="FIRST_MINUTE"):
@@ -4740,7 +4740,7 @@ def test_every_page_carries_the_update_status(raw, statuses, tmp_path, monkeypat
         assert band[2] == s["text"]
         assert "data-update-note hidden" in html and "static/stare.js?v=" in html, page
     update = (site / "cum-se-actualizeaza" / "index.html").read_text()
-    assert 'id="cand-ceva-nu-merge"' in update and "13:47 ora României (14:47 pe ora de vară)" in update
+    assert 'id="cand-ceva-nu-merge"' in update and "12:25 ora României (13:25 pe ora de vară)" in update
 
 
 def test_a_regulation_lost_in_cellar_keeps_its_open_cases_until_they_close(tmp_path, monkeypatch):

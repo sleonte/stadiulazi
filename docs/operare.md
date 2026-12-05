@@ -76,7 +76,7 @@ altfel `save-state` se oprește și e nevoie de o rulare nouă.
 
 Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De aceea rularea zilei o cere un Worker
 Cloudflare, dispecerul (`worker/dispecer.mjs`, configurat în `worker/wrangler.toml`), cu un Cron Trigger la
-:17 și :47 între 11:17 și 19:47 UTC; prima trecere care face ceva este cea de la 11:47, după ce hotărârile
+:25 și :55 între 10:25 și 19:55 UTC; prima trecere este cea de la 10:25, după ce hotărârile
 Curții din acea zi au ajuns de obicei în Cellar (amănunte în comentariul din `daily.yml`). La fiecare trecere:
 
 - aplică aceeași regulă ca `due` (`scripts/completa_zilei.py`, pe aceleași cazuri: `tests/completa_cazuri.json`):
@@ -94,17 +94,17 @@ pe ceasul lui, între rezervări. Întârzierea rezervării față de ora progra
 câteva secunde: cu o pauză de exact o oră, trecerea de peste o oră era refuzată ori de câte ori întârzierea ei era
 mai mică decât a rezervării anterioare (la 2026-12-04, cu 0,963 s).
 Cu 55 de minute, pauza refuză trecerea de peste o oră numai dacă întârzierea rezervării anterioare o depășește pe
-a ei cu peste 5 minute; când toate pornirile eșuează repede, ele au loc de obicei la trecerile de la 11:47,
-12:47 și 13:47 UTC (o rulare încă activă la o trecere amână, ca și până acum, pornirea la trecerea următoare la
+a ei cu peste 5 minute; când toate pornirile eșuează repede, ele au loc de obicei la trecerile de la 10:25,
+11:25 și 12:25 UTC (o rulare încă activă la o trecere amână, ca și până acum, pornirea la trecerea următoare la
 care nimic nu rulează). O
 cerere fără răspuns rămâne numărată, iar o pornire nouă vine numai după pauză, dacă ziua tot nu e încheiată
 și nimic nu rulează;
 identificatorul din numele rulării arată în evidență și în jurnal („relansarea <identificator> a pornit”) dacă cererea a pornit totuși ceva. O stare
 care nu se poate citi (verdictul sau rulările active) amână o trecere; la a doua la rând (la o altă oră programată), dispecerul pornește
-oricum, iar `due` hotărăște. De la 18:17 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de
+oricum, iar `due` hotărăște. De la 18:25 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de
 două ori la rând) primește o alertă, iar a treia pornire automată a zilei, alta: le scrie `alerta-zi.yml`, ca
 un singur issue deschis pe zi („Zi fără date complete <zi>”), care nu se închide singur dacă ziua se încheie
-mai târziu. Dispecerul urmărește rularea alertei și o retrimite dacă eșuează (de cel mult 3 ori), iar
+mai târziu. Dispecerul urmărește rularea alertei și o retrimite dacă eșuează (cel mult 3 trimiteri pe motiv și pe zi), iar
 workflow-ul nu scrie de două ori aceeași alertă. Jurnalul dispecerului este în Workers Logs.
 
 `daily.yml` nu mai are programări GitHub: cele patru de rezervă (11:47–14:47 UTC) au fost scoase la 2026-12-05,
@@ -120,7 +120,7 @@ fără `scheduled`). Dacă tokenul fine-grained al Worker-ului are o dată de ex
 Dispecerul se publică de pe calculatorul proprietarului, din rădăcina repo-ului, cu
 `npx wrangler@4 deploy -c worker/wrangler.toml`, numai după ce `daily.yml` (cu inputurile `mod` și `operatie`)
 și `alerta-zi.yml` sunt pe `main` (un input sau un workflow necunoscut face GitHub să refuze cererea) și după ce
-tokenul lui poate citi și conținutul repo-ului. Se publică seara, după 19:47 UTC: evidența pornirilor începe
+tokenul lui poate citi și conținutul repo-ului. Se publică seara, după 19:55 UTC: evidența pornirilor începe
 goală, iar o publicare în timpul zilei ar adăuga trei porniri la cele deja făcute de Worker-ul anterior.
 Publicarea înlocuiește cronurile din panou cu cel din `worker/wrangler.toml`. Testele lui:
 `node --test worker/test/dispecer.test.mjs` (în CI, jobul `worker`).
