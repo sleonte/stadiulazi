@@ -147,6 +147,69 @@ Testele funcției: `node --test worker/test/pagini.test.mjs` (în CI, jobul `wor
 
 Configurarea conturilor (Cloudflare, GitHub) și a datelor de acces nu este descrisă în repo.
 
+## Indexare
+
+Sitemap-ul are `<lastmod>` pe fiecare pagină cu o dată cunoscută, nodul `Dataset` din JSON-LD are `dateModified`, iar
+paginile schimbate se anunță la IndexNow (Bing, Yandex și alții; Google nu îl folosește). Data este ziua publicării
+(Europe/Bucharest) în care conținutul paginii s-a schimbat ultima dată, nu ziua preluării.
+
+- **Amprenta.** La construire, `pipeline/amprenta.py` calculează pentru fiecare pagină din sitemap o amprentă a
+  conținutului: titlul, descrierea, JSON-LD fără `dateModified`, textul paginii, atributele `href`/`src`/`datetime` și
+  fișierele de date pe care pagina le distribuie, fără câmpurile de preluare (`VOLATILE_KEYS` din
+  `pipeline/indexare.py`). Elementele marcate în șabloane cu `data-volatil` nu intră: data ediției, „preluat la …”,
+  „acum N zile”, rândul „Azi” din cronologii, banda de valabilitate (datele ei juridice intră dintr-un reper ascuns).
+  O dată de preluare scrisă într-o frază compusă în Python se marchează la randare cu filtrul `volatile_in`. Build-ul
+  scrie `indexare-amprente.json`, un sitemap fără `<lastmod>` și JSON-LD fără `dateModified`. Amprentele se
+  validează chiar în build, cu regulile finalizării: o adresă de pagină în afara formei permise (litere, cifre, `-`,
+  `_`, `.`, terminată cu `/`) oprește build-ul, deci și publicarea zilei. Adresele vin și din date (CELEX), așa că o
+  formă nouă de identificator se tratează în build înainte de publicare.
+- **Finalizarea**, în jobul `deploy` (`daily.yml`, `publica.yml`), sub blocarea grupului `pages`: citește
+  `indexare.json` servit acum de pages.dev și compară. Aceeași amprentă păstrează data veche; una nouă primește ziua
+  de azi. Rezultatul e un dosar candidat, `site-seo/`, pus în locul lui `site/` numai dacă are aceleași fișiere și
+  același `versiune.json` (`scripts/indexare_deploy.sh aplica`). Pașii rulează cu `python3` al runner-ului, dintr-un
+  checkout restrâns în `seo-tools/` (numai `pipeline/indexare.py` și scriptul), fără mediul proiectului.
+- **Niciun pas de indexare nu oprește publicarea** (`continue-on-error`); fatali sunt doar „Marchează încercarea”
+  (`incercare` în `versiune.json`) și plasa care readuce site-ul build-ului în `site/` ori de câte ori mutarea nu a fost
+  confirmată (`mutat=da`), inclusiv după o întrerupere. La un eșec se publică site-ul
+  build-ului, cu starea anterioară păstrată ca `indexare.json` (cea citită în deploy, altfel rezerva citită de build,
+  artefactul `indexare-rezerva`), deci paginile schimbate atunci primesc data la publicarea următoare. Pasul care
+  păstrează starea rulează și când checkout-ul scripturilor a picat: atunci copiază rezerva (validată integral în
+  build). Fără mutare reușită, pasul scoate întâi din `site/` orice `indexare.json` și `indexare-amprente.json` venite
+  cu artefactul build-ului, apoi pune starea aleasă prin redenumirea unui fișier temporar.
+- **Stări** (`stare_finala` în rezumatul pasului „Finalizează indexarea”): `valid` (comparat cu starea servită;
+  numai atunci se trimite la IndexNow), `absent` (prima publicare: nicio dată, apar odată cu primele schimbări),
+  `degradat` (starea servită nu s-a putut citi sau nu e validă: baza e rezerva build-ului, IndexNow nu primește
+  nimic; rezerva poate fi mai veche decât ultima publicare, deci o pagină revenită la o formă anterioară poate păstra
+  o dată veche) și `migrare` (`amprenta_v` diferit: datele se păstrează, amprentele se înlocuiesc, IndexNow tace).
+- **`amprenta_v`** crește la orice schimbare a regulilor amprentei sau a marcajelor `data-volatil` (testele din
+  `tests/test_indexare.py` fixează amprenta unei pagini-martor și inventarul marcajelor). Într-un PR separat de
+  schimbările de conținut: altfel acele schimbări nu primesc dată și nu se anunță.
+- **IndexNow** cere secretul `INDEXNOW_KEY` în mediul `production` (litere, cifre și „-”, 8–128 de caractere, de
+  exemplu `openssl rand -hex 16`). Cheia se publică în `/<cheie>.txt`; anunțul pleacă numai după ce stadiulazi.ro
+  servește noul `versiune.json` și cheia. Fără secret, datele funcționează și anunțul se sare. Răspunsuri: 200/202
+  primit, 403 cheia nu se potrivește, 422 adrese din alt domeniu, 429 prea des. Nu se reîncearcă.
+- **Măsurare:** `.venv/bin/python scripts/masoara_amprente.py <commit-data-1> <commit-data-2>` construiește site-ul din
+  două stări ale ramurii `data` și arată câte pagini și-au schimbat amprenta și de ce (cifrele înlocuite cu 9); orice
+  motiv care nu e o schimbare reală înseamnă un marcaj lipsă. Durează cam două minute; nu în timpul rulării zilnice.
+  Construiește fără Proceduri și fără planșe (starea României vine din datele brute din R2), deci acelea sunt
+  acoperite doar de testele pe fixturi (`tests/test_indexare.py`).
+- **Mărimea:** `indexare.json` are cel mult 2 MB, la citire și la scriere (`MAX_BYTES`). Peste limită, finalizarea
+  eșuează la fiecare publicare (avertisment în pasul ei), iar lastmod rămâne la starea anterioară; la vreo 100 de
+  octeți pe pagină, limita e departe.
+- **Listele de surse** („Toate sursele” pe fișa directivei, „Surse” la Metodologie și pe planșe, nota stadiului pe
+  fișa regulamentului) marchează toate datele, fără deosebire. Acolo intră datele de verificare ale glosarului
+  (`checked`, `regulation_checked` din `content/glossary.yaml`), comune multor pagini: o reverificare doar de dată ar
+  redata paginile care le afișează și ar trimite în masă notificări IndexNow. Tot acolo intră datele `checked` sau
+  `retrieved` ale surselor din `content/directives.yaml`, ale unei singure fișe și vizibile numai în listă: nici
+  reverificarea lor doar de dată nu schimbă lastmod. O schimbare de text în glosar sau în note schimbă paginile care
+  îl arată.
+- **Ce rămâne schimbare:** data „verificat la …” a rezumatului (în corpul fișei), acronimul, plățile și parametrii de la
+  Sancțiuni (`pay.checked`, `params.checked`) și textele automate: o reverificare care schimbă doar data schimbă și
+  lastmod. Rândul plății fără sursă publicată (Sancțiuni) e marcat: data lui e mereu ziua de azi. Datele reverificării
+  lunare a textelor Cellar (`text_indisponibil_la`, `text_prea_mare_la`) contează numai ca prezență. Distanțele față
+  de termen („peste 12 zile”) păstrează starea (viitor, azi, trecut) și ascund numai numărătoarea (filtrul
+  `volatile_count`).
+
 ## Portalul legislativ
 
 Portalul legislativ (legislatie.just.ro) refuză conexiunile de pe runner-ele GitHub, așa că rularea zilnică

@@ -48,7 +48,7 @@
       {% if is_home %}<h1 class="descriptor">{{ site_descriptor }}</h1>{% else %}<p class="descriptor">{{ site_descriptor }}</p>{% endif %}
     </div>
     <div class="masthead-issue">
-      {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date">{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span> <span class="issue-note" data-update-note hidden></span></p>{% endif %}
+      {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date" data-volatil>{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span> <span class="issue-note" data-update-note hidden></span></p>{% endif %}
       <details class="theme-picker" data-theme-picker>
         <summary class="theme-trigger" aria-labelledby="tema-control" title="Alege tema">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -119,7 +119,7 @@
        sub el, ce ține de pagina curentă (exporturile ei, alte trimiteri), din blocul footer_extra. #}
     <div class="footer-row">
       <div>
-        <p><strong>{{ site_name }}</strong>{% if edition %} · Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
+        <p><strong>{{ site_name }}</strong>{% if edition %} <span data-volatil>· Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span>{% endif %}</p>
         {% include "_legatura-actualizare.html" %}
         {% block footer_extra %}{% endblock %}
       </div>
