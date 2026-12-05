@@ -7,6 +7,7 @@ import re
 import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urljoin
 
 import httpx
 import pytest
@@ -4485,6 +4486,42 @@ def test_a_paragraph_about_romania_needs_two_different_reviewers(tmp_path):
             romania.load(tmp_path / "ro.yaml")
     (tmp_path / "ro.yaml").write_text(yaml.safe_dump([{**entry, "reviewers": ["Fable 5.2", "GPT-6.2 Astra"]}]))
     assert romania.load(tmp_path / "ro.yaml")["32024L0825"]["reviewers"] == ["Fable 5.2", "GPT-6.2 Astra"]
+
+
+def test_the_privacy_page_and_the_links_to_it(raw, statuses, tmp_path, monkeypatch):
+    """Nota de confidențialitate (2026-12-05): pagina există, cu titlul și adresa de contact, iar fiecare pagină cu
+    subsol (inclusiv prima pagină și 404) trimite o dată la ea, cu aria-current numai pe pagina ei."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+
+    page = (site / "confidentialitate" / "index.html").read_text()
+    assert "<title>Confidențialitate: ce date ajung la noi și ce facem cu ele – Stadiu la zi</title>" in page
+    assert '<h1>Confidențialitate</h1>' in page and 'href="mailto:contact@stadiulazi.ro"' in page
+    assert (site / "confidentialitate" / "index.md").exists()
+    assert "https://stadiulazi.ro/confidentialitate/" in (site / "sitemap.xml").read_text()
+
+    # Fiecare subsol are exact o legătură spre nota, care duce chiar la /confidentialitate/ de la adresa paginii.
+    link = re.compile(r'<a href="([^"]*)"( aria-current="page")?>Confidențialitate</a>')
+    for html in sorted(site.rglob("*.html")):
+        text = html.read_text()
+        if '<footer class="site-footer">' not in text:
+            continue  # planșele imaginilor de distribuit nu au subsol
+        footer = text.split('<footer class="site-footer">', 1)[1].split("</footer>", 1)[0]
+        found = link.findall(footer)
+        assert len(found) == 1, html
+        href, current = found[0]
+        page_url = "https://stadiulazi.ro/" + html.relative_to(site).as_posix()
+        assert urljoin(page_url, href) == "https://stadiulazi.ro/confidentialitate/", (html, href)
+        assert bool(current) == (html.parent.name == "confidentialitate"), html
+    not_found = (site / "404.html").read_text().split('<footer class="site-footer">', 1)[1].split("</footer>", 1)[0]
+    assert link.findall(not_found) == [("/confidentialitate/", "")]  # servită la orice adâncime
 
 
 def test_home_page_renders_without_an_edition(raw, statuses):

@@ -220,6 +220,7 @@
   <div>
     <p><strong>{{ site_name }}</strong>{% if edition %} · Date la <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>{% endif %}</p>
     {% include "_legatura-actualizare.html" %}
+    <p><a href="{{ root }}confidentialitate/">Confidențialitate</a></p>
     <p>Date din {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> (preluat la {{ s.retrieved | date_short }}){% if not loop.last %} și din {% endif %}{% endfor %}.</p>
   </div>
   <a href="{{ root }}date/toate.csv">Descarcă datele CSV (CC BY 4.0)</a>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set active = "confidentialitate" %}
+{% block title %}Confidențialitate: ce date ajung la noi și ce facem cu ele{% endblock %}
+{% block description %}Site-ul nu are conturi, formulare de contact, reclame, statistici de urmărire sau cookie-uri proprii. Ce vede Cloudflare, ce se întâmplă când ne scrii și ce drepturi ai.{% endblock %}
+{% block wrap_class %}doc met read-page{% endblock %}
+
+{# Nota de confidențialitate (2026-12-05): textul scurt aprobat de proprietar, după recenzia lui. Când se schimbă
+   o prelucrare (un furnizor nou, o durată, un cookie), se schimbă textul de aici și data de mai jos. #}
+{% block content %}
+<div class="page-intro">
+  <h1>Confidențialitate</h1>
+  <p><em>Ultima actualizare: <time datetime="2026-12-05">5 decembrie 2026</time></em></p>
+  <p class="lead"><strong>Pe scurt:</strong> {{ site_name }} nu are conturi, formulare de contact, reclame, statistici de urmărire sau cookie-uri proprii. Ca orice site, primim adresa IP a celor care îl citesc, prin Cloudflare, care îl găzduiește. Dacă ne scrii, primim mesajul tău. Atât.</p>
+</div>
+
+<section aria-labelledby="cine-raspunde">
+  <h2 id="cine-raspunde" tabindex="-1">Cine răspunde</h2>
+  <p>Stefan Leonte, persoană fizică, care face acest site. Pentru orice întrebare despre datele tale: <a href="mailto:contact@stadiulazi.ro">contact@stadiulazi.ro</a>.</p>
+</section>
+
+<section aria-labelledby="cand-citesti">
+  <h2 id="cand-citesti" tabindex="-1">Când citești site-ul</h2>
+  <p>Site-ul e găzduit de Cloudflare. Ca să-ți trimită paginile și să apere site-ul de atacuri, Cloudflare primește adresa ta IP, pagina cerută, ora și, dacă browserul le transmite, tipul de browser și pagina de pe care vii. Noi vedem în panoul Cloudflare statistici de trafic (câte vizite, din ce țări), iar detalii despre cereri individuale le consultăm numai când investigăm un atac; ele rămân vizibile acolo cel mult 31 de zile. Nu păstrăm copii. Celelalte date prelucrate în numele nostru le păstrează Cloudflare cât îi sunt necesare serviciului, cel mult până la încetarea contractului.</p>
+  <p>Temeiul: interesul nostru legitim de a ține site-ul online și sigur și de a ști, din statistici agregate, cât e folosit (art. 6 alin. (1) lit. f) din RGPD). Nu ești obligat să ne dai date, dar fără IP și adresa paginii site-ul nu ți-o poate trimite.</p>
+  <p>Cloudflare lucrează în numele nostru, pe baza <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">acordului său de prelucrare a datelor</a>, iar unele date le prelucrează și pentru securitatea propriei rețele (<a href="https://www.cloudflare.com/privacypolicy/">politica Cloudflare</a>). Datele pot ajunge în SUA, unde se aplică decizia de adecvare pentru Cadrul UE–SUA privind confidențialitatea datelor; pentru alte transferuri, Cloudflare folosește clauzele contractuale standard ale Comisiei Europene.</p>
+</section>
+
+<section aria-labelledby="cookie-uri">
+  <h2 id="cookie-uri" tabindex="-1">Cookie-uri și memoria browserului</h2>
+  <p>Site-ul nu setează cookie-uri. Cloudflare poate seta cookie-ul <code>cf_clearance</code> după o verificare anti-robot; e strict necesar securității.</p>
+  <p>Dacă alegi tema „Luminos” sau „Întunecat”, alegerea se păstrează în browserul tău și nu ne este trimisă. Când treci între o listă (registrul, regulamentele) și o fișă, site-ul ține minte în istoricul filei unde să te întoarcă. Ambele sunt strict necesare funcțiilor pe care le folosești (art. 4 alin. (6) din Legea nr. 506/2004).</p>
+</section>
+
+<section aria-labelledby="cand-ne-scrii">
+  <h2 id="cand-ne-scrii" tabindex="-1">Când ne scrii</h2>
+  <p>Primim adresa ta, numele și mesajul, și le folosim doar ca să-ți răspundem (interes legitim, art. 6 alin. (1) lit. f) din RGPD); cererile privind drepturile tale le soluționăm pentru că legea ne obligă. Căsuța e găzduită de Zoho Mail, în centrele de date ale Zoho din UE; pentru suport tehnic, personalul Zoho din India poate avea acces, cu clauzele contractuale standard ale Comisiei Europene. Ștergem definitiv mesajele (inclusiv din coș) cel mult 6 luni după încheierea discuției; Zoho le mai păstrează 30 de zile, iar în copiile de siguranță până la trei luni.</p>
+</section>
+
+<section aria-labelledby="ce-nu-facem">
+  <h2 id="ce-nu-facem" tabindex="-1">Ce nu facem</h2>
+  <p>Nu vindem și nu dăm datele altcuiva, în afară de Cloudflare, Zoho și furnizorii care lucrează pentru ei. Nu facem profilare.</p>
+</section>
+
+<section aria-labelledby="drepturi">
+  <h2 id="drepturi" tabindex="-1">Drepturile tale</h2>
+  <p>Poți cere acces la datele tale, corectarea, ștergerea sau restricționarea lor și te poți opune oricând, din motive legate de situația ta, prelucrării bazate pe interesul nostru legitim. Ne poți cere și o copie a garanțiilor pentru transferuri. Scrie la <a href="mailto:contact@stadiulazi.ro">contact@stadiulazi.ro</a>; răspundem în cel mult o lună. De regulă nu putem lega o vizită de o persoană, așa că s-ar putea să nu avem date despre tine. Poți depune o plângere la <a href="https://www.dataprotection.ro">ANSPDCP</a>.</p>
+  <p>Când se schimbă ceva, actualizăm această pagină și data de sus.</p>
+</section>
+{% endblock %}
