@@ -1,17 +1,14 @@
-// Încărcat în <head>, înainte ca pagina să fie desenată: paginile își stilizează părțile interactive
-// sub .js, ca cititorii fără JavaScript să aibă toate panourile deschise, iar la ceilalți să nu clipească nimic.
-// Tema urmează sistemul, dacă cititorul nu a ales Luminos sau Întunecat în antet; alegerea se păstrează numai în
-// acest browser (localStorage, cheia „tema”, aceeași de dinaintea redesignului) și se aplică aici, înainte de
-// desenare, ca pagina să nu clipească niciodată.
+// Încărcat cu defer: rulează după ce documentul e citit, fără să oprească desenarea. Ce trebuie făcut înainte de
+// desenare (clasa .js, sub care paginile își stilizează părțile interactive, și tema aleasă de cititor) face scriptul
+// inline din <head> (templates/_tema.js), ca nimic să nu clipească. Tema urmează sistemul, dacă cititorul nu a ales
+// Luminos sau Întunecat în antet; alegerea se păstrează numai în acest browser (localStorage, cheia „tema”).
 (function () {
   "use strict";
   var root = document.documentElement;
-  root.classList.add("js");
   var KEY = "tema";
   var canPersist = false;
   try {
-    var saved = localStorage.getItem(KEY);
-    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    localStorage.getItem(KEY);
     canPersist = true;
   } catch (e) { /* stocare blocată: urmează sistemul */ }
 
@@ -23,7 +20,6 @@
       meta.content = scheme === "dark" ? "#211a17" : "#f7f2e8";
     });
   }
-  updateThemeColor();
 
 
   // Previzualizările imaginilor de distribuit sunt pagini întregi în ramă, micșorate: fiecare ia lățimea ramei,
@@ -114,7 +110,7 @@
   // „#inapoi” spune listei că revenirea vine de aici (lista Regulamentelor mută atunci focusul pe rândul fișei).
   // Fișa unui regulament își ține în propria intrare din istoric (history.state, nu în stocarea web) colecția din care
   // a fost deschisă, pusă de regulamente.js la clic în fragmentul adresei („#din-<colecție>”), ca o revenire ulterioară
-  // să ducă tot la acel rând. Fragmentul iese din adresă aici, în <head>, înainte de desenare, ca să nu ajungă într-o
+  // să ducă tot la acel rând. Fragmentul iese din adresă aici, înainte de DOMContentLoaded, ca să nu ajungă într-o
   // adresă copiată sau distribuită.
   var din = null;
   try {

@@ -1,5 +1,6 @@
 """Generează site-ul static din rapoartele prelucrate: șabloane Jinja2, SVG generat pe server, date deschise."""
 
+import base64
 import csv
 import hashlib
 import json
@@ -1721,6 +1722,7 @@ def _env() -> Environment:
     # Adresele resurselor poartă un hash al fișierelor statice, ca o foaie de stiluri sau un script nou să nu
     # fie servit niciodată în varianta învechită.
     env.globals["v"] = hashlib.sha256(b"".join(f.read_bytes() for f in sorted((ROOT / "static").iterdir()))).hexdigest()[:10]
+    env.globals["tema_js"] = Markup(TEMA_JS)  # noqa: S704 — textul fix din templates/_tema.js, al cărui hash e în CSP
     env.globals["recent_days"] = RECENT_DAYS
     env.globals["site_url"] = SITE_URL
     env.globals["site_name"] = SITE_NAME
@@ -1869,12 +1871,67 @@ def web_manifest() -> dict:
     }
 
 
+# Minificarea foilor de stiluri la construire, fără dependențe: comentariile ies, spațiile se strâng, iar cele de lângă
+# { } ; , dispar (în afară de cel de după un token terminat în „:”). Șirurile ("…", '…') rămân neatinse. Spațiile din jurul lui : rămân (în selectori, „a :hover” nu e
+# „a:hover”, iar în @supports selector(: hover) spațiul face condiția falsă), la fel cele din jurul lui + - > ~ (calc(),
+# combinatori), „;” de dinaintea lui „}” (poate fi în valoarea unei proprietăți personalizate) și spațiul unei valori
+# goale („--x: ;”). Un comentariu lipit de doi tokeni („1px/**/2px”) rămâne „/**/”, ca tokenii să nu se unească.
+# Spațiile sunt numai cele ale CSS (spațiu, tab, rânduri noi): U+00A0 nu e unul. Ce minificatorul n-ar ști să strângă
+# fără risc oprește construirea: un url( neurmat (peste spații, fără comentarii) de un șir, un „\” în afara șirurilor, un șir sau un comentariu
+# neînchis. tests/test_viteza.py verifică în Chromium că regulile foilor minificate sunt aceleași.
+_CSS_SPACE = " \t\n\r\f"
+_CSS_TOKEN = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|/\*.*?\*/|[ \t\n\r\f]+|[{};,]'
+                        r'|[^"\'/ \t\n\r\f{};,]+|/', re.S)
+_CSS_URL = re.compile(r"(?<![\w-])url\(", re.I)
+_CSS_TIGHT = frozenset("{};,")
+
+
+def minify_css(css: str) -> str:
+    tokens = _CSS_TOKEN.findall(css)
+    if "".join(tokens) != css:
+        raise ValueError("minify_css: șir sau comentariu neînchis")
+    out: list[str] = []
+    after_comment = False
+    for i, tok in enumerate(tokens):
+        if tok[0] in "\"'":
+            pass
+        elif tok.startswith("/*"):
+            after_comment = True
+            continue
+        elif tok == "/" and tokens[i + 1:i + 2] and tokens[i + 1].startswith("*"):
+            raise ValueError("minify_css: comentariu neînchis")
+        elif "\\" in tok:
+            raise ValueError(f"minify_css: „\\” în afara unui șir: {tok!r}")
+        else:
+            for url in _CSS_URL.finditer(tok):
+                following = next((t for t in tokens[i + 1:] if t.strip(_CSS_SPACE)), "")  # numai spațiile CSS; un comentariu nu
+                if url.end() != len(tok) or not following or following[0] not in "\"'":
+                    raise ValueError(f"minify_css: url( trebuie urmat direct de o adresă între ghilimele: {tok!r}")
+        if not tok.strip(_CSS_SPACE):
+            if out and out[-1] != " " and out[-1] not in _CSS_TIGHT:
+                out.append(" ")
+            after_comment = False
+            continue
+        if after_comment and out and out[-1] != " " and out[-1] not in _CSS_TIGHT and tok not in _CSS_TIGHT:
+            out.append("/**/")  # fără el, „1px/**/2px” ar deveni „1px2px”
+        after_comment = False
+        if tok in _CSS_TIGHT and out and out[-1] == " " and not (len(out) > 1 and out[-2].endswith(":")):
+            out.pop()
+        out.append(tok)
+    return "".join(out).strip(_CSS_SPACE)
+
+
+# Scriptul inline din <head> (templates/_tema.js): clasa `js` și tema aleasă, înainte de desenare, fără o cerere care
+# blochează afișarea. CSP-ul îl permite numai prin hash-ul lui, deci textul se pune în pagină octet cu octet.
+TEMA_JS = (ROOT / "templates" / "_tema.js").read_text(encoding="utf-8").strip()
+TEMA_JS_HASH = "sha256-" + base64.b64encode(hashlib.sha256(TEMA_JS.encode()).digest()).decode()
+
 # Antetele HTTP de securitate pentru Cloudflare Pages (`_headers`; GitHub Pages ignoră fișierul). Rulează
-# numai scripturile de pe aceeași origine; stilurile au nevoie de 'unsafe-inline' pentru atributele style de
+# numai scripturile de pe aceeași origine și scriptul inline al temei (prin hash); stilurile au nevoie de 'unsafe-inline' pentru atributele style de
 # pe prima pagină și pentru elementul <style> inline al infograficului. Cloudflare Web Analytics, odată
 # activat, are nevoie de static.cloudflareinsights.com în script-src și de cloudflareinsights.com în connect-src.
-HEADERS = """/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+HEADERS = f"""/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' '{TEMA_JS_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -2256,7 +2313,10 @@ def build_site(
         shutil.rmtree(SITE)
     (SITE / "static").mkdir(parents=True)
     for asset in (ROOT / "static").iterdir():
-        shutil.copy(asset, SITE / "static" / asset.name)
+        if asset.suffix == ".css":  # foile de stiluri blochează desenarea: fără comentarii și spații, ca să sosească mai repede
+            (SITE / "static" / asset.name).write_text(minify_css(asset.read_text(encoding="utf-8")), encoding="utf-8")
+        else:
+            shutil.copy(asset, SITE / "static" / asset.name)
     shutil.copy(ROOT / "static" / "favicon.ico", SITE / "favicon.ico")  # browserele o cer de la rădăcină
     (SITE / "static" / "manifest.webmanifest").write_text(json.dumps(web_manifest(), ensure_ascii=False, indent=2))
     (SITE / "_headers").write_text(HEADERS)
