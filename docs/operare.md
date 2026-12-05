@@ -10,8 +10,8 @@ pune arhiva brută a zilei (.tar.gz) în R2 și salvează starea pe ramura `data
 schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
 un eșec, deschide un issue de eșec.
 
-O rulare programată, ori una pornită de dispecer, se oprește imediat când ziua UTC de azi are deja o rulare
-completă confirmată, așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
+O rulare pornită de dispecer (ori una programată, dacă o programare GitHub s-ar pune la loc) se oprește
+imediat când ziua UTC de azi are deja o rulare completă confirmată, așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
 istoricul ramurii `data` (nu numai ultimul commit, fiindcă `scripts/legislatie_local.sh` pune și el commit-uri
 cu același titlu) există commit-ul lui `save-state` al zilei, cu „Modul: complet” și „Raportul schimbărilor:
 scris”, iar rularea numită în el („Rularea: ...”) îl confirmă: e o rulare a lui `daily.yml` pe `main`, creată în
@@ -19,15 +19,15 @@ acea zi UTC, cu `save-state` reușit și cu arhivarea reușită pentru exact sha
 numele jobului de arhivare îl poartă). Dacă lipsește numai arhivarea, `due` nu pornește o rulare nouă, ci
 avertizează: se reiau joburile eșuate ale acelei rulări („Re-run failed jobs”). La fiecare verificare, „de
 relansat” permite pornirea, iar „reușită” și „arhiva de reîncărcat” o opresc; dacă `due` nu poate citi starea,
-programarea continuă. O rulare cu raportul schimbărilor nescris nu încheie ziua; dacă o refac programările
-următoare hotărăște aceeași regulă (după o completă anterioară confirmată, de exemplu, o rulare a doua eșuată se
+rularea continuă. O rulare cu raportul schimbărilor nescris nu încheie ziua; dacă o refac pornirile
+următoare ale dispecerului hotărăște aceeași regulă (după o completă anterioară confirmată, de exemplu, o rulare a doua eșuată se
 reface numai de mână, fără `scheduled`). Cât timp verdictul rămâne „de relansat”, o eroare deterministă în raport face ca
-fiecare pornire din zi să refacă rularea (până la șapte: trei ale dispecerului și cele patru programări); jobul de construire o
+fiecare pornire din zi să refacă rularea (până la trei, ale dispecerului); jobul de construire o
 semnalează cu un avertisment. O
 rulare pornită înainte de miezul nopții UTC, care preia datele după el, nu încheie ziua nouă: rularea trebuie
 creată în ziua pe care o salvează.
 
-O rulare manuală poate primi `mod`: `complet` (implicit, la fel ca rulările programate) sau `actualizare`,
+O rulare manuală poate primi `mod`: `complet` (implicit, la fel ca rulările cerute de dispecer) sau `actualizare`,
 rezervat rulărilor suplimentare de după completa zilei. Modul se scrie în commit-ul stării; numai o rulare
 `complet` încheie ziua, iar una `actualizare` nu e oprită de `due`. Rulările stau la coadă în grupul de
 concurență `daily` (`queue: max`): una pornită cât alta rulează nu o mai înlocuiește pe cea care așteaptă.
@@ -68,8 +68,8 @@ dinaintea acestui mecanism, inclusiv una veche repornită, al cărei build const
 Următoarea rulare zilnică reușită îl repune pe picioare; până atunci, un merge ajunge pe site cu ea. Nu publică
 nici când site-ul nu servește încă ultimele date salvate pe `data`, nici un cod mai vechi decât cel de pe site. Nu publică
 nici după o publicare zilnică eșuată sau neconfirmată (site-ul nu a servit noul `versiune.json` în 5 minute),
-fiindcă ea poate deveni vizibilă oricând; o rezolvă următoarea programare din zi, care reface rularea, ori
-„Re-run failed jobs” pe rularea zilnică. Reluarea merge numai dacă ramura `data` nu s-a schimbat de la build;
+fiindcă ea poate deveni vizibilă oricând; o rezolvă o rulare nouă, pe care dispecerul o cere la o trecere următoare din zi
+dacă verdictul zilei este „de relansat”, ori „Re-run failed jobs” pe rularea zilnică. Reluarea merge numai dacă ramura `data` nu s-a schimbat de la build;
 altfel `save-state` se oprește și e nevoie de o rulare nouă.
 
 ## Dispecerul
@@ -105,8 +105,17 @@ oricum, iar `due` hotărăște. De la 18:17 UTC, o zi încă neîncheiată (sau 
 două ori la rând) primește o alertă, iar a treia pornire automată a zilei, alta: le scrie `alerta-zi.yml`, ca
 un singur issue deschis pe zi („Zi fără date complete <zi>”), care nu se închide singur dacă ziua se încheie
 mai târziu. Dispecerul urmărește rularea alertei și o retrimite dacă eșuează (de cel mult 3 ori), iar
-workflow-ul nu scrie de două ori aceeași alertă. Patru programări GitHub, între 11:47 și 14:47 UTC, rămân ca
-rezervă. Jurnalul dispecerului este în Workers Logs.
+workflow-ul nu scrie de două ori aceeași alertă. Jurnalul dispecerului este în Workers Logs.
+
+`daily.yml` nu mai are programări GitHub: cele patru de rezervă (11:47–14:47 UTC) au fost scoase la 2026-12-05,
+după ce dispecerul a recuperat singur ziua de 2026-12-04 (ele porniseră atunci abia între 19:55 și 22:11 UTC).
+Dispecerul este deci singurul care cere rularea zilei și singurul care cere alertele zilei (issue-ul îl scrie
+`alerta-zi.yml`, pornit de el; o alertă cerută, dar fără issue, se vede în rularea lui `alerta-zi.yml` din
+Actions). Dacă el nu rulează (Worker oprit, cota zilnică a contului epuizată, tokenul GitHub expirat sau
+revocat), ziua rămâne fără date și fără alertă; semnul este antetul site-ului, care arată datele zilei precedente. Atunci: Workers Logs pentru
+`declansator-zilnic`, apoi o rulare a lui `daily.yml` pornită de mână pe `main` (din Actions, „Run workflow”,
+fără `scheduled`). Dacă tokenul fine-grained al Worker-ului are o dată de expirare, se reînnoiește înainte de ea
+(`npx wrangler@4 secret put GITHUB_TOKEN -c worker/wrangler.toml`).
 
 Dispecerul se publică de pe calculatorul proprietarului, din rădăcina repo-ului, cu
 `npx wrangler@4 deploy -c worker/wrangler.toml`, numai după ce `daily.yml` (cu inputurile `mod` și `operatie`)
@@ -126,7 +135,7 @@ din subsolul paginii, cu titlul, descrierea și adresa paginii în antetul YAML)
 o limitează la pagini (adresele fără punct), așa că fișierele statice, datele deschise, imaginile și planșele se
 servesc direct. Funcția face parte din planul gratuit Workers: fiecare afișare a unei pagini, și de către un browser,
 este o cerere din cele 100.000 pe zi ale contului, comune cu dispecerul (o zi în care cota se epuizează poate opri și
-pornirile dispecerului; rămân programările de rezervă din `daily.yml`). În proiectul Pages, la Settings → Runtime,
+pornirile dispecerului: atunci rularea zilei se pornește de mână). În proiectul Pages, la Settings → Runtime,
 setarea „Fail open” face ca, după epuizarea cotei, site-ul să fie servit tot static, adică HTML, până la miezul nopții
 UTC; citită prin API la 2026-12-03, este activă pentru producție și pentru previzualizări (`fail_open: true`).
 Fiecare `index.md` are, din `_headers`, antetul `Link: <adresa paginii>; rel="canonical"`, ca motoarele de căutare
@@ -159,7 +168,7 @@ minute). `gh` trebuie să fie autentificat cu un cont care vede repo-ul (alt con
 `GH_CONFIG_DIR`); fără el, scriptul doar avertizează. Dacă totuși un push ajunge pe `data` în timpul rulării
 zilnice, `save-state` nu mai salvează starea (ar suprascrie push-ul) și eșuează cu un mesaj. Atunci se pornește
 manual o rulare nouă a `daily.yml` pe `main`, fără `scheduled` (nu reluarea jobului): rularea nouă construiește
-din ramura actualizată. O programare de rezervă din aceeași zi o face și ea, dacă verdictul lui `due` e „de
+din ramura actualizată. O pornire următoare a dispecerului din aceeași zi o face și ea, dacă verdictul lui `due` e „de
 relansat” sau starea nu se poate citi (nu la „reușită” sau „arhiva de reîncărcat”, de la altă rulare a zilei): commit-ul scriptului, chiar cu titlul „Datele din <azi>”, nu e al lui `save-state` și nu
 încheie ziua pentru `due`. Până atunci site-ul are deja datele zilei, dar
 `publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul

@@ -20,32 +20,23 @@ name: daily
 # implicit al evenimentului.
 run-name: ${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}
 
+# Fără `schedule`: rularea zilei o cere dispecerul din worker/dispecer.mjs (un Worker Cloudflare cu Cron
+# Trigger, la :17 și :47 între 11:17 și 19:47 UTC; prima trecere care poate cere rularea e cea de la 11:47), ca
+# rulare manuală cu `scheduled: true`, `mod: complet` și un identificator de operație. Programările GitHub au pornit cu ore de întârziere (05:30 UTC cu 6h25m la
+# 2026-11-01; 04:17 la 13:04 la 2026-11-20; la 2026-12-04, cele patru de la 11:47–14:47 abia între 19:55 și
+# 22:11 UTC) sau deloc (niciuna la 2026-11-30 până la 13:18 UTC); au rămas ca rezervă până la 2026-12-05, când
+# au fost scoase (hotărârea proprietarului), după ce dispecerul a recuperat singur ziua de 2026-12-04. Dacă
+# dispecerul nu cere nimic, ziua rămâne fără date și fără alertă (alertele le cere tot el): rularea se pornește
+# de mână (docs/operare.md, „Dispecerul”).
 on:
-  schedule:
-    # Un minut nerotund, ca să scadă întârzierile: GitHub pune programările la coadă după posibilități și
-    # sfătuiește să se evite începutul orei, momentul cel mai aglomerat. 05:30 UTC a pornit cu 6h25m
-    # întârziere la 2026-11-01 și nu pornise încă la 09:41 la 2026-11-02; 04:17 a pornit la 13:04 la
-    # 2026-11-20 și la 12:45 la 2026-11-21. De aceea patru programări: prima care trece de verificarea
-    # `due` face rularea zilei, iar celelalte se opresc la ea (cam un minut fiecare).
-    - cron: "47 11 * * *"
-    - cron: "47 12 * * *"
-    - cron: "47 13 * * *"
-    - cron: "47 14 * * *"
-    # Dispecerul din worker/dispecer.mjs (un Worker Cloudflare cu Cron Trigger, la :17 și :47 între 11:47 și
-    # 19:47 UTC; înainte de el, declanșatorul worker/trigger.js, la 11:47 și 13:47 UTC) cere pornirea
-    # rulării zilei ca rulare manuală cu `scheduled: true`, `mod: complet` și un identificator de operație;
-    # programările de mai sus rămân ca rezervă. După mutarea repo-ului, la 2026-11-29, niciuna dintre ele
-    # nu pornise la 2026-11-30 până la 13:18 UTC.
-    # De ce 11:47 UTC (din 2026-11-30; înainte, 03:17): după marcajele de creare din Cellar (cmr:creationDate,
+    # De ce prima trecere a dispecerului care poate cere rularea e cea de la 11:47 UTC (din 2026-11-30;
+    # înainte, 03:17): după marcajele de creare din Cellar (cmr:creationDate,
     # citite la 2026-11-30), 170 dintre cele 197 de directive și regulamente din 2026 cu data documentului
     # din octombrie încoace au intrat între 00:35 și 02:01 UTC. Dintre cele 450 de hotărâri distincte ale
     # Curții de Justiție (CELEX 6…CJ…) pronunțate în 2026 până la 26.11, 449 au intrat în ziua
     # pronunțării, cea mai timpurie la 07:43 UTC, iar după 11:47 UTC numai două (13:25 și 15:03 UTC);
     # după 10:17 UTC ar fi fost 20, în cinci zile. Deci o rulare pornită la 03:17 nu putea prinde
-    # hotărârile zilei. Dispecerul mai încearcă, la nevoie, până la 19:47. Rezervele GitHub stau toate
-    # până la 14:47, iar `due` oprește o programare GitHub care ajunge la el înainte de 11:00 UTC: cu
-    # întârzierile de mai sus, una care trece de miezul nopții UTC ar face altfel rularea zilei următoare
-    # în zori, înaintea hotărârilor, iar dispecerul ar fi oprit apoi de `due`.
+    # hotărârile zilei. Dispecerul mai încearcă, la nevoie, până la 19:47.
   workflow_dispatch:
     inputs:
       scheduled:
@@ -89,8 +80,9 @@ jobs:
   # `scheduled: true`, cum o pornește dispecerul din worker/dispecer.mjs. Când lipsește numai arhivarea,
   # nu pornește nici ea o rulare nouă: se reiau joburile eșuate ale rulării numite („Re-run failed jobs”).
   # O rulare manuală fără `scheduled: true`, o rulare `mod: actualizare` și una programată când starea nu se
-  # poate citi rulează mereu. O programare GitHub care ajunge la `due` înainte de 11:00 UTC nu face nimic,
-  # oricum (vezi comentariul de la `schedule`).
+  # poate citi rulează mereu. Ramurile pentru evenimentul `schedule` (aceeași regulă, plus nimic înainte de
+  # 11:00 UTC, ca o programare întârziată peste miezul nopții să nu facă rularea zilei următoare în zori) au
+  # rămas pentru cazul în care o programare GitHub se pune la loc ca rezervă; azi workflow-ul nu are `schedule`.
   due:
     name: Verifică dacă ziua de azi are o rulare completă
     runs-on: ubuntu-24.04
@@ -369,9 +361,10 @@ jobs:
       # Starea nouă a pornit din commit-ul pe care l-a văzut build. Dacă ramura s-a mișcat de atunci (de obicei
       # un push al scriptului local), salvarea i-ar suprascrie conținutul fără niciun mesaj: jobul se oprește. Reluarea
       # numai a acestui job compară din nou cu același commit vechi. Recuperarea sigură e o rulare manuală nouă
-      # pe main, fără `scheduled` (trece mereu de due), care construiește din ramura actualizată. O programare
-      # de rezervă din aceeași zi ajută și ea, dacă verdictul lui due e „de relansat” (sau starea nu se poate citi): fără commit-ul lui
-      # save-state, această rulare nu încheie ziua (scripts/completa_zilei.py), oricare ar fi titlul ultimului commit.
+      # pe main, fără `scheduled` (trece mereu de due), care construiește din ramura actualizată. O pornire
+      # următoare a dispecerului din aceeași zi ajută și ea, dacă verdictul lui due e „de relansat” (sau starea
+      # nu se poate citi): fără commit-ul lui save-state, această rulare nu încheie ziua
+      # (scripts/completa_zilei.py), oricare ar fi titlul ultimului commit.
       - name: Verifică dacă ramura data s-a schimbat după build
         env:
           INAINTE: ${{ needs.build.outputs.data_sha }}
@@ -522,7 +515,7 @@ jobs:
               if [ "$SAVED" = success ] && [ "$ARCHIVED" != success ]; then
                 echo
                 echo "Starea zilei e salvată; lipsește arhiva brută din R2. Reia joburile eșuate ale acestei rulări (Re-run failed jobs), ca arhiva ei să ajungă în R2."
-                echo "Pornirile programate din zi le hotărăște verdictul lui due (scripts/completa_zilei.py): „de relansat” reface ziua, „reușită” și „arhiva de reîncărcat” opresc pornirea, iar o stare care nu se poate citi o lasă să continue."
+                echo "La trecerile următoare (până la 19:47 UTC, cel mult 3 porniri automate pe zi, cu pauză între ele), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Vezi Workers Logs (declansator-zilnic) dacă reluarea nu vine."
               fi
               if [ "$SAVED" = failure ]; then
                 echo
@@ -531,7 +524,7 @@ jobs:
             elif [ "$DEPLOY" = skipped ]; then
               echo "Rularea zilnică a eșuat înainte de publicare; nu s-a publicat nimic, iar ultimul site bun este încă publicat."
             else
-              echo "Rularea zilnică a eșuat înainte ca publicarea site-ului să fie confirmată. Dacă wrangler a apucat să publice, site-ul poate avea deja datele de azi, dar starea lor nu e salvată; până la o rulare zilnică reușită, publica.yml nu publică nimic. Următoarea programare din zi reface rularea; altfel, „Re-run failed jobs”."
+              echo "Rularea zilnică a eșuat înainte ca publicarea site-ului să fie confirmată. Dacă wrangler a apucat să publice, site-ul poate avea deja datele de azi, dar starea lor nu e salvată; până la o rulare zilnică reușită, publica.yml nu publică nimic. La trecerile următoare (până la 19:47 UTC, cel mult 3 porniri automate pe zi), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Ori, de mână, „Re-run failed jobs”."
             fi
             echo
             echo "Rularea: $RUN_URL"
@@ -542,7 +535,7 @@ jobs:
               echo '```'
             fi
           } > body.md
-          # Un issue pe zi: eșecul unei programări ulterioare din aceeași zi devine un comentariu la el.
+          # Un issue pe zi: eșecul unei rulări ulterioare din aceeași zi devine un comentariu la el.
           export TITLE="Rularea zilnică a eșuat $(date -u +%F)"
           number=$(gh issue list --state all --search "in:title \"$TITLE\"" --json number,title \
             --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
