@@ -1,8 +1,9 @@
 // Dispecerul rulării zilnice: un Worker Cloudflare cu Cron Trigger („17,47 11-19 * * *”, UTC) care se asigură
 // că fiecare zi UTC are o rulare zilnică completă confirmată. Programările din GitHub Actions au pornit cu
 // 8-9 h întârziere în noiembrie 2026, iar după mutarea repo-ului, la 2026-11-29, niciuna nu pornise la
-// 2026-11-30 până la 13:18 UTC; de aceea rularea o cere Worker-ul. Programările din `daily.yml` rămân ca
-// rezervă, iar jobul `due` oprește orice rulare care nu mai e necesară.
+// 2026-11-30 până la 13:18 UTC; de aceea rularea o cere Worker-ul. `daily.yml` nu mai are programări
+// (scoase la 2026-12-05): Worker-ul e singurul care cere rularea zilei, iar jobul `due` oprește orice rulare
+// care nu mai e necesară.
 //
 // La fiecare trecere, între 11:47 și 19:47 UTC (11:17 nu face nimic; de ce la această oră: comentariul din
 // daily.yml):

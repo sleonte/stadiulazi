@@ -304,6 +304,8 @@ def test_dispatcher_sends_only_declared_inputs():
     alert = yaml.safe_load((ROOT / ".github/workflows/alerta-zi.yml").read_text())
     assert 'inputs: { scheduled: "true", mod: "complet", operatie: action.id }' in source
     assert set(daily[True]["workflow_dispatch"]["inputs"]) == {"scheduled", "mod", "operatie"}
+    # Rularea zilei o cere numai dispecerul: daily.yml nu are programări GitHub (scoase la 2026-12-05).
+    assert set(daily[True]) == {"workflow_dispatch"}
     assert "inputs: { zi: day, motiv: action.motiv }" in source
     assert set(alert[True]["workflow_dispatch"]["inputs"]) == {"zi", "motiv"}
     assert alert["run-name"] == "alerta-zi [${{ inputs.zi }} ${{ inputs.motiv }}]"

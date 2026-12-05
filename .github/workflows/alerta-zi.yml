@@ -60,7 +60,7 @@ jobs:
               text="Ziua $ZI nu are încă, după 18:17 UTC, o rulare zilnică completă confirmată (scripts/completa_zilei.py), sau dispecerul nu i-a putut citi starea de două ori la rând. Dispecerul mai încearcă până la 19:47 UTC, în limita a 3 porniri automate pe zi."
               ;;
             prag-atins)
-              text="Dispecerul a consumat cele trei încercări automate ale zilei $ZI; verifică în Actions dacă ultima cerere a pornit o rulare și cum s-a încheiat. Dacă ziua nu se încheie, dispecerul nu mai pornește nimic azi (programările de rezervă din daily.yml rămân): e nevoie de o rulare pornită de mână (sau de „Re-run failed jobs”, dacă lipsește numai arhiva)."
+              text="Dispecerul a consumat cele trei încercări automate ale zilei $ZI; verifică în Actions dacă ultima cerere a pornit o rulare și cum s-a încheiat. Dacă ziua nu se încheie, dispecerul nu mai pornește nimic azi: e nevoie de o rulare pornită de mână (sau de „Re-run failed jobs”, dacă lipsește numai arhiva)."
               ;;
             *)
               echo "::error::motiv necunoscut"
