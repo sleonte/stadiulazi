@@ -36,8 +36,7 @@
 //
 // Setările Worker-ului: worker/wrangler.toml, iar pașii sunt în docs/operare.md, „Dispecerul”.
 //   GITHUB_REPO   variabilă text, din panou (keep_vars): „<proprietar>/<repo>”
-//   GITHUB_TOKEN  secret: un token fine-grained numai pentru acel repo, cu „Actions: Read and write” și
-//                 „Contents: Read” (commit-urile ramurii `data`)
+//   GITHUB_TOKEN  secret
 //
 // Worker-ul nu răspunde la cereri HTTP: Durable Object-ul are un handler `fetch`, dar numai Worker-ul îl poate
 // apela, iar adresele workers.dev și Preview URLs sunt oprite. Un eșec se vede în Workers Logs.
