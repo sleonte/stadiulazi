@@ -2,6 +2,10 @@
 {# Fișa unui infografic (etapa 4c a redesignului „Buletin civic”): afirmația, valorile ca text, sfera, ziua și sursele,
    apoi PNG-ul publicat, cu dimensiunile și licența. Planșa din care se face PNG-ul rămâne la adresa ei. #}
 {% set section = "infografice" %}
+{# Fișele cu planșă pătrată sau lată (România pe scurt, cardul) își folosesc imaginea; planșele înalte ar fi decupate
+   pe la mijloc în previzualizări, deci acolo rămâne marca (Sol, SEO 5). #}
+{% set og = {"path": "infografice/" ~ s.slug ~ "/", "title": s.title, "description": s.about} %}
+{% if s.w >= s.h %}{% set og = dict(og, image=s.png, w=s.w, h=s.h, alt="Infografic: " ~ s.title) %}{% endif %}
 {% block title %}{{ s.title }}: infografic{% endblock %}
 {% block description %}{{ s.about }} Afirmația, valorile și sursele, plus imaginea de distribuit (PNG, CC BY 4.0).{% endblock %}
 {% block wrap_class %}infog{% endblock %}

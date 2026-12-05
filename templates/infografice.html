@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% set active = "infografice" %}
+{# Galeria se previzualizează cu cardul directivei din exemplul ei (Sol, SEO 5). #}
+{% set card = sheets | selectattr("slug", "equalto", "cardul-directivei") | first %}
+{% set og = {"path": "infografice/", "title": "Infografice despre România și directivele UE", "description": "Infografice despre directivele UE și România, cu valori, surse oficiale și imagini PNG de descărcat și distribuit."} %}
+{% if card %}{% set og = dict(og, image=card.png, w=card.w, h=card.h, alt="Infografic: " ~ card.title) %}{% endif %}
 {% block title %}Infografice{% endblock %}
 {% block description %}Imagini de distribuit, refăcute la fiecare actualizare a datelor, fiecare cu fișa ei: afirmația, valorile, sursele și PNG-ul. România pe scurt, cele șapte stadii, legile față de termen, durata procedurilor, sancțiunile Curții și cardul fiecărei directive.{% endblock %}
 {% block wrap_class %}infog{% endblock %}

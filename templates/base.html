@@ -17,6 +17,20 @@
 <script src="{{ root }}static/js.js?v={{ v }}"></script>
 <script src="{{ root }}static/stare.js?v={{ v }}" defer></script>
 {% block head %}{% endblock %}
+{# Open Graph pe paginile fără fișă proprie (Acasă, Presă, Infografice și fișele lor): fiecare șablon definește `og`
+   la nivelul de sus. Imaginile sunt cele alese de Sol (SEO 5): marca pătrată sau planșa publicată a paginii. #}
+{% if og is defined %}<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{{ og.title }}">
+<meta property="og:description" content="{{ og.description }}">
+<meta property="og:url" content="{{ site_url }}/{{ og.path }}">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:image" content="{{ site_url }}/{{ og.image | default("static/icon-512.png") }}">
+<meta property="og:image:width" content="{{ og.w | default(512) }}">
+<meta property="og:image:height" content="{{ og.h | default(512) }}">
+<meta property="og:image:alt" content="{{ og.alt | default("Simbolul " ~ site_name) }}">
+<meta name="twitter:card" content="{{ "summary_large_image" if og.w | default(512) > og.h | default(512) else "summary" }}">
+{% endif %}
 {% if ld | default(none) %}<script type="application/ld+json">{{ ld | ld_json(self.title(), self.ld_text()) }}</script>
 {% endif %}{% if false %}{% block ld_text %}{{ self.description() }}{% endblock %}{% endif %}</head>
 <body>
@@ -30,7 +44,8 @@
   <div class="masthead-top">
     <div class="identity">
       {{ logo.wordmark(root, site_name, is_home) }}
-      <p class="descriptor">{{ site_descriptor }}</p>
+      {# SEO 4 (varianta A a lui Sol): pe Acasă descriptorul este titlul stabil al paginii; articolul zilei e h2. #}
+      {% if is_home %}<h1 class="descriptor">{{ site_descriptor }}</h1>{% else %}<p class="descriptor">{{ site_descriptor }}</p>{% endif %}
     </div>
     <div class="masthead-issue">
       {% if edition %}<p class="issue">{% if is_home %}<span class="kicker">Buletin civic</span> {% endif %}<span class="issue-date">{% if not is_home %}Ediția din {% endif %}<time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span> <span class="issue-note" data-update-note hidden></span></p>{% endif %}
