@@ -47,15 +47,15 @@ def test_every_stylesheet_gets_smaller():
 
 def test_the_inline_theme_script_is_the_one_whose_hash_csp_allows():
     html = build._env().from_string('{% extends "base.html" %}{% block title %}T{% endblock %}').render(root="")
-    inline = re.findall(r"<script>(.*?)</script>", html, re.S)
+    inline = re.findall(r"<script>(.*?)</script\b[^>]*>", html, re.S | re.I | re.ASCII)
     assert inline == [build.TEMA_JS]
     digest = "sha256-" + base64.b64encode(hashlib.sha256(inline[0].encode()).digest()).decode()
     assert f"script-src 'self' '{digest}';" in build.security_headers()["Content-Security-Policy"]
     # Ordinea din <head>: cele două meta theme-color, imediat scriptul inline care le schimbă, apoi icoanele și manifestul,
     # apoi foile de stiluri și scripturile cu defer.
     head = html.split("</head>", 1)[0]
-    order = ["<" + re.match(r"<(\w+)", t)[1] + (re.search(r'(rel|name)="([^"]+)"', t) or ["", "", ""])[2]
-             for t in re.findall(r"<(?:meta|link|script)\b[^>]*>", head)]
+    order = ["<" + re.match(r"<(\w+)", t)[1].lower() + (re.search(r'(rel|name)="([^"]+)"', t) or ["", "", ""])[2]
+             for t in re.findall(r"<(?:meta|link|script)\b[^>]*>", head, re.I | re.ASCII)]
     assert order[order.index("<metatheme-color"):][:9] == [
         "<metatheme-color", "<metatheme-color", "<script", "<linkicon", "<linkicon", "<linkapple-touch-icon",
         "<linkmanifest", "<linkstylesheet", "<linkstylesheet"]
@@ -64,8 +64,8 @@ def test_the_inline_theme_script_is_the_one_whose_hash_csp_allows():
 
 def test_no_external_script_blocks_rendering_on_any_template():
     for f in sorted((ROOT / "templates").glob("*.html")):
-        for tag in re.findall(r"<script\b[^>]*\bsrc=[^>]*>", f.read_text(encoding="utf-8")):
-            assert re.search(r"\s(defer|async)[\s>]", tag), f"{f.name}: {tag}"
+        for tag in re.findall(r"<script\b[^>]*\bsrc=[^>]*>", f.read_text(encoding="utf-8"), re.I | re.ASCII):
+            assert re.search(r"\s(defer|async)[\s>]", tag, re.I | re.ASCII), f"{f.name}: {tag}"
 
 
 # --- În browser --------------------------------------------------------------------------------------------------
