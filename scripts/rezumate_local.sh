@@ -206,7 +206,6 @@ git add content/summaries.yaml content/regulation_summaries.yaml content/persona
 subject="Rezumate verificate de modelele-recenzent ($day$suffix)"
 [ ${#tine[@]} -eq 0 ] || subject="„Ce înseamnă pentru tine”, verificat de modelele-recenzent ($day$suffix)"
 git commit -qm "$subject" \
-  -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/." \
-  --trailer "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  -m "Runda de rezumate (scripts/rezumate_local.sh). Raportul a rămas local, în data/review/."
 git push -q -u origin "$branch"
 echo "ramura $branch este pe GitHub; deschide PR-ul și pune raportul în descriere: $reports"

@@ -3932,6 +3932,12 @@ def test_romania_material_for_regulations(raw):
     text = impact.romania_material(act, with_case, None).text
     assert "### Explicațiile" not in text and "transpu" not in text.lower() and "directiv" not in text.lower()
     assert "ordonanța Curții din 1 ianuarie 2021: Cauza a fost radiată" in text and "hotărârea" not in text
+    # corectura are instrucțiunile ei, nu pe cele ale rezumatului
+    src = impact.romania_material(act, with_case, None)
+    assert (src.writer, src.reviewer, src.reviser) == ("impact_scriitor.md", "impact_recenzent.md", "impact_revizie.md")
+    revision = summarize.revision_prompt(act, src, "Text.", [{"recenzent": 1, "obiectie_de_ansamblu": "x"}])
+    assert revision.endswith(summarize.prompt("impact_revizie.md")) and "Ce înseamnă pentru România" in revision
+    assert summarize.prompt("scriitor_revizie.md") not in revision
 
 
 def test_romania_no_case_line_cites_no_retrieval_date():

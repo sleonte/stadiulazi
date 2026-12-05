@@ -240,10 +240,10 @@ def test_write_leaves_out_a_refused_entry_and_keeps_the_rest(tmp_path):
 
 
 def test_prompts_ask_for_second_person_and_a_way_out():
-    from pipeline.summarize import PROMPTS
-    writer = (PROMPTS / "tine_scriitor.md").read_text()
+    from pipeline.summarize import prompt
+    writer = prompt("tine_scriitor.md")  # compus: partea proprie și partea comună (pipeline/prompts/comun/)
     assert '"nu_e_cazul": true' in writer and "persoana a doua" in writer and "Directiva cere statelor" in writer and "cere ca" not in writer
-    reviewer = (PROMPTS / "tine_recenzent.md").read_text()
+    reviewer = prompt("tine_recenzent.md")
     assert "persoana a doua" in reviewer and "data de aplicare" in reviewer and "abrogat" in reviewer
 
 

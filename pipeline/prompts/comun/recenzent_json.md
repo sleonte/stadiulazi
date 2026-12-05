@@ -1,0 +1,2 @@
+Răspunde numai cu un obiect JSON, fără alt text:
+{"claims": [{"text": "<afirmația>", "verdict": "sustinuta|imprecisa|nesustinuta|contrazisa", "quote": "<citatul exact din material, sau gol>", "reason": "<o propoziție; obligatorie pentru orice verdict în afară de sustinuta>"}], "overall_objection": "<gol sau o propoziție>", "pass": <true numai dacă toate afirmațiile sunt sustinuta și nu există obiecție de ansamblu>}

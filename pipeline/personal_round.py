@@ -1,4 +1,4 @@
-"""Runda secțiunii „Ce înseamnă pentru tine” (pipeline/personal.py): Opus 5.5 scrie, din aceeași sursă EUR-Lex ca
+"""Runda secțiunii „Ce înseamnă pentru tine” (pipeline/personal.py): scriitorul din agenti.toml scrie, din aceeași sursă EUR-Lex ca
 rezumatul de pe pagină, ce înseamnă actul pentru un om, la persoana a doua, sau răspunde că nu e cazul; recenzenții
 activi din agenti.toml verifică fiecare afirmație față de aceeași sursă, ca la rezumate (pipeline/summarize.py).
 
@@ -194,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.error(f"nu sunt acte urmărite: {', '.join(missing)}")
     summarize.USAGE.reset()
     writer, reviewers = summarize.load_agents(args.agents)
+    summarize.check_prompts("tine_scriitor.md", "tine_revizie.md", "tine_recenzent.md")
     writer = replace(writer, timeout=args.timeout)
     reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
     outcomes, skipped = [], []
