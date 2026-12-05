@@ -114,13 +114,11 @@ Dispecerul este deci singurul care cere rularea zilei și singurul care cere ale
 Actions). Dacă el nu rulează (Worker oprit, cota zilnică a contului epuizată, tokenul GitHub expirat sau
 revocat), ziua rămâne fără date și fără alertă; semnul este antetul site-ului, care arată datele zilei precedente. Atunci: Workers Logs pentru
 `declansator-zilnic`, apoi o rulare a lui `daily.yml` pornită de mână pe `main` (din Actions, „Run workflow”,
-fără `scheduled`). Dacă tokenul fine-grained al Worker-ului are o dată de expirare, se reînnoiește înainte de ea
-(`npx wrangler@4 secret put GITHUB_TOKEN -c worker/wrangler.toml`).
+fără `scheduled`).
 
 Dispecerul se publică de pe calculatorul proprietarului, din rădăcina repo-ului, cu
 `npx wrangler@4 deploy -c worker/wrangler.toml`, numai după ce `daily.yml` (cu inputurile `mod` și `operatie`)
-și `alerta-zi.yml` sunt pe `main` (un input sau un workflow necunoscut face GitHub să refuze cererea) și după ce
-tokenul lui poate citi și conținutul repo-ului. Se publică seara, după 19:55 UTC: evidența pornirilor începe
+și `alerta-zi.yml` sunt pe `main` (un input sau un workflow necunoscut face GitHub să refuze cererea). Se publică seara, după 19:55 UTC: evidența pornirilor începe
 goală, iar o publicare în timpul zilei ar adăuga trei porniri la cele deja făcute de Worker-ul anterior.
 Publicarea înlocuiește cronurile din panou cu cel din `worker/wrangler.toml`. Testele lui:
 `node --test worker/test/dispecer.test.mjs` (în CI, jobul `worker`).
@@ -184,10 +182,9 @@ paginile schimbate se anunță la IndexNow (Bing, Yandex și alții; Google nu �
 - **`amprenta_v`** crește la orice schimbare a regulilor amprentei sau a marcajelor `data-volatil` (testele din
   `tests/test_indexare.py` fixează amprenta unei pagini-martor și inventarul marcajelor). Într-un PR separat de
   schimbările de conținut: altfel acele schimbări nu primesc dată și nu se anunță.
-- **IndexNow** cere secretul `INDEXNOW_KEY` în mediul `production` (litere, cifre și „-”, 8–128 de caractere, de
-  exemplu `openssl rand -hex 16`). Cheia se publică în `/<cheie>.txt`; anunțul pleacă numai după ce stadiulazi.ro
-  servește noul `versiune.json` și cheia. Fără secret, datele funcționează și anunțul se sare. Răspunsuri: 200/202
-  primit, 403 cheia nu se potrivește, 422 adrese din alt domeniu, 429 prea des. Nu se reîncearcă.
+- **IndexNow:** cheia se publică în `/<cheie>.txt`; anunțul pleacă numai după ce stadiulazi.ro servește noul
+  `versiune.json` și cheia. Fără cheie, datele funcționează și anunțul se sare. Răspunsuri: 200/202 primit, 403 cheia
+  nu se potrivește, 422 adrese din alt domeniu, 429 prea des. Nu se reîncearcă.
 - **Măsurare:** `.venv/bin/python scripts/masoara_amprente.py <commit-data-1> <commit-data-2>` construiește site-ul din
   două stări ale ramurii `data` și arată câte pagini și-au schimbat amprenta și de ce (cifrele înlocuite cu 9); orice
   motiv care nu e o schimbare reală înseamnă un marcaj lipsă. Durează cam două minute; nu în timpul rulării zilnice.

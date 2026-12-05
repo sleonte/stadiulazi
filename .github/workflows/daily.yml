@@ -8,11 +8,6 @@
 # publică nimic: ultimul site bun rămâne publicat și se deschide un issue. O arhivare eșuată nu oprește
 # salvarea stării zilei.
 #
-# Variabilele repo-ului: CLOUDFLARE_ACCOUNT_ID, CF_PAGES_PROJECT, R2_BUCKET.
-# Secrete: CF_PAGES_TOKEN (Cloudflare Pages: Edit); R2_ACCESS_KEY_ID și R2_SECRET_ACCESS_KEY, cheile S3
-# ale unui token API R2 cu Object Read & Write numai pe R2_BUCKET (un asemenea token este refuzat de API-ul
-# Cloudflare pe care îl folosește wrangler, 403 la 2026-10-31, dar merge pe endpoint-ul S3 al R2). Secretele
-# stau în mediul `production`, limitat la main; în acest workflow îl folosesc numai joburile deploy și archive.
 # Ramura `data` trebuie să existe înaintea primei rulări, ca ramură orfană, fără .gitignore.
 name: daily
 # Numele unei rulări cerute de dispecer (worker/dispecer.mjs) poartă identificatorul operației, ca o trecere
