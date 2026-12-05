@@ -1,4 +1,4 @@
-# Alerta dispecerului (worker/dispecer.mjs): un issue când ziua UTC nu are încă, de la 18:17 UTC, o rulare
+# Alerta dispecerului (worker/dispecer.mjs): un issue când ziua UTC nu are încă, de la 18:25 UTC, o rulare
 # zilnică completă confirmată sau dispecerul n-a putut citi starea ei („zi-fara-date”), ori când dispecerul a
 # consumat cele trei încercări automate ale zilei („prag-atins”). Tokenul dispecerului nu poate scrie
 # issue-uri; îl scrie acest workflow, cu tokenul lui. Un singur issue deschis pe zi; o alertă ulterioară din
@@ -57,7 +57,7 @@ jobs:
           fi
           case "$MOTIV" in
             zi-fara-date)
-              text="Ziua $ZI nu are încă, după 18:17 UTC, o rulare zilnică completă confirmată (scripts/completa_zilei.py), sau dispecerul nu i-a putut citi starea de două ori la rând. Dispecerul mai încearcă până la 19:47 UTC, în limita a 3 porniri automate pe zi."
+              text="Ziua $ZI nu are încă, după 18:25 UTC, o rulare zilnică completă confirmată (scripts/completa_zilei.py), sau dispecerul nu i-a putut citi starea de două ori la rând. Dispecerul mai încearcă până la 19:55 UTC, în limita a 3 porniri automate pe zi."
               ;;
             prag-atins)
               text="Dispecerul a consumat cele trei încercări automate ale zilei $ZI; verifică în Actions dacă ultima cerere a pornit o rulare și cum s-a încheiat. Dacă ziua nu se încheie, dispecerul nu mai pornește nimic azi: e nevoie de o rulare pornită de mână (sau de „Re-run failed jobs”, dacă lipsește numai arhiva)."

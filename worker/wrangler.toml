@@ -12,8 +12,8 @@ preview_urls = false
 keep_vars = true
 
 [triggers]
-# UTC: la :17 și :47, de la 11:17 la 19:47; trecerea de la 11:17 nu face nimic (prima e la 11:47).
-crons = ["17,47 11-19 * * *"]
+# UTC: la :25 și :55, de la 10:25 la 19:55 (aceleași ore ca FIRST_MINUTE și LAST_MINUTE din dispecer.mjs).
+crons = ["25,55 10-19 * * *"]
 
 [[durable_objects.bindings]]
 name = "STARE"

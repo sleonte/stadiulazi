@@ -316,6 +316,6 @@ def test_dispatcher_sends_only_declared_inputs():
     assert daily["run-name"] == "${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}"
     assert r"/\[(\d{4}-\d{2}-\d{2}T\d{4}Z-[0-9a-f]{8})\]$/" in source
     config = tomllib.loads((ROOT / "worker/wrangler.toml").read_text())
-    assert config["triggers"]["crons"] == ["17,47 11-19 * * *"]
+    assert config["triggers"]["crons"] == ["25,55 10-19 * * *"]
     assert config["main"] == "index.mjs" and config["migrations"][0]["new_sqlite_classes"] == ["Stare"]
     assert config["workers_dev"] is False and config["preview_urls"] is False

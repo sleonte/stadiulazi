@@ -21,7 +21,7 @@ name: daily
 run-name: ${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}
 
 # Fără `schedule`: rularea zilei o cere dispecerul din worker/dispecer.mjs (un Worker Cloudflare cu Cron
-# Trigger, la :17 și :47 între 11:17 și 19:47 UTC; prima trecere care poate cere rularea e cea de la 11:47), ca
+# Trigger, la :25 și :55 între 10:25 și 19:55 UTC; prima trecere care poate cere rularea e cea de la 10:25), ca
 # rulare manuală cu `scheduled: true`, `mod: complet` și un identificator de operație. Programările GitHub au pornit cu ore de întârziere (05:30 UTC cu 6h25m la
 # 2026-11-01; 04:17 la 13:04 la 2026-11-20; la 2026-12-04, cele patru de la 11:47–14:47 abia între 19:55 și
 # 22:11 UTC) sau deloc (niciuna la 2026-11-30 până la 13:18 UTC); au rămas ca rezervă până la 2026-12-05, când
@@ -29,14 +29,16 @@ run-name: ${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}
 # dispecerul nu cere nimic, ziua rămâne fără date și fără alertă (alertele le cere tot el): rularea se pornește
 # de mână (docs/operare.md, „Dispecerul”).
 on:
-    # De ce prima trecere a dispecerului care poate cere rularea e cea de la 11:47 UTC (din 2026-11-30;
-    # înainte, 03:17): după marcajele de creare din Cellar (cmr:creationDate,
-    # citite la 2026-11-30), 170 dintre cele 197 de directive și regulamente din 2026 cu data documentului
-    # din octombrie încoace au intrat între 00:35 și 02:01 UTC. Dintre cele 450 de hotărâri distincte ale
-    # Curții de Justiție (CELEX 6…CJ…) pronunțate în 2026 până la 26.11, 449 au intrat în ziua
-    # pronunțării, cea mai timpurie la 07:43 UTC, iar după 11:47 UTC numai două (13:25 și 15:03 UTC);
-    # după 10:17 UTC ar fi fost 20, în cinci zile. Deci o rulare pornită la 03:17 nu putea prinde
-    # hotărârile zilei. Dispecerul mai încearcă, la nevoie, până la 19:47.
+    # De ce prima trecere a dispecerului care poate cere rularea e cea de la 10:25 UTC (din 2026-12-05;
+    # 11:47 între 2026-11-30 și 2026-12-04, 03:17 înainte): după marcajele de creare din Cellar
+    # (cmr:creationDate), 170 dintre cele 197 de directive și regulamente din 2026 cu data documentului
+    # din octombrie încoace au intrat între 00:35 și 02:01 UTC (citite la 2026-11-30). Dintre cele 453 de
+    # hotărâri ale Curții de Justiție (CELEX 6…CJ…) din 2026 până la 3.12 (citite la 2026-12-05), 452 au
+    # intrat în ziua pronunțării, cea mai timpurie la 07:43 UTC; între 10:12 și 10:29 UTC nu a intrat
+    # niciuna. Site-ul arată numai deciziile din cauzele sesizate de Comisie: 21 de hotărâri în 2026, toate
+    # intrate între 08:14 și 10:02:52 UTC (nicio ordonanță; două comunicări de radiere, intrate la luni după
+    # data lor). La 10:25, toate cele 21 erau deja în Cellar, cu 22 de minute rezervă; o decizie intrată
+    # după pornire apare la următoarea rulare reușită. Dispecerul mai încearcă, la nevoie, până la 19:55.
   workflow_dispatch:
     inputs:
       scheduled:
@@ -515,7 +517,7 @@ jobs:
               if [ "$SAVED" = success ] && [ "$ARCHIVED" != success ]; then
                 echo
                 echo "Starea zilei e salvată; lipsește arhiva brută din R2. Reia joburile eșuate ale acestei rulări (Re-run failed jobs), ca arhiva ei să ajungă în R2."
-                echo "La trecerile următoare (până la 19:47 UTC, cel mult 3 porniri automate pe zi, cu pauză între ele), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Vezi Workers Logs (declansator-zilnic) dacă reluarea nu vine."
+                echo "La trecerile următoare (până la 19:55 UTC, cel mult 3 porniri automate pe zi, cu pauză între ele), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Vezi Workers Logs (declansator-zilnic) dacă reluarea nu vine."
               fi
               if [ "$SAVED" = failure ]; then
                 echo
@@ -524,7 +526,7 @@ jobs:
             elif [ "$DEPLOY" = skipped ]; then
               echo "Rularea zilnică a eșuat înainte de publicare; nu s-a publicat nimic, iar ultimul site bun este încă publicat."
             else
-              echo "Rularea zilnică a eșuat înainte ca publicarea site-ului să fie confirmată. Dacă wrangler a apucat să publice, site-ul poate avea deja datele de azi, dar starea lor nu e salvată; până la o rulare zilnică reușită, publica.yml nu publică nimic. La trecerile următoare (până la 19:47 UTC, cel mult 3 porniri automate pe zi), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Ori, de mână, „Re-run failed jobs”."
+              echo "Rularea zilnică a eșuat înainte ca publicarea site-ului să fie confirmată. Dacă wrangler a apucat să publice, site-ul poate avea deja datele de azi, dar starea lor nu e salvată; până la o rulare zilnică reușită, publica.yml nu publică nimic. La trecerile următoare (până la 19:55 UTC, cel mult 3 porniri automate pe zi), dispecerul citește verdictul zilei (scripts/completa_zilei.py): la „arhiva de reîncărcat” reia el însuși joburile eșuate ale rulării numite de verdict, la „de relansat” cere o rulare nouă, iar la „reușită” nu pornește nimic; o citire eșuată a stării amână pornirea cu o trecere. Ori, de mână, „Re-run failed jobs”."
             fi
             echo
             echo "Rularea: $RUN_URL"
