@@ -384,7 +384,7 @@ def _inventory() -> dict:
             "python": ["checked (rândul plății, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-INVENTORY_SHA = "064dda8d481c989d"  # D-016: marcaje noi numai în fișele și arhivele noi (pachet, an); AMPRENTA_V rămâne 1
+INVENTORY_SHA = "fe7bdcedac6a3cae"  # D-017 (1): marcaj nou numai în ramura nouă a fișei (termene); AMPRENTA_V rămâne 1
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

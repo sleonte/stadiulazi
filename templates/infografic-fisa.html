@@ -21,7 +21,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
@@ -121,6 +121,30 @@
   </dl>
   {% if s.penalties %}<p class="infog-note">Totalul penalității nu este cunoscut: îl stabilește Comisia la fiecare cerere de plată; nu îl calculăm.</p>{% endif %}
   <p class="infog-note"><a href="{{ root }}sanctiuni/">Hotărârile și cauzele la Curte</a> · <a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
+
+  {% elif s.kind == "termene" %}{% set t = s.t %}
+  <dl class="infog-facts infog-trio">
+    <div><dt>Termene în următoarele șase luni</dt><dd>{{ t.n }} <small data-volatil>până la {{ t.until | date_ro }}</small></dd></div>
+    <div><dt>Cu acte notificate de România</dt><dd>{{ t.rows | selectattr("n_ro") | list | length }}</dd></div>
+    <div><dt>Termene trecute în ultimele 30 de zile</dt><dd>{{ t.recent | length }}</dd></div>
+  </dl>
+  {% if t.rows %}
+  <h3 class="infog-h">Termenele următoare</h3>
+  <dl class="infog-facts infog-decisions">
+    {% for r in t.rows %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{{ r.deadline_ref or "Articolul nu este indicat în sursă" }}</small></dt>
+      <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
+    {% endfor %}
+  </dl>
+  {% else %}<p class="infog-note">Nicio directivă urmărită cu termen principal în următoarele șase luni.</p>{% endif %}
+  {% if t.recent %}
+  <h3 class="infog-h">Termenele trecute în ultimele 30 de zile</h3>
+  <dl class="infog-facts infog-decisions">
+    {% for r in t.recent %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{{ r.deadline_ref or "Articolul nu este indicat în sursă" }}</small></dt>
+      <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · <span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span> · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
+    {% endfor %}
+  </dl>
+  {% endif %}
+  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea planșa arată actele, nu stadiul.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">
