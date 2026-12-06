@@ -3853,6 +3853,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32023R2859
+  te_priveste: true
+  motiv: Îți oferă, ca utilizator, acces direct și gratuit printr-un portal web în toate limbile oficiale ale UE la informații
+    publice despre entități, produse financiare, piețe de capital și durabilitate.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32023R2866
   te_priveste: false
   motiv: Stabilește proceduri tehnice prin care autoritățile verifică emisiile și consumul mașinilor aflate în circulație
@@ -4313,6 +4322,16 @@
   te_priveste: false
   motiv: Autorizează un aditiv nutrițional pentru hrana animalelor de fermă, adresându-se exclusiv producătorilor de furaje
     și fermierilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024R1083
+  te_priveste: true
+  motiv: Schimbă serviciile mass-media pe care le folosești, obligând furnizorii să dezvăluie cine îi deține, oferind garanții
+    pentru independența presei publice și împotriva eliminării nejustificate a conținutului de pe platformele online mari,
+    și protejând jurnaliștii și sursele lor.
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
