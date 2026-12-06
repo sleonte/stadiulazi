@@ -702,6 +702,12 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2023/2673
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32023L2673
   summary: 39ea935796194c20
+- celex: 32024L0782
+  applies: false
+  reason: Directiva actualizează doar cerințele minime de formare și programele de studii pentru asistenții medicali generaliști,
+    medicii dentiști și farmaciști, fără să acorde direct drepturi, protecții sau informații pacienților ori altor cetățeni.
+  checked: '2026-12-06'
+  summary: 79a167a14f3d8c4c
 - celex: 32024L0825
   text: Directiva cere statelor să interzică, începând cu 27 septembrie 2026, mai multe practici prin care comercianții te
     pot induce în eroare despre mediu și despre durabilitatea produselor. Un comerciant nu poate spune despre un produs că
@@ -718,79 +724,306 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2024/825
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L0825
   summary: 7bdb2d9f964f743b
-- celex: 32024L1233
-  text: Directiva cere statelor UE, în afară de Danemarca și Irlanda, să-ți ofere o singură cerere pentru un permis care acoperă
-    și șederea, și munca, dacă ești din afara UE și vrei să lucrezi acolo, cu reguli aplicabile de la 22 mai 2026. Ea nu se
-    aplică tuturor celor din afara UE, de exemplu nu și lucrătorilor sezonieri. Autoritatea trebuie să decidă asupra cererii
-    complete în 90 de zile, termen care poate crește cu 30 de zile în cazurile complexe. Dacă îți respinge cererea, trebuie
-    să-ți explice în scris de ce și să-ți spună unde și în ce termen o poți contesta. Cu permisul ai dreptul la același tratament
-    ca cetățenii țării la salariu, program, concediu și siguranța la muncă, deși statele pot aplica anumite restricții.
-  checked: '2026-12-04'
+- celex: 32024L0846
+  applies: false
+  reason: Directiva actualizează doar lista și gravitatea încălcărilor pe baza cărora statele membre clasifică firmele de
+    transport rutier după gradul de risc, fără să stabilească drepturi sau obligații noi direct pentru oameni.
+  checked: '2026-12-06'
+  summary: 45aff3e2571b73dd
+- celex: 32024L0869
+  text: Directiva cere statelor să-ți asigure limite obligatorii de expunere la locul de muncă pentru plumb, compușii lui
+    anorganici și diizocianați. Limita obligatorie de plumb din sânge este de 30 μg/100 ml până la 31 decembrie 2028 și va
+    fi de 15 μg/100 ml de la 1 ianuarie 2029. Primești supraveghere medicală la peste 9 μg/100 ml de plumb în sânge sau peste
+    0,015 mg/m³ în aer, ca medie pe 40 de ore săptămânal. Ca femeie la vârsta fertilă, primești supraveghere medicală dacă
+    depășești 4,5 μg/100 ml în sânge sau valoarea națională de referință a populației neexpuse profesional, unde există. Pentru
+    diizocianați, limita în aer ca medie pe 8 ore este de 10 μg NCO/m³ până la 31 decembrie 2028 și va scădea apoi la 6 μg
+    NCO/m³.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/869
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L0869
+  summary: cdb4b3dd11915dae
+- celex: 32024L0884
+  applies: false
+  reason: Directiva reglementează obligațiile financiare și regulile tehnice de marcare pentru producătorii de echipamente
+    electrice și electronice, precum și evaluarea unei viitoare revizuiri de către Comisia Europeană, fără să stabilească
+    drepturi, protecții sau informații directe pentru oameni.
+  checked: '2026-12-06'
+  summary: 07f007f553bb48b3
+- celex: 32024L1069
+  text: Directiva cere statelor să te protejeze în procese civile sau comerciale cu implicații transfrontaliere deschise împotriva
+    ta pentru implicarea în acțiuni de mobilizare publică. Poți cere instanței, în condițiile legii naționale, respingerea
+    rapidă a cererilor vădit neîntemeiate. De asemenea, poți cere ca reclamantul să asigure o garanție pentru acoperirea cheltuielilor
+    de judecată estimate, în condițiile legii naționale. Dacă procesul este considerat abuziv, reclamantul poate fi obligat
+    să îți plătească integral cheltuielile de reprezentare juridică, cu excepția celor excesive. Trebuie să ai acces, după
+    caz, într-un singur loc, într-un format ușor accesibil, la informații despre garanțiile, remediile și măsurile de sprijin
+    disponibile.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/1069
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1069
+  summary: 8744fa23f3bf3c9b
+- celex: 32024L1203
+  text: Directiva prevede ca statele să recunoască drepturile persoanelor afectate de infracțiuni împotriva mediului, pentru
+    a-ți permite să participi la procedurile în instanță. Dacă ești afectat de o astfel de infracțiune, aceste reguli urmăresc
+    să-ți permită și accesul la deciziile instanțelor. De asemenea, statele membre trebuie să colecteze și să publice date
+    despre infracțiunile împotriva mediului, pentru a evalua eficacitatea măsurilor aplicate.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/1203
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1203
+  summary: 8f2ae79b906dad77
+- celex: 32024L1226
+  applies: false
+  reason: Directiva stabilește infracțiunile, pedepsele și cooperarea dintre autorități pentru încălcarea sancțiunilor UE
+    și nu oferă direct drepturi, protecții sau informații oamenilor obișnuiți.
+  checked: '2026-12-06'
+  summary: 6e18091eb776a24d
+- celex: 32024L1233
+  text: Dacă ești din afara UE, cu excepții precum lucrătorii sezonieri, directiva cere statelor, fără Danemarca și Irlanda,
+    o procedură unică pentru permisul de ședere și muncă. Autoritățile trebuie să decidă asupra cererii complete în 90 de
+    zile de la depunere, dar pot adăuga 30 de zile în cazurile complexe. Dacă cererea este respinsă sau permisul retras, autoritățile
+    trebuie să-ți dea o explicație scrisă și să indice unde și în ce termen poți contesta. Cât timp permisul unic este valabil,
+    îți poți schimba angajatorul, în anumite condiții. Cu permisul unic ai dreptul la tratament egal cu cetățenii acelui stat,
+    de exemplu la salariu și concediu, deși statele pot aplica anumite restricții.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1233
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1233
-  summary: f99175b31ae4f6c2
-- celex: 32024L1275
-  text: Directiva cere statelor să introducă pașapoarte de renovare, care să te ghideze ca proprietar, etapă cu etapă, printr-o
-    renovare complexă a clădirii. Statele trebuie să ofere sprijin financiar pentru renovarea clădirilor și să creeze ghișee
-    unice pentru performanța energetică a clădirilor. Directiva urmărește ca, fie că ești proprietar, fie chiriaș, să ai acces
-    la datele din sistemele clădirii.
-  checked: '2026-12-04'
+  summary: 5036779325148e3d
+- celex: 32024L1260
+  text: Directiva cere statelor membre să-ți ia în considerare cererile, ca victimă a unei infracțiuni, în procedurile penale
+    de urmărire, blocare temporară și confiscare a bunurilor. Regulile se aplică unei serii de infracțiuni din legislația
+    UE, de exemplu traficul de persoane, spălarea de bani sau crima organizată. Dacă te afectează blocarea, confiscarea sau
+    vânzarea unui bun înainte de confiscare, ai dreptul la un proces echitabil și la o cale de atac eficientă. Aceste reguli
+    ar trebui să se aplice de la 23 noiembrie 2026. Directiva nu se aplică Danemarcei sau Irlandei.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/1260
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1260
+  summary: ca6aace3a9aa6645
+- celex: 32024L1262
+  applies: false
+  reason: Directiva stabilește doar cerințe tehnice pentru unitățile care adăpostesc, îngrijesc și ucid animale utilizate
+    în scopuri științifice, fără a conferi drepturi, protecții sau informații directe oamenilor obișnuiți.
+  checked: '2026-12-06'
+  summary: b4d4b2d42337534a
+- celex: 32024L1265
+  applies: false
+  reason: Directiva reglementează regulile de planificare bugetară, contabilitatea publică, raportarea statistică și instituțiile
+    fiscal-bugetare ale statelor membre, fără să stabilească drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  summary: abfd49b1b8ae6ea0
+- celex: 32024L1275
+  text: Directiva cere statelor să introducă pașapoarte de renovare care să te ghideze pas cu pas prin renovări complexe,
+    dacă deții o clădire. Dacă ești proprietar sau chiriaș, directiva urmărește să-ți asigure accesul la datele din sistemele
+    clădirii. Clădirile noi și cele renovate trebuie să aibă puncte de reîncărcare pentru vehicule electrice și locuri de
+    parcare pentru biciclete. Începând din 2030, toate clădirile noi vor trebui să fie clădiri cu emisii zero, fără emisii
+    la fața locului din combustibili fosili. Statele trebuie să ofere și sprijin financiar pentru a încuraja investițiile
+    în renovarea clădirilor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1275
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1275
-  summary: 936a28b9035785bc
-- celex: 32024L1385
-  text: Dacă ești victimă a violenței împotriva femeilor sau a violenței domestice, indiferent de sexul tău, directiva cere
-    statelor să-ți asigure protecție și sprijin, cu reguli care ar trebui să se aplice de la 14 iunie 2027. Trebuie să existe
-    canale accesibile și sigure prin care să raportezi violența, inclusiv online, și să prezinți dovezi. Trebuie să existe
-    posibilitatea emiterii unor ordine de interdicție, ordine de restricție și ordine de protecție de urgență. Trebuie să
-    existe servicii specializate de sprijin pentru victime, care îți oferă informații, consiliere și îndrumare. Directiva
-    stabilește și reguli pentru eliminarea promptă a anumitor materiale online sau blocarea accesului la ele.
-  checked: '2026-12-04'
+  summary: 30b770cac62ae9e9
+- celex: 32024L1346
+  text: Directiva cere statelor să-ți asigure standarde minime de asistență dacă ceri azil ca cetățean din afara UE sau fără
+    cetățenie și ți se permite să rămâi ca solicitant. Statul responsabil de cererea ta trebuie să-ți ofere condiții materiale
+    de primire, inclusiv cazare și hrană, dar le poate condiționa de reședința ta efectivă, cu anumite garanții. Trebuie să
+    primești acces la piața muncii în cel mult șase luni de la înregistrare. Nu poți fi luat în custodie publică doar pentru
+    că ești solicitant de azil. Normele ar trebui să se aplice de la 12 iunie 2026.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/1346
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1346
+  summary: 518767cfc740ea66
+- celex: 32024L1385
+  text: Directiva cere statelor să-ți asigure un nivel minim de protecție dacă ești victimă a violenței împotriva femeilor
+    sau a violenței domestice, indiferent de sex. Trebuie să ai acces la canale de raportare accesibile și sigure, inclusiv
+    pentru raportarea online și prezentarea de dovezi. Pentru protecția ta, pot fi emise ordine de interdicție, ordine de
+    restricție și ordine de protecție de urgență. De asemenea, trebuie să existe servicii specializate de sprijin pentru tine,
+    inclusiv informații și consiliere. Aceste reguli ar trebui să se aplice de la 14 iunie 2027.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1385
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1385
-  summary: d0b1bb433fb93d7b
-- celex: 32024L1788
-  text: Directiva cere statelor să-ți asigure mai multe drepturi ca client de gaze, iar regulile ar trebui să se aplice de
-    la 5 august 2026. Vei avea dreptul să-ți alegi furnizorul de gaze naturale și hidrogen, indiferent unde se află el în
-    UE. Vei primi informații mai bune despre oferte, în contract și în factură, și vei putea schimba ușor furnizorul. Dacă
-    ai o neînțelegere cu furnizorul, vei putea apela la o rezolvare în afara instanței, de exemplu la un mediator pentru energie.
-    Dacă ești un client vulnerabil sau afectat de sărăcia energetică, vei fi protejat în mod special împotriva întreruperii
-    alimentării cu gaze.
-  checked: '2026-12-04'
+  summary: 1b82b65b5a0a2da6
+- celex: 32024L1405
+  applies: false
+  reason: Actul stabilește reguli tehnice pentru industrie și statele membre privind lista materiilor prime folosite la producția
+    de biocombustibili și biogaz, fără să creeze drepturi, protecții sau obligații directe față de cetățeni.
+  checked: '2026-12-06'
+  summary: d77032e45406454b
+- celex: 32024L1416
+  applies: false
+  reason: Actul stabilește reguli tehnice și derogări temporare pentru industrie privind utilizarea cadmiului în anumite componente
+    ale ledurilor pentru ecrane și sisteme de proiecție, fără a acorda cetățenilor drepturi, informații sau protecții directe.
+  checked: '2026-12-06'
+  summary: 5036c88b0dcecdad
+- celex: 32024L1499
+  text: Directiva cere statelor să desemneze una sau mai multe instituții publice independente, dotate să te ajute dacă ești
+    discriminat. Mandatul lor se extinde ca să te sprijine și dacă ești discriminat la muncă din cauza religiei, convingerilor,
+    dizabilității, vârstei sau orientării sexuale. Ele acoperă și discriminarea de gen în securitatea socială și la accesul
+    și furnizarea de bunuri și servicii, pe lângă rasă și origine etnică. În caz de discriminare, aceste instituții sau alte
+    organisme competente trebuie să poată face anchete și să se implice în rezolvarea disputelor în afara instanței. În astfel
+    de cazuri, instituțiile pentru egalitate trebuie să poată prezenta observații și să acționeze în instanță.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/1499
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1499
+  summary: 692ec21312bafc57
+- celex: 32024L1500
+  text: Directiva cere statelor să-ți asigure cel puțin o organizație publică independentă care să te ajute în caz de discriminare
+    de gen la muncă sau în activități independente. Aceasta sau alte instituții competente trebuie să poată face anchete și
+    să se implice în rezolvarea disputelor de discriminare în afara instanței. Organizația pentru egalitate trebuie să poată
+    prezenta observații și acționa în instanță în cazurile de discriminare. Statele trebuie să informeze publicul despre existența
+    și serviciile acestei organizații. Regulile ar trebui să se aplice de la 19 iunie 2026.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/1500
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1500
+  summary: 3d32ca4a9a524a24
+- celex: 32024L1640
+  applies: false
+  reason: Directiva stabilește în principal mecanismele instituționale ale statelor membre, registrele centrale și cooperarea
+    dintre autorități și supraveghetori pentru combaterea spălării banilor și a finanțării terorismului, nu drepturi sau protecții
+    directe pentru cetățenii obișnuiți.
+  checked: '2026-12-06'
+  summary: 25b94410e638104c
+- celex: 32024L1654
+  applies: false
+  reason: Directiva reglementează accesul autorităților competente la registrele de conturi bancare din alte state membre,
+    cooperarea cu Europol și formatul tehnic în care instituțiile financiare transmit evidențele tranzacțiilor în anchete
+    penale, fără a crea drepturi sau protecții directe pentru cetățeni.
+  checked: '2026-12-06'
+  summary: e12ed0e96a6ab182
+- celex: 32024L1711
+  text: Directiva cere statelor să-ți asigure accesul la un contract de electricitate cu preț fix, pe cel puțin un an, la
+    cel puțin un furnizor. Furnizorul nu poate modifica singur condițiile unui astfel de contract și nu îl poate rezilia înainte
+    de termen. Înainte să închei sau să prelungești un contract cu preț fix ori dinamic, trebuie să primești un rezumat clar
+    cu principalele condiții și prețul total. Dacă ești client casnic și furnizorul tău își încetează activitatea, un furnizor
+    desemnat trebuie să-ți asigure alimentarea cel puțin șase luni. Dacă ești client vulnerabil sau afectat de sărăcie energetică,
+    statul trebuie să te protejeze deplin împotriva debranșării de la electricitate.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/1711
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1711
+  summary: f2e8267a20d5e971
+- celex: 32024L1712
+  text: Directiva cere statelor să îți asigure asistență și sprijin de specialitate dacă ești victimă a traficului de persoane.
+    Cu acordul tău informat, acest sprijin include cel puțin măsuri care îți asigură traiul, de exemplu cazare sigură, ajutor
+    material și tratament medical necesar. Autoritățile pot să nu te tragă la răspundere pentru fapte ilegale pe care ai fost
+    obligat să le comiți ca urmare directă a traficului. Ancheta pentru trafic de persoane nu depinde de sesizarea ta și poate
+    continua chiar dacă îți retragi plângerea. De asemenea, ai acces la mecanismele existente de despăgubire pentru victimele
+    infracțiunilor violente comise cu intenție.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/1712
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1712
+  summary: 9945632b0af120f7
+- celex: 32024L1788
+  text: Directiva cere statelor să-ți asigure drepturi pe piața gazelor, prin reguli care ar trebui să se aplice de la 5 august
+    2026. Poți să-ți alegi furnizorul de gaze naturale și hidrogen, indiferent de locul în care se află în UE. Primești informații
+    mai bune despre oferte, în contracte și facturi, și poți alege cea mai bună ofertă cu instrumente de comparare fiabile.
+    În caz de neînțelegeri cu furnizorul de energie, poți apela la soluționarea disputei în afara instanței, de exemplu printr-un
+    mediator pentru energie. Dacă ești client vulnerabil sau afectat de sărăcia energetică, ești protejat în mod special împotriva
+    întreruperii alimentării cu gaze.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1788
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1788
-  summary: 592182df04657d92
+  summary: 8a782fcdc9d2a6f3
 - celex: 32024L1799
-  text: Directiva cere statelor să-ți asigure dreptul de a cere producătorului să repare anumite bunuri, precum mașinile de
-    spălat și telefoanele mobile, cu excepția cazului în care repararea e imposibilă. Producătorul trebuie să facă reparația
-    gratuit sau la un preț rezonabil, într-un termen rezonabil. Fără o justificare legitimă și obiectivă, producătorul nu
-    poate bloca reparația pe motiv că bunul a fost reparat înainte de altcineva. Când un bun cumpărat nu e conform, vânzătorul
-    trebuie să-ți spună dinainte că poți alege între reparare și înlocuire și că, dacă se alege repararea, garanția se prelungește
-    cu un an. Aceste reguli ar trebui să se aplice de la 31 iulie 2026.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să oblige producătorii să-ți repare, la cerere, bunuri cu cerințe UE de reparare, precum mașini
+    de spălat și telefoane mobile, dacă repararea este posibilă. Această reparație trebuie făcută gratuit sau la un preț rezonabil,
+    într-un termen rezonabil. Pentru aceste produse, producătorii trebuie să-ți ofere gratuit, pe un site, prețurile orientative
+    ale reparațiilor. Dacă alegi repararea pentru a remedia un bun aflat în garanția legală, perioada de garanție se prelungește
+    cu un an. Vei putea găsi reparatori printr-o platformă online europeană, care va deveni complet operațională până la 1
+    ianuarie 2028.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/1799
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1799
-  summary: 6de6cb9d2b43db8f
+  summary: 94fcb71af33e1b10
+- celex: 32024L1986
+  applies: false
+  reason: Directiva modifică doar o regulă tehnică pentru autorități, schimbând primele două litere din zona de citire optică
+    a documentului de călătorie provizoriu al UE din „AE” în „PU”, fără să ofere drepturi sau protecții noi cetățenilor.
+  checked: '2026-12-06'
+  summary: a7e9cc8d2f44319a
+- celex: 32024L2810
+  text: Directiva cere statelor să te protejeze ca acționar fără acțiuni cu vot multiplu la firmele necotate care solicită
+    pentru prima dată admiterea acțiunilor pe un sistem multilateral de tranzacționare. Statul trebuie fie să limiteze raportul
+    de voturi față de acțiunile ordinare, fie să ceară majorități consolidate pentru deciziile-cheie ale firmei. Modificările
+    structurilor cu vot multiplu care îți afectează drepturile de vot trebuie aprobate întotdeauna cu majoritate calificată,
+    prin vot separat pentru fiecare clasă afectată. În prospect sau în documentul de admitere echivalent, firma trebuie să-ți
+    arate, ca investitor, drepturile, ponderea în capital și voturile totale ale fiecărei clase de acțiuni. Dacă firma îi
+    cunoaște, trebuie să publice și numele persoanelor fizice cu acțiuni cu vot multiplu care controlează peste 5% din totalul
+    voturilor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/2810
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2810
+  summary: 6793c904828c3f57
+- celex: 32024L2811
+  text: Directiva cere statelor ca cercetarea pe care o firmă de investiții ți-o distribuie, ca client sau potențial client,
+    să fie corectă, clară și să nu inducă în eroare. Un material de cercetare plătit integral sau parțial de un emitent poate
+    purta eticheta „cercetare sponsorizată de emitent” numai dacă respectă codul de conduită al UE. Dacă nu respectă acest
+    cod, materialul trebuie etichetat ca „informație publicitară”. Ca client al firmei de investiții, îi poți cere anual să-ți
+    comunice costurile totale ale cercetării primite de ea de la terți, dacă le cunoaște.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/2811
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L2811
+  summary: d820549d76d22af1
 - celex: 32024L2823
   applies: false
   reason: Directiva privește în principal protecția desenelor și modelelor industriale, adică drepturile firmelor și ale creatorilor
@@ -798,53 +1031,138 @@
     de schimb, ține de o clauză despre concurența pe piața pieselor.
   checked: '2026-12-04'
   summary: e9e86fc1f8960f7a
-- celex: 32024L2842
-  text: Directiva cere statelor să-ți asigure aceleași avantaje ca cetățenilor UE cu handicap când călătorești în alt stat
-    membru sau îl vizitezi pentru o ședere de scurtă durată. Asta, dacă nu ești cetățean al UE, dar locuiești legal într-un
-    stat membru care ți-a recunoscut handicapul ori dreptul la servicii sau la parcare pe baza handicapului. Cu cardul european
-    pentru dizabilitate, poți beneficia de condiții speciale sau tratament preferențial la o gamă de servicii, activități
-    sau facilități, ca persoanele cu handicap recunoscute în statul vizitat. Cu cardul european de parcare pentru persoanele
-    cu handicap, poți beneficia de condițiile și facilitățile de parcare rezervate persoanelor cu handicap. Regulile se aplică
-    de la 5 iunie 2028, dar nu și în Irlanda și Danemarca.
-  checked: '2026-12-04'
+- celex: 32024L2831
+  text: Dacă lucrezi în UE printr-o platformă digitală, directiva cere statelor să-ți asigure verificarea statutului profesional
+    în principal după munca efectivă, mai degrabă decât după contract. Deciziile de restricționare, suspendare sau încetare
+    a contului tău ori a contractului trebuie luate de un om, fără concediere automatizată. Pentru deciziile luate sau sprijinite
+    automat care te afectează semnificativ, poți cere verificare umană și ai dreptul să primești un răspuns motivat în două
+    săptămâni. Dacă o decizie îți încalcă drepturile, ai dreptul să fie corectată în două săptămâni sau să primești o despăgubire
+    adecvată.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/2831
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2831
+  summary: 4dcd3f3df3c37f82
+- celex: 32024L2839
+  applies: false
+  reason: Directiva simplifică doar obligațiile de raportare administrativă dintre statele membre, instituțiile Uniunii Europene
+    și fabricanți, fără a acorda drepturi noi sau a schimba protecția ori informațiile destinate direct oamenilor.
+  checked: '2026-12-06'
+  summary: f1eab9f8f4e52bb1
+- celex: 32024L2841
+  text: Directiva cere statelor UE ca, de la 5 iunie 2028, să îți recunoască cardul european pentru dizabilitate și cel de
+    parcare în alt stat membru. Vei avea acces egal cu persoanele cu dizabilități de acolo la condiții speciale pentru servicii,
+    activități și parcare. Nu vor fi incluse însă prestațiile de securitate socială, asistența socială și serviciile de incluziune,
+    abilitare sau reabilitare pe termen lung. Aceste reguli se vor aplica pentru șederi de până la trei luni sau pe durata
+    programelor de mobilitate ale UE la care participi. Cardul european pentru dizabilitate va fi emis și reînnoit gratuit,
+    însă înlocuirea în caz de pierdere sau deteriorare poate fi taxată.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2024/2841
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2841
+  summary: fa89db7e613d5568
+- celex: 32024L2842
+  text: Directiva cere statelor membre, nu și Irlandei și Danemarcei, să-ți asigure acces egal la cardurile pentru dizabilitate
+    dacă ești rezident legal din afara UE. Regulile se vor aplica de la 5 iunie 2028, dacă statul în care locuiești ți-a recunoscut
+    dizabilitatea, dreptul la servicii specifice pe baza ei sau la parcare rezervată. În șederi scurte în alt stat membru,
+    cardul european pentru dizabilitate îți va oferi acces egal la condiții speciale sau tratament preferențial pentru diverse
+    servicii, activități sau facilități. Cu cardul european de parcare, vei avea acces egal la condițiile și facilitățile
+    de parcare rezervate persoanelor cu dizabilități în statul vizitat. Dacă aceste condiții vizează însoțitorii, inclusiv
+    asistenții personali sau animalele de asistență, ele trebuie să se aplice și celor care te însoțesc sau te asistă.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/2842
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2842
-  summary: daddb8a351445062
+  summary: c51d07ee1117cd9c
 - celex: 32024L2853
-  text: Directiva cere statelor să-ți asigure dreptul de a cere despăgubiri pentru un produs cu defecte, dovedind defectul
-    și legătura lui cu paguba, fie că producătorul e vinovat, fie că nu. Regulile se aplică produselor introduse pe piață
-    sau puse în funcțiune începând cu 9 decembrie 2026, inclusiv software-ului, aplicațiilor și sistemelor de inteligență
-    artificială. Poți cere despăgubiri pentru vătămare corporală, inclusiv psihologică recunoscută medical, pentru bunuri
-    deteriorate și pentru date distruse sau corupte pe care nu le folosești în scop profesional. Dacă producătorul este în
-    afara UE, va exista întotdeauna în UE cineva căruia îi poți cere despăgubiri, de exemplu importatorul. Ai la dispoziție
-    trei ani pentru a introduce cererea de despăgubire la o instanță națională.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să poți solicita despăgubiri dacă dovedești că un produs defect ți-a provocat o daună, indiferent
+    dacă producătorul este vinovat. Sunt acoperite și toate tipurile de software, inclusiv aplicațiile și sistemele de inteligență
+    artificială. Dacă producătorul este stabilit în afara Uniunii Europene, vei avea întotdeauna o persoană responsabilă în
+    Uniune căreia să-i ceri despăgubiri. Firmele rămân responsabile pentru un produs defect 10 ani de la introducerea pe piață
+    sau 25 de ani dacă vătămările corporale apar lent. Noile reguli se vor aplica produselor introduse pe piață sau puse în
+    funcțiune începând cu 9 decembrie 2026.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/2853
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2853
-  summary: f0a7801043a87eb8
+  summary: 20c879c667f00f95
 - celex: 32024L2881
-  text: Directiva cere statelor să-ți asigure prin legile lor drepturile de mai jos, iar regulile ei ar trebui să se aplice
-    de la 12 decembrie 2026. Statul trebuie să-ți ofere informații în timp aproape real despre principalii poluanți, printr-un
-    indice de calitate a aerului. Trebuie să-ți spună și ce simptome apar la vârfurile de poluare și cum îți poți reduce expunerea.
-    Trebuie să poți cere despăgubire de la autoritățile naționale pentru daunele aduse sănătății cauzate de încălcări ale
-    obligațiilor comise intenționat sau din neglijență de autoritățile competente. Trebuie să poți contesta deciziile-cheie
-    și omisiunile legate de planurile privind calitatea aerului sau de amplasarea stațiilor de monitorizare.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să-ți ofere în timp aproape real un indice de calitate a aerului pentru principalii poluanți
+    și informații despre efectele asupra sănătății. Trebuie să primești și informații despre simptomele legate de vârfurile
+    de poluare și despre modurile în care îți poți reduce expunerea. Poți contesta deciziile-cheie și omisiunile legate de
+    amplasarea stațiilor de monitorizare, planurile privind calitatea aerului, foile de parcurs sau planurile de acțiune pe
+    termen scurt. Poți cere despăgubiri autorităților naționale pentru daunele aduse sănătății cauzate de încălcări ale obligațiilor
+    comise intenționat sau din neglijență de autoritățile competente. Aceste reguli ar trebui să se aplice de la 12 decembrie
+    2026.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2024/2881
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L2881
-  summary: 0673e1078998e4ed
+  summary: 8116736d3aa298ef
+- celex: 32024L2963
+  applies: false
+  reason: Directiva actualizează doar protocoalele tehnice folosite de autorități pentru examinarea oficială a soiurilor de
+    plante agricole și legume, fără a stabili drepturi sau obligații directe față de cetățeni.
+  checked: '2026-12-06'
+  summary: 6c9be0b5261bb8a3
+- celex: 32024L3010
+  applies: false
+  reason: Directiva stabilește praguri tehnice de toleranță pentru două virusuri ale plantelor în semințele și răsadurile
+    de soia, ardei și tomate, fiind o regulă fitosanitară pentru autorități și operatorii profesioniști, fără efecte directe
+    pentru cetățeni.
+  checked: '2026-12-06'
+  summary: 063828b5f24edd58
+- celex: 32024L3019
+  applies: false
+  reason: Directiva stabilește norme tehnice și obiective de infrastructură și de mediu pentru statele membre, stațiile de
+    epurare și producători, fără să ofere direct cetățenilor drepturi, informații sau protecții concrete.
+  checked: '2026-12-06'
+  summary: 98ffddf2bae5475d
+- celex: 32024L3099
+  applies: false
+  reason: Directiva privește procedurile administrative și tehnice prin care autoritățile statelor membre inspectează navele
+    în porturi, își împart obligațiile de inspecție și fac schimb de informații, fără să acorde direct drepturi sau informații
+    cetățenilor obișnuiți.
+  checked: '2026-12-06'
+  summary: 539930c36202e855
+- celex: 32024L3100
+  applies: false
+  reason: Directiva reglementează obligațiile administrative ale statelor membre ca state de pavilion, procedurile de inspecție
+    a navelor și schimbul de informații între autorități, fără a acorda drepturi sau informații directe cetățenilor.
+  checked: '2026-12-06'
+  summary: 39c6e4ba0fd6726b
+- celex: 32024L3237
+  text: Directiva cere statelor ca, până la 20 iulie 2027, să-ți asigure înștiințarea în limba documentului de înmatriculare
+    dacă inițiază proceduri ulterioare pentru anumite abateri rutiere cu un vehicul înmatriculat în alt stat UE, nu și când
+    ești sancționat pe loc. La cerere, vei putea primi documentele ulterioare într-o altă limbă oficială a Uniunii Europene
+    decât cea a documentului de înmatriculare. Această înștiințare va trebui să cuprindă detalii despre faptă, sancțiuni,
+    inclusiv eventualele restricții ale dreptului de a conduce, și despre modul de contestare. Dacă nu ești rezident în acel
+    stat, termenele de contestare sau de reducere a sancțiunii vor curge de la comunicarea ori primirea înștiințării sau a
+    deciziei oficiale privind răspunderea ta. Comisia Europeană creează un portal online, în toate limbile oficiale ale UE,
+    cu regulile de siguranță rutieră, sancțiunile, opțiunile de plată și drepturile tale.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/3237
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3237
+  summary: 3c0bc5feff479c4e
 - celex: 32025L0001
   text: Directiva cere statelor să-ți asigure protecție dacă ai o poliță de asigurare, prin reguli care se vor aplica începând
     cu 30 ianuarie 2027. Aceste reguli nu se aplică societăților de asigurare mici deja exceptate. Dacă societatea ta de asigurare
