@@ -21,7 +21,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
@@ -172,6 +172,25 @@
   {% endif %}
   <p class="infog-note"><b>Criteriul.</b> Un act „te privește direct” când îți dă drepturi sau obligații ca persoană ori schimbă produsele și serviciile pe care le folosești. Încadrarea fiecărui act a fost verificată de doi recenzenți; un act neîncadrat încă nu apare aici. Exemplele sunt o selecție editorială.</p>
   <p class="infog-note"><a href="{{ root }}registru/?direct=1">Toate directivele „te privesc direct”</a> · <a href="{{ root }}regulamente/?direct=1">Toate regulamentele „te privesc direct”</a></p>
+
+  {% elif s.kind == "domenii" %}{% set t = s.t %}
+  <dl class="infog-facts infog-trio">
+    <div><dt>Directive urmărite</dt><dd>{{ t.n }}</dd></div>
+    <div><dt>Cu procedură deschisă împotriva României</dt><dd>{{ t.n_open }}</dd></div>
+    <div><dt>Încadrări pe domenii</dt><dd>{{ t.n_links }} <small>o directivă se numără în fiecare domeniu al ei{% if t.n_none %}; {{ t.n_none | cate("directivă", "directive") }} fără domeniu{% endif %}</small></dd></div>
+  </dl>
+  <h3 class="infog-h">Stadiul României, toate directivele urmărite</h3>
+  <dl class="infog-facts">
+    {% for st, label, k in t.totals %}<div><dt><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></dt><dd>{{ k }}</dd></div>
+    {% endfor %}
+  </dl>
+  <h3 class="infog-h">Pe domenii</h3>
+  <dl class="infog-facts infog-decisions">
+    {% for r in t.rows %}<div><dt>{{ r.short }}<small>{% if r.code %}Capitolul {{ r.code }}{% if r.official %} · {{ r.official }}{% endif %}{% else %}Fără capitol în Repertoriu{% endif %}</small></dt>
+      <dd>{{ r.total | cate("directivă", "directive") }}<small>{% for st, k in r.parts if k %}{{ t.short[st] }}: {{ k }}{{ " · " if not loop.last }}{% endfor %}</small></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="infog-note">Numele scurte de pe imagine sunt ale noastre; numele oficial al fiecărui capitol este cel din EUR-Lex. O directivă poate apărea în mai multe domenii, deci totalurile pe domenii se pot suprapune.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">
