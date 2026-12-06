@@ -280,6 +280,7 @@ def parse_cases(raw_ro: dict, raw_en: dict) -> list[Case]:
                     stage=stage,
                     # Comisia nu traduce fiecare tip de decizie; se arată formularea ei în engleză.
                     label_ro=d_ro["decisionType"] or f"{d_en['decisionType']} (formularea Comisiei, în engleză)",
+                    type_en=d_en["decisionType"],
                     memo_url=press_url(d_ro.get("memoURL") or d_ro.get("pressReleaseURL")),
                     court_case=d_en.get("normalCuriaReference") or None,
                     court_url=d_en.get("normalCuriaReferenceURL") or None,

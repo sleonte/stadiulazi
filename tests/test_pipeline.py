@@ -376,6 +376,7 @@ def test_withdrawn_referral_returns_to_previous_stage():
     assert [d.stage for d in case.decisions][-2:] == [Stage.referred, Stage.reasoned_opinion]
     assert case.stage == Stage.reasoned_opinion
     assert [d.withdraws_referral for d in case.decisions] == [False, False, False, True]
+    assert [d.type_en for d in case.decisions] == en  # tipul englezesc, cuvânt cu cuvânt (id-ul din flux.xml)
 
 
 def test_withdrawn_art_260_referral_stays_at_fines_and_is_not_pending(raw, statuses):
@@ -904,6 +905,90 @@ def test_home_deadline_source_is_the_act_that_set_the_date(raw, statuses):
     note_own = note.model_copy(update={"sources": [src(build.eurlex_text(own))]})
     plain = report.model_copy(update={"directive": report.directive.model_copy(update={"transposition_notes": [note_own]})})
     assert build.home_deadlines([row], [plain], DAY)[0]["source"] == build.eurlex_text(own)
+
+
+def test_home_deadlines_reached_are_the_past_ones_newest_first():
+    edition = date(2026, 11, 21)
+    row = lambda celex, d: {"celex": celex, "deadline": d, "number": celex[1:], "official": celex[1:], "name": celex, "area_names": [], "relative": "x"}
+    rows = [row("3b", date(2026, 12, 2)), row("3a", edition), row("3c", date(2026, 11, 20)), row("3e", date(2025, 1, 1)), row("3d", None)]
+    assert [x["celex"] for x in build.home_deadlines(rows, [], edition, reached=True)] == ["3a", "3c", "3e"]
+
+
+def test_feed_is_valid_atom_with_sources_and_stable_ids(raw, statuses, monkeypatch):
+    """flux.xml: Atom valid, cele mai noi intrări primele, fiecare cu pagina directivei, sursa oficială și un id care
+    nu depinde de SITE_URL și nici de formularea românească; `updated` al fluxului este ziua datelor."""
+    import xml.etree.ElementTree as ET
+    from pipeline.models import Stage
+    from pipeline.themis import PUBLIC_CASE
+    A = "{http://www.w3.org/2005/Atom}"
+    report = _home_report(raw, statuses)
+    decisions = build.home_decisions([report], report.retrieved)
+    assert decisions  # fixture-ul are decizii ale României
+    monkeypatch.setattr(build, "SITE_URL", "https://exemplu.test/sub")
+    entries = build.feed_entries([report], {})
+    root = ET.fromstring(build.render_feed(entries, report.retrieved))
+    assert root.tag == f"{A}feed" and root.get("{http://www.w3.org/XML/1998/namespace}lang") == "ro"
+    assert root.find(f"{A}link[@rel='self']").get("href") == "https://exemplu.test/sub/flux.xml"
+    assert root.find(f"{A}updated").text == f"{report.retrieved.isoformat()}T00:00:00Z"
+    items = root.findall(f"{A}entry")
+    assert 0 < len(items) <= build.FEED_ENTRIES and len(items) == len(entries)
+    days = [e.find(f"{A}updated").text for e in items]
+    assert days == sorted(days, reverse=True) and days == [e.find(f"{A}published").text for e in items]
+    ids = [e.find(f"{A}id").text for e in items]
+    assert len(set(ids)) == len(ids) and all(i.startswith("tag:stadiulazi.ro,2026-12:") for i in ids)
+    for e in items:
+        assert e.find(f"{A}title").text and e.find(f"{A}link").get("href") == f"https://exemplu.test/sub/directiva/{report.directive.celex}/"
+        assert e.find(f"{A}content").get("type") == "html" and "<p>Sursa " in e.find(f"{A}content").text
+    # Cea mai nouă decizie: fraza de citat, apoi sursa (comunicatul, dacă există, și fișa cauzei din registru).
+    d = decisions[0]
+    first = next(e for e in entries if ":decizie/" in e["id"])
+    assert first["title"] == f"{build.decision_title(d['stage'])}: {d['name']}"
+    assert build.decision_title("Referral to Court Art. 258-260(3) TFEU Deferral (formularea Comisiei, în engleză)") == \
+        "Referral to Court Art. 258-260(3) TFEU Deferral (formularea Comisiei, în engleză)"
+    assert build.decision_title("Aviz motivat, art. 258-260 alineatul (3) din TFUE") == "Aviz motivat"
+    assert f"Comisia Europeană a adoptat următoarea decizie în procedura {d['case']} împotriva României: {build.escape(d['stage'])}." in first["html"]
+    assert f"Directiva urmărită: Directiva {build.escape(d['official'])}." in first["html"]
+    assert f'href="{build.escape(PUBLIC_CASE.format(number=d["case"]))}"' in first["html"]
+    assert "Sursa deciziei" in first["html"] and ("Rezumat" not in first["html"] or first["html"].index("Sursa deciziei") < first["html"].index("Rezumat"))
+    # O decizie care nu e trecerea într-un stadiu (desistarea lasă stadiul la „Aviz motivat”) își păstrează formularea.
+    # Id-ul vine din tipul englezesc al deciziei: nu se schimbă când se completează traducerea sau când stadiul se
+    # recalculează (o decizie mai veche adăugată târziu).
+    ro = next(s for s in report.statuses if s.country == "RO")
+    base = ro.cases[0].decisions[0].model_copy(update={"date": report.retrieved, "stage": Stage.reasoned_opinion, "memo_url": None})
+    desist = base.model_copy(update={"label_ro": "Desistare, art. 258 TFUE", "type_en": "Withdrawal, art. 258 TFEU"})
+    opinion = base.model_copy(update={"label_ro": "Aviz motivat, art. 258 TFUE", "type_en": "Reasoned opinion, art. 258 TFEU"})
+
+    def feed_for(*decs):
+        case = ro.cases[0].model_copy(update={"decisions": [*ro.cases[0].decisions, *decs]})
+        r = report.model_copy(update={"statuses": [s.model_copy(update={"cases": [case]}) if s.country == "RO" else s for s in report.statuses]})
+        return {x["title"].split(":")[0]: x["id"] for x in build.feed_entries([r], {}) if x["date"] == report.retrieved}
+
+    both = feed_for(desist, opinion)
+    assert set(both) == {"Desistare", "Aviz motivat"} and both["Desistare"].endswith("/withdrawal-art-258-tfeu")
+    untranslated = desist.model_copy(update={"stage": Stage.formal_notice, "label_ro": "Withdrawal (formularea Comisiei, în engleză)"})
+    assert feed_for(untranslated, opinion)["Withdrawal (formularea Comisiei, în engleză)"] == both["Desistare"]
+    # Același tip englezesc, altă formulare, în aceeași cauză și zi: o singură intrare, cu id-ul de dinainte, oricare ar
+    # fi locul în care registrul pune decizia nouă; mențiunea „+ Press release” nu schimbă id-ul.
+    extra = opinion.model_copy(update={"label_ro": "Aviz motivat suplimentar", "type_en": "Reasoned opinion, art. 258 TFEU + Press release"})
+    for order in ((opinion, extra), (extra, opinion)):
+        merged = feed_for(*order)
+        assert list(merged.values()) == [both["Aviz motivat"]]
+    one = build.feed_entries([report.model_copy(update={"statuses": [
+        s.model_copy(update={"cases": [ro.cases[0].model_copy(update={"decisions": [*ro.cases[0].decisions, opinion, extra]})]})
+        if s.country == "RO" else s for s in report.statuses]})], {})[0]
+    assert "următoarele decizii" in one["html"] and "Aviz motivat, art. 258 TFUE; Aviz motivat suplimentar" in one["html"]
+    assert one["title"].startswith("Decizii ale Comisiei: ") and "Sursele deciziilor: " in one["html"]
+    assert build.decision_type("Additional reasoned opinion Article 258 + 260(3) TFEU + Press release") == \
+        "Additional reasoned opinion Article 258 + 260(3) TFEU"
+    # O decizie fără tipul englezesc (raport vechi) nu primește un id de rezervă: nu intră în flux.
+    assert feed_for(opinion.model_copy(update={"type_en": ""})) == {}
+    # Același flux, construit pentru altă adresă, are aceleași id-uri.
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    assert [e["id"] for e in build.feed_entries([report], {})] == ids
+    # Un text cu „<” și „&” rămâne text, escapat de două ori (o dată în HTML, o dată în XML).
+    odd = [{**entries[0], "title": "A & B <i>", "html": "<p>x &amp; y</p>"}]
+    back = ET.fromstring(build.render_feed(odd, report.retrieved)).find(f"{A}entry")
+    assert back.find(f"{A}title").text == "A & B <i>" and back.find(f"{A}content").text == "<p>x &amp; y</p>"
 
 
 def _lead_story(env, ctx, **kw):
@@ -3721,6 +3806,8 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
 
     header = re.compile(rf'<a class="wordmark" href="[^"]*">{name}<span aria-hidden="true">.</span></a>\s*<(p|h1) class="descriptor">{descriptor}</\1>')
     band = f"<b>{name}</b><span>{descriptor}</span>"
+    feed = (site / "flux.xml").read_text()
+    assert f"<title>{name}: decizii și termene</title>" in feed and "Stadiu la zi" not in feed  # fluxul: tot din SITE_NAME
     pages = sorted(site.rglob("*.html"))
     boards = [p for p in pages if band in p.read_text()]
     assert len(pages) >= 15 and len(boards) >= 7, (len(pages), len(boards))  # paginile și planșele: cardurile, cele șase infografice

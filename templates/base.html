@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="{{ root }}static/buletin.css?v={{ v }}">
 <script src="{{ root }}static/js.js?v={{ v }}" defer></script>
 <script src="{{ root }}static/stare.js?v={{ v }}" defer></script>
+<link rel="alternate" type="application/atom+xml" href="{{ root }}flux.xml" title="{{ site_name }}: {{ feed_title }}">
 {% block head %}{% endblock %}
 {# Open Graph pe paginile fără fișă proprie (Acasă, Presă, Infografice și fișele lor): fiecare șablon definește `og`
    la nivelul de sus. Imaginile sunt cele alese de Sol (SEO 5): marca pătrată sau planșa publicată a paginii. #}

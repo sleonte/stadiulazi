@@ -1432,7 +1432,7 @@ def home_decisions(reports: list[DirectiveReport], until: date) -> list[dict]:
                     case_url = PUBLIC_CASE.format(number=c.number)
                     out.append({
                         "date": dec.date, "celex": d.celex, "number": d.number, "official": official_short(d), "name": d.short_name_ro,
-                        "stage": dec.label_ro, "case": c.number, "kind_ro": c.kind_ro,
+                        "stage": dec.label_ro, "type_en": dec.type_en, "position": pos, "case": c.number, "kind_ro": c.kind_ro,
                         "summary": first_sentence(d.summary.text) if d.summary else "",
                         "summary_auto": bool(d.summary and d.summary.reviewed == "auto"),
                         "summary_source": summary_source(d.summary)[0], "summary_source_label": summary_source(d.summary)[1],
@@ -1456,13 +1456,16 @@ def summary_source(s) -> tuple[str, str]:
     return url, label
 
 
-def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: date) -> list[dict]:
-    """Termenele principale din ziua datelor sau de după, cele mai apropiate primele. Sursa este textul directivei,
-    afară de cazul în care nota EUR-Lex a datei citează textul altui act, care a stabilit data (32024L1760: art. 37
-    alin. (1), înlocuit prin Directiva (UE) 2026/470); atunci sursa este acel text."""
+def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: date, reached: bool = False) -> list[dict]:
+    """Termenele principale din ziua datelor sau de după, cele mai apropiate primele; cu `reached`, cele împlinite (din
+    ziua datelor sau de dinainte), cele mai noi primele (fluxul Atom). Sursa este textul directivei, afară de cazul
+    în care nota EUR-Lex a datei citează textul altui act, care a stabilit data (32024L1760: art. 37 alin. (1),
+    înlocuit prin Directiva (UE) 2026/470); atunci sursa este acel text."""
     directives = {r.directive.celex: r.directive for r in reports}
     out = []
-    for r in sorted((r for r in rows if r["deadline"] and r["deadline"] >= edition), key=lambda r: (r["deadline"], r["celex"])):
+    keep = (lambda d: d <= edition) if reached else (lambda d: d >= edition)
+    for r in sorted((r for r in rows if r["deadline"] and keep(r["deadline"])), key=lambda r: (r["deadline"], r["celex"]),
+                    reverse=reached):
         d = directives.get(r["celex"])
         s = d.summary if d else None
         source, label = eurlex_text(r["celex"]), "Textul pe EUR-Lex"
@@ -1726,6 +1729,7 @@ def _env() -> Environment:
     env.globals["recent_days"] = RECENT_DAYS
     env.globals["site_url"] = SITE_URL
     env.globals["site_name"] = SITE_NAME
+    env.globals["feed_title"] = FEED_TITLE
     env.globals["site_descriptor"] = SITE_DESCRIPTOR
     env.globals["logo_name"] = LOGO_NAME
     env.globals["regs"] = None  # build_site îl setează când există pagini de regulament
@@ -2388,6 +2392,7 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"]))))
+    write_feed(SITE, reports, areas)
     markdown.write_markdown(SITE, SITE_URL)
     write_markdown_headers(SITE, SITE_URL)
     urls = write_indexing(SITE)
@@ -2449,6 +2454,155 @@ def write_indexing(site: Path) -> list[str]:
         f"{entries}</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\n{CONTENT_SIGNAL}\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     return urls
+
+
+# --- Fluxul Atom (flux.xml) ------------------------------------------------------------------------------
+# Ca jurnaliștii și ONG-urile să urmărească noutățile într-un cititor de fluxuri, fără abonați și fără date
+# personale (RFC 4287). Intrările sunt cele două liste ale primei pagini, fără limita ei de rânduri: deciziile
+# Comisiei din procedurile României la directivele urmărite (home_decisions) și termenele principale de transpunere
+# împlinite până în ziua datelor, inclusiv (home_deadlines cu `reached`), cele mai noi primele, cel mult FEED_ENTRIES.
+# Textele sunt cele aprobate la recenzia de design (Sol, 2026-12-06).
+# - Fiecare intrare are sursa ei oficială imediat după fapt (comunicatul și fișa cauzei din registrul Comisiei; textul
+#   pe EUR-Lex) și duce la pagina directivei. Nota rezumatului stă înaintea lui și spune dacă l-a citit un om.
+# - Titlul unei decizii este formularea ei din registru până la prima virgulă („Punere în întârziere suplimentară”,
+#   „Desistare”), nu stadiul procedurii: după o desistare, stadiul revine la „Aviz motivat”, care nu e decizia zilei.
+# - Datele sunt zile, nu momente: o intrare primește miezul nopții UTC al zilei ei, ca `published` și `updated`; o
+#   corectură ulterioară a unei intrări (de ex. comunicatul apărut după fișă) nu-i schimbă data. `updated` al fluxului
+#   este ziua datelor: o decizie adăugată târziu în registru, cu o dată mai veche, schimbă și ea fluxul.
+# - Id-urile sunt URI-uri „tag:” (RFC 4151) fixe, care nu depind de SITE_URL și nici de formularea românească: o
+#   decizie este cauza, ziua și tipul ei din răspunsul englezesc al registrului (`Decision.type_en`, fără mențiunea
+#   „+ Press release”), nu stadiul (recalculat din istoricul cauzei: o decizie mai veche adăugată târziu l-ar schimba).
+#   Deciziile cu aceeași cheie sunt o singură intrare (n-a apărut niciuna în cele 591 de decizii ale României la
+#   2026-11-21). O decizie fără tipul englezesc (un raport vechi) nu intră în flux. Limite, toate fără stare între
+#   construiri: o decizie adăugată mai târziu la o cheie existentă schimbă textul intrării, nu și `updated`; id-ul
+#   urmează împerecherea răspunsurilor RO și EN din themis.parse_cases (după poziție, cu datele verificate) și
+#   deduplicarea din home_decisions (după formularea română), cod de dinaintea fluxului.
+
+FEED_ENTRIES = 50
+FEED_PATH = "flux.xml"
+FEED_TAG = "tag:stadiulazi.ro,2026-12"  # RFC 4151: domeniul era al proprietarului la 2026-12-01
+FEED_TITLE = "decizii și termene"  # după numele site-ului: „Stadiu la zi: decizii și termene”
+
+
+def _feed_time(d: date) -> str:
+    return f"{d.isoformat()}T00:00:00Z"
+
+
+def _feed_slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", _fold(text)).strip("-")
+
+
+def _a(url: str, label: str) -> str:
+    return f'<a href="{escape(url)}">{escape(label)}</a>'
+
+
+def _feed_summary_html(e: dict) -> str:
+    if not e["summary"]:
+        return ""
+    src = _a(e["summary_source"], e["summary_source_label"])
+    note = f"Rezumat automat după {src}. Fără verificare umană." if e["summary_auto"] else f"Rezumat după {src}."
+    return f"<p><small>{note}</small></p><p>{escape(e['summary'])}</p>"
+
+
+def decision_type(type_en: str) -> str:
+    """Tipul englezesc fără mențiunea comunicatului („Formal notice Art. 258 TFEU + Press release”), care poate apărea
+    mai târziu la aceeași decizie. Restul rămâne: „+ 260(3) TFEU” face parte din tipul juridic."""
+    return type_en.strip().removesuffix("+ Press release").strip()
+
+
+def decision_title(label: str) -> str:
+    """Formularea unei decizii până la prima virgulă din afara parantezelor: „Punere în întârziere, art. 258 TFUE”
+    → „Punere în întârziere”; „Referral to Court … Deferral (formularea Comisiei, în engleză)” rămâne întreagă."""
+    depth = 0
+    for i, ch in enumerate(label):
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            return label[:i]
+    return label
+
+
+def feed_entries(reports: list[DirectiveReport], areas: dict[str, str]) -> list[dict]:
+    """Intrările fluxului, cele mai noi primele: `id`, `date`, `title`, `celex` (pagina directivei), `html`."""
+    retrieved = max(r.retrieved for r in reports)
+    # O intrare pentru fiecare cheie (cauză, zi, tip englezesc): două formulări românești ale aceluiași tip, în aceeași
+    # cauză și zi, devin o singură intrare („Decizii ale Comisiei”, cu toate formulările și comunicatele), ca niciun id
+    # să nu treacă la altă decizie.
+    groups: dict[str, list[dict]] = {}
+    for e in home_decisions(reports, retrieved):
+        if not e["type_en"]:  # un raport vechi, fără tipul englezesc: fără id stabil, decizia nu intră în flux
+            continue
+        groups.setdefault(f"{e['case']}/{e['date'].isoformat()}/{_feed_slug(decision_type(e['type_en']))}", []).append(e)
+    out = []
+    for key, group in groups.items():
+        group.sort(key=lambda e: e["position"])
+        e = group[0]
+        memos = list(dict.fromkeys(g["source"] for g in group if g["source"] != g["case_url"]))
+        sources = [_a(m, "Comunicatul Comisiei Europene") for m in memos] + \
+            [_a(e["case_url"], f"Cauza {e['case']} în registrul Comisiei")]
+        labels = "; ".join(escape(g["stage"]) for g in group)
+        single = len(group) == 1
+        out.append({
+            "id": f"{FEED_TAG}:decizie/{key}",
+            "date": e["date"], "celex": e["celex"], "_rank": 1,
+            "title": f"{decision_title(e['stage']) if single else 'Decizii ale Comisiei'}: {e['name']}",
+            "html": (f"<p>La {escape(date_ro(e['date']))}, Comisia Europeană a adoptat "
+                     f"{'următoarea decizie' if single else 'următoarele decizii'} în procedura "
+                     f"{escape(e['case'])} împotriva României: {labels}. Directiva urmărită: "
+                     f"Directiva {escape(e['official'])}. Tipul procedurii în registrul Comisiei: {escape(e['kind_ro'])}.</p>"
+                     f"<p>{'Sursa deciziei' if single else 'Sursele deciziilor'}: {' · '.join(sources)}</p>"
+                     f"{_feed_summary_html(e)}"),
+        })
+    for e in home_deadlines(register_rows(reports, areas), reports, retrieved, reached=True):
+        own = e["source"] == eurlex_text(e["celex"])
+        label = "Textul directivei pe EUR-Lex" if own else "Textul actului care stabilește data, pe EUR-Lex"
+        out.append({
+            "id": f"{FEED_TAG}:termen/{e['celex']}/{e['date'].isoformat()}",
+            "date": e["date"], "celex": e["celex"], "_rank": 0,
+            "title": f"Termen de transpunere: {e['name']}",
+            "html": (f"<p>Termenul principal de transpunere pentru Directiva {escape(e['official'])} este "
+                     f"{escape(date_ro(e['date']))}.</p>"
+                     f"<p>Sursa termenului: {_a(e['source'], label)}</p>"
+                     f"{_feed_summary_html(e)}"),
+        })
+    # În aceeași zi, deciziile înaintea termenelor, apoi în ordinea listei lor (sortarea e stabilă).
+    out.sort(key=lambda x: (x["date"], x["_rank"]), reverse=True)
+    for x in out:
+        del x["_rank"]
+    return out[:FEED_ENTRIES]
+
+
+def render_feed(entries: list[dict], edition: date) -> str:
+    """Documentul Atom: adresele vin din SITE_URL, id-urile nu."""
+    x = lambda text: escape(text, quote=True)
+    feed_url = f"{SITE_URL}/{FEED_PATH}"
+    items = "".join(
+        "  <entry>\n"
+        f"    <id>{x(e['id'])}</id>\n"
+        f"    <title>{x(e['title'])}</title>\n"
+        f"    <published>{_feed_time(e['date'])}</published>\n"
+        f"    <updated>{_feed_time(e['date'])}</updated>\n"
+        f'    <link rel="alternate" type="text/html" href="{x(f"{SITE_URL}/directiva/{e['celex']}/")}"/>\n'
+        f'    <content type="html">{x(e["html"])}</content>\n'
+        "  </entry>\n" for e in entries)
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ro">\n'
+            f"  <id>{FEED_TAG}:flux</id>\n"
+            f"  <title>{x(SITE_NAME)}: {FEED_TITLE}</title>\n"
+            "  <subtitle>Pentru directivele urmărite, fluxul cuprinde deciziile Comisiei Europene în procedurile împotriva "
+            "României și termenele principale de transpunere, până la data ediției inclusiv. Fluxul afișează cel mult "
+            f"{FEED_ENTRIES} de intrări, începând cu cele mai recente.</subtitle>\n"
+            f"  <updated>{_feed_time(edition)}</updated>\n"
+            f"  <author><name>{x(SITE_NAME)}</name><uri>{x(SITE_URL)}/</uri></author>\n"
+            f'  <link rel="self" type="application/atom+xml" href="{x(feed_url)}"/>\n'
+            f'  <link rel="alternate" type="text/html" href="{x(SITE_URL)}/"/>\n'
+            f"  <icon>{x(SITE_URL)}/static/favicon.svg</icon>\n"
+            "  <rights>CC BY 4.0</rights>\n"
+            f"{items}</feed>\n")
+
+
+def write_feed(site: Path, reports: list[DirectiveReport], areas: dict[str, str]) -> None:
+    edition = max(r.retrieved for r in reports)
+    (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas), edition), encoding="utf-8")
 
 
 # --- Funcția Pages (Markdown pentru agenții AI) ----------------------------------------------------------
