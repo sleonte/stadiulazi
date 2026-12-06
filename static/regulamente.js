@@ -13,6 +13,9 @@
   var empty = document.querySelector("[data-empty]");
   var allBtn = empty.querySelector("[data-all]");
   var fields = ["q", "colectie"];
+  // „Doar actele care te privesc direct” (D-015): rândurile cu data-direct="da", clasificate cu acordul recenzenților.
+  var direct = form.elements.direct;
+  var undirect = empty.querySelector("[data-undirect]");
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice.
   function fold(s) {
@@ -20,7 +23,7 @@
   }
 
   function values() {
-    return { q: form.elements.q.value.trim(), colectie: form.elements.colectie.value };
+    return { q: form.elements.q.value.trim(), colectie: form.elements.colectie.value, direct: direct.checked };
   }
 
   function describe(v) {
@@ -30,6 +33,7 @@
       var el = form.elements.colectie;
       parts.push("Colecția: " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
     }
+    if (v.direct) parts.push("Te privesc direct");
     return parts.join(" · ");
   }
 
@@ -41,15 +45,18 @@
       var inGroup = !v.colectie || g.dataset.group === v.colectie;
       var shown = 0;
       g.querySelectorAll(".ledger-row[data-q]").forEach(function (li) {
-        var ok = inGroup && words.every(function (w) { return li.dataset.q.indexOf(w) >= 0; });
+        var ok = inGroup && (!v.direct || li.dataset.direct === "da") &&
+          words.every(function (w) { return li.dataset.q.indexOf(w) >= 0; });
         li.hidden = !ok;
         if (ok) { shown++; seen[li.dataset.celex] = true; }
       });
-      // O colecție fără niciun rând potrivit dispare cu totul când se caută ceva; altfel rămâne, cu textul ei.
-      g.hidden = !inGroup || (words.length > 0 && shown === 0);
-      // La o căutare, titlul colecției spune câte dintre ale ei se văd, nu doar totalul colecției.
+      // O colecție fără niciun rând potrivit dispare cu totul când se caută ceva sau filtrul „Te privesc direct” e activ;
+      // altfel rămâne, cu textul ei.
+      var narrowed = words.length > 0 || v.direct;
+      g.hidden = !inGroup || (narrowed && shown === 0);
+      // La o căutare sau un filtru, titlul colecției spune câte dintre ale ei se văd, nu doar totalul colecției.
       var gn = g.querySelector(".reg-group-n");
-      if (gn) gn.textContent = words.length ? "(" + shown + " din " + gn.getAttribute("data-total") + ")" : "(" + gn.getAttribute("data-total") + ")";
+      if (gn) gn.textContent = narrowed ? "(" + shown + " din " + gn.getAttribute("data-total") + ")" : "(" + gn.getAttribute("data-total") + ")";
     });
     var n = Object.keys(seen).length;
     count.textContent = n;
@@ -57,12 +64,17 @@
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
     empty.hidden = n > 0;
-    empty.querySelectorAll("[data-empty-search]").forEach(function (el) { el.hidden = !words.length; });
-    empty.querySelector("[data-empty-group]").hidden = words.length > 0;
+    empty.querySelector("strong[data-empty-search]").hidden = v.direct || !words.length;
+    // Unde am căutat se spune la orice căutare fără rezultat, cu sau fără filtrul „Te privesc direct” (ca pe Registru).
+    empty.querySelector("[data-empty-where]").hidden = !words.length;
+    empty.querySelector("[data-empty-group]").hidden = v.direct || words.length > 0;
+    empty.querySelector("[data-empty-direct]").hidden = !v.direct;
+    undirect.hidden = !v.direct;
     allBtn.hidden = !v.colectie;
     if (updateUrl) {
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
+      if (v.direct) p.set("direct", "1");
       var qs = p.toString();
       // Fișa deschisă din această intrare rămâne: dacă rândul ei se vede încă, revenirea prin istoric îl găsește.
       var keep = opened();
@@ -82,6 +94,7 @@
     var c = params.get("colectie") || "";
     var sel = form.elements.colectie;
     sel.value = c && sel.querySelector('option[value="' + CSS.escape(c) + '"]') ? c : "";
+    direct.checked = params.get("direct") === "1";
   }
 
   var timer;
@@ -90,6 +103,9 @@
     timer = setTimeout(function () { apply(true); }, 120);
   });
   form.elements.colectie.addEventListener("change", function () { apply(true); });
+  direct.addEventListener("change", function () { apply(true); });
+  // Scoate numai filtrul nou; căutarea și colecția rămân.
+  undirect.addEventListener("click", function () { direct.checked = false; apply(true); direct.focus(); });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
   empty.querySelector("[data-reset]").addEventListener("click", clear);

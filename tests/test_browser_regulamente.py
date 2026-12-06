@@ -33,6 +33,7 @@ DAY = date(2026, 11, 21)
 
 # (CELEX, număr, nume, colecțiile în care apare). 32023R1114 este în două colecții (scenariul 6), 32022R2065 la fel
 # (scenariile 1 și 9: rândul din „termene” vine după cel din „masuri”, deci focusul trebuie să țină seama de colecție).
+DIRECT = "32022R2065"  # singurul încadrat „te privește direct” în proba filtrului D-015
 REGS = [
     ("32023R1114", "2023/1114", "Piețele de criptoactive (MiCA)", ("proceduri", "masuri")),
     ("32017R0625", "2017/625", "Controalele oficiale", ("proceduri",)),
@@ -48,7 +49,7 @@ def _row(celex, number, name, groups):
         "ro": SimpleNamespace(stage=SimpleNamespace(value="formal_notice"), stage_label_ro="Punere în întârziere",
                               measures=[]),
         "ro_open": "proceduri" in groups, "ro_undecided": False, "n_open": 3, "n_measures": 5, "n_deadlines": 2,
-        "next": date(2027, 1, 1), "last": date(2027, 1, 1), "tracked": [],
+        "next": date(2027, 1, 1), "last": date(2027, 1, 1), "tracked": [], "direct": celex == DIRECT,
         "search": build._fold(f"{name} {number} {celex}"),
     }
 
@@ -156,6 +157,42 @@ def open_sheet(page, group, celex):
 def back_link(page):
     page.click("a.back-link")
     page.wait_for_url(re.compile(r"/regulamente/"))
+
+
+def test_direct_filter_keeps_only_the_acts_that_concern_you(page):
+    page.goto("/regulamente/?direct=1")
+    box = page.locator('input[name="direct"]')
+    assert box.is_checked()
+    # Rândul încadrat apare în fiecare colecție în care este; colecția fără niciunul dispare, celelalte spun câte
+    # rânduri rămân din totalul lor, iar numărătoarea generală numără regulamentul o singură dată.
+    for group, total in (("masuri", 2), ("termene", 3)):
+        rows = page.locator(f'.reg-group[data-group="{group}"] .ledger-row:visible')
+        assert [rows.nth(i).get_attribute("data-celex") for i in range(rows.count())] == [DIRECT], group
+        assert page.locator(f'.reg-group[data-group="{group}"] .reg-group-n').inner_text() == f"(1 din {total})"
+    assert page.locator('.reg-group[data-group="proceduri"]').is_hidden()
+    assert page.locator("[data-count]").inner_text() == "1"
+    assert "Te privesc direct" in page.locator("body").inner_text()
+    box.uncheck()
+    assert page.locator(".ledger-row:visible").count() == sum(len(r[3]) for r in REGS)
+    assert page.locator('.reg-group[data-group="termene"] .reg-group-n').inner_text() == "(3)"
+    assert "direct=1" not in page.url
+
+
+def test_direct_filter_empty_state_offers_to_remove_it(page):
+    page.goto("/regulamente/?direct=1&q=criptoactive")
+    assert page.locator(".ledger-row:visible").count() == 0
+    assert page.locator("[data-empty-direct]").is_visible() and page.locator("[data-empty-where]").is_visible()
+    undo = page.locator("[data-undirect]")
+    assert undo.is_visible()
+    undo.click()
+    # Butonul scoate numai filtrul: căutarea rămâne, în câmp și în adresă.
+    assert not page.locator('input[name="direct"]').is_checked()
+    assert page.locator('input[name="q"]').input_value() == "criptoactive"
+    assert "q=criptoactive" in page.url and "direct" not in page.url
+    rows = page.locator(".ledger-row:visible")
+    assert {rows.nth(i).get_attribute("data-celex") for i in range(rows.count())} == {"32023R1114"}
+    assert rows.count() == 2  # MiCA, în colecțiile „proceduri” și „măsuri”
+    assert page.evaluate("document.activeElement.name") == "direct"
 
 
 def test_back_link_focuses_the_row_in_its_collection(page):
