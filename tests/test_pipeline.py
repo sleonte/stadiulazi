@@ -1580,7 +1580,9 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     assert (site / "_headers").read_text().endswith(build.markdown_headers(build.SITE_URL))  # canonicalul pe index.md
     slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
              "cardul-directivei"]
-    assert re.findall(r'<h2><a href="([^"]+)/">', gallery) == slugs
+    links = re.findall(r'<h2><a href="([^"]+)/">', gallery)
+    assert links[:6] == slugs  # apoi edițiile datate (D-016), cele mai noi: pachetul și anul
+    assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[6]) and re.fullmatch(r"anul/\d{4}", links[7]) and len(links) == 8
     assert "<iframe" not in gallery and 'aria-current="page"' in gallery
     boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
               "legile-fata-de-termen": "infografice/intarziere", "durata-procedurilor": "infografice/proceduri",
@@ -5147,3 +5149,37 @@ def test_home_has_a_stable_h1_and_sections_have_open_graph(raw, statuses, tmp_pa
     # Fișele de directivă își păstrează Open Graph-ul lor (articol, cardul directivei), fără blocul comun.
     directive = (site / "directiva" / report.directive.celex / "index.html").read_text()
     assert directive.count('property="og:type"') == 1 and og(directive)["og:type"] == "article"
+
+
+def _decision_row(day: str, case: str, group=Stage.formal_notice, memo: str = "", extra: bool = False) -> dict:
+    return {"date": date.fromisoformat(day), "case": case, "group": group, "memo": memo, "extra": extra,
+            "acts": [{"celex": "32023L2225", "name": "Creditele de consum", "official": "Directiva (UE) 2023/2225",
+                      "path": "directiva/32023L2225/"}]}
+
+
+def test_packages_group_by_month_week_and_press_release():
+    """D-016: o zi nouă începe un pachet în altă lună, la peste 7 zile de prima zi a pachetului sau cu alt comunicat;
+    zilele fără comunicat rămân cu pachetul lor."""
+    rows = [_decision_row("2026-01-29", "A"), _decision_row("2026-01-30", "B", memo="https://x/inf_26_115"),
+            _decision_row("2026-03-11", "C", memo="https://x/inf_26_431"), _decision_row("2026-03-26", "D"),
+            _decision_row("2026-07-08", "E", memo="https://x/inf_26_1376"), _decision_row("2026-07-14", "F"),
+            _decision_row("2026-09-24", "G", memo="https://x/inf_26_1834"), _decision_row("2026-09-30", "H", memo="https://x/inf_26_9")]
+    keys = [[r["case"] for r in p] for p in build.group_packages(rows)]
+    assert keys == [["A", "B"], ["C"], ["D"], ["E", "F"], ["G"], ["H"]]
+
+
+def test_package_context_boxes_format_and_overflow():
+    """D-016 A: patru casete mereu (clasarea la fel ca celelalte), formatul după numărul deciziilor și, peste 15, câte
+    un rând din fiecare casetă prezentă, plus rândul „Și încă N”. „Altă decizie” nu are casetă."""
+    day = date(2026, 11, 19)
+    rows = [_decision_row("2026-11-19", "B", extra=True), _decision_row("2026-11-19", "A", Stage.case_closed)]
+    ed = build.package_context(rows, day)
+    assert [(st, k) for st, _, k in ed["boxes"]] == [(Stage.formal_notice, 1), (Stage.reasoned_opinion, 0),
+                                                    (Stage.referred, 0), (Stage.case_closed, 1)]
+    assert ed["h"] == 1080 and [r["case"] for r in ed["shown"]] == ["B", "A"] and ed["n_extra"] == 1
+    assert ed["when"] == "19 noiembrie 2026" and ed["key"] == "2026-11-19"
+    many = [_decision_row("2026-07-08", f"F{i:02}") for i in range(20)] + [_decision_row("2026-07-14", "Z", Stage.referred)]
+    ed = build.package_context(many, day)
+    assert ed["h"] == 1620 and len(ed["shown"]) == build.PACKAGE_ROWS - 1 and ed["more"] == 21 - len(ed["shown"])
+    assert "Z" in [r["case"] for r in ed["shown"]] and ed["when"] == "8–14 iulie 2026" and ed["multi_day"]
+    assert build.package_context(many[:11], day)["h"] == 1620 and build.package_context(many[:10], day)["h"] == 1350

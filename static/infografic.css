@@ -160,3 +160,55 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .card.wide h1 { grid-column: 1 / -1; grid-row: 1; margin-bottom: 4px; }
 .card.wide .card-grid > :first-child > :not(h1) { grid-column: 1; }
 .card.wide .card-grid > :last-child { grid-column: 2; grid-row: 2 / span 3; margin-top: 13px; }
+
+/* D-016 A: pachetul lunar al Comisiei. Patru casete pe stadii (clasarea la fel de vizibilă), apoi registrul deciziilor:
+   stadiul, actul cu numărul cauzei, tipul procedurii. Ediția densă (peste 6 rânduri) strânge rândurile la un rând de nume. */
+.pk h1 { max-width: 900px; }
+.pk-when { margin: 10px 0 0; font: 700 32px/1.2 var(--serif); letter-spacing: -.015em; }
+.pk-lead { margin-top: 6px; }
+.pk-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 20px 0 18px; padding: 0; list-style: none; }
+.pk-boxes li { display: flex; flex-direction: column; justify-content: flex-start; min-height: 108px; padding: 8px 10px; font-size: 22px; line-height: 1.2; }
+.pk-boxes li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pk-boxes li b { font-size: 44px; line-height: 1.05; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+.pk-boxes li.is-zero { border: 1px solid var(--rule); color: var(--muted); }
+.pk-boxes li.is-zero b { color: var(--muted); }
+.sw.is-zero { border: 1px solid var(--strong-rule); background: var(--paper); }
+.pk-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.pk-rows li { display: grid; grid-template-columns: 236px 520px 204px; gap: 0 12px; align-items: start; padding: 10px 0 9px; border-top: 1px solid var(--rule); }
+.pk-rows p { margin: 0; min-width: 0; }
+.pk-stage { display: flex; gap: 9px; font-size: 22px; line-height: 1.22; font-weight: 640; }
+/* Fiecare coloană a rândului are cel mult două linii (numele, una în ediția densă), ca înălțimea planșei să fie
+   garantată (build.PACKAGE_ROWS); textul întreg este în fișă. */
+.pk-stage span, .pk-kind { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pk-stage .sw { width: 14px; height: 14px; margin-top: 6px; }
+.pk-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.015em; }
+.pk-id { display: block; margin-top: 3px; font-size: 23px; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.pk-kind { font-size: 23px; line-height: 1.22; color: var(--muted); }
+.pk-other { margin: -6px 0 10px; font-size: 21px; line-height: 1.2; }
+.pk-more { margin: 8px 0 0; font-size: 26px; line-height: 1.2; font-weight: 640; }
+.pk-dense .pk-rows li { padding: 4px 0 3px; min-height: 60px; }
+.pk-dense .pk-name { -webkit-line-clamp: 1; font-size: 24px; line-height: 1.15; }
+.pk-dense .pk-id { margin-top: 1px; font-size: 21px; line-height: 1.2; }
+.pk-dense :is(.pk-kind, .pk-stage) { font-size: 21px; line-height: 1.2; }
+.pk-dense .pk-stage .sw { margin-top: 5px; }
+.pk-dense .pk-boxes { margin: 16px 0 14px; }
+.pk-dense .pk-boxes li { min-height: 90px; padding-block: 6px; }
+
+/* D-016 B: anul într-o imagine. Trei cifre pe un rând, apoi deciziile pe lună (scara de la zero); luna în curs, mai
+   deschisă; lunile fără date, numai conturate. */
+.yr-scope { font-size: 28px; }
+.yr-prov { display: block; margin-top: 2px; color: var(--accent); font-weight: 650; font-size: 25px; }
+.yr-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 26px 0 0; }
+.yr-figs div { border-top: 3px solid var(--rule); padding-top: 8px; font-size: 29px; line-height: 1.2; }
+.yr-figs div:first-child { border-top-color: var(--accent); }
+.yr-figs b { display: block; font-size: 91px; line-height: 1; font-weight: 740; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
+.yr-h { margin: 30px 0 0; font: 700 36px/1.15 var(--serif); letter-spacing: -.02em; }
+.yr-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; margin: 14px 0 42px; padding-top: 34px; }
+.yr-m { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; border-bottom: 2px solid var(--ink); }
+.yr-m i { display: block; background: var(--st-reasoned_opinion); min-height: 0; }
+.yr-m.is-now i { background: var(--st-formal_notice); box-shadow: inset 0 0 0 1px var(--strong-rule); }
+.yr-m.is-future i { background: none; border: 2px dashed var(--strong-rule); border-bottom: 0; }
+/* Eticheta stă deasupra barei, în afara fluxului: toate barele se măsoară pe aceeași înălțime (padding-top-ul lui .yr-bars îi face loc celei mai înalte). */
+.yr-k { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.1; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.yr-lbl { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; text-align: center; font-size: 22px; color: var(--muted); }
+.yr-note { margin: 0 0 10px; }

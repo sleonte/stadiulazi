@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{# D-016: toate edițiile pachetului lunar (kind "pachet") sau toți anii (kind "an"), cele mai noi primele. #}
+{% set active = "infografice" %}
+{% set section = "infografice" %}
+{% set pk = kind == "pachet" %}
+{% set og = {"path": "infografice/" ~ ("pachet/" if pk else "anul/"), "title": "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine", "description": "Toate edițiile infograficului." } %}
+{% block title %}{{ "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine" }}{% endblock %}
+{% block description %}{% if pk %}Fiecare pachet lunar de proceduri al Comisiei Europene, cu deciziile privind România pe directivele și regulamentele urmărite, ca imagine de distribuit și fișă cu sursele.{% else %}Bilanțul fiecărui an: procedurile Comisiei împotriva României inițiate și clasate, termenele directivelor și deciziile pe lună.{% endif %}{% endblock %}
+{% block wrap_class %}infog{% endblock %}
+
+{% block content %}
+<p class="infog-back"><a href="{{ root }}infografice/">Înapoi la infografice</a></p>
+<section class="page-intro" aria-labelledby="h-arh">
+  <div>
+    <h1 id="h-arh">{{ "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine" }}</h1>
+    <p class="lead">{% if pk %}Câte o imagine pentru fiecare ediție lunară a deciziilor Comisiei Europene{% if items %} din {{ items[-1].days[0].year }} încoace{% endif %}, cu deciziile privind România pe directivele și regulamentele urmărite.{% else %}Câte un bilanț pentru fiecare an; cel al anului în curs este provizoriu.{% endif %}</p>
+  </div>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span>{% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% endif %}</p>
+</section>
+<ul class="infog-archive" role="list">
+  {% for it in items %}{% set s = it.sheet %}
+  <li><a href="{{ root }}infografice/{{ s.slug }}/">{{ s.title }}</a> <span>{{ s.plate.value }}{% if not pk and not it.final %} · provizoriu{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block footer_extra %}
+<p>Date din registrul Comisiei Europene și din EUR-Lex, sub licența CC BY 4.0.</p>
+{% endblock %}

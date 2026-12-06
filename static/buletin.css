@@ -983,6 +983,12 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-back { margin-bottom: 0; font-size: .85rem; }
 .infog-back a { display: inline-flex; align-items: center; min-height: 37px; color: var(--accent); font-weight: 690; }
 .infog-back + .page-intro { margin-top: 0; padding-top: .4rem; }
+/* D-016: arhiva edițiilor (pachetele lunare, anii), o legătură pe rând, cu valoarea ediției alături. */
+.infog-archive { list-style: none; margin: 1.2rem 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.infog-archive li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; padding: .35rem 0; border-bottom: 1px solid var(--rule); }
+.infog-archive a { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.1rem/1.2 var(--serif); color: var(--ink); }
+.infog-archive a:hover { color: var(--accent); }
+.infog-archive span { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .infog-stamp { margin-top: .7rem; }
 .infog-gallery { container-type: inline-size; list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.6rem 1.2rem; }
 .infog-gallery li { min-width: 0; padding-bottom: .9rem; border-bottom: 1px solid var(--rule); }

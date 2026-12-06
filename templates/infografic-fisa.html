@@ -13,19 +13,21 @@
 
 
 {% block content %}
-<p class="infog-back"><a href="../">Înapoi la infografice</a></p>
+{# Edițiile datate (D-016) stau un nivel mai jos; fișele celelalte își păstrează legătura, ca amprenta lor să nu se schimbe. #}
+<p class="infog-back">{% if s.kind == "pachet" %}<a href="{{ root }}infografice/">Înapoi la infografice</a> · <a href="{{ root }}infografice/pachet/">Toate edițiile</a>{% elif s.kind == "an" %}<a href="{{ root }}infografice/">Înapoi la infografice</a> · <a href="{{ root }}infografice/anul/">Toți anii</a>{% else %}<a href="../">Înapoi la infografice</a>{% endif %}</p>
 <section class="page-intro" aria-labelledby="h-fisa">
   <div>
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
-  <p class="infog-claim" id="afirmatia">{{ s.claim | volatile_in(retrieved | date_ro) }}</p>
+  {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
+  <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | date_ro) }}</p>
 
   {% if s.kind == "scurt" %}
   {% set ro_open = s.ro_open %}
@@ -118,6 +120,35 @@
   </dl>
   {% if s.penalties %}<p class="infog-note">Totalul penalității nu este cunoscut: îl stabilește Comisia la fiecare cerere de plată; nu îl calculăm.</p>{% endif %}
   <p class="infog-note"><a href="{{ root }}sanctiuni/">Hotărârile și cauzele la Curte</a> · <a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
+
+  {% elif s.kind == "pachet" %}{% set ed = s.ed %}
+  <dl class="infog-facts">
+    {% for st, label, k in ed.boxes %}<div><dt>{% if k %}<span class="stage" data-stage="{{ st.value }}">{{ label }}</span>{% else %}{{ label }}{% endif %}</dt><dd>{{ k }}</dd></div>
+    {% endfor %}
+    {% if ed.n_other %}<div><dt>Altă decizie<small>retragerea sau amânarea unei sesizări, adaptarea unei sancțiuni; nu are casetă pe imagine</small></dt><dd>{{ ed.n_other }}</dd></div>{% endif %}
+  </dl>
+  {% if ed.n_extra %}<p class="infog-note">{% if ed.n_extra == ed.n %}{{ "Decizia este suplimentară" if ed.n == 1 else "Toate deciziile sunt suplimentare" }}{% elif ed.n_extra == 1 %}Una dintre decizii este suplimentară{% else %}{{ ed.n_extra | cate("decizie este", "decizii sunt") }} suplimentare{% endif %}: Comisia revine cu o nouă scrisoare sau cu un nou aviz în aceeași cauză.</p>{% endif %}
+  <h3 class="infog-h">Deciziile</h3>
+  <dl class="infog-facts infog-decisions">
+    {% for r in ed.rows %}<div><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
+      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo %} · <a href="{{ r.memo }}">Comunicatul Comisiei</a>{% endif %}</small></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="infog-note">Fiecare ediție are adresa ei; imaginea arată ziua sau zilele deciziilor, iar banda, ziua datelor. {% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>, inclusiv cele care nu privesc actele urmărite.{% endif %}</p>
+
+  {% elif s.kind == "an" %}{% set y = s.y %}
+  <dl class="infog-facts infog-trio">
+    <div><dt>Proceduri inițiate</dt><dd>{{ y.opened }}{% if y.kinds %} <small>dintre care {% for label, k in y.kinds %}{{ k }} {{ label }}{{ ", " if not loop.last }}{% endfor %}</small>{% endif %}</dd></div>
+    <div><dt>Proceduri clasate</dt><dd>{{ y.closed }}</dd></div>
+    <div><dt>Directive cu termenul principal în {{ y.year }}</dt><dd>{{ y.deadlines }}</dd></div>
+  </dl>
+  <h3 class="infog-h">Deciziile Comisiei pe lună</h3>
+  <dl class="infog-facts">
+    {# Toate cele 12 luni, ca trecerea timpului să nu schimbe rândurile; numai mențiunea lunii neîncheiate e volatilă. #}
+    {% for m in y.months %}<div><dt>{{ m.abbr | capitalize }}{% if m.state != "done" %} <small data-volatil>{{ "lună în curs, parțială" if m.state == "now" else "fără date încă" }}</small>{% endif %}</dt><dd>{{ m.k }}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="infog-note">{{ y.n_decisions | cate("decizie", "decizii") }} în {{ y.packages | cate("ediție", "ediții") }} {{ "a" if y.packages == 1 else "ale" }} infograficului lunar. {% if y.final %}Anul s-a încheiat; cifrele se recalculează dacă registrul adaugă mai târziu decizii din {{ y.year }} sau dacă se schimbă actele urmărite.{% else %}Bilanț provizoriu: se reface la fiecare actualizare a datelor.{% endif %} <a href="{{ root }}infografice/pachet/">Toate edițiile lunare</a></p>
 
   {% elif s.kind == "card" %}
   <dl class="infog-facts">

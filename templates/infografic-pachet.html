@@ -1,0 +1,24 @@
+{% extends "_infografic.html" %}
+{# D-016 A: o ediție a pachetului lunar al Comisiei pentru România. Totalurile pe casete, apoi registrul deciziilor. #}
+{% block title %}{{ title }}, {{ when }}{% endblock %}
+{% block board_class %} pk{% if dense %} pk-dense{% endif %}{% endblock %}
+{% block body %}
+<h1>{{ title }}</h1>
+<p class="pk-when">{{ when }}</p>
+<p class="lead pk-lead"><b>{{ n | cate("decizie", "decizii") }}</b> privind directivele și regulamentele urmărite</p>
+<ul class="pk-boxes" role="list">
+  {% for st, label, k in boxes %}<li class="{{ 'st-' ~ st.value if k else 'is-zero' }}"><b>{{ k }}</b><span>{{ label }}</span></li>{% endfor %}
+</ul>
+{% if n_other %}<p class="note pk-other">{{ n_other | cate("altă decizie", "alte decizii") | capitalize }}, fără casetă: retragerea sau amânarea unei sesizări ori adaptarea unei sancțiuni.</p>{% endif %}
+<ol class="pk-rows" role="list">
+  {% for r in shown %}{% set a = r.acts[0] %}
+  <li>
+    <p class="pk-stage"><i class="sw {{ 'st-' ~ r.group.value if r.group != 'other' else 'is-zero' }}"></i><span>{{ r.short }}</span></p>
+    <p class="pk-act"><span class="pk-name">{{ a.name }}</span><span class="pk-id">{% if multi_day %}{{ (r.date | date_abbr).rsplit(" ", 1)[0] }} · {% endif %}{{ r.case }} · {{ a.short }}</span></p>
+    <p class="pk-kind">{{ r.kind_ro[:1] | upper }}{{ r.kind_ro[1:] }}{% if r.acts | length > 1 %} · +{{ (r.acts | length - 1) | cate("act", "acte") }}{% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% if more %}<p class="pk-more">Și încă {{ more | cate("decizie", "decizii") }} în fișă.</p>{% endif %}
+{% endblock %}
+{% block foot %}<span class="scope">Cauzele împotriva României legate de directivele și regulamentele urmărite. Fiecare decizie se numără o singură dată, inclusiv când cauza privește mai multe acte.</span> Surse: registrul Comisiei Europene (decizii) și EUR-Lex (acte).{% endblock %}

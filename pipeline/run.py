@@ -1502,7 +1502,7 @@ def main() -> None:
               f"{sum(bool(x.pages) for x in record.cases)}")
     report_day_changes(day, base, since, latest, reports, reg_reports, record, bulk)
     out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record,
-                           mae.counts(mae_editions))
+                           mae.counts(mae_editions), package_keys_file=PROCESSED / "infografice" / "pachete.json")
     print(f"site scris în {out}")
     if not args.no_images:
         print(f"imagini de distribuit scrise: {images.render(out)}")

@@ -6,7 +6,11 @@ la cod ajunge `dezvoltare.md`.
 ## Rularea zilnică
 
 `.github/workflows/daily.yml` preia datele, construiește site-ul fără secrete, îl publică pe Cloudflare Pages,
-pune arhiva brută a zilei (.tar.gz) în R2 și salvează starea pe ramura `data` (`scripts/ci_state.sh`). Când
+pune arhiva brută a zilei (.tar.gz) în R2 și salvează starea pe ramura `data` (`scripts/ci_state.sh`). În stare
+intră și `data/processed/infografice/pachete.json`: adresele publicate ale edițiilor infograficului lunar
+(`infografice/pachet/<zi>/`), ca o ediție să nu-și schimbe adresa; dacă una dispare (de exemplu două ediții unite),
+rularea scrie „avertisment: edițiile pachetului lunar … nu mai există”. Caz rar: dacă o ediție și-a păstrat adresa după o zi dispărută și ziua aceea reapare mai târziu în alt pachet, adresa trece la pachetul nou, fără avertisment. Publicarea fără rulare (`publica.yml`) nu
+salvează starea: fișierul apare la prima rulare zilnică. Când
 schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
 un eșec, deschide un issue de eșec.
 
