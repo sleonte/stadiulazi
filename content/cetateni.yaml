@@ -3894,76 +3894,306 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L0846
+  te_priveste: false
+  motiv: Directiva actualizează doar lista și gravitatea încălcărilor pe baza cărora statele membre clasifică firmele de transport
+    rutier după gradul de risc, fără să stabilească drepturi sau obligații noi direct pentru oameni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L0869
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure limite obligatorii
+    de expunere la locul de muncă pentru plumb, compușii lui anorganici și diizocianați. Limita obligatorie de plumb din sânge
+    este de 30 μg/100 ml până la 31 decembrie 2028 și va fi de 15 μg/100 ml de la 1 ianuarie 2029. Primești supraveghere medicală
+    la peste 9 μg/100 ml de plumb în sânge sau peste 0,015 mg/m³ în aer, ca medie pe 40 de ore săptămânal. Ca femeie la vârsta
+    fertilă, primești supraveghere medicală dacă depășești 4,5 μg/100 ml în sânge sau valoarea națională de referință a populației
+    neexpuse profesional, unde există. Pentru diizocianați, limita în aer ca medie pe 8 ore este de 10 μg NCO/m³ până la 31
+    decembrie 2028 și va scădea apoi la 6 μg NCO/m³.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1069
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să te protejeze în procese civile
+    sau comerciale cu implicații transfrontaliere deschise împotriva ta pentru implicarea în acțiuni de mobilizare publică.
+    Poți cere instanței, în condițiile legii naționale, respingerea rapidă a cererilor vădit neîntemeiate. De asemenea, poți
+    cere ca reclamantul să asigure o garanție pentru acoperirea cheltuielilor de judecată estimate, în condițiile legii naționale.
+    Dacă procesul este considerat abuziv, reclamantul poate fi obligat să îți plătească integral cheltuielile de reprezentare
+    juridică, cu excepția celor excesive. Trebuie să ai acces, după caz, într-un singur loc, într-un format ușor accesibil,
+    la informații despre garanțiile, remediile și măsurile de sprijin disponibile.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1203
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva prevede ca statele să recunoască drepturile persoanelor
+    afectate de infracțiuni împotriva mediului, pentru a-ți permite să participi la procedurile în instanță. Dacă ești afectat
+    de o astfel de infracțiune, aceste reguli urmăresc să-ți permită și accesul la deciziile instanțelor. De asemenea, statele
+    membre trebuie să colecteze și să publice date despre infracțiunile împotriva mediului, pentru a evalua eficacitatea măsurilor
+    aplicate.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32024L1233
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor UE, în afară de Danemarca și Irlanda,
-    să-ți ofere o singură cerere pentru un permis care acoperă și șederea, și munca, dacă ești din afara UE și vrei să lucrezi
-    acolo, cu reguli aplicabile de la 22 mai 2026. Ea nu se aplică tuturor celor din afara UE, de exemplu nu și lucrătorilor
-    sezonieri. Autoritatea trebuie să decidă asupra cererii complete în 90 de zile, termen care poate crește cu 30 de zile
-    în cazurile complexe. Dacă îți respinge cererea, trebuie să-ți explice în scris de ce și să-ți spună unde și în ce termen
-    o poți contesta. Cu permisul ai dreptul la același tratament ca cetățenii țării la salariu, program, concediu și siguranța
-    la muncă, deși statele pot aplica anumite restricții.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Dacă ești din afara UE, cu excepții precum lucrătorii sezonieri,
+    directiva cere statelor, fără Danemarca și Irlanda, o procedură unică pentru permisul de ședere și muncă. Autoritățile
+    trebuie să decidă asupra cererii complete în 90 de zile de la depunere, dar pot adăuga 30 de zile în cazurile complexe.
+    Dacă cererea este respinsă sau permisul retras, autoritățile trebuie să-ți dea o explicație scrisă și să indice unde și
+    în ce termen poți contesta. Cât timp permisul unic este valabil, îți poți schimba angajatorul, în anumite condiții. Cu
+    permisul unic ai dreptul la tratament egal cu cetățenii acelui stat, de exemplu la salariu și concediu, deși statele pot
+    aplica anumite restricții.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1260
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor membre să-ți ia în considerare
+    cererile, ca victimă a unei infracțiuni, în procedurile penale de urmărire, blocare temporară și confiscare a bunurilor.
+    Regulile se aplică unei serii de infracțiuni din legislația UE, de exemplu traficul de persoane, spălarea de bani sau
+    crima organizată. Dacă te afectează blocarea, confiscarea sau vânzarea unui bun înainte de confiscare, ai dreptul la un
+    proces echitabil și la o cale de atac eficientă. Aceste reguli ar trebui să se aplice de la 23 noiembrie 2026. Directiva
+    nu se aplică Danemarcei sau Irlandei.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1262
+  te_priveste: false
+  motiv: Directiva stabilește doar cerințe tehnice pentru unitățile care adăpostesc, îngrijesc și ucid animale utilizate în
+    scopuri științifice, fără a conferi drepturi, protecții sau informații directe oamenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1265
+  te_priveste: false
+  motiv: Directiva reglementează regulile de planificare bugetară, contabilitatea publică, raportarea statistică și instituțiile
+    fiscal-bugetare ale statelor membre, fără să stabilească drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L1275
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să introducă pașapoarte de renovare,
-    care să te ghideze ca proprietar, etapă cu etapă, printr-o renovare complexă a clădirii. Statele trebuie să ofere sprijin
-    financiar pentru renovarea clădirilor și să creeze ghișee unice pentru performanța energetică a clădirilor. Directiva
-    urmărește ca, fie că ești proprietar, fie chiriaș, să ai acces la datele din sistemele clădirii.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să introducă pașapoarte de renovare
+    care să te ghideze pas cu pas prin renovări complexe, dacă deții o clădire. Dacă ești proprietar sau chiriaș, directiva
+    urmărește să-ți asigure accesul la datele din sistemele clădirii. Clădirile noi și cele renovate trebuie să aibă puncte
+    de reîncărcare pentru vehicule electrice și locuri de parcare pentru biciclete. Începând din 2030, toate clădirile noi
+    vor trebui să fie clădiri cu emisii zero, fără emisii la fața locului din combustibili fosili. Statele trebuie să ofere
+    și sprijin financiar pentru a încuraja investițiile în renovarea clădirilor.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1346
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure standarde minime
+    de asistență dacă ceri azil ca cetățean din afara UE sau fără cetățenie și ți se permite să rămâi ca solicitant. Statul
+    responsabil de cererea ta trebuie să-ți ofere condiții materiale de primire, inclusiv cazare și hrană, dar le poate condiționa
+    de reședința ta efectivă, cu anumite garanții. Trebuie să primești acces la piața muncii în cel mult șase luni de la înregistrare.
+    Nu poți fi luat în custodie publică doar pentru că ești solicitant de azil. Normele ar trebui să se aplice de la 12 iunie
+    2026.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L1385
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Dacă ești victimă a violenței împotriva femeilor sau a violenței
-    domestice, indiferent de sexul tău, directiva cere statelor să-ți asigure protecție și sprijin, cu reguli care ar trebui
-    să se aplice de la 14 iunie 2027. Trebuie să existe canale accesibile și sigure prin care să raportezi violența, inclusiv
-    online, și să prezinți dovezi. Trebuie să existe posibilitatea emiterii unor ordine de interdicție, ordine de restricție
-    și ordine de protecție de urgență. Trebuie să existe servicii specializate de sprijin pentru victime, care îți oferă informații,
-    consiliere și îndrumare. Directiva stabilește și reguli pentru eliminarea promptă a anumitor materiale online sau blocarea
-    accesului la ele.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure un nivel minim de
+    protecție dacă ești victimă a violenței împotriva femeilor sau a violenței domestice, indiferent de sex. Trebuie să ai
+    acces la canale de raportare accesibile și sigure, inclusiv pentru raportarea online și prezentarea de dovezi. Pentru
+    protecția ta, pot fi emise ordine de interdicție, ordine de restricție și ordine de protecție de urgență. De asemenea,
+    trebuie să existe servicii specializate de sprijin pentru tine, inclusiv informații și consiliere. Aceste reguli ar trebui
+    să se aplice de la 14 iunie 2027.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1405
+  te_priveste: false
+  motiv: Actul stabilește reguli tehnice pentru industrie și statele membre privind lista materiilor prime folosite la producția
+    de biocombustibili și biogaz, fără să creeze drepturi, protecții sau obligații directe față de cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1499
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să desemneze una sau mai multe
+    instituții publice independente, dotate să te ajute dacă ești discriminat. Mandatul lor se extinde ca să te sprijine și
+    dacă ești discriminat la muncă din cauza religiei, convingerilor, dizabilității, vârstei sau orientării sexuale. Ele acoperă
+    și discriminarea de gen în securitatea socială și la accesul și furnizarea de bunuri și servicii, pe lângă rasă și origine
+    etnică. În caz de discriminare, aceste instituții sau alte organisme competente trebuie să poată face anchete și să se
+    implice în rezolvarea disputelor în afara instanței. În astfel de cazuri, instituțiile pentru egalitate trebuie să poată
+    prezenta observații și să acționeze în instanță.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1500
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure cel puțin o organizație
+    publică independentă care să te ajute în caz de discriminare de gen la muncă sau în activități independente. Aceasta sau
+    alte instituții competente trebuie să poată face anchete și să se implice în rezolvarea disputelor de discriminare în
+    afara instanței. Organizația pentru egalitate trebuie să poată prezenta observații și acționa în instanță în cazurile
+    de discriminare. Statele trebuie să informeze publicul despre existența și serviciile acestei organizații. Regulile ar
+    trebui să se aplice de la 19 iunie 2026.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1654
+  te_priveste: false
+  motiv: Directiva reglementează accesul autorităților competente la registrele de conturi bancare din alte state membre,
+    cooperarea cu Europol și formatul tehnic în care instituțiile financiare transmit evidențele tranzacțiilor în anchete
+    penale, fără a crea drepturi sau protecții directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1711
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure accesul la un contract
+    de electricitate cu preț fix, pe cel puțin un an, la cel puțin un furnizor. Furnizorul nu poate modifica singur condițiile
+    unui astfel de contract și nu îl poate rezilia înainte de termen. Înainte să închei sau să prelungești un contract cu
+    preț fix ori dinamic, trebuie să primești un rezumat clar cu principalele condiții și prețul total. Dacă ești client casnic
+    și furnizorul tău își încetează activitatea, un furnizor desemnat trebuie să-ți asigure alimentarea cel puțin șase luni.
+    Dacă ești client vulnerabil sau afectat de sărăcie energetică, statul trebuie să te protejeze deplin împotriva debranșării
+    de la electricitate.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L1712
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să îți asigure asistență și sprijin
+    de specialitate dacă ești victimă a traficului de persoane. Cu acordul tău informat, acest sprijin include cel puțin măsuri
+    care îți asigură traiul, de exemplu cazare sigură, ajutor material și tratament medical necesar. Autoritățile pot să nu
+    te tragă la răspundere pentru fapte ilegale pe care ai fost obligat să le comiți ca urmare directă a traficului. Ancheta
+    pentru trafic de persoane nu depinde de sesizarea ta și poate continua chiar dacă îți retragi plângerea. De asemenea,
+    ai acces la mecanismele existente de despăgubire pentru victimele infracțiunilor violente comise cu intenție.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L1788
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure mai multe drepturi
-    ca client de gaze, iar regulile ar trebui să se aplice de la 5 august 2026. Vei avea dreptul să-ți alegi furnizorul de
-    gaze naturale și hidrogen, indiferent unde se află el în UE. Vei primi informații mai bune despre oferte, în contract
-    și în factură, și vei putea schimba ușor furnizorul. Dacă ai o neînțelegere cu furnizorul, vei putea apela la o rezolvare
-    în afara instanței, de exemplu la un mediator pentru energie. Dacă ești un client vulnerabil sau afectat de sărăcia energetică,
-    vei fi protejat în mod special împotriva întreruperii alimentării cu gaze.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure drepturi pe piața
+    gazelor, prin reguli care ar trebui să se aplice de la 5 august 2026. Poți să-ți alegi furnizorul de gaze naturale și
+    hidrogen, indiferent de locul în care se află în UE. Primești informații mai bune despre oferte, în contracte și facturi,
+    și poți alege cea mai bună ofertă cu instrumente de comparare fiabile. În caz de neînțelegeri cu furnizorul de energie,
+    poți apela la soluționarea disputei în afara instanței, de exemplu printr-un mediator pentru energie. Dacă ești client
+    vulnerabil sau afectat de sărăcia energetică, ești protejat în mod special împotriva întreruperii alimentării cu gaze.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L1799
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure dreptul de a cere producătorului
-    să repare anumite bunuri, precum mașinile de spălat și telefoanele mobile, cu excepția cazului în care repararea e imposibilă.
-    Producătorul trebuie să facă reparația gratuit sau la un preț rezonabil, într-un termen rezonabil. Fără o justificare
-    legitimă și obiectivă, producătorul nu poate bloca reparația pe motiv că bunul a fost reparat înainte de altcineva. Când
-    un bun cumpărat nu e conform, vânzătorul trebuie să-ți spună dinainte că poți alege între reparare și înlocuire și că,
-    dacă se alege repararea, garanția se prelungește cu un an. Aceste reguli ar trebui să se aplice de la 31 iulie 2026.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să oblige producătorii să-ți repare,
+    la cerere, bunuri cu cerințe UE de reparare, precum mașini de spălat și telefoane mobile, dacă repararea este posibilă.
+    Această reparație trebuie făcută gratuit sau la un preț rezonabil, într-un termen rezonabil. Pentru aceste produse, producătorii
+    trebuie să-ți ofere gratuit, pe un site, prețurile orientative ale reparațiilor. Dacă alegi repararea pentru a remedia
+    un bun aflat în garanția legală, perioada de garanție se prelungește cu un an. Vei putea găsi reparatori printr-o platformă
+    online europeană, care va deveni complet operațională până la 1 ianuarie 2028.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2810
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să te protejeze ca acționar fără
+    acțiuni cu vot multiplu la firmele necotate care solicită pentru prima dată admiterea acțiunilor pe un sistem multilateral
+    de tranzacționare. Statul trebuie fie să limiteze raportul de voturi față de acțiunile ordinare, fie să ceară majorități
+    consolidate pentru deciziile-cheie ale firmei. Modificările structurilor cu vot multiplu care îți afectează drepturile
+    de vot trebuie aprobate întotdeauna cu majoritate calificată, prin vot separat pentru fiecare clasă afectată. În prospect
+    sau în documentul de admitere echivalent, firma trebuie să-ți arate, ca investitor, drepturile, ponderea în capital și
+    voturile totale ale fiecărei clase de acțiuni. Dacă firma îi cunoaște, trebuie să publice și numele persoanelor fizice
+    cu acțiuni cu vot multiplu care controlează peste 5% din totalul voturilor.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2811
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor ca cercetarea pe care o firmă de
+    investiții ți-o distribuie, ca client sau potențial client, să fie corectă, clară și să nu inducă în eroare. Un material
+    de cercetare plătit integral sau parțial de un emitent poate purta eticheta „cercetare sponsorizată de emitent” numai
+    dacă respectă codul de conduită al UE. Dacă nu respectă acest cod, materialul trebuie etichetat ca „informație publicitară”.
+    Ca client al firmei de investiții, îi poți cere anual să-ți comunice costurile totale ale cercetării primite de ea de
+    la terți, dacă le cunoaște.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L2823
   te_priveste: true
-  motiv: Îți permite să folosești pentru reparații piese de schimb vizibile care reproduc aspectul original al unui produs
-    (de exemplu al unei mașini) și obligă producătorii și vânzătorii să te informeze despre originea comercială și identitatea
-    acestor piese.
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2831
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Dacă lucrezi în UE printr-o platformă digitală, directiva
+    cere statelor să-ți asigure verificarea statutului profesional în principal după munca efectivă, mai degrabă decât după
+    contract. Deciziile de restricționare, suspendare sau încetare a contului tău ori a contractului trebuie luate de un om,
+    fără concediere automatizată. Pentru deciziile luate sau sprijinite automat care te afectează semnificativ, poți cere
+    verificare umană și ai dreptul să primești un răspuns motivat în două săptămâni. Dacă o decizie îți încalcă drepturile,
+    ai dreptul să fie corectată în două săptămâni sau să primești o despăgubire adecvată.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2839
+  te_priveste: false
+  motiv: Directiva simplifică doar obligațiile de raportare administrativă dintre statele membre, instituțiile Uniunii Europene
+    și fabricanți, fără a acorda drepturi noi sau a schimba protecția ori informațiile destinate direct oamenilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2841
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor UE ca, de la 5 iunie 2028, să îți
+    recunoască cardul european pentru dizabilitate și cel de parcare în alt stat membru. Vei avea acces egal cu persoanele
+    cu dizabilități de acolo la condiții speciale pentru servicii, activități și parcare. Nu vor fi incluse însă prestațiile
+    de securitate socială, asistența socială și serviciile de incluziune, abilitare sau reabilitare pe termen lung. Aceste
+    reguli se vor aplica pentru șederi de până la trei luni sau pe durata programelor de mobilitate ale UE la care participi.
+    Cardul european pentru dizabilitate va fi emis și reînnoit gratuit, însă înlocuirea în caz de pierdere sau deteriorare
+    poate fi taxată.'
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
@@ -3971,43 +4201,87 @@
   - GPT-6.2 Astra
 - celex: 32024L2842
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure aceleași avantaje ca
-    cetățenilor UE cu handicap când călătorești în alt stat membru sau îl vizitezi pentru o ședere de scurtă durată. Asta,
-    dacă nu ești cetățean al UE, dar locuiești legal într-un stat membru care ți-a recunoscut handicapul ori dreptul la servicii
-    sau la parcare pe baza handicapului. Cu cardul european pentru dizabilitate, poți beneficia de condiții speciale sau tratament
-    preferențial la o gamă de servicii, activități sau facilități, ca persoanele cu handicap recunoscute în statul vizitat.
-    Cu cardul european de parcare pentru persoanele cu handicap, poți beneficia de condițiile și facilitățile de parcare rezervate
-    persoanelor cu handicap. Regulile se aplică de la 5 iunie 2028, dar nu și în Irlanda și Danemarca.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor membre, nu și Irlandei și Danemarcei,
+    să-ți asigure acces egal la cardurile pentru dizabilitate dacă ești rezident legal din afara UE. Regulile se vor aplica
+    de la 5 iunie 2028, dacă statul în care locuiești ți-a recunoscut dizabilitatea, dreptul la servicii specifice pe baza
+    ei sau la parcare rezervată. În șederi scurte în alt stat membru, cardul european pentru dizabilitate îți va oferi acces
+    egal la condiții speciale sau tratament preferențial pentru diverse servicii, activități sau facilități. Cu cardul european
+    de parcare, vei avea acces egal la condițiile și facilitățile de parcare rezervate persoanelor cu dizabilități în statul
+    vizitat. Dacă aceste condiții vizează însoțitorii, inclusiv asistenții personali sau animalele de asistență, ele trebuie
+    să se aplice și celor care te însoțesc sau te asistă.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L2853
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure dreptul de a cere despăgubiri
-    pentru un produs cu defecte, dovedind defectul și legătura lui cu paguba, fie că producătorul e vinovat, fie că nu. Regulile
-    se aplică produselor introduse pe piață sau puse în funcțiune începând cu 9 decembrie 2026, inclusiv software-ului, aplicațiilor
-    și sistemelor de inteligență artificială. Poți cere despăgubiri pentru vătămare corporală, inclusiv psihologică recunoscută
-    medical, pentru bunuri deteriorate și pentru date distruse sau corupte pe care nu le folosești în scop profesional. Dacă
-    producătorul este în afara UE, va exista întotdeauna în UE cineva căruia îi poți cere despăgubiri, de exemplu importatorul.
-    Ai la dispoziție trei ani pentru a introduce cererea de despăgubire la o instanță națională.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să poți solicita despăgubiri dacă
+    dovedești că un produs defect ți-a provocat o daună, indiferent dacă producătorul este vinovat. Sunt acoperite și toate
+    tipurile de software, inclusiv aplicațiile și sistemele de inteligență artificială. Dacă producătorul este stabilit în
+    afara Uniunii Europene, vei avea întotdeauna o persoană responsabilă în Uniune căreia să-i ceri despăgubiri. Firmele rămân
+    responsabile pentru un produs defect 10 ani de la introducerea pe piață sau 25 de ani dacă vătămările corporale apar lent.
+    Noile reguli se vor aplica produselor introduse pe piață sau puse în funcțiune începând cu 9 decembrie 2026.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32024L2881
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure prin legile lor drepturile
-    de mai jos, iar regulile ei ar trebui să se aplice de la 12 decembrie 2026. Statul trebuie să-ți ofere informații în timp
-    aproape real despre principalii poluanți, printr-un indice de calitate a aerului. Trebuie să-ți spună și ce simptome apar
-    la vârfurile de poluare și cum îți poți reduce expunerea. Trebuie să poți cere despăgubire de la autoritățile naționale
-    pentru daunele aduse sănătății cauzate de încălcări ale obligațiilor comise intenționat sau din neglijență de autoritățile
-    competente. Trebuie să poți contesta deciziile-cheie și omisiunile legate de planurile privind calitatea aerului sau de
-    amplasarea stațiilor de monitorizare.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți ofere în timp aproape real
+    un indice de calitate a aerului pentru principalii poluanți și informații despre efectele asupra sănătății. Trebuie să
+    primești și informații despre simptomele legate de vârfurile de poluare și despre modurile în care îți poți reduce expunerea.
+    Poți contesta deciziile-cheie și omisiunile legate de amplasarea stațiilor de monitorizare, planurile privind calitatea
+    aerului, foile de parcurs sau planurile de acțiune pe termen scurt. Poți cere despăgubiri autorităților naționale pentru
+    daunele aduse sănătății cauzate de încălcări ale obligațiilor comise intenționat sau din neglijență de autoritățile competente.
+    Aceste reguli ar trebui să se aplice de la 12 decembrie 2026.'
   checked: '2026-12-06'
-  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L2963
+  te_priveste: false
+  motiv: Directiva actualizează doar protocoalele tehnice folosite de autorități pentru examinarea oficială a soiurilor de
+    plante agricole și legume, fără a stabili drepturi sau obligații directe față de cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L3099
+  te_priveste: false
+  motiv: Directiva privește procedurile administrative și tehnice prin care autoritățile statelor membre inspectează navele
+    în porturi, își împart obligațiile de inspecție și fac schimb de informații, fără să acorde direct drepturi sau informații
+    cetățenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L3100
+  te_priveste: false
+  motiv: Directiva reglementează obligațiile administrative ale statelor membre ca state de pavilion, procedurile de inspecție
+    a navelor și schimbul de informații între autorități, fără a acorda drepturi sau informații directe cetățenilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32024L3237
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor ca, până la 20 iulie 2027, să-ți
+    asigure înștiințarea în limba documentului de înmatriculare dacă inițiază proceduri ulterioare pentru anumite abateri
+    rutiere cu un vehicul înmatriculat în alt stat UE, nu și când ești sancționat pe loc. La cerere, vei putea primi documentele
+    ulterioare într-o altă limbă oficială a Uniunii Europene decât cea a documentului de înmatriculare. Această înștiințare
+    va trebui să cuprindă detalii despre faptă, sancțiuni, inclusiv eventualele restricții ale dreptului de a conduce, și
+    despre modul de contestare. Dacă nu ești rezident în acel stat, termenele de contestare sau de reducere a sancțiunii vor
+    curge de la comunicarea ori primirea înștiințării sau a deciziei oficiale privind răspunderea ta. Comisia Europeană creează
+    un portal online, în toate limbile oficiale ale UE, cu regulile de siguranță rutieră, sancțiunile, opțiunile de plată
+    și drepturile tale.'
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -5340,14 +5614,161 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32025L0145
+  te_priveste: false
+  motiv: Actul stabilește reguli tehnice fitosanitare, de testare și de inspecție pentru furnizorii de material de înmulțire
+    și plantare fructifer și pentru autorități, fără să creeze drepturi sau obligații directe pentru oamenii obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L0149
+  te_priveste: false
+  motiv: Directiva actualizează doar trimiterile tehnice la acordurile internaționale privind transportul interior de mărfuri
+    periculoase pe cale rutieră, feroviară și pe căile navigabile interioare, fără a stabili drepturi, protecții sau informații
+    directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L0290
+  te_priveste: false
+  motiv: Directiva actualizează doar lista tehnică a produselor din domeniul apărării pentru regulile privind transferul acestora,
+    fără să acorde drepturi, protecții sau informații directe oamenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L0425
+  te_priveste: false
+  motiv: Reglementează procedura administrativă prin care statele membre și beneficiarii eligibili ai unor scutiri speciale
+    de TVA trec la certificatul electronic, fără să vizeze cetățenii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L0811
+  te_priveste: false
+  motiv: Directiva stabilește doar ce informații despre combustibil, starea de navigație și certificatele de asigurare trebuie
+    să raporteze navele autorităților prin sistemele de raportare maritimă și nu acordă drepturi sau informații directe cetățenilor.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L0872
+  te_priveste: false
+  motiv: Directiva reglementează cooperarea administrativă și schimbul automat de informații fiscale între autoritățile statelor
+    membre, precum și obligațiile de raportare ale marilor grupuri de întreprinderi și ale instituțiilor financiare, fără
+    a stabili drepturi, protecții sau informații destinate direct oamenilor.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L1079
+  te_priveste: false
+  motiv: Actul actualizează protocoale tehnice pentru autoritățile statelor membre privind examinarea oficială a unor soiuri
+    de plante agricole și legume în vederea includerii în cataloagele naționale, fără a acorda drepturi, protecții sau informații
+    directe cetățenilor.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L1237
+  te_priveste: false
+  motiv: Directiva modifică doar statutul de protecție a lupului în cadrul normelor europene de conservare a naturii și se
+    adresează statelor membre, fără să ofere drepturi, protecții sau informații directe cetățenilor.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L1539
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să aplice, de la 1 iulie 2028, reguli
+    noi când cumperi la distanță bunuri eligibile din țări sau teritorii terțe. Când nu se utilizează regimul IOSS, în care
+    importul este scutit, obligația de a plăti TVA la import va trece de la tine la furnizor sau la persoana impozabilă considerată
+    furnizor. Dacă furnizorul, persoana impozabilă considerată furnizor sau reprezentantul fiscal desemnat nu își îndeplinesc
+    obligațiile privind TVA la import, statele membre îți pot permite, în condițiile stabilite de ele, să plătești tu această
+    taxă. O astfel de plată nu ar trebui să te împiedice să recuperezi suma de la furnizor sau de la persoana impozabilă considerată
+    furnizor, potrivit dreptului civil.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L1801
+  te_priveste: false
+  motiv: Directiva actualizează procedurile administrative și listele tehnice folosite de autorități pentru controalele și
+    raportările privind transportul rutier de mărfuri periculoase, fără a crea drepturi sau obligații directe pentru cetățenii
+    obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32025L2205
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți ofere un permis de conducere
-    mobil, valabil în toată UE, alături de cel fizic. Permisul fizic va rămâne disponibil la cerere, împreună cu cel mobil
-    sau în locul lui. Majoritatea regulilor ar trebui să se aplice de la 26 noiembrie 2029. Conducerea însoțită de la 17 ani
-    pentru categoria B ar trebui să se aplice de la 26 noiembrie 2028. Regula care îți permite, după doi ani cu permis B sau
-    BE, să conduci în condițiile directivei anumite vehicule mai grele alimentate cu combustibili alternativi ar trebui să
-    se aplice de la 26 noiembrie 2027.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți pună la dispoziție un permis
+    de conducere digital valabil în toată Uniunea Europeană. Vei putea cere în continuare permisul fizic, împreună cu cel
+    digital sau în locul lui. De la 17 ani, vei putea conduce cu însoțitor vehicule de categoria B, regulă care ar trebui
+    să se aplice de la 26 noiembrie 2028. Ca șofer începător, vei avea o perioadă de probă de cel puțin doi ani, cu reguli
+    sau sancțiuni mai stricte pentru conducerea sub influența alcoolului. Majoritatea regulilor din această directivă și din
+    Directiva (UE) 2025/2206 ar trebui să se aplice de la 26 noiembrie 2029.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L2206
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor membre ca anumite interdicții de
+    a conduce primite într-o altă țară UE să ți se aplice în toată Uniunea, cu unele excepții. Regula se aplică interdicțiilor
+    pentru condus sub influența alcoolului sau a drogurilor, viteză excesivă ori încălcări rutiere care au cauzat decesul
+    sau vătămarea corporală gravă. Interdicția se transmite doar dacă durează cel puțin trei luni, mai rămâne cel puțin o
+    lună de executat, decizia este definitivă și ai fost identificat. Trebuie să fii informat despre proceduri și despre căile
+    de atac disponibile. Majoritatea regulilor din această directivă și din cea privind permisele de conducere ar trebui să
+    se aplice de la 26 noiembrie 2029.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L2360
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să creeze până la 17 decembrie 2029
+    un registru public online unde vei putea verifica siturile contaminate și potențial contaminate. Acolo vei găsi date despre
+    locații, evaluările de risc și măsurile luate, însă unele informații pot fi reținute pentru siguranța publică sau apărarea
+    națională. Până la 17 decembrie 2027, trebuie creat și un portal european online unde vei putea consulta date agregate
+    despre sănătatea solului. De la 17 decembrie 2028, când ar trebui să se aplice normele, statul trebuie să te sprijine
+    pentru îmbunătățirea sănătății solului dacă deții sau administrezi terenuri. Acest sprijin poate include, de exemplu,
+    servicii independente de consiliere și formare sau informații actualizate despre oportunitățile de finanțare.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L2364
+  te_priveste: true
+  motiv: Impune o regulă concretă de siguranță pentru echipamentele electrice și electronice destinate publicului larg pe
+    care copiii le pot introduce în gură, interzicând majoritatea derogărilor pentru plumb dacă nu se respectă limita de eliberare
+    de 0,05 μg/cm² pe oră și durabilitatea acoperirii de cel puțin doi ani.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L2449
+  te_priveste: false
+  motiv: Directiva actualizează doar protocoalele tehnice folosite de organismele oficiale pentru examinarea unor soiuri de
+    plante agricole și de legume înainte de includerea în cataloagele naționale, fără a stabili drepturi, protecții sau informații
+    directe pentru cetățeni.
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
@@ -5355,10 +5776,16 @@
   - GPT-6.2 Astra
 - celex: 32025L2450
   te_priveste: true
-  motiv: Îți întărește dreptul, ca angajat al unei companii de dimensiune comunitară, de a fi informat și consultat prin reprezentanții
-    lucrătorilor, cu un răspuns scris motivat, înainte ca conducerea să ia decizii asupra unor probleme transnaționale.
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să îți asigure informarea și consultarea
+    prin reprezentanți în probleme transnaționale, dacă lucrezi într-o întreprindere sau un grup de întreprinderi de dimensiune
+    comunitară. Înainte de o decizie transnațională, conducerea trebuie să le dea reprezentanților tăi un răspuns scris motivat,
+    dacă aceștia își exprimă opinia într-un termen rezonabil. Ca membru al unui comitet european de întreprindere sau al unui
+    organism special de negociere, ai protecție echivalentă cu a reprezentanților naționali împotriva concedierii sau represaliilor
+    legate de exercitarea atribuțiilor tale. În același rol, primești cursuri de formare fără pierderi de salariu, în măsura
+    în care îți sunt necesare pentru reprezentarea într-un cadru internațional. Aceste reguli se vor aplica începând cu 2
+    ianuarie 2029.'
   checked: '2026-12-06'
-  writer: Gemini 4 Neon
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -6387,11 +6814,122 @@
   - GPT-6.2 Astra
 - celex: 32026L0074
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure că producătorii au
-    obligația de a repara și aparatele pentru încălzire locală de uz casnic. Statele aplică această regulă începând cu 31
-    iulie 2026. Pentru aceste aparate, producătorii trebuie să pună la dispoziție anumite piese de schimb timp de cel puțin
-    10 ani de la introducerea pe piață a ultimei unități din modelul respectiv. Această obligație vine dintr-un regulament
-    separat.'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să impună producătorilor obligația
+    de a-ți repara aparatele pentru încălzire locală de uz casnic. Statele membre aplică această obligație începând cu 31
+    iulie 2026. Pentru aceste aparate, producătorii trebuie să asigure anumite piese de schimb cel puțin 10 ani de la punerea
+    pe piață a ultimei unități din model. În plus, există cerințe privind accesul reparatorilor la informațiile de reparare
+    și întreținere pentru aceste aparate.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0192
+  te_priveste: true
+  motiv: Directiva schimbă direct cerințele de siguranță ale jucăriilor pe care le cumpără oamenii, stabilind excepțiile în
+    care este permisă prezența cobaltului, o substanță cancerigenă, în anumite materiale și componente.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0288
+  te_priveste: false
+  motiv: Directiva stabilește reguli tehnice și condiții de mediu pe baza cărora statele membre pot autoriza utilizarea în
+    agricultură a unor îngrășăminte din gunoi de grajd prelucrat, fără să acorde direct drepturi, protecții concrete sau informații
+    cetățenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0325
+  te_priveste: false
+  motiv: Directiva actualizează doar lista tehnică a produselor din domeniul apărării supuse regulilor privind transferul
+    acestora și nu stabilește drepturi, protecții sau obligații directe față de cetățeni.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0374
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor ca firma de investiții cu cont separat
+    pentru cercetare să-ți comunice bugetul și taxa estimată de cercetare înainte să-ți ofere servicii de investiții. De asemenea,
+    firma trebuie să-ți ofere anual informații despre costurile totale suportate pentru cercetările făcute de terți. Taxa
+    estimată de cercetare nu trebuie să fie legată de volumul sau valoarea tranzacțiilor făcute în numele tău. Dacă plătește
+    separat executarea și cercetarea și folosește acest cont, firma poate mări bugetul de cercetare numai după ce îți oferă
+    informații clare despre majorările preconizate. La finalul unei perioade, firma trebuie să aibă o procedură pentru a-ți
+    rambursa banii rămași în cont sau a-i compensa cu bugetul și taxele următoare.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0470
+  te_priveste: false
+  motiv: Directiva privește în principal obligațiile de raportare, audit și diligență necesară în materie de durabilitate
+    ale întreprinderilor mari, relațiile dintre firme din lanțul valoric și rolul autorităților de supraveghere, fără a stabili
+    drepturi sau protecții directe pentru oamenii obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0706
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor ca regulile aplicabile de la 10 octombrie
+    2028 să-ți asigure acces fără instrumente la rezultatul măsurării pentru contoarele de gaz și energie electrică, sistemele
+    de măsurare pentru echipamentele de alimentare a vehiculelor electrice și cele pentru distribuitoarele de gaz comprimat.
+    Acest rezultat va sta la baza prețului pe care îl plătești, dacă este cazul. Indicarea rezultatelor va trebui să fie ușor
+    de citit în condiții normale de utilizare și protejată împotriva ștergerii sau modificării accidentale. Totuși, statele
+    nu vor împiedica punerea în funcțiune a contoarelor conforme cu regulile europene aplicabile la 8 aprilie 2026 și introduse
+    pe piață înainte de 10 octombrie 2028. De asemenea, statele nu vor împiedica punerea în funcțiune a sistemelor de măsurare
+    pentru alimentarea vehiculelor electrice și distribuitoarele de gaz comprimat conforme cu legislația unui stat membru
+    și introduse pe piață înainte de 10 aprilie 2030.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2325
+  te_priveste: false
+  motiv: Directiva actualizează doar lista tehnică a produselor din domeniul apărării și militare vizate de regulile privind
+    transferurile în interiorul UE, privind autoritățile naționale și industria de apărare, fără să acorde drepturi sau protecții
+    directe oamenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2383
+  te_priveste: false
+  motiv: Directiva reglementează procedurile de achiziții publice și regulile de transfer și licențiere a produselor din domeniul
+    apărării și securității între state, autorități și firme, fără să creeze drepturi sau protecții directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2450
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure, până la 20 noiembrie
+    2028, protecție la locul de muncă împotriva substanțelor cancerigene, mutagene sau toxice pentru reproducere. Expunerea
+    ta la izopren, 1,4-dioxan sau cobalt nu va trebui să depășească limitele obligatorii, cu valori tranzitorii pentru cobalt
+    până la 20 noiembrie 2032. Dacă expunerea nu poate fi evitată sau redusă adecvat altfel, echipamentul individual de protecție,
+    mai ales cel respirator, se va folosi în ultimă instanță. Echipamentul va trebui ales corect, reglat individual pentru
+    a ți se potrivi și întreținut. Când îl porți, vei avea dreptul la pauze regulate într-o zonă fără risc de contaminare
+    cu agenți cancerigeni sau mutageni ori substanțe toxice pentru reproducere.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2610
+  te_priveste: false
+  motiv: Directiva stabilește reguli tehnice pentru statele membre, producători și operatorii de transport privind clasificarea
+    vehiculelor grele după emisiile de CO2 și calculul taxelor rutiere pentru acestea, fără a acorda drepturi, protecții sau
+    informații directe oamenilor obișnuiți.
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
