@@ -652,93 +652,141 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32006L0123
 - celex: 32007L0036
   basis: sinteza
-  text: Stabilește drepturi pentru acționarii firmelor cu sediul în UE ale căror acțiuni sunt admise la tranzacționare pe
-    o piață reglementată din UE. Firmele trebuie să anunțe adunarea generală cu cel puțin 21 de zile înainte, iar acționarii
-    pot pune întrebări legate de punctele de pe ordinea de zi, la care firma este obligată să răspundă. Acționarii au dreptul
-    să voteze cel puțin o dată la patru ani politica după care sunt plătiți conducătorii, iar votul poate fi obligatoriu sau
-    consultativ, la alegerea statului membru. Tranzacțiile importante, așa cum le definește fiecare stat membru, dintre firmă
-    și persoane sau entități cu care avea deja o legătură trebuie anunțate public. Ele trebuie aprobate de acționari sau de
-    organul de conducere, iar statele membre pot cere și aprobarea acționarilor.
-  checked: '2026-12-04'
+  text: Stabilește reguli pentru exercitarea drepturilor acționarilor în adunările generale ale companiilor cu sediul social
+    în Uniunea Europeană ale căror acțiuni sunt admise la tranzacționare pe o piață reglementată din UE. Cere statelor membre
+    să asigure acționarilor dreptul de a participa și de a vota la adunările generale fără constrângeri, cu excepția datei
+    de referință stabilite de companie pentru deținerea acțiunilor. Prevede ca acționarii să aibă dreptul de a vota politica
+    de remunerare a conducătorilor cel puțin o dată la patru ani, fiecare stat putând alege dacă votul este obligatoriu sau
+    consultativ. Impune statelor membre să asigure companiilor dreptul de a-și identifica acționarii prin intermediarii care
+    dețin aceste informații, dar statele pot stabili un prag minim de 0,5% din acțiuni sau drepturi de vot. Cere ca tranzacțiile
+    materiale, definite de fiecare stat membru, dintre o companie listată și o parte afiliată să fie anunțate public și aprobate
+    de acționari sau de organul de conducere.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2007/36
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0036
 - celex: 32007L0059
   basis: sinteza
-  text: Stabilește regulile de certificare a mecanicilor de locomotivă din sistemul feroviar al UE, iar statele
-    îi pot scuti pe cei care lucrează doar pe metrouri, tramvaie și alte câteva tipuri de rețele. Mecanicii au nevoie
-    de un permis valabil 10 ani, care confirmă sănătatea, pregătirea de bază și aptitudinile profesionale, și de
-    un certificat complementar de la angajator, care arată pe ce căi ferate și ce tipuri de trenuri pot conduce.
-    Solicitanții trebuie să aibă cel puțin 20 de ani, deși statele pot elibera permise de la 18 ani, valabile doar
-    pe teritoriul lor, și să treacă examene medicale și psihologice.
-  checked: '2026-11-01'
+  text: Cere statelor membre să se asigure că mecanicii de locomotivă care conduc locomotive și trenuri în sistemul feroviar
+    al Uniunii Europene dețin un permis și un certificat complementar. Permisul, valabil 10 ani și eliberat de autoritatea
+    națională competentă, confirmă că mecanicul îndeplinește cerințele minime de sănătate și psihologice, are studii de bază
+    și aptitudini profesionale generale. Certificatul complementar este emis de angajatorul mecanicului, întreprindere feroviară
+    sau administrator de infrastructură, și indică căile ferate și tipurile de trenuri pentru care acesta este autorizat.
+    Pentru obținerea permisului și a certificatului, cere ca solicitanții să aibă cel puțin 20 de ani, deși statele membre
+    pot elibera permise de la 18 ani, cu valabilitate limitată la propriul teritoriu. Permite statelor membre să scutească
+    mecanicii care lucrează exclusiv pe metrouri, tramvaie și alte sisteme feroviare ușoare, rețele separate destinate exclusiv
+    transportului local, urban și suburban de persoane și de marfă, infrastructură feroviară privată sau secțiuni închise
+    temporar traficului normal.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2007/59
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0059
 - celex: 32007L0060
   basis: text
-  text: Stabilește un cadru pentru evaluarea și gestionarea riscurilor de inundații, ca să fie reduse consecințele
-    negative ale inundațiilor asupra sănătății oamenilor, mediului, patrimoniului cultural și activității economice.
-    Statele fac o evaluare preliminară a riscului de inundații, hărți de hazard și de risc de inundații și planuri
-    de gestionare a riscurilor de inundații, la nivelul districtului hidrografic. Evaluarea preliminară a riscului
-    de inundații este pusă la dispoziția publicului.
-  checked: '2026-11-01'
+  text: Cere statelor membre să evalueze riscurile de inundații și, pentru zonele identificate cu risc semnificativ, să realizeze
+    hărți de hazard și de risc și planuri de gestionare a acestor riscuri. Planurile unui stat membru nu pot include măsuri
+    care cresc semnificativ riscul de inundații în alte țări din același bazin sau subbazin, decât dacă statele membre respective
+    le coordonează și convin asupra unei soluții. Obligă statele membre să pună la dispoziția publicului evaluările, hărțile
+    și planurile și să încurajeze implicarea activă a părților interesate în elaborarea, revizuirea și actualizarea planurilor
+    de gestionare. Cere ca evaluările, hărțile și planurile să fie revizuite și, dacă este necesar, actualizate la fiecare
+    șase ani. Nu se aplică inundațiilor produse de sistemele de canalizare.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2007/60
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32007L0060
 - celex: 32008L0001
   basis: text
-  text: Urmărește prevenirea și controlul integrat al poluării care provine din activitățile enumerate într-o anexă
-    a directivei. Stabilește măsuri pentru a preveni sau, când nu se poate, pentru a reduce emisiile în aer, apă
-    sau sol, inclusiv măsuri privind deșeurile. Instalațiile au nevoie de autorizații, iar directiva tratează și
-    accesul publicului la informații, participarea lui la procedura de autorizare și accesul la justiție.
-  checked: '2026-11-01'
+  text: Cere statelor membre să impună o autorizație cu măsuri de protecție a aerului, a apei și a solului instalațiilor din
+    anumite activități industriale, fără a afecta excepțiile privind instalațiile mari de ardere. Prevede ca limitele de emisie
+    sau măsurile tehnice echivalente din autorizație să se bazeze pe cele mai bune tehnici disponibile, fără a impune o tehnologie
+    anume, ținând cont de instalație, amplasare și condițiile locale de mediu. Obligă statele să permită publicului interesat
+    participarea din timp la autorizarea instalațiilor noi, a modificărilor substanțiale sau la actualizări când poluarea
+    instalației impune revizuirea limitelor de emisie ori introducerea unora noi, sub rezerva restricțiilor privind accesul
+    la informațiile de mediu. Nu se aplică instalațiilor sau părților de instalații folosite pentru cercetare, dezvoltare
+    și testarea de noi produse și procese.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2008/1
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32008L0001
 - celex: 32008L0050
   basis: sinteza
-  text: Stabilește obiective pentru calitatea aerului exterior și reunește într-o singură directivă o mare parte
-    din legislația existentă în acest domeniu. Fixează praguri, valori limită și valori țintă pentru poluanți precum
-    dioxidul de sulf, dioxidul de azot, pulberile în suspensie, plumbul, benzenul și monoxidul de carbon. Când poluarea
-    dintr-o zonă depășește pragurile, se introduc planuri pentru calitatea aerului, iar autoritățile trebuie să
-    informeze publicul despre calitatea aerului din zona sa.
-  checked: '2026-11-01'
+  text: Stabilește praguri, valori limită și valori țintă pentru evaluarea în aerul exterior a dioxidului de sulf, dioxidului
+    de azot, pulberilor în suspensie, plumbului, benzenului și monoxidului de carbon. Când poluarea din orice zonă determinată
+    depășește pragurile, cere planuri pentru calitatea aerului care să corecteze situația și care pot include măsuri specifice
+    pentru protejarea grupurilor sensibile, de exemplu copiii. Dacă există riscul depășirii pragurilor, cere planuri de acțiune
+    pe termen scurt pentru a înlătura pericolul prin reducerea traficului rutier, a lucrărilor de construcție sau, de exemplu,
+    a anumitor activități industriale. Cere autorităților naționale să se asigure că publicul și organizațiile relevante,
+    inclusiv cele ecologiste, de consumatori, pentru protecția sănătății și federațiile din industrie, sunt informate despre
+    calitatea aerului exterior din zona lor. Obligă guvernele UE să publice rapoarte anuale despre poluanții acoperiți de
+    directivă.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2008/50
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0050
 - celex: 32008L0096
   basis: sinteza
-  text: Urmărește să reducă numărul morților și al răniților grav pe drumurile UE, făcând infrastructura rutieră
-    mai sigură. Se aplică rețelei rutiere transeuropene, autostrăzilor și altor drumuri principale, iar statele
-    trebuie să facă evaluări de impact, audituri și inspecții de siguranță rutieră. Întreaga rețea trebuie evaluată
-    o dată la 5 ani, ținând cont de bicicliști și pietoni, iar evaluările se publică.
-  checked: '2026-11-01'
+  text: Impune statelor UE să stabilească și să aplice proceduri de evaluare, audit și inspecție a siguranței infrastructurii
+    rutiere pentru a reduce numărul deceselor și al accidentărilor grave. Se aplică rețelei rutiere transeuropene, autostrăzilor,
+    altor drumuri principale și drumurilor din afara zonelor urbane finalizate cu fonduri UE care nu deservesc proprietățile
+    pe lângă care trec. Pentru drumurile din afara zonelor urbane finalizate cu fonduri UE, regulile nu se aplică celor care
+    nu sunt deschise traficului general sau nu sunt proiectate pentru acesta. Cere statelor UE să efectueze o dată la 5 ani
+    o evaluare a siguranței întregii rețele vizate aflate în exploatare, urmată de inspecții specifice sau, dacă este necesar,
+    de măsuri directe de remediere. Solicită ca toate procedurile de gestionare a siguranței rutiere să țină cont sistematic
+    de nevoile specifice ale utilizatorilor vulnerabili ai drumurilor, de exemplu bicicliștii și pietonii.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2008/96
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0096
 - celex: 32008L0098
   basis: sinteza
-  text: 'Stabilește cadrul UE pentru gestionarea deșeurilor, cu o ordine de priorități: prevenire, pregătire pentru
-    reutilizare, reciclare, alte forme de valorificare și, la final, eliminare. Producătorul inițial al deșeurilor
-    plătește costul gestionării lor, iar deșeurile trebuie tratate fără riscuri pentru apă, aer, sol, plante sau
-    animale. Modificările ulterioare stabilesc obiective de reciclare a deșeurilor municipale și introduc răspunderea
-    extinsă a producătorilor pentru textile și încălțăminte.'
-  checked: '2026-11-01'
+  text: Stabilește cadrul Uniunii Europene pentru tratarea deșeurilor, bazat pe o ierarhie care pune pe primul loc prevenirea,
+    urmată de pregătirea pentru reutilizare, reciclare, alte operațiuni de valorificare și eliminare. Confirmă principiul
+    „poluatorul plătește”, cerând ca producătorul inițial de deșeuri să suporte costul gestionării acestora. Fixează un obiectiv
+    de reciclare a deșeurilor municipale de cel puțin 55 % din greutate până în 2025, care va crește la 60 % până în 2030
+    și la 65 % până în 2035. Obligă statele membre să asigure colectarea separată a textilelor și a deșeurilor periculoase
+    generate de gospodării, precum și colectarea separată sau reciclarea la sursă a biodeșeurilor. Nu se aplică anumitor tipuri
+    de deșeuri, de exemplu elementelor radioactive, explozibililor dezafectați, materiilor fecale, apelor uzate și carcaselor
+    de animale.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2008/98
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0098
 - celex: 32008L0105
   basis: sinteza
-  text: 'Stabilește standarde de calitate a mediului pentru apele de suprafață, adică limite pentru concentrația
-    unor substanțe considerate poluanți prioritari, cum ar fi cadmiul, plumbul, mercurul, nichelul, benzenul și
-    diferite pesticide. Există două tipuri de standard: o limită pentru concentrația medie pe un an și o concentrație
-    maximă admisibilă pentru orice măsurătoare. Statele trebuie să respecte aceste standarde, să desemneze zone
-    de amestec lângă punctele de evacuare și să facă un inventar al emisiilor pentru fiecare district de bazin hidrografic.'
-  checked: '2026-11-01'
+  text: Stabilește limite de concentrație în apele de suprafață sau în animalele și plantele din acestea pentru substanțele
+    prioritare și alți opt poluanți, a căror respectare statele membre trebuie să o asigure. Limitele includ atât o medie
+    anuală a măsurătorilor, împotriva expunerii pe termen lung, cât și o valoare maximă pentru orice măsurătoare individuală,
+    împotriva expunerii pe termen scurt. Permite însă statelor membre să desemneze zone de amestec în apropierea punctelor
+    de evacuare, unde aceste limite pot fi depășite, cu condiția ca restul corpului de apă de suprafață să le respecte. Cere
+    statelor membre să întocmească, pentru fiecare district de bazin hidrografic, un inventar al emisiilor, evacuărilor și
+    pierderilor acestor substanțe, pe baza căruia Comisia verifică progresele în reducerea poluării. Limitele revizuite pentru
+    14 substanțe prioritare existente și cele pentru 25 de substanțe prioritare nou identificate, care aduc totalul la 70,
+    se vor aplica de la 22 decembrie 2027.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2008/105
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0105
@@ -769,19 +817,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0115
 - celex: 32009L0038
   basis: sinteza
-  text: Garantează dreptul angajaților de a fi informați și consultați despre chestiunile care afectează cel puțin două firme
-    sau unități din cel puțin două state membre ori întreaga firmă sau întregul grup. Se aplică firmelor și grupurilor de
-    firme cu cel puțin 1.000 de angajați în UE și cel puțin 150 de angajați în fiecare din cel puțin două state membre, iar
-    un grup trebuie să aibă și cel puțin două firme în state diferite din UE. Un comitet european de întreprindere se poate
-    înființa la cererea a cel puțin 100 de angajați sau a reprezentanților lor din cel puțin două state membre ori la inițiativa
-    conducerii centrale, prin negocieri între conducerea centrală și un organism special de negociere care îi reprezintă pe
-    angajați. Consultarea trebuie să le permită reprezentanților angajaților să își spună părerea înainte de decizie, iar
-    ei au dreptul la un răspuns scris și motivat din partea conducerii înainte ca decizia să fie luată. Modificările aduse
-    prin Directiva (UE) 2025/2450 se vor aplica de la 2 ianuarie 2029, iar anumite dispoziții tranzitorii și eliminarea derogărilor
-    se vor aplica de la 2 ianuarie 2028.
-  checked: '2026-12-04'
+  text: Cere statelor să garanteze informarea și consultarea în chestiuni transnaționale angajaților din întreprinderile și
+    grupurile cu cel puțin 1.000 de angajați în UE și cel puțin 150 în fiecare dintre cel puțin două state membre. Prevede
+    instituirea unui comitet european de întreprindere sau a unei proceduri alternative la inițiativa conducerii centrale
+    ori la cererea a cel puțin 100 de lucrători sau a reprezentanților lor din cel puțin două state membre. Cere ca în cadrul
+    consultării reprezentanții angajaților să își poată exprima opinia și să primească un răspuns scris și motivat din partea
+    conducerii înainte de adoptarea deciziei. Permite organismului special de negociere al angajaților să decidă, cu o majoritate
+    de două treimi, să nu inițieze negocierile sau să le pună capăt. Modificările din Directiva (UE) 2025/2450 întăresc, între
+    altele, consultarea și echilibrul de gen și vor fi aplicate de state de la 2 ianuarie 2029, respectiv de la 2 ianuarie
+    2028 pentru anumite dispoziții tranzitorii și eliminarea derogărilor.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/38
@@ -820,97 +867,138 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32009L0073
 - celex: 32009L0081
   basis: sinteza
-  text: Stabilește reguli speciale pentru achizițiile publice din domeniile apărării și securității, pentru ca firmele
-    europene să poată participa la mai multe licitații din UE. Se aplică, în principiu, contractelor pentru echipamente,
-    lucrări și servicii militare și achizițiilor sensibile care implică informații clasificate. Statele pot exclude
-    unele contracte doar când este strict necesar pentru interesele lor esențiale de securitate, iar ofertanții
-    pot contesta atribuirea unui contract către alt ofertant.
-  checked: '2026-11-01'
+  text: Stabilește reguli specifice privind achizițiile publice în sectoarele apărării și securității, pentru a deschide piața
+    apărării în Uniunea Europeană fără a pune în pericol interesele legitime de securitate ale statelor membre. Se aplică,
+    în principiu, contractelor pentru achiziția de echipamente, lucrări și servicii militare, precum și achizițiilor sensibile
+    făcute în scopul garantării securității și care implică informații clasificate. Statele membre pot exclude anumite contracte
+    în cazuri excepționale și clar definite, când este strict necesar pentru protejarea intereselor lor esențiale de securitate,
+    dar trebuie să demonstreze de la caz la caz îndeplinirea condițiilor. Permite ofertanților implicați să conteste atribuirea
+    unui contract către un alt ofertant, pentru a le oferi protecție juridică. Procedurile încurajează transparența și nediscriminarea
+    în atribuirea contractelor, fără a compromite nevoia de confidențialitate a statelor membre.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/81
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0081
 - celex: 32009L0103
   basis: sinteza
-  text: Creează un cadru unic al UE pentru asigurarea obligatorie de răspundere civilă auto, ca victimele accidentelor rutiere
-    să fie protejate la fel oriunde s-ar produce accidentul în UE. Toate vehiculele care staționează în mod obișnuit într-un
-    stat membru trebuie acoperite de o asigurare de răspundere civilă față de terți, valabilă în toată UE pe baza unei prime
-    unice, iar asigurătorul trebuie să dea părții vătămate un răspuns motivat sau o ofertă motivată în trei luni de la cererea
-    de despăgubire. Fiecare stat desemnează un organism care despăgubește victimele vehiculelor neasigurate sau neidentificate;
-    modificările ulterioare protejează victimele și când asigurătorul intră în insolvență.
-  checked: '2026-11-21'
+  text: Cere ca vehiculele care staționează în mod obișnuit într-un stat membru al UE să aibă asigurare obligatorie de răspundere
+    civilă față de terți, valabilă în întreaga UE pe baza unei singure prime. Impune statelor să se asigure că asigurătorul
+    sau reprezentantul său responsabil cu soluționarea cererilor transmite părții vătămate un răspuns motivat sau o ofertă
+    motivată în trei luni de la depunerea cererii de despăgubire. Obligă fiecare stat membru să desemneze un organism care
+    să acorde despăgubiri pentru daune materiale sau vătămări corporale cauzate de vehicule neasigurate sau neidentificate.
+    Nu se aplică utilizării vehiculelor în evenimente și activități sportive cu motor desfășurate în zone restricționate și
+    delimitate, cu condiția ca statul membru să impună o asigurare sau o garanție alternativă. De asemenea, nu acoperă asigurarea
+    completă pentru vătămările proprii ale conducătorului auto sau pentru daunele produse vehiculului acestuia.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/103
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0103
 - celex: 32009L0119
   basis: sinteza
-  text: Obligă statele să mențină un nivel minim de stocuri de țiței sau de produse petroliere, ca să asigure aprovizionarea
-    UE cu petrol, și stabilește cum sunt puse în circulație aceste stocuri în cazul unei penurii de amploare. Stocurile
-    trebuie să fie egale cu cel puțin media zilnică a importurilor pe 90 de zile sau a consumului pe 61 de zile,
-    oricare este mai mare, și să fie disponibile imediat în caz de urgență. Statele țin registre ale stocurilor,
-    transmit date Comisiei și au planuri pentru situații de urgență.
-  checked: '2026-11-01'
+  text: Obligă statele UE să mențină stocuri petroliere echivalente cu cel puțin media zilnică a importurilor pe 90 de zile
+    sau a consumului pe 61 de zile din anul precedent, oricare este mai mare. Cere statelor să aibă planuri de urgență pentru
+    o problemă majoră de aprovizionare și să poată pune rapid și eficient în circulație toate stocurile de urgență sau o parte
+    din ele. Impune statelor să țină un registru actualizat al stocurilor de urgență și să trimită datele Comisiei Europene
+    până la 25 februarie în fiecare an. Stabilește că statele trebuie să permită firmelor și altor entități obligate să dețină
+    stocuri petroliere să delege o parte din această responsabilitate, în anumite condiții. Permite statelor să înființeze
+    entități centrale de stocare care să cumpere, să păstreze sau să vândă stocurile pentru respectarea directivei.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/119
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0119
 - celex: 32009L0125
   basis: sinteza
-  text: Stabilește cadrul în care Comisia Europeană fixează cerințe minime comune de proiectare ecologică pentru
-    produsele cu impact energetic vândute în UE, ca ele să fie mai eficiente energetic și să protejeze mai bine
-    mediul. Cerințele pot acoperi întreaga viață a produsului, inclusiv repararea și reciclarea, iar produsele care
-    le respectă poartă marcajul CE și pot fi vândute oriunde în Uniune. Directiva nu se aplică mijloacelor de transport
-    și a fost abrogată de Regulamentul (UE) 2024/1781, dar unele norme ale ei rămân în vigoare.
-  checked: '2026-11-01'
+  text: Stabilește un cadru prin care Comisia Europeană fixează cerințe minime comune de proiectare ecologică pentru produsele
+    cu impact energetic vândute în Uniunea Europeană. Nu se aplică mijloacelor de transport folosite pentru a transporta persoane
+    sau bunuri. Produsele care respectă cerințele poartă marcajul CE și pot fi vândute oriunde în Uniunea Europeană. Directiva
+    a fost abrogată de la 18 iulie 2024 prin Regulamentul (UE) 2024/1781, dar actele de punere în aplicare adoptate în baza
+    ei rămân în vigoare până la abrogarea lor. Unele reguli ale directivei rămân în vigoare până în 2026 pentru adoptarea
+    măsurilor care erau în curs de elaborare sau până în 2030 pentru modificarea celor deja în vigoare.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/125
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0125
 - celex: 32009L0133
   basis: text
-  text: Codifică Directiva 90/434/CEE privind regimul fiscal comun pentru fuziunile, divizările, cesionările de active și
-    schimburile de acțiuni între societăți din state membre diferite și pentru mutarea sediului social al unei societăți europene
-    (SE) sau al unei societăți cooperative europene (SCE) dintr-un stat în altul. În anumite condiții, o fuziune sau o divizare
-    nu duce la impozitarea diferenței dintre valoarea reală și valoarea fiscală a activelor și pasivelor transferate, iar
-    acționarii care primesc titluri ale societății beneficiare nu sunt impozitați doar din acest motiv. Un stat poate refuza
-    aceste avantaje dacă operațiunea urmărește evaziunea sau frauda fiscală.
-  checked: '2026-11-21'
+  text: Stabilește reguli fiscale comune pentru fuziuni, divizări, divizări parțiale, transferuri de active și schimburi de
+    acțiuni între societăți din state membre diferite, precum și pentru mutarea sediului social al unei societăți europene
+    sau cooperative europene între state membre. La fuziuni, divizări, divizări parțiale și transferuri de active, cere statelor
+    să nu impoziteze plusvaloarea activelor și pasivelor legate efectiv de un sediu permanent al societății beneficiare în
+    statul celei cedente, cu rol în profitul sau pierderile luate în calcul fiscal, dacă beneficiara calculează noile amortizări
+    și câștigurile sau pierderile ca și cum operațiunea nu ar fi avut loc. La fuziuni, divizări sau schimburi de acțiuni,
+    cere statelor să nu impoziteze acționarii doar pentru titlurile de capital primite, dacă aceștia nu le atribuie o valoare
+    fiscală mai mare decât aveau titlurile vechi imediat înainte. Un stat membru poate totuși să nu aplice această regulă
+    dacă, evaluând caracteristicile juridice ale societății după legea de înființare, consideră societatea nerezidentă beneficiară
+    sau achizitoare transparentă din punct de vedere fiscal. Permite statelor membre să refuze sau să retragă, total sau parțial,
+    aceste beneficii dacă au motive să considere că operațiunea are ca obiectiv principal sau printre obiective evaziunea
+    ori frauda fiscală.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2009/133
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32009L0133
 - celex: 32009L0138
   basis: sinteza
-  text: Cunoscută ca Solvabilitate II, obligă societățile de asigurare și reasigurare din UE să aibă suficiente
-    resurse financiare. Un asigurător poate lucra după ce primește autorizația unei autorități de supraveghere,
-    valabilă în toată UE, și trebuie să dețină capital pe măsura riscurilor pe care și le asumă. Directiva stabilește
-    și reguli de conducere, de gestionare a riscurilor, de transparență și de supraveghere, iar dacă un asigurător
-    nu are capitalul cerut, autoritatea trebuie să intervină.
-  checked: '2026-11-01'
+  text: Stabilește regulile pe care statele membre le aplică de la 1 ianuarie 2016 pentru firmele de asigurare și de reasigurare
+    din UE care oferă asigurări de viață și de altă natură. Cere ca o firmă de asigurare să obțină o autorizație de la o autoritate
+    de supraveghere din statul membru în cauză înainte de a activa, autorizație valabilă în întreaga UE. Cere ca firmele de
+    asigurare să dețină capital adaptat riscurilor lor, cu un nivel minim și unul pentru pierderi semnificative, și ca autoritatea
+    de supraveghere să ia măsuri dacă vreunul nu este atins. Cere statelor să asigure supravegherea firmelor de asigurare
+    prin raportarea detaliată a activității și a riscurilor lor către autorități și prin publicarea anumitor informații. Normele
+    detaliate de aplicare ale cadrului Solvabilitate II prevăd metode simplificate și exceptări pentru asigurătorii mai mici
+    și cu un grad redus de complexitate.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/138
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0138
 - celex: 32009L0147
   basis: sinteza
-  text: Codifică Directiva 79/409/CEE și stabilește reguli pentru protejarea, conservarea, gestionarea și controlul tuturor
-    păsărilor sălbatice din UE, inclusiv al ouălor, cuiburilor și habitatelor lor. Statele trebuie să creeze arii protejate
-    și să clasifice ca arii de protecție specială, care fac parte din rețeaua Natura 2000, teritoriile cele mai potrivite
-    pentru speciile din anexa I și pentru speciile migratoare. Sunt interzise, cu unele excepții, distrugerea deliberată sau
-    capturarea păsărilor sălbatice și deteriorarea cuiburilor și ouălor; speciile care pot fi vânate nu pot fi vânate în perioada
-    de reproducere, iar cele migratoare nici pe drumul de întoarcere spre locurile de înmulțire.
-  checked: '2026-11-21'
+  text: Stabilește reguli pentru protejarea și conservarea tuturor păsărilor sălbatice din UE, vizând păsările, ouăle, cuiburile
+    și habitatele acestora. Cere statelor UE să interzică, în special, distrugerea deliberată sau capturarea păsărilor sălbatice
+    și producerea de daune cuiburilor și ouălor, cu excepții posibile în anumite condiții. Obligă statele UE să desemneze
+    cele mai adecvate teritorii maritime și de uscat ca arii de protecție specială pentru anumite specii enumerate în directivă
+    și pentru speciile migratoare care apar în mod regulat. Cere statelor UE să aprobe planuri sau proiecte numai dacă sunt
+    sigure, pe baza unei evaluări adecvate, că acestea nu vor afecta negativ ariile de protecție specială vizate. Permite
+    vânarea unor specii prevăzute în directivă, ale căror efective o permit, cu respectarea unor reguli precum interzicerea
+    vânătorii în perioadele de reproducere sau de maturizare, dar în anumite condiții sunt posibile excepții.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2009/147
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32009L0147
 - celex: 32010L0013
   basis: sinteza
-  text: Stabilește reguli comune în UE pentru televiziune și pentru serviciile video la cerere; țările UE nu pot restricționa
-    transmisiile din alte țări ale UE, dar pot aplica reguli mai stricte în anumite împrejurări și după anumite proceduri.
-    Interzice în aceste servicii incitarea la violență sau la ură împotriva unor grupuri sau a membrilor lor, pe motive precum
-    rasa, religia sau orientarea sexuală, precum și instigarea publică la terorism. Reclamele trebuie să fie ușor de recunoscut,
-    iar printre cele interzise se numără reclamele la tutun, inclusiv la țigări electronice, și la medicamentele pe bază de
-    rețetă. Programele care pot afecta dezvoltarea minorilor trebuie oferite astfel încât, în mod normal, minorii să nu le
-    vadă sau audă, iar platformele de partajare a materialelor video trebuie să ia măsuri pentru a-i proteja. Furnizorii de
-    video la cerere trebuie să rezerve operelor europene cel puțin 30% din cataloage și să le pună în evidență.
-  checked: '2026-12-04'
+  text: Obligă statele UE să asigure libera recepționare a transmisiilor de mass-media audiovizuale din alte țări ale UE,
+    permițându-le însă, în anumite împrejurări și urmând anumite proceduri, să aplice norme mai stricte. Cere statelor UE
+    să se asigure că programele care ar putea afecta dezvoltarea fizică, mintală sau morală a minorilor sunt oferite numai
+    astfel încât aceștia să nu le vadă sau audă în mod normal. Cere ca publicitatea audiovizuală să fie ușor de recunoscut
+    și ca statele să interzică, printre altele, reclamele la țigări și tutun ori la medicamente și tratamente disponibile
+    pe bază de rețetă. Impune statelor ca platformele de partajare video să protejeze prin măsuri adecvate minorii de conținutul
+    dăunător și publicul larg de incitarea la violență sau ură ori de instigări publice la infracțiuni de terorism. Cere statelor
+    ca furnizorii de servicii mass-media audiovizuale la cerere să aloce cel puțin 30 % din cataloagele lor operelor europene
+    și să asigure punerea în evidență a acestora.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2010/13
@@ -929,12 +1017,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0063
 - celex: 32010L0064
   basis: text
-  text: Dă persoanelor suspectate sau acuzate într-un proces penal, inclusiv în procedurile mandatului european
-    de arestare, dreptul la interpretare și traducere. Cine nu vorbește sau nu înțelege limba procedurii primește
-    fără întârziere un interpret, la poliție și în instanță, iar persoanele cu deficiențe de auz și de vorbire primesc
-    asistență adecvată. Interpretarea trebuie să fie suficient de bună încât procesul să fie echitabil, iar persoana
-    poate contesta refuzul unui interpret sau calitatea slabă a interpretării.
-  checked: '2026-11-01'
+  text: Cere statelor membre să asigure fără întârziere servicii de interpretare persoanelor suspectate sau acuzate în proceduri
+    penale și celor vizate de un mandat european de arestare, dacă nu vorbesc sau nu înțeleg limba procedurii. Impune statelor
+    să ofere, într-un interval rezonabil, traducerea scrisă a documentelor esențiale, de exemplu decizii de privare de libertate,
+    rechizitorii și hotărâri judecătorești, persoanelor suspectate sau acuzate care nu înțeleg limba procedurii. Permite însă
+    o traducere orală sau un rezumat oral al documentelor esențiale în locul traducerii scrise, cu condiția ca acest lucru
+    să nu afecteze caracterul echitabil al procedurilor. Obligă statele membre să acopere costurile acestor servicii de interpretare
+    și traducere, indiferent de rezultatul procedurilor. Pentru infracțiuni minore sancționate de o altă autoritate decât
+    o instanță penală, regulile se aplică doar în procedura de atac din fața unei instanțe penale, atunci când sancțiunea
+    poate fi contestată acolo.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2010/64
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32010L0064
@@ -958,231 +1053,313 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0075
 - celex: 32011L0007
   basis: sinteza
-  text: Protejează firmele, mai ales pe cele mici și mijlocii, de întârzierea plăților în tranzacțiile comerciale.
-    Firmele trebuie să plătească facturile în cel mult 60 de zile, dacă nu s-a convenit expres altfel într-un mod
-    echitabil pentru creditor, iar autoritățile publice în 30 de zile (60 de zile în situații excepționale). Creditorul
-    care și-a îndeplinit obligațiile și nu a fost plătit la timp are dreptul la dobânzi de cel puțin opt puncte
-    procentuale peste rata de referință a Băncii Centrale Europene, la o sumă fixă de minimum 40 de euro și la acoperirea
-    altor costuri rezonabile de recuperare.
-  checked: '2026-11-01'
+  text: Cere ca, în tranzacțiile comerciale, întreprinderile să achite facturile în cel mult 60 de zile, în afara cazului
+    în care convin expres altfel în contract și termenele nu sunt inechitabile pentru creditor. Pentru autoritățile publice,
+    cere plata bunurilor și serviciilor cumpărate în 30 de zile, termen care poate fi prelungit la 60 de zile în situații
+    excepționale, de exemplu în sănătate sau pentru activități industriale sau comerciale specifice. Cere statelor să asigure
+    creditorilor care și-au respectat obligațiile legale și contractuale și nu au fost plătiți în aceste termene dreptul la
+    dobândă cu cel puțin opt puncte procentuale peste rata de referință a Băncii Centrale Europene. De asemenea, cere statelor
+    să le recunoască acestor creditori dreptul la o sumă fixă minimă de 40 de euro de la debitori. Totodată, cere ca aceștia
+    să aibă dreptul la compensații pentru orice alte costuri rezonabile de recuperare a datoriei, de exemplu cheltuielile
+    de judecată sau angajarea unei firme de colectare a datoriilor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/7
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0007
 - celex: 32011L0016
   basis: sinteza
-  text: Stabilește reguli pentru cooperarea dintre autoritățile fiscale naționale și pentru schimbul electronic
-    de informații fiscale între statele UE. La cerere, o autoritate fiscală trebuie să dea alteia informațiile pe
-    care le are, cu unele excepții, iar în fiecare an statele schimbă automat date despre cetățenii celuilalt stat
-    care locuiesc pe teritoriul lor, cum ar fi venitul din muncă, pensiile și veniturile din proprietăți imobiliare.
-    Modificările ulterioare extind obligațiile de raportare și schimb, de exemplu la platformele digitale și la
-    furnizorii de servicii de criptoactive.
-  checked: '2026-11-01'
+  text: Stabilește reguli pentru cooperarea administrativă sigură și schimbul electronic de informații fiscale între autoritățile
+    naționale din statele Uniunii Europene, la cerere, spontan sau automat. Obligă statele ca autoritatea fiscală contactată
+    să colecteze și să trimită informațiile cerute de alt stat membru, dar permite refuzul din motive precum secretul comercial,
+    ordinea publică sau impozite anterioare lunii ianuarie 2011. Cere statelor membre ca autoritățile fiscale să facă schimb
+    automat anual de informații despre cetățenii altui stat membru care locuiesc pe teritoriul lor, de exemplu despre veniturile
+    angajaților, pensii sau proprietăți imobiliare. Impune statelor ca furnizorii de servicii de criptoactive să raporteze
+    persoanele vizate și tranzacțiile cu criptoactive, pentru ca autoritățile fiscale să facă schimb automat cu aceste informații.
+    Nu se aplică, de exemplu, taxei pe valoarea adăugată, taxelor vamale sau contribuțiilor obligatorii la asigurările sociale,
+    însă informațiile comunicate pot fi utilizate și pentru evaluarea, administrarea și aplicarea TVA și a altor impozite
+    indirecte.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/16
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0016
 - celex: 32011L0070
   basis: text
-  text: Creează un cadru comun în UE pentru gestionarea responsabilă și sigură a combustibilului nuclear uzat și
-    a deșeurilor radioactive din activități civile, de la producere până la depozitarea definitivă. Scopul este
-    protejarea lucrătorilor și a populației față de radiații și evitarea unor sarcini inutile pentru generațiile
-    viitoare. Statele trebuie să ia măsuri naționale pentru un nivel ridicat de siguranță și să asigure informarea
-    și participarea publicului.
-  checked: '2026-11-01'
+  text: Obligă statele membre să instituie politici, un cadru național și programe naționale pentru gestionarea în siguranță
+    a combustibilului uzat și a deșeurilor radioactive rezultate din activități civile. Impune statelor membre să instituie
+    și să mențină o autoritate de reglementare separată funcțional de orice organism care promovează sau utilizează energia
+    nucleară ori materiale radioactive sau care gestionează combustibil uzat și deșeuri radioactive. Le cere să pună informațiile
+    necesare la dispoziția lucrătorilor și a populației, fără a pune în pericol interese recunoscute precum securitatea, și
+    să ofere publicului posibilitatea de a participa efectiv la decizii. Obligațiile privind combustibilul uzat nu se aplică
+    Ciprului, Danemarcei, Estoniei, Irlandei, Letoniei, Luxemburgului și Maltei atât timp cât acestea nu hotărăsc să desfășoare
+    vreo activitate legată de combustibilul nuclear. Directiva nu se aplică deversărilor autorizate și nici deșeurilor din
+    industria extractivă care pot fi radioactive și intră sub incidența Directivei 2006/21/CE.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2011/70
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0070
 - celex: 32011L0092
   basis: sinteza
-  text: Obligă ca anumite proiecte publice și private care pot avea efecte importante asupra mediului să fie evaluate înainte
-    de a fi aprobate, de exemplu aeroporturi, drumuri, căi ferate sau instalații nucleare. Inițiatorul proiectului trebuie
-    să prezinte un raport despre efectele asupra mediului, iar autoritățile de mediu, autoritățile locale și regionale, publicul
-    și țările UE afectate trebuie informați și consultați. Autoritatea trebuie să decidă într-un termen rezonabil dacă aprobă
-    proiectul, să facă publice motivele principale ale unei aprobări și condițiile impuse și să explice motivele unui refuz.
-    Când un proiect are efecte negative importante asupra mediului, inițiatorul trebuie să le evite, să le prevină sau să
-    le reducă, iar proiectul trebuie monitorizat. Publicul poate contesta decizia în instanță, iar statele pot stabili condiții
-    mai stricte și pot sancționa încălcările.
-  checked: '2026-12-04'
+  text: Cere țărilor UE să asigure evaluarea de mediu, înainte de autorizare, pentru anumite proiecte publice și private care
+    pot avea efecte semnificative asupra mediului, de exemplu aeroporturi, căi ferate sau drumuri. Impune ca, atunci când
+    proiectele implică efecte negative semnificative asupra mediului, dezvoltatorii să evite, să prevină sau să reducă aceste
+    efecte și ca proiectele respective să fie monitorizate. Cere ca autoritățile de mediu, locale și regionale, publicul și
+    toate țările UE afectate să fie informate și consultate. Cere ca autoritățile să decidă într-un termen rezonabil dacă
+    aprobă sau nu proiectul și să comunice publicului decizia și motivele ei, pe care acesta o poate contesta în instanță.
+    Țările UE pot stabili condiții mai stricte și pot impune sancțiuni pentru eventualele încălcări.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/92
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0092
 - celex: 32011L0093
   basis: sinteza
-  text: Obligă țările UE să pedepsească o gamă largă de fapte de abuz sexual și exploatare sexuală a copiilor, cu pedepse
-    maxime care nu pot fi sub niveluri între 1 și 10 ani de închisoare, după gravitatea faptei. Cetățenii lor pot fi urmăriți
-    penal și în țara lor pentru faptele comise în străinătate, iar termenul după care faptele nu mai pot fi pedepsite se prelungește
-    după ce victima devine majoră. Copiii victime au acces la asistență și sprijin de îndată ce există motive întemeiate de
-    a bănui o infracțiune, fără ca ajutorul să depindă de cooperarea lor în procesul penal, iar viața lor privată, identitatea
-    și imaginea sunt protejate. Condamnații trebuie excluși din activitățile profesionale cu contact direct și regulat cu
-    copiii, iar angajatorii din astfel de activități, inclusiv de voluntariat organizat, pot cere informații despre condamnări.
-    Țările UE trebuie să asigure eliminarea rapidă a paginilor web cu pornografie infantilă de pe teritoriul lor și să încerce
-    să obțină eliminarea celor găzduite în afara lui, iar accesul utilizatorilor de pe teritoriul lor la aceste pagini îl
-    pot bloca, cu garanții împotriva abuzurilor.
-  checked: '2026-12-04'
+  text: Cere țărilor UE să prevadă pentru infracțiunile de abuz și exploatare sexuală a copiilor pedepse maxime care să nu
+    fie sub praguri de la 1 la 10 ani de închisoare, în funcție de gravitate. Impune statelor să ofere copiilor victime asistență
+    și sprijin de îndată ce există motive întemeiate pentru a suspecta o infracțiune, fără a le condiționa de cooperarea în
+    procedurile penale. Prevede ca statele să excludă infractorii condamnați de la activități profesionale care implică contactul
+    direct și regulat cu copiii. Obligă statele să asigure eliminarea rapidă pe teritoriul lor a paginilor web care conțin
+    sau difuzează pornografie infantilă și să depună eforturi pentru eliminarea celor găzduite în afara teritoriului lor.
+    Statele pot decide să blocheze accesul utilizatorilor de pe teritoriul lor la astfel de pagini web, cu garanții pentru
+    a preveni abuzul.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/93
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0093
 - celex: 32011L0095
   basis: sinteza
-  text: Stabilește standarde comune pentru a decide care cetățeni din afara UE și apatrizi au nevoie de protecție
-    internațională, ca refugiați sau ca beneficiari de protecție subsidiară. Directiva lămurește ce înseamnă persecuția
-    și vătămările grave, de exemplu pedeapsa cu moartea sau tortura, și când protecția încetează sau este refuzată.
-    Persoanele protejate au drepturi minime, printre care protecția împotriva returnării, permis de ședere și acces
-    la muncă, educație, locuință și protecție socială.
-  checked: '2026-11-01'
+  text: Stabilește standarde comune pentru identificarea cetățenilor din afara UE sau a apatrizilor care au o nevoie reală
+    de protecție internațională în UE, fie ca refugiați, fie ca beneficiari ai unei protecții subsidiare. Cere statelor membre
+    să le asigure un nivel minim de drepturi, printre care protecția împotriva returnării, protecția unității familiei, accesul
+    la locuri de muncă și accesul la facilitățile de integrare. Prevede temeiurile în care statutul de refugiat sau protecția
+    subsidiară pot fi revocate, pot înceta sau li se poate refuza reînnoirea, inclusiv când există motive rezonabile de a
+    considera solicitantul un pericol pentru siguranța sau societatea statului membru gazdă. Statele membre rămân libere să
+    introducă sau să mențină norme mai favorabile pentru persoanele care au nevoie de protecție. Directiva, care nu se aplică
+    Danemarcei și Irlandei, a fost abrogată și înlocuită de Regulamentul (UE) 2024/1347 începând cu 11 iunie 2026.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/95
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0095
 - celex: 32011L0096
   basis: sinteza
-  text: Stabilește un regim fiscal comun pentru societățile-mamă și filialele lor aflate în țări diferite din UE,
-    astfel încât dividendele plătite de filiale să nu fie supuse reținerii la sursă și să nu fie impozitate de două
-    ori. Este societate-mamă o societate care deține cel puțin 10% din capitalul unei societăți dintr-un alt stat
-    membru. Directiva conține și reguli împotriva abuzului, pentru aranjamente care nu reflectă realitatea economică.
-  checked: '2026-11-01'
+  text: Cere statelor membre să scutească de reținerea la sursă a impozitului profiturile distribuite unei societăți-mamă
+    de o filială din alt stat membru al Uniunii Europene. Obligă statul societății-mamă sau al sediului permanent să nu impoziteze
+    profiturile primite de la filială ori să permită deducerea părții de impozit aferente, plătite de filială și de orice
+    sub-filiale. Vizează anumite tipuri de societăți cu domiciliul fiscal în Uniunea Europeană, supuse impozitului pe profit
+    fără posibilitatea unei opțiuni sau exceptări, când societatea-mamă deține cel puțin 10% din capitalul filialei din alt
+    stat membru. Pentru a preveni dubla neimpozitare, statul de origine al societății-mamă sau al sediului permanent trebuie
+    însă să impoziteze profiturile primite în măsura în care acestea sunt deductibile de către filială. Include și reguli
+    antiabuz împotriva acordurilor sau seriilor de acorduri neautentice, care nu reflectă realitatea economică, pentru a preveni
+    evaziunea fiscală, frauda fiscală sau practicile abuzive.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/96
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0096
 - celex: 32011L0097
   basis: text
-  text: Modifică Directiva 1999/31/CE privind depozitele de deșeuri, în ceea ce privește criteriile specifice pentru
-    depozitarea mercurului metalic considerat deșeu. Schimbările privesc anexele I, II și III ale acelei directive
-    și sunt cuprinse în anexa noii directive.
-  checked: '2026-11-01'
+  text: Modifică regulile europene privind depozitele de deșeuri și cere statelor membre să impună criterii specifice pentru
+    depozitarea temporară a mercurului metalic considerat deșeu pe perioade de peste un an. Cere ca mercurul metalic să fie
+    depozitat separat de alte deșeuri, în containere etanșe, rezistente la coroziune și șocuri, în amplasamente cu protecție
+    împotriva incendiilor și bariere care protejează mediul împotriva emisiilor de mercur. Impune statelor să se asigure că
+    sunt acceptate la depozitare doar containerele inspectate vizual, fără deteriorări, coroziune sau scurgeri și însoțite
+    de un certificat care respectă cerințele stabilite. Cere statelor să se asigure că amplasamentele au monitorizare continuă
+    cu alarmă pentru vaporii de mercur, inspecții vizuale făcute cel puțin lunar de o persoană autorizată și planuri pentru
+    situații de urgență. Nu se aplică depozitării permanente și nici depozitării pe perioade de până la un an.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2011/97
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0097
 - celex: 32011L0098
   basis: sinteza
-  text: Creează un permis unic, de ședere și de muncă, pentru lucrătorii din afara UE care stau legal într-un stat
-    membru, și o procedură unică prin care se cere acest permis. Cei care au permisul au dreptul să lucreze, să
-    locuiască și să circule liber în statul care l-a emis și beneficiază de aceleași condiții ca cetățenii acestuia
-    la muncă, educație, recunoașterea calificărilor și accesul la bunuri și servicii. Statele pot restrânge egalitatea
-    de tratament în anumite aspecte, după criterii stabilite de directivă.
-  checked: '2026-11-01'
+  text: Creează un permis unic combinat de ședere și de muncă pentru lucrătorii din afara UE cu ședere legală într-un stat
+    membru și o procedură unică de solicitare a acestuia. Stabilește pentru beneficiarii permisului dreptul de a lucra, locui
+    și circula liber pe teritoriul statului membru emitent și tratament egal cu cetățenii acestuia, de exemplu privind condițiile
+    de muncă, educația și formarea. Permite statelor membre ca, pe baza unor criterii specifice, să restrângă egalitatea de
+    tratament în anumite aspecte, de exemplu accesul la educație și formare, locuințele sau prestații de securitate socială
+    precum prestațiile familiale. Nu se aplică anumitor categorii de cetățeni din afara UE, de exemplu celor care au obținut
+    statutul de rezidenți UE pe termen lung. A fost abrogată și înlocuită de Directiva (UE) 2024/1233 începând cu 22 mai 2026.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/98
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0098
 - celex: 32012L0013
   basis: sinteza
-  text: Stabilește standarde minime comune pentru dreptul la informare al persoanelor suspectate sau acuzate într-o
-    procedură penală. Ele trebuie informate, într-un limbaj simplu și accesibil, despre drepturi precum asistența
-    unui avocat, interpretarea și traducerea și dreptul de a păstra tăcerea, precum și despre fapta de care sunt
-    suspectate sau acuzate. Cine este arestat sau reținut primește o notă scrisă privind drepturile, într-o limbă
-    pe care o înțelege, iar accesul la materialele cauzei este gratuit.
-  checked: '2026-11-01'
+  text: Stabilește standarde minime comune în UE privind informarea persoanelor suspectate sau acuzate de o infracțiune, de
+    când autoritățile competente ale unui stat membru le anunță acest lucru până la finalizarea procedurilor penale. Cere
+    statelor membre să asigure informarea lor oral sau în scris, într-un limbaj simplu și accesibil, despre drepturi precum
+    asistența unui avocat sau păstrarea tăcerii, ținând cont de orice nevoie specială a persoanelor vulnerabile. Pentru persoanele
+    arestate sau reținute, prevede o notă scrisă privind drepturile într-o limbă înțeleasă de ele, sau informare verbală urmată
+    cât mai repede posibil de notă dacă aceasta nu este disponibilă în limba corespunzătoare. De asemenea, cere statelor să
+    asigure gratuit persoanelor arestate și reținute sau avocaților lor accesul la toate documentele cauzei aflate la autoritățile
+    competente și esențiale pentru a contesta legalitatea arestării sau a detenției. Statele membre trebuie să se asigure
+    și că persoanele suspectate sau acuzate ori avocații acestora pot contesta orice incapacitate sau refuz al autorităților
+    competente de a oferi informațiile prevăzute de directivă.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/13
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0013
 - celex: 32012L0018
   basis: sinteza
-  text: Stabilește reguli pentru controlul pericolelor de accidente majore cu substanțe periculoase, îndeosebi substanțe chimice,
-    și obligă țările UE să aibă măsuri pentru gestionarea accidentelor din jurul unităților industriale cu cantități mari
-    de produse periculoase. Firmele care lucrează cu astfel de substanțe în cantități peste anumite limite trebuie să informeze
-    regulat oamenii care ar putea fi afectați, să prezinte rapoarte de securitate și să aibă un sistem de management al securității
-    și un plan intern de urgență. Informațiile despre modul de alertare și despre cum trebuie să reacționeze oamenii la un
-    accident trebuie să fie disponibile online. Oamenii sunt consultați după reguli mai stricte asupra proiectelor, planurilor
-    și programelor care privesc aceste unități și pot merge în instanță dacă consideră că nu au fost informați sau implicați
-    corect. Noile unități trebuie amplasate la o distanță sigură de cele existente, inspecțiile devin mai stricte, iar țările
-    UE trebuie să aplice noile reguli de la 1 iunie 2015.
-  checked: '2026-12-04'
+  text: Stabilește reguli pe care statele le aplică de la 1 iunie 2015 pentru controlul pericolelor de accidente majore care
+    implică substanțe periculoase, îndeosebi chimice. Cere ca firmele care lucrează cu astfel de substanțe în cantități peste
+    anumite limite să informeze regulat persoanele care ar putea fi afectate de un accident și să elaboreze un plan intern
+    de urgență. Impune ca informațiile despre riscurile pe care le-ar putea genera unitățile industriale din apropiere, modul
+    de alertare și modul de reacție în caz de accident să fie disponibile online. Obligă statele să se asigure, prin modificări
+    ale legilor de amenajare a teritoriului, că noile unități sunt amplasate la o distanță sigură de unitățile existente.
+    Cere statelor să permită persoanelor să se adreseze instanței dacă consideră că nu au fost informate sau implicate în
+    mod corespunzător.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/18
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0018
 - celex: 32012L0019
   basis: sinteza
-  text: Stabilește reguli pentru deșeurile de echipamente electrice și electronice, ca să se producă mai puține
-    astfel de deșeuri și ca ele să fie reutilizate, reciclate sau recuperate în alt mod. Gospodăriile pot preda
-    gratuit aceste deșeuri, iar statele trebuie să asigure o rată anuală minimă de colectare și să țină un registru
-    al firmelor care produc sau importă astfel de echipamente. Producătorii trebuie să atingă ținte minime de tratare
-    și să informeze publicul despre cum se predau și se colectează deșeurile.
-  checked: '2026-11-01'
+  text: Cere statelor membre ale Uniunii Europene să le permită gospodăriilor particulare să predea gratuit deșeurile de echipamente
+    electrice și electronice. Statele trebuie să interzică eliminarea deșeurilor de echipamente electrice și electronice colectate
+    separat care nu au fost tratate corespunzător. De asemenea, statele trebuie să facă inspecții pentru a asigura respectarea
+    legislației și să stabilească sancțiuni pentru încălcarea legii. Directiva nu se aplică anumitor tipuri de echipamente
+    electrice și electronice, de exemplu materialului folosit în scopuri militare sau spațiale, becurilor cu filament, dispozitivelor
+    medicale implantabile active sau mijloacelor de transport.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/19
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0019
 - celex: 32012L0027
   basis: sinteza
-  text: Stabilește reguli comune în UE pentru folosirea mai eficientă a energiei, de la producție și distribuție până la consum,
-    cu scopul de a crește eficiența cu 20% până în 2020 față de nivelurile din 1990. Obligă fiecare țară din UE să își stabilească
-    propriile contribuții naționale pentru 2020 și 2030, iar în forma modificată în 2018 fixează pentru UE un obiectiv de
-    eficiență energetică de 32,5% până în 2030. Începând din 2020, țările UE cer companiilor de utilități să îi ajute pe consumatori
-    să folosească în fiecare an cu 0,8% mai puțină energie (0,24% pentru Malta și Cipru). Face mai clare regulile despre contoare
-    și facturile de energie și întărește drepturile consumatorilor, mai ales ale celor care locuiesc în clădiri cu mai multe
-    apartamente. Țările UE trebuie să aibă reguli naționale transparente și publice despre împărțirea costurilor pentru încălzire,
-    răcire și apă caldă în clădirile cu mai multe apartamente sau cu mai multe destinații în care aceste servicii sunt folosite
-    în comun.
-  checked: '2026-12-04'
+  text: Stabilește un cadru comun de măsuri pentru eficiența energetică în întreaga Uniune Europeană, de la producere la distribuție
+    și consum final, vizând un obiectiv de 32,5% până în 2030. Cere țărilor UE să solicite companiilor de utilități, începând
+    din 2020, să îi ajute pe consumatori să folosească anual cu 0,8% mai puțină energie, cu o excepție de 0,24% pentru Malta
+    și Cipru. Obligă țările UE să aibă reguli naționale transparente, accesibile publicului, pentru împărțirea costurilor
+    de încălzire, răcire și apă caldă în clădirile cu mai multe apartamente și cele multifuncționale unde aceste servicii
+    sunt folosite în comun. De asemenea, prevede reguli mai clare privind contorizarea și facturarea energiei, care întăresc
+    drepturile consumatorilor, în special ale persoanelor care locuiesc în clădiri cu mai multe apartamente. În plus, prevede
+    luarea în considerare a sărăciei energetice la elaborarea schemelor de eficiență energetică și a măsurilor alternative.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/27
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0027
 - celex: 32012L0034
   basis: sinteza
-  text: Reunește cele trei directive din primul pachet feroviar din 2001 și clarifică regulile pentru sectorul feroviar
-    din UE, ca să stimuleze concurența, să întărească supravegherea pieței și să îmbunătățească condițiile pentru
-    investiții. Toate companiile feroviare trebuie să aibă acces egal la calea ferată și la stații, cu unele limite
-    pe rutele acoperite de contracte de servicii publice, iar administratorii de infrastructură trebuie să fie independenți
-    în funcțiile esențiale. Organismele naționale de reglementare devin mai independente și pot da amenzi și face
-    audituri.
-  checked: '2026-11-01'
+  text: Cere statelor membre să se asigure că toate companiile feroviare au acces egal la calea ferată și la stații în transportul
+    intern de pasageri. Statele pot însă limita accesul la transportul de călători când unul sau mai multe contracte de servicii
+    publice acoperă aceeași rută, ori când acoperă o rută alternativă dacă accesul le-ar compromite echilibrul economic. Cere
+    ca infrastructura operată de companii feroviare care au avut în trecut o poziție dominantă pe piață să fie independentă
+    în organizare și decizii și să aibă contabilitate separată. Consolidează independența organismelor naționale de reglementare
+    care supraveghează piața feroviară, acestea putând face audituri și impune amenzi pentru comportament necorespunzător.
+    Cere ca autoritățile publice competente să elaboreze strategii de investiții pe termen lung, care ar trebui să fie reînnoibile
+    și să acopere cel puțin cinci ani.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/34
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0034
 - celex: 32013L0030
   basis: sinteza
-  text: Le impune celor care desfășoară operațiuni petroliere și gaziere pe mare (offshore) în UE să ia toate măsurile
-    necesare pentru a preveni accidentele majore și să aibă resurse suficiente pentru a le limita consecințele.
-    Operatorii au nevoie de autorizația unei autorități independente și trebuie să prezinte, înainte de a începe
-    activitatea, politica de prevenire a accidentelor majore și un raport privind pericolele majore, plus planuri
-    interne de intervenție de urgență. Forajul unei sonde de explorare nu poate începe înainte ca publicul să fi
-    fost informat și să-și fi putut spune părerea.
-  checked: '2026-11-01'
+  text: Cere ca operatorii de operațiuni petroliere și gaziere offshore din UE să ia toate măsurile necesare pentru a preveni
+    accidentele majore și să aibă suficiente resurse fizice, umane și financiare pentru a le limita consecințele. Impune statelor
+    membre să separe clar reglementarea siguranței și a factorilor de mediu offshore de funcțiile legate de dezvoltarea economică,
+    acordarea de licențe și gestionarea veniturilor, pentru a preveni orice conflict de interese. Obligă statele membre să
+    se asigure că operatorii întocmesc planuri interne de intervenție de urgență pentru orice pericol major, care să includă
+    o analiză a intervenției în cazul scurgerilor de petrol. Cere ca forajul unei sonde de explorare să nu poată începe înainte
+    ca publicul să aibă posibilitatea de a fi informat pe deplin și de a-și exprima opiniile despre efectele posibile ale
+    eventualelor operațiuni offshore planificate. Modifică definiția daunelor aduse apelor din regulile UE privind răspunderea
+    pentru mediul înconjurător, ca daune care afectează semnificativ starea ecologică, chimică sau cantitativă a resurselor
+    de apă și a celor de apă marină.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/30
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0030
 - celex: 32013L0032
   basis: sinteza
-  text: Stabilește proceduri comune pentru acordarea și retragerea protecției internaționale, adică a statutului
-    de refugiat și a protecției pentru persoanele care ar fi expuse unui risc real dacă ar fi trimise înapoi în
-    țara de origine. Cererile trebuie examinate individual, obiectiv și imparțial, iar ca regulă procedura inițială
-    nu trebuie să dureze mai mult de 6 luni. Solicitanții au dreptul la un interviu personal, la informații într-o
-    limbă pe care o înțeleg și la o cale de atac în fața unei instanțe, cu asistență juridică gratuită pe durata
-    acesteia.
-  checked: '2026-11-01'
+  text: Stabilește proceduri comune de acordare și retragere a protecției internaționale în UE, cu excepția Danemarcei, a
+    Irlandei și a Regatului Unit, și a fost înlocuită de Regulamentul (UE) 2024/1348 începând cu 12 iunie 2026. Cere statelor
+    membre să examineze cererile individual, obiectiv și imparțial și să ofere solicitanților un interviu personal înainte
+    de decizie. Impune statelor să le asigure solicitanților o cale de atac efectivă în fața unei instanțe și asistență juridică
+    gratuită pe durata acestei proceduri. Interzice statelor membre să rețină o persoană exclusiv pe motiv că solicită azil.
+    Permite însă statelor proceduri speciale, inclusiv un proces mai rapid sau la frontieră, în circumstanțe bine definite,
+    când o cerere este probabil nefondată sau există preocupări serioase privind securitatea națională ori ordinea publică.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/32
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0032
 - celex: 32013L0033
   basis: sinteza
-  text: Stabilește reguli comune pentru condițiile de viață ale persoanelor care cer protecție internațională, cât
-    timp le este examinată cererea, ca să le garanteze un nivel de trai demn. Solicitanții au acces la cazare, hrană,
-    îmbrăcăminte, alocații financiare și îngrijiri medicale și psihologice, la un loc de muncă în termen de nouă
-    luni, iar copiii lor au acces la educație. Nimeni nu poate fi deținut numai pentru că cere protecție, iar detenția
-    trebuie să fie o ultimă soluție, decisă de la caz la caz.
-  checked: '2026-11-01'
+  text: Stabilește norme UE privind condițiile de viață pentru solicitanții de protecție internațională și familiile acestora
+    cât timp așteaptă examinarea cererii, dar a fost abrogată și înlocuită de Directiva (UE) 2024/1346 începând cu 11 iunie
+    2026. Vizează armonizarea în toată UE a acestor condiții, care cuprind accesul la cazare, alimentele, îmbrăcămintea, alocațiile
+    financiare, un nivel de trai decent și îngrijiri medicale și psihologice. Cere statelor membre să se asigure că solicitanții
+    au acces la un loc de muncă în termen de nouă luni și la educație pentru copiii cu vârsta sub 18 ani. Impune evaluarea
+    individuală a nevoilor persoanelor vulnerabile, de exemplu copii, persoane cu handicap sau victime ale abuzurilor, și
+    atribuirea unui reprezentant calificat copiilor neînsoțiți care solicită azil. Prevede ca solicitanții să nu fie deținuți
+    numai pentru că solicită protecție internațională, ci ca ultimă soluție, decisă de la caz la caz, și restricționează detenția
+    persoanelor vulnerabile, în special a copiilor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/33
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0033
 - celex: 32013L0036
   basis: sinteza
-  text: Reglementează accesul la activitatea instituțiilor de credit din UE și supravegherea lor prudențială, iar
-    unele firme de investiții considerate sistemice și interconectate rămân supuse unor reguli ale directivei. Firmele
-    care vor să preia depozite de la public au nevoie de autorizație de la autoritatea de supraveghere bancară,
-    iar prima angajaților vizați nu poate depăși remunerația lor fixă anuală, deși acționarii pot permite, în anumite
-    condiții, până la dublul ei. Autoritățile pot cere băncilor capital suplimentar peste minimul obligatoriu, iar
-    rezervele de capital numite amortizoare, care protejează solvabilitatea băncii, vin cu limite pentru plata dividendelor
-    și a primelor.
-  checked: '2026-11-01'
+  text: Stabilește reguli de supraveghere prudențială a instituțiilor de credit din UE și cere ca firmele care vor să preia
+    depozite și alte fonduri rambursabile de la public să obțină autorizație de la autoritatea de supraveghere bancară. Prevede
+    că autoritățile naționale relevante pot impune instituțiilor de credit capital suplimentar peste cerințele minime din
+    Regulamentul privind cerințele de capital și introduce amortizoare de capital cu limite la plata dividendelor și a primelor.
+    Cere statelor să plafoneze primele pentru personalul identificat la nivelul remunerației anuale fixe, însă acționarii
+    pot permite, în anumite condiții, prime de până la de două ori această remunerație. Cere și ca instituțiile de credit
+    să comunice în fiecare țară în parte anumite informații, printre care profiturile, impozitele și subvențiile publice primite,
+    obligație care se aplică din ianuarie 2015. Din 26 iunie 2021, firmele de investiții au un cadru prudențial separat, rămânând
+    sub unele reguli ale directivei anumite firme considerate sistemice și interconectate, pe baza unor criterii de proporționalitate.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/36
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0036
@@ -1199,12 +1376,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0040
 - celex: 32013L0048
   basis: sinteza
-  text: Garantează dreptul suspecților, al persoanelor acuzate într-o cauză penală și al celor vizate de un mandat
-    european de arestare de a avea acces la un avocat. Accesul trebuie dat fără întârziere, de exemplu înainte de
-    interogarea de către poliție și din momentul arestării, iar comunicarea cu avocatul este confidențială. Persoanele
-    private de libertate pot anunța și pot contacta cel puțin o persoană aleasă de ele, iar străinii arestați în
-    altă țară din UE pot contacta autoritățile consulare.
-  checked: '2026-11-01'
+  text: Cere statelor UE să asigure suspecților, persoanelor acuzate într-o cauză penală și celor vizate de un mandat european
+    de arestare acces neîntârziat la un avocat și confidențialitatea tuturor formelor de comunicare cu acesta. Stabilește
+    pentru persoanele vizate de un mandat european de arestare dreptul la un avocat atât în statul UE în care au fost arestate,
+    cât și în statul UE care a emis mandatul. Cere statelor UE ca persoanele private de libertate în aceste proceduri să poată
+    informa neîntârziat cel puțin o persoană la alegere despre arestare și să comunice cu cel puțin o persoană la alegere.
+    Recunoaște cetățenilor străini arestați într-o altă țară UE decât cea de origine dreptul să contacteze autoritățile consulare,
+    să comunice cu ele, să fie vizitați și să primească asistență juridică de la acestea. Permite excepții temporare de la
+    anumite drepturi în situații excepționale și în condiții strict definite, de exemplu când trebuie evitate urgent consecințe
+    negative grave pentru viața, libertatea sau integritatea fizică a unei persoane.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/48
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0048
@@ -1222,75 +1406,104 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0055
 - celex: 32013L0059
   basis: text
-  text: Stabilește norme de securitate de bază uniforme pentru protecția sănătății oamenilor împotriva radiațiilor
-    ionizante, fie că sunt expuși profesional, medical sau ca membri ai populației. Se aplică situațiilor de expunere
-    planificată, existentă sau de urgență cu un risc de radiații care nu poate fi neglijat, de exemplu folosirii
-    și transportului materialelor radioactive și expunerii la radonul din interior. Directiva cuprinde, între altele,
-    limite de doză pentru expunerea profesională și pentru populație, protecția lucrătoarelor însărcinate și reguli
-    de pregătire pentru situații de urgență.
-  checked: '2026-11-01'
+  text: Stabilește norme uniforme de securitate de bază pentru protecția sănătății împotriva pericolelor radiațiilor ionizante
+    în expunerile profesionale, medicale și ale populației și a înlocuit, de la 6 februarie 2018, cinci directive anterioare.
+    Cere statelor să introducă un control reglementat și limite de doză pentru expunerile planificate ale lucrătorilor și
+    ale populației, dar aceste limite nu se aplică expunerilor în scopuri medicale. Obligă statele să interzică adăugarea
+    deliberată de substanțe radioactive în producerea alimentelor, a hranei pentru animale și a produselor cosmetice, în fabricarea
+    jucăriilor și a ornamentelor personale, precum și importul sau exportul lor. Impune statelor să stabilească un plan național
+    de acțiune pentru riscurile pe termen lung ale expunerii la radon în locuințe, în clădirile cu acces public și în locurile
+    de muncă. Nu se aplică expunerii la fondul natural de radiații, la radionuclizii din scoarța terestră neperturbată deasupra
+    solului sau la radiațiile cosmice în zbor ori în spațiu, în afara echipajelor aeriene sau spațiale.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2013/59
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0059
 - celex: 32014L0017
   basis: sinteza
-  text: Stabilește reguli pentru împrumuturile luate de consumatori ca să cumpere o locuință, inclusiv cele garantate cu ipotecă,
-    aplicabile contractelor încheiate începând cu 21 martie 2016. Creditorii trebuie să le dea consumatorilor o fișă standard
-    de informații, care permite compararea ofertelor și arată cele mai pesimiste scenarii pentru creditele cu dobândă variabilă
-    sau în valută. Creditorii trebuie să verifice amănunțit și documentat dacă împrumutatul poate rambursa creditul, iar consumatorul
-    are o perioadă de gândire înainte de semnare sau dreptul de a se retrage după semnare. Consumatorii au dreptul să ramburseze
-    creditul înainte de termen, plătind mai puțin, iar statele pot permite creditorului o compensație echitabilă pentru costurile
-    legate direct și exclusiv de această rambursare. De la 30 decembrie 2023, dacă contractul sau drepturile creditorului
-    sunt transferate unui cumpărător de credite, consumatorul trebuie informat și poate invoca față de acesta orice apărare
-    pe care o avea față de creditorul inițial.
-  checked: '2026-12-04'
+  text: Stabilește reguli de informare și protecție pentru toate împrumuturile acordate consumatorilor pentru cumpărarea unei
+    locuințe, aplicabile contractelor de credit ipotecar încheiate începând cu 21 martie 2016. Cere ca împrumutătorii să le
+    ofere consumatorilor o fișă europeană de informații standardizate pentru a compara ofertele, incluzând cele mai pesimiste
+    scenarii pentru împrumuturile cu dobândă variabilă și pentru cele în valută. Impune statelor să ceară împrumutătorilor
+    o evaluare amănunțită și documentată a capacității de plată a împrumutaților, pentru a se asigura că aceștia își pot îndeplini
+    obligațiile de rambursare. Prevede pentru împrumutați o perioadă de reflecție garantată înainte de încheierea contractului
+    de credit sau un drept de retragere după încheierea acestuia. Recunoaște consumatorilor un drept general la rambursarea
+    anticipată a împrumutului pentru a reduce costul total restant, dar statele le pot acorda împrumutătorilor dreptul la
+    o compensație echitabilă pentru costurile legate direct și exclusiv de aceasta.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2014/17
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0017
 - celex: 32014L0023
   basis: sinteza
-  text: Stabilește regulile UE prin care autoritățile publice și entitățile din sectorul utilităților publice atribuie
-    concesiuni, de exemplu dreptul de a exploata o autostradă sau o rută de autobuz. Prin concesiune, o companie
-    primește dreptul de a exploata lucrări sau servicii și preia riscul economic de a nu-și recupera investițiile.
-    Regulile se aplică concesiunilor de cel puțin 5.404.000 de euro și urmăresc ca toate întreprinderile europene,
-    inclusiv cele mici și mijlocii, să aibă acces efectiv la această piață.
-  checked: '2026-11-01'
+  text: Stabilește reguli la nivelul UE pentru procedurile prin care autoritățile din sectorul public și entitățile din sectorul
+    utilităților publice atribuie firmelor concesiuni, de exemplu pentru autostrăzi sau rute de autobuz. Prin concesiune,
+    firma primește dreptul de a exploata lucrările sau serviciile, ori acest drept însoțit de o plată, și preia riscul economic
+    de exploatare, în special posibilitatea de a nu își recupera investițiile. Directiva se aplică concesiunilor cu o valoare
+    de cel puțin 5.404.000 de euro, prag revizuit o dată la doi ani. Actul urmărește să stabilească un cadru legal clar și
+    să garanteze accesul efectiv la piața concesiunilor pentru toate firmele europene, inclusiv pentru cele mici și mijlocii.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2014/23
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0023
 - celex: 32014L0024
   basis: sinteza
-  text: Stabilește procedurile prin care autoritățile publice cumpără lucrări, produse și servicii, atunci când
-    valoarea contractelor depășește anumite praguri. Autoritățile trebuie să trateze toți ofertanții egal, fără
-    discriminare și transparent, iar contractul merge la oferta cea mai avantajoasă economic, după cel mai mic preț
-    sau cel mai bun raport calitate-preț. Autoritățile sunt încurajate să împartă contractele mari în loturi, ca
-    să poată participa și firmele mici, iar contractorii trebuie să respecte regulile de mediu, sociale și ale muncii.
-  checked: '2026-11-01'
+  text: Stabilește procedurile de achiziții publice pentru contracte de lucrări, produse sau servicii peste anumite praguri
+    și cere autorităților naționale să acționeze transparent și să trateze toți solicitanții egal și fără discriminare. Prevede
+    atribuirea contractului ofertei celei mai avantajoase economic, pe baza celui mai mic preț sau a celui mai bun raport
+    calitate-preț, calitatea putând include, de exemplu, aspecte sociale și de mediu. Cere statelor membre să se asigure că
+    atât contractorii, cât și subcontractorii lor respectă toate normele aplicabile ale UE și naționale de mediu, sociale
+    și de muncă, acordurile colective și orice obligații internaționale relevante. Încurajează autoritățile publice să împartă
+    contractele mari în loturi pentru a ușura participarea întreprinderilor mici. Nu se aplică contractelor din sectoarele
+    apei, energiei, transporturilor și serviciilor poștale și nu obligă guvernele statelor membre să contracteze serviciile
+    pe care vor să le ofere ele însele.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2014/24
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0024
 - celex: 32014L0025
   basis: sinteza
-  text: Stabilește reguli pentru atribuirea contractelor de achiziții de către entitățile din sectoarele apei, energiei,
-    transporturilor și serviciilor poștale care sunt instituții publice, sunt proprietate publică sau au drepturi
-    speciale sau exclusive. Regulile se aplică atunci când valoarea contractului depășește anumite praguri, pe care
-    Comisia Europeană le revizuiește la fiecare doi ani. Directiva acoperă, între altele, producerea, transportul
-    și distribuția de gaze, energie electrică și apă, transportul public, aeroporturile, porturile și serviciile
-    poștale, dar nu și cumpărarea de articole pentru revânzare sau închiriere.
-  checked: '2026-11-01'
+  text: Stabilește reguli privind atribuirea contractelor de achiziții publice de către entitățile care activează în sectoarele
+    apei, energiei, transporturilor și serviciilor poștale. Cere statelor să se asigure că aceste reguli sunt respectate de
+    instituțiile publice, de entitățile aflate în proprietate publică sau de cele care beneficiază de drepturi speciale sau
+    exclusive din aceste sectoare. Regulile se aplică contractelor a căror valoare depășește praguri stabilite pe tipuri de
+    contracte, pe care Comisia Europeană le revizuiește la fiecare doi ani conform obligațiilor internaționale ale UE. Nu
+    se aplică cumpărării de articole pentru revânzare sau închiriere, contractelor în țările din afara UE sau contractelor
+    care implică aspecte de apărare sau securitate reglementate de sau excluse din Directiva 2009/81/CE.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2014/25
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0025
 - celex: 32014L0026
   basis: text
-  text: Stabilește reguli pentru buna funcționare a organismelor de gestiune colectivă, care administrează drepturile
-    de autor și drepturile conexe în numele titularilor. Stabilește și cerințe pentru licențele care permit folosirea
-    online a operelor muzicale în mai multe țări deodată. Directiva tratează, printre altele, drepturile titularilor,
-    repartizarea sumelor cuvenite acestora, transparența și soluționarea plângerilor și a litigiilor.
-  checked: '2026-11-01'
+  text: Stabilește reguli pentru organismele de gestiune colectivă a drepturilor de autor și a drepturilor conexe stabilite
+    în Uniune și pentru licențele multiteritoriale privind drepturile de autor asupra operelor muzicale utilizate online.
+    Cere statelor să garanteze titularilor de drepturi libertatea de a autoriza un organism de gestiune colectivă să le gestioneze
+    drepturile în teritoriile alese, indiferent de statul membru de naționalitate, reședință sau stabilire. Pentru licențele
+    multiteritoriale privind drepturile online asupra operelor muzicale, cere statelor să garanteze că organismele care le
+    acordă pot prelucra electronic, eficace și transparent datele necesare administrării lor. Aceste cerințe nu se aplică
+    licențelor acordate societăților de radiodifuziune, prin agregare benevolă și conform regulilor de concurență, pentru
+    programele lor de radio sau televiziune oferite online simultan ori ulterior și materialele online auxiliare transmisiei
+    inițiale, produse de societățile respective sau pentru ele.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2014/26
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014L0026

@@ -110,27 +110,101 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0054
   summary: 9bdbc585f63a1d6a
 - celex: 32007L0036
-  text: Directiva cere statelor să-ți asigure anumite drepturi dacă ai acțiuni la o firmă cu sediul în UE, ale cărei acțiuni
-    sunt admise la tranzacționare pe o piață reglementată din UE. Firma trebuie să te anunțe despre adunarea generală cu cel
-    puțin 21 de zile înainte și să publice pe site data, locul, ordinea de zi și cum poți participa. La adunare poți pune
-    întrebări despre punctele de pe ordinea de zi, iar firma este obligată să-ți răspundă. Ai dreptul să votezi politica de
-    remunerare a conducătorilor cel puțin o dată la patru ani. Intermediarii, cum ar fi băncile, trebuie să te ajute să participi
-    și să votezi și să-ți dea informațiile de la firmă de care ai nevoie ca să-ți exerciți drepturile de acționar.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să-ți asigure drepturi dacă ai acțiuni la o firmă cu sediul în UE, cotată pe o piață reglementată
+    din UE. Firma trebuie să-ți ofere informații despre adunările generale, inclusiv să te anunțe cu cel puțin 21 de zile
+    înainte. Ai dreptul să pui întrebări despre punctele de pe ordinea de zi, la care firma este obligată să răspundă. Poți
+    vota politica de remunerare a conducerii cel puțin o dată la patru ani, cu un vot obligatoriu sau consultativ, după alegerea
+    statului. Intermediarii, de exemplu băncile, trebuie să-ți ofere toate informațiile de la firmă necesare ca să-ți exerciți
+    drepturile.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2007/36
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0036
-  summary: fe662dca40d457a2
-- celex: 32008L0001
+  summary: 7c0cc43a39972643
+- celex: 32007L0059
   applies: false
-  reason: Directiva privește în principal autorizarea și controlul marilor instalații industriale de către autorități, iar
-    drepturile publicului de a fi informat și de a participa sunt reguli de procedură în acest proces de autorizare, nu drepturi
-    pe care un om le folosește în viața de zi cu zi.
-  checked: '2026-12-04'
-  summary: 9226d14c70c85445
+  reason: Directiva stabilește cerințele și procedurile administrative de certificare a mecanicilor de locomotivă, precum
+    și obligațiile autorităților naționale și ale întreprinderilor feroviare, fără a acorda drepturi, protecții sau informații
+    directe oamenilor obișnuiți.
+  checked: '2026-12-06'
+  summary: 08847fe1743ade68
+- celex: 32007L0060
+  text: Directiva cere statelor să îți pună la dispoziție, conform legislației europene, evaluarea preliminară, hărțile și
+    planurile privind inundațiile, fără inundațiile din sistemele de canalizare. Pentru zonele identificate cu risc, hărțile
+    de hazard îți arată suprafețele care ar putea fi inundate, dimensiunile inundațiilor și, după caz, adâncimea sau nivelul
+    apei. Hărțile de risc îți arată efectele negative posibile, precum numărul aproximativ de locuitori potențial afectați
+    și tipul activității economice din zonă. Dacă ești parte interesată, statele trebuie să încurajeze implicarea ta activă
+    la elaborarea, revizuirea și actualizarea planurilor de gestionare a riscurilor de inundații. Evaluările, hărțile și planurile
+    sunt revizuite și, dacă este necesar, actualizate la fiecare șase ani.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2007/60
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32007L0060
+  summary: f3cd376c636b5914
+- celex: 32008L0001
+  text: Directiva cere statelor să îți permită să trimiți observații înainte de autorizarea unor instalații industriale noi
+    sau a modificărilor importante, dacă poți fi afectat sau ai un interes. După luarea deciziei, autoritatea trebuie să îți
+    pună la dispoziție conținutul acesteia, copia autorizației și motivele deciziei, după analizarea observațiilor primite.
+    Poți consulta și rezultatele monitorizării emisiilor cerute de autorizație și deținute de autorități, cu unele restricții
+    prevăzute pentru informațiile de mediu. Poți contesta legalitatea acestor decizii în instanță sau la un organism independent
+    și imparțial instituit prin lege, conform legii naționale. Poți face asta dacă ai un interes suficient ori, când procedura
+    administrativă națională impune această condiție preliminară, dacă susții că ți s-a încălcat un drept.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2008/1
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32008L0001
+  summary: 460e543b37f87e7f
+- celex: 32008L0050
+  text: Directiva cere statelor să se asigure că autoritățile te informează despre calitatea aerului exterior din zona ta.
+    Guvernele trebuie să publice anual rapoarte despre poluanții acoperiți de directivă. Dacă poluarea dintr-o zonă depășește
+    pragurile stabilite, se introduc planuri pentru calitatea aerului ca să fie corectată situația. Aceste planuri pot include
+    măsuri specifice pentru protejarea grupurilor sensibile, precum copiii. Dacă există riscul depășirii pragurilor, se aplică
+    planuri pe termen scurt pentru a reduce traficul rutier, lucrările de construcție sau, de exemplu, anumite activități
+    industriale.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2008/50
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0050
+  summary: 8cd81f793d2f9347
+- celex: 32008L0096
+  applies: false
+  reason: Directiva stabilește proceduri administrative pentru statele membre și autorități privind evaluarea, auditarea și
+    inspectarea siguranței infrastructurii rutiere, fără să le ofere cetățenilor drepturi sau protecții directe.
+  checked: '2026-12-07'
+  summary: c45737acd6a6bd95
+- celex: 32008L0098
+  text: Directiva a obligat statele să instituie până la 1 ianuarie 2025 colectarea separată a textilelor și a deșeurilor
+    periculoase generate de gospodăria ta. Pentru biodeșeuri, statele au trebuit să asigure până la 31 decembrie 2023 colectarea
+    separată sau reciclarea la sursă, de exemplu prin compostare. Gestionarea deșeurilor trebuie făcută fără să-ți creeze
+    neplăceri din cauza zgomotului sau a mirosurilor și fără riscuri pentru apă, aer, sol, floră sau faună. Statele trebuie
+    să ia măsuri pentru a încuraja disponibilitatea pieselor de schimb și a altor mijloace de reparare și reutilizare, fără
+    a compromite calitatea și siguranța.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2008/98
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0098
+  summary: f8a90e78eab86e28
+- celex: 32008L0105
+  applies: false
+  reason: Directiva stabilește limite de poluare pentru apele de suprafață și obligații de monitorizare și raportare pentru
+    statele membre, fără a acorda drepturi sau protecții directe cetățenilor.
+  checked: '2026-12-07'
+  summary: d3739f7c7844e778
 - celex: 32009L0050
   text: Directiva cere statelor să-ți asigure anumite drepturi dacă nu ești cetățean al UE și primești o Carte Albastră a
     UE pentru un loc de muncă înalt calificat. Dacă cererea ta este respinsă, trebuie să primești decizia în scris, cu motivele
@@ -176,108 +250,257 @@
   - label: EUR-Lex, textul Directivei 2009/73
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32009L0073
   summary: a9a889d8886a3bc2
+- celex: 32009L0081
+  applies: false
+  reason: Directiva stabilește reguli privind procedurile de achiziții publice și licitațiile între autorități și întreprinderi
+    din domeniile apărării și securității, fără a acorda drepturi sau protecții directe oamenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 89252ef7310387b0
+- celex: 32009L0119
+  applies: false
+  reason: Directiva privește obligațiile guvernelor și ale entităților de stocare de a menține rezerve de petrol și de a raporta
+    date către Comisia Europeană, fără a crea drepturi sau obligații directe față de cetățeni.
+  checked: '2026-12-07'
+  summary: a5581fd3f3f9cfb3
+- celex: 32009L0125
+  applies: false
+  reason: Directiva a fost abrogată de la 18 iulie 2024 și stabilea un cadru prin care Comisia Europeană impune cerințe tehnice
+    de proiectare ecologică pentru produse, fără să acorde direct drepturi oamenilor.
+  checked: '2026-12-07'
+  summary: 02d881203e5293ce
+- celex: 32009L0133
+  applies: false
+  reason: Directiva stabilește reguli fiscale pentru operațiuni între firme din state membre diferite, precum fuziuni, divizări,
+    transferuri de active și schimburi de acțiuni, și pentru mutarea sediului social al unor societăți europene, fără să acorde
+    direct drepturi sau protecții cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: b34badab779b6ce6
+- celex: 32009L0138
+  applies: false
+  reason: Directiva stabilește reguli prudențiale și tehnice pentru societățile de asigurare și reasigurare, precum cerințele
+    de capital, guvernanța și supravegherea de către autorități, fără a acorda direct drepturi sau informații concrete deținătorilor
+    de polițe.
+  checked: '2026-12-07'
+  summary: 050c2822c3c3aa9e
+- celex: 32009L0147
+  applies: false
+  reason: Directiva stabilește obligații pentru statele membre privind conservarea păsărilor sălbatice, a habitatelor acestora
+    și regulile de vânătoare, fără să le acorde direct oamenilor drepturi sau protecții concrete.
+  checked: '2026-12-07'
+  summary: 975b33d1b257b303
 - celex: 32010L0013
-  text: Directiva cere statelor să-ți asigure anumite protecții la televizor, pe serviciile video la cerere și pe platformele
-    de partajare a materialelor video. Reclamele trebuie să fie ușor de recunoscut și nu au voie să promoveze țigări, inclusiv
-    electronice, sau medicamente care se dau pe rețetă. Programele care ar putea afecta dezvoltarea copiilor trebuie oferite
-    astfel încât, în mod normal, minorii să nu le vadă sau audă, de exemplu printr-o oră de difuzare potrivită sau prin verificarea
-    vârstei. Platformele de partajare a materialelor video trebuie să ia măsuri adecvate ca să-i protejeze pe minori de conținutul
-    dăunător, iar printre acestea se numără mecanisme prin care poți semnala conținutul neconform. Dacă ai o dizabilitate,
-    statul trebuie să aibă un punct de contact online unde poți primi informații și poți face plângeri despre accesibilitate.
-  checked: '2026-12-04'
+  text: Directiva cere statelor UE să se asigure că publicitatea audiovizuală pe care o vezi este ușor de recunoscut ca reclamă.
+    Sunt interzise, de exemplu, reclamele audiovizuale la țigări, țigări electronice sau medicamente disponibile pe bază de
+    rețetă. Dacă ai copii, programele care le pot afecta dezvoltarea trebuie oferite astfel încât, în mod normal, ei să nu
+    le vadă sau audă. Pe platformele de partajare video, furnizorii trebuie să ia măsuri adecvate împotriva incitării la ură
+    sau violență, inclusiv mecanisme prin care poți semnala conținutul neconform. Dacă ai o dizabilitate, informațiile publice
+    de urgență din serviciile audiovizuale, de exemplu în caz de dezastre naturale, trebuie să-ți fie accesibile.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2010/13
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0013
-  summary: 053e7857d8a1d1a6
-- celex: 32011L0092
-  text: Directiva cere statelor să te informeze și să te consulte înainte să aprobe anumite proiecte care pot avea efecte
-    semnificative asupra mediului, precum drumuri, căi ferate sau aeroporturi. Raportul despre efectele proiectului asupra
-    mediului și celelalte informații trebuie să-ți fie puse la dispoziție cât mai curând posibil, de exemplu pe cale electronică,
-    prin afișe sau în ziarele locale. Autoritatea trebuie să te informeze despre decizia ei și, dacă aprobă proiectul, să
-    facă publice motivele principale și condițiile impuse. Dacă refuză aprobarea, trebuie să explice de ce. Poți contesta
-    decizia în instanță.
-  checked: '2026-12-04'
+  summary: 0557422544613c0e
+- celex: 32010L0064
+  text: Directiva cere statelor să-ți asigure fără întârziere interpretare într-o procedură penală, de când autoritățile îți
+    aduc la cunoștință suspiciunea sau acuzația, dacă nu vorbești sau nu înțelegi limba. Dacă nu înțelegi limba procedurii,
+    trebuie să primești într-un termen rezonabil traducerea scrisă a documentelor esențiale ori o traducere sau un rezumat
+    oral, dacă procedura rămâne echitabilă. Statul trebuie să acopere costurile acestor servicii de interpretare și traducere,
+    indiferent de rezultatul procedurii. Ai dreptul să contești, conform procedurilor din legislația națională, decizia că
+    nu este necesară interpretarea sau traducerea. Pentru infracțiuni minore sancționate de o altă autoritate decât o instanță
+    penală, regulile se aplică doar în procedura din fața instanței, dacă ataci sancțiunea.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2010/64
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32010L0064
+  summary: 1039c17c68669bcb
+- celex: 32011L0007
+  applies: false
+  reason: Directiva protejează firmele în plățile dintre ele sau cu autoritățile publice și nu acordă drepturi directe persoanelor
+    fizice.
+  checked: '2026-12-07'
+  summary: e201227bad25a9c0
+- celex: 32011L0016
+  applies: false
+  reason: Actul privește cooperarea administrativă și schimbul de informații fiscale între autoritățile naționale și Comisia
+    Europeană, fără să acorde direct drepturi, protecții sau informații oamenilor.
+  checked: '2026-12-07'
+  summary: 1fdc1ec2ba580dd7
+- celex: 32011L0070
+  text: Directiva cere statelor să-ți pună la dispoziție informațiile necesare despre gestionarea combustibilului uzat și
+    a deșeurilor radioactive din activități civile. Autoritatea națională care reglementează acest domeniu trebuie să te informeze
+    despre ceea ce ține de atribuțiile sale. Informațiile îți sunt oferite potrivit legilor naționale și obligațiilor internaționale,
+    dacă nu pun în pericol alte interese recunoscute astfel, de exemplu securitatea. De asemenea, trebuie să ai ocazia să
+    participi efectiv la deciziile privind gestionarea acestor materiale, potrivit legilor naționale și obligațiilor internaționale.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2011/70
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0070
+  summary: 42adfcb845fa40f7
+- celex: 32011L0092
+  text: Directiva cere statelor să se asigure că ești informat și consultat înainte de aprobarea anumitor proiecte publice
+    și private care pot afecta semnificativ mediul. Pentru a putea participa efectiv, raportul despre impactul asupra mediului
+    și alte informații trebuie să-ți fie puse la dispoziție cât mai curând posibil. Autoritățile trebuie să-ți pună la dispoziție
+    conținutul deciziei de aprobare, inclusiv motivele principale și eventualele condiții, sau să explice motivele dacă refuză
+    proiectul. Poți contesta decizia autorității în fața instanțelor.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/92
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0092
-  summary: 72ae45a693d6a3ed
+  summary: 8ec770503bc0423e
 - celex: 32011L0093
-  text: Directiva cere statelor să-i asigure copilului tău asistență și sprijin dacă este victima unui abuz sexual sau a exploatării
-    sexuale. Copilul trebuie să aibă acces la acest ajutor de îndată ce există motive întemeiate să se suspecteze o infracțiune,
-    iar ajutorul nu depinde de cooperarea lui în procesul penal. Viața privată, identitatea și imaginea copilului victimă
-    trebuie protejate. Copiii care raportează abuzuri comise în familie trebuie să primească protecție specială. Persoanele
-    condamnate pentru astfel de infracțiuni trebuie excluse de la activitățile profesionale care implică un contact direct
-    și regulat cu copiii.
-  checked: '2026-12-04'
+  text: Directiva cere țărilor UE să-ți asigure asistență și sprijin dacă ești un copil victimă a abuzului sau a exploatării
+    sexuale. Trebuie să ai acces la acest sprijin de îndată ce există motive întemeiate să se suspecteze o infracțiune. Acordarea
+    sprijinului nu poate depinde de cooperarea ta în procedurile penale. Dacă raportezi abuzuri comise în familie, trebuie
+    să primești protecție specială. Viața ta privată, identitatea și imaginea ta trebuie protejate.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2011/93
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011L0093
-  summary: debdc7462494ba0b
-- celex: 32012L0018
-  text: Directiva cere statelor să aplice noile reguli de la 1 iunie 2015. Prin aceste reguli, trebuie să ai acces la informații
-    despre riscurile pe care le pot crea unitățile industriale din apropiere. Informațiile trebuie să explice cum ești alertat
-    și cum ar trebui să acționezi în caz de accident și trebuie să fie disponibile online. Firmele care lucrează cu substanțe
-    periculoase în cantități peste anumite limite trebuie să te informeze regulat dacă ai putea fi afectat de un accident.
-    Poți să te adresezi instanței dacă socotești că nu ai fost informat sau implicat în mod corespunzător.
-  checked: '2026-12-04'
+  summary: bd35e9d0ab29ff03
+- celex: 32011L0095
+  applies: false
+  reason: Directiva 2011/95/UE a fost abrogată și înlocuită de Regulamentul (UE) 2024/1347 începând cu 11 iunie 2026, astfel
+    că nu se mai aplică.
+  checked: '2026-12-07'
+  summary: 93c5d6143149755c
+- celex: 32011L0096
+  applies: false
+  reason: Directiva reglementează doar impozitarea profiturilor distribuite între societățile-mamă și filialele lor din state
+    membre diferite, fără a acorda drepturi sau protecții directe persoanelor fizice.
+  checked: '2026-12-07'
+  summary: 820ce72fe1707ab0
+- celex: 32011L0097
+  applies: false
+  reason: Directiva stabilește doar reguli tehnice pentru operatorii industriali care depozitează temporar deșeuri de mercur
+    metalic și nu oferă drepturi, informații sau protecții directe oamenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: f172accc4e9d6c90
+- celex: 32011L0098
+  applies: false
+  reason: Directiva 2011/98/UE a fost abrogată și înlocuită de Directiva (UE) 2024/1233 începând cu 22 mai 2026.
+  checked: '2026-12-07'
+  summary: 0278694e20eb6259
+- celex: 32012L0013
+  text: Directiva cere statelor UE să-ți comunice drepturi precum asistența unui avocat și păstrarea tăcerii, din momentul
+    în care autoritățile te informează că ești suspectat sau acuzat de o infracțiune. Dacă ești arestat sau reținut, trebuie
+    să primești o notă scrisă cu drepturile tale, pe care o poți păstra cât timp ești privat de libertate. Trebuie să fii
+    informat despre fapta penală de care ești suspectat sau acuzat și despre motivele arestării sau detenției. Ai dreptul
+    să accesezi gratuit probele materiale aflate la autorități, în timp util pentru apărare, cel târziu la prezentarea fondului
+    acuzării în instanță. Dacă autoritățile refuză sau nu reușesc să-ți ofere aceste informații, tu sau avocatul tău aveți
+    dreptul să contestați acest lucru.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2012/13
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0013
+  summary: a345946224b51090
+- celex: 32012L0018
+  text: Directiva cere statelor să-ți asigure online informații despre riscurile unităților industriale cu substanțe periculoase
+    din apropiere, modul de alertare și reacția la un accident. Firmele care lucrează cu substanțe periculoase peste anumite
+    limite trebuie să te informeze regulat dacă ai putea fi afectat de un accident. Ai dreptul să fii implicat în consultări
+    publice, după reguli mai stricte, pentru proiectele, planurile și programele care vizează astfel de unități. Poți merge
+    în instanță dacă consideri că nu ai fost informat sau implicat corespunzător.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/18
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0018
-  summary: 5e9ca4ddeadb7365
+  summary: f3c23be48bcb6bc3
 - celex: 32012L0019
-  text: Directiva cere statelor să le permită gospodăriilor, deci și ție, să predea gratuit echipamentele electrice și electronice
-    devenite deșeuri, cum sunt computerele, televizoarele, frigiderele sau telefoanele mobile. Statele trebuie să le ceară
-    producătorilor acestor echipamente să le spună oamenilor cum le pot preda și cum sunt colectate.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să-ți permită să predai gratuit deșeurile de echipamente electrice și electronice din gospodăria
+    ta. Producătorii trebuie să-ți ofere informații despre cum poți preda și cum sunt colectate aceste deșeuri. Dacă ai panouri
+    fotovoltaice introduse pe piață după 13 august 2012, costurile de gestionare și eliminare a deșeurilor lor rămân în sarcina
+    producătorului. Regulile nu se aplică anumitor tipuri de echipamente, de exemplu becurilor cu filament, dispozitivelor
+    medicale implantabile active sau mijloacelor de transport.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/19
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0019
-  summary: a8cbdd1f6f2e197b
+  summary: 2f4660271333d339
 - celex: 32012L0027
-  text: Directiva cere statelor reguli mai clare pentru contorizarea și facturarea energiei, care îți întăresc drepturile
+  text: Directiva cere statelor ca, din 2020, companiile de utilități să te ajute să folosești cu 0,8% mai puțină energie
+    anual, respectiv 0,24% în Malta și Cipru. Regulile mai clare de contorizare și facturare a energiei îți întăresc drepturile
     de consumator, mai ales dacă locuiești într-o clădire cu mai multe apartamente. Statul trebuie să aibă reguli transparente
-    și publice despre cum se împart costurile pentru încălzire, răcire și apă caldă. Aceste reguli privesc clădirile cu mai
-    multe apartamente și pe cele cu destinație multifuncțională, în care aceste servicii sunt folosite în comun. Începând
-    cu 2020, statele le cer companiilor de utilități să te ajute să folosești în fiecare an cu 0,8% mai puțină energie (în
-    Malta și Cipru, 0,24%).
-  checked: '2026-12-04'
+    și accesibile publicului pentru împărțirea costurilor la încălzire, răcire și apă caldă comune în clădiri cu mai multe
+    apartamente sau destinații. În plus, la pregătirea programelor de eficiență energetică și a măsurilor alternative se ține
+    cont de sărăcia energetică.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2012/27
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32012L0027
-  summary: d7821622d145b6c5
+  summary: 564513f94d1db41f
+- celex: 32012L0034
+  applies: false
+  reason: Directiva reglementează organizarea pieței feroviare, accesul companiilor la infrastructură, supravegherea de către
+    autorități și finanțarea rețelei, fără a acorda drepturi sau protecții directe călătorilor.
+  checked: '2026-12-07'
+  summary: 10c3efc6f88371ec
+- celex: 32013L0030
+  applies: false
+  reason: Directiva privește în principal reguli de siguranță pentru operatorii petrolieri și gazieri offshore și proceduri
+    de autorizare, raportare și intervenție ale autorităților, nu drepturi sau obligații directe pentru viața de zi cu zi
+    a oamenilor.
+  checked: '2026-12-07'
+  summary: 006a432afc7689f4
+- celex: 32013L0032
+  applies: false
+  reason: Directiva 2013/32/UE a fost abrogată și înlocuită de Regulamentul (UE) 2024/1348 începând cu 12 iunie 2026, astfel
+    că nu se mai aplică.
+  checked: '2026-12-07'
+  summary: e9ffb4cdd634409d
+- celex: 32013L0033
+  applies: false
+  reason: Directiva 2013/33/UE a fost abrogată și înlocuită de Directiva (UE) 2024/1346 începând cu 11 iunie 2026, deci nu
+    se mai aplică.
+  checked: '2026-12-07'
+  summary: ff5b85dae92c06dd
+- celex: 32013L0036
+  applies: false
+  reason: Directiva stabilește reguli privind autorizarea, capitalul, guvernanța și supravegherea băncilor și a firmelor de
+    investiții de către autorități, fără a acorda drepturi sau protecții directe oamenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 6f688d4488ae2b41
 - celex: 32013L0048
-  text: Directiva cere statelor să-ți asigure acces la un avocat fără întârziere dacă ești suspect sau acuzat într-o cauză
-    penală ori vizat de un mandat european de arestare. Ai acest drept înainte să fii interogat de poliție, din momentul arestării
-    și în timp util înainte să te prezinți în fața unei instanțe penale. Poți vorbi cu avocatul în privat, iar comunicarea
-    voastră, inclusiv corespondența și telefoanele, trebuie să rămână confidențială. Dacă ești privat de libertate, ai dreptul
-    să anunți fără întârziere cel puțin o persoană aleasă de tine și să comunici cu ea. Directiva permite excepții temporare
-    de la unele dintre aceste drepturi, numai în situații excepționale și în condiții strict definite.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să-ți asigure acces fără întârziere la un avocat dacă ești suspect, acuzat într-o cauză penală
+    sau vizat de un mandat european de arestare. Poți comunica în privat și confidențial cu avocatul, care poate participa
+    efectiv la interogatoriu și poate participa la acțiunile de anchetă și strângere de probe. Dacă ești privat de libertate,
+    poți anunța fără întârziere despre arestare și poți comunica cu cel puțin o persoană la alegere. Dacă ești cetățean străin
+    arestat în altă țară UE decât cea de origine, poți contacta autoritățile consulare, comunica cu ele, primi vizite și beneficia
+    de asistența lor juridică. În circumstanțe excepționale și în condiții strict definite, se pot face excepții temporare
+    de la unele dintre aceste drepturi.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2013/48
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0048
-  summary: b4140eadcb9409a6
+  summary: 5262d2c68243efd4
 - celex: 32013L0059
   text: Directiva cere statelor să-ți asigure, prin legile lor, că înaintea unei investigații sau a unui tratament cu radiații
     tu sau reprezentantul tău primiți, ori de câte ori e necesar, informații despre beneficii și riscuri. Dacă faci un tratament
@@ -295,21 +518,39 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0059
   summary: 5f45b0e9150e40a8
 - celex: 32014L0017
-  text: Directiva cere statelor să te protejeze când iei un credit ca să cumperi o locuință, pentru contractele încheiate
-    începând cu 21 martie 2016. Creditorul trebuie să-ți dea o fișă europeană de informații standardizate, care arată și cele
-    mai pesimiste scenarii pentru creditele cu dobândă variabilă sau în valută. Ai o perioadă de reflecție înainte de a semna
-    contractul sau un drept de retragere după ce l-ai semnat. Poți rambursa creditul înainte de termen ca să plătești mai
-    puțin, dar statul poate permite creditorului o compensație echitabilă pentru costurile legate direct și exclusiv de această
-    rambursare. De la 30 decembrie 2023, statele trebuie să-ți asigure că, dacă creditul tău e transferat altei firme, ești
-    informat și te poți apăra față de ea la fel ca față de creditorul inițial.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să-ți asigure informare și protecție la împrumuturile pentru cumpărarea unei locuințe, pentru
+    contractele încheiate începând cu 21 martie 2016. Împrumutătorul trebuie să-ți ofere o fișă de informații standardizate
+    ca să poți compara ofertele și să alegi produsul care ți se potrivește. Ai garantată o perioadă de reflecție înainte de
+    încheierea contractului sau un drept de retragere după încheierea lui. Împrumutătorul trebuie să facă o evaluare amănunțită
+    și documentată ca să se asigure că poți rambursa împrumutul. Poți rambursa anticipat împrumutul pentru a reduce costul
+    total restant, dar statul îi poate acorda împrumutătorului dreptul la o compensație echitabilă pentru costurile legate
+    direct și exclusiv de rambursarea anticipată.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2014/17
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0017
-  summary: 357b59586731873d
+  summary: 3d8ed8f97af743d5
+- celex: 32014L0023
+  applies: false
+  reason: Directiva stabilește reguli pentru procedurile prin care autoritățile publice și entitățile din sectorul utilităților
+    atribuie firmelor contracte de concesiune, fără să acorde drepturi sau protecții directe cetățenilor.
+  checked: '2026-12-07'
+  summary: b1043eb006c22f22
+- celex: 32014L0024
+  applies: false
+  reason: Directiva reglementează procedurile administrative de achiziții publice dintre autoritățile naționale și firmele
+    ofertante, fără să acorde direct drepturi, informații sau protecții concrete cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: b9bba87d888190e0
+- celex: 32014L0025
+  applies: false
+  reason: Directiva reglementează modul în care entitățile din sectoarele apei, energiei, transporturilor și serviciilor poștale
+    atribuie contracte de achiziții publice, fără să acorde drepturi sau protecții directe oamenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 66a1741e08b7e11a
 - celex: 32014L0026
   applies: false
   reason: Directiva reglementează organismele de gestiune colectivă și relațiile lor cu autorii și artiștii pe care îi reprezintă,
