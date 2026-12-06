@@ -35,6 +35,11 @@
       </select>
     </label>
   </div>
+  <div class="reg-direct">
+    <label class="reg-check"><input type="checkbox" name="direct" value="1" aria-describedby="direct-note"> Doar actele care te privesc direct</label>
+    <p class="reg-direct-note" id="direct-note">Două modele verifică încadrarea automată a actelor care îți dau drepturi sau obligații ori schimbă produsele sau serviciile pe care le folosești, iar filtrul lasă deoparte actele neclasificate.</p>
+    <p class="reg-direct-link"><a href="{{ root }}metodologie/#te-privesc-direct">Cum clasificăm actele</a></p>
+  </div>
 </form>
 
 <div class="reg-result-top" data-result-top hidden>
@@ -46,8 +51,9 @@
 </div>
 
 <div class="reg-empty" data-empty hidden>
-  <p><strong data-empty-search>Niciun regulament nu corespunde căutării.</strong><strong data-empty-group hidden>Colecția aleasă nu are niciun regulament.</strong> <span data-empty-search>Am căutat în numele scurte, titlurile oficiale, numere și codurile CELEX.</span></p>
+  <p><strong data-empty-search>Niciun regulament nu corespunde căutării.</strong><strong data-empty-group hidden>Colecția aleasă nu are niciun regulament.</strong><strong data-empty-direct hidden>Niciun regulament care te privește direct nu corespunde filtrelor alese.</strong> <span data-empty-where>Am căutat în numele scurte, titlurile oficiale, numere și codurile CELEX.</span></p>
   <p class="reg-actions">
+    <button type="button" class="reg-button" data-undirect hidden>Scoate filtrul „Te privesc direct”</button>
     <button type="button" class="reg-button" data-all hidden>Caută în toate colecțiile</button>
     <button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button>
     <a href="{{ root }}registru/">Caută printre directive</a>
@@ -60,7 +66,7 @@
   <div class="ledger-head ledger-3" aria-hidden="true"><span>Regulament</span><span>Stadiul României</span><span>State cu procedură deschisă</span></div>
   <ul class="ledger ledger-3" role="list" aria-label="Regulamentele cu proceduri deschise, întâi cele cu o procedură împotriva României">
     {% for x in open_rows %}
-    <li class="ledger-row{% if x.ro_open %} is-ro{% endif %}" data-q="{{ x.search }}" data-celex="{{ x.celex }}">
+    <li class="ledger-row{% if x.ro_open %} is-ro{% endif %}" data-q="{{ x.search }}" data-celex="{{ x.celex }}"{% if x.direct %} data-direct="da"{% endif %}>
       {{ reg_name(x) }}
       <div class="ledger-ro">
         <span class="cell-label">Stadiul României</span>
@@ -86,7 +92,7 @@
   <div class="ledger-head ledger-3" aria-hidden="true"><span>Regulament</span><span>State cu măsuri notificate</span><span>Acte notificate de România</span></div>
   <ul class="ledger ledger-3" role="list" aria-label="Regulamentele cu măsuri naționale notificate, după numărul statelor">
     {% for x in measure_rows %}
-    <li class="ledger-row" data-q="{{ x.search }}" data-celex="{{ x.celex }}">
+    <li class="ledger-row" data-q="{{ x.search }}" data-celex="{{ x.celex }}"{% if x.direct %} data-direct="da"{% endif %}>
       {{ reg_name(x) }}
       <div class="ledger-ro">
         <span class="cell-label">State cu măsuri notificate</span>
@@ -108,7 +114,7 @@
   <div class="ledger-head ledger-3" aria-hidden="true"><span>Regulament</span><span>Următorul termen</span><span>Termene</span></div>
   <ul class="ledger ledger-3" role="list" aria-label="Regulamentele cu termene în EUR-Lex, după următorul termen">
     {% for x in deadline_rows %}
-    <li class="ledger-row" data-q="{{ x.search }}" data-celex="{{ x.celex }}">
+    <li class="ledger-row" data-q="{{ x.search }}" data-celex="{{ x.celex }}"{% if x.direct %} data-direct="da"{% endif %}>
       {{ reg_name(x) }}
       <div class="ledger-deadline">
         <span class="cell-label">Următorul termen</span>

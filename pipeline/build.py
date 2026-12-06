@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import amprenta, indexare, markdown, open_data, personal, romania, texts
+from . import amprenta, cetateni, indexare, markdown, open_data, personal, romania, texts
 from .themis import PUBLIC_CASE, PUBLIC_STATE_OPEN
 from .cellar import window
 from .countries import BY_CODE
@@ -1589,9 +1589,15 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
+def direct_acts() -> set[str]:
+    """Actele încadrate „te privesc direct” cu acordul recenzenților (content/cetateni.yaml, filtrul D-015)."""
+    return {c for c, yes in cetateni.load().items() if yes}
+
+
 def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list[dict]:
     """Câte un rând pe directivă, pentru tabelul cu toate directivele, după termen, de la cel mai vechi."""
     rows = []
+    direct = direct_acts()
     for r in reports:
         d = r.directive
         by_code = {s.country: s for s in r.statuses}
@@ -1624,6 +1630,7 @@ def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list
             "area_names": [areas.get(a, a) for a in d.areas],
             "tracked_reason": d.tracked_reason,
             "compare": compare_with_majority(r),
+            "direct": d.celex in direct,
             "acronym": d.acronym.text if d.acronym else None,
             # Acronimul și forma lui lipită („NIS 2” și „NIS2”), ca oricare să găsească directiva.
             "search": _fold(" ".join([d.short_name_ro, d.number, official_number(d), d.celex, d.title_ro, *(areas.get(a, "") for a in d.areas),
@@ -2852,6 +2859,10 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "stages": [(st, STAGE_LABEL_RO[st], glossary.stages[st]) for st in WAFFLE_ORDER],
         "labels": {st.value: label for st, label in STAGE_LABEL_RO.items()},
         "kinds_ro": list(CASE_KIND_RO.values()),
+        # Filtrul „Te privesc direct” (D-015): câte acte de pe site au încadrarea „da”, aprobată de recenzenți.
+        "n_direct_dir": len(direct_acts() & {r.directive.celex for r in reports}),
+        # Numai regulamentele din cele trei liste ale paginii (ca `listed`), pe care filtrul le poate arăta.
+        "n_direct_reg": len(direct_acts() & {g.regulation.celex for g in regulations or () if _listed(g)}),
         "n_human": summaries["human"],
         "n_auto": summaries["auto"],
         "n_none": sum(r.directive.summary is None for r in reports),
@@ -3291,7 +3302,15 @@ def regulation_context(report: RegulationReport, areas: dict[str, str]) -> dict:
     }
 
 
+def _listed(r: RegulationReport) -> bool:
+    """Regulamentul are rând în una dintre cele trei liste ale paginii Regulamente (nu numai în nota „închise")."""
+    return (any(c.active for s in r.statuses for c in s.cases)
+            or "measures" in r.regulation.tracked or "deadline" in r.regulation.tracked)
+
+
 def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
+    direct = direct_acts()
+
     def row(r: RegulationReport) -> dict:
         g = r.regulation
         ro = next(s for s in r.statuses if s.country == "RO")
@@ -3305,6 +3324,7 @@ def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
             "n_measures": sum(bool(s.measures) for s in r.statuses),
             "n_deadlines": len(g.deadlines), "next": min(future) if future else None,
             "last": max((t.date for t in g.deadlines), default=None), "tracked": g.tracked,
+            "direct": g.celex in direct,
             # Ce caută filtrul paginii: numele, numărul, CELEX și titlul oficial, fără diacritice (ca în Registru).
             "search": _fold(" ".join([g.short_name_ro, g.number, g.celex, g.title_ro, REG_KIND_SHORT[g.kind]])),
         }
@@ -3317,7 +3337,7 @@ def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
         "deadline_rows": sorted((x for x in rows if "deadline" in x["tracked"]), key=lambda x: (x["next"] or date.max, x["number"])),
         "total": len(rows),
         # Numitorul căutării: regulamentele din cele trei liste (unul numai în nota „închise între timp” nu este în ele).
-        "listed": len({x["celex"] for x in rows if x["n_open"] or "measures" in x["tracked"] or "deadline" in x["tracked"]}),
+        "listed": len({r.regulation.celex for r in regulations if _listed(r)}),
     }
 
 

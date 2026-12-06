@@ -20,6 +20,12 @@
   var noteRo = empty.querySelector(".no-results-ro");
   var allBtn = empty.querySelector("[data-all]");
   var more = form.querySelector(".reg-more");
+  // „Doar actele care te privesc direct” (D-015): rândurile cu data-direct="da", clasificate cu acordul recenzenților.
+  var direct = form.elements.direct;
+  var undirect = empty.querySelector("[data-undirect]");
+  var emptyPlain = empty.querySelector("[data-empty-plain]");
+  var emptyDirect = empty.querySelector("[data-empty-direct]");
+  var emptySearch = empty.querySelector("[data-empty-search]");
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice (ș, ş și s se potrivesc toate).
   function fold(s) {
@@ -38,24 +44,28 @@
     } else if (v.termen && d.year !== v.termen) return false;
     if (v.domeniu && (" " + d.areas + " ").indexOf(" " + v.domeniu + " ") < 0) return false;
     if (v.fata && d.fata !== v.fata) return false;
+    if (v.direct && d.direct !== "da") return false;
     return true;
   }
 
   function values() {
     var v = {};
     fields.forEach(function (f) { v[f] = form.elements[f].value.trim(); });
+    v.direct = direct.checked;
     return v;
   }
 
-  // Filtrele active, în cuvinte: „Stadiul României: Aviz motivat (12) · Termen: În 2025”.
+  // Filtrele active, în cuvinte: „Stadiul României: Aviz motivat · Termen: În 2025 · Te privesc direct”.
   function describe(v) {
     var parts = [];
     if (v.q) parts.push("Căutare: „" + v.q + "”");
     Object.keys(labels).forEach(function (f) {
       if (!v[f] || v[f] === ALL) return;
       var el = form.elements[f];
-      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text);
+      // Fără numărul din opțiune: numărul curent se citește o singură dată, în rezumatul de deasupra.
+      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
     });
+    if (v.direct) parts.push("Te privesc direct");
     return parts.join(" · ");
   }
 
@@ -74,11 +84,17 @@
     // Fără nicio potrivire sub un filtru pe România, oferă aceeași căutare pe toate directivele.
     var roFiltered = !!v.ro && v.ro !== ALL;
     noteRo.hidden = allBtn.hidden = !roFiltered;
+    emptyPlain.hidden = v.direct;
+    emptyDirect.hidden = !v.direct;
+    // Unde am căutat se spune numai când s-a căutat ceva (ca pe Regulamente).
+    emptySearch.hidden = !v.q;
+    undirect.hidden = !v.direct;
     if (updateUrl) {
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată și ca butonul Înapoi
       // să o refacă la întoarcerea din fișă. Vederea implicită nu are parametri; "ro=toate" se scrie explicit.
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f] && (v[f] !== defaults[f] || v[f] === ALL)) p.set(f, v[f]); });
+      if (v.direct) p.set("direct", "1");
       var qs = p.toString();
       // Fișa deschisă din această intrare rămâne: dacă rândul ei se vede încă, revenirea prin istoric îl găsește.
       var keep = opened();
@@ -107,6 +123,7 @@
       }
       el.value = val;
     });
+    direct.checked = params.get("direct") === "1";
     // Un filtru din „Mai multe filtre” ales în adresă rămâne la vedere.
     if (more && (form.elements.domeniu.value || form.elements.fata.value)) more.open = true;
   }
@@ -117,11 +134,13 @@
     timer = setTimeout(function () { apply(true); }, 120);
   });
   form.addEventListener("change", function (e) {
-    if (e.target.tagName === "SELECT") apply(true);
+    if (e.target.tagName === "SELECT" || e.target === direct) apply(true);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
   empty.querySelector("[data-reset]").addEventListener("click", clear);
+  // Scoate numai filtrul nou; căutarea și celelalte filtre rămân.
+  undirect.addEventListener("click", function () { direct.checked = false; apply(true); direct.focus(); });
   allBtn.addEventListener("click", function () { form.elements.ro.value = ALL; apply(true); form.elements.ro.focus(); });
   // Revenit din fișa unei directive, prin „Înapoi la registru” (fragmentul „#inapoi”, pus de js.js) sau prin butonul
   // Înapoi al browserului: focusul trece pe legătura rândului de unde a plecat cititorul, dacă rândul se vede, ca

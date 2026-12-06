@@ -446,7 +446,7 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .as-of a { color: var(--accent); font-weight: 690; }
 .code, .ledger-row time, .eu-number { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.reg-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: .4rem .7rem; border: 1px solid var(--strong-rule); border-radius: 0; background: var(--paper); color: var(--ink); font: 680 .84rem/1.3 var(--sans); cursor: pointer; }
+.reg-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--strong-rule); border-radius: 0; background: var(--paper); color: var(--ink); font: 680 .84rem/1.3 var(--sans); cursor: pointer; }
 .reg-button:hover { background: var(--wash); }
 .reg-button[hidden] { display: none; }
 
@@ -475,8 +475,26 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .reg-scope { margin: 0 0 .85rem; max-width: 68ch; color: var(--muted); font-size: .86rem; }
 .reg-scope a, .reg-empty a, .reg-aside a { color: var(--accent); font-weight: 690; }
 .reg-filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem .8rem; padding-top: .8rem; }
+/* D-015: „Doar actele care te privesc direct”, casetă nativă sub rândul principal, despărțită printr-un filet. */
+.reg-direct { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--rule); }
+.reg-filters label.reg-check { display: flex; align-items: center; gap: .55rem; width: max-content; max-width: 100%; min-height: 44px; font-size: .92rem; font-weight: 690; cursor: pointer; }
+.reg-check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+/* Conturul trece pe etichetă numai unde browserul știe :has(); altfel rămâne pe casetă. */
+@supports selector(:has(*)) {
+  .reg-check input:focus-visible { outline: none; }
+  .reg-check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+.reg-direct-note { margin: .1rem 0 0; max-width: 68ch; color: var(--muted); font-size: .84rem; }
+.reg-direct-note { margin-bottom: 0; }
+.reg-direct-link { margin: 0; }
+.reg-direct-link a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: .84rem; color: var(--accent); font-weight: 690; text-decoration: underline; }
+/* Bifată, eticheta iese din panoul --wash pe fondul --paper (D-015, varianta A). */
+.reg-filters label.reg-check:has(input:checked) { background: var(--paper); padding-inline: .5rem .7rem; margin-inline-start: -.5rem; }
 .reg-more { margin-top: .65rem; }
-.reg-more > summary { display: flex; align-items: center; min-height: 36px; width: max-content; cursor: pointer; font-size: .84rem; font-weight: 680; color: var(--accent); }
+.reg-more > summary::-webkit-details-marker { display: none; }
+.reg-more > summary::before { content: "▸"; font-size: .8em; }
+.reg-more[open] > summary::before { content: "▾"; }
+.reg-more > summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; width: max-content; cursor: pointer; font-size: .84rem; font-weight: 680; color: var(--accent); }
 .reg-result-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; margin-bottom: .65rem; }
 .reg-result-top p { margin: 0; }
 .reg-result-top > div, .reg-result-top > p { min-width: 0; }
@@ -486,6 +504,7 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .reg-empty p { margin: 0 0 .55rem; max-width: 68ch; }
 .reg-empty strong { color: var(--ink); }
 .reg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .95rem; }
+.reg-actions a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .ledger-head, .ledger-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(9.2rem, .93fr) minmax(6.6rem, .6fr) minmax(4.5rem, .44fr); gap: .6rem 1.25rem; align-items: baseline; padding: .8rem .2rem; border-bottom: 1px solid var(--rule); }
 .ledger-head { margin-top: .4rem; padding-block: .4rem; border-bottom: 0; color: var(--muted); font-size: .76rem; font-weight: 710; }

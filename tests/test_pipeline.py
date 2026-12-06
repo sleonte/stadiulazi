@@ -1684,7 +1684,7 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
     # au un rând de sursă (celelalte descriu site-ul însuși).
     anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
-    assert len(anchors) == 14 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
+    assert len(anchors) == 15 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
         section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> <span data-volatil>\((preluat|verificat) la \d\d\.\d\d\.\d{4}\)</span>', section), a
@@ -3034,6 +3034,46 @@ def test_write_regulations_counts_and_guards_the_count(raw, tmp_path, monkeypatc
         (tmp_path / "regulations" / f"3202{n % 10}R{n:04d}.json").write_text("{}")
     with pytest.raises(ValueError, match="datele Cellar par incomplete"):
         run.write_regulations(reports)
+
+
+def test_methodology_counts_only_the_listed_acts_classified_yes(raw, statuses, monkeypatch):
+    """Filtrul „Te privesc direct” (D-015): metodologia numără numai actele cu rând pe Registru sau în cele trei
+    liste ale paginii Regulamente, încadrate „da”; un „nu” și un CELEX care nu e pe site nu intră."""
+    from pipeline import cetateni, run
+    report, _ = _sanctions_report(raw, statuses)
+    brief = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+    regs = run.regulation_reports(_reg_bulk(raw, {"32019R0317": brief, "32023R1114": brief}), DAY, {})
+    listed = [r.regulation.celex for r in regs if build._listed(r)]
+    assert len(listed) >= 2
+    monkeypatch.setattr(cetateni, "load", lambda path=None: {
+        report.directive.celex: True, listed[0]: True, listed[1]: False, "32099R0001": True, "32099L0001": True})
+    glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
+    ctx = build.methodology_context([report], glossary, None, regs)
+    assert (ctx["n_direct_dir"], ctx["n_direct_reg"]) == (1, 1)
+    html = build._env().get_template("metodologie.html").render(root="../", **ctx)
+    section = html.split('<h2 id="te-privesc-direct" tabindex="-1">', 1)[1].split("</section>", 1)[0]
+    assert "Azi sunt încadrate astfel 1 directivă și 1 regulament." in section
+    # Fără nicio încadrare, nimic nu intră în filtru.
+    monkeypatch.setattr(cetateni, "load", lambda path=None: {})
+    ctx = build.methodology_context([report], glossary, None, regs)
+    assert (ctx["n_direct_dir"], ctx["n_direct_reg"]) == (0, 0)
+
+
+def test_register_page_carries_the_direct_filter(raw, statuses, monkeypatch):
+    """Elementele pe care static/filter.js le caută pentru filtrul „Te privesc direct”: fără unul dintre ele,
+    scriptul se oprește înainte să arate formularul."""
+    from pipeline import cetateni
+    report, _ = _sanctions_report(raw, statuses)
+    monkeypatch.setattr(cetateni, "load", lambda path=None: {report.directive.celex: True})
+    rows = build.register_rows([report], {})
+    assert [r["direct"] for r in rows] == [True]
+    html = (CONTENT.parent / "templates" / "registru.html").read_text()
+    for marker in ('name="direct"', "data-undirect", "data-empty-plain", "data-empty-direct", "data-empty-search",
+                   'data-direct="da"', 'href="{{ root }}metodologie/#te-privesc-direct"'):
+        assert marker in html, marker
+    js = (CONTENT.parent / "static" / "filter.js").read_text()
+    for selector in ("[data-undirect]", "[data-empty-plain]", "[data-empty-direct]", "[data-empty-search]"):
+        assert selector in js, selector
 
 
 def _undated_raw(raw):

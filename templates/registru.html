@@ -37,6 +37,11 @@
       </select>
     </label>
   </div>
+  <div class="reg-direct">
+    <label class="reg-check"><input type="checkbox" name="direct" value="1" aria-describedby="direct-note"> Doar actele care te privesc direct</label>
+    <p class="reg-direct-note" id="direct-note">Două modele verifică încadrarea automată a actelor care îți dau drepturi sau obligații ori schimbă produsele sau serviciile pe care le folosești, iar filtrul lasă deoparte actele neclasificate.</p>
+    <p class="reg-direct-link"><a href="{{ root }}metodologie/#te-privesc-direct">Cum clasificăm actele</a></p>
+  </div>
   <details class="reg-more">
     <summary>Mai multe filtre</summary>
     <div class="reg-filter-row">
@@ -67,10 +72,11 @@
 </div>
 
 <div class="reg-empty" data-empty hidden>
-  <p><strong>Nicio directivă nu corespunde căutării.</strong> Am căutat în numele scurte, titlurile oficiale, numere, codurile CELEX și domenii.</p>
+  <p><strong data-empty-plain>Nicio directivă nu corespunde căutării.</strong><strong data-empty-direct hidden>Nicio directivă care te privește direct nu corespunde filtrelor alese.</strong> <span data-empty-search>Am căutat în numele scurte, titlurile oficiale, numere, codurile CELEX și domenii.</span></p>
   <p class="no-results-ro" hidden>Lista arată doar directivele cu stadiul ales pentru România.</p>
   <p class="reg-actions">
-    <button type="button" class="reg-button" data-all hidden>Caută în toate directivele, orice stadiu al României</button>
+    <button type="button" class="reg-button" data-undirect hidden>Scoate filtrul „Te privesc direct”</button>
+    <button type="button" class="reg-button" data-all hidden>Afișează orice stadiu al României</button>
     <button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button>
     {% if regs %}<a href="{{ root }}regulamente/">Caută printre regulamente</a>{% endif %}
   </p>
@@ -79,7 +85,7 @@
 <div class="ledger-head" aria-hidden="true"><span>Directivă</span><span>Stadiul României</span><span>Termen de transpunere</span><span>State cu procedură deschisă</span></div>
 <ul class="ledger register" role="list" aria-label="Directivele urmărite, după termen, de la cel mai vechi{% if n_undated %}; întâi cele fără termen principal{% endif %}">
   {% for r in rows %}
-  <li class="ledger-row" data-celex="{{ r.celex }}" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}">
+  <li class="ledger-row" data-celex="{{ r.celex }}" data-q="{{ r.search }}" data-ro="{{ r.ro.stage.value }}" data-year="{{ r.year or '' }}" data-due="{{ r.due }}" data-areas="{{ r.areas | join(' ') }}" data-fata="{{ r.compare }}"{% if r.direct %} data-direct="da"{% endif %}>
     <div class="ledger-name">
       <a href="{{ root }}directiva/{{ r.celex }}/" title="{{ r.title }}"{% if r.english %} lang="en"{% endif %}>{{ r.name }}</a>
       <small><span class="code">{{ r.official }}</span>{% if r.acronym %} ({{ r.acronym }}){% endif %}{% if r.area_names %} · {{ r.area_names[0] }}{% endif %}</small>
