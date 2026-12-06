@@ -3251,13 +3251,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3237
 - celex: 32025L0001
   basis: sinteza
-  text: Creează un cadru comun în UE pentru redresarea și rezoluția companiilor de asigurare și reasigurare, ca
-    să protejeze deținătorii de polițe și stabilitatea financiară și să limiteze sprijinul din bani publici. Unele
-    companii trebuie să pregătească din timp planuri de redresare, iar fiecare stat desemnează o autoritate de rezoluție
-    care poate, de exemplu, vinde afacerea sau crea o întreprindere-punte. Pierderile sunt suportate mai întâi de
-    acționari, apoi de creditori, iar niciun acționar, creditor sau deținător de poliță nu trebuie să ajungă într-o
-    situație mai rea decât într-o insolvență.
-  checked: '2026-11-01'
+  text: Stabilește un cadru comun în UE pentru redresarea și rezoluția societăților de asigurare și de reasigurare, pe care
+    statele îl vor aplica de la 30 ianuarie 2027 pentru a proteja deținătorii de polițe și stabilitatea financiară. Cere fiecărui
+    stat ca societățile selectate pe criterii predefinite să elaboreze planuri preventive de redresare și ca autoritatea de
+    rezoluție desemnată să pregătească planuri de rezoluție pentru firmele selectate de ea pe criterii predefinite. Permite
+    aplicarea rezoluției numai când societatea este în dificultate sau riscă să intre în dificultate, nicio acțiune privată
+    sau de supraveghere nu o poate împiedica și rezoluția este necesară în interesul public. Cere statelor să se asigure că
+    pierderile sunt suportate mai întâi de acționari și apoi de creditori, fără ca vreun acționar, creditor sau deținător
+    de poliță să ajungă mai dezavantajat decât în insolvență. Nu se aplică întreprinderilor de asigurare și de reasigurare
+    deja exceptate ca întreprinderi mici în temeiul Directivei Solvabilitate II.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/1
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0001
@@ -3298,41 +3304,61 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0050
 - celex: 32025L0145
   basis: text
-  text: 'Modifică anexele Directivei de punere în aplicare 2014/98/UE în privința unor organisme dăunătoare reglementate
-    care nu sunt de carantină pentru Uniune: Tobacco ringspot virus, Tomato ringspot virus, Pucciniastrum minimum
-    și Fig mosaic agent. Corectează, de asemenea, măsurile din aceeași directivă privind Candidatus Phytoplasma
-    prunorum.'
-  checked: '2026-11-01'
+  text: Modifică regulile Uniunii pentru materialul de înmulțire și plantare fructifer destinat producției de fructe, prin
+    adăugarea a trei organisme dăunătoare reglementate care nu sunt de carantină pentru anumite genuri de plante. Cere statelor
+    membre să aplice măsuri specifice de inspecție, testare și prevenire împotriva virusurilor Tobacco ringspot virus și Tomato
+    ringspot virus, pentru ca plantele din categoriile vizate să fie lipsite de aceste virusuri. Elimină de pe listă organismul
+    dăunător Fig mosaic agent, deoarece nu mai îndeplinește condițiile pentru a fi inclus în această categorie. Corectează
+    totodată o eroare din normele existente, eliminând o măsură împotriva altor două organisme dăunătoare care fusese inclusă
+    din greșeală la măsurile pentru Candidatus Phytoplasma prunorum din categoria CAC.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/145
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0145
 - celex: 32025L0149
   basis: text
-  text: Modifică anexele la Directiva 2008/68/CE, pentru a ține seama de progresul științific și tehnic. Anexele
-    trimit la ADR, RID și ADN astfel cum se aplică începând de la 1 ianuarie 2025, iar termenii de parte contractantă
-    sau stat contractant sunt înlocuiți, după caz, cu cel de stat membru.
-  checked: '2026-11-01'
+  text: Modifică anexele Directivei 2008/68/CE privind transportul interior de mărfuri periculoase, pentru a face trimitere
+    la regulile actualizate din acordurile internaționale privind transportul pe cale rutieră, feroviară și pe căile navigabile
+    interioare. Ultimele versiuni modificate ale acestor acorduri se aplică de la 1 ianuarie 2025, cu o perioadă de tranziție
+    care a durat până la 30 iunie 2025.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/149
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0149
 - celex: 32025L0290
   basis: text
-  text: Modifică Directiva 2009/43/CE, înlocuindu-i anexa cu o listă actualizată a produselor din domeniul apărării.
-    Noua listă urmează versiunea actualizată a Listei comune a Uniunii Europene cuprinzând produsele militare, din
-    19 februarie 2024.
-  checked: '2026-11-01'
+  text: Actualizează lista produselor din domeniul apărării din Directiva 2009/43/CE privind transferul acestora, pentru a
+    corespunde Listei comune a Uniunii Europene cuprinzând produsele militare din 19 februarie 2024. Statele membre aplică
+    noua listă începând cu 5 iunie 2025, aceasta incluzând categorii precum arme, muniții, vehicule blindate, nave de război,
+    aeronave militare fără pilot și software militar. Lista prevede și excluderi specifice, de exemplu armele de foc dezactivate,
+    vehiculele civile concepute sau modificate pentru transportul de bani sau valori și tehnologia din domeniul public sau
+    pentru cercetări științifice fundamentale.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/290
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0290
 - celex: 32025L0425
   basis: text
-  text: Modifică Directiva 2006/112/CE privind TVA, introducând un certificat electronic care confirmă că o livrare
-    de bunuri sau o prestare de servicii îndeplinește condițiile pentru scutirea de TVA prevăzută la articolul 151.
-    Certificatul este eliberat de cel care beneficiază de scutire și semnat electronic de acesta, de regulă împreună
-    cu statul gazdă, iar Comisia gestionează sistemul informatic central în care sunt stocate certificatele. Dacă
-    bunurile sau serviciile nu respectă condițiile de scutire sau nu sunt folosite cum s-a prevăzut, cel care a
-    eliberat și semnat certificatul se angajează să plătească TVA.
-  checked: '2026-11-01'
+  text: Cere statelor membre să folosească un certificat electronic, în locul celui pe hârtie, pentru a confirma că anumite
+    livrări de bunuri sau prestări de servicii îndeplinesc condițiile de scutire de TVA. Obligația nu se aplică operațiunilor
+    scutite prin rambursare în care TVA este datorată în statul membru gazdă, deși statele pot alege să ceară certificatul
+    electronic și pentru acestea. Pentru operațiunile efectuate până la 30 iunie 2032, statele vor putea folosi în continuare
+    certificatul pe hârtie sau, când TVA este datorată în statul gazdă, propriile sisteme electronice ori alte variante pe
+    hârtie. Dacă bunurile sau serviciile nu îndeplinesc condițiile de scutire ori nu sunt folosite cum era prevăzut, cere
+    ca beneficiarul care a emis și semnat certificatul să se angajeze să plătească TVA statului unde este datorată.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/425
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0425
@@ -3362,98 +3388,145 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0794
 - celex: 32025L0811
   basis: text
-  text: Este o directivă delegată a Comisiei care modifică anexa I la Directiva 2002/59, adică informațiile care
-    trebuie notificate sistemelor de raportare a navelor. Rubrica de informații diverse cuprinde acum caracteristicile
-    și cantitatea estimată de combustibil pentru propulsie, la navele cu tonaj brut de peste 1 000 de tone, starea
-    de navigație și certificatele de asigurare și de răspundere civilă păstrate la bordul navei.
-  checked: '2026-11-01'
+  text: Modifică regulile europene de monitorizare a traficului maritim și cere statelor membre să includă certificatele de
+    asigurare printre informațiile raportate de navele care intră într-o zonă cu sistem de raportare obligatorie. Schimbarea
+    vizează și navele care, indiferent de pavilion, navighează în tranzit de-a lungul coastelor statelor membre, fără să intre
+    într-un port al acestora. Noile informații includ certificatele de asigurare pentru creanțe maritime, eliberate de furnizor
+    și păstrate la bord, precum și certificatele de răspundere civilă pentru poluarea cu hidrocarburi, inclusiv de consum,
+    și îndepărtarea epavelor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/811
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0811
 - celex: 32025L0872
   basis: text
-  text: Modifică Directiva 2011/16/UE privind cooperarea administrativă în domeniul fiscal. Entitatea care depune
-    declarația privind impozitul suplimentar pentru un grup de întreprinderi multinaționale, prevăzută de Directiva
-    (UE) 2022/2523, trebuie să folosească un model standard, iar autoritatea care o primește transmite automat anumite
-    secțiuni din ea statelor membre în care se află entități ale grupului sau care au drepturi de impozitare. Se
-    completează și informațiile despre conturile financiare pe care autoritățile fiscale le schimbă automat, de
-    exemplu tipul contului și dacă titularul a dat o declarație pe propria răspundere.
-  checked: '2026-11-01'
+  text: Modifică regulile europene de cooperare fiscală și cere statelor membre să impună entității constitutive care depune
+    declarația privind impozitul suplimentar din cadrul unui grup de întreprinderi multinaționale să folosească un model standard.
+    Obligă autoritățile fiscale ale statelor membre care primesc o astfel de declarație, depusă central de societatea-mamă
+    finală sau de o entitate desemnată, să transmită automat părțile relevante celorlalte state membre vizate. Totuși, statele
+    care aplică doar un impozit suplimentar național calificat nu ar trebui să trimită nicio informație privind această declarație
+    prin schimbul automat. Extinde schimbul automat obligatoriu de informații privind conturile financiare cu date suplimentare,
+    de exemplu dacă a fost furnizată o declarație pe propria răspundere valabilă pentru fiecare titular de cont, pentru perioadele
+    impozabile începând cu 1 ianuarie 2026. Directiva nu se aplică procedurilor naționale de audit fiscal și nu împiedică
+    administrațiile fiscale să solicite ulterior informații justificative pentru verificarea respectării normelor privind
+    impozitul minim global, în temeiul dreptului intern.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/872
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0872
 - celex: 32025L1079
   basis: text
-  text: Este o directivă de punere în aplicare a Comisiei care modifică Directivele 2003/90/CE și 2003/91/CE în
-    ceea ce privește protocoalele de examinare a anumitor soiuri de specii de plante agricole și de specii de legume.
-    Anexele I și II ale celor două directive se înlocuiesc cu textul din anexa noii directive.
-  checked: '2026-11-01'
+  text: Actualizează protocoalele de examinare pentru anumite soiuri de plante agricole și de legume incluse de statele membre
+    în cataloagele lor naționale. Statele membre aplică de la 1 ianuarie 2026 noile reguli, care reflectă protocoale suplimentare
+    și actualizate ale Oficiului Comunitar pentru Soiuri de Plante, de exemplu pentru rapiță, sparanghel, ardei iute sau salată
+    verde. Pentru examinările oficiale ale soiurilor începute înainte de 1 ianuarie 2026, dar nefinalizate până la acea dată,
+    se aplică în continuare regulile anterioare.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1079
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1079
 - celex: 32025L1223
   basis: text
-  text: Modifică Directiva 2005/36/CE în ceea ce privește cerințele minime de formare pentru profesia de medic veterinar.
-    Formarea trebuie să garanteze cunoștințe și competențe pentru prevenirea, diagnosticarea și tratamentul bolilor
-    animalelor, despre bunăstarea animalelor și despre folosirea responsabilă a medicamentelor de uz veterinar.
-    Cerințele cuprind și cunoștințe despre conceptul „O singură sănătate” și despre tehnologiile digitale.
-  checked: '2026-11-01'
+  text: Actualizează cerințele minime de formare pentru profesia de medic veterinar din Directiva 2005/36/CE privind recunoașterea
+    calificărilor profesionale, pentru a le adapta la progresele științifice și tehnice general recunoscute. Cere statelor
+    membre ca formarea de medic veterinar să garanteze cunoștințe și competențe care includ, de exemplu, prevenirea și tratamentul
+    bolilor animalelor, biosecuritatea, conceptul „O singură sănătate” și tehnologiile digitale. Stabilește lista minimă de
+    materii pentru programul de studii veterinare, cu posibilitatea ca una sau mai multe dintre ele să fie predate în cadrul
+    celorlalte discipline sau în legătură cu acestea. Permite ca instruirea practică să fie un stagiu cu program integral,
+    sub controlul direct al autorității sau al organismului competent și de cel mult șase luni din cei cinci ani de studiu.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1223
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1223
 - celex: 32025L1237
   basis: text
-  text: Modifică Directiva 92/43/CEE a Consiliului în ceea ce privește statutul de protecție a lupului (Canis lupus).
-    Rubrica pentru lup este eliminată din anexa IV a directivei, iar în anexa V rubrica sa este înlocuită cu textul
-    „Canis lupus”.
-  checked: '2026-11-01'
+  text: Modifică regulile Uniunii privind conservarea habitatelor naturale și a speciilor sălbatice, reflectând decizia din
+    cadrul Convenției de la Berna de a muta lupul din categoria speciilor strict protejate în cea a speciilor protejate. Statele
+    membre pot însă să mențină protecția lupului la nivelul speciilor strict protejate sau să introducă măsuri mai stricte,
+    atât timp cât acestea sunt compatibile cu tratatele Uniunii.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1237
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1237
 - celex: 32025L1539
   basis: text
-  text: Modifică normele privind TVA din Directiva 2006/112/CE pentru vânzările la distanță de bunuri importate
-    din teritorii terțe sau țări terțe. Pentru vânzările care ar fi eligibile pentru regimul special de TVA, furnizorul
-    sau persoana impozabilă considerată furnizor devine persoana obligată la plata TVA la import. Dacă este stabilit
-    într-o țară terță fără un acord de asistență reciprocă, furnizorul trebuie, cu o excepție pentru unele importuri
-    scutite, să numească un reprezentant fiscal, iar statele pot permite clientului să plătească TVA dacă persoanele
-    obligate nu o fac.
-  checked: '2026-11-01'
+  text: Stabilește că statele vor aplica de la 1 iulie 2028 regula ca furnizorii sau persoanele impozabile considerate furnizori
+    să plătească TVA la import pentru vânzările la distanță de bunuri importate eligibile pentru ghișeul unic de import. Cere
+    ca aceștia, dacă sunt stabiliți într-o țară terță cu care nici Uniunea, nici statul membru de import nu a încheiat un
+    acord privind asistența reciprocă cu domeniu de aplicare similar Directivei 2010/24/UE și Regulamentului (UE) nr. 904/2010,
+    să numească un reprezentant fiscal pentru plata TVA. Obligația de a numi un reprezentant fiscal nu se aplică atunci când
+    importul este scutit de TVA la import prin utilizarea regimului ghișeului unic de import. În cazul acestor vânzări la
+    distanță pentru care furnizorul, persoana impozabilă considerată furnizor sau reprezentantul fiscal datorează TVA la import,
+    statele membre pot prevedea ca o altă persoană decât clientul și persoana obligată la plata TVA să răspundă în solidar.
+    Dacă persoanele obligate la plata TVA la import nu își îndeplinesc obligațiile fiscale, statele membre pot permite clientului,
+    în condițiile și procedurile stabilite de ele, să plătească TVA la import.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1539
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1539
 - celex: 32025L1788
   basis: sinteza
-  text: Stabilește regulile prin care cetățenii UE care locuiesc într-un alt stat membru decât cel al cărui cetățean sunt
-    pot vota și candida acolo la alegerile europene, în aceleași condiții ca cetățenii acelui stat. Directiva înlocuiește
-    Directiva 93/109/CE începând cu 30 septembrie 2027. Cei care și-au pierdut aceste drepturi în țara de origine, printr-o
-    hotărâre judecătorească individuală sau printr-o decizie administrativă care poate fi atacată în instanță, nu le pot exercita
-    nici în statul în care locuiesc. Statele trebuie să se asigure că nimeni nu votează sau candidează în mai multe state
-    la aceleași alegeri, iar votul anticipat, prin poștă, electronic sau prin internet, când există pentru propriii cetățeni,
-    trebuie oferit și acestor alegători. Un stat în care acești cetățeni sunt peste 20% din populația cu vârstă de vot poate
-    cere, cu respectarea dreptului UE, o perioadă minimă de ședere de până la cinci ani pentru vot și de 10 ani pentru candidatură.
-  checked: '2026-12-04'
+  text: Va înlocui Directiva 93/109/CE începând cu 30 septembrie 2027 și stabilește cum pot vota și candida la alegerile pentru
+    Parlamentul European cetățenii UE fără cetățenia statului membru de reședință, în aceleași condiții ca cetățenii acestuia.
+    Obligă statele membre care oferă propriilor cetățeni vot anticipat, prin poștă, electronic sau prin internet să îl ofere
+    în condiții similare și acestor cetățeni ai UE. Dacă acești cetățeni depășesc 20% din populația cu vârstă de vot, statul
+    membru poate impune, conform dreptului UE, o ședere minimă de până la cinci ani pentru vot și de 10 ani pentru a candida.
+    Nu pot exercita în statul membru gazdă dreptul de vot sau de a candida cei privați de el în statul membru de origine printr-o
+    hotărâre judecătorească individuală sau o decizie administrativă atacabilă în instanță. Cere statelor membre să facă schimb
+    de informații relevante și să se asigure că nimeni nu votează sau nu candidează în mai mult de un stat membru la aceleași
+    alegeri.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/1788
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L1788
 - celex: 32025L1801
   basis: text
-  text: Este o directivă delegată a Comisiei care adaptează la progresul științific și tehnic anexele I și II la
-    Directiva (UE) 2022/1999, privind procedurile unitare de control în transportul rutier de mărfuri periculoase.
-    Cele două anexe sunt înlocuite cu un text nou.
-  checked: '2026-11-01'
+  text: Actualizează regulile privind fișa de control în trafic și lista încălcărilor din transportul rutier de mărfuri periculoase,
+    pe care statele le aplică de la 24 iunie 2026. Împarte încălcările în trei categorii, de la risc ridicat, care în trafic
+    duce de obicei la măsuri imediate, de exemplu imobilizarea vehiculului, la risc scăzut, unde nu sunt necesare măsuri pe
+    loc. Lista încălcărilor are rol orientativ și nu este completă, cele nemenționate fiind încadrate după descrierea categoriilor
+    de risc. Autoritatea sau inspectorul poate ridica ori coborî categoria de risc a unei încălcări, în funcție de circumstanțele
+    concrete.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1801
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1801
 - celex: 32025L1802
   basis: text
-  text: Este o directivă delegată a Comisiei care modifică anexa III a Directivei 2011/65/UE, în ceea ce privește
-    o derogare pentru plumbul din aliajele de lipit cu temperatură de topire înaltă. Modificarea concretă se află
-    în anexa noii directive.
-  checked: '2026-11-01'
+  text: Reînnoiește până la 30 iunie 2027 derogarea de la restricția privind plumbul în echipamentele electrice și electronice
+    pentru aliajele de lipit cu temperatură de topire înaltă, cu cel puțin 85 % plumb din greutate. Împarte derogarea în șapte
+    subcategorii specifice supuse unor condiții tehnice, de exemplu pentru fixarea cipurilor, etanșări ermetice sau anumite
+    lămpi, fiecare urmând să expire la 31 decembrie 2027. Atât derogarea generală, cât și cele șapte subcategorii se aplică
+    tuturor categoriilor de echipamente electrice și electronice vizate de directivă, cu excepția aplicațiilor de la punctul
+    24 din anexa III la Directiva 2011/65/UE.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/1802
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1802
@@ -3470,204 +3543,304 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1892
 - celex: 32025L2062
   basis: text
-  text: Modifică anexa la Decizia-cadru 2004/757/JAI, adăugând trei substanțe psihoactive noi în definiția termenului
-    „drog”. Substanțele adăugate sunt 2-metilmetcatinona (2-MMC), N-etilnorpentedrona (NEP) și 4-bromometcatinona
-    (4-BMC).
-  checked: '2026-11-01'
+  text: Include trei substanțe psihoactive noi cu efecte psihostimulante, 2-MMC, NEP și 4-BMC, în definiția termenului „drog”
+    de la nivelul Uniunii Europene. Cere astfel statelor membre să aplice acestor substanțe regulile minime ale Uniunii privind
+    infracțiunile și sancțiunile pentru traficul ilicit de droguri. Nu se aplică Danemarcei, care nu participă la aplicarea
+    directivei și nu are obligații în baza ei.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2062
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2062
 - celex: 32025L2205
   basis: sinteza
-  text: 'Introduce un permis de conducere mobil, valabil în toată Uniunea Europeană, care dă aceleiași persoane același drept
-    de a conduce și aceeași valabilitate administrativă ca permisul fizic, iar permisul fizic rămâne disponibil la cerere.
-    Cere ca toți șoferii să îndeplinească standarde minime de aptitudine fizică și psihică: pentru vehiculele mai grele examenul
-    medical rămâne obligatoriu, iar pentru cele mai ușoare statele pot alege între examen medical, autoevaluare sau un sistem
-    național de monitorizare. Stabilește pentru șoferii începători o perioadă de probă de cel puțin doi ani, cu reguli sau
-    sancțiuni mai stricte pentru conducerea sub influența alcoolului. Permite conducerea însoțită de la 17 ani pentru categoria
-    B și le permite titularilor de permis B sau BE să conducă, după doi ani, anumite vehicule mai grele alimentate cu combustibili
-    alternativi, în condițiile din directivă. Majoritatea regulilor ar trebui să se aplice de la 26 noiembrie 2029, iar aceste
-    două reguli ar trebui să se aplice mai devreme.'
-  checked: '2026-12-04'
+  text: Introduce un permis de conducere digital valabil în toată Uniunea Europeană, care va deveni formatul implicit după
+    adoptarea normelor europene de aplicare, dar permisul fizic rămâne disponibil la cerere, alături de cel digital sau în
+    locul lui. Cere statelor să introducă o perioadă de probă de cel puțin doi ani pentru șoferii începători, cu reguli sau
+    sancțiuni mai stricte pentru conducerea sub influența alcoolului. Prevede conducerea însoțită de la 17 ani la categoria
+    B, care ar trebui să se aplice de la 26 noiembrie 2028 și poate fi extinsă voluntar de state, pe teritoriul lor, la anumite
+    categorii de camioane. Cere statelor să asigure standarde minime de aptitudine fizică și psihică, păstrând examenul medical
+    obligatoriu pentru categoriile de vehicule mai grele, dar permițând examen medical, autoevaluare sau un sistem național
+    de monitorizare pentru cele mai ușoare. Permite prelungirea temporară a valabilității administrative a permiselor într-o
+    criză care împiedică reînnoirea, în cadrul unor norme care ar trebui să se aplice în majoritate de la 26 noiembrie 2029.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/2205
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L2205
 - celex: 32025L2206
   basis: sinteza
-  text: Modifică Directiva (UE) 2025/2205 pentru ca anumite decăderi din dreptul de a conduce, impuse într-un stat
-    al UE, să fie aplicate de statul care a eliberat permisul. Regula privește conducerea sub influența alcoolului
-    sau a drogurilor, viteza excesivă și încălcările care au cauzat decesul sau vătămarea corporală gravă a cuiva.
-    Statul care a eliberat permisul trebuie să îl retragă, să îl suspende sau să îl restricționeze, cu unele excepții,
-    iar decăderea inițială poate fi contestată doar în statul unde s-a comis încălcarea.
-  checked: '2026-11-01'
+  text: Stabilește că statul care a eliberat permisul pune în aplicare în toată Uniunea Europeană anumite interdicții de a
+    conduce autovehicule impuse într-un stat membru, iar majoritatea regulilor ar trebui să se aplice de la 26 noiembrie 2029.
+    Regulile vizează interdicțiile pentru conducerea sub influența alcoolului sau a drogurilor, viteză excesivă ori încălcări
+    ale regulilor de circulație rutieră care au provocat decesul sau vătămarea corporală gravă. Statul în care s-a comis încălcarea
+    notifică statul emitent numai după ce decizia nu mai poate fi atacată, dacă șoferul a fost identificat și interdicția
+    de cel puțin trei luni mai are cel puțin o lună de executat. Statul emitent trebuie apoi să retragă, să suspende sau să
+    restricționeze permisul, cu excepția cazului în care se aplică un motiv limitativ de exceptare. Cere statelor ca șoferii
+    să fie informați despre proceduri și căile de atac disponibile, însă interdicția inițială poate fi contestată ca atare
+    numai în statul în care a fost comisă fapta.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/2206
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L2206
 - celex: 32025L2360
   basis: sinteza
-  text: Stabilește un cadru comun al UE pentru monitorizarea și evaluarea sănătății solului, pentru reducerea contaminării
-    și pentru prevenirea și combaterea degradării solului. Statele trebuie să își împartă teritoriul în districte
-    pedologice, să monitorizeze probleme precum eroziunea, tasarea, salinizarea și contaminarea și să evalueze sănătatea
-    solului o dată la șase ani. Statele trebuie să identifice și să investigheze siturile potențial contaminate,
-    să ia măsuri când există riscuri inacceptabile și să creeze un registru public online al acestor situri.
-  checked: '2026-11-01'
+  text: Obligă statele să monitorizeze solurile și să le evalueze sănătatea o dată la șase ani, prima oară până la 17 decembrie
+    2031, în raport cu valori-țintă ale UE fără caracter obligatoriu și valori naționale. Cere statelor să sprijine proprietarii
+    și gestionarii de terenuri pentru îmbunătățirea sănătății și rezilienței solului, de exemplu prin consiliere, formare
+    sau informații despre oportunități de finanțare. Impune statelor să aibă până la 17 decembrie 2029 un sistem bazat pe
+    riscuri pentru identificarea siturilor potențial contaminate și gestionarea celor contaminate, incluzând măsuri de reducere
+    a riscurilor inacceptabile. Obligă statele să creeze până la 17 decembrie 2029 un registru public online al siturilor
+    contaminate și potențial contaminate, însă anumite informații pot fi reținute din motive de siguranță publică sau apărare
+    națională. Cere statelor ca, la planificarea unei noi impermeabilizări sau îndepărtări a solului, să fie luate în considerare
+    reducerea suprafeței afectate și compensarea pierderii capacității solului de a furniza servicii ecosistemice multiple.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/2360
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L2360
 - celex: 32025L2363
   basis: text
-  text: Modifică Directiva 2011/65/UE în privința unei derogări pentru plumbul din componentele din sticlă sau din
-    materiale ceramice. Modificarea privește anexa III la Directiva 2011/65/UE și este cuprinsă în anexa la această
-    directivă.
-  checked: '2026-11-01'
+  text: Prelungește excepțiile de la restricția privind plumbul în componentele din sticlă sau ceramică ale echipamentelor
+    electrice și electronice, deoarece înlocuitorii nu sunt realizabili tehnic sau suficient de fiabili pentru toate aplicațiile.
+    Excepția pentru componentele cu plumb în sticlă sau ceramică, ori în matrice de sticlă sau ceramică, se aplică tuturor
+    categoriilor, nu acoperă ceramica dielectrică din condensatori și va expira la 30 iunie 2027. Excepția pentru ceramica
+    dielectrică din condensatori de cel puțin 125 V CA sau 250 V CC nu acoperă aplicațiile de la punctul 7(c)-I sau 7(c)-IV
+    și va expira la 31 decembrie 2027. Două excepții noi, pentru anumite funcții tehnice ale componentelor cu plumb în sticlă
+    sau ceramică, vor expira tot la 31 decembrie 2027.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2363
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2363
 - celex: 32025L2364
   basis: text
-  text: Este o directivă delegată a Comisiei care modifică anexa III la Directiva 2011/65/UE. Ea privește o derogare
-    pentru plumbul folosit ca element de aliere în oțel, aluminiu și cupru.
-  checked: '2026-11-01'
+  text: Modifică regulile europene privind restricțiile pentru substanțele periculoase din echipamentele electrice și electronice,
+    actualizând excepțiile temporare pentru folosirea plumbului ca element de aliere în oțel, aluminiu și cupru. Aceste excepții
+    vor expira treptat, între 11 decembrie 2026 și 30 iunie 2027, în funcție de material, de utilizare și de categoria de
+    echipamente. Majoritatea acestor excepții nu se aplică echipamentelor destinate publicului larg dacă echipamentul sau
+    o parte accesibilă a acestuia ar putea fi introdusă în gură de către copii în condiții normale sau previzibile de utilizare.
+    Totuși, ele se aplică dacă se poate demonstra că eliberarea plumbului nu depășește 0,05 μg/cm² pe oră și, la articolele
+    acoperite, că acoperirea menține limita cel puțin doi ani în utilizare normală sau rezonabil previzibilă.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2364
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2364
 - celex: 32025L2449
   basis: text
-  text: Este o directivă de punere în aplicare a Comisiei care modifică Directivele 2003/90 și 2003/91 în ceea ce
-    privește protocoalele de examinare a soiurilor pentru mai multe plante, printre care gulia furajeră, orezul,
-    varza chinezească, pătlăgeaua roșie și spanacul. Anexele celor două directive sunt înlocuite cu textul din anexa
-    noii directive.
-  checked: '2026-11-01'
+  text: Actualizează protocoalele de examinare pe care statele trebuie să le respecte pentru anumite soiuri de plante agricole
+    și de legume incluse în cataloagele naționale, de exemplu orez, pătlăgea roșie, spanac și varză chinezească. Elimină orientarea
+    internațională pentru rapița sălbatică, înlocuită cu protocolul Oficiului Comunitar pentru Soiuri de Plante. Statele aplică
+    noile reguli de la 1 iulie 2026, însă examinările oficiale începute înainte de această dată și nefinalizate până atunci
+    continuă după regulile anterioare.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2449
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2449
 - celex: 32025L2450
   basis: text
-  text: Obligă conducerea companiilor și grupurilor de companii de dimensiune comunitară să consulte reprezentanții lucrătorilor
-    despre problemele transnaționale înainte de a lua decizia. Reprezentanții au dreptul la un răspuns scris motivat înainte
-    de decizie, dacă și-au spus opinia într-un termen rezonabil. Conducerea care cere păstrarea secretului unor informații
-    trebuie să explice motivele, iar statele membre trebuie să prevadă sancțiuni financiare descurajante pentru încălcarea
-    regulilor despre când și cum se face informarea și consultarea. Noile reguli se aplică în general de la 2 ianuarie 2029
-    și obligă conducerea să plătească costurile rezonabile cu experții, inclusiv juridici, de care are nevoie organismul care
-    negociază pentru lucrători, dacă aceste costuri îi sunt anunțate înainte.
-  checked: '2026-12-04'
+  text: Clarifică faptul că regulile privind comitetele europene de întreprindere acoperă și măsurile preconizate în mod rezonabil
+    să afecteze substanțial lucrătorii întreprinderii sau grupului într-un stat membru și, prin consecințe, în cel puțin un
+    alt stat membru, nu decizii operaționale obișnuite ori măsuri care privesc numai lucrători individuali. Cere statelor
+    membre să asigure reprezentanților lucrătorilor un răspuns scris motivat al conducerii înainte de adoptarea deciziei,
+    dacă și-au exprimat opinia într-un termen rezonabil, regulă pe care statele o vor aplica începând cu 2 ianuarie 2029.
+    Cere însă statelor să scutească conducerea centrală de pe teritoriul lor, în cazuri specifice și în condițiile și limitele
+    legii naționale, de transmiterea informațiilor care, după criterii obiective naționale, ar afecta grav funcționarea întreprinderilor
+    în cauză, cu motivarea refuzului. Obligă statele să prevadă sancțiuni financiare descurajatoare pentru nerespectarea cerințelor
+    privind momentul, modul și conținutul informării și consultării și răspunsul scris motivat, ținând cont și de cifra de
+    afaceri anuală a întreprinderii sau grupului în cauză ori asigurând un efect similar. Cere statelor să asigure acestor
+    comitete și organismelor speciale de negociere acces efectiv la proceduri judiciare și, după caz, administrative, fără
+    blocaje financiare, prin suportarea costurilor rezonabile de conducerea centrală sau măsuri echivalente.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2450
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2450
 - celex: 32025L2482
   basis: text
-  text: Modifică Directiva 2005/44/CE privind serviciile de informații fluviale (RIS) armonizate, care sprijină
-    transportul pe căile navigabile interioare pentru a-l face mai sigur, mai eficient și mai durabil. Regulile
-    se aplică căilor navigabile interioare și porturilor interioare din rețeaua transeuropeană de transport conectate
-    direct cu cele ale altui stat membru. Statele trebuie să pună la dispoziția utilizatorilor datele necesare navigației,
-    hărți electronice de navigație și notificări standardizate pentru comandanții navelor, de exemplu despre nivelul
-    apei sau gheață, și să creeze împreună un mediu european al RIS.
-  checked: '2026-11-01'
+  text: Modifică regulile privind serviciile de informații fluviale și cere statelor membre vizate să creeze, să exploateze
+    și să întrețină împreună o platformă electronică cu punct unic de acces, accesibilă tuturor utilizatorilor acestor servicii.
+    Directiva se aplică pe toate căile navigabile interioare și în toate porturile interioare din rețeaua transeuropeană de
+    transport care sunt conectate direct la cele ale unui alt stat membru din aceeași rețea. Statele membre care au astfel
+    de căi navigabile interioare trebuie să asigure utilizatorilor date actualizate pentru navigație și planificarea voiajelor,
+    hărți electronice de navigație și notificări standardizate descărcabile electronic pentru comandanții navelor. Aceste
+    state trebuie să asigure o procedură simplă, accesibilă, imparțială și transparentă pentru tratarea în timp util a feedbackului
+    transmis de utilizatori prin platforma europeană cu privire la aplicarea directivei. Datele cu caracter personal pot fi
+    prelucrate numai în măsura necesară pentru exploatarea aplicațiilor de informații fluviale, în scopul unor servicii armonizate
+    și al conectării standardizate cu gestionarea traficului altor moduri de transport.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2482
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2482
 - celex: 32025L2647
   basis: text
-  text: Modifică Directiva 2013/11/UE privind soluționarea alternativă a litigiilor de consum, adică rezolvarea
-    lor în afara instanței, precum și alte trei directive, ca urmare a desființării Platformei europene de soluționare
-    online a litigiilor. Procedura poate fi folosită și pentru litigiile consumatorilor din UE cu comercianți din
-    țări terțe care își direcționează activitățile către statul consumatorului, la cererea comună a consumatorului
-    și a comerciantului, iar reclamațiile se pot depune online sau în format nedigital. Când se folosesc mijloace
-    automatizate pentru decizie, părțile pot cere ca rezultatul să fie reexaminat de o persoană.
-  checked: '2026-11-01'
+  text: Modifică regulile privind soluționarea în afara instanței a litigiilor contractuale de consum, pe care statele membre
+    le vor aplica de la 20 septembrie 2028, incluzând și obligațiile din faza precontractuală. Cere statelor să faciliteze
+    accesul consumatorilor rezidenți la aceste proceduri și pentru litigiile cu comercianți din afara Uniunii care își direcționează
+    activitățile către acel stat, în urma unei cereri comune a părților. Obligă statele să le ceară comercianților stabiliți
+    pe teritoriul lor să răspundă organismului competent dacă acceptă procedura, exceptând cazurile în care participarea este
+    obligatorie, asumată prin contract sau rezultatul poate fi obținut fără acordul lor. Când se folosesc mijloace automatizate
+    în luarea deciziilor, cere statelor să asigure informarea prealabilă a părților și dreptul acestora de a solicita reexaminarea
+    rezultatului de către o persoană fizică din cadrul organismului respectiv. În urma desființării Platformei europene de
+    soluționare online a litigiilor, fiecare stat trebuie să desemneze un punct de contact care să asiste consumatorii și
+    comercianții în litigiile transfrontaliere.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/2647
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2647
 - celex: 32026L0074
   basis: text
-  text: Adaugă aparatele de uz casnic pentru încălzire locală pe lista bunurilor pe care producătorii sunt obligați să le
-    repare, conform regulilor UE care promovează repararea bunurilor. Noile reguli se aplică de la 31 iulie 2026, iar aparatele
-    intră pe listă pentru că un regulament UE stabilește deja cerințe privind repararea lor, de exemplu obligația producătorilor
-    de a oferi anumite piese de schimb.
-  checked: '2026-12-04'
+  text: Include aparatele pentru încălzire locală de uz casnic, prevăzute în Regulamentul (UE) 2024/1103, pe lista bunurilor
+    din Directiva (UE) 2024/1799 pe care statele membre trebuie să îi oblige pe producători să le repare. Regulamentul stabilește
+    cerințe privind posibilitatea de reparare a acestor aparate, de exemplu obligația producătorilor de a furniza anumite
+    piese de schimb cel puțin 10 ani de la introducerea pe piață a ultimei unități din model.
+  checked: '2026-12-06'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/74
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0074
 - celex: 32026L0192
   basis: text
-  text: Modifică apendicele A din anexa II la Directiva 2009/48/CE privind siguranța jucăriilor, în ceea ce privește
-    cobaltul. Adaugă un rând pentru cobaltul aflat ca impuritate în nichelul din oțelul inoxidabil al componentelor
-    de jucării care conduc curent electric în magneții pe bază de neodim, dacă acești magneți nu pot fi înghițiți
-    sau inhalați.
-  checked: '2026-11-01'
+  text: Modifică regulile europene privind siguranța jucăriilor pentru a introduce excepții care permit folosirea cobaltului,
+    o substanță clasificată drept cancerigenă, mutagenă și toxică pentru reproducere, interzisă în principiu în jucării. Excepțiile
+    vizează jucăriile și componentele din oțel inoxidabil unde cobaltul apare ca impuritate în nichel, componentele destinate
+    să conducă curentul electric și magneții pe bază de neodim care nu pot fi înghițiți sau inhalați.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/192
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0192
 - celex: 32026L0288
   basis: text
-  text: Este o directivă a Comisiei care modifică anexa III la Directiva 91/676/CEE a Consiliului. Schimbarea privește
-    utilizarea anumitor materii fertilizante provenite din gunoi de grajd.
-  checked: '2026-11-01'
+  text: Permite statelor membre să autorizeze folosirea anumitor îngrășăminte obținute din gunoi de grajd prelucrat peste
+    pragul de 170 kg de azot pe hectar pe an, până la o limită suplimentară separată de 80 kg. Autorizarea este posibilă numai
+    dacă aceste îngrășăminte rezultă din procesele de tratare prevăzute de directivă și respectă standarde stricte de calitate
+    constantă și limite de siguranță pentru contaminanții relevanți. Pentru cele care conțin mai mult de 1 % carbon organic,
+    autorizarea cere și limite superioare pentru agenții patogeni. Statele care aplică opțiunea trebuie să înăsprească limitele
+    de fertilizare și să ia măsuri împotriva efectelor nocive în zonele Natura 2000, în jurul acestora și lângă punctele de
+    captare a apei potabile. Modificarea anexei nu ar trebui să afecteze obligațiile statelor membre care nu aleg să aplice
+    această opțiune.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/288
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0288
 - celex: 32026L0325
   basis: text
-  text: Înlocuiește anexa la Directiva 2009/43/CE, adică lista produselor din domeniul apărării. Lista este adusă
-    în acord cu versiunea Listei comune a Uniunii Europene cuprinzând produsele militare din 24 februarie 2025.
-  checked: '2026-11-01'
+  text: Înlocuiește lista produselor din domeniul apărării din Directiva 2009/43/CE, privind simplificarea condițiilor de
+    transfer în interiorul Comunității, pentru a corespunde strict Listei comune a Uniunii Europene cuprinzând produsele militare
+    din 24 februarie 2025. Statele membre aplică noile reguli de la 5 iunie 2026 pentru produse din domeniul apărării, de
+    exemplu arme, muniții, vehicule și aeronave militare, nave de război, programe informatice și tehnologii aferente. Anexa
+    exclude anumite produse și situații, de exemplu armele de foc dezactivate, vehiculele civile concepute sau modificate
+    pentru a transporta bani sau valori ori tehnologia din domeniul public sau pentru cercetări științifice fundamentale.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/325
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0325
 - celex: 32026L0374
   basis: text
-  text: Este o directivă delegată a Comisiei care modifică Directiva delegată (UE) 2017/593 în ceea ce privește
-    condițiile în care terții furnizează servicii de executare și de cercetare firmelor de investiții. Firmele care
-    folosesc un cont de plăți pentru cercetare îl alimentează cu o taxă de cercetare percepută de la client, își
-    stabilesc un buget de cercetare și le spun clienților dinainte bugetul și taxa estimată, apoi anual costurile
-    totale ale cercetării externe. Taxa nu poate fi legată de volumul sau valoarea tranzacțiilor, iar surplusul
-    din cont se rambursează clienților sau se compensează în perioada următoare.
-  checked: '2026-11-01'
+  text: Cere statelor membre să se asigure că firmele de investiții își bazează evaluarea anuală a cercetării pe criterii
+    de calitate solide, indiferent de modul în care plătesc serviciile de executare și de cercetare. Cere ca firmele să ia
+    măsurile de remediere necesare dacă evaluările arată o calitate, utilizabilitate sau valoare insuficientă ori că cercetarea
+    nu contribuie la decizii de investiții mai bune. Pentru firmele care aleg plata separată și folosesc un cont de plăți
+    pentru cercetare separat, cere statelor să se asigure că totalul taxelor de cercetare primite nu depășește bugetul lor
+    de cercetare. Cere ca firmele care folosesc acest cont să informeze clienții înainte de a furniza servicii de investiții
+    despre buget și taxa estimată pe client, precum și anual despre costurile totale pentru cercetările efectuate de terți.
+    Cere statelor să permită firmelor să delege unui terț administrarea acestui cont, dacă astfel se facilitează cumpărarea
+    cercetărilor efectuate de terți și plata furnizorilor în numele firmei, fără întârzieri nejustificate, conform instrucțiunilor
+    ei.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/374
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0374
 - celex: 32026L0470
   basis: text
-  text: Modifică Directivele 2006/43/CE, 2013/34/UE, (UE) 2022/2464 și (UE) 2024/1760 în privința raportării de
-    către întreprinderi privind durabilitatea și a diligenței necesare în materie de durabilitate. Obligația de
-    a include în raportul administratorilor informații despre durabilitate privește întreprinderile care depășesc
-    o cifră de afaceri netă de 450 de milioane de euro și în medie 1 000 de angajați. Dacă raportarea privind durabilitatea
-    este verificată de o firmă de audit, aceasta trebuie să numească cel puțin un partener responsabil de durabilitate,
-    autorizat ca auditor statutar.
-  checked: '2026-11-01'
+  text: Restrânge, pentru exercițiile financiare începând cu 1 ianuarie 2027, raportarea obligatorie privind durabilitatea
+    pentru firmele și grupurile din Uniune la cele cu cifră de afaceri netă de peste 450.000.000 de euro și peste 1.000 de
+    angajați în medie. Pentru exercițiile financiare care încep între 1 ianuarie 2025 și 31 decembrie 2026, statele pot scuti
+    de raportare firmele și emitenții vizați anterior care nu depășesc ambele praguri. Cere statelor să acorde firmelor din
+    lanțul valoric cu cel mult 1.000 de angajați în medie în exercițiul financiar anterior dreptul de a refuza informații
+    peste standardele voluntare cerute pentru această raportare. Ridică pragurile pentru obligațiile firmelor privind impactul
+    asupra drepturilor omului și mediului, pe care statele le vor aplica de la 26 iulie 2029, cu excepția raportării anuale,
+    pentru exercițiile financiare începând cu 1 ianuarie 2030. Aceste reguli nu afectează alte legi europene sau naționale
+    privind drepturile omului, munca sau mediul, în afara obligațiilor generale de diligență, și permit statelor norme mai
+    specifice pentru anumite produse, servicii sau situații.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/470
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0470
 - celex: 32026L0706
   basis: text
-  text: Modifică Directiva 2014/32/UE, care se aplică mijloacelor de măsurare precum contoarele de apă, de gaz și
-    de energie electrică, și adaugă în lista acestora sistemele de măsurare pentru echipamentele de alimentare a
-    vehiculelor electrice și pentru distribuitoarele de gaz comprimat. Schimbă și regulile pentru contoarele de
-    energie electrică, de gaz și de energie termică. Mijloacele de măsurare conforme cu regulile anterioare pot
-    fi puse în continuare pe piață o perioadă de tranziție, iar certificatele emise rămân valabile, în anumite limite,
-    până la expirarea lor.
-  checked: '2026-11-01'
+  text: Extinde regulile europene privind mijloacele de măsurare la sistemele de măsurare pentru echipamentele de alimentare
+    a vehiculelor electrice și distribuitoarele de gaz comprimat, statele urmând să aplice noile reguli de la 10 octombrie
+    2028. Actualizează cerințele pentru contoarele de gaz și de energie electrică, ținând cont de contoarele inteligente,
+    curentul continuu și gaze combustibile precum hidrogenul, și extinde regulile la contoarele de energie termică pentru
+    aplicații de răcire. Cere statelor ca rezultatele contoarelor de gaz și de electricitate și ale noilor sisteme să fie
+    protejate împotriva ștergerii sau modificării accidentale și accesibile fără instrumente, de exemplu prin afișaj local
+    sau la distanță. Nu impune obligații de modernizare pentru stațiile de încărcare și distribuitoarele de gaz comprimat
+    existente. Prin derogare, statele nu vor împiedica punerea la dispoziție pe piață și punerea în funcțiune a noilor sisteme
+    de măsurare conforme cu legislația unui stat membru, introduse pe piață înainte de 10 aprilie 2030.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/706
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0706
 - celex: 32026L0799
   basis: sinteza
-  text: Stabilește norme minime comune pentru procedurile colective de insolvență ale societăților și antreprenorilor,
-    ca ele să fie mai previzibile, mai eficiente și mai transparente. Tranzacțiile făcute înainte de insolvență
-    care reduc valoarea disponibilă pentru creditori pot fi atacate, iar statele trebuie să asigure accesul la registrele
-    de conturi bancare și la alte registre, pentru identificarea activelor. Administratorii unei societăți trebuie
-    să ceară deschiderea procedurii de insolvență în termen de trei luni de când au aflat sau ar fi trebuit să afle
-    că societatea este insolventă, iar statele pot permite măsuri echivalente, cum ar fi notificarea publică.
-  checked: '2026-11-01'
+  text: Stabilește norme minime în Uniunea Europeană pentru procedurile colective de insolvență privind societățile și antreprenorii.
+    Nu se aplică procedurilor de restructurare preventivă, entităților financiare, organismelor publice sau persoanelor fizice
+    care nu sunt antreprenori. Cere statelor ca administratorii să solicite deschiderea insolvenței în trei luni de când află
+    sau ar fi trebuit să afle că societatea este insolventă, însă statele pot permite măsuri echivalente, de exemplu notificarea
+    publică. Obligă statele să asigure practicienilor în insolvență acces la registrele de conturi bancare, inclusiv transfrontalier,
+    la informațiile privind beneficiarii reali și la anumite registre naționale, pentru identificarea activelor. Pentru persoanele
+    juridice, prevede proceduri de „pre-pack” prin care o întreprindere poate fi vândută ca afacere în activitate și preluată,
+    în general, fără datorii, cu excepția obligațiilor de muncă sau a celor din contractele transferate.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2026/799
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32026L0799
@@ -3732,12 +3905,20 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L1024
 - celex: 32026L1194
   basis: text
-  text: Stabilește regulile detaliate prin care cetățenii UE care locuiesc într-un alt stat membru decât cel al
-    cărui cetățean sunt pot vota și candida la alegerile locale de acolo. Alegerile locale sunt cele prin vot universal
-    direct pentru membrii adunării reprezentative și, după caz, pentru șeful și membrii executivului unei unități
-    de bază a administrației publice locale. Directiva acoperă, printre altele, condițiile dreptului de a vota și
-    de a candida, perioada de ședere cerută, înscrierea pe lista electorală și înregistrarea candidaților.
-  checked: '2026-11-01'
+  text: Stabilește cum pot vota și candida la alegerile locale cetățenii UE fără cetățenia statului membru de reședință, de
+    regulă în aceleași condiții ca cetățenii acestuia, și va abroga Directiva 94/80/CE de la 26 iunie 2028. Cere statelor
+    membre să asigure, prin una sau mai multe autorități naționale, informarea în timp util a acestor cetățeni despre condițiile
+    și regulile detaliate de înregistrare ca alegător sau candidat la alegerile locale. Permite totuși statelor membre să
+    rezerve propriilor cetățeni funcțiile de șef, adjunct sau membru al colegiului director al executivului unei unități de
+    bază a administrației publice locale, alese pe durata mandatului ori exercitate temporar sau interimar. Dacă într-un stat
+    membru acești cetățeni cu vârstă de votare depășesc 20 % din totalul cetățenilor UE rezidenți cu vârstă de votare, acesta
+    le poate cere o ședere minimă pe teritoriul său, de cel mult durata unui mandat al adunării reprezentative locale pentru
+    vot și a două mandate pentru candidatură. Nu afectează regulile statelor membre privind dreptul de a vota sau de a candida
+    al propriilor cetățeni cu reședința în afara teritoriului lor sau al cetățenilor din afara UE cu reședința în acele state.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/1194
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L1194
@@ -3754,74 +3935,106 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L1472
 - celex: 32026L2055
   basis: text
-  text: Este o directivă delegată a Comisiei care completează Directiva 2005/36 cu un cadru comun de formare pentru
-    fizioterapeuți, astfel încât calificările care îl respectă și au fost notificate Comisiei și celorlalte state
-    membre să fie recunoscute automat în celelalte state membre care condiționează accesul la profesie sau exercitarea
-    ei de anumite calificări. Pentru această recunoaștere, formarea trebuie să aibă cel puțin 240 de credite ECTS,
-    la cel puțin nivelul 6 al Cadrului european al calificărilor, cu cel puțin 1 000 de ore de formare clinică sub
-    supraveghere, în contact direct cu pacienții, și stagiul acolo unde este obligatoriu, iar calificarea trebuie
-    să ateste autonomia profesională, care include competența de a evalua și stabili independent nevoile de fizioterapie,
-    cu sau fără trimitere de la un medic. Celelalte calificări, precum și cele prezentate unui stat exceptat de la
-    cadrul comun, rămân în sistemul general de recunoaștere din Directiva 2005/36.
-  checked: '2026-11-26'
+  text: Cere statelor membre care condiționează accesul la profesia de fizioterapeut sau exercitarea ei de deținerea anumitor
+    calificări profesionale să recunoască automat calificările eligibile obținute în alt stat membru. Recunoașterea automată
+    vizează calificările care permit accesul la profesie, îndeplinesc cerințele cadrului comun de formare și au fost notificate
+    Comisiei Europene și celorlalte state membre. Cetățenii Uniunii cu astfel de calificări au dreptul să lucreze ca fizioterapeuți
+    în alte state membre, ca salariați sau pe cont propriu, în aceleași condiții ca fizioterapeuții calificați acolo. Pentru
+    recunoașterea automată, calificarea trebuie să ateste cel puțin 240 de credite ECTS, cel puțin nivelul 6 din Cadrul european
+    al calificărilor și efectuarea stagiului în statele membre unde este obligatoriu pentru exercitarea profesiei. Pentru
+    fizioterapeuții ale căror calificări nu îndeplinesc cerințele cadrului comun sau sunt prezentate spre recunoaștere unui
+    stat membru exceptat de la acesta, se aplică sistemul general de recunoaștere din Directiva 2005/36/CE.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2055
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2055
 - celex: 32026L2250
   basis: text
-  text: Modifică Directiva de punere în aplicare 2014/21/UE ca să permită producția de cartofi de sămânță prebază
-    din semințe adevărate de cartof, pentru soiurile care se înmulțesc prin semințe. Plantele-mamă crescute din
-    astfel de semințe sunt testate oficial sau sub supraveghere oficială, semințele trebuie declarate libere de
-    viroidul tuberculilor fusiformi ai cartofului, iar soiurile trebuie să fie în Catalogul comun al soiurilor de
-    plante agricole. Modifică și Directiva 2002/56/CE, astfel încât pe etichetă soiul să fie urmat, după caz, de
-    mențiunea „soi de cartof din semințe adevărate”.
-  checked: '2026-11-01'
+  text: Introduce cerințe pentru producția de cartofi de sămânță prebază din semințe adevărate de cartof, la soiurile cu înmulțire
+    prin semințe, pe care statele membre le vor aplica începând cu 1 ianuarie 2028. Cere ca, dacă plantele-mamă sunt cultivate
+    din semințe adevărate de cartof, semințele să fie declarate libere de viroidul tuberculilor fusiformi ai cartofului prin
+    testare oficială sau sub supraveghere oficială, pe un eșantion reprezentativ și cu metode adecvate. Pentru cartofii de
+    sămânță din semințe adevărate de cartof, cere statelor să admită numai soiurile incluse în Catalogul comun al soiurilor
+    de plante agricole, examinate ca soiuri cu înmulțire prin semințe conform protocolului Oficiului Comunitar pentru Soiuri
+    de Plante. Pentru etichetarea cartofilor de sămânță, cere statelor să prevadă indicarea soiului cel puțin cu caractere
+    latine și, dacă este cazul, adăugarea mențiunii „soi de cartof din semințe adevărate”.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2250
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2250
 - celex: 32026L2325
   basis: text
-  text: Înlocuiește anexa la Directiva 2009/43/CE, adică lista produselor din domeniul apărării. Lista este adusă
-    în acord cu versiunea Listei comune a Uniunii Europene cuprinzând produsele militare din 23 februarie 2026.
-  checked: '2026-11-01'
+  text: Actualizează lista produselor din domeniul apărării vizate de regulile de simplificare a transferurilor în interiorul
+    Uniunii Europene, aliniind-o la versiunea din 23 februarie 2026 a listei comune a Uniunii cu produse militare. Statele
+    membre vor aplica lista actualizată începând cu 5 februarie 2027 pentru categorii precum arme, muniții, vehicule și aeronave
+    militare, nave de război, dar și programe informatice și tehnologii aferente. Categoria vehiculelor terestre nu se aplică
+    însă vehiculelor civile concepute sau modificate pentru a transporta bani sau valori.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2325
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2325
 - celex: 32026L2383
   basis: text
-  text: Modifică Directiva 2009/43/CE privind transferurile de produse din domeniul apărării în interiorul UE și Directiva
-    2009/81/CE privind achizițiile în domeniile apărării și securității, pentru a le simplifica. Statele pot scuti de autorizarea
-    prealabilă mai multe transferuri, de exemplu cele către instituțiile UE, și trebuie să publice licențe generale pentru
-    transferurile necesare proiectelor finanțate printr-un program industrial de apărare al Uniunii. Pragurile de la care
-    se aplică Directiva 2009/81/CE cresc de la 432.000 la 2.000.000 de euro și de la 5.404.000 la 10.000.000 de euro, iar
-    autoritățile din state diferite pot cumpăra în comun.
-  checked: '2026-11-21'
+  text: Simplifică regulile privind transferurile în interiorul Uniunii Europene de produse din domeniul apărării și achizițiile
+    în securitate și apărare, măsuri pe care statele membre le vor aplica până la 24 februarie 2028. Cere statelor să publice
+    licențe generale pentru transferuri între întreprinderi autorizate, în parteneriate industriale structurate din interiorul
+    Uniunii și pentru transferuri necesare unor proiecte specifice finanțate prin programe industriale de apărare ale Uniunii.
+    Permite statelor să scutească de autorizarea prealabilă mai multe transferuri în interiorul Uniunii, de exemplu în situații
+    de urgență generate de o criză, fără a le afecta libertatea de decizie privind politicile de export. În achizițiile din
+    apărare și securitate, adaugă procedura deschisă, sistemul dinamic de achiziții de uz curent și parteneriatul pentru inovare
+    pentru soluții inovatoare care nu sunt încă disponibile pe piață. Majorează pragurile valorice pentru aceste achiziții,
+    dar principiile generale ale achizițiilor publice din dreptul Uniunii, inclusiv transparența, nediscriminarea, egalitatea
+    de tratament și proporționalitatea, rămân aplicabile și contractelor sub prag.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2383
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2383
 - celex: 32026L2450
   basis: text
-  text: Modifică Directiva 2004/37/CE privind protecția lucrătorilor expuși la locul de muncă la agenți cancerigeni
-    sau mutageni ori la substanțe toxice pentru reproducere. Când expunerea nu poate fi evitată sau redusă suficient
-    prin alte mijloace, lucrătorii trebuie să primească echipamente individuale de protecție, în special aparate
-    de protecție respiratorie, alese corect, potrivite fiecăruia și întreținute. Cei care poartă astfel de echipamente
-    au dreptul la pauze regulate într-o zonă fără risc de contaminare.
-  checked: '2026-11-01'
+  text: Stabilește limite de expunere la locul de muncă pentru cobalt și compușii săi anorganici, izopren, 1,4-dioxan și amestecurile
+    de hidrocarburi aromatice policiclice cancerigene, mutagene sau toxice pentru reproducere. Limite tranzitorii mai mari
+    se vor aplica până la 20 noiembrie 2032 pentru cobalt și compușii săi anorganici și până la 20 noiembrie 2033, în nouă
+    sectoare stabilite de directivă, pentru amestecurile de hidrocarburi aromatice policiclice. Extinde protecția la activitățile
+    cu expunere la fumul de sudură care conține substanțe sau amestecuri ce îndeplinesc criteriile de clasificare drept cancerigene,
+    mutagene sau toxice pentru reproducere din categoria 1A sau 1B. Cere statelor să se asigure că echipamentele individuale
+    de protecție, în special aparatele de protecție respiratorie, sunt folosite în ultimă instanță, când expunerea nu poate
+    fi evitată sau redusă adecvat prin alte mijloace. Cere statelor să garanteze lucrătorilor care poartă echipament individual
+    de protecție pauze regulate într-o zonă fără risc de contaminare cu astfel de substanțe, cu durata și frecvența stabilite
+    ținând seama de evaluarea riscurilor.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2450
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2450
 - celex: 32026L2610
   basis: text
-  text: 'Modifică regulile după care statele variază taxele de drum pentru camioane, autobuze și autocare în funcție
-    de emisiile de CO2 ale vehiculelor. Clarifică datele de la care se aplică variația pentru fiecare subgrup de
-    vehicule și revine, la încadrarea în clasele de emisii, la un obiectiv de reducere cu 30% până în 2030, în loc
-    de 43%, iar vehiculele încadrate în clasa 1 sau 2 pe baza obiectivului de 43% sunt reîncadrate; vehiculele cu
-    emisii zero transformate ca să folosească și un motor pe combustibil pierd reducerile clasei 5 și sunt taxate
-    ca cele din clasa 1. Reducerile se calculează față de taxa clasei 1: până la 30 iunie 2031, statele care scutesc
-    de taxă vehiculele cu emisii zero pot reduce cu cel mult 75% taxa pentru cele cu emisii scăzute, iar de la 1 iulie
-    2031 reducerea este de cel mult 75% pentru vehiculele cu emisii zero și de cel mult 50% pentru cele cu emisii
-    scăzute, acestea din urmă numai dacă vehiculele cu emisii zero au o reducere mai mare.'
-  checked: '2026-11-27'
+  text: Modifică regulile de taxare a vehiculelor grele după emisiile de CO2, restabilind pentru clasificarea lor obiectivul
+    de reducere de 30 % pentru 2030, pe care statele îl vor aplica de la 1 ianuarie 2028. Obligă statele membre să reclasifice,
+    începând cu 1 ianuarie 2028, vehiculele grele încadrate în clasa 1 sau 2 pe baza obiectivului de 43 % pentru 2030, folosind
+    obiectivul de 30 %. Permite statelor să reducă până la 30 iunie 2031 taxele de infrastructură sau de utilizare pentru
+    vehiculele cu emisii scăzute cu cel mult 75 % față de taxa din clasa 1, dacă scutesc vehiculele cu emisii zero. De la
+    1 iulie 2031, reducerea pentru vehiculele cu emisii scăzute va fi limitată la 50 % față de taxa din clasa 1 și permisă
+    numai dacă vehiculele cu emisii zero vor avea o reducere mai mare. Interzice statelor membre să aplice taxele reduse ale
+    clasei 5 vehiculelor cu emisii zero modernizate cu un motor pe combustibil care generează electricitate sau contribuie
+    la propulsie, impunând în schimb taxele din clasa 1.
+  checked: '2026-12-06'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/2610
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2610
