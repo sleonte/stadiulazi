@@ -1,0 +1,799 @@
+# Clasificarea pentru filtrul „Te privesc direct” (pipeline/cetateni.py): la regulamente, scrisă de
+# pipeline/cetateni_round.py din titlul și rezumatul de pe pagina actului; la directive, decizia scriitorului din
+# runda „Ce înseamnă pentru tine” (pipeline/personal_round.py), verificată de aceiași recenzenți.
+# te_priveste: true când actul îți dă drepturi sau obligații ca persoană ori schimbă produsele și serviciile pe care
+# le folosești (criteriul aprobat de proprietar la 2026-12-06). O intrare este aici numai cu acordul tuturor
+# recenzenților; un act fără intrare nu apare în filtru.
+#
+# motiv: motivul deciziei, nu se arată pe site (la directive: textul secțiunii aprobate, o frază neutră când
+# textul a fost respins, motivul scriitorului la „nu e cazul”; după o revizie, motivul deciziei rejudecate).
+# checked: data acordului. writer: cine a luat decizia (modelul sau, pentru deciziile verificate cu
+# --din-personal, runda „Ce înseamnă pentru tine”). reviewers: cei care au aprobat decizia.
+
+- celex: 31989R1553
+  te_priveste: false
+  motiv: Stabilește reguli administrative și bugetare între statele membre și Comisia Europeană pentru calcularea și raportarea
+    contribuțiilor din TVA la bugetul UE, fără să schimbe drepturile sau obligațiile tale ca persoană.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 31997R2027
+  te_priveste: true
+  motiv: Îți stabilește drepturile la despăgubire ca pasager aerian în caz de accident, întârziere sau probleme cu bagajele,
+    inclusiv plata anticipată în caz de deces sau vătămare și posibilitatea de a crește limita de răspundere pentru bagaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0261
+  te_priveste: true
+  motiv: Îți conferă ca pasager aerian dreptul la rambursarea biletului sau redirecționare, mese, cazare și compensații între
+    250 și 600 EUR în caz de refuz la îmbarcare, anulare sau întârziere prelungită a zborului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0549
+  te_priveste: false
+  motiv: Se adresează statelor membre, autorităților de supraveghere și furnizorilor de navigație aeriană pentru organizarea
+    cerului unic european, fără a-ți oferi drepturi sau obligații directe ca pasager.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0550
+  te_priveste: false
+  motiv: Reglementează certificarea, supravegherea și tarifarea prestatorilor de servicii de navigație aeriană, fără a ajunge
+    direct la tine ca persoană obișnuită.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0725
+  te_priveste: false
+  motiv: Impune obligații de securitate și raportare pentru nave, operatori maritimi și autorități portuare, fără a stabili
+    drepturi sau obligații directe pentru cetățenii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0847
+  te_priveste: false
+  motiv: Stabilește exclusiv procedura dintre statele membre și Comisia Europeană pentru negocierea acordurilor aeriene cu
+    țări din afara UE.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32004R0883
+  te_priveste: true
+  motiv: Îți protejează drepturile de securitate socială, precum pensia, prestațiile de boală, șomajul și prestațiile familiale,
+    atunci când muncești sau te muți într-o altă țară din UE, SEE sau Elveția.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32005R2150
+  te_priveste: false
+  motiv: Stabilește reguli de cooperare între statele membre și entitățile civile și militare pentru gestionarea spațiului
+    aerian, fără impact direct asupra persoanelor obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32006R0561
+  te_priveste: true
+  motiv: Stabilește direct limitele timpului de condus și dreptul obligatoriu la pauze și odihnă pentru șoferii profesioniști
+    de marfă și de transport de persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32007R1370
+  te_priveste: false
+  motiv: Reglementează modul în care autoritățile publice atribuie contracte și acordă compensații operatorilor de transport
+    public, fără a-ți conferi drepturi sau obligații directe ca pasager.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32008R0324
+  te_priveste: false
+  motiv: Stabilește doar procedurile administrative ale inspecțiilor de securitate maritimă efectuate de Comisia Europeană
+    în statele membre și porturi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32008R1005
+  te_priveste: false
+  motiv: Instituie reguli de pescuit, control portuar și certificare la import adresate autorităților, statelor și navelor,
+    nu cetățenilor obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32008R1008
+  te_priveste: true
+  motiv: Îți garantează, ca pasager aerian, afișarea prețului final al biletului cu toate taxele obligatorii incluse și interzice
+    discriminarea prin preț după naționalitate sau locul de reședință.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32009R0223
+  te_priveste: false
+  motiv: Reglementează organizarea și funcționarea sistemului de statistici europene între Eurostat și institutele naționale
+    de statistică, fără impact direct asupra persoanelor obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32009R0810
+  te_priveste: true
+  motiv: Stabilește condițiile, termenele de soluționare și dreptul de apel pentru călătorii care solicită o viză de scurtă
+    ședere sau de tranzit aeroportuar în spațiul Schengen.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32009R1072
+  te_priveste: false
+  motiv: Stabilește reguli de acces pe piață, licențiere și cabotaj pentru firmele de transport rutier internațional de mărfuri,
+    fără drepturi sau obligații directe pentru cetățenii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32009R1224
+  te_priveste: false
+  motiv: Reglementează controlul, licențierea și raportarea în pescuitul comercial pentru nave, operatori și autorități, fără
+    a viza direct cetățenii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32010R0461
+  te_priveste: false
+  motiv: Stabilește reguli de concurență pentru acordurile comerciale dintre producătorii auto, distribuitori și atelierele
+    de reparații, fără a-ți conferi drepturi sau obligații directe ca proprietar de vehicul.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32010R0904
+  te_priveste: false
+  motiv: Reglementează doar cooperarea administrativă și schimbul de informații între autoritățile fiscale ale statelor membre
+    pentru combaterea fraudei în domeniul TVA, fără drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32010R1092
+  te_priveste: false
+  motiv: Înființează un comitet european care supraveghează riscurile sistemice ale sistemului financiar și emite recomandări
+    pentru instituții și autorități, fără efecte concrete directe asupra unei persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32011R0305
+  te_priveste: true
+  motiv: Schimbă concret produsele pentru construcții pe care le cumperi, impunând declarație de performanță, marcaj CE și
+    retragerea sau rechemarea produselor neconforme.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32011R0492
+  te_priveste: true
+  motiv: Îți garantează dreptul de a munci în alt stat UE și de a fi tratat egal cu cetățenii locali la angajare, salariu,
+    condiții de muncă, formare și avantaje sociale și fiscale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32011R1178
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri administrative pentru licențierea piloților, a echipajelor de cabină și a
+    organizațiilor de pregătire aeronautică, nu drepturi sau servicii pentru omul obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32011R1227
+  te_priveste: false
+  motiv: Vizează supravegherea piețelor angro de energie și obligațiile participanților profesioniști de a raporta tranzacțiile
+    către autorități, fără reguli directe pentru consumatori.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R0260
+  te_priveste: true
+  motiv: Îți dă dreptul la transferuri instant în euro în 10 secunde, la orice oră și fără comisioane mai mari decât la cele
+    obișnuite, la verificarea corespondenței dintre IBAN și numele beneficiarului și la stabilirea limitelor pentru debitările
+    directe.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R0648
+  te_priveste: false
+  motiv: Reglementează contractele financiare derivate extrabursiere, contrapărțile centrale și registrele de tranzacții între
+    societăți și autorități, fără impact direct asupra persoanelor obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R0748
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri de certificare pentru aeronave, piese și organizațiile de proiectare și producție
+    din aviație, adresate industriei și autorităților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R0923
+  te_priveste: false
+  motiv: Cuprinde reguli tehnice și operaționale de navigație aeriană pentru utilizatorii spațiului aerian, furnizorii de
+    servicii și autorități, fără drepturi sau obligații pentru un cetățean obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R0965
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri administrative pentru operatorii aerieni și autoritățile de supraveghere,
+    nu drepturi directe pentru pasageri.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32012R1215
+  te_priveste: true
+  motiv: Îți stabilește ce instanță este competentă într-un litigiu civil sau comercial transfrontalier și garantează recunoașterea
+    hotărârilor judecătorești în celelalte state UE fără proceduri speciale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R0575
+  te_priveste: false
+  motiv: Impune cerințe prudențiale de capital, lichiditate și transparență băncilor și societăților de investiții, fără să
+    instituie drepturi sau schimbări concrete ale serviciilor pentru clienți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R0952
+  te_priveste: false
+  motiv: Stabilește procedurile vamale generale pentru mărfurile care intră sau ies din UE și facilități pentru companii,
+    fiind un act vamal care nu vizează direct persoana obișnuită.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R1024
+  te_priveste: false
+  motiv: Stabilește atribuțiile de supraveghere bancară ale Băncii Centrale Europene și ale autorităților naționale, fiind
+    adresat instituțiilor de supraveghere și băncilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R1303
+  te_priveste: false
+  motiv: Stabilește regulile de gestionare și coordonare a fondurilor europene de către statele membre, fără drepturi sau
+    obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R1305
+  te_priveste: false
+  motiv: Reglementează finanțarea dezvoltării rurale și a agriculturii din FEADR și ajutoarele pentru fermieri și IMM-uri
+    agricole, nu drepturi sau servicii pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R1380
+  te_priveste: false
+  motiv: Stabilește reguli ale politicii comune în domeniul pescuitului, cote de captură și acorduri între state, adresate
+    autorităților și sectorului piscicol, nu unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0139
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri administrative pentru certificarea și supravegherea aerodromurilor, adresate
+    statelor, autorităților și operatorilor de aerodrom.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0165
+  te_priveste: true
+  motiv: Impune obligații directe conducătorilor auto profesioniști, ca angajați în transportul rutier, să dețină un card
+    de conducător auto și le interzice falsificarea, ștergerea sau distrugerea înregistrărilor tahografului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0376
+  te_priveste: true
+  motiv: Impune angajaților din aviația civilă, precum piloții și controlorii de trafic aerian, obligația de a raporta în
+    72 de ore evenimentele cu risc semnificativ și le oferă dreptul la confidențialitate și protecție împotriva dezavantajării
+    de către angajator.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0508
+  te_priveste: false
+  motiv: Este un regulament bugetar și de finanțare destinat statelor membre, autorităților și sectorului pescuitului și acvaculturii,
+    fără efecte directe asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0536
+  te_priveste: true
+  motiv: Îți oferă drepturi concrete ca participant la un studiu clinic cu medicamente, inclusiv informarea clară asupra riscurilor,
+    dreptul de a te retrage și accesul la o bază de date publică a UE despre studii.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0537
+  te_priveste: false
+  motiv: Vizează exclusiv auditorii, entitățile de interes public și autoritățile de supraveghere, fără să instituie drepturi
+    sau obligații directe pentru persoanele obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0548
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice pentru transformatoare de putere folosite în rețelele electrice și în industrie, nu pentru
+    produse cumpărate sau folosite direct de consumatori.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0596
+  te_priveste: true
+  motiv: Impune direct persoanelor care tranzacționează instrumente financiare interdicții privind manipularea pieței, folosirea
+    abuzivă a informațiilor privilegiate și divulgarea lor neautorizată, cu riscul unor sancțiuni administrative.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0609
+  te_priveste: false
+  motiv: Reglementează exclusiv procedurile bugetare și contabile prin care statele membre pun resursele proprii ale UE la
+    dispoziția Comisiei Europene.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0651
+  te_priveste: false
+  motiv: Stabilește condițiile în care statele membre pot acorda ajutoare de stat și obligațiile lor de raportare către Comisie,
+    fără să atingă direct un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0897
+  te_priveste: false
+  motiv: Stabilește reguli administrative și financiare pentru autoritățile și statele care gestionează programe de cooperare
+    transfrontalieră.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0909
+  te_priveste: false
+  motiv: Se adresează infrastructurii piețelor financiare (depozitari centrali, locuri de tranzacționare și autorități), nu
+    persoanelor obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R0910
+  te_priveste: true
+  motiv: Îți dă dreptul la recunoașterea identității electronice în alte state membre, la un portofel european de identitate
+    digitală și la servicii sigure precum semnătura electronică.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R1143
+  te_priveste: true
+  motiv: Îți impune interdicții directe de a introduce în UE, deține, reproduce, transporta, vinde sau elibera în mediu speciile
+    alogene invazive de pe lista Uniunii.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R1304
+  te_priveste: false
+  motiv: Este o specificație tehnică de interoperabilitate pentru materialul rulant feroviar, adresată industriei și operatorilor,
+    fără drepturi sau obligații directe pentru călători.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014R1321
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri de autorizare pentru operatori aerieni, organizații de întreținere și personal
+    aeronautic, nu pentru pasagerii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R0340
+  te_priveste: false
+  motiv: Reglementează licențierea și certificarea medicală a controlorilor de trafic aerian și a organizațiilor de pregătire,
+    vizând o profesie tehnică specifică și autoritățile competente.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R0757
+  te_priveste: false
+  motiv: Impune obligații de monitorizare și raportare a emisiilor de gaze cu efect de seră companiilor de transport maritim
+    către Comisie și autorități, fără impact direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R0760
+  te_priveste: true
+  motiv: Stabilește reguli concrete pentru fondurile de investiții pe termen lung oferite și investitorilor de retail, inclusiv
+    condițiile de răscumpărare și dreptul la o avertizare scrisă când durata depășește 10 ani.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R1185
+  te_priveste: true
+  motiv: Impune cerințe de proiectare ecologică pe care trebuie să le respecte aparatele de încălzire locală cu combustibil
+    solid (de până la 50 kW) vândute consumatorilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R1186
+  te_priveste: true
+  motiv: Stabilește etichetarea energetică obligatorie pentru aparatele de încălzire locală de până la 50 kW, oferindu-ți
+    informații clare despre eficiență atunci când le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R2378
+  te_priveste: false
+  motiv: Stabilește doar formulare-tip și formate electronice pentru schimbul de informații fiscale între autoritățile statelor
+    membre.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32015R2447
+  te_priveste: false
+  motiv: Stabilește norme tehnice, formate de date, coduri și proceduri pentru sistemele și declarațiile vamale, fără drepturi
+    sau obligații concrete descrise pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R0429
+  te_priveste: false
+  motiv: Rezumatul descrie norme sanitar-veterinare generale privind bolile, identificarea și circulația animalelor și a produselor
+    animaliere, fără a preciza obligații sau drepturi concrete pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R0679
+  te_priveste: true
+  motiv: Îți oferă drepturi directe asupra datelor tale personale, inclusiv acces mai ușor la ele, dreptul la ștergere și
+    dreptul de a fi notificat în cazul încălcărilor grave de securitate.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R0794
+  te_priveste: false
+  motiv: Reglementează funcționarea și supravegherea Europol în sprijinul cooperării dintre autoritățile de aplicare a legii
+    ale statelor membre.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R0796
+  te_priveste: false
+  motiv: Înființează Agenția Uniunii Europene pentru Căile Ferate și stabilește atribuțiile ei de autorizare și certificare
+    pentru întreprinderile feroviare și statele membre.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R1011
+  te_priveste: false
+  motiv: Reglementează furnizarea, contribuția cu date și utilizarea indicilor de referință pe piețele financiare între profesioniști,
+    fără să creeze un drept sau o schimbare concretă pentru un om obișnuit în rezumatul dat.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R1103
+  te_priveste: true
+  motiv: Îți stabilește regulile privind alegerea legii aplicabile, instanța competentă și recunoașterea hotărârilor referitoare
+    la bunurile soților în caz de divorț sau deces în situații transfrontaliere.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R1104
+  te_priveste: true
+  motiv: Stabilește ce instanță judecă, ce lege se aplică și cum se recunosc hotărârile privind bunurile partenerilor dintr-un
+    parteneriat înregistrat, inclusiv la desfacerea parteneriatului sau la deces.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R1191
+  te_priveste: true
+  motiv: Îți reduce birocrația și costurile când prezinți în altă țară a UE documente oficiale precum certificatul de naștere,
+    de căsătorie sau cazierul, eliminând apostila și limitând cerința traducerii prin formulare standard multilingve.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016R2031
+  te_priveste: false
+  motiv: Se adresează statelor membre și operatorilor profesioniști din sectorul plantelor prin planuri de carantină, înregistrări
+    și pașapoarte fitosanitare, nu persoanelor fizice.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0118
+  te_priveste: false
+  motiv: Stabilește reguli de conservare în pescuit aplicabile navelor de pescuit și statelor vizate din Marea Nordului, fără
+    impact direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0352
+  te_priveste: false
+  motiv: Reglementează organizarea serviciilor portuare, selecția furnizorilor și transparența financiară dintre autorități
+    și administratorii porturilor, adresându-se exclusiv autorităților și firmelor din sector.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0373
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și de supraveghere pentru furnizorii de servicii de navigație aeriană și pentru statele
+    membre, fără drepturi sau obligații directe pentru călători.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0625
+  te_priveste: false
+  motiv: Reglementează modul în care autoritățile naționale efectuează controale oficiale asupra întreprinderilor și importurilor
+    la frontieră, fiind un act de procedură adresat autorităților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0745
+  te_priveste: true
+  motiv: Impune reguli mai stricte de siguranță și trasabilitate pentru dispozitivele medicale și unele produse fără scop
+    medical precum lentilele de contact colorate și le dă pacienților cu implanturi dreptul la un card de implant cu informații
+    esențiale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0746
+  te_priveste: true
+  motiv: Impune cerințe concrete de siguranță, evaluare independentă înainte de vânzare și dovezi de performanță pentru dispozitivele
+    medicale de diagnostic in vitro de uz uman folosite pentru pacienți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R0852
+  te_priveste: true
+  motiv: Schimbă direct produsele și serviciile pe care le folosești prin interzicerea anumitor baterii, termometre și cosmetice
+    cu mercur și prin interzicerea folosirii amalgamului dentar din 1 ianuarie 2025.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R1129
+  te_priveste: true
+  motiv: Impune publicarea unui prospect aprobat la ofertele publice de valori mobiliare adresate publicului larg, oferindu-le
+    informații standardizate persoanelor fizice care investesc, nu doar investitorilor profesioniști.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R1369
+  te_priveste: true
+  motiv: Obligă comercianții, inclusiv pe cei online, să îți afișeze eticheta energetică de la A la G și să îți pună la dispoziție
+    fișa cu informații despre produs ca să poți compara eficiența energetică.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R2100
+  te_priveste: false
+  motiv: Stabilește doar criterii științifice tehnice pentru procedurile de evaluare prevăzute de un alt regulament, fără
+    a indica drepturi, obligații sau schimbări concrete ale produselor pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32017R2177
+  te_priveste: false
+  motiv: Reglementează accesul întreprinderilor feroviare la infrastructurile de servicii și scutirile acordate de autoritatea
+    de reglementare, vizând doar operatori și autorități.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0574
+  te_priveste: false
+  motiv: Stabilește standarde tehnice de trasabilitate, codificare și depozite de date pentru operatorii economici și autorități,
+    codul unic de pe pachetul de tutun servind urmăririi circulației comerciale, nu drepturilor, siguranței sau informării
+    consumatorului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0605
+  te_priveste: false
+  motiv: Stabilește doar criterii științifice tehnice într-o anexă la un alt regulament, fără să rezulte din rezumat vreun
+    drept, obligație sau schimbare concretă pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0764
+  te_priveste: false
+  motiv: Reglementează taxele plătite de firmele feroviare către Agenția Uniunii Europene pentru Căile Ferate și regulile
+    de costuri ale autorităților naționale de siguranță.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0841
+  te_priveste: false
+  motiv: Stabilește angajamente și reguli de contabilizare a emisiilor de gaze cu efect de seră adresate exclusiv statelor
+    membre pentru exploatarea terenurilor și silvicultură.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0848
+  te_priveste: true
+  motiv: Reglementează etichetarea și condițiile pe care trebuie să le îndeplinească produsele vândute ca ecologice pe care
+    le cumperi, inclusiv excluderea organismelor modificate genetic și a clonării animalelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R0858
+  te_priveste: true
+  motiv: Stabilește cerințe de siguranță și controale periodice cu rezultate publice pentru autovehiculele de pasageri pe
+    care le cumperi, inclusiv posibilitatea retragerilor de pe piață în toată UE în caz de neconformitate.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018R1048
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice de utilizare a spațiului aerian și proceduri de operare adresate exclusiv furnizorilor
+    de navigație aeriană și operatorilor de aerodromuri.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra

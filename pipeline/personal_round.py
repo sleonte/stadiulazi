@@ -10,6 +10,9 @@ mai vechi alese de proprietar (decizia lui din 2026-12-04: cele existente nu se 
 act se citește din content/ (cel pe care îl va arăta pagina, chiar dacă rularea zilnică nu l-a preluat încă), iar
 actul însuși din data/processed/. Se rulează de mână, pe calculatorul proprietarului; rularea zilnică nu cheamă
 niciodată un model.
+
+Cu `--write`, decizia scriitorului (e cazul sau nu) merge și la recenzenți, pentru filtrul „Te privesc direct”
+(pipeline/cetateni.py, content/cetateni.yaml), chiar dacă textul a fost respins.
 """
 
 import argparse
@@ -23,7 +26,7 @@ from pathlib import Path
 
 import httpx
 
-from pipeline import content, lsu, personal, summarize
+from pipeline import cetateni_round, content, lsu, personal, summarize
 from pipeline.summarize import Act, Agent, Source, SourceError
 
 NOT_APPLICABLE = "nu_e_cazul"
@@ -168,6 +171,44 @@ def write(done: list[Outcome], today: date, reviewers: list[Agent], path: Path =
     return refused
 
 
+def decision(o: Outcome) -> dict | None:
+    """Decizia scriitorului pentru filtrul „Te privesc direct” (pipeline/cetateni.py), păstrată și când textul a fost
+    respins: „nu e cazul” = nu; un text scris = da. O eroare (oricând în rundă) nu hotărăște nimic. Motivul unui text
+    respins nu este textul: afirmațiile lui nu au trecut de recenzenți."""
+    if o.reason is not None:
+        return {"te_priveste": False, "motiv": o.reason}
+    r = o.result
+    if r is None or r.error or not r.text:
+        return None
+    if r.accepted:
+        return {"te_priveste": True, "motiv": f"Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: {r.text}"}
+    return {"te_priveste": True, "motiv": "Scriitorul a hotărât că actul îl privește direct pe cititor și a scris "
+                                          "secțiunea „Ce înseamnă pentru tine”; textul ei nu a fost aprobat."}
+
+
+def classify(outcomes: list[Outcome], writer: Agent, reviewers: list[Agent], report: Path) -> None:
+    """Recenzenții verifică decizia scriitorului (decizia proprietarului din 2026-12-06): numai ce aprobă toți intră în
+    content/cetateni.yaml; restul rămâne neclasificat, listat în raport."""
+    given = {o.act.celex: d for o in outcomes if (d := decision(o)) is not None}
+    if not given:
+        return
+    todo = [cetateni_round.Item(o.act.celex, o.act.kind, o.act.official_ro, o.act.title_ro,
+                                " ".join(o.summary["text"].split())) for o in outcomes if o.act.celex in given]
+    lines = []
+    disputed = report.with_suffix(".cetateni.jsonl")
+    try:
+        totals = cetateni_round.classify(todo, writer, reviewers, given, writer.name, raport=disputed, log=lines.append)
+    except Exception as e:  # noqa: BLE001 — filtrul nu strică runda „pentru tine”, scrisă deja
+        with report.open("a") as f:
+            f.write(f"\n\n## Filtrul „Te privesc direct” (content/cetateni.yaml)\n\nNescris: {type(e).__name__}: {e}\n")
+        return
+    with report.open("a") as f:
+        f.write("\n\n## Filtrul „Te privesc direct” (content/cetateni.yaml)\n\n"
+                f"Decizii aprobate de recenzenți: {totals['da']} da, {totals['nu']} nu; în dezacord: "
+                f"{totals['dezacord']}; cu eroare: {totals['erori']}"
+                + (f" (detalii: `{disputed}`)" if totals["dezacord"] or totals["erori"] else "") + ".\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m pipeline.personal_round")
     ap.add_argument("celex", nargs="*")
@@ -245,6 +286,8 @@ def main(argv: list[str] | None = None) -> int:
                 f.write("\n\n## De reluat\n\nNeaprobate, cu eroare, neîncercate sau nescrise; runda obișnuită nu le mai reia. "
                         "După ce rezumatul lor e pe `main` (`--tine` citește rezumatele de acolo): "
                         f"`scripts/rezumate_local.sh --tine {' '.join(dict.fromkeys(retry))}`\n")
+        if args.write:  # după scrierea secțiunilor: o eroare a filtrului nu le pierde
+            classify(outcomes, writer, reviewers, args.report)
     finally:
         summarize.USAGE.append_to(args.report)
     ok = sum(1 for o in outcomes if o.result is not None and o.result.accepted)
