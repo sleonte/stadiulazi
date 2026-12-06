@@ -267,3 +267,17 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .dr-ex li { padding: 9px 0 8px; border-top: 1px solid var(--rule); }
 .dr-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.012em; }
 .dr-meta { display: block; margin-top: 3px; font-size: 22px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* D-017 (3) A: România pe domenii. Legenda celor șapte stadii, apoi câte un rând pe domeniu: numele scurt, bara
+   stivuită (aceeași scară pentru toate) și totalul. */
+.ar-lead { font-size: 27px; }
+.ar-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 10px; padding: 0; list-style: none; font-size: 20px; line-height: 1.2; color: var(--muted); }
+.ar-legend li { display: flex; align-items: center; gap: 7px; }
+.ar-legend .sw { width: 16px; height: 16px; margin-top: 0; align-self: center; }
+.ar-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.ar-rows li { display: grid; grid-template-columns: 372px minmax(0, 1fr) 58px; gap: 0 14px; align-items: center; min-height: 44px; padding: 4px 0; border-top: 1px solid var(--rule); }
+.ar-name { font-size: 22px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-bar { display: flex; height: 26px; min-width: 0; }
+.ar-bar i { display: block; height: 100%; min-width: 2px; box-sizing: border-box; }
+.ar-total { text-align: right; font-size: 26px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+.ar-note { margin: 10px 0 0; }

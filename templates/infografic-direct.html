@@ -15,7 +15,7 @@
 <ul class="dr-stages" role="list">
   {% for st, label, k in stages %}<li class="{{ 'is-zero' if not k }}"><i class="sw st-{{ st.value }}"></i><span>{{ short[st] }}</span><b>{{ k }}</b></li>{% endfor %}
 </ul>
-<p class="note dr-reg">Regulamentele se aplică direct. În registru, pentru România: {{ reg_open | cate("regulament", "regulamente") }} cu procedură deschisă, {{ reg_none }} fără{% if reg_unchecked %}, {{ reg_unchecked }} neverificate încă{% endif %}.</p>
+<p class="note dr-reg">Regulamentele se aplică direct. În registru, pentru România: {{ reg_open | cate("regulament", "regulamente") }} cu procedură deschisă, {{ reg_none }} fără{% if reg_unchecked %}, {{ reg_unchecked | cate("neverificat", "neverificate") }} încă{% endif %}.</p>
 {% if examples %}
 <h2 class="dr-h">{{ {1: "Un exemplu", 2: "Două exemple"}.get(examples | length, "Trei exemple") }}</h2>
 <ol class="dr-ex" role="list">

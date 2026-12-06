@@ -478,3 +478,81 @@ def test_direct_worst_case_fits(tmp_path, empty):
     html = build._env().get_template("infografic-direct.html").render(root="../../../", page_path="", **t)
     assert ("Niciun act urmărit" in html) == empty
     assert _render_fits(tmp_path, html)
+
+
+# --- D-017 (3): România pe domenii ------------------------------------------------------------------------------
+def _area_dir(celex: str, areas: list[str], stage: Stage):
+    return NS(directive=NS(celex=celex, short_name_ro=celex, areas=areas), statuses=[NS(country="RO", stage=stage)])
+
+
+def test_areas_counts_each_area_and_no_area_last():
+    """O directivă cu două domenii se numără în amândouă; cea fără domeniu are rândul ei, ultimul; ordine alfabetică."""
+    reports = [_area_dir("32020L0001", ["15", "05"], Stage.formal_notice),
+               _area_dir("32020L0002", ["15"], Stage.not_due),
+               _area_dir("32020L0003", ["15", "15"], Stage.case_closed),
+               _area_dir("32020L0004", [], Stage.referred)]
+    t = build.areas_context(reports, {"15": "Mediu, consumatori și protecția sănătății"}, DAY)
+    assert [r["short"] for r in t["rows"]] == ["Mediu, consumatori, sănătate", "Muncă și politică socială", build.NO_AREA]
+    env = t["rows"][0]
+    assert (env["total"], env["open"], env["official"]) == (3, 1, "Mediu, consumatori și protecția sănătății")
+    assert dict(env["parts"])[Stage.not_due] == 1 and dict(env["parts"])[Stage.case_closed] == 1
+    assert (t["n"], t["n_open"], t["n_links"], t["n_none"]) == (4, 2, 4, 1)  # rândul fără domeniu nu e o încadrare
+    assert round(sum(p for _, _, p in env["segs"])) == 100  # bara cea mai lungă are toată lățimea
+    assert build.areas_context([], {}, DAY)["rows"] == []
+    sheet = build.areas_sheet(build.areas_context([_area_dir("32020L0009", [], Stage.not_due)] * 3 + reports[:1], {}, DAY),
+                              [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}])
+    assert "în 2 domenii" in sheet["claim"] and build.NO_AREA not in sheet["claim"]
+    assert "urmărea 4 directive: una se încadra în 2 domenii EUR-Lex, iar 3 nu aveau domeniu înregistrat" in sheet["claim"]
+    assert "la una dintre toate directivele urmărite, Comisia avea o procedură" in sheet["claim"]
+
+
+def _areas_claim(reports) -> str:
+    src = [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}]
+    return build.areas_sheet(build.areas_context(reports, {}, DAY), src)["claim"]
+
+
+def test_areas_claim_edge_cases():
+    """Fără directive, toate fără domeniu, una singură, una fără domeniu: fără „0 se încadrau” și fără plural pentru una."""
+    none = _area_dir("32020L0009", [], Stage.not_due)
+    env = _area_dir("32020L0001", ["15"], Stage.formal_notice)
+    assert _areas_claim([]).endswith("nu urmărea nicio directivă.")
+    claim = _areas_claim([none] * 3)
+    assert "urmărea 3 directive, niciuna cu domeniu EUR-Lex înregistrat; la niciuna dintre toate directivele urmărite, Comisia nu avea nicio procedură" in claim
+    assert "0 se încadrau" not in claim and "0 domenii" not in claim
+    claim = _areas_claim([none])
+    assert "urmărea 1 directivă, fără domeniu EUR-Lex înregistrat; Comisia nu avea nicio procedură" in claim
+    assert "pentru această directivă" in claim and "dintre" not in claim
+    claim = _areas_claim([env])
+    assert "1 directivă urmărită de" in claim and "se încadra în 1 domeniu" in claim and "Comisia avea o procedură" in claim
+    claim = _areas_claim([env, env, none])
+    assert "urmărea 3 directive: 2 se încadrau în 1 domeniu EUR-Lex, iar una nu avea domeniu înregistrat" in claim
+    full = _areas_claim([env] * 3)
+    assert "3 directive urmărite de" in full and "nu avea" not in full and "la 3 dintre aceste directive" in full
+
+
+@pytest.mark.parametrize(("areas", "shown"), [([], True), (["15"], False)])
+def test_areas_sheet_names_directives_without_area(areas, shown):
+    reports = [_area_dir("32020L0001", ["15"], Stage.not_due), _area_dir("32020L0002", areas, Stage.not_due)]
+    src = [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}]
+    s = build.areas_sheet(build.areas_context(reports, {}, DAY), src)
+    html = build._env().get_template("infografic-fisa.html").render(root="../../", s=s, retrieved=DAY)
+    assert ("1 directivă fără domeniu" in html) is shown
+    assert "O directivă poate apărea în mai multe domenii" in html
+
+
+@pytest.mark.parametrize("n", [0, 17, 19, 20, 21])
+def test_areas_worst_case_fits(tmp_path, n):
+    codes = [f"{i:02d}" for i in range(1, 21)][:min(n, 20)]
+    reports = [_area_dir(f"3202{i:02d}L{j:04d}", [c], st) for i, c in enumerate(codes)
+               for j, st in enumerate(build.DIRECT_STAGES)]
+    if n > 20:
+        reports.append(_area_dir("32029L0001", [], Stage.not_due))
+    t = build.areas_context(reports, {}, DAY)
+    for r in t["rows"]:
+        r["short"] = "Libertate, securitate și justiție, varianta lungă"
+        r["total"] = 888
+    t["n"], t["n_open"] = 8888, 888
+    html = build._env().get_template("infografic-domenii.html").render(root="../../../", page_path="", **t)
+    assert len(t["rows"]) == n
+    assert ("Nicio directivă urmărită" in html) == (n == 0)
+    assert _render_fits(tmp_path, html)

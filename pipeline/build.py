@@ -2912,7 +2912,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None) -> None:
-    """Imaginile de distribuit: șase pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
+    """Imaginile de distribuit: șapte pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
     listează."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
@@ -2927,6 +2927,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
         ("termene", "infografic-termene.html", {**terms_context(reports, today), "recent_n": TERMS_RECENT}),
         ("te-privesc", "infografic-direct.html", direct_context(reports, regulations or [], today)),
+        ("domenii", "infografic-domenii.html", areas_context(reports, areas, today)),
     ]
     for name, template, ctx in pages:
         (out / f"{name}.html").write_text(env.get_template(template).render(root="../", page_path="", **ctx))
@@ -2936,6 +2937,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     sheets = infographic_sheets(reports, overview, pages[2][2], pages[3][2], sanc)
     sheets.append(terms_sheet(pages[4][2], overview["sources"]))
     sheets.append(direct_sheet(pages[5][2], overview["sources"]))
+    sheets.append(areas_sheet(pages[6][2], overview["sources"]))
     fisa = env.get_template("infografic-fisa.html")
     for s in sheets:
         (out / s["slug"]).mkdir()
@@ -3045,6 +3047,7 @@ def terms_sheet(t: dict, registers: list[dict]) -> dict:
 # cel mai recent, apoi cu regulamente.
 DIRECT_STAGES = (Stage.not_due, Stage.due_no_action, Stage.case_closed, Stage.formal_notice, Stage.reasoned_opinion,
                  Stage.referred, Stage.fines)
+DIRECT_SHORT = {**{st: STAGE_LABEL_RO[st] for st in DIRECT_STAGES}, Stage.fines: "Procedură de sancționare"}
 DIRECT_EXAMPLES = ("32024L2853", "32023L2225", "32024R0886")  # produsele cu defecte, creditele de consum, plățile instant
 
 
@@ -3075,7 +3078,7 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
     examples += rest[:3 - len(examples)]
     return {"w": 1080, "h": 1350, "retrieved": today, "n": len(acts), "n_dir": len(dirs), "n_reg": len(regs),
             "stages": [(st, STAGE_LABEL_RO[st], stages[st]) for st in DIRECT_STAGES], "reg_open": reg_open,
-            "short": {st: "Procedură de sancționare" if st == Stage.fines else STAGE_LABEL_RO[st] for st in DIRECT_STAGES},
+            "short": DIRECT_SHORT,
             "reg_none": len(regs) - reg_open - unchecked, "reg_unchecked": unchecked, "examples": examples}
 
 
@@ -3090,7 +3093,8 @@ def direct_sheet(t: dict, registers: list[dict]) -> dict:
         "te-privesc-direct", "Te privesc direct",
         "Directivele și regulamentele urmărite care îți schimbă drepturile, obligațiile, produsele sau serviciile, cu "
         "stadiul României.",
-        claim, "registrul Comisiei Europene și EUR-Lex", registers, "infografice/te-privesc.html", t["w"], t["h"],
+        claim, f"registrul Comisiei Europene, EUR-Lex și selecția „Te privesc direct” a {SITE_NAME}", registers,
+        "infografice/te-privesc.html", t["w"], t["h"],
         "Actele urmărite încadrate „te privesc direct”: îți dau drepturi sau obligații ca persoană ori schimbă produsele "
         "și serviciile pe care le folosești (încadrarea fiecărui act a fost verificată de doi recenzenți). "
         "La directive, stadiul României; regulamentele se aplică direct, deci contează numai dacă registrul Comisiei "
@@ -3098,6 +3102,92 @@ def direct_sheet(t: dict, registers: list[dict]) -> dict:
         {"value": cate(t["n"], "act", "acte"), "line": "care îți schimbă drepturile sau serviciile",
          "source": "Selecția „Te privesc direct”", "tone": ""},
         kind="direct", t=t)
+
+
+# --- D-017 (3): România pe domenii ---------------------------------------------------------------------------------
+# Directivele urmărite pe capitolele de prim nivel ale Repertoriului legislației UE (câmpul areas din Cellar), cu
+# stadiul României: o bară stivuită pe domeniu, toate pe aceeași scară de la zero. O directivă cu mai multe domenii
+# se numără în fiecare, cu același stadiu, deci totalurile pe domenii se suprapun. Numele scurte de pe planșă sunt
+# ale noastre; fișa are codul și numele oficial EUR-Lex.
+AREA_SHORT = {
+    "01": "Chestiuni generale și instituționale", "02": "Uniunea vamală și mărfurile", "03": "Agricultură",
+    "04": "Pescuit", "05": "Muncă și politică socială", "06": "Stabilire și servicii", "07": "Transporturi",
+    "08": "Concurență", "09": "Impozitare", "10": "Economie, monedă și capital", "11": "Relații externe",
+    "12": "Energie", "13": "Industrie și piață internă", "14": "Politică regională", "15": "Mediu, consumatori, sănătate",
+    "16": "Știință, educație și cultură", "17": "Dreptul întreprinderilor", "18": "Politica externă și de securitate",
+    "19": "Libertate, securitate și justiție", "20": "Europa cetățenilor",
+}
+
+
+def areas_context(reports: list[DirectiveReport], areas: dict[str, str], today: date) -> dict:
+    by: dict[str, Counter] = {}
+    for r in reports:
+        st = _ro(r).stage
+        for code in sorted(set(r.directive.areas)) or [""]:
+            by.setdefault(code, Counter())[st] += 1
+    rows = []
+    for code, c in by.items():
+        total = sum(c.values())
+        rows.append({"code": code, "short": AREA_SHORT.get(code, areas.get(code, code)) if code else NO_AREA,
+                     "official": areas.get(code, "") if code else NO_AREA, "total": total,
+                     "open": sum(c[st] for st in LADDER),
+                     "parts": [(st, c[st]) for st in DIRECT_STAGES]})
+    rows.sort(key=lambda r: (not r["code"], _fold(r["short"])))
+    top = max((r["total"] for r in rows), default=0)
+    for r in rows:
+        r["segs"] = [(st, k, round(100 * k / top, 3)) for st, k in r["parts"] if k] if top else []
+    stages = Counter(_ro(r).stage for r in reports)
+    return {"w": 1080, "h": 1350 if len(rows) <= 17 else 1440 if len(rows) <= 19 else 1620, "retrieved": today, "rows": rows, "n": len(reports),
+            "n_open": sum(stages[st] for st in LADDER), "n_links": sum(r["total"] for r in rows if r["code"]),
+            "n_none": sum(1 for r in reports if not r.directive.areas),
+            "legend": [(st, DIRECT_SHORT[st]) for st in DIRECT_STAGES],
+            "n_areas": sum(1 for r in rows if r["code"]), "short": DIRECT_SHORT, "totals": [(st, STAGE_LABEL_RO[st], stages[st]) for st in DIRECT_STAGES]}
+
+
+def areas_sheet(t: dict, registers: list[dict]) -> dict:
+    day = t["retrieved"]
+    named = [r for r in t["rows"] if r["code"]]
+    big = max(named, key=lambda r: (r["total"], r["short"]), default=None)
+    domains = cate(len(named), "domeniu", "domenii")
+    n, n_none, n_open = t["n"], t["n_none"], t["n_open"]
+    n_in = n - n_none
+
+    def una(k: int) -> str:  # „una se încadra”, nu „1 se încadra”
+        return "una" if k == 1 else str(k)
+
+    if n == 1:  # o singură directivă: procedura la singular
+        procedure = (f"Comisia {'avea o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României "
+                     f"pentru această directivă.")
+    else:
+        procedure = (f"la {una(n_open) if n_open else 'niciuna'} dintre "
+                     f"{'toate directivele urmărite' if n_none else 'aceste directive'}, "
+                     f"Comisia {'avea o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României.")
+    if not n:
+        claim = f"La {date_ro(day)}, {SITE_NAME} nu urmărea nicio directivă."
+    elif not n_none:
+        claim = (f"La {date_ro(day)}, {cate(n, 'directivă urmărită', 'directive urmărite')} de {SITE_NAME} "
+                 f"{'se încadra' if n == 1 else 'se încadrau'} în {domains} EUR-Lex; {procedure}")
+    elif not n_in:  # nicio directivă cu domeniu
+        claim = (f"La {date_ro(day)}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}, "
+                 f"{'fără domeniu EUR-Lex înregistrat' if n == 1 else 'niciuna cu domeniu EUR-Lex înregistrat'}; "
+                 f"{procedure}")
+    else:  # totalul, câte au cel puțin un domeniu și câte n-au niciunul, separat
+        claim = (f"La {date_ro(day)}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}: "
+                 f"{una(n_in)} {'se încadra' if n_in == 1 else 'se încadrau'} în {domains} EUR-Lex, iar {una(n_none)} "
+                 f"{'nu avea' if n_none == 1 else 'nu aveau'} domeniu înregistrat; {procedure}")
+    claim += (f" Cele mai multe directive urmărite sunt în domeniul „{big['official'] or big['short']}”: {big['total']}."
+              if big else "")
+    return _sheet(
+        "romania-pe-domenii", "România pe domenii",
+        "Directivele urmărite pe domeniile Repertoriului legislației UE, cu stadiul României în fiecare.",
+        claim, "EUR-Lex (Repertoriul legislației UE) și registrul Comisiei Europene", registers,
+        "infografice/domenii.html", t["w"], t["h"],
+        "Directivele urmărite, pe capitolele de prim nivel ale Repertoriului legislației UE din EUR-Lex. O directivă "
+        "poate apărea în mai multe domenii: se numără în fiecare, cu același stadiu, deci totalurile pe domenii se "
+        "pot suprapune. Numele scurte de pe imagine sunt ale noastre.",
+        {"value": domains, "line": "directivele urmărite și stadiul României",
+         "source": "EUR-Lex · Repertoriu", "tone": ""},
+        kind="domenii", t=t)
 
 
 # --- D-016: pachetul lunar al Comisiei și anul într-o imagine ---------------------------------------------------

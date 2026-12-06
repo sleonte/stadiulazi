@@ -1,0 +1,26 @@
+{% extends "_infografic.html" %}
+{# D-017 (3) A: România pe domenii. Câte o bară stivuită pe domeniu, pe aceeași scară de la zero, cu stadiile în
+   ordinea celor șapte și totalul la dreapta. #}
+{% block title %}România pe domenii{% endblock %}
+{% block board_class %} ar{% endblock %}
+{% block body %}
+<h1>România pe domenii</h1>
+<p class="lead ar-lead">Stadiul României la directivele urmărite, pe {{ n_areas | cate("domeniu EUR-Lex", "domenii EUR-Lex") }}.</p>
+<div class="tm-band ar-band">
+  <p><b>{{ n }}</b>{{ "directivă distinctă" if n == 1 else "directive distincte" }}</p>
+  <p><b>{{ n_open }}</b>cu procedură deschisă împotriva României</p>
+</div>
+<ul class="ar-legend" role="list">
+  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
+</ul>
+{% if rows %}
+<ol class="ar-rows" role="list">
+  {% for r in rows %}<li><span class="ar-name">{{ r.short }}</span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
+  {% endfor %}
+</ol>
+<p class="note ar-note">Numărăm fiecare directivă în toate domeniile ei. Totalurile pe domenii se suprapun.</p>
+{% else %}
+<p class="tm-empty">Nicio directivă urmărită în această ediție.</p>
+{% endif %}
+{% endblock %}
+{% block foot %}Surse: EUR-Lex (Repertoriul legislației UE) și registrul Comisiei Europene.{% endblock %}
