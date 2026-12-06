@@ -2867,6 +2867,24 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32022R2554
+  te_priveste: false
+  motiv: Stabilește reguli interne de securitate informatică, testare și raportare către autorități pentru bănci, asigurători
+    și alte entități financiare, fără drepturi sau obligații directe pentru persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32022R2560
+  te_priveste: false
+  motiv: Reglementează investigațiile Comisiei Europene și obligațiile de notificare ale firmelor mari privind subvențiile
+    străine în fuziuni și licitații publice, fără efect direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32023L0970
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor ca legile lor să-ți asigure salariu
@@ -2905,6 +2923,700 @@
     a interfețelor înșelătoare, care te împing să faci lucruri pe care nu voiai să le faci.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0060
+  te_priveste: false
+  motiv: Autorizează un aditiv furajer pentru hrana porcilor și a vacilor de lapte, fiind o regulă zootehnică adresată producătorilor
+    de furaje și fermierilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0061
+  te_priveste: false
+  motiv: Autorizează preparate enzimatice ca aditivi de însilozare în hrana animalelor, fiind o regulă tehnică agricolă care
+    nu ajunge direct la omul obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0149
+  te_priveste: false
+  motiv: Privește nereînnoirea aprobării unei substanțe active pentru produse fitosanitare, fiind o regulă tehnică agricolă
+    și de autorizare adresată producătorilor și autorităților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0255
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui compus aromatizant ca aditiv în hrana animalelor, fiind o regulă tehnică pentru industria
+    furajelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0263
+  te_priveste: false
+  motiv: Autorizează argila sepiolitică ca aditiv tehnologic pentru hrana animalelor de fermă, fiind o regulă agricolă adresată
+    producătorilor de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0341
+  te_priveste: false
+  motiv: Reînnoiește autorizația vitaminei E ca aditiv furajer pentru animale, fiind o regulă tehnică destinată producătorilor
+    de hrană pentru animale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0366
+  te_priveste: false
+  motiv: Este o autorizație tehnică și zootehnică acordată unui titular comercial pentru un aditiv din hrana păsărilor, inclusiv
+    ornamentale, fără să stabilească drepturi, obligații sau reguli directe pentru cumpărători.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0403
+  te_priveste: false
+  motiv: Stabilește reguli vamale privind declarațiile sumare de intrare, analiza de risc și tranzitul mărfurilor, adresate
+    transportatorilor, operatorilor și autorităților vamale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0444
+  te_priveste: true
+  motiv: Schimbă concret serviciul de urgență 112 folosit de cetățeni prin măsuri privind localizarea apelantului, rutarea
+    imediată a apelului și accesul utilizatorilor cu dizabilități.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0565
+  te_priveste: false
+  motiv: Autorizează compuși aromatizanți ca aditivi în hrana animalelor, fiind o regulă tehnică pentru producătorii de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0605
+  te_priveste: false
+  motiv: Autorizează substanțe aromatizante ca aditivi pentru hrana animalelor, fiind o regulă tehnică agricolă și industrială
+    fără impact direct asupra consumatorului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0606
+  te_priveste: false
+  motiv: Rezumatul descrie doar reguli tehnice de funcționare și investiții pentru fondurile ELTIF și registrul ținut de ESMA,
+    fără să indice drepturi sau schimbări concrete pentru investitorii obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0657
+  te_priveste: false
+  motiv: Stabilește proceduri între instituțiile UE și Regatul Unit pentru aplicarea acordurilor bilaterale și adoptarea de
+    măsuri comerciale, fără a viza direct persoanele fizice.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0675
+  te_priveste: false
+  motiv: Impune reguli de pescuit, marcare și documentare a capturilor pentru navele UE și comerțul cu ton roșu din sud, neajungând
+    direct la omul obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0734
+  te_priveste: false
+  motiv: Modifică regulile statistice ale Sistemului european de conturi naționale și regionale, fiind adresat exclusiv statelor
+    membre și autorităților de statistică.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0739
+  te_priveste: false
+  motiv: Acordă un sprijin financiar agricol de urgență fermierilor prin intermediul statelor vizate, fără să stabilească
+    drepturi, obligații sau schimbări concrete ale produselor și serviciilor pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0859
+  te_priveste: false
+  motiv: Privește specificații tehnice de producție și exclusivitatea comercială a unui ingredient (aliment nou) pentru o
+    firmă, iar din rezumat nu reiese vreo schimbare concretă care să te atingă direct ca persoană.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0915
+  te_priveste: true
+  motiv: Stabilește limite maxime obligatorii de siguranță pentru contaminanți periculoși (precum plumbul, mercurul sau micotoxinele)
+    în alimentele pe care le cumperi și interzice vânzarea celor care le depășesc.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0939
+  te_priveste: false
+  motiv: Retrage aprobarea tehnică a unei substanțe active, iar din rezumat nu rezultă un drept, o obligație sau o schimbare
+    concretă a unui produs folosit direct de un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0969
+  te_priveste: false
+  motiv: Creează o platformă digitală de cooperare între procurori, judecători și agenția eu-LISA, fiind adresat exclusiv
+    autorităților și instituțiilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R0988
+  te_priveste: true
+  motiv: Impune reguli obligatorii de siguranță pentru produsele cumpărate din magazine sau online și îți dă dreptul să fii
+    informat direct la rechemarea unui produs și să alegi între cel puțin două remedii, precum repararea, înlocuirea sau rambursarea.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1066
+  te_priveste: false
+  motiv: Reglementează regulile de concurență pentru acordurile de cercetare și dezvoltare dintre firme, fără să creeze drepturi,
+    obligații sau schimbări concrete pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1067
+  te_priveste: false
+  motiv: Stabilește reguli de concurență pentru acordurile de producție încheiate între întreprinderi, fără impact direct
+    asupra drepturilor, obligațiilor sau produselor folosite de persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1114
+  te_priveste: true
+  motiv: Îți oferă drepturi și protecții concrete ca client sau cumpărător de criptoactive, inclusiv carte albă cu răspundere
+    pentru informații incorecte, răscumpărare la valoarea nominală pentru tokenurile de monedă electronică, avertizare privind
+    riscurile și separarea fondurilor clienților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1127
+  te_priveste: false
+  motiv: Stabilește metodologia prin care Comisia Europeană percepe taxe de supraveghere de la platformele și motoarele de
+    căutare foarte mari, fără efect direct asupra utilizatorilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1134
+  te_priveste: false
+  motiv: Prevede măsuri fitosanitare și agricole adresate autorităților și operatorilor care importă sau transportă plante
+    pentru a preveni răspândirea unui dăunător, fără să te atingă direct ca om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1162
+  te_priveste: true
+  motiv: Stabilește proceduri transparente și nediscriminatorii prin care, ca client final de energie electrică, îți poți
+    accesa datele de contor și consum și poți acorda furnizorilor sau agregatorilor permisiunea de a le folosi pentru anumite
+    servicii.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1168
+  te_priveste: false
+  motiv: Rectifică o clasificare tehnică pentru un aditiv furajer destinat păsărilor de curte, fiind o regulă zootehnică adresată
+    firmelor din domeniu.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1170
+  te_priveste: false
+  motiv: Autorizează un aditiv zootehnic pentru hrana animalelor de fermă în favoarea unei firme, fără drepturi, obligații
+    sau schimbări concrete pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1173
+  te_priveste: false
+  motiv: Retrage de pe piață anumiți aditivi pentru hrana animalelor și stabilește termene de epuizare a stocurilor, vizând
+    sectorul agricol și producătorii de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1184
+  te_priveste: false
+  motiv: Stabilește criterii tehnice și de certificare pentru producătorii de combustibili regenerabili de origine nebiologică,
+    fără să schimbe direct drepturile, obligațiile sau serviciile pentru o persoană.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1230
+  te_priveste: true
+  motiv: Impune cerințe esențiale de sănătate și siguranță și marcajul CE pentru mașini și produse conexe, schimbând direct
+    nivelul de siguranță al echipamentelor pe care le folosești ca lucrător sau cetățean.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1231
+  te_priveste: true
+  motiv: Stabilește reguli concrete pentru circulația necomercială a animalelor de companie (câini, pisici și dihori) și pentru
+    marcarea și regimul unor mărfuri vândute cu amănuntul consumatorilor finali în Irlanda de Nord.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1322
+  te_priveste: false
+  motiv: Reglementează înființarea și mandatul Agenției Uniunii Europene privind Drogurile, care furnizează date, analize
+    și alerte statelor membre și instituțiilor UE, fără drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1329
+  te_priveste: true
+  motiv: Modifică regulile de utilizare și specificațiile pentru aditivii alimentari E 422, E 475 și E 476, ceea ce schimbă
+    direct compoziția și siguranța alimentelor pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1332
+  te_priveste: false
+  motiv: Este o reînnoire de autorizație pentru un aditiv din hrana animalelor de fermă, o regulă tehnică agricolă adresată
+    producătorilor de furaje, fără impact direct asupra omului obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1333
+  te_priveste: false
+  motiv: Autorizează un aditiv zootehnic pentru hrana puilor și purceilor, fiind o regulă agricolă adresată firmelor din sectorul
+    furajelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1334
+  te_priveste: false
+  motiv: Reînnoiește autorizarea unui aditiv nutrițional pentru hrana animalelor, o măsură tehnică adresată producătorilor
+    de furaje care nu îți dă drepturi sau obligații directe.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1341
+  te_priveste: false
+  motiv: Reînnoiește autorizațiile unor aditivi de însilozare pentru hrana animalelor, o regulă agricolă și tehnică destinată
+    operatorilor din domeniu.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1342
+  te_priveste: false
+  motiv: Reînnoiește autorizarea unui aditiv furajer pentru păsări de curte și porci, fiind o regulă agricolă care privește
+    doar producătorii de furaje și fermierii.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1343
+  te_priveste: false
+  motiv: Acordă sprijin financiar de urgență statelor membre și fermierilor din sectorul cerealelor și semințelor oleaginoase,
+    fără să creeze drepturi, obligații sau schimbări directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1405
+  te_priveste: false
+  motiv: Autorizează doi aditivi tehnologici de însilozare pentru hrana animalelor, o regulă agricolă adresată producătorilor
+    de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1417
+  te_priveste: false
+  motiv: Autorizează 27 de substanțe aromatizante ca aditivi în hrana animalelor, o normă tehnică din sectorul furajelor care
+    nu vizează direct consumatorul.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1428
+  te_priveste: true
+  motiv: Impune limite maxime noi pentru substanțe toxice precum arsenul, plumbul și mercurul în aditivul alimentar E 471,
+    crescând direct siguranța alimentelor cumpărate, inclusiv a celor pentru sugari și copii mici.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1436
+  te_priveste: false
+  motiv: Decide nereînnoirea aprobării unei substanțe active fără a indica din rezumat un produs de consum sau un drept direct
+    pentru cetățeni, fiind o măsură tehnică de autorizare adresată operatorilor și autorităților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1442
+  te_priveste: true
+  motiv: Modifică lista substanțelor permise în materialele și obiectele din plastic care intră în contact cu alimentele,
+    schimbând direct siguranța ambalajelor și recipientelor alimentare pe care le folosești.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1443
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui aditiv de însilozare pentru hrana animalelor, fiind o regulă tehnică agricolă adresată
+    producătorilor de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1465
+  te_priveste: false
+  motiv: Alocă ajutoare financiare de urgență statelor membre și fermierilor din sectoarele agricole afectate, nevizând direct
+    omul obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1470
+  te_priveste: false
+  motiv: Stabilește reguli metodologice și statistice adresate autorităților pentru calculul indicilor prețurilor locuințelor,
+    fără efecte juridice sau practice directe asupra cetățenilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1479
+  te_priveste: false
+  motiv: Reglementează proceduri între instituțiile europene și statele membre pentru aplicarea acordului Euratom cu Regatul
+    Unit, fără drepturi sau obligații pentru persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1484
+  te_priveste: false
+  motiv: Stabilește formate tehnice și rapoarte de calitate pentru transmiterea de date statistice de către statele membre
+    către Eurostat.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1507
+  te_priveste: false
+  motiv: Fixează specificații tehnice și termene pentru raportările statistice ale statelor membre către Eurostat, adresându-se
+    exclusiv autorităților.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1542
+  te_priveste: true
+  motiv: Schimbă direct produsele pe care le cumperi și le folosești, impunând baterii portabile care pot fi scoase și înlocuite
+    de utilizator până în 2027, limite pentru substanțe periculoase și informații accesibile prin cod QR.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1543
+  te_priveste: true
+  motiv: Vizează direct confidențialitatea e-mailurilor și mesajelor utilizatorilor în anchete penale transfrontaliere și
+    acordă persoanelor vizate dreptul de a fi informate și dreptul la căi de atac efective.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1584
+  te_priveste: false
+  motiv: Stabilește măsuri fitosanitare de monitorizare, eradicare și raportare adresate autorităților statelor membre pentru
+    combaterea unui dăunător agricol.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1669
+  te_priveste: true
+  motiv: Introduce etichetarea energetică și informații suplimentare obligatorii pentru telefoanele inteligente și tabletele
+    pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1670
+  te_priveste: true
+  motiv: Schimbă direct calitatea și durata de viață a telefoanelor și tabletelor pe care le cumperi, impunând baterii mai
+    durabile, cel puțin cinci ani de actualizări de sistem și piese de schimb disponibile până la șapte ani.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1682
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui aditiv zootehnic pentru hrana puilor pentru îngrășare, fiind o regulă agricolă adresată
+    firmelor din domeniul furajelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1695
+  te_priveste: false
+  motiv: Stabilește specificații tehnice de interoperabilitate pentru sistemele de semnalizare și control-comandă feroviare,
+    adresate exclusiv operatorilor și administratorilor de infrastructură.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1698
+  te_priveste: false
+  motiv: Reînnoiește o autorizație pentru un aditiv zootehnic destinat hranei scroafelor, o regulă agricolă și comercială
+    pentru producători care nu te atinge direct ca persoană.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1699
+  te_priveste: false
+  motiv: Stabilește clasificarea tehnică și regimul de comercializare al unei substanțe folosite în hrana animalelor, fără
+    drepturi, obligații sau schimbări directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1703
+  te_priveste: false
+  motiv: Autorizează un aditiv furajer pentru păsări de curte și porcine în beneficiul unui producător, fiind o regulă agricolă
+    care nu ajunge direct la consumator.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1711
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui aditiv zootehnic pentru hrana vacilor de lapte, o măsură agricolă adresată firmelor
+    din sector, fără impact direct asupra ta.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1768
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice și proceduri de certificare pentru echipamentele de management al traficului aerian, vizând
+    autoritățile și industria aeronautică, nu călătorii.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1773
+  te_priveste: false
+  motiv: Impune obligații de raportare vamală privind emisiile de carbon pentru importatori și reprezentanții vamali, nu pentru
+    persoanele obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1781
+  te_priveste: false
+  motiv: Este o politică industrială adresată statelor, instituțiilor europene și producătorilor de semiconductori, fără drepturi,
+    obligații sau schimbări concrete la produsele pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1803
+  te_priveste: false
+  motiv: Stabilește standarde internaționale de contabilitate pentru societățile cotate la bursă, fiind o regulă financiară
+    între firme și autorități.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1804
+  te_priveste: true
+  motiv: Schimbă concret serviciul de încărcare a mașinilor electrice, impunând stații publice la distanțe regulate, plată
+    ușoară cu cardul fără abonament și afișarea clară a prețului înainte de încărcare.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R1805
+  te_priveste: false
+  motiv: Impune obligații operatorilor din transportul maritim și porturilor privind combustibilii și alimentarea navelor,
+    fără a crea drepturi, obligații sau schimbări concrete pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2108
+  te_priveste: true
+  motiv: Modifică regulile privind utilizarea aditivilor alimentari nitriți (E 249-250) și nitrați (E 251-252), schimbând
+    direct condițiile de siguranță și compoziție ale alimentelor pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2418
+  te_priveste: false
+  motiv: Reglementează achizițiile publice în comun din domeniul apărării realizate între statele membre și bugetul european
+    aferent, fără impact direct asupra cetățenilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2455
+  te_priveste: false
+  motiv: Este o decizie tehnică din domeniul agricol de nereînnoire a aprobării unei substanțe active pentru produse de protecție
+    a plantelor, adresată autorităților și producătorilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2456
+  te_priveste: false
+  motiv: Elimină din lista de substanțe active aprobate în agricultură substanța clofentezin, fiind o regulă tehnică pentru
+    sectorul agricol care nu se adresează direct consumatorilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2459
+  te_priveste: false
+  motiv: Stabilește reguli tehnice de pescuit privind obligația de debarcare în Marea Nordului, vizând exclusiv operatorii
+    din sectorul pescuitului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2462
+  te_priveste: false
+  motiv: Precizează obligația de debarcare și excepțiile aferente pentru pescuitul în vestul Mării Mediterane, fără efect
+    direct asupra unei persoane obișnuite.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2513
+  te_priveste: false
+  motiv: Decide nereînnoirea aprobării unei substanțe active agricole (triflusulfuron-metil), o măsură tehnică adresată autorităților
+    și firmelor din domeniul protecției plantelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32023R2533
+  te_priveste: true
+  motiv: Stabilește cerințe obligatorii de proiectare ecologică pentru uscătoarele de rufe de uz casnic cu tambur, schimbând
+    direct caracteristicile electrocasnicelor pe care le poți cumpăra.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
