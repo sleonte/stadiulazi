@@ -212,3 +212,23 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .yr-k { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.1; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .yr-lbl { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; text-align: center; font-size: 22px; color: var(--muted); }
 .yr-note { margin: 0 0 10px; }
+
+/* D-017 (5) A: previzualizările 1200×630 ale pachetului și ale anului, pentru legăturile distribuite. Antetul și
+   subsolul cardurilor; titlul, apoi un singur rând de valori, lizibil și ca miniatură. */
+.og .masthead { min-height: 100px; }
+.og .ib-body { padding: 20px var(--side) 0; }
+.og .ib-foot { font-size: 22px; padding-block: 10px 14px; }
+.og h1 { font-size: 52px; line-height: 1.05; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.og-sub { margin: 8px 0 0; font-size: 28px; line-height: 1.25; }
+.og-sub b { font-weight: 720; }
+.og-sub .yr-prov { display: inline; font-size: inherit; }
+.og-boxes { flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 26px 0 26px; }
+.og-boxes li { min-height: 0; justify-content: space-between; padding: 14px 16px 14px; font-size: 30px; line-height: 1.15; }
+.og-boxes li b { font-size: 92px; line-height: 1; margin-bottom: 10px; }
+.og-extra { margin: -12px 0 14px; font-size: 24px; }
+.og-figs { margin-top: 16px; gap: 20px; }
+.og-figs div { font-size: 24px; line-height: 1.15; padding-top: 4px; }
+.og-figs b { font-size: 64px; }
+.og-bars { margin: 8px 0 32px; padding-top: 28px; gap: 8px; }
+.og-bars .yr-k { font-size: 20px; }
+.og-bars .yr-lbl { font-size: 20px; padding-top: 3px; }

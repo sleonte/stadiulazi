@@ -1,0 +1,27 @@
+{% extends "_infografic.html" %}
+{# D-017 (5) A: previzualizarea 1200×630 (og:image) a unei ediții a pachetului lunar sau a bilanțului unui an. Aceleași
+   valori ca planșa înaltă, într-un singur rând: cele patru casete, respectiv cele trei cifre și barele lunare. #}
+{% block title %}{{ og_title }}{% endblock %}
+{% block board_class %} og {{ "og-pk" if og_kind == "pachet" else "og-yr" }}{% endblock %}
+{% block body %}
+{% if og_kind == "pachet" %}
+<h1>{{ og_title }}</h1>
+<p class="og-sub"><b>{{ when }}</b> · {% if n %}{{ n | cate("decizie", "decizii") }} privind actele urmărite{% else %}Nicio decizie privind actele urmărite{% endif %}</p>
+<ul class="pk-boxes og-boxes" role="list">
+  {% for st, label, k in og_boxes %}<li class="{{ 'st-' ~ st.value if k else 'is-zero' }}"><b>{{ k }}</b><span>{{ label }}</span></li>{% endfor %}
+</ul>
+{% if n_fines or n_other %}<p class="note og-extra">{% if n_fines %}Procedura de sancționare · {{ n_fines }}{% endif %}{% if n_fines and n_other %} · {% endif %}{% if n_other %}{{ "Altă decizie" if n_other == 1 else "Alte decizii" }} · {{ n_other }}{% endif %}</p>{% endif %}
+{% else %}
+<h1>{{ og_title }}</h1>
+<p class="og-sub">România · Actele urmărite{% if not final %} · <span class="yr-prov">Bilanț provizoriu</span>{% endif %}</p>
+<div class="yr-figs og-figs">
+  <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}</div>
+  <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}</div>
+  <div><b>{{ deadlines }}</b>{{ "directivă" if deadlines == 1 else "directive" }} cu termen principal în {{ year }}</div>
+</div>
+<div class="yr-bars og-bars" role="img" aria-label="Decizii ale Comisiei pentru România, pe lună: {% for m in months %}{{ m.abbr }} {{ m.k if m.state != 'future' else 'fără date' }}{{ ', ' if not loop.last }}{% endfor %}">
+  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 3px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i>{% if loop.index0 in (0, 2, 5, 8, 11) %}<span class="yr-lbl">{{ m.abbr }}</span>{% endif %}</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block foot %}{% if og_kind == "pachet" %}Sursă: registrul Comisiei Europene.{% else %}Decizii ale Comisiei pe lună. Surse: EUR-Lex și registrul Comisiei Europene.{% endif %}{% endblock %}

@@ -3201,7 +3201,7 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
     out = SITE / "infografice"
     rows = ro_decisions(reports, regulations, date(YEARS_FROM, 1, 1), retrieved)
     registers = _register_sources(retrieved)
-    fisa, gallery = env.get_template("infografic-fisa.html"), []
+    fisa, og, gallery = env.get_template("infografic-fisa.html"), env.get_template("infografic-og.html"), []
     packages = group_packages([r for r in rows if r["date"] >= PACKAGE_FROM])
     known = json.loads(keys_file.read_text()) if keys_file and keys_file.is_file() else {}
     keys, lost = package_keys(packages, known)
@@ -3218,6 +3218,8 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
         page.mkdir(parents=True)
         (page / "plansa.html").write_text(env.get_template("infografic-pachet.html").render(
             root="../../../", page_path=f"infografice/pachet/{ed['key']}/", **ed))
+        (page / "og.html").write_text(og.render(root="../../../", page_path=f"infografice/pachet/{ed['key']}/",
+                                                **og_package(ed)))
         (page / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../../", s=s, retrieved=retrieved)))
         ed["sheet"] = s
         if i == 0:
@@ -3232,6 +3234,8 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
         page.mkdir(parents=True)
         (page / "plansa.html").write_text(env.get_template("infografic-an.html").render(
             root="../../../", page_path=f"infografice/anul/{year}/", **y))
+        (page / "og.html").write_text(og.render(root="../../../", page_path=f"infografice/anul/{year}/",
+                                                **og_year(y)))
         (page / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../../", s=s, retrieved=retrieved)))
         y["sheet"] = s
         years.append(y)
@@ -3247,6 +3251,30 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
     return gallery
 
 
+# D-017 (5): previzualizarea 1200×630 a fiecărei ediții (og.html, og.png lângă planșă), cu etichetele scurte ale
+# casetelor, ca să încapă patru pe un rând la corp mare.
+OG_W, OG_H = 1200, 630
+OG_BOX_LABEL = {Stage.formal_notice: "Punere în întârziere", Stage.reasoned_opinion: "Aviz motivat",
+                Stage.referred: "Sesizarea Curții", Stage.case_closed: "Clasarea cauzei"}
+
+
+def og_package(ed: dict) -> dict:
+    counts = {st: k for st, _, k in ed["boxes"]}
+    return {**ed, "w": OG_W, "h": OG_H, "og_kind": "pachet",
+            "og_title": "Pachetul Comisiei pentru România" if ed["memos"] else "Deciziile Comisiei pentru România",
+            "og_boxes": [(st, OG_BOX_LABEL[st], counts.get(st, 0)) for st in PACKAGE_BOXES],
+            "n_fines": counts.get(Stage.fines, 0)}
+
+
+def og_year(y: dict) -> dict:
+    return {**y, "w": OG_W, "h": OG_H, "og_kind": "an", "og_title": f"Anul {y['year']} într-o imagine"}
+
+
+def _og(sheet: dict, alt: str) -> dict:
+    """Imaginea og:image a fișei: og.png de lângă planșă."""
+    return {**sheet, "og": {"png": sheet["board"].rsplit("/", 1)[0] + "/og.png", "w": OG_W, "h": OG_H, "alt": alt}}
+
+
 def package_sheet(ed: dict, registers: list[dict]) -> dict:
     n = ed["n"]
     claim = (f"{'Între' if ed['multi_day'] else 'La'} {ed['when'] if not ed['multi_day'] else ed['when'].replace('–', ' și ', 1)}, "
@@ -3256,7 +3284,7 @@ def package_sheet(ed: dict, registers: list[dict]) -> dict:
     sources = [*registers, *({"label": "Comisia Europeană, comunicatul pachetului de proceduri", "url": m,
                                   "retrieved": ed["retrieved"]} for m in ed["memos"])]
     named = "Pachetul Comisiei" if ed["memos"] else "Deciziile Comisiei"
-    return _sheet(
+    sheet = _sheet(
         f"pachet/{ed['key']}", f"{named} din {ed['when']}",
         ("Deciziile Comisiei Europene privind România dintr-un pachet lunar de proceduri" if ed["memos"] else
          "Deciziile Comisiei Europene privind România dintr-o zi sau o săptămână fără comunicat de pachet")
@@ -3270,6 +3298,8 @@ def package_sheet(ed: dict, registers: list[dict]) -> dict:
         {"value": cate(n, "decizie", "decizii"), "line": f"{'pachetul' if ed['memos'] else 'deciziile'} Comisiei din {ed['when']}",
          "source": "Registrul Comisiei", "tone": ""},
         kind="pachet", ed=ed)
+    alt = f"Infografic: {named} pentru România, {ed['when']}: " + (_si(ed["parts"]) if n else "nicio decizie") + "."
+    return _og(sheet, alt)
 
 
 def year_sheet(y: dict, registers: list[dict]) -> dict:
@@ -3278,7 +3308,7 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
     claim = (f"În {year}{until}, Comisia Europeană a inițiat {cate(y['opened'], 'procedură', 'proceduri')} și a clasat "
              f"{y['closed']} în cauzele împotriva României legate de actele urmărite de {SITE_NAME}. Dintre directivele "
              f"urmărite, {y['deadlines']} {'are' if y['deadlines'] == 1 else 'au'} termenul principal în {year}.")
-    return _sheet(
+    sheet = _sheet(
         f"anul/{year}", f"Anul {year} într-o imagine",
         f"Procedurile Comisiei împotriva României inițiate și clasate în {year}, termenele directivelor și deciziile pe lună.",
         claim, "registrul Comisiei Europene și EUR-Lex", registers, f"infografice/anul/{year}/plansa.html", y["w"], y["h"],
@@ -3290,6 +3320,11 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
         {"value": f"{y['opened']} · {y['closed']}", "line": f"proceduri inițiate și clasate în {year}",
          "source": "Registrul Comisiei", "tone": "dark"},
         kind="an", y=y)
+    months = "; ".join(f"{m['abbr']} {m['k'] if m['state'] != 'future' else 'fără date'}" for m in y["months"])
+    alt = (f"Infografic: anul {year} într-o imagine{'' if y['final'] else ', bilanț provizoriu'}: "
+           f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')}, "
+           f"{cate(y['deadlines'], 'directivă', 'directive')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}.")
+    return _og(sheet, alt)
 
 
 # --- Fișele infograficelor (redesignul „Buletin civic”, etapa 4c) ----------------------------------------------
