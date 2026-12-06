@@ -355,6 +355,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32010R1231
+  te_priveste: false
+  motiv: Din titlu și rezumat nu reiese ce reglementează Regulamentele (CE) 883/2004 și 987/2009, deci nu se poate stabili
+    ce drepturi sau obligații concrete sunt extinse la cetățenii țărilor terțe.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32011L0093
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-i asigure copilului tău asistență
@@ -2081,6 +2090,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32021R0691
+  te_priveste: true
+  motiv: Oferă lucrătorilor și lucrătorilor independenți disponibilizați în restructurări majore sprijin concret precum formare
+    și reconversie profesională, consiliere și ajutor pentru găsirea unui loc de muncă sau înființarea unei afaceri.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32021R0692
   te_priveste: false
   motiv: Creează un program de finanțare al UE deschis organizațiilor societății civile, fără a acorda drepturi sau obligații
@@ -2189,6 +2207,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32021R0817
+  te_priveste: true
+  motiv: Oferă oamenilor oportunități concrete de mobilitate în scopul învățării, educație, formare, tineret și sport prin
+    programul Erasmus+, inclusiv măsuri de acces pentru persoanele cu mai puține oportunități.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32021R0818
   te_priveste: false
   motiv: Este un program de finanțare al UE adresat sectoarelor culturale, creative și audiovizuale, fără drepturi, obligații
@@ -2229,6 +2256,15 @@
   te_priveste: false
   motiv: Înființează un centru european și o rețea de centre naționale pentru coordonarea investițiilor în securitatea cibernetică
     între UE, state și industrie, fără efect direct asupra cetățenilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0888
+  te_priveste: true
+  motiv: Oferă tinerilor între 18 și 30 de ani (sau până la 35 de ani pentru ajutor umanitar) acces la activități de voluntariat
+    și proiecte de solidaritate de până la 12 luni și la certificatul de competențe Youthpass.
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
@@ -5425,6 +5461,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32025R0187
+  te_priveste: false
+  motiv: Corectează detalii tehnice dintr-o anexă privind autorizarea unor acizi și săruri ca aditivi în hrana animalelor,
+    vizând doar producătorii de furaje.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32025R0193
   te_priveste: false
   motiv: Reînnoiește și extinde autorizația unui aditiv furajer pentru păsări de curte, fiind o regulă zootehnică adresată
@@ -5456,6 +5501,23 @@
   te_priveste: false
   motiv: Este o procedură vamală prin care autoritățile înregistrează importurile de alumină topită din China, fără impact
     direct asupra consumatorilor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025R0272
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui aminoacid ca aditiv pentru hrana animalelor, fiind o măsură tehnică adresată industriei
+    furajere.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025R0275
+  te_priveste: false
+  motiv: Reînnoiește autorizația unui aditiv zootehnic pentru hrana iepurilor, vizând exclusiv producătorii de furaje și crescătorii.
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
@@ -6047,6 +6109,15 @@
   te_priveste: false
   motiv: Anulează autorizația unei societăți pentru un produs biocid, însă rezumatul nu permite să se stabilească dacă este
     un produs folosit de oameni obișnuiți.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025R1871
+  te_priveste: true
+  motiv: Actualizează standardele de siguranță și cerințele tehnice, inclusiv pentru sursa de alimentare de rezervă, ale sistemului
+    de apel de urgență 112 (eCall) instalat în mașinile pe care le cumperi și le folosești.
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
@@ -7054,6 +7125,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026R1738
+  te_priveste: true
+  motiv: Schimbă cerințele de proiectare, informare și etichetare pentru autoturismele și piesele pe care le cumperi și stabilește
+    reguli pentru colectarea și tratarea vehiculelor scoase din uz și exportul celor utilizate.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32026R1747
   te_priveste: false
   motiv: Este o măsură vamală adresată autorităților vamale și importatorilor industriali de polimeri din China, fără efect
@@ -7121,6 +7201,24 @@
   te_priveste: false
   motiv: Reînnoiește autorizația unui aditiv zootehnic pentru hrana porcinelor, fiind o reglementare tehnică pentru industria
     furajelor și crescători.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026R1841
+  te_priveste: false
+  motiv: Stabilește reguli procedurale pentru înregistrarea și contestarea desenelor și modelelor industriale la EUIPO, care
+    privesc firmele, designerii și titularii de proprietate intelectuală, nu omul obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026R1842
+  te_priveste: false
+  motiv: Detaliază conținutul cererilor administrative depuse la EUIPO pentru desene și modele industriale, fiind adresat
+    firmelor și solicitanților de proprietate intelectuală, nu cetățeanului de rând.
   checked: '2026-12-06'
   writer: Gemini 4 Neon
   reviewers:
