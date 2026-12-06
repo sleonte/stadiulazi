@@ -1579,15 +1579,15 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     gallery = (site / "infografice" / "index.html").read_text()
     assert (site / "_headers").read_text().endswith(build.markdown_headers(build.SITE_URL))  # canonicalul pe index.md
     slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
-             "cardul-directivei", "termenele-din-lunile-urmatoare"]
+             "cardul-directivei", "termenele-din-lunile-urmatoare", "te-privesc-direct"]
     links = re.findall(r'<h2><a href="([^"]+)/">', gallery)
-    assert links[:7] == slugs  # apoi edițiile datate (D-016), cele mai noi: pachetul și anul
-    assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[7]) and re.fullmatch(r"anul/\d{4}", links[8]) and len(links) == 9
+    assert links[:8] == slugs  # apoi edițiile datate (D-016), cele mai noi: pachetul și anul
+    assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[8]) and re.fullmatch(r"anul/\d{4}", links[9]) and len(links) == 10
     assert "<iframe" not in gallery and 'aria-current="page"' in gallery
     boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
               "legile-fata-de-termen": "infografice/intarziere", "durata-procedurilor": "infografice/proceduri",
               "sanctiunile-curtii": "sanctiuni/infografic", "cardul-directivei": f"directiva/{report.directive.celex}/infografic",
-              "termenele-din-lunile-urmatoare": "infografice/termene"}
+              "termenele-din-lunile-urmatoare": "infografice/termene", "te-privesc-direct": "infografice/te-privesc"}
     for slug in slugs:
         html = (site / "infografice" / slug / "index.html").read_text()
         assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei

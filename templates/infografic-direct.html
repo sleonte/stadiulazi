@@ -1,0 +1,30 @@
+{% extends "_infografic.html" %}
+{# D-017 (2) A: „Te privesc direct”. Totalurile pe tipuri, stadiul României la directive (cele șapte stadii), situația
+   regulamentelor în registru și trei exemple. #}
+{% block title %}Te privesc direct{% endblock %}
+{% block board_class %} dr{% endblock %}
+{% block body %}
+<h1>Te privesc direct</h1>
+{% if n %}
+<p class="lead dr-lead">{{ n | cate("act urmărit care îți schimbă", "acte urmărite care îți schimbă") }} drepturile, obligațiile, produsele sau serviciile pe care le folosești.</p>
+<div class="tm-band dr-band">
+  <p><b>{{ n_dir }}</b>{{ "directivă" if n_dir == 1 else "directive" }}</p>
+  <p><b>{{ n_reg }}</b>{{ "regulament" if n_reg == 1 else "regulamente" }}</p>
+</div>
+<h2 class="dr-h">Directive · Stadiul României</h2>
+<ul class="dr-stages" role="list">
+  {% for st, label, k in stages %}<li class="{{ 'is-zero' if not k }}"><i class="sw st-{{ st.value }}"></i><span>{{ short[st] }}</span><b>{{ k }}</b></li>{% endfor %}
+</ul>
+<p class="note dr-reg">Regulamentele se aplică direct. În registru, pentru România: {{ reg_open | cate("regulament", "regulamente") }} cu procedură deschisă, {{ reg_none }} fără{% if reg_unchecked %}, {{ reg_unchecked }} neverificate încă{% endif %}.</p>
+{% if examples %}
+<h2 class="dr-h">{{ {1: "Un exemplu", 2: "Două exemple"}.get(examples | length, "Trei exemple") }}</h2>
+<ol class="dr-ex" role="list">
+  {% for a in examples %}<li><span class="dr-name">{{ a.name }}</span><span class="dr-meta">{{ a.kind }} · {{ a.stage_label }}</span></li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% else %}
+<p class="tm-empty">Niciun act urmărit în selecția „Te privesc direct”.</p>
+{% endif %}
+{% endblock %}
+{% block foot %}<span class="scope">Stadiul se citește în registrul Comisiei. Exemplele sunt o selecție.</span> Surse: EUR-Lex, registrul Comisiei Europene și selecția „Te privesc direct” a {{ site_name }}.{% endblock %}

@@ -21,7 +21,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
@@ -145,6 +145,33 @@
   </dl>
   {% endif %}
   <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea planșa arată actele, nu stadiul.</p>
+
+  {% elif s.kind == "direct" %}{% set t = s.t %}
+  <dl class="infog-facts infog-trio">
+    <div><dt>Acte „te privesc direct”</dt><dd>{{ t.n }}</dd></div>
+    <div><dt>Directive</dt><dd>{{ t.n_dir }}</dd></div>
+    <div><dt>Regulamente</dt><dd>{{ t.n_reg }}</dd></div>
+  </dl>
+  <h3 class="infog-h">Directive: stadiul României</h3>
+  <dl class="infog-facts">
+    {% for st, label, k in t.stages %}<div><dt><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></dt><dd>{{ k }}</dd></div>
+    {% endfor %}
+  </dl>
+  <h3 class="infog-h">Regulamente: procedurile României în registrul Comisiei</h3>
+  <dl class="infog-facts">
+    <div><dt>Cu procedură deschisă</dt><dd>{{ t.reg_open }}</dd></div>
+    <div><dt>Fără procedură deschisă</dt><dd>{{ t.reg_none }}</dd></div>
+    {% if t.reg_unchecked %}<div><dt>Situație neverificată încă în registru</dt><dd>{{ t.reg_unchecked }}</dd></div>{% endif %}
+  </dl>
+  {% if t.examples %}
+  <h3 class="infog-h">Exemplele de pe imagine</h3>
+  <dl class="infog-facts infog-decisions">
+    {% for a in t.examples %}<div><dt>{{ a.kind }}<small>{{ a.stage_label }}</small></dt><dd><a href="{{ root }}{{ a.path }}">{{ a.name }}</a></dd></div>
+    {% endfor %}
+  </dl>
+  {% endif %}
+  <p class="infog-note"><b>Criteriul.</b> Un act „te privește direct” când îți dă drepturi sau obligații ca persoană ori schimbă produsele și serviciile pe care le folosești. Încadrarea fiecărui act a fost verificată de doi recenzenți; un act neîncadrat încă nu apare aici. Exemplele sunt o selecție editorială.</p>
+  <p class="infog-note"><a href="{{ root }}registru/?direct=1">Toate directivele „te privesc direct”</a> · <a href="{{ root }}regulamente/?direct=1">Toate regulamentele „te privesc direct”</a></p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">

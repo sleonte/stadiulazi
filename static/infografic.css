@@ -251,3 +251,19 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .tm-legend { margin: 8px 0 0; font-size: 21px; }
 .tm-recent { margin: auto 0 12px; padding: 8px 14px; border: 1px solid var(--rule); font-size: 22px; line-height: 1.3; }
 .tm-recent b { display: block; font-weight: 700; }
+
+/* D-017 (2) A: „Te privesc direct”. Banda pe tipuri de acte, stadiile directivelor pe două coloane, nota despre
+   regulamente și exemplele. */
+.dr-lead { font-size: 27px; }
+.dr-h { margin: 24px 0 8px; font: 700 30px/1.15 var(--serif); letter-spacing: -.015em; }
+.dr-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+.dr-stages li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 58px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 23px; line-height: 1.18; }
+.dr-stages li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.dr-stages .sw { width: 18px; height: 18px; margin-top: 0; align-self: center; }
+.dr-stages b { font-size: 36px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+.dr-stages li.is-zero { color: var(--muted); }
+.dr-reg { margin: 12px 0 0; font-size: 23px; color: var(--ink); }
+.dr-ex { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.dr-ex li { padding: 9px 0 8px; border-top: 1px solid var(--rule); }
+.dr-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.012em; }
+.dr-meta { display: block; margin-top: 3px; font-size: 22px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

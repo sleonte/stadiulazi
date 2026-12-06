@@ -429,3 +429,52 @@ def test_terms_worst_case_fits(tmp_path, monkeypatch, n, spread, recent, day):
     assert sum(len(m["rows"]) for m in t["months"]) + t["more"] == n
     html = build._env().get_template("infografic-termene.html").render(root="../../../", page_path="", recent_n=30, **t)
     assert _render_fits(tmp_path, html)
+
+
+def _direct_reg(celex: str, name: str, stage=Stage.due_no_action, scanned=True):
+    ro = NS(country="RO", stage=stage)
+    return NS(regulation=NS(celex=celex, short_name_ro=name), statuses=[ro], scanned=DAY if scanned else None,
+              cases_fetched=False)
+
+
+def _direct_dir(celex: str, name: str, stage: Stage, deadline: date):
+    return NS(directive=NS(celex=celex, short_name_ro=name, main_deadline=deadline),
+              statuses=[NS(country="RO", stage=stage)])
+
+
+def test_direct_counts_stages_regulations_and_examples():
+    """D-017 (2): numai actele încadrate; stadiile directivelor; regulamentele cu procedură, fără, neverificate;
+    exemplele fixe care există, completate cu directivele cu termenul cel mai recent."""
+    reports = [_direct_dir("32024L2853", "Produsele cu defecte", Stage.not_due, date(2026, 12, 9)),
+               _direct_dir("32020L0001", "A", Stage.formal_notice, date(2022, 1, 1)),
+               _direct_dir("32021L0001", "B", Stage.case_closed, date(2023, 1, 1)),
+               _direct_dir("32019L0001", "Neîncadrată", Stage.referred, date(2021, 1, 1))]
+    regs = [_direct_reg("32024R0886", "Plățile instant", Stage.formal_notice), _direct_reg("32020R0001", "R"),
+            _direct_reg("32021R0001", "Neverificat", scanned=False)]
+    chosen = {"32024L2853", "32020L0001", "32021L0001", "32024R0886", "32020R0001", "32021R0001"}
+    t = build.direct_context(reports, regs, DAY, chosen)
+    assert (t["n"], t["n_dir"], t["n_reg"]) == (6, 3, 3)
+    assert dict((st, k) for st, _, k in t["stages"]) == {Stage.not_due: 1, Stage.due_no_action: 0, Stage.case_closed: 1,
+                                                          Stage.formal_notice: 1, Stage.reasoned_opinion: 0,
+                                                          Stage.referred: 0, Stage.fines: 0}
+    assert (t["reg_open"], t["reg_none"], t["reg_unchecked"]) == (1, 1, 1)
+    assert [a["celex"] for a in t["examples"]] == ["32024L2853", "32024R0886", "32021L0001"]
+    assert t["examples"][1]["stage_label"] == "Punere în întârziere"
+    unchecked = next(a for a in build.direct_context(reports, regs, DAY, {"32021R0001"})["examples"] if a)
+    assert unchecked["stage_label"] == "Situație neverificată în registru"
+    assert build.direct_context([], [], DAY, set())["n"] == 0
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_direct_worst_case_fits(tmp_path, empty):
+    long = "Instituirea cardului european pentru dizabilitate și a cardului european de parcare pentru persoanele " * 2
+    reports = [] if empty else [_direct_dir(f"3202{i}L000{i}", long, st, date(2026, 1, 1 + i))
+                                for i, st in enumerate(build.DIRECT_STAGES)]
+    regs = [] if empty else [_direct_reg(f"3202{i}R0001", long, Stage.fines if i else Stage.due_no_action, scanned=i != 2)
+                             for i in range(3)]
+    chosen = {r.directive.celex for r in reports} | {r.regulation.celex for r in regs}
+    t = build.direct_context(reports, regs, DAY, chosen)
+    t["stages"] = [(st, label, 888) for st, label, _ in t["stages"]]
+    html = build._env().get_template("infografic-direct.html").render(root="../../../", page_path="", **t)
+    assert ("Niciun act urmărit" in html) == empty
+    assert _render_fits(tmp_path, html)
