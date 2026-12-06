@@ -95,13 +95,21 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:31991L0271
 - celex: 31991L0628
   basis: text
-  text: Stabilește reguli pentru protecția animalelor în timpul transportului, de la bovine, oi, capre și porci
-    la păsări de curte, câini, pisici, alte vertebrate și animale cu sânge rece, cu unele excepții, de exemplu pentru
-    călătorii care își duc animalele de companie fără scop lucrativ. Animalele pot fi transportate doar dacă sunt
-    apte pentru călătorie, iar cele bolnave sau rănite nu sunt considerate apte, cu unele excepții. Cine transportă
-    animale în scop lucrativ trebuie să fie înregistrat și nu are voie să le transporte în condiții care le pot
-    răni sau le pot provoca suferințe inutile.
-  checked: '2026-11-01'
+  text: Stabilește reguli pentru protecția animalelor în cursul transportului în interiorul, spre sau dinspre statele membre,
+    acoperind condițiile din mijloacele de transport și îngrijirea pe durata călătoriei. Cere statelor să interzică transportul
+    animalelor bolnave sau rănite, cu excepția celor ușor afectate fără risc de suferință inutilă, a cercetării științifice
+    autorizate și a derogărilor statelor pentru tratament veterinar ori sacrificare de urgență fără suferință inutilă sau
+    tratament dur. Cere ca transportatorii comerciali de animale să fie înregistrați, să folosească personal pregătit și mijloace
+    de transport conforme și să planifice itinerare care permit odihna, hrănirea și adăparea pentru călătoriile de peste 24
+    de ore. Obligă statele membre să verifice nediscriminatoriu respectarea regulilor la plecare, în piețe, la punctele de
+    oprire și de transfer și la destinație, precum și să sancționeze încălcările comise de persoane fizice sau juridice. Nu
+    se aplică călătorilor care transportă animale de companie fără scop comercial, transporturilor de cel mult 50 de kilometri
+    sau transhumanței sezoniere fără scop comercial, impuse geografic pentru anumite animale, efectuate cu vehicule agricole
+    ori mijloace proprii de crescători sau de cei care se ocupă de îngrășare.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 1991/628
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31991L0628
@@ -1227,13 +1235,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0013
 - celex: 32010L0063
   basis: sinteza
-  text: Protejează animalele vii folosite în cercetare, în testarea produselor, în învățământul superior și în pregătirea
-    profesională, adică toate vertebratele în afară de om și unele nevertebrate care pot simți durerea. Experimentele
-    sunt permise doar dacă nu există o metodă alternativă satisfăcătoare și după o evaluare favorabilă a proiectului
-    de către autoritatea competentă, iar folosirea maimuțelor mari este interzisă. Crescătorii, furnizorii și utilizatorii
-    trebuie autorizați și sunt inspectați, iar animalele trebuie să primească îngrijire adecvată, cu cât mai puțină
-    durere, suferință și stres.
-  checked: '2026-11-01'
+  text: Stabilește măsuri de protecție pentru toate animalele vertebrate neumane vii și pentru unele nevertebrate care pot
+    simți durerea, folosite în scopuri științifice, în învățământul superior sau în pregătirea profesională. Cere statelor
+    să interzică utilizarea maimuțelor mari și să impună restricții pentru folosirea primatelor neumane în scopul testării.
+    Prevede ca folosirea animalelor în scopuri științifice să fie autorizată în lipsa unei metode alternative satisfăcătoare
+    și ca proiectele cu experimente pe animale vii să înceapă doar după evaluarea favorabilă a autorității competente. Cere
+    ca procedurile să se facă sub anestezie sau prin altă metodă, de exemplu analgezia, cu excepția situațiilor când aceasta
+    nu este potrivită ori anestezia este considerată mai traumatizantă pentru animal decât procedura. Obligă statele să asigure
+    autorizarea, înregistrarea și inspectarea periodică de către autoritățile competente a crescătorilor, furnizorilor și
+    utilizatorilor, inclusiv a unităților lor.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2010/63
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32010L0063
@@ -1257,18 +1271,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32010L0064
 - celex: 32010L0075
   basis: sinteza
-  text: Obligă activitățile industriale de la anumite capacități în sus, de exemplu din energie, metale, chimie și gestionarea
-    deșeurilor, și creșterea intensivă a porcilor și păsărilor de curte să prevină sau, dacă nu se poate, să reducă continuu
-    poluarea aerului, apei și solului. Instalațiile trebuie să aplice cele mai bune tehnici disponibile și pot funcționa numai
-    cu autorizație, ale cărei condiții se bazează pe concluziile despre aceste tehnici adoptate de Comisia Europeană. Pentru
-    fermele de porci și păsări de curte, statele pot alege între autorizare și înregistrare, dar fermele trebuie să respecte
-    reguli de funcționare uniforme pe care urmează să le elaboreze Comisia. Publicul trebuie informat și consultat înainte
-    de acordarea autorizațiilor noi și a revizuirilor majore, iar oamenii pot cere despăgubiri pentru daunele aduse sănătății
-    lor de poluarea ilegală. Sancțiunile trebuie să includă amenzi care, pentru cele mai grave încălcări, ajung la cel puțin
-    3% din cifra de afaceri anuală a operatorului în UE.
-  checked: '2026-12-04'
+  text: Stabilește reguli pentru prevenirea sau, când nu este posibil, reducerea continuă a poluării aerului, apei și solului
+    din activități la scară industrială, inclusiv creșterea intensivă a porcilor și păsărilor de curte, supuse unor capacități
+    minime. Cere ca instalațiile vizate să funcționeze numai cu autorizație oficială, dar pentru fermele de creștere a păsărilor
+    de curte și a porcilor statele membre pot folosi un sistem de înregistrare. Obligă statele membre să stabilească limite
+    de emisie care să garanteze că emisiile poluante nu depășesc nivelurile asociate celor mai bune tehnici disponibile, cu
+    derogări posibile în condiții stricte. Prevede dreptul persoanelor de a cere despăgubiri pentru daunele aduse sănătății
+    lor din cauza poluării ilegale. Invită statele membre să stabilească sancțiuni, care trebuie să includă amenzi de cel
+    puțin 3% din cifra de afaceri anuală a operatorului în UE pentru cele mai grave încălcări.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2010/75
