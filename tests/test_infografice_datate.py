@@ -299,3 +299,63 @@ def test_a_day_bringing_a_new_press_release_starts_a_new_package():
             {**_row("2026-05-06", "B"), "memo": m + "inf_26_1"}, {**_row("2026-05-06", "C"), "memo": m + "inf_26_2"},
             {**_row("2026-05-07", "D"), "memo": m + "inf_26_2"}]
     assert [[r["case"] for r in p] for p in build.group_packages(rows)] == [["A"], ["B", "C", "D"]]
+
+
+def _render_fits(tmp_path, html: str) -> bool:
+    """True când planșa scrisă în tmp_path/infografice/x/y/og.html nu depășește în Chromium (sare fără Chromium)."""
+    from pipeline import images
+    shutil.copytree(ROOT / "static", tmp_path / "static", dirs_exist_ok=True)
+    page = tmp_path / "infografice" / "x" / "y" / "og.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(html)
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        p = browser.new_page(viewport={"width": 1200, "height": 630})
+        p.goto(page.as_uri())
+        bad = p.evaluate(images.OVERFLOW_JS)
+        browser.close()
+    return not bad
+
+
+@pytest.mark.parametrize("memo, big, extras", [(True, False, False), (False, True, True), (True, True, True)])
+def test_package_preview_fits(tmp_path, memo, big, extras):
+    """D-017 (5): previzualizarea 1200×630 a pachetului, cu titlul fără comunicat (mai lung), cifre de trei cifre și
+    rândul cu sancționarea și celelalte decizii, încape."""
+    k = 888 if big else 1
+    ed = {"memos": ["https://x/inf_26_1"] if memo else [], "when": "28 septembrie–4 octombrie 2026", "n": 5 * k,
+          "boxes": [(st, "", k) for st in (*build.PACKAGE_BOXES, Stage.fines)] if extras else [(st, "", k) for st in build.PACKAGE_BOXES],
+          "n_other": k if extras else 0, "retrieved": DAY}
+    ctx = build.og_package(ed)
+    assert [b[1] for b in ctx["og_boxes"]] == list(build.OG_BOX_LABEL.values()) and ctx["n_fines"] == (k if extras else 0)
+    html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/pachet/2026-09-28/", **ctx)
+    assert ("Procedura de sancționare" in html) == extras
+    assert _render_fits(tmp_path, html)
+
+
+@pytest.mark.parametrize("final, big", [(False, False), (True, True)])
+def test_year_preview_fits(tmp_path, final, big):
+    v = 999 if big else 1
+    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 11 else "now"}
+              for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
+    y = {"year": 2026, "final": final, "until": DAY, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": DAY}
+    html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
+    assert ("Bilanț provizoriu" in html) != final
+    assert _render_fits(tmp_path, html)
+
+
+def test_dated_sheets_point_og_image_to_their_preview(tmp_path, monkeypatch):
+    """Fișele pachetului și ale anului au og:image 1200×630 spre og.png, cu un text alternativ cu valorile."""
+    monkeypatch.setattr(build, "SITE", tmp_path)
+    reports, regulations = _world()
+    build.write_dated_infographics(build._env(), reports, regulations, DAY)
+    for page in ("pachet/2026-11-19", "anul/2026"):
+        html = (tmp_path / "infografice" / page / "index.html").read_text()
+        assert (tmp_path / "infografice" / page / "og.html").is_file()
+        assert f'og:image" content="{build.SITE_URL}/infografice/{page}/og.png"' in html
+        assert 'og:image:width" content="1200"' in html and 'og:image:height" content="630"' in html
+    assert "2 puneri în întârziere" in (tmp_path / "infografice/pachet/2026-11-19/index.html").read_text().split('og:image:alt" content="')[1].split('"')[0]

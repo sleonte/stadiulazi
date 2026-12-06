@@ -1,5 +1,6 @@
 """Imaginile de distribuit, ca PNG: fiecare pagină de infografic scrisă de construire (site/**/infografic.html,
-cele patru din site/infografice/ și planșele edițiilor datate, site/infografice/*/*/plansa.html) se deschide în Chromium headless, iar planșa ei se salvează alături, cu același
+cele patru din site/infografice/, planșele edițiilor datate, site/infografice/*/*/plansa.html, și previzualizările
+lor, og.html) se deschide în Chromium headless, iar planșa ei se salvează alături, cu același
 nume, .png. Paginile directivelor și ale regulamentelor îndreaptă og:image spre cardul lor, ca o legătură
 distribuită pe o rețea socială să-l arate.
 
@@ -27,6 +28,7 @@ def render(site: Path) -> int:
     if missing:
         raise ValueError(f"lipsesc pagini ale imaginilor de distribuit: {missing}")
     pages = [site / p for p in FIXED] + sorted(site.glob("infografice/*/*/plansa.html"))  # edițiile datate (D-016)
+    pages += sorted(site.glob("infografice/*/*/og.html"))  # previzualizările lor 1200×630 (D-017)
     pages += sorted(site.glob("directiva/*/infografic.html")) + sorted(site.glob("regulament/*/infografic.html"))
     inside = site.as_uri() + "/"
     with sync_playwright() as pw:
