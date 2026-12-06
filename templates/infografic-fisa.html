@@ -21,7 +21,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 <div class="infog-layout">
@@ -191,6 +191,22 @@
     {% endfor %}
   </dl>
   <p class="infog-note">Numele scurte de pe imagine sunt ale noastre; numele oficial al fiecărui capitol este cel din EUR-Lex. O directivă poate apărea în mai multe domenii, deci totalurile pe domenii se pot suprapune.</p>
+
+  {% elif s.kind == "intervale" %}{% set t = s.t %}
+  <dl class="infog-facts infog-trio">
+    {% for r in t.rows %}<div><dt>{{ r.label }}</dt><dd>{% if r.median is not none %}{{ r.median | zile }}{% else %}fără mediană{% endif %} <small>{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }}</small></dd></div>
+    {% endfor %}
+  </dl>
+  {% for r in t.rows %}
+  <h3 class="infog-h">{{ r.label }}</h3>
+  {% if r.n %}<p class="infog-note">{% if r.median is not none %}Mediana {{ r.median | zile }}; prima cuartilă {{ r.q1 | zile }}, a treia cuartilă {{ r.q3 | zile }}. {% else %}Sub {{ t.min_cases }} proceduri planșa nu dă mediana. {% endif %}Cel mai scurt interval: {{ r.min | zile }}; cel mai lung: {{ r.max | zile }}.</p>
+  <dl class="infog-facts infog-decisions">
+    {% for x in r.rows %}<div><dt>{{ x.days | zile }}<small><time datetime="{{ x.start.isoformat() }}">{{ x.start | date_ro }}</time> – <time datetime="{{ x.end.isoformat() }}">{{ x.end | date_ro }}</time>{% if x.end_label %} · {{ x.end_label }}{% endif %}</small></dt><dd><a href="{{ x.case_url }}">{{ x.case }}</a></dd></div>
+    {% endfor %}
+  </dl>
+  {% else %}<p class="infog-note">Nicio procedură nu a ajuns încă la etapa următoare.</p>{% endif %}
+  {% endfor %}
+  <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă a fiecăreia.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">

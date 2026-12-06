@@ -528,6 +528,16 @@ def test_areas_claim_edge_cases():
     assert "urmărea 3 directive: 2 se încadrau în 1 domeniu EUR-Lex, iar una nu avea domeniu înregistrat" in claim
     full = _areas_claim([env] * 3)
     assert "3 directive urmărite de" in full and "nu avea" not in full and "la 3 dintre aceste directive" in full
+    assert "Cele mai multe" not in _areas_claim([env])  # o singură directivă: fără „cele mai multe”
+    labour = _area_dir("32020L0002", ["05"], Stage.not_due)
+    tie = build.areas_sheet(build.areas_context([labour, env, env, labour], {"05": "Ocuparea forței de muncă", "15": "Mediu"}, DAY),
+                            [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}])["claim"]
+    assert tie.endswith("Cele mai multe directive urmărite, câte 2, sunt în domeniile „Mediu” și „Ocuparea forței de muncă”.")
+    assert "Cele mai multe" not in _areas_claim([env, none, none])  # una cu domeniu, două fără
+    assert "Cele mai multe" not in _areas_claim([_area_dir("32020L0003", ["05", "15"], Stage.not_due), none])
+    one = build.areas_sheet(build.areas_context([env, env, labour], {"05": "Ocuparea forței de muncă", "15": "Mediu"}, DAY),
+                            [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}])["claim"]
+    assert one.endswith("Cele mai multe directive urmărite sunt în domeniul „Mediu”: 2.")
 
 
 @pytest.mark.parametrize(("areas", "shown"), [([], True), (["15"], False)])
@@ -555,4 +565,149 @@ def test_areas_worst_case_fits(tmp_path, n):
     html = build._env().get_template("infografic-domenii.html").render(root="../../../", page_path="", **t)
     assert len(t["rows"]) == n
     assert ("Nicio directivă urmărită" in html) == (n == 0)
+    assert _render_fits(tmp_path, html)
+
+
+# --- D-017 (4): intervalele dintre etapele procedurii -----------------------------------------------------------
+def _iv_dec(d: date, stage: Stage, label: str = "", ruling: tuple | None = None, withdraws: bool = False):
+    return NS(date=d, stage=stage, label_ro=label or stage.value, type_en="", withdraws_referral=withdraws, memo_url=None,
+              court_ruling=NS(kind=ruling[0], date=ruling[1]) if ruling else None)
+
+
+def _iv_rep(number: str, decisions: list, celex: str = "32020L0001"):
+    case = NS(number=number, active=True, decisions=decisions)
+    return NS(directive=NS(celex=celex), statuses=[NS(country="RO", cases=[case]), NS(country="BG", cases=[])])
+
+
+def test_intervals_first_dates_supplementary_and_court_end():
+    """Primul aviz suplimentar nu deschide intervalul; capătul al treilea e hotărârea sau clasarea, cea mai timpurie;
+    o procedură apare o singură dată, oricâte copii are; sub prag, fără mediană."""
+    a = [_iv_dec(date(2020, 1, 1), Stage.formal_notice), _iv_dec(date(2020, 3, 1), Stage.formal_notice, "Punere în întârziere suplimentară"),
+         _iv_dec(date(2020, 6, 1), Stage.reasoned_opinion, "Aviz motivat suplimentar"),
+         _iv_dec(date(2020, 10, 1), Stage.reasoned_opinion), _iv_dec(date(2021, 1, 1), Stage.referred, ruling=("judgment", date(2022, 1, 1))),
+         _iv_dec(date(2023, 1, 1), Stage.case_closed)]
+    b = [_iv_dec(date(2021, 1, 1), Stage.formal_notice), _iv_dec(date(2021, 2, 1), Stage.case_closed)]
+    reports = [_iv_rep("INFR(2020)0001", a), _iv_rep("INFR(2020)0001", a[:3], "32020L0002"), _iv_rep("INFR(2021)0002", b)]
+    t = build.intervals_context(reports, [], DAY)
+    fn_ro, ro_ref, ref_end = t["rows"]
+    assert (t["n_cases"], fn_ro["n_start"], fn_ro["n"]) == (2, 2, 1)
+    assert fn_ro["rows"][0]["days"] == (date(2020, 10, 1) - date(2020, 1, 1)).days
+    assert (ro_ref["n_start"], ro_ref["rows"][0]["days"]) == (1, (date(2021, 1, 1) - date(2020, 10, 1)).days)
+    assert ref_end["rows"][0]["end"] == date(2022, 1, 1) and ref_end["rows"][0]["end_label"] == "hotărârea Curții"
+    assert all(r["median"] is None for r in t["rows"])
+    many = [_iv_rep(f"INFR(2020){i:04d}", [_iv_dec(date(2020, 1, 1), Stage.formal_notice),
+                                             _iv_dec(date(2020, 1, 1) + timedelta(days=100 + i), Stage.reasoned_opinion)])
+            for i in range(build.INTERVAL_MIN)]
+    t = build.intervals_context(many, [], DAY)
+    assert t["rows"][0]["median"] == 100 + build.INTERVAL_MIN // 2 and t["rows"][1]["n"] == 0
+
+
+def test_intervals_deferred_referral_order_closure_art260_and_regulations():
+    """Sesizarea amânată fără hotărâre nu contează (contează următoarea); ordonanța Curții e un capăt; clasarea
+    dinaintea hotărârii câștigă; hotărârea unei sesizări art. 260 nu e capătul; avizul fără punere în întârziere
+    deschide doar al doilea interval; procedurile vin și de la regulamente."""
+    D = date
+    deferred = [_iv_dec(D(2020, 1, 1), Stage.formal_notice), _iv_dec(D(2020, 6, 1), Stage.reasoned_opinion),
+                _iv_dec(D(2021, 1, 1), Stage.referred), _iv_dec(D(2021, 3, 1), Stage.reasoned_opinion, "Referral Deferral",
+                                                               withdraws=True),
+                _iv_dec(D(2022, 1, 1), Stage.referred, ruling=("order", D(2022, 9, 1)))]
+    closed_first = [_iv_dec(D(2020, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2020, 5, 1), Stage.referred,
+                                                                             ruling=("judgment", D(2023, 1, 1))),
+                    _iv_dec(D(2021, 5, 1), Stage.case_closed)]
+    art260 = [_iv_dec(D(2019, 1, 1), Stage.formal_notice), _iv_dec(D(2019, 5, 1), Stage.reasoned_opinion),
+              _iv_dec(D(2019, 9, 1), Stage.referred, ruling=("judgment", D(2021, 9, 1))),
+              _iv_dec(D(2020, 9, 1), Stage.fines, ruling=("judgment", D(2020, 12, 1)))]
+    only_withdrawn = [_iv_dec(D(2020, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2020, 4, 1), Stage.referred),
+                      _iv_dec(D(2020, 7, 1), Stage.reasoned_opinion, "Withdrawal", withdraws=True)]
+    reg = NS(regulation=NS(celex="32020R0001"), statuses=[NS(country="RO", cases=[NS(number="INFR(2020)0004", active=True,
+                                                                                     decisions=only_withdrawn)])])
+    reports = [_iv_rep("INFR(2020)0001", deferred), _iv_rep("INFR(2020)0002", closed_first),
+               _iv_rep("INFR(2019)0003", art260)]
+    t = build.intervals_context(reports, [reg], DAY)
+    assert t["n_cases"] == 4
+    fn_ro, ro_ref, ref_end = t["rows"]
+    assert fn_ro["n_start"] == 2 and ro_ref["n_start"] == 4
+    assert {r["case"]: r["start"] for r in ro_ref["rows"]} == {"INFR(2020)0001": D(2020, 6, 1), "INFR(2020)0002": D(2020, 1, 1),
+                                                               "INFR(2019)0003": D(2019, 5, 1)}
+    ends = {r["case"]: (r["start"], r["end"], r["end_label"]) for r in ref_end["rows"]}
+    assert ends == {"INFR(2020)0001": (D(2022, 1, 1), D(2022, 9, 1), "ordonanța Curții"),
+                    "INFR(2020)0002": (D(2020, 5, 1), D(2021, 5, 1), "clasarea"),
+                    "INFR(2019)0003": (D(2019, 9, 1), D(2021, 9, 1), "hotărârea Curții")}
+    assert build._median([1, 2]) == 2 and build._median([1, 2, 10]) == 2 and build._median([1, 4]) == 3
+
+
+def test_intervals_withdrawal_targets_latest_referral_and_end_is_on_chosen_referral():
+    """Capătul al treilea e soluția sesizării alese, nu a alteia din aceeași procedură; o retragere privește sesizarea
+    cea mai recentă dinaintea ei (și una art. 260); o sesizare retrasă după ce a ajuns la Curte, cu ordonanță de
+    radiere, se numără."""
+    D = date
+    two_refs = [_iv_dec(D(2019, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2020, 1, 1), Stage.referred),
+                _iv_dec(D(2021, 1, 1), Stage.referred, ruling=("judgment", D(2022, 6, 1)))]
+    after_260 = [_iv_dec(D(2018, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2019, 1, 1), Stage.referred),
+                 _iv_dec(D(2021, 1, 1), Stage.fines), _iv_dec(D(2021, 6, 1), Stage.fines, "Withdrawal", withdraws=True)]
+    removed = [_iv_dec(D(2019, 1, 1), Stage.reasoned_opinion),
+               _iv_dec(D(2020, 1, 1), Stage.referred, ruling=("order", D(2020, 9, 1))),
+               _iv_dec(D(2020, 8, 1), Stage.reasoned_opinion, "Withdrawal", withdraws=True)]
+    t = build.intervals_context([_iv_rep("INFR(2019)0001", two_refs), _iv_rep("INFR(2018)0002", after_260),
+                                 _iv_rep("INFR(2019)0003", removed)], [], DAY)
+    _, ro_ref, ref_end = t["rows"]
+    assert {r["case"]: r["end"] for r in ro_ref["rows"]} == {"INFR(2019)0001": D(2020, 1, 1), "INFR(2018)0002": D(2019, 1, 1),
+                                                             "INFR(2019)0003": D(2020, 1, 1)}
+    assert ref_end["n_start"] == 3
+    assert {r["case"]: (r["end"], r["end_label"]) for r in ref_end["rows"]} == {
+        "INFR(2019)0003": (D(2020, 9, 1), "ordonanța Curții")}  # hotărârea celei de-a doua sesizări nu e capătul
+
+
+def test_intervals_withdrawal_edge_cases():
+    """Retragere în ziua sesizării (o retrage), retragere fără sesizare înainte (ignorată), decizie art. 260 retrasă
+    înaintea oricărei sesizări art. 258, retragere și re-sesizare în aceeași zi (retrasă e cea veche)."""
+    D = date
+    W = lambda d: _iv_dec(d, Stage.reasoned_opinion, "Withdrawal", withdraws=True)  # noqa: E731
+    same_day = [_iv_dec(D(2019, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2020, 1, 1), Stage.referred), W(D(2020, 1, 1))]
+    orphan = [_iv_dec(D(2019, 1, 1), Stage.reasoned_opinion), W(D(2019, 6, 1)), _iv_dec(D(2020, 1, 1), Stage.referred)]
+    fines_first = [_iv_dec(D(2018, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2018, 6, 1), Stage.fines), W(D(2018, 9, 1)),
+                   _iv_dec(D(2019, 1, 1), Stage.referred)]
+    re_referred = [_iv_dec(D(2018, 1, 1), Stage.reasoned_opinion), _iv_dec(D(2019, 1, 1), Stage.referred), W(D(2020, 1, 1)),
+                   _iv_dec(D(2020, 1, 1), Stage.referred, ruling=("judgment", D(2021, 1, 1)))]
+    t = build.intervals_context([_iv_rep("INFR(2019)0001", same_day), _iv_rep("INFR(2019)0002", orphan),
+                                 _iv_rep("INFR(2018)0003", fines_first), _iv_rep("INFR(2018)0004", re_referred)], [], DAY)
+    _, ro_ref, ref_end = t["rows"]
+    assert {r["case"]: r["end"] for r in ro_ref["rows"]} == {"INFR(2019)0002": D(2020, 1, 1), "INFR(2018)0003": D(2019, 1, 1),
+                                                             "INFR(2018)0004": D(2020, 1, 1)}
+    assert {r["case"]: r["end"] for r in ref_end["rows"]} == {"INFR(2018)0004": D(2021, 1, 1)}
+
+
+def test_intervals_unify_untyped_copy_with_typed_decision():
+    """O copie veche, fără tipul englezesc, a aceleiași sesizări e aceeași decizie (regula din ro_decisions): retragerea
+    o retrage o singură dată, iar hotărârea Curții se păstrează din oricare copie."""
+    D = date
+
+    def typed(d, stage, label, type_en, ruling=None, withdraws=False):
+        dec = _iv_dec(d, stage, label, ruling, withdraws)
+        dec.type_en = type_en
+        return dec
+
+    ro = typed(D(2019, 1, 1), Stage.reasoned_opinion, "Aviz motivat", "Reasoned opinion")
+    ref = typed(D(2020, 1, 1), Stage.referred, "Sesizarea Curții", "Referral to the Court (Art. 258 TFEU)")
+    withdrawal = typed(D(2020, 6, 1), Stage.reasoned_opinion, "Desistare", "Withdrawal from the Court", withdraws=True)
+    old_ref = _iv_dec(D(2020, 1, 1), Stage.referred, "Sesizarea Curții")  # copia veche, fără type_en
+    for order in (1, -1):  # copia veche după sau înaintea celei tipizate
+        reps = [_iv_rep("INFR(2019)0001", [ro, ref, withdrawal]), _iv_rep("INFR(2019)0001", [old_ref], "32020L0002")]
+        _, ro_ref, ref_end = build.intervals_context(reps[::order], [], DAY)["rows"]
+        assert ro_ref["rows"] == [] and ref_end["n_start"] == 0  # retrasă fără soluție: nu a ajuns la Curte
+    ruled_old = _iv_dec(D(2020, 1, 1), Stage.referred, "Sesizarea Curții", ruling=("order", D(2020, 9, 1)))
+    t = build.intervals_context([_iv_rep("INFR(2019)0001", [ro, ref, withdrawal]),
+                                 _iv_rep("INFR(2019)0001", [ruled_old], "32020L0002")], [], DAY)
+    _, ro_ref, ref_end = t["rows"]
+    assert [(r["start"], r["end"], r["end_label"]) for r in ref_end["rows"]] == [(D(2020, 1, 1), D(2020, 9, 1), "ordonanța Curții")]
+    assert ref.court_ruling is None  # copia nu e modificată pe loc
+
+
+@pytest.mark.parametrize("few", [False, True])
+def test_intervals_worst_case_fits(tmp_path, few):
+    t = build.intervals_context([], [], DAY)
+    for r in t["rows"]:
+        r.update(n=8888, n_start=88888, median=None if few else 8888)
+    html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path="", **t)
+    assert ("Prea puține proceduri" in html) == few
     assert _render_fits(tmp_path, html)
