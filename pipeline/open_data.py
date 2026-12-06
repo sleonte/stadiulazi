@@ -136,6 +136,7 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (Decision, "date"): "data",
     (Decision, "stage"): "stadiu",
     (Decision, "label_ro"): "eticheta",
+    (Decision, "type_en"): "tip_en",
     (Decision, "memo_url"): "url_comunicat",
     (Decision, "court_case"): "cauza_curte",
     (Decision, "court_url"): "url_cauza_curte",

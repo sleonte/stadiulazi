@@ -108,6 +108,9 @@ class Decision(BaseModel):
     date: date
     stage: Stage  # stadiul în care această decizie duce procedura
     label_ro: str  # tipul deciziei, așa cum îl formulează Comisia în română
+    # Tipul deciziei în răspunsul englezesc al registrului, cuvânt cu cuvânt: nu depinde de traducere și nici de
+    # istoricul cauzei (stadiul se recalculează din el), deci identifică decizia în fluxul Atom. Gol în datele vechi.
+    type_en: str = ""
     memo_url: HttpUrl | None = None
     court_case: str | None = None  # numărul cauzei la Curtea de Justiție pentru o sesizare, de ex. C-1018/26
     court_url: HttpUrl | None = None

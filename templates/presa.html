@@ -55,6 +55,7 @@
     {% if has_state %}<li><a href="{{ root }}date/proceduri-romania.csv">Toate procedurile împotriva României (CSV)</a> <span>fiecare procedură din registrul Comisiei, cu stadiul, datele și legătura către sursă.</span></li>{% endif %}
     {% if regs %}<li><a href="{{ root }}date/regulamente.csv">Regulamentele și cele 27 de state (CSV)</a> <span>și <a href="{{ root }}date/regulamente-termene.csv">termenele lor (CSV)</a>.</span></li>{% endif %}
     <li><a href="{{ root }}registru/">Fișierul fiecărei directive</a> <span>de pe pagina ei: CSV și JSON, cu sursele fiecărui stadiu.</span></li>
+    <li><a href="{{ root }}flux.xml">Fluxul deciziilor și termenelor (Atom)</a> <span>Adaugă adresa într-un cititor de fluxuri pentru a urmări deciziile Comisiei în procedurile împotriva României și termenele principale de transpunere ajunse la scadență.</span></li>
     <li><a href="{{ root }}infografice/">Infografice</a> <span>imagini de distribuit (PNG), cu sursa scrisă pe ele; fiecare pagină de directivă are și cardul ei.</span></li>
   </ul>
   <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}. Toate datele deschise: CC BY 4.0.</p>
