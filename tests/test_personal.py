@@ -260,6 +260,7 @@ def test_main_end_to_end_with_fake_agents(tmp_path, monkeypatch):
     monkeypatch.setattr(personal_round, "summaries", lambda: {"32026L0001": SUMMARY})
     write = personal_round.write
     monkeypatch.setattr(personal_round, "write", lambda done, today, reviewers: write(done, today, reviewers, out))
+    monkeypatch.setattr(personal_round, "classify", lambda *_: None)  # filtrul are testele lui (tests/test_cetateni.py)
     report = tmp_path / "raport.md"
     assert personal_round.main(["--data", str(data), "--agents", str(agents), "--report", str(report), "--offline",
                                 "--write", "32026L0001"]) == 0

@@ -187,11 +187,12 @@ else
   else
     echo "avertisment: secțiunile „Ce înseamnă pentru tine” nu s-au scris; rezumatele merg mai departe;" \
       "reia actele noi cu --tine CELEX…" >&2
-    git checkout -q -- content/personal.yaml
+    git checkout -q -- content/personal.yaml content/cetateni.yaml
   fi
 fi
 
-if git diff --quiet -- content; then
+if [ -z "$(git status --porcelain -- content/summaries.yaml content/regulation_summaries.yaml content/personal.yaml \
+    content/cetateni.yaml)" ]; then
   echo "nimic nou aprobat; raportul: $reports"
   exit 0
 fi
@@ -202,7 +203,7 @@ if $dry_run; then
   exit 0
 fi
 git switch -q -c "$branch"
-git add content/summaries.yaml content/regulation_summaries.yaml content/personal.yaml
+git add content/summaries.yaml content/regulation_summaries.yaml content/personal.yaml content/cetateni.yaml
 subject="Rezumate verificate de modelele-recenzent ($day$suffix)"
 [ ${#tine[@]} -eq 0 ] || subject="„Ce înseamnă pentru tine”, verificat de modelele-recenzent ($day$suffix)"
 git commit -qm "$subject" \
