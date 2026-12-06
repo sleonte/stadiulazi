@@ -2912,7 +2912,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None) -> None:
-    """Imaginile de distribuit: cinci pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
+    """Imaginile de distribuit: șase pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
     listează."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
@@ -2926,6 +2926,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
         ("termene", "infografic-termene.html", {**terms_context(reports, today), "recent_n": TERMS_RECENT}),
+        ("te-privesc", "infografic-direct.html", direct_context(reports, regulations or [], today)),
     ]
     for name, template, ctx in pages:
         (out / f"{name}.html").write_text(env.get_template(template).render(root="../", page_path="", **ctx))
@@ -2934,6 +2935,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         (SITE / "directiva" / report.directive.celex / "infografic.html").write_text(card.render(root="../../", **card_context(report)))
     sheets = infographic_sheets(reports, overview, pages[2][2], pages[3][2], sanc)
     sheets.append(terms_sheet(pages[4][2], overview["sources"]))
+    sheets.append(direct_sheet(pages[5][2], overview["sources"]))
     fisa = env.get_template("infografic-fisa.html")
     for s in sheets:
         (out / s["slug"]).mkdir()
@@ -3033,6 +3035,69 @@ def terms_sheet(t: dict, registers: list[dict]) -> dict:
         {"value": cate(n, "termen", "termene"), "line": "în următoarele șase luni",
          "source": "EUR-Lex · termene", "tone": ""},
         kind="termene", t=t)
+
+
+# --- D-017 (2): „Te privesc direct” -------------------------------------------------------------------------------
+# Actele urmărite încadrate „te privesc direct” (content/cetateni.yaml, criteriul aprobat la 2026-12-06): stadiul
+# României la directive, în ordinea celor șapte stadii; la regulamente, care se aplică direct, numai dacă registrul
+# Comisiei arată o procedură deschisă (sau că nu au fost încă verificate); trei exemple, o selecție editorială
+# fixă (DIRECT_EXAMPLES), din care rămân numai actele încă urmărite și încadrate, completate cu directivele cu termenul
+# cel mai recent, apoi cu regulamente.
+DIRECT_STAGES = (Stage.not_due, Stage.due_no_action, Stage.case_closed, Stage.formal_notice, Stage.reasoned_opinion,
+                 Stage.referred, Stage.fines)
+DIRECT_EXAMPLES = ("32024L2853", "32023L2225", "32024R0886")  # produsele cu defecte, creditele de consum, plățile instant
+
+
+def direct_context(reports: list[DirectiveReport], regulations: list[RegulationReport], today: date,
+                   chosen: set[str] | None = None) -> dict:
+    chosen = direct_acts() if chosen is None else chosen
+    dirs = [r for r in reports if r.directive.celex in chosen]
+    regs = [r for r in regulations if r.regulation.celex in chosen]
+    stages = Counter(_ro(r).stage for r in dirs)
+    reg_ro = [(r, next(s for s in r.statuses if s.country == "RO")) for r in regs]
+    unseen = {r.regulation.celex for r, _ in reg_ro if r.scanned is None and not r.cases_fetched}
+    unchecked = len(unseen)
+    # Deschisă = un stadiu din scara Comisiei; un regulament neverificat nu intră în celelalte două numărători.
+    reg_open = sum(1 for r, ro in reg_ro if ro.stage in LADDER and r.regulation.celex not in unseen)
+    acts = {r.directive.celex: {"celex": r.directive.celex, "name": r.directive.short_name_ro, "kind": "Directivă",
+                                "path": f"directiva/{r.directive.celex}/", "stage": _ro(r).stage,
+                                "stage_label": STAGE_LABEL_RO[_ro(r).stage], "deadline": r.directive.main_deadline}
+            for r in dirs}
+    for r, ro in reg_ro:
+        label = ("Situație neverificată în registru" if r.scanned is None and not r.cases_fetched else
+                 STAGE_LABEL_RO[ro.stage] if ro.stage in LADDER else "Fără procedură deschisă")
+        acts[r.regulation.celex] = {"celex": r.regulation.celex, "name": r.regulation.short_name_ro, "kind": "Regulament",
+                                    "path": f"regulament/{r.regulation.celex}/", "stage": ro.stage, "stage_label": label,
+                                    "deadline": None}
+    examples = [acts[c] for c in DIRECT_EXAMPLES if c in acts]
+    rest = sorted((a for a in acts.values() if a not in examples),
+                  key=lambda a: (a["kind"] != "Directivă", -(a["deadline"] or date.min).toordinal(), a["celex"]))
+    examples += rest[:3 - len(examples)]
+    return {"w": 1080, "h": 1350, "retrieved": today, "n": len(acts), "n_dir": len(dirs), "n_reg": len(regs),
+            "stages": [(st, STAGE_LABEL_RO[st], stages[st]) for st in DIRECT_STAGES], "reg_open": reg_open,
+            "short": {st: "Procedură de sancționare" if st == Stage.fines else STAGE_LABEL_RO[st] for st in DIRECT_STAGES},
+            "reg_none": len(regs) - reg_open - unchecked, "reg_unchecked": unchecked, "examples": examples}
+
+
+def direct_sheet(t: dict, registers: list[dict]) -> dict:
+    day = t["retrieved"]
+    open_dirs = sum(k for st, _, k in t["stages"] if st in LADDER)
+    claim = (f"La {date_ro(day)}, {cate(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'privea' if t['n'] == 1 else 'priveau'} "
+             f"direct oamenii, schimbându-le drepturile, obligațiile, produsele sau serviciile folosite: {cate(t['n_dir'], 'directivă', 'directive')} și "
+             f"{cate(t['n_reg'], 'regulament', 'regulamente')}. România avea o procedură deschisă a Comisiei la "
+             f"{open_dirs} dintre aceste directive și la {t['reg_open']} dintre regulamente.")
+    return _sheet(
+        "te-privesc-direct", "Te privesc direct",
+        "Directivele și regulamentele urmărite care îți schimbă drepturile, obligațiile, produsele sau serviciile, cu "
+        "stadiul României.",
+        claim, "registrul Comisiei Europene și EUR-Lex", registers, "infografice/te-privesc.html", t["w"], t["h"],
+        "Actele urmărite încadrate „te privesc direct”: îți dau drepturi sau obligații ca persoană ori schimbă produsele "
+        "și serviciile pe care le folosești (încadrarea fiecărui act a fost verificată de doi recenzenți). "
+        "La directive, stadiul României; regulamentele se aplică direct, deci contează numai dacă registrul Comisiei "
+        "arată o procedură deschisă. Exemplele sunt o selecție.",
+        {"value": cate(t["n"], "act", "acte"), "line": "care îți schimbă drepturile sau serviciile",
+         "source": "Selecția „Te privesc direct”", "tone": ""},
+        kind="direct", t=t)
 
 
 # --- D-016: pachetul lunar al Comisiei și anul într-o imagine ---------------------------------------------------
