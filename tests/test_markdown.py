@@ -112,15 +112,16 @@ def test_write_markdown_headers_adds_canonical_rules(tmp_path):
     assert text.removeprefix(build.HEADERS) == (
         "\n/index.md\n  Link: <https://stadiulazi.ro/>; rel=\"canonical\"\n"
         "/:a/index.md\n  Link: <https://stadiulazi.ro/:a/>; rel=\"canonical\"\n"
-        "/:a/:b/index.md\n  Link: <https://stadiulazi.ro/:a/:b/>; rel=\"canonical\"\n")
+        "/:a/:b/index.md\n  Link: <https://stadiulazi.ro/:a/:b/>; rel=\"canonical\"\n"
+        "/:a/:b/:c/index.md\n  Link: <https://stadiulazi.ro/:a/:b/:c/>; rel=\"canonical\"\n")
     # funcția Pages primește tot numai antetele de securitate, fără Link
     assert "Link" not in build.security_headers()
 
 
 def test_write_markdown_headers_refuses_deeper_pages(tmp_path):
     (tmp_path / "_headers").write_text(build.HEADERS)
-    (tmp_path / "a" / "b" / "c").mkdir(parents=True)
-    (tmp_path / "a" / "b" / "c" / "index.md").write_text("x")
+    (tmp_path / "a" / "b" / "c" / "d").mkdir(parents=True)
+    (tmp_path / "a" / "b" / "c" / "d" / "index.md").write_text("x")
     with pytest.raises(ValueError, match="mai adânc"):
         build.write_markdown_headers(tmp_path, "https://stadiulazi.ro")
 

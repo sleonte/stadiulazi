@@ -349,7 +349,9 @@ def test_a_real_change_changes_the_page_and_its_date(fixture_site):
 PAGE = (ROOT / "tests" / "fixtures" / "amprenta" / "pagina.html")
 # Când unul dintre aceste teste pică: regulile amprentei sau marcajele s-au schimbat. Crește AMPRENTA_V în
 # pipeline/indexare.py (într-un PR fără alte schimbări de conținut: docs/operare.md, „Indexare”) și pune aici
-# valorile noi, împreună cu noul AMPRENTA_V.
+# valorile noi, împreună cu noul AMPRENTA_V. Excepție: marcaje noi numai în șabloane sau ramuri de șablon noi (pagini
+# care nu existau, ca fișele datate D-016) nu schimbă amprenta niciunei pagini publicate; atunci se schimbă numai
+# INVENTORY_SHA.
 PINNED = {1: "ec339777edf25894"}
 
 
@@ -382,7 +384,7 @@ def _inventory() -> dict:
             "python": ["checked (rândul plății, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-INVENTORY_SHA = "19576ea56a6251cc"
+INVENTORY_SHA = "064dda8d481c989d"  # D-016: marcaje noi numai în fișele și arhivele noi (pachet, an); AMPRENTA_V rămâne 1
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
