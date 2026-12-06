@@ -51,12 +51,12 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0055",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0055",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
      },
      {
       "label": "EUR-Lex, textul directivei 32013L0055",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0055",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
      }
     ]
    }
@@ -73,7 +73,7 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0055",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0055",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
      }
     ]
    },
@@ -84,7 +84,7 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0055",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0055",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
      }
     ]
    }
@@ -93,16 +93,16 @@
    {
     "label": "EUR-Lex, textul directivei 32013L0055",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0055",
-    "retrieved": "2026-12-05"
+    "retrieved": "2026-12-06"
    },
    {
     "label": "EUR-Lex, informații despre document 32013L0055",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0055",
-    "retrieved": "2026-12-05"
+    "retrieved": "2026-12-06"
    }
   ]
  },
- "retrieved": "2026-12-05",
+ "retrieved": "2026-12-06",
  "statuses": [
   {
    "country": "AT",
@@ -111,7 +111,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "AT",
@@ -982,6 +982,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -992,6 +993,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -1002,6 +1004,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1012,6 +1015,7 @@
        "date": "2017-10-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1035,6 +1039,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -1045,6 +1050,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -1055,6 +1061,7 @@
        "date": "2022-07-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1078,6 +1085,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -1088,6 +1096,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -1098,6 +1107,7 @@
        "date": "2021-09-23",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1121,6 +1131,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -1137,42 +1148,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0157, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2161, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2161, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2282, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2282, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2098, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -1183,7 +1194,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2023-07-14",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "BE",
@@ -1778,6 +1789,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1788,6 +1800,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -1798,6 +1811,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1808,6 +1822,7 @@
        "date": "2017-12-07",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258/260(3) TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU  - 260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
        "court_case": null,
        "court_url": null,
@@ -1818,6 +1833,7 @@
        "date": "2018-03-08",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1841,6 +1857,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -1851,6 +1868,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -1861,6 +1879,7 @@
        "date": "2023-07-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
        "court_case": null,
        "court_url": null,
@@ -1884,6 +1903,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -1894,6 +1914,7 @@
        "date": "2019-10-10",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_5950",
        "court_case": null,
        "court_url": null,
@@ -1904,6 +1925,7 @@
        "date": "2020-05-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_859",
        "court_case": null,
        "court_url": null,
@@ -1927,6 +1949,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -1943,57 +1966,57 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0164, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0164, 07.12.2017",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2162, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2162, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2162, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2283, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2283, 10.10.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_5950",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2283, 14.05.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_859",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2099, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2004,7 +2027,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "BG",
@@ -2107,6 +2130,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2117,6 +2141,7 @@
        "date": "2017-06-14",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2140,6 +2165,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -2150,6 +2176,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -2160,6 +2187,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
        "court_case": null,
        "court_url": null,
@@ -2183,6 +2211,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -2193,6 +2222,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -2203,6 +2233,7 @@
        "date": "2024-02-07",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2226,6 +2257,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -2242,42 +2274,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2163, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2163, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2163, 15.02.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2284, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2284, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2100, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2288,7 +2320,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "CY",
@@ -2487,6 +2519,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2497,6 +2530,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -2507,6 +2541,7 @@
        "date": "2017-07-13",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2530,6 +2565,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -2540,6 +2576,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -2550,6 +2587,7 @@
        "date": "2023-07-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
        "court_case": null,
        "court_url": null,
@@ -2560,6 +2598,7 @@
        "date": "2024-11-14",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2583,6 +2622,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -2593,6 +2633,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -2603,6 +2644,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2626,6 +2668,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -2642,47 +2685,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0169, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2165, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2165, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2165, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2286, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2286, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2101, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2693,7 +2736,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "CZ",
@@ -3216,6 +3259,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3226,6 +3270,7 @@
        "date": "2016-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3249,6 +3294,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -3259,6 +3305,7 @@
        "date": "2019-03-07",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3282,6 +3329,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -3292,6 +3340,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -3302,6 +3351,7 @@
        "date": "2020-07-02",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1224",
        "court_case": null,
        "court_url": null,
@@ -3312,6 +3362,7 @@
        "date": "2021-02-18",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3322,6 +3373,7 @@
        "date": "2021-07-15",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_3440",
        "court_case": "C-75/22",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-75/22",
@@ -3338,7 +3390,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-75/22",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62022CJ0075",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -3348,6 +3400,7 @@
        "date": "2026-10-01",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3371,6 +3424,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -3387,52 +3441,52 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2166, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2287, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2287, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2287, 02.07.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1224",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2287, 15.07.2021",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_3440",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-75/22 (INFR(2018)2287)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-75/22",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-75/22",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62022CJ0075",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2102, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3443,7 +3497,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2020-10-30",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "DE",
@@ -4866,6 +4920,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4876,6 +4931,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -4886,6 +4942,7 @@
        "date": "2017-06-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4896,6 +4953,7 @@
        "date": "2017-12-07",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258/260(3) TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU  - 260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
        "court_case": null,
        "court_url": null,
@@ -4906,6 +4964,7 @@
        "date": "2018-03-08",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4929,6 +4988,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -4939,6 +4999,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -4949,6 +5010,7 @@
        "date": "2020-07-02",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4972,6 +5034,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -4982,6 +5045,7 @@
        "date": "2019-11-27",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -4992,6 +5056,7 @@
        "date": "2020-10-30",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
        "court_case": null,
        "court_url": null,
@@ -5015,6 +5080,7 @@
        "date": "2023-07-14",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
        "court_case": null,
        "court_url": null,
@@ -5025,6 +5091,7 @@
        "date": "2026-01-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5048,6 +5115,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -5064,57 +5132,57 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0176, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0176, 07.12.2017",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2171, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2171, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2291, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2291, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2291, 30.10.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2023)4010, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2103, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5125,7 +5193,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "DK",
@@ -5684,6 +5752,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -5694,6 +5763,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -5704,6 +5774,7 @@
        "date": "2020-10-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5727,6 +5798,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -5743,27 +5815,27 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2167, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2167, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2104, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5774,7 +5846,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2021-09-23",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "EE",
@@ -5925,6 +5997,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -5935,6 +6008,7 @@
        "date": "2019-03-07",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -5945,6 +6019,7 @@
        "date": "2020-10-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5968,6 +6043,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -5978,6 +6054,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -5988,6 +6065,7 @@
        "date": "2021-09-23",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6004,32 +6082,32 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2168, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2168, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2288, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2288, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -6040,7 +6118,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-10-01",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "EL",
@@ -6071,6 +6149,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6081,6 +6160,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -6091,6 +6171,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6101,6 +6182,7 @@
        "date": "2017-10-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6124,6 +6206,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -6134,6 +6217,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -6144,6 +6228,7 @@
        "date": "2026-10-01",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
        "court_case": null,
        "court_url": null,
@@ -6167,6 +6252,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -6177,6 +6263,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -6187,6 +6274,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6210,6 +6298,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -6226,47 +6315,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0182, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2172, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2172, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2172, 01.10.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2292, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2292, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2105, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -6277,7 +6366,7 @@
    "stage_label_ro": "Sesizarea Curții de Justiție",
    "stage_date": "2026-07-08",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "ES",
@@ -6308,6 +6397,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6318,6 +6408,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -6328,6 +6419,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6338,6 +6430,7 @@
        "date": "2017-10-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6361,6 +6454,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -6371,6 +6465,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -6381,6 +6476,7 @@
        "date": "2024-11-14",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6404,6 +6500,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -6414,6 +6511,7 @@
        "date": "2019-10-10",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_5950",
        "court_case": null,
        "court_url": null,
@@ -6424,6 +6522,7 @@
        "date": "2020-05-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_859",
        "court_case": null,
        "court_url": null,
@@ -6434,6 +6533,7 @@
        "date": "2026-07-08",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
        "court_case": null,
        "court_url": null,
@@ -6457,6 +6557,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -6473,52 +6574,52 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0186, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2185, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2185, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2306, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2306, 10.10.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_5950",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2306, 14.05.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_859",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2306, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2106, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -6529,7 +6630,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "FI",
@@ -6668,6 +6769,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6678,6 +6780,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -6688,6 +6791,7 @@
        "date": "2017-07-13",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6711,6 +6815,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -6721,6 +6826,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -6731,6 +6837,7 @@
        "date": "2020-10-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6754,6 +6861,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -6764,6 +6872,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -6774,6 +6883,7 @@
        "date": "2021-02-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -6797,6 +6907,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -6813,42 +6924,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0191, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2169, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2169, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2289, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2289, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2107, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -6859,7 +6970,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "FR",
@@ -7970,6 +8081,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -7980,6 +8092,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -7990,6 +8103,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -8000,6 +8114,7 @@
        "date": "2017-12-07",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258/260(3) TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU  - 260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
        "court_case": null,
        "court_url": null,
@@ -8010,6 +8125,7 @@
        "date": "2018-01-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -8033,6 +8149,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -8043,6 +8160,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -8053,6 +8171,7 @@
        "date": "2023-06-01",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -8076,6 +8195,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -8086,6 +8206,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -8096,6 +8217,7 @@
        "date": "2025-02-12",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -8119,6 +8241,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -8135,47 +8258,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0195, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0195, 07.12.2017",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_17_4773",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2170, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2170, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2290, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2290, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2108, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -8186,7 +8309,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2019-03-07",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "HR",
@@ -8553,6 +8676,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -8563,6 +8687,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -8586,6 +8711,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -8596,6 +8722,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -8606,6 +8733,7 @@
        "date": "2020-07-02",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -8622,32 +8750,32 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2164, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2164, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2285, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2285, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -8658,7 +8786,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "HU",
@@ -9877,6 +10005,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -9887,6 +10016,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -9897,6 +10027,7 @@
        "date": "2021-06-09",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -9920,6 +10051,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -9930,6 +10062,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -9940,6 +10073,7 @@
        "date": "2020-05-14",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -9963,6 +10097,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -9979,37 +10114,37 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2173, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2173, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2293, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2293, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2109, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -10020,7 +10155,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "IE",
@@ -10051,6 +10186,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10061,6 +10197,7 @@
        "date": "2017-04-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10084,6 +10221,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -10094,6 +10232,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -10104,6 +10243,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10127,6 +10267,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -10137,6 +10278,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -10147,6 +10289,7 @@
        "date": "2020-07-02",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
        "court_case": null,
        "court_url": null,
@@ -10157,6 +10300,7 @@
        "date": "2021-11-12",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_5342",
        "court_case": null,
        "court_url": null,
@@ -10167,6 +10311,7 @@
        "date": "2025-07-17",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10190,6 +10335,7 @@
        "date": "2023-09-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_4367",
        "court_case": null,
        "court_url": null,
@@ -10200,6 +10346,7 @@
        "date": "2025-07-17",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10223,6 +10370,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -10239,52 +10387,52 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2174, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2174, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2294, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2294, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2294, 02.07.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2294, 12.11.2021",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_5342",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2023)2100, 28.09.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_4367",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2110, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -10295,7 +10443,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "IT",
@@ -10326,6 +10474,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -10336,6 +10485,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -10346,6 +10496,7 @@
        "date": "2022-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10369,6 +10520,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -10379,6 +10531,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -10389,6 +10542,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10412,6 +10566,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -10428,37 +10583,37 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2175, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2175, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2295, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2295, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2111, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -10469,7 +10624,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2020-10-30",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "LT",
@@ -10716,6 +10871,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10726,6 +10882,7 @@
        "date": "2016-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10749,6 +10906,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -10759,6 +10917,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -10769,6 +10928,7 @@
        "date": "2020-10-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10785,22 +10945,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2297, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2297, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -10811,7 +10971,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "LU",
@@ -10854,6 +11014,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10864,6 +11025,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -10874,6 +11036,7 @@
        "date": "2017-04-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10897,6 +11060,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -10907,6 +11071,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -10917,6 +11082,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10940,6 +11106,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -10950,6 +11117,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -10960,6 +11128,7 @@
        "date": "2021-07-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -10983,6 +11152,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -10999,42 +11169,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0211, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2177, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2177, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2298, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2298, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2112, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -11045,7 +11215,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "LV",
@@ -11484,6 +11654,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11494,6 +11665,7 @@
        "date": "2016-12-08",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_4211",
        "court_case": null,
        "court_url": null,
@@ -11504,6 +11676,7 @@
        "date": "2017-07-13",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11527,6 +11700,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -11537,6 +11711,7 @@
        "date": "2019-03-07",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -11547,6 +11722,7 @@
        "date": "2020-12-03",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_2142",
        "court_case": null,
        "court_url": null,
@@ -11557,6 +11733,7 @@
        "date": "2021-12-02",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11580,6 +11757,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -11590,6 +11768,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -11600,6 +11779,7 @@
        "date": "2020-07-02",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
        "court_case": null,
        "court_url": null,
@@ -11610,6 +11790,7 @@
        "date": "2023-04-19",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11633,6 +11814,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -11649,52 +11831,52 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0213, 08.12.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_4211",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2176, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2176, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2176, 03.12.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_2142",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2296, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2296, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2296, 02.07.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2113, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -11705,7 +11887,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "MT",
@@ -11952,6 +12134,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11962,6 +12145,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -11972,6 +12156,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -11982,6 +12167,7 @@
        "date": "2018-01-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12005,6 +12191,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -12015,6 +12202,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -12025,6 +12213,7 @@
        "date": "2023-04-19",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12048,6 +12237,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -12058,6 +12248,7 @@
        "date": "2019-11-27",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -12068,6 +12259,7 @@
        "date": "2020-10-30",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
        "court_case": null,
        "court_url": null,
@@ -12078,6 +12270,7 @@
        "date": "2023-07-14",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
        "court_case": "C-508/24",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-508/24",
@@ -12094,7 +12287,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-508/24",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62024CB0508",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -12104,6 +12297,7 @@
        "date": "2025-05-07",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12127,6 +12321,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -12143,62 +12338,62 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0215, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2178, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2178, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2299, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2299, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2299, 30.10.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1687",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2299, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-508/24 (INFR(2018)2299)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-508/24",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-508/24",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62024CB0508",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2114, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -12209,7 +12404,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "NL",
@@ -12504,6 +12699,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12514,6 +12710,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -12524,6 +12721,7 @@
        "date": "2017-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12547,6 +12745,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -12557,6 +12756,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -12567,6 +12767,7 @@
        "date": "2023-01-26",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -12590,6 +12791,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -12600,6 +12802,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -12610,6 +12813,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
        "court_case": null,
        "court_url": null,
@@ -12633,6 +12837,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -12649,47 +12854,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0217, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2179, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2179, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2300, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2300, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2300, 15.02.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2115, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -12700,7 +12905,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "PL",
@@ -13007,6 +13212,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13017,6 +13223,7 @@
        "date": "2016-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13040,6 +13247,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -13050,6 +13258,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -13060,6 +13269,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
        "court_case": null,
        "court_url": null,
@@ -13083,6 +13293,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -13093,6 +13304,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -13103,6 +13315,7 @@
        "date": "2020-07-02",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1224",
        "court_case": null,
        "court_url": null,
@@ -13113,6 +13326,7 @@
        "date": "2022-05-19",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_2548",
        "court_case": null,
        "court_url": null,
@@ -13123,6 +13337,7 @@
        "date": "2023-01-26",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13146,6 +13361,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -13162,52 +13378,52 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2180, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2180, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2180, 15.02.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2301, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2301, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2301, 02.07.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1224",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2301, 19.05.2022",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_2548",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2116, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -13218,7 +13434,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2023-02-15",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "PT",
@@ -13249,6 +13465,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13259,6 +13476,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -13269,6 +13487,7 @@
        "date": "2017-04-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13279,6 +13498,7 @@
        "date": "2017-10-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13302,6 +13522,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -13312,6 +13533,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -13322,6 +13544,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13345,6 +13568,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -13355,6 +13579,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -13365,6 +13590,7 @@
        "date": "2023-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
        "court_case": null,
        "court_url": null,
@@ -13381,42 +13607,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0223, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2181, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2181, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2302, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2302, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2302, 15.02.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_23_769",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -13427,7 +13653,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "RO",
@@ -13638,6 +13864,7 @@
        "date": "2014-07-10",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13648,6 +13875,7 @@
        "date": "2015-05-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13658,6 +13886,7 @@
        "date": "2018-06-07",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13681,6 +13910,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13691,6 +13921,7 @@
        "date": "2016-12-08",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_4211",
        "court_case": null,
        "court_url": null,
@@ -13701,6 +13932,7 @@
        "date": "2018-01-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13724,6 +13956,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -13734,6 +13967,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -13744,6 +13978,7 @@
        "date": "2021-06-09",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13767,6 +14002,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -13777,6 +14013,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -13787,6 +14024,7 @@
        "date": "2023-07-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
        "court_case": null,
        "court_url": null,
@@ -13797,6 +14035,7 @@
        "date": "2024-10-03",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -13820,6 +14059,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -13909,47 +14149,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0228, 08.12.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_4211",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2182, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2182, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2303, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2303, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2303, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2117, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -13960,7 +14200,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "SE",
@@ -14543,6 +14783,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14553,6 +14794,7 @@
        "date": "2016-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14576,6 +14818,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -14586,6 +14829,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -14596,6 +14840,7 @@
        "date": "2022-02-09",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14619,6 +14864,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -14629,6 +14875,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -14639,6 +14886,7 @@
        "date": "2023-06-01",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14662,6 +14910,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -14678,37 +14927,37 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2186, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2186, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2307, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2307, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2118, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -14719,7 +14968,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2024-12-16",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "SI",
@@ -14858,6 +15107,7 @@
        "date": "2016-03-23",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14868,6 +15118,7 @@
        "date": "2016-09-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
        "court_case": null,
        "court_url": null,
@@ -14878,6 +15129,7 @@
        "date": "2017-04-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14901,6 +15153,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -14911,6 +15164,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -14921,6 +15175,7 @@
        "date": "2023-07-14",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14944,6 +15199,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -14954,6 +15210,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -14964,6 +15221,7 @@
        "date": "2023-09-28",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -14987,6 +15245,7 @@
        "date": "2024-12-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
        "court_case": null,
        "court_url": null,
@@ -15003,42 +15262,42 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2016)0235, 29.09.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_3125",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2184, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2184, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2305, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2305, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2024)2119, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -15049,7 +15308,7 @@
    "stage_label_ro": "Procedură de sancționare (art. 260 alin. (2) TFUE)",
    "stage_date": "2026-10-01",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 3974,
+   "days_from_deadline": 3975,
    "measures": [
     {
      "country": "SK",
@@ -15176,6 +15435,7 @@
        "date": "2018-07-19",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
        "court_case": null,
        "court_url": null,
@@ -15186,6 +15446,7 @@
        "date": "2019-03-07",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
        "court_case": null,
        "court_url": null,
@@ -15196,6 +15457,7 @@
        "date": "2023-10-18",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_4577",
        "court_case": null,
        "court_url": null,
@@ -15206,6 +15468,7 @@
        "date": "2026-01-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -15229,6 +15492,7 @@
        "date": "2019-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
        "court_case": null,
        "court_url": null,
@@ -15239,6 +15503,7 @@
        "date": "2019-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
        "court_case": null,
        "court_url": null,
@@ -15249,6 +15514,7 @@
        "date": "2020-10-30",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1889",
        "court_case": null,
        "court_url": null,
@@ -15259,6 +15525,7 @@
        "date": "2022-07-15",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_3768",
        "court_case": "C-773/22",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-773/22",
@@ -15275,7 +15542,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-773/22",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62022CJ0773",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -15285,6 +15552,7 @@
        "date": "2026-10-01",
        "stage": "fines",
        "label_ro": "Punere în întârziere, art. 260 TFUE",
+       "type_en": "Formal notice Art. 260 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
        "court_case": null,
        "court_url": null,
@@ -15301,62 +15569,62 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0055)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0055)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2183, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_4486",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2183, 07.03.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2183, 18.10.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_4577",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2304, 24.01.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_467",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2304, 27.11.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_6304",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2304, 30.10.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_1889",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2304, 15.07.2022",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_3768",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-773/22 (INFR(2018)2304)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-773/22",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-773/22",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62022CJ0773",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2018)2304, 01.10.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   }

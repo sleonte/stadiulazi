@@ -44,7 +44,7 @@
      {
       "label": "EUR-Lex, informații despre document 32001L0042",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32001L0042",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
      }
     ]
    }
@@ -53,16 +53,16 @@
    {
     "label": "EUR-Lex, textul directivei 32001L0042",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32001L0042",
-    "retrieved": "2026-12-05"
+    "retrieved": "2026-12-06"
    },
    {
     "label": "EUR-Lex, informații despre document 32001L0042",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32001L0042",
-    "retrieved": "2026-12-05"
+    "retrieved": "2026-12-06"
    }
   ]
  },
- "retrieved": "2026-12-05",
+ "retrieved": "2026-12-06",
  "statuses": [
   {
    "country": "AT",
@@ -642,6 +642,7 @@
        "date": "2004-12-15",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -652,6 +653,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -662,6 +664,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-91/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-91/06",
@@ -672,6 +675,7 @@
        "date": "2006-12-12",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -695,6 +699,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -705,6 +710,7 @@
        "date": "2010-03-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -728,6 +734,7 @@
        "date": "2013-06-20",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -738,6 +745,7 @@
        "date": "2014-09-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -761,6 +769,7 @@
        "date": "2019-07-25",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_4251",
        "court_case": null,
        "court_url": null,
@@ -771,6 +780,7 @@
        "date": "2022-04-06",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -787,22 +797,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-91/06 (INFR(2004)0380)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-91/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2017)4072, 25.07.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_19_4251",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -940,6 +950,7 @@
        "date": "2004-12-15",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -950,6 +961,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -960,6 +972,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-54/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-54/06",
@@ -976,7 +989,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-54/06",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0054",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -986,6 +999,7 @@
        "date": "2007-03-21",
        "stage": "fines",
        "label_ro": "Punere în întârziere, art. 260 TFUE",
+       "type_en": "Formal notice Art. 260 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -996,6 +1010,7 @@
        "date": "2008-02-28",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1019,6 +1034,7 @@
        "date": "2007-06-27",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1029,6 +1045,7 @@
        "date": "2008-04-03",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1039,6 +1056,7 @@
        "date": "2009-10-08",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat suplimentar, art. 258 TFUE",
+       "type_en": "Additional reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1049,6 +1067,7 @@
        "date": "2010-06-24",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1072,6 +1091,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1082,6 +1102,7 @@
        "date": "2010-06-03",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1092,6 +1113,7 @@
        "date": "2010-11-24",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1102,6 +1124,7 @@
        "date": "2012-01-26",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1118,22 +1141,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-54/06 (INFR(2004)0398)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-54/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-54/06",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0054",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -1199,6 +1222,7 @@
        "date": "2008-05-06",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1209,6 +1233,7 @@
        "date": "2008-09-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1232,6 +1257,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1242,6 +1268,7 @@
        "date": "2012-02-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1258,12 +1285,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -1305,6 +1332,7 @@
        "date": "2004-12-15",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1315,6 +1343,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1325,6 +1354,7 @@
        "date": "2005-10-12",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1341,12 +1371,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -1484,6 +1514,7 @@
        "date": "2008-02-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1494,6 +1525,7 @@
        "date": "2009-10-08",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1510,12 +1542,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -1785,6 +1817,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1795,6 +1828,7 @@
        "date": "2005-12-13",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1818,6 +1852,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1828,6 +1863,7 @@
        "date": "2010-03-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -1844,12 +1880,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2059,6 +2095,7 @@
        "date": "2008-02-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2069,6 +2106,7 @@
        "date": "2009-11-20",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2079,6 +2117,7 @@
        "date": "2010-05-05",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2095,12 +2134,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2154,6 +2193,7 @@
        "date": "2008-02-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2164,6 +2204,7 @@
        "date": "2009-01-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2174,6 +2215,7 @@
        "date": "2010-03-18",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-227/10",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-227/10",
@@ -2190,7 +2232,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-227/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0227",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -2200,6 +2242,7 @@
        "date": "2011-01-27",
        "stage": "reasoned_opinion",
        "label_ro": "Desistare",
+       "type_en": "Withdrawal from the Court",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2216,22 +2259,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-227/10 (INFR(2007)2482)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-227/10",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-227/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0227",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2273,6 +2316,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2283,6 +2327,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2293,6 +2338,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-68/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-68/06",
@@ -2303,6 +2349,7 @@
        "date": "2006-12-12",
        "stage": "reasoned_opinion",
        "label_ro": "Desistare",
+       "type_en": "Withdrawal from the Court",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2326,6 +2373,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2336,6 +2384,7 @@
        "date": "2010-09-30",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2352,17 +2401,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-68/06 (INFR(2004)0760)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-68/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2416,6 +2465,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2426,6 +2476,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2436,6 +2487,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-52/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-52/06",
@@ -2446,6 +2498,7 @@
        "date": "2006-06-28",
        "stage": "reasoned_opinion",
        "label_ro": "Desistare",
+       "type_en": "Withdrawal from the Court",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2469,6 +2522,7 @@
        "date": "2007-03-21",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2479,6 +2533,7 @@
        "date": "2012-04-26",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2502,6 +2557,7 @@
        "date": "2009-11-20",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2512,6 +2568,7 @@
        "date": "2010-06-03",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2535,6 +2592,7 @@
        "date": "2013-04-25",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2545,6 +2603,7 @@
        "date": "2015-07-16",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2561,17 +2620,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-52/06 (INFR(2004)0797)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-52/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -2853,6 +2912,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2863,6 +2923,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2873,6 +2934,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-159/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-159/06",
@@ -2889,7 +2951,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-159/06",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0159",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -2899,6 +2961,7 @@
        "date": "2007-07-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2922,6 +2985,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2932,6 +2996,7 @@
        "date": "2011-10-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2942,6 +3007,7 @@
        "date": "2012-09-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -2958,22 +3024,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-159/06 (INFR(2004)0810)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-159/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-159/06",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0159",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3087,6 +3153,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3097,6 +3164,7 @@
        "date": "2005-07-05",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3120,6 +3188,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3130,6 +3199,7 @@
        "date": "2013-01-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3140,6 +3210,7 @@
        "date": "2015-03-26",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_15_4666",
        "court_case": null,
        "court_url": null,
@@ -3150,6 +3221,7 @@
        "date": "2017-02-15",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3173,6 +3245,7 @@
        "date": "2014-04-16",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3183,6 +3256,7 @@
        "date": "2017-04-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3206,6 +3280,7 @@
        "date": "2021-12-02",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_6201",
        "court_case": null,
        "court_url": null,
@@ -3216,6 +3291,7 @@
        "date": "2023-12-20",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3232,22 +3308,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2009)2225, 26.03.2015",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_15_4666",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2021)2214, 02.12.2021",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_6201",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3377,12 +3453,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3428,12 +3504,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3487,6 +3563,7 @@
        "date": "2007-06-27",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3497,6 +3574,7 @@
        "date": "2008-04-03",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3507,6 +3585,7 @@
        "date": "2009-10-29",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3517,6 +3596,7 @@
        "date": "2012-02-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3533,12 +3613,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -3592,6 +3672,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3602,6 +3683,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3612,6 +3694,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-81/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-81/06",
@@ -3622,6 +3705,7 @@
        "date": "2006-06-28",
        "stage": "reasoned_opinion",
        "label_ro": "Desistare",
+       "type_en": "Withdrawal from the Court",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3645,6 +3729,7 @@
        "date": "2007-10-17",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3655,6 +3740,7 @@
        "date": "2008-06-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3665,6 +3751,7 @@
        "date": "2009-06-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3688,6 +3775,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3698,6 +3786,7 @@
        "date": "2012-04-26",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -3714,17 +3803,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-81/06 (INFR(2004)0929)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-81/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4006,6 +4095,7 @@
        "date": "2008-04-03",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4016,6 +4106,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Additional formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4026,6 +4117,7 @@
        "date": "2011-03-14",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4036,6 +4128,7 @@
        "date": "2011-10-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4059,6 +4152,7 @@
        "date": "2011-04-06",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4069,6 +4163,7 @@
        "date": "2011-11-24",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4085,12 +4180,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4132,6 +4227,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4142,6 +4238,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4152,6 +4249,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-77/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-77/06",
@@ -4168,7 +4266,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-77/06",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0077",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -4178,6 +4276,7 @@
        "date": "2007-03-21",
        "stage": "fines",
        "label_ro": "Punere în întârziere, art. 260 TFUE",
+       "type_en": "Formal notice Art. 260 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4188,6 +4287,7 @@
        "date": "2007-10-17",
        "stage": "fines",
        "label_ro": "Aviz motivat, fostul art. 228 CE",
+       "type_en": "Reasoned opinion ex Art. 228 EC",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4198,6 +4298,7 @@
        "date": "2008-09-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4214,22 +4315,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-77/06 (INFR(2004)0984)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-77/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-77/06",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0077",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4271,6 +4372,7 @@
        "date": "2008-02-28",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4281,6 +4383,7 @@
        "date": "2009-02-19",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4297,12 +4400,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4380,6 +4483,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4390,6 +4494,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4400,6 +4505,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4410,6 +4516,7 @@
        "date": "2006-04-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4433,6 +4540,7 @@
        "date": "2007-03-21",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4443,6 +4551,7 @@
        "date": "2010-03-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4466,6 +4575,7 @@
        "date": "2007-10-17",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4476,6 +4586,7 @@
        "date": "2008-06-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4486,6 +4597,7 @@
        "date": "2008-11-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4509,6 +4621,7 @@
        "date": "2008-04-03",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4519,6 +4632,7 @@
        "date": "2008-11-27",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4529,6 +4643,7 @@
        "date": "2009-03-19",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4545,12 +4660,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4616,6 +4731,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4626,6 +4742,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4636,6 +4753,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-108/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-108/06",
@@ -4659,6 +4777,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4669,6 +4788,7 @@
        "date": "2010-03-18",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4685,17 +4805,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-108/06 (INFR(2004)1220)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-108/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4797,6 +4917,7 @@
        "date": "2008-09-18",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4807,6 +4928,7 @@
        "date": "2008-11-27",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4830,6 +4952,7 @@
        "date": "2012-10-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4840,6 +4963,7 @@
        "date": "2013-04-25",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4850,6 +4974,7 @@
        "date": "2016-02-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4873,6 +4998,7 @@
        "date": "2020-12-17",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 259 TFUE",
+       "type_en": "Reasoned opinion Art. 259 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_2452",
        "court_case": "C-121/21",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-121/21",
@@ -4889,7 +5015,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-121/21",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62021CO0121",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -4905,27 +5031,27 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2020)6001, 17.12.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_20_2452",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-121/21 (INFR(2020)6001)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-121/21",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-121/21",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62021CO0121",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -4967,6 +5093,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4977,6 +5104,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -4987,6 +5115,7 @@
        "date": "2006-06-28",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": "C-376/06",
        "court_url": "https://curia.europa.eu/juris/liste.jsf?num=C-376/06",
@@ -5003,7 +5132,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-376/06",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0376",
-          "retrieved": "2026-12-05"
+          "retrieved": "2026-12-06"
          }
         ]
        },
@@ -5013,6 +5142,7 @@
        "date": "2007-10-17",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5036,6 +5166,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5046,6 +5177,7 @@
        "date": "2010-11-24",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5056,6 +5188,7 @@
        "date": "2011-09-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5072,22 +5205,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Curtea de Justiție, cauza C-376/06 (INFR(2004)1284)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-376/06",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-376/06",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62006CJ0376",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5129,6 +5262,7 @@
        "date": "2020-02-12",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_202",
        "court_case": null,
        "court_url": null,
@@ -5139,6 +5273,7 @@
        "date": "2020-07-02",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
        "court_case": null,
        "court_url": null,
@@ -5155,22 +5290,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2020)2033, 12.02.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_202",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2020)2033, 02.07.2020",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_20_1212",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5224,6 +5359,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5234,6 +5370,7 @@
        "date": "2005-10-12",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5257,6 +5394,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5267,6 +5405,7 @@
        "date": "2012-03-22",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_294",
        "court_case": null,
        "court_url": null,
@@ -5277,6 +5416,7 @@
        "date": "2013-04-25",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5293,17 +5433,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2009)2241, 22.03.2012",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_294",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5429,6 +5569,7 @@
        "date": "2008-04-03",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5439,6 +5580,7 @@
        "date": "2008-09-18",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5449,6 +5591,7 @@
        "date": "2009-11-20",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5472,6 +5615,7 @@
        "date": "2012-01-26",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5482,6 +5626,7 @@
        "date": "2012-10-24",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5505,6 +5650,7 @@
        "date": "2016-12-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5515,6 +5661,7 @@
        "date": "2018-07-19",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5531,12 +5678,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   },
@@ -5602,6 +5749,7 @@
        "date": "2004-12-22",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5612,6 +5760,7 @@
        "date": "2005-07-05",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5622,6 +5771,7 @@
        "date": "2005-12-13",
        "stage": "referred",
        "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5632,6 +5782,7 @@
        "date": "2006-04-04",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5655,6 +5806,7 @@
        "date": "2009-10-08",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE + Comunicat de presă",
+       "type_en": "Formal notice Art. 258 TFEU + Press release",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5665,6 +5817,7 @@
        "date": "2011-02-16",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5675,6 +5828,7 @@
        "date": "2013-03-21",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5698,6 +5852,7 @@
        "date": "2010-11-24",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5708,6 +5863,7 @@
        "date": "2012-03-22",
        "stage": "reasoned_opinion",
        "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_295",
        "court_case": null,
        "court_url": null,
@@ -5718,6 +5874,7 @@
        "date": "2015-04-29",
        "stage": "case_closed",
        "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5741,6 +5898,7 @@
        "date": "2014-11-26",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
        "memo_url": null,
        "court_case": null,
        "court_url": null,
@@ -5751,6 +5909,7 @@
        "date": "2022-02-09",
        "stage": "formal_notice",
        "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_601",
        "court_case": null,
        "court_url": null,
@@ -5767,22 +5926,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32001L0042)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32001L0042)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32001L0042",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2010)4193, 22.03.2012",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_295",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     },
     {
      "label": "Comunicat CE, INFR(2014)4190, 09.02.2022",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_22_601",
-     "retrieved": "2026-12-05"
+     "retrieved": "2026-12-06"
     }
    ]
   }
