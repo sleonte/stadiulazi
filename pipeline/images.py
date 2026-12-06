@@ -1,5 +1,5 @@
 """Imaginile de distribuit, ca PNG: fiecare pagină de infografic scrisă de construire (site/**/infografic.html,
-cele patru din site/infografice/, planșele edițiilor datate, site/infografice/*/*/plansa.html, și previzualizările
+cele cinci din site/infografice/, planșele edițiilor datate, site/infografice/*/*/plansa.html, și previzualizările
 lor, og.html) se deschide în Chromium headless, iar planșa ei se salvează alături, cu același
 nume, .png. Paginile directivelor și ale regulamentelor îndreaptă og:image spre cardul lor, ca o legătură
 distribuită pe o rețea socială să-l arate.
@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 FIXED = ["infografice/scurt.html", "infografice/stadii.html", "infografice/intarziere.html",
-         "infografice/proceduri.html", "sanctiuni/infografic.html"]
+         "infografice/proceduri.html", "infografice/termene.html", "sanctiuni/infografic.html"]
 
 
 def render(site: Path) -> int:

@@ -1,6 +1,7 @@
 """Generează site-ul static din rapoartele prelucrate: șabloane Jinja2, SVG generat pe server, date deschise."""
 
 import base64
+import calendar
 import csv
 import hashlib
 import json
@@ -1726,6 +1727,7 @@ def _env() -> Environment:
     env.globals["withdrawal"] = withdrawal
     env.filters["zile_nr"] = zile_nr
     env.filters["date_abbr"] = date_abbr
+    env.filters["day_month_abbr"] = day_month_abbr
     env.filters["penalty_per"] = penalty_per
     env.globals["kinds"] = CASE_KIND_RO
     env.globals["tile_map"] = TILE_MAP
@@ -2910,7 +2912,8 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None) -> None:
-    """Imaginile de distribuit: patru pentru site, câte un card pe directivă și pagina de index care le listează."""
+    """Imaginile de distribuit: cinci pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
+    listează."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
     out.mkdir(parents=True, exist_ok=True)
@@ -2922,6 +2925,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
+        ("termene", "infografic-termene.html", {**terms_context(reports, today), "recent_n": TERMS_RECENT}),
     ]
     for name, template, ctx in pages:
         (out / f"{name}.html").write_text(env.get_template(template).render(root="../", page_path="", **ctx))
@@ -2929,6 +2933,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     for report in reports:
         (SITE / "directiva" / report.directive.celex / "infografic.html").write_text(card.render(root="../../", **card_context(report)))
     sheets = infographic_sheets(reports, overview, pages[2][2], pages[3][2], sanc)
+    sheets.append(terms_sheet(pages[4][2], overview["sources"]))
     fisa = env.get_template("infografic-fisa.html")
     for s in sheets:
         (out / s["slug"]).mkdir()
@@ -2936,6 +2941,98 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     sheets += write_dated_infographics(env, reports, regulations or [], today, package_keys_file)
     (out / "index.html").write_text(env.get_template("infografice.html").render(
         root="../", retrieved=today, n=len(reports), sheets=sheets))
+
+
+# --- D-017 (1): termenele din lunile următoare ------------------------------------------------------------------
+# Directivele urmărite cu termenul principal între ziua datelor și aceeași zi peste șase luni, pe luni, cu actele pe
+# care România le-a notificat deja (nu stadiul: înainte de termen el este, de regulă, „Termen neîmplinit”); jos,
+# zilele termenelor trecute în ultimele 30 de zile. Câte state au notificat măsuri și stadiul de după termen sunt
+# numai în fișă. Planșa: 1080×1080, 1350 sau 1620, cea mai mică în care încap rândurile (TERMS_PX); cel mult 12 rânduri,
+# iar când nu încap toate, „Și încă N în fișă”.
+TERMS_MONTHS = 6
+TERMS_RECENT = 30
+TERMS_ROWS = 12
+# Înălțimea planșei, măsurată în Chromium pe cazul cel mai rău (fiecare nume pe două rânduri): partea fixă (antet,
+# titlu, bandă, legendă, subsol), un rând, un antet de lună, caseta termenelor recente (un rând de zile, apoi câte
+# un rând la fiecare 7 zile), rândul „Și încă N”. Formatul și rândurile arătate ies din acest buget, cu rezervă.
+TERMS_PX = {"base": 495, "row": 76, "month": 45, "recent": 90, "recent_line": 30, "recent_per_line": 7, "more": 44}
+
+
+def _terms_px(rows: list[dict], recent: int, more: bool) -> int:
+    px = TERMS_PX
+    months = len({(r["date"].year, r["date"].month) for r in rows})
+    need = px["base"] + px["row"] * len(rows) + px["month"] * months + (px["more"] if more else 0)
+    if recent:
+        need += px["recent"] + px["recent_line"] * ((recent - 1) // px["recent_per_line"])
+    return need
+
+
+def _months_later(d: date, n: int) -> date:
+    y, m = divmod(d.month - 1 + n, 12)
+    y, m = d.year + y, m + 1
+    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def day_month_abbr(d: date) -> str:
+    """„6 dec.”: ziua și luna prescurtată, pentru benzi."""
+    return f"{d.day} {MONTHS_ABBR_RO[d.month - 1]}."
+
+
+def terms_context(reports: list[DirectiveReport], today: date) -> dict:
+    until = _months_later(today, TERMS_MONTHS)
+    since = today - timedelta(days=TERMS_RECENT)
+    rows, recent = [], []
+    for report in reports:
+        d, ro = report.directive, _ro(report)
+        if not d.main_deadline or not since <= d.main_deadline <= until:
+            continue
+        note = next((n for n in d.transposition_notes if n.date == d.main_deadline), None)
+        row = {"date": d.main_deadline, "celex": d.celex, "name": d.short_name_ro, "official": official_number(d),
+               "n_ro": len(distinct_acts(ro.measures)), "n_states": sum(1 for s in report.statuses if s.measures),
+               "states": len(report.statuses), "stage": ro.stage, "stage_label": ro.stage_label_ro,
+               "deadline_ref": note_ref(note), "measures_url": nim_url(d.celex)}
+        (rows if d.main_deadline >= today else recent).append(row)
+    rows.sort(key=lambda r: (r["date"], r["celex"]))
+    recent.sort(key=lambda r: (r["date"], r["celex"]))
+    n = len(rows)
+    k = len({r["date"] for r in recent})
+    shown = rows[:TERMS_ROWS]
+    if len(shown) < n:
+        shown = rows[:TERMS_ROWS - 1]
+    while shown and _terms_px(shown, k, len(shown) < n) > 1620:
+        shown = shown[:-1]
+    need = _terms_px(shown, k, len(shown) < n)
+    months: list[dict] = []
+    for r in shown:
+        if not months or (months[-1]["y"], months[-1]["m"]) != (r["date"].year, r["date"].month):
+            months.append({"y": r["date"].year, "m": r["date"].month,
+                           "label": f"{MONTHS_RO[r['date'].month - 1].capitalize()} {r['date'].year}", "rows": []})
+        months[-1]["rows"].append(r)
+    h = next(h for h in (1080, 1350, 1620) if need <= h or h == 1620)
+    return {"w": 1080, "h": h, "retrieved": today, "until": until, "since": since, "rows": rows, "recent": recent,
+            "months": months, "n": n, "more": n - len(shown), "recent_days": [r["date"] for r in recent]}
+
+
+def terms_sheet(t: dict, registers: list[dict]) -> dict:
+    day, n = t["retrieved"], t["n"]
+    with_acts = sum(1 for r in t["rows"] if r["n_ro"])
+    claim = (f"La {date_ro(day)}, {cate(n, 'directivă urmărită avea', 'directive urmărite aveau')} termenul principal "
+             "în următoarele șase luni"
+             + ("." if not n else
+                "; România notificase deja acte pentru ea." if n == 1 and with_acts else
+                "; România nu notificase încă acte pentru ea." if n == 1 else
+                f"; România notificase deja acte pentru {with_acts} dintre ele."))
+    return _sheet(
+        "termenele-din-lunile-urmatoare", "Termenele din lunile următoare",
+        "Directivele urmărite al căror termen principal vine în următoarele șase luni și actele notificate deja de România.",
+        claim, "EUR-Lex (termenele și măsurile naționale notificate)", registers, "infografice/termene.html", t["w"], t["h"],
+        "Directivele urmărite cu termenul principal între ziua datelor și aceeași zi peste șase luni; termenele trecute "
+        "în ultimele 30 de zile apar separat. Se numără actele notificate de România în EUR-Lex până la ziua datelor. "
+        "Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări "
+        "ulterioare.",
+        {"value": cate(n, "termen", "termene"), "line": "în următoarele șase luni",
+         "source": "EUR-Lex · termene", "tone": ""},
+        kind="termene", t=t)
 
 
 # --- D-016: pachetul lunar al Comisiei și anul într-o imagine ---------------------------------------------------

@@ -232,3 +232,22 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .og-bars { margin: 8px 0 32px; padding-top: 28px; gap: 8px; }
 .og-bars .yr-k { font-size: 20px; }
 .og-bars .yr-lbl { font-size: 20px; padding-top: 3px; }
+
+/* D-017 (1) A: termenele din lunile următoare. Banda cu cele două totaluri, apoi lunile; pe rând ziua, numele scurt
+   (cel mult două rânduri) și actele notificate de România. */
+.tm-lead { font-size: 26px; color: var(--muted); }
+.tm-band { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 16px 0 2px; }
+.tm-band p { margin: 0; border-top: 3px solid var(--rule); padding-top: 6px; font-size: 24px; line-height: 1.2; }
+.tm-band p:first-child { border-top-color: var(--accent); }
+.tm-band b { display: block; font-size: 56px; line-height: 1; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+.tm-month { margin: 12px 0 2px; font: 700 25px/1.15 var(--serif); letter-spacing: -.01em; color: var(--muted); }
+.tm-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.tm-rows li { display: grid; grid-template-columns: 62px minmax(0, 1fr) 236px; gap: 0 16px; align-items: baseline; padding: 6px 0 5px; border-top: 1px solid var(--rule); }
+.tm-day { font-size: 30px; line-height: 1.1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+.tm-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 24px/1.2 var(--serif); letter-spacing: -.012em; }
+.tm-acts { text-align: right; font-size: 22px; line-height: 1.2; font-weight: 640; }
+.tm-acts.is-zero { font-weight: 400; color: var(--muted); }
+.tm-empty { margin: 28px 0 0; font: 700 34px/1.25 var(--serif); }
+.tm-legend { margin: 8px 0 0; font-size: 21px; }
+.tm-recent { margin: auto 0 12px; padding: 8px 14px; border: 1px solid var(--rule); font-size: 22px; line-height: 1.3; }
+.tm-recent b { display: block; font-weight: 700; }

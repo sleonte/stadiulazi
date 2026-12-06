@@ -1,0 +1,28 @@
+{% extends "_infografic.html" %}
+{# D-017 (1) A, revizuită: registrul termenelor din următoarele șase luni, pe luni; la fiecare directivă, actele
+   notificate deja de România. Jos, zilele termenelor trecute recent (actele și stadiile lor, în fișă). #}
+{% block title %}Termenele din lunile următoare{% endblock %}
+{% block board_class %} tm{% endblock %}
+{% block body %}
+<h1>Termenele din lunile următoare</h1>
+<p class="lead tm-lead">Directive urmărite · Actele notificate deja de România</p>
+<div class="tm-band">
+  <p><b>{{ n }}</b>{{ "termen principal" if n == 1 else "termene principale" }} între {{ retrieved | day_month_abbr }} și {{ until | day_month_abbr }}</p>
+  {% if recent %}<p><b>{{ recent | length }}</b>{{ "termen" if recent | length == 1 else "termene" }} în ultimele {{ recent_n }} de zile</p>{% endif %}
+</div>
+{% if months %}
+{% for mo in months %}
+<h2 class="tm-month">{{ mo.label }}</h2>
+<ol class="tm-rows" role="list">
+  {% for r in mo.rows %}<li><span class="tm-day">{{ r.date.day }}</span><span class="tm-name">{{ r.name }}</span><span class="tm-acts{% if not r.n_ro %} is-zero{% endif %}">{{ r.n_ro | cate("act notificat", "acte notificate") }}</span></li>
+  {% endfor %}
+</ol>
+{% endfor %}
+{% if more %}<p class="pk-more">Și încă {{ more | cate("termen", "termene") }} în fișă.</p>{% endif %}
+{% else %}
+<p class="tm-empty">Nicio directivă urmărită cu termen principal în următoarele șase luni.</p>
+{% endif %}
+<p class="note tm-legend">Un act notificat nu arată că directiva este aplicată complet.</p>
+{% if recent %}<p class="tm-recent"><b>Termene trecute recent</b> {% set span = recent_days[0].year != recent_days[-1].year %}{% for d in recent_days | unique %}{{ d | day_month_abbr }}{% if span or loop.last %} {{ d.year }}{% endif %}{{ " · " if not loop.last }}{% endfor %}. Actele și stadiile sunt în fișă.</p>{% endif %}
+{% endblock %}
+{% block foot %}<span class="scope">Calendar la {{ retrieved | date_ro }}. Sunt incluse doar termenele principale.</span> Surse: EUR-Lex și registrul Comisiei Europene.{% endblock %}
