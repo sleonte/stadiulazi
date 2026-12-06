@@ -1665,6 +1665,105 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32019R2014
+  te_priveste: true
+  motiv: Stabilește ce etichetă energetică și ce informații despre produs trebuie să primești când cumperi o mașină de spălat
+    rufe sau de spălat și uscat rufe de uz casnic.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2015
+  te_priveste: true
+  motiv: Stabilește regulile de etichetare energetică pentru becurile și celelalte surse de lumină pe care le cumperi, inclusiv
+    cele integrate în corpuri de iluminat sau electrocasnice.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2016
+  te_priveste: true
+  motiv: Stabilește ce etichetă energetică și ce informații despre produs trebuie afișate când cumperi un frigider sau un
+    congelator.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2017
+  te_priveste: true
+  motiv: Stabilește ce etichetă energetică și ce informații despre produs trebuie să vezi când cumperi o mașină de spălat
+    vase de uz casnic.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2019
+  te_priveste: true
+  motiv: Impune cerințe de proiectare ecologică pentru frigiderele și congelatoarele vândute în UE, schimbând direct produsele
+    pe care le cumperi și le folosești.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2020
+  te_priveste: true
+  motiv: Impune cerințe de proiectare ecologică pentru sursele de lumină și dispozitivele de comandă introduse pe piață, schimbând
+    direct produsele de iluminat pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2022
+  te_priveste: true
+  motiv: Impune cerințe de proiectare ecologică, eficiență energetică și performanță de spălare și uscare în programul „eco”
+    pentru mașinile de spălat vase de uz casnic pe care le cumperi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2023
+  te_priveste: true
+  motiv: Impune cerințe de proiectare ecologică pentru mașinile de spălat rufe și mașinile de spălat și uscat rufe de uz casnic
+    vândute pe piață, schimbând direct produsele pe care le folosești.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2033
+  te_priveste: false
+  motiv: Stabilește cerințe prudențiale, de capital și de raportare pentru firmele de investiții și autoritățile de supraveghere,
+    fără drepturi sau obligații directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2144
+  te_priveste: true
+  motiv: Obligă ca mașinile și celelalte vehicule noi să aibă sisteme concrete de siguranță, precum frânare de urgență avansată,
+    asistență pentru viteză și avertizare la somnolență, care te protejează ca șofer, pasager, pieton sau biciclist.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32019R2152
+  te_priveste: false
+  motiv: Reglementează producerea statisticilor de întreprindere și registrele statistice gestionate de statele membre și
+    Eurostat, fără impact direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32020L1828
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva, ale cărei reguli se aplică de la 25 iunie 2023,
@@ -1677,6 +1776,159 @@
     se cer remedieri.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R0464
+  te_priveste: false
+  motiv: Stabilește reguli agricole și procedurale pentru operatorii din agricultura ecologică și statele membre, fără drepturi
+    sau obligații directe pentru consumatori.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R0740
+  te_priveste: true
+  motiv: Stabilește eticheta obligatorie a pneurilor, care îți arată consumul de combustibil, capacitatea de frânare și nivelul
+    de zgomot atunci când cumperi anvelope.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R0741
+  te_priveste: false
+  motiv: Stabilește cerințe de calitate, autorizare și control pentru operatorii și autoritățile care furnizează apă uzată
+    epurată pentru irigații agricole, fără a se adresa direct unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R0749
+  te_priveste: false
+  motiv: Rezumatul nu precizează ce produse sunt vizate de limitele de clorat și nici cum schimbă concret produse de consum,
+    așa că nu permite să se decidă dacă actul te privește direct.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1056
+  te_priveste: false
+  motiv: Reglementează modul în care firmele de transport și logistică transmit electronic autorităților informațiile despre
+    transportul de mărfuri, fără efect direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1070
+  te_priveste: false
+  motiv: Stabilește caracteristici fizice și tehnice pentru echipamentele de rețea radio cu arie restrânsă instalate de operatori,
+    fără drepturi, obligații sau schimbări directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1158
+  te_priveste: true
+  motiv: Stabilește controale de siguranță pentru alimentele importate din anumite țări din afara UE și fixează limite concrete
+    pentru alimentele aduse de călători în bagajul personal (peste 10 kg produs proaspăt sau 2 kg produs uscat).
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1208
+  te_priveste: false
+  motiv: Reglementează exclusiv formatul și procedurile prin care statele membre transmit rapoarte privind clima și energia,
+    fără efect direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1783
+  te_priveste: false
+  motiv: Reglementează cooperarea procedurală dintre instanțele statelor membre pentru obținerea de probe în cauze civile
+    sau comerciale, fără a crea drepturi sau obligații directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1784
+  te_priveste: true
+  motiv: Îți dă dreptul concret, ca destinatar al unui act judiciar sau extrajudiciar dintr-o altă țară a UE în materie civilă
+    sau comercială, să îl refuzi dacă nu este scris în limba oficială a țării tale sau într-o limbă pe care o înțelegi.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1785
+  te_priveste: false
+  motiv: Reglementează contingente tarifare și suspendări de taxe vamale la importul anumitor produse pescărești în Insulele
+    Canare, fără drepturi sau obligații directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R1818
+  te_priveste: false
+  motiv: Stabilește standarde tehnice pentru administratorii de indici financiari de referință legați de climă, fiind adresat
+    profesioniștilor din piețele financiare, nu omului obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R2093
+  te_priveste: false
+  motiv: Stabilește plafoanele de cheltuieli ale bugetului multianual al UE, fără a crea drepturi sau obligații directe pentru
+    persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R2155
+  te_priveste: true
+  motiv: Îți oferă, ca proprietar sau ocupant al unei clădiri ori locuințe, posibilitatea de a cere un certificat care evaluează
+    gradul de pregătire pentru soluții inteligente.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R2156
+  te_priveste: false
+  motiv: Detaliază modalitățile tehnice și administrative de aplicare a unui sistem opțional de evaluare a clădirilor, adresate
+    autorităților și experților, fără a crea drepturi sau obligații directe pentru un om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R2221
+  te_priveste: false
+  motiv: Alocă fonduri europene suplimentare statelor și regiunilor pentru redresare după pandemie, fără a conferi drepturi
+    sau obligații directe unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32020R2223
+  te_priveste: false
+  motiv: Reglementează cooperarea dintre OLAF, Parchetul European și autoritățile naționale, precum și inspecțiile la agenții
+    economici, nu situația unui cetățean obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -1718,6 +1970,150 @@
     aceste informații ori de câte ori vrei.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0023
+  te_priveste: false
+  motiv: Privește procedurile dintre autorități și contrapărțile centrale de pe piețele financiare în caz de dificultate,
+    având doar un efect general de stabilitate financiară.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0056
+  te_priveste: false
+  motiv: Impune reguli de pescuit și conservare pentru navele comerciale care pescuiesc ton tropical în Oceanul Pacific de
+    Est, fără impact direct asupra consumatorului.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0100
+  te_priveste: false
+  motiv: Instituie un program de finanțare al UE pentru dezafectarea unor instalații nucleare, adresat statelor și instituțiilor
+    responsabile, nu persoanelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0101
+  te_priveste: false
+  motiv: Stabilește bugetul și regulile de finanțare ale UE pentru dezafectarea centralei nucleare Ignalina din Lituania,
+    fără drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0116
+  te_priveste: false
+  motiv: Stabilește cerințe tehnice de management al traficului aerian pentru aeroporturi și furnizori de servicii de navigație,
+    nu drepturi directe pentru călători.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0240
+  te_priveste: false
+  motiv: Creează un instrument prin care Comisia Europeană oferă consiliere și expertiză tehnică statelor membre, fără efect
+    direct asupra unei persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0241
+  te_priveste: false
+  motiv: Reglementează mecanismul financiar prin care UE acordă granturi și împrumuturi statelor membre pe baza planurilor
+    naționale, fără drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0279
+  te_priveste: false
+  motiv: Rezumatul descrie doar proceduri de control, anchete și eșantionare pentru operatori și autoritățile de control din
+    agricultura ecologică, fără a indica schimbări concrete de etichetare care să ajungă la consumator.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0444
+  te_priveste: false
+  motiv: Instituie un program de finanțare și cooperare adresat exclusiv autorităților vamale pentru modernizarea sistemelor
+    și procedurilor vamale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0522
+  te_priveste: false
+  motiv: Stabilește un program bugetar al UE care finanțează proiecte și achiziții în domeniul sănătății, fără a crea drepturi
+    directe pentru pacienți sau a schimba concret un produs ori serviciu.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0578
+  te_priveste: false
+  motiv: Impune statelor membre obligații de colectare și raportare statistică a datelor privind vânzarea și utilizarea antimicrobienelor
+    la animale.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0690
+  te_priveste: false
+  motiv: Este un program de finanțare al UE cu buget pe șapte ani pentru diverse politici ale pieței interne, care nu conferă
+    direct drepturi sau obligații persoanelor.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0692
+  te_priveste: false
+  motiv: Creează un program de finanțare al UE deschis organizațiilor societății civile, fără a acorda drepturi sau obligații
+    directe unui cetățean obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0693
+  te_priveste: false
+  motiv: Stabilește bugetul și regulile de finanțare pentru proiecte de cooperare judiciară și formare în justiție, fără a
+    introduce drepturi sau obligații noi pentru persoane.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0694
+  te_priveste: false
+  motiv: Este un program de finanțare al UE pentru investiții în tehnologii digitale, adresat în principal instituțiilor,
+    întreprinderilor și administrațiilor publice.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32021R0695
+  te_priveste: false
+  motiv: Instituie programul de finanțare pentru cercetare și inovare Orizont Europa și regulile de participare pentru entități
+    juridice, fără impact direct asupra unui om obișnuit.
+  checked: '2026-12-06'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
