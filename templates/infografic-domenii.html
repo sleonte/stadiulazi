@@ -18,7 +18,7 @@
   {% for r in rows %}<li><span class="ar-name">{{ r.short }}</span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
   {% endfor %}
 </ol>
-<p class="note ar-note">Numărăm fiecare directivă în toate domeniile ei. Totalurile pe domenii se suprapun.</p>
+<p class="note ar-note">Numărăm fiecare directivă în toate domeniile ei. Totalurile pe domenii se pot suprapune.</p>
 {% else %}
 <p class="tm-empty">Nicio directivă urmărită în această ediție.</p>
 {% endif %}

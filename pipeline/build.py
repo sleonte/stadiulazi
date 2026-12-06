@@ -2,6 +2,7 @@
 
 import base64
 import calendar
+import copy
 import csv
 import hashlib
 import json
@@ -1714,6 +1715,7 @@ def _env() -> Environment:
     env.filters["date_short"] = date_short
     env.filters["distinct_acts"] = distinct_acts
     env.filters["zile"] = zile
+    env.filters["durata"] = durata
     env.filters["pages"] = pages
     env.filters["case_deadline"] = case_deadline
     env.filters["cate"] = cate
@@ -2912,7 +2914,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None) -> None:
-    """Imaginile de distribuit: șapte pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
+    """Imaginile de distribuit: opt pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
     listează."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
@@ -2928,6 +2930,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("termene", "infografic-termene.html", {**terms_context(reports, today), "recent_n": TERMS_RECENT}),
         ("te-privesc", "infografic-direct.html", direct_context(reports, regulations or [], today)),
         ("domenii", "infografic-domenii.html", areas_context(reports, areas, today)),
+        ("intervale", "infografic-intervale.html", intervals_context(reports, regulations or [], today)),
     ]
     for name, template, ctx in pages:
         (out / f"{name}.html").write_text(env.get_template(template).render(root="../", page_path="", **ctx))
@@ -2938,6 +2941,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     sheets.append(terms_sheet(pages[4][2], overview["sources"]))
     sheets.append(direct_sheet(pages[5][2], overview["sources"]))
     sheets.append(areas_sheet(pages[6][2], overview["sources"]))
+    sheets.append(intervals_sheet(pages[7][2], overview["sources"]))
     fisa = env.get_template("infografic-fisa.html")
     for s in sheets:
         (out / s["slug"]).mkdir()
@@ -3107,8 +3111,8 @@ def direct_sheet(t: dict, registers: list[dict]) -> dict:
 # --- D-017 (3): România pe domenii ---------------------------------------------------------------------------------
 # Directivele urmărite pe capitolele de prim nivel ale Repertoriului legislației UE (câmpul areas din Cellar), cu
 # stadiul României: o bară stivuită pe domeniu, toate pe aceeași scară de la zero. O directivă cu mai multe domenii
-# se numără în fiecare, cu același stadiu, deci totalurile pe domenii se suprapun. Numele scurte de pe planșă sunt
-# ale noastre; fișa are codul și numele oficial EUR-Lex.
+# se numără în fiecare, cu același stadiu, deci totalurile pe domenii se pot suprapune. Numele scurte de pe planșă
+# sunt ale noastre; fișa are codul și numele oficial EUR-Lex.
 AREA_SHORT = {
     "01": "Chestiuni generale și instituționale", "02": "Uniunea vamală și mărfurile", "03": "Agricultură",
     "04": "Pescuit", "05": "Muncă și politică socială", "06": "Stabilire și servicii", "07": "Transporturi",
@@ -3147,7 +3151,8 @@ def areas_context(reports: list[DirectiveReport], areas: dict[str, str], today: 
 def areas_sheet(t: dict, registers: list[dict]) -> dict:
     day = t["retrieved"]
     named = [r for r in t["rows"] if r["code"]]
-    big = max(named, key=lambda r: (r["total"], r["short"]), default=None)
+    top = max((r["total"] for r in named), default=0)
+    big = sorted((r["official"] or r["short"] for r in named if r["total"] == top), key=_fold)  # la egalitate, toate
     domains = cate(len(named), "domeniu", "domenii")
     n, n_none, n_open = t["n"], t["n_none"], t["n_open"]
     n_in = n - n_none
@@ -3175,8 +3180,10 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
         claim = (f"La {date_ro(day)}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}: "
                  f"{una(n_in)} {'se încadra' if n_in == 1 else 'se încadrau'} în {domains} EUR-Lex, iar {una(n_none)} "
                  f"{'nu avea' if n_none == 1 else 'nu aveau'} domeniu înregistrat; {procedure}")
-    claim += (f" Cele mai multe directive urmărite sunt în domeniul „{big['official'] or big['short']}”: {big['total']}."
-              if big else "")
+    if top > 1:  # cu cel mult o directivă pe domeniu, „cele mai multe” n-are sens
+        names = [f"„{b}”" for b in big]
+        claim += (f" Cele mai multe directive urmărite sunt în domeniul {names[0]}: {top}." if len(names) == 1 else
+                  f" Cele mai multe directive urmărite, câte {top}, sunt în domeniile {_si(names)}.")
     return _sheet(
         "romania-pe-domenii", "România pe domenii",
         "Directivele urmărite pe domeniile Repertoriului legislației UE, cu stadiul României în fiecare.",
@@ -3188,6 +3195,155 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
         {"value": domains, "line": "directivele urmărite și stadiul României",
          "source": "EUR-Lex · Repertoriu", "tone": ""},
         kind="domenii", t=t)
+
+
+# --- D-017 (4): intervalele dintre etapele procedurii ----------------------------------------------------------------
+# Procedurile Comisiei împotriva României legate de actele urmărite (aceeași sferă ca D-016), fiecare o singură dată
+# (după numărul cauzei, cu deciziile din toate copiile). Trei intervale: prima punere în întârziere -> primul aviz
+# motivat care nu e suplimentar -> prima sesizare a Curții (art. 258) -> prima hotărâre sau ordonanță a Curții în
+# cauză pe acea sesizare ori clasarea, dacă vine prima; o sesizare amânată sau retrasă fără hotărâre ori ordonanță nu
+# contează (o retragere privește cea mai recentă sesizare art. 258 ori decizie art. 260 dinaintea ei). Fiecare interval
+# numără doar procedurile ajunse la capătul lui, deschise sau nu; sub INTERVAL_MIN de proceduri, planșa nu dă mediana.
+# Completează „Cât durează procedurile”, care arată durata întreagă.
+INTERVAL_MIN = 15
+INTERVALS = (
+    ("fn_ro", "De la punerea în întârziere la avizul motivat", "au primit aviz motivat", "punere în întârziere"),
+    ("ro_ref", "De la avizul motivat la sesizarea Curții", "au ajuns la Curte", "aviz motivat"),
+    ("ref_end", "De la sesizarea Curții la hotărâre, ordonanță sau clasare", "s-au încheiat la Curte sau au fost clasate",
+     "sesizare a Curții"),
+)
+RULING_RO = {"judgment": "hotărârea Curții", "order": "ordonanța Curții"}
+
+
+def _supplementary(dec) -> bool:
+    return "additional" in dec.type_en.lower() if dec.type_en else "suplimentar" in (dec.label_ro or "").lower()
+
+
+def _median(days: list[int]) -> int:
+    """Mediana unei liste ordonate, rotunjită la zi (la număr par, media celor două din mijloc, x,5 în sus)."""
+    n = len(days)
+    return days[n // 2] if n % 2 else (days[n // 2 - 1] + days[n // 2] + 1) // 2
+
+
+def intervals_context(reports: list[DirectiveReport], regulations: list[RegulationReport], today: date) -> dict:
+    statuses = [r.statuses for r in reports] + [g.statuses for g in regulations]
+    copies: dict[str, dict[date, list]] = {}  # cauză -> zi -> deciziile din toate copiile
+    for sts in statuses:
+        for s in sts:
+            if s.country != "RO":
+                continue
+            for c in s.cases:
+                for dec in c.decisions:
+                    copies.setdefault(c.number, {}).setdefault(dec.date, []).append(dec)
+    cases: dict[str, dict] = {}
+    for number, days in copies.items():
+        seen = cases[number] = {}
+        for day, found in days.items():
+            # Aceeași regulă ca în ro_decisions: o copie fără tipul englezesc e aceeași decizie cu cea tipizată care are
+            # aceeași formulare românească, dacă formularea duce la un singur tip. Copia tipizată câștigă, iar
+            # hotărârea Curții se păstrează din oricare copie (copiile pot avea istorice parțiale). Limita din
+            # ro_decisions rămâne: o copie fără tip, cu altă formulare sau cu o formulare folosită în aceeași zi pentru
+            # două tipuri, e decizie separată (aici: o sesizare pe care retragerea n-o atinge). Nu apare azi (6 dec. 2026).
+            types: dict[str, set] = {}
+            for dec in found:
+                if dec.type_en:
+                    types.setdefault(dec.label_ro, set()).add(dec.type_en)
+            for dec in found:
+                same = types.get(dec.label_ro, set())
+                key = (day, dec.type_en or (next(iter(same)) if len(same) == 1 else dec.label_ro))
+                old = seen.get(key)
+                if old is None:
+                    seen[key] = dec
+                    continue
+                keep, other = (dec, old) if dec.type_en and not old.type_en else (old, dec)
+                if not keep.court_ruling and other.court_ruling:
+                    keep = copy.copy(keep)
+                    keep.court_ruling = other.court_ruling
+                seen[key] = keep
+    out = {k: {"rows": [], "n_start": 0} for k, *_ in INTERVALS}
+
+    def add(key, number, start, end, end_label=""):
+        out[key]["rows"].append({"case": number, "case_url": PUBLIC_CASE.format(number=number), "start": start,
+                                 "end": end, "days": (end - start).days, "end_label": end_label})
+
+    for number, found in sorted(cases.items()):
+        decs = sorted(found.values(), key=lambda d: (d.date, d.type_en, d.label_ro))
+        first = lambda st, ok=lambda d: True: next((d.date for d in decs if _decision_group(d) == st and ok(d)), None)  # noqa: E731
+        fn, ro = first(Stage.formal_notice), first(Stage.reasoned_opinion, lambda d: not _supplementary(d))
+        # O retragere sau o amânare privește cea mai recentă sesizare art. 258 ori decizie art. 260 dinaintea ei (una
+        # din aceeași zi doar dacă nu e alta înainte: o re-sesizare din ziua retragerii nu e cea retrasă).
+        # O sesizare art. 258 amânată sau retrasă fără hotărâre ori ordonanță a Curții nu a ajuns la Curte; una
+        # retrasă după ce a ajuns acolo are ordonanța de radiere și se numără, cu ordonanța drept capăt.
+        all_refs = [d for d in decs if _decision_group(d) in (Stage.referred, Stage.fines)]
+        withdrawn = set()
+        for w in decs:
+            if w.withdraws_referral:
+                target = next((d for d in reversed(all_refs) if d.date < w.date), None) or next(
+                    (d for d in reversed(all_refs) if d.date == w.date), None)
+                if target is not None:
+                    withdrawn.add(id(target))
+        ref_dec = next((d for d in all_refs if _decision_group(d) == Stage.referred
+                        and (d.court_ruling or id(d) not in withdrawn)), None)
+        ref = ref_dec.date if ref_dec else None
+        if fn:
+            out["fn_ro"]["n_start"] += 1
+            if ro and ro >= fn:
+                add("fn_ro", number, fn, ro)
+        if ro:
+            out["ro_ref"]["n_start"] += 1
+            if ref and ref >= ro:
+                add("ro_ref", number, ro, ref)
+        if ref:
+            out["ref_end"]["n_start"] += 1
+            # Capătul: hotărârea sau ordonanța pe sesizarea aleasă, ori prima clasare de la ea încoace, dacă vine prima.
+            cr = ref_dec.court_ruling
+            ends = [(cr.date, RULING_RO[cr.kind])] if cr and cr.date >= ref else []
+            ends += [(d.date, "clasarea") for d in decs if _decision_group(d) == Stage.case_closed and d.date >= ref]
+            if ends:
+                add("ref_end", number, ref, *min(ends))
+    rows = []
+    for key, label, reached, start_ro in INTERVALS:
+        r = out[key]
+        r["rows"].sort(key=lambda x: (x["days"], x["case"]))
+        days = [x["days"] for x in r["rows"]]
+        n = len(days)
+        rows.append({"key": key, "label": label, "reached": reached, "start_ro": start_ro, "n": n,
+                     "n_start": r["n_start"], "rows": r["rows"],
+                     "median": _median(days) if n >= INTERVAL_MIN else None,
+                     "q1": days[n // 4] if n >= INTERVAL_MIN else None,
+                     "q3": days[(3 * n) // 4] if n >= INTERVAL_MIN else None,
+                     "min": days[0] if days else None, "max": days[-1] if days else None})
+    return {"w": 1080, "h": 1080, "retrieved": today, "rows": rows, "n_cases": len(cases), "min_cases": INTERVAL_MIN}
+
+
+def intervals_sheet(t: dict, registers: list[dict]) -> dict:
+    day = t["retrieved"]
+    parts = []
+    for r in t["rows"]:
+        head = r["label"][0].lower() + r["label"][1:]
+        parts.append(f"{head}, {zile(r['median'])} ({cate(r['n'], 'procedură', 'proceduri')})" if r["median"] is not None
+                     else f"{head}, prea puține proceduri pentru o mediană ({r['n']})")
+    claim = (f"La {date_ro(day)}, în procedurile Comisiei împotriva României legate de actele urmărite de {SITE_NAME}, "
+             f"intervalul median a fost: {'; '.join(parts)}.")
+    first = t["rows"][0]
+    return _sheet(
+        "intervalele-dintre-etape", "Intervalele dintre etapele procedurii",
+        "Cât trece, în procedurile Comisiei împotriva României, de la o etapă la următoarea: mediana zilelor.",
+        claim, "registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție)", registers,
+        "infografice/intervale.html", t["w"], t["h"],
+        "Procedurile Comisiei împotriva României legate de directivele și regulamentele urmărite, fiecare o singură "
+        "dată. Primul interval merge de la prima punere în întârziere la primul aviz motivat care nu e suplimentar, al "
+        "doilea până la prima sesizare a Curții (art. 258 TFUE), al treilea până la hotărârea sau ordonanța Curții dată "
+        "pe acea sesizare ori până la clasare, dacă vine prima; o sesizare amânată sau retrasă fără hotărâre ori ordonanță a "
+        "Curții nu se numără, iar o retragere privește sesizarea cea mai recentă dinaintea ei. Intră doar procedurile "
+        "care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. Mediana (la un număr par de "
+        "proceduri, media celor două din mijloc, rotunjită la zi) se dă numai de la "
+        f"{t['min_cases']} proceduri în sus; cuartilele sunt valorile de la un sfert și de la trei sferturi din șirul "
+        "ordonat.",
+        {"value": zile(first["median"]) if first["median"] is not None else cate(first["n"], "procedură", "proceduri"),
+         "line": "de la punerea în întârziere la aviz, mediana" if first["median"] is not None
+                 else "ajunse la aviz motivat", "source": "Registrul Comisiei", "tone": ""},
+        kind="intervale", t=t)
 
 
 # --- D-016: pachetul lunar al Comisiei și anul într-o imagine ---------------------------------------------------

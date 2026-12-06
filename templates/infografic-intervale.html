@@ -1,0 +1,20 @@
+{% extends "_infografic.html" %}
+{# D-017 (4) A: intervalele dintre etapele procedurii. Trei rânduri, câte o mediană, cu numărul procedurilor din care
+   vine; sub pragul minim, fără cifră. #}
+{% block title %}Intervalele dintre etapele procedurii{% endblock %}
+{% block board_class %} iv{% endblock %}
+{% block body %}
+<h1>Cât trece între etape</h1>
+<p class="lead iv-lead">Procedurile Comisiei împotriva României, la actele urmărite: intervalul median dintre două etape.</p>
+<ol class="iv-rows" role="list">
+  {% for r in rows %}<li>
+    <h2 class="iv-h">{{ r.label }}</h2>
+    {% if r.median is not none %}<p class="iv-val"><b>{{ r.median | zile }}</b>{% if r.median >= 60 %}<span>circa {{ r.median | durata }}</span>{% endif %}</p>
+    {% else %}<p class="iv-val is-few"><b>Prea puține proceduri pentru mediană</b></p>{% endif %}
+    <p class="iv-n">{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }} cu {{ r.start_ro }} {{ r.reached }}.</p>
+  </li>
+  {% endfor %}
+</ol>
+<p class="note iv-note">Mediana: valoarea din mijloc a duratelor ordonate; la un număr par de proceduri, media celor două din mijloc. Intră doar procedurile ajunse la capătul intervalului.</p>
+{% endblock %}
+{% block foot %}Surse: registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție).{% endblock %}
