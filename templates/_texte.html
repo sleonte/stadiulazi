@@ -1,0 +1,51 @@
+{#- Coloana de lectură a fișei unei directive sau a unui regulament (D-018, varianta B): „Ce înseamnă pentru tine”,
+    rezumatul, „Ce înseamnă pentru România” și o singură notă despre textele scrise automat (build.text_note). -#}
+{% macro auto_mark(name) %}<a class="auto-mark" href="#despre-textele-automate" aria-label="Scris automat. {{ name }}. Nu a fost citit încă de un om. Vezi verificarea și sursele.">Scris automat</a>{% endmacro %}
+
+{% macro reading(act, kind, personal, romania, root) %}
+<div class="file-reading">
+  {% if personal %}
+  <section class="personal" id="ce-inseamna-pentru-tine" aria-labelledby="h-personal" tabindex="-1">
+    <h2 id="h-personal">Ce înseamnă pentru tine</h2>
+    <div class="personal-context"><p class="personal-scope">{% if kind == "directive" %}Reguli ale UE pe care România trebuie să le preia în lege.{% else %}Regulamentul se aplică direct în statele membre, potrivit condițiilor și datelor pe care le prevede.{% endif %}</p> {{ auto_mark("Ce înseamnă pentru tine") }}</div>
+    <p class="personal-text">{{ personal.text }}</p>
+    {% if kind == "directive" %}<p class="personal-status"><a href="#h-ro-status">Stadiul României</a></p>{% endif %}
+  </section>
+  {% endif %}
+  <section class="file-summary" aria-labelledby="h-rezumat">
+    {% if act.summary %}
+    <div class="text-head"><h2 id="h-rezumat">Rezumat</h2>{% if act.summary.reviewed == "auto" %} {{ auto_mark("Rezumat") }}{% endif %}</div>
+    <p class="lead">{{ act.summary.text }}</p>
+    {% if act.summary.reviewed != "auto" %}
+    <p class="text-human"><strong>Verificat de un om</strong> la <time datetime="{{ act.summary.checked.isoformat() }}">{{ act.summary.checked | date_ro }}</time>.{% for s in act.summary.sources %} <a href="{{ s.url }}">{{ text_source_label(s.url, s.label, loop.first) }}</a>{% endfor %}</p>
+    {% endif %}
+    {% else %}
+    {% set same = act.title_ro == act.short_name_ro %}{# H1 este chiar titlul oficial: nu se repetă sub el #}
+    <div class="text-head"><h2 id="h-rezumat">{{ "Rezumat" if same else "Titlul oficial" }}</h2></div>
+    {% if not same %}<p class="lead"{% if act.title_in_english %} lang="en"{% endif %}>{{ act.title_ro }}</p>{% endif %}
+    <p class="src-line">{{ "Titlul de mai sus este cel oficial" if same else "Titlul oficial" }}, după {% for s in (act.sources[1:] if kind == "directive" else act.sources[:1]) %}<a href="{{ s.url }}">{{ s.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}. {% if same %}Rezumatul în limbaj simplu nu este scris încă.{% elif kind == "directive" %}Rezumatul în limbaj simplu nu este scris încă{% if act.short_name_derived %}; numele scurt este preluat din titlul oficial{% endif %}.{% else %}Numele scurt este preluat din titlul oficial; rezumatul în limbaj simplu nu este scris încă.{% endif %}</p>
+    {% endif %}
+  </section>
+  {% if romania %}
+  <section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact" tabindex="-1">
+    <div class="text-head"><h2 id="h-ro-impact">Ce înseamnă pentru România</h2> {{ auto_mark("Ce înseamnă pentru România") }}</div>
+    <p class="ro-impact-text">{{ romania.text }}</p>
+  </section>
+  {% endif %}
+  {% set note = text_note(act.summary, personal, romania) %}
+  {% if note %}
+  <aside class="text-note" id="despre-textele-automate" aria-label="Verificarea textelor automate" tabindex="-1">
+    {% for line in note.lines %}
+    <p>{{ line }}</p>
+    {% endfor %}
+    <p class="text-note-links">{% for label, url in note.sources %}<a href="{{ url }}">{{ label }}</a> {% endfor %}{% if romania %}<a href="#about-h" aria-label="Sursele fișei pentru „Ce înseamnă pentru România”">Sursele fișei</a> {% endif %}<a href="{{ root }}metodologie/#rezumate" aria-label="Metodologie pentru rezumate și explicații">Metodologie</a></p>
+  </aside>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{#- Până la 820 px, sub titlu: stadiul pe scurt, cu legătura spre panoul complet și spre registru. Panoul îl repetă,
+    deci varianta Markdown îl omite (markdown.py). -#}
+{% macro quick(title, day, value, url, where) %}
+<div class="ro-quick"><a href="#h-ro-status"><span class="ro-quick-label">{{ title }}{% if day %}<span data-volatil> · <time datetime="{{ day.isoformat() }}">{{ day | date_short }}</time></span>{% endif %}</span> <span class="ro-quick-value">{{ value }}</span></a> <a href="{{ url }}" aria-label="Registrul Comisiei: {{ where }}">Registrul Comisiei</a></div>
+{% endmacro %}

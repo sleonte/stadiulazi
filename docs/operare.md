@@ -185,7 +185,8 @@ paginile schimbate se anunță la IndexNow (Bing, Yandex și alții; Google nu �
   o dată veche) și `migrare` (`amprenta_v` diferit: datele se păstrează, amprentele se înlocuiesc, IndexNow tace).
 - **`amprenta_v`** crește la orice schimbare a regulilor amprentei sau a marcajelor `data-volatil` (testele din
   `tests/test_indexare.py` fixează amprenta unei pagini-martor și inventarul marcajelor). Într-un PR separat de
-  schimbările de conținut: altfel acele schimbări nu primesc dată și nu se anunță.
+  schimbările de conținut: altfel acele schimbări nu primesc dată și nu se anunță. Excepție: un marcaj nou care
+  cuprinde numai text nou, cu marcajele vechi neschimbate; atunci se schimbă numai `INVENTORY_SHA`.
 - **IndexNow:** cheia se publică în `/<cheie>.txt`; anunțul pleacă numai după ce stadiulazi.ro servește noul
   `versiune.json` și cheia. Fără cheie, datele funcționează și anunțul se sare. Răspunsuri: 200/202 primit, 403 cheia
   nu se potrivește, 422 adrese din alt domeniu, 429 prea des. Nu se reîncearcă.

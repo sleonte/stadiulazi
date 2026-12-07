@@ -1773,7 +1773,7 @@ def test_pending_tile_counts_add_up():
 
 
 def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
-    """Răspunsul vine înaintea rezumatului, o propoziție: stadiul României și câte state îl au. D-005 o reia, la fel,
+    """Reperul scurt stă sub titlu, iar panoul complet după texte (D-018), cu o propoziție: stadiul României și câte state îl au. D-005 o reia, la fel,
     la începutul secțiunii celor 27 de state (cronologia o desparte acum de antet), cu legătura spre tabel."""
     glossary = content.load_glossary(CONTENT / "glossary.yaml")
     report = _home_report(raw, statuses)
@@ -1782,7 +1782,8 @@ def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
     html = build._env().get_template("directive.html").render(root="../../", **build._context(report, glossary, {}))
     assert html.count('class="ro-now"') == 1
     assert f'<p class="lead">{human.text}</p>' in html
-    assert html.index("</h1>") < html.index('class="ro-now"') < html.index('class="lead"') < html.index('id="eu-h"')
+    assert html.index("</h1>") < html.index('class="ro-quick"') < html.index('class="lead"') < html.index('class="ro-now"') < html.index('id="eu-h"')
+    assert "Verificat de un om" in html and "despre-textele-automate" not in html
     sentence = re.sub(r"<[^>]+>", "", re.search(r'<p class="ro-now">(.*?)</p>', html, re.S)[1])
     ro = statuses["RO"]
     peers = sum(s.stage == ro.stage for s in statuses.values()) - 1
@@ -2042,9 +2043,7 @@ def test_summary_note_counts_its_own_reviewers(tmp_path):
     three = content.load_auto_summaries(f)["32023L2225"]
     assert three.reviewer_count == 3 and three.reviewers[0] == "Fable 5.2"
     assert [build.number_word_f(n) for n in (2, 3, 7)] == ["două", "trei", "7"]
-    for name in ("directive.html", "regulament.html"):
-        src = (CONTENT.parent / "templates" / name).read_text()
-        assert "verificat de două modele" not in src and "reviewer_count | in_litere }} modele AI" in src, name
+    assert "de trei modele AI independente" in build.text_note(three, None, None)["lines"][0]
 
 
 def test_the_content_files_no_other_test_opens_load():
