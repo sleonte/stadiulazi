@@ -3207,9 +3207,9 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
 # Completează „Cât durează procedurile”, care arată durata întreagă.
 INTERVAL_MIN = 15
 INTERVALS = (
-    ("fn_ro", "De la punerea în întârziere la avizul motivat", "au primit aviz motivat", "punere în întârziere"),
-    ("ro_ref", "De la avizul motivat la sesizarea Curții", "au ajuns la Curte", "aviz motivat"),
-    ("ref_end", "De la sesizarea Curții la hotărâre, ordonanță sau clasare", "s-au încheiat la Curte sau au fost clasate",
+    ("fn_ro", "De la punerea în întârziere la avizul motivat", "a urmat un aviz motivat", "punere în întârziere"),
+    ("ro_ref", "De la avizul motivat la sesizarea Curții", "Comisia a decis sesizarea Curții", "aviz motivat"),
+    ("ref_end", "De la sesizarea Curții la hotărâre, ordonanță sau clasare", "a urmat hotărârea, ordonanța ori clasarea",
      "sesizare a Curții"),
 )
 RULING_RO = {"judgment": "hotărârea Curții", "order": "ordonanța Curții"}
