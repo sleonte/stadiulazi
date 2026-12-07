@@ -6,109 +6,437 @@
 # summary: amprenta rezumatului de pe pagină (textul și sursele lui). Când rezumatul e rescris, pagina nu mai arată
 #   secțiunea până nu e scrisă din nou. checked: data la care recenzenții au fost de acord (sau la care scriitorul a
 #   spus că nu e cazul). reviewers: cei care au aprobat textul. sources: sursa rezumatului, din care a fost scrisă.
-- celex: 31993L0013
-  text: 'Directiva cere statelor să te protejeze de clauzele abuzive din contractele standard pentru bunurile și serviciile
-    pe care le cumperi. Exemple de clauze abuzive: o sancțiune nejustificat de mare pentru plăți întârziate sau clauze pe
-    care n-ai avut timp să le înțelegi înainte de semnare. O clauză considerată abuzivă nu te obligă, dar restul contractului
-    rămâne valabil dacă acest lucru este posibil juridic. Contractele scrise trebuie formulate într-un limbaj simplu și ușor
-    de înțeles. Dacă sensul unei clauze e neclar, ea ar trebui interpretată în favoarea ta.'
-  checked: '2026-12-04'
+- celex: 31989L0665
+  applies: false
+  reason: Directiva reglementează procedurile de contestare a deciziilor de atribuire a contractelor publice și a concesiunilor
+    pentru cei interesați să obțină astfel de contracte, nu drepturi directe pentru cetățenii obișnuiți.
+  checked: '2026-12-07'
+  summary: 82191658064f359e
+- celex: 31991L0271
+  applies: false
+  reason: Directiva stabilește obligații tehnice și de mediu pentru statele membre privind colectarea, epurarea și monitorizarea
+    apelor reziduale pentru a proteja mediul acvatic, fără a conferi drepturi, informații sau protecții directe persoanelor.
+  checked: '2026-12-07'
+  summary: 1b364d01ce9b3ade
+- celex: 31991L0676
+  applies: false
+  reason: Directiva stabilește obligații pentru statele membre și reguli privind limitarea poluării apelor cu nitrați din
+    agricultură, fără a acorda drepturi directe sau protecții concrete cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 4512541cca27bfa8
+- celex: 31991L0689
+  applies: false
+  reason: Directiva stabilește reguli tehnice și administrative pentru statele membre, autorități și firmele care gestionează
+    deșeuri periculoase, exceptând deșeurile menajere, fără să le acorde direct cetățenilor drepturi concrete.
+  checked: '2026-12-07'
+  summary: eb109a6424c64bff
+- celex: 31992L0013
+  applies: false
+  reason: Directiva privește procedurile prin care pot fi contestate deciziile de atribuire a contractelor publice și a concesiunilor
+    din sectorul utilităților, vizând autoritățile și participanții interesați de aceste contracte, nu direct cetățenii obișnuiți.
+  checked: '2026-12-07'
+  summary: 8f7922410a66ade7
+- celex: 31992L0085
+  text: Directiva cere statelor să-ți asigure cel puțin 14 săptămâni continue de concediu de maternitate, înainte de naștere,
+    după naștere sau în ambele perioade, dintre care cel puțin două obligatorii. Angajatorul nu te poate concedia din motive
+    de sarcină sau maternitate. Dacă ești gravidă și depui un certificat medical, nu ești obligată să lucrezi în ture de noapte.
+    Tot în timpul sarcinii, ai dreptul la timp liber plătit pentru consultații medicale prenatale în timpul programului de
+    lucru. Aceste protecții se aplică dacă îți informezi angajatorul despre starea ta, potrivit legilor sau practicilor naționale.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 1992/85
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:31992L0085
+  summary: 5b33292bb54e39a8
+- celex: 31993L0013
+  text: Directiva cere statelor să te protejeze împotriva clauzelor și condițiilor abuzive din contractele standard pentru
+    bunurile și serviciile pe care le cumperi. Toate contractele scrise trebuie formulate într-un limbaj simplu și ușor de
+    înțeles. Dacă există îndoieli cu privire la sensul unei clauze, aceasta ar trebui interpretată în favoarea ta. Clauzele
+    considerate abuzive nu sunt obligatorii pentru tine, dar restul contractului rămâne valabil dacă acest lucru este posibil
+    din punct de vedere juridic. Prețul propriu-zis plătit pentru bunuri sau servicii nu este evaluat ca abuziv, decât dacă
+    acea clauză nu este clară și ușor de înțeles.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 1993/13
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:31993L0013
-  summary: 73d2897b3c438172
-- celex: 32000L0031
-  text: Directiva cere statelor să-ți asigure anumite protecții când cumperi sau folosești servicii online. Firma care îți
-    oferă serviciul online trebuie să-și publice direct și permanent numele, adresa și numărul de înregistrare la registrul
-    comerțului. Reclamele online trebuie să poată fi recunoscute clar ca reclame, iar condițiile ofertelor și concursurilor
-    promoționale trebuie să fie ușor accesibile. La un contract online, trebuie să ți se explice clar pașii de urmat și cum
-    găsești și corectezi greșelile de redactare înainte de comandă. Trebuie să poți salva și imprima contractul și condițiile
-    generale, iar furnizorul trebuie să-ți confirme electronic primirea comenzii, fără amânări nejustificate.
-  checked: '2026-12-04'
+  summary: 0afbbaf821304223
+- celex: 31993L0119
+  applies: false
+  reason: Directiva stabilește reguli tehnice pentru abatoare, deținătorii de animale și autoritățile veterinare privind protecția
+    animalelor la sacrificare sau ucidere, fără a acorda drepturi, protecții sau informații directe cetățenilor.
+  checked: '2026-12-07'
+  summary: d287620e8e616831
+- celex: 31994L0062
+  applies: false
+  reason: Directiva a fost abrogată și înlocuită de Regulamentul (UE) 2025/40 de la 12 august 2026, cu excepția anumitor norme,
+    și stabilește în principal obligații pentru statele membre și producători privind gestionarea și reciclarea ambalajelor,
+    nu drepturi directe pentru oameni.
+  checked: '2026-12-07'
+  summary: f1f8f06b2aa515b3
+- celex: 31997L0081
+  text: Directiva cere statelor să-ți asigure că, fără motive obiective, nu ai condiții de muncă mai slabe decât un coleg
+    comparabil cu normă întreagă numai pentru că lucrezi cu normă parțială. Acolo unde este cazul, aceste condiții se aplică
+    proporțional cu timpul lucrat. După consultarea partenerilor sociali, statele pot însă exclude total sau parțial, din
+    motive obiective, angajații cu normă parțială care lucrează ocazional. Refuzul tău de a trece între normă întreagă și
+    parțială nu ar trebui să fie în sine motiv de concediere, dar rămân valabile motivele permise de lege sau cele care pot
+    apărea din cerințele operaționale ale unității. Pe cât posibil, angajatorul ar trebui să ia în considerare cererea ta
+    de a trece între normă întreagă și parțială sau de a-ți mări programul, când apare această posibilitate în firmă.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 1997/81
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31997L0081
+  summary: ca67565b751e0ed6
+- celex: 31998L0083
+  text: Directiva cere statelor să-ți asigure apă destinată consumului uman curată și sigură, cu excepția apelor minerale
+    naturale recunoscute de autoritățile naționale și a celor medicinale. Trebuie să primești informații adecvate și actualizate
+    despre calitatea apei pe care o consumi. Dacă apa îți poate pune sănătatea în pericol, statul trebuie să interzică distribuția,
+    să îi limiteze folosirea sau să ia alte măsuri de protecție. Într-o astfel de situație, trebuie să fii informat imediat
+    și să primești sfaturile necesare.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 1998/83
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31998L0083
+  summary: c584dcc9139ee5f5
+- celex: 31999L0031
+  applies: false
+  reason: Directiva stabilește cerințe tehnice, reguli de autorizare pentru operatorii depozitelor de deșeuri și obiective
+    naționale de reducere a deșeurilor depozitate, fără să acorde drepturi directe cetățenilor.
+  checked: '2026-12-07'
+  summary: 97029d025af1fce4
+- celex: 31999L0062
+  applies: false
+  reason: Directiva reglementează doar taxele aplicate de statele membre vehiculelor grele de marfă de minimum 12 tone și
+    regulile pentru transportatorii rutieri, fără să ofere drepturi sau protecții directe cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: d56ac2555965eb49
+- celex: 31999L0070
+  text: Directiva cere statelor să-ți asigure o protecție minimă pentru condițiile de muncă pe durată determinată, nu și dacă
+    lucrezi printr-o firmă de muncă interimară. Angajatorul nu are voie să te trateze mai puțin favorabil decât colegii comparabili
+    pe durată nedeterminată doar din cauza contractului, în lipsa unor motive obiective. Pentru a preveni abuzurile prin contracte
+    succesive, statul trebuie să introducă motive obiective de reînnoire, o durată totală maximă sau un număr maxim de reînnoiri.
+    Pe cât posibil, angajatorul ar trebui să-ți ușureze accesul la oportunități de formare adecvate pentru competențele și
+    cariera ta. De asemenea, trebuie să fii luat în calcul la pragurile peste care se pot înființa structuri de reprezentare
+    a angajaților.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 1999/70
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:31999L0070
+  summary: 943a947762e1e03f
+- celex: 32000L0031
+  text: Directiva cere statelor UE să-ți asigure pentru contractele electronice aceeași valoare legală ca pentru cele pe hârtie.
+    Trebuie să poți salva și imprima contractele online și condițiile generale. După ce plasezi o comandă online, furnizorul
+    trebuie să-ți confirme primirea fără întârzieri nejustificate, prin e-mail sau alt mesaj electronic. Trebuie să poți recunoaște
+    clar publicitatea online și persoana sau firma responsabilă pentru ea. Companiile care trimit e-mailuri spam trebuie să
+    consulte regulat și să respecte registrele în care te poți înscrie dacă nu vrei astfel de mesaje.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2000/31
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32000L0031
-  summary: b32ce2eecbd36acb
-- celex: 32000L0078
-  text: Directiva cere statelor să te protejeze de discriminare din cauza religiei sau convingerilor, a unui handicap, a vârstei
-    sau a orientării sexuale, la angajare, la formare și la locul de muncă, inclusiv la salariu și concediere. Hărțuirea legată
-    de aceste motive este considerată și ea discriminare. Dacă ai un handicap, angajatorul trebuie să ia măsuri potrivite
-    ca să poți lucra, avansa sau urma cursuri, cu condiția să nu fie o sarcină disproporționată pentru el. Trebuie să fii
-    protejat de concediere sau de alt tratament defavorabil pe care angajatorul ți-l aplică ca reacție la o reclamație făcută
-    în firmă sau la o acțiune în justiție pentru egalitate de tratament.
-  checked: '2026-12-04'
+  summary: af53a69fc87f3837
+- celex: 32000L0043
+  text: Directiva cere statelor să-ți asigure prin lege o protecție minimă împotriva discriminării și hărțuirii pe motiv de
+    rasă sau origine etnică. Protecția acoperă, de exemplu, munca, educația, asistența medicală și accesul la locuințe sau
+    servicii disponibile publicului, nu și diferențele bazate pe cetățenie. Dacă te consideri discriminat pe motiv de rasă
+    sau origine etnică, trebuie să ai acces la proceduri în instanță sau administrative. Într-un astfel de caz, trebuie doar
+    să stabilești o prezumție de discriminare, după care cel acuzat este obligat să dovedească contrariul. De la 19 iunie
+    2026, organismele pentru egalitate ar trebui să-ți ofere servicii gratuite dacă reclami o discriminare, inclusiv în zonele
+    rurale și îndepărtate.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2000/43
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32000L0043
+  summary: eb981e23da26af46
+- celex: 32000L0060
+  text: Directiva cere statelor ca autoritățile naționale să-ți ofere informații și să consulte publicul cu privire la planurile
+    de gestionare a bazinelor hidrografice. Autoritățile trebuie să asigure recuperarea costurilor serviciilor de alimentare
+    cu apă și de salubrizare, pentru folosirea eficientă a resurselor și ca poluatorii să plătească. De la 21 decembrie 2027,
+    prin modificările aduse de Directiva (UE) 2026/805, ar trebui să se aplice și cerințe privind accesul la justiție.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2000/60
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32000L0060
+  summary: 3dac1bac1693a31e
+- celex: 32000L0078
+  text: Directiva cere statelor să te protejeze împotriva discriminării la muncă pe motive de religie, convingeri, dizabilitate,
+    vârstă sau orientare sexuală. Protecția acoperă sectorul public și privat, inclusiv la angajare, promovare, salarizare
+    și concediere, dar statele pot exclude forțele armate pentru dizabilitate și vârstă. Dacă ai o dizabilitate, angajatorul
+    trebuie să facă adaptări potrivite nevoilor tale la muncă, dacă acestea nu îi impun o sarcină disproporționată. Ești protejat
+    dacă angajatorul te concediază sau te tratează defavorabil ca reacție la o reclamație la muncă ori o acțiune în justiție
+    privind discriminarea. Dacă te consideri discriminat, ai acces la proceduri judiciare și administrative, în termenele
+    legii naționale, chiar după încetarea relației de muncă.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2000/78
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32000L0078
-  summary: b0d156390c9ccef8
-- celex: 32002L0049
-  applies: false
-  reason: Directiva le cere în principal autorităților să măsoare zgomotul, să facă hărți acustice și planuri de acțiune și
-    să raporteze Comisiei, fără să-i dea omului un drept pe care să-l poată folosi direct față de o firmă sau o instituție.
-  checked: '2026-12-04'
-  summary: 6617c67bf186e2a6
-- celex: 32004L0038
-  text: Directiva cere statelor să-ți asigure, ca cetățean al UE cu carte de identitate sau pașaport valabil, intrarea fără
-    viză în alt stat membru. Poți locui acolo până la 3 luni fără nicio condiție sau formalitate. Dacă locuiești acolo mai
-    mult de 3 luni, trebuie să te înregistrezi la autoritățile competente. Dacă nu lucrezi, ai nevoie de resurse suficiente
-    pentru tine și familia ta și de asigurare medicală completă. După 5 ani neîntrerupți de ședere legală, capeți drept de
-    ședere permanentă, la fel ca membrii familiei care te însoțesc.
-  checked: '2026-12-04'
+  summary: 1d41b4790a78b1f4
+- celex: 32001L0029
+  text: Directiva cere statelor UE să-ți asigure, dacă ești autor, dreptul exclusiv de a autoriza sau interzice reproducerea
+    operelor tale. Ai și dreptul exclusiv de a autoriza sau interzice comunicarea publică a operelor tale, inclusiv accesul
+    publicului la ele oricând și de oriunde. Aceste drepturi au însă excepții, inclusiv una obligatorie pentru utilizările
+    și operele reglementate de Tratatul de la Marrakesh. Ca titular de drepturi, trebuie să primești compensații echitabile
+    dacă statul prevede excepții pentru folosul personal, copierea documentelor și materialelor grafice sau programele difuzate
+    de instituții sociale. Dacă cineva îți încalcă dreptul de autor folosind serviciile unui intermediar, poți cere un ordin
+    judecătoresc împotriva acelui intermediar.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2001/29
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32001L0029
+  summary: c0256f73f7924dd3
+- celex: 32001L0042
+  text: Directiva cere statelor să-ți pună la dispoziție proiectul și raportul de mediu pentru anumite planuri și programe
+    publice care pot avea efecte semnificative asupra mediului. Regulile nu se aplică planurilor și programelor cu scop unic
+    de apărare națională sau protecție civilă și nici celor financiare sau bugetare. Trebuie să poți să-ți exprimi punctul
+    de vedere într-un stadiu timpuriu și cu suficient timp înainte de adoptarea sau prezentarea proiectului în procesul legislativ.
+    Punctul tău de vedere și celelalte opinii ale publicului trebuie luate în considerare în timpul elaborării planului sau
+    programului și înainte de adoptarea lui. După adoptare, dacă ai fost consultat, statul responsabil trebuie să te informeze
+    și să-ți pună la dispoziție, printre altele, planul adoptat și motivele alegerii lui.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2001/42
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32001L0042
+  summary: 1dd5f8c7caa54266
+- celex: 32002L0020
+  applies: false
+  reason: Directiva reglementează doar procedurile administrative prin care statele autorizează furnizorii de rețele și servicii
+    de comunicații electronice, le alocă frecvențe radio și numere și le percep taxe, fără să stabilească drepturi sau protecții
+    directe pentru cetățeni.
+  checked: '2026-12-07'
+  summary: 51a9ad2318ed4db5
+- celex: 32002L0021
+  applies: false
+  reason: Directiva privește în principal organizarea pieței de comunicații electronice, sarcinile și cooperarea autorităților
+    de reglementare și regulile pentru operatori, nu drepturi concrete pentru cetățeni în viața de zi cu zi.
+  checked: '2026-12-07'
+  summary: 1070b2a6123dd821
+- celex: 32002L0049
+  text: Directiva cere statelor să-ți pună la dispoziție hărțile acustice și planurile de acțiune privind zgomotul exterior.
+    Înainte de aprobarea planurilor de acțiune, publicul trebuie consultat și rezultatele trebuie luate în considerare. Poți
+    consulta aceste hărți și planuri de acțiune și în sistemul ReportNet al Agenției Europene de Mediu. Regulile privesc zgomotul
+    exterior generat de activități umane, de exemplu traficul sau industria, nu pe cel produs de vecini.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2002/49
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32002L0049
+  summary: a89f9391e9284072
+- celex: 32002L0090
+  applies: false
+  reason: Directiva stabilește o definiție comună la nivelul UE pentru facilitarea imigrației ilegale și vizează cadrul penal
+    și cooperarea dintre statele membre, fără să ofere direct drepturi, protecții sau informații cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 9728094fd9ab4ee4
+- celex: 32004L0035
+  applies: false
+  reason: Directiva stabilește obligații de prevenire, reparare și plată pentru companiile care produc daune mediului, precum
+    și reguli de raportare pentru state, fără să ofere direct oamenilor un drept, o informație sau o protecție concretă.
+  checked: '2026-12-07'
+  summary: 9bc83025eae9750a
+- celex: 32004L0038
+  text: Directiva cere statelor UE să-ți asigure intrarea fără viză în alt stat membru, ca cetățean al UE cu carte de identitate
+    valabilă sau pașaport valabil. Poți locui acolo până la 3 luni fără condiții sau formalități. După 5 ani neîntrerupți
+    de ședere legală într-un alt stat membru, ai drept de ședere permanentă, la fel ca membrii familiei care te însoțesc.
+    Ai dreptul la tratament egal cu cetățenii țării-gazdă, dar autoritățile nu sunt obligate să-ți acorde asistență socială
+    în primele 3 luni de ședere dacă nu ai o activitate plătită.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2004/38
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32004L0038
-  summary: 0f7f99f77df4d1cc
+  summary: 703fed5cb2c47980
 - celex: 32004L0052
-  applies: false
-  reason: Directiva stabilește în principal tehnologiile, standardele și regulile prin care se pot conecta între ele sistemele
-    electronice de taxare rutieră, iar serviciul european de taxare pentru utilizatori depinde de decizii ale Comisiei pe
-    care textul nu le cuprinde.
-  checked: '2026-12-04'
-  summary: eb38980b2c43b54a
-- celex: 32006L0007
-  text: Directiva cere statelor să-ți asigure, pe parcursul sezonului de scăldat, informații ușor accesibile despre apele
-    pentru scăldat, nu și despre piscine. Trebuie să ți se spună cum e clasificată apa și dacă scăldatul e interzis sau nerecomandat.
-    Trebuie să primești și o descriere a apei în termeni care să nu fie tehnici, precum și o descriere a naturii și a duratei
-    poluării. Dacă apare o proliferare de cianobacterii („alge albastre”), autoritățile trebuie să furnizeze informații imediat.
-    Poți face sugestii, observații sau plângeri și poți participa la stabilirea, revizuirea și actualizarea listelor privind
-    calitatea apei.
-  checked: '2026-12-04'
+  text: Directiva cere statelor care au sisteme naționale de taxare rutieră electronică să-ți asigure un serviciu european
+    bazat pe un singur abonament. Regula nu se aplică sistemelor care nu cer echipament la bord. Poți încheia abonamentul
+    indiferent de naționalitatea ta, de locul înmatriculării vehiculului sau de zona rutieră în care plătești taxele. Dacă
+    ești interesat, operatorii trebuie să-ți pună la dispoziție echipament de bord potrivit vehiculului tău, compatibil cu
+    sistemele statelor membre bazate pe tehnologiile directivei. Datele tale personale folosite pentru acest serviciu trebuie
+    prelucrate conform regulilor europene care îți protejează viața privată și drepturile fundamentale.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2004/52
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32004L0052
+  summary: 5d19a4518f1d3a07
+- celex: 32004L0054
+  applies: false
+  reason: Directiva stabilește reguli tehnice, organizaționale și proceduri administrative pentru autoritățile publice și
+    administratorii tunelurilor rutiere de peste 500 de metri din rețeaua transeuropeană, fără să acorde drepturi sau informații
+    directe persoanelor.
+  checked: '2026-12-07'
+  summary: bd2e7fc3e74a4d2b
+- celex: 32004L0107
+  text: Directiva cere statelor să-ți pună sistematic la dispoziție informații clare despre concentrațiile din aer și viteza
+    de depunere pentru arsenic, cadmiu, mercur, nichel, benzo(a)piren și alte hidrocarburi aromatice policiclice relevante.
+    Poți găsi aceste date prin mijloace ușor accesibile, de exemplu pe internet sau în presă. Când se depășește anual o valoare
+    țintă pentru arsenic, cadmiu, nichel sau benzo(a)piren, informațiile trebuie să-ți arate zona, cauzele și efectele asupra
+    sănătății și mediului. Comisia Europeană trebuie, la rândul ei, să publice rapid datele primite de la state despre zonele
+    cu depășiri și populația expusă. Statele trebuie să ia toate măsurile necesare care nu implică costuri disproporționate
+    pentru ca, începând cu 31 decembrie 2012, concentrațiile din aer de arsenic, cadmiu, nichel și benzo(a)piren să nu depășească
+    valorile țintă.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2004/107
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32004L0107
+  summary: eb5450a3114d6686
+- celex: 32004L0113
+  text: Directiva cere statelor să-ți asigure tratament egal, indiferent de sex, la bunurile și la serviciile contra cost
+    oferite publicului, nu și în educație, conținut media sau publicitar. Tratamentul diferențiat poate fi acceptat numai
+    dacă este justificat de un obiectiv legitim, cu o limitare corespunzătoare și necesară, de exemplu la activități sportive
+    unisex. La contractele noi de asigurare semnate din 21 decembrie 2012, asigurătorul nu poate stabili prime sau beneficii
+    diferite pentru tine în funcție de sex. Dacă ești discriminat, trebuie să ai acces la o procedură în instanță sau administrativă
+    pentru a obține măsuri reparatorii sau despăgubiri adecvate. De la 19 iunie 2026, organismele naționale pentru egalitate
+    trebuie să-ți ofere servicii gratuite dacă depui o plângere, inclusiv în zonele rurale și îndepărtate.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2004/113
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32004L0113
+  summary: c30c71e3ad8bcb9a
+- celex: 32005L0029
+  text: Directiva cere statelor să interzică practicile comerciale neloiale ale firmelor față de tine, în calitate de consumator.
+    Sunt interzise în orice situație practici precum publicarea de recenzii false ale consumatorilor sau publicitatea ascunsă
+    în rezultatele căutării. Piețele online trebuie să-ți arate principalele criterii după care ordonează ofertele afișate
+    când faci o căutare. Dacă ești afectat de o practică comercială neloială, statele trebuie să-ți asigure măsuri reparatorii
+    individuale, de exemplu despăgubiri sau reduceri de preț.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2005/29
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32005L0029
+  summary: 096885531a89f3b8
+- celex: 32005L0036
+  text: Directiva cere statelor să-ți permită recunoașterea calificării în altă țară decât cea unde te-ai calificat, ca cetățean
+    al UE, SEE/AELS sau Elveției, pentru profesii reglementate, nu și pentru cele reglementate separat de directive specifice,
+    de exemplu auditorii financiari. Când te stabilești permanent fără recunoaștere automată și formarea ta diferă semnificativ
+    de cea cerută acolo, țara-gazdă îți poate oferi alegerea între o perioadă de adaptare și o probă de aptitudini. Autoritățile
+    trebuie să țină cont de experiența ta profesională când decid impunerea și amploarea acestor măsuri. Țara-gazdă îți poate
+    face verificări sistematice de limbă numai dacă profesia ta are implicații asupra siguranței pacienților. Centrele de
+    asistență din fiecare stat membru trebuie să-ți ofere sfaturi și ajutor pentru cazul tău individual.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2005/36
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32005L0036
+  summary: 4723422e4f3c5b0f
+- celex: 32005L0065
+  applies: false
+  reason: Directiva stabilește obligații administrative și de securitate pentru statele membre și autoritățile portuare, fără
+    să le ofere oamenilor obișnuiți drepturi, protecții concrete sau informații directe.
+  checked: '2026-12-07'
+  summary: cfb730352d933b26
+- celex: 32006L0007
+  text: Directiva cere statelor să-ți ofere activ, pe parcursul sezonului de scăldat, informații ușor accesibile, printre
+    care clasificarea apei și interdicțiile sau recomandările împotriva scăldatului. Când apa pentru scăldat are calitate
+    proastă, statele trebuie să ia măsurile necesare pentru gestionarea și eliminarea poluării, dar și pentru protejarea și
+    informarea ta. Poți să faci sugestii, observații sau plângeri autorităților naționale în legătură cu gestionarea calității
+    apei. De asemenea, poți participa la stabilirea, revizuirea și actualizarea listelor privind calitatea apei. Regulile
+    nu se aplică piscinelor, bazinelor din stațiunile balneare sau apelor captive create artificial care sunt tratate sau
+    folosite în scopuri terapeutice.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2006/7
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0007
-  summary: 0878ee0f525a0662
+  summary: 73bbcfdadcadd01d
+- celex: 32006L0012
+  applies: false
+  reason: Directiva stabilește reguli generale pentru statele membre, autorități și firmele de gestionare a deșeurilor, fără
+    să ofere drepturi sau protecții directe oamenilor.
+  checked: '2026-12-07'
+  summary: c79ad05971f6d380
+- celex: 32006L0021
+  applies: false
+  reason: Actul stabilește reguli tehnice și proceduri administrative pentru operatorii din industria extractivă și pentru
+    autorități privind gestionarea deșeurilor miniere, fără a acorda drepturi, informații sau protecții directe pentru cetățeni.
+  checked: '2026-12-07'
+  summary: c3f41abdbe22eb9b
 - celex: 32006L0054
-  text: Directiva cere statelor să te protejeze de discriminarea pe criterii de sex la angajare, în condițiile de muncă, la
-    salariu, la concediere, la formare și la promovare. Pentru aceeași muncă sau pentru o muncă de aceeași valoare, nu poți
-    fi plătit mai puțin din cauza sexului tău, inclusiv la părțile variabile ale plății și la avantajele în natură. După concediul
-    de maternitate, de paternitate sau de adopție, ai dreptul să revii pe postul tău sau pe unul echivalent, în condiții cel
-    puțin la fel de bune, și să primești îmbunătățirile la care ai fi avut dreptul cât ai lipsit. Statele trebuie să te protejeze
-    de un tratament defavorabil din partea angajatorului dacă faci o plângere la firmă sau te adresezi instanței. Dacă arăți
-    în instanță fapte din care se poate presupune că ai fost discriminat, cel acuzat de discriminare trebuie să dovedească
-    că nu a încălcat principiul egalității de tratament.
-  checked: '2026-12-04'
+  text: Directiva cere statelor să te protejeze de discriminarea pe criterii de sex la angajare, la promovare, la concediere
+    și în condițiile de muncă. Angajatorul nu are voie să te discrimineze pe criterii de sex la salariu sau la alte avantaje
+    pentru aceeași muncă sau una de aceeași valoare. După concediul de maternitate, paternitate sau adopție, ai dreptul la
+    același post sau unul echivalent, în condiții cel puțin la fel de bune. Dacă depui o plângere la firmă sau mergi în instanță,
+    statul trebuie să te protejeze de orice tratament defavorabil din partea angajatorului ca reacție. Dacă prezinți instanței
+    fapte care pot crea o prezumție de discriminare, partea acuzată trebuie să dovedească că nu a încălcat egalitatea de tratament.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2006/54
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0054
-  summary: 9bdbc585f63a1d6a
+  summary: 2189b4ed5d03aebd
+- celex: 32006L0112
+  applies: false
+  reason: Directiva stabilește regulile sistemului comun de TVA pentru statele membre, autoritățile fiscale și firme, fără
+    să acorde direct drepturi, protecții sau informații cetățenilor obișnuiți.
+  checked: '2026-12-07'
+  summary: 44a031c542d9af49
+- celex: 32006L0123
+  text: Directiva cere statelor membre să-ți asigure acces fără discriminare după cetățenie, naționalitate sau reședință în
+    condițiile generale publice ale unui serviciu, cu excepția diferențelor justificate direct prin criterii obiective. Prestatorul
+    trebuie să-ți pună clar la dispoziție, în timp util înainte de încheierea contractului sau, fără contract scris, înainte
+    de prestare, date precum identitatea sa și prețul stabilit dinainte pentru un anumit tip de serviciu. De asemenea, prestatorul
+    trebuie să-ți ofere date de contact pentru reclamații, chiar dacă locuiești în alt stat membru, și să răspundă cât mai
+    repede, depunând eforturi pentru o soluție satisfăcătoare. În statul membru în care locuiești, poți obține informații
+    generale despre căile de atac în caz de dispută cu un prestator și contactele organizațiilor de sprijin practic. Aceste
+    reguli vizează serviciile prestatorilor stabiliți în Uniune, dar nu se aplică unor domenii precum serviciile financiare,
+    transportul sau serviciile de îngrijire a sănătății.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2006/123
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32006L0123
+  summary: 34db4d8c3e99d157
 - celex: 32007L0036
   text: Directiva cere statelor să-ți asigure drepturi dacă ai acțiuni la o firmă cu sediul în UE, cotată pe o piață reglementată
     din UE. Firma trebuie să-ți ofere informații despre adunările generale, inclusiv să te anunțe cu cel puțin 21 de zile

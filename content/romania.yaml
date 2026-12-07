@@ -6,15 +6,17 @@
 #   pagina nu mai arată paragraful până când nu e rescris: uv run python -m pipeline.impact --todo all --write
 # checked: data la care recenzenții au fost de acord. reviewers: cei care l-au aprobat.
 - celex: 31991L0271
-  text: Directiva stabilește reguli în toată UE pentru colectarea, tratarea și evacuarea apelor uzate din orașe, ca să protejeze
-    apele. România trebuie să se asigure că apele uzate din localitățile cu cel puțin 2.000 de locuitori sunt colectate și
-    tratate, iar stațiile de epurare sunt întreținute și monitorizate. Pentru aplicare greșită (legile există, dar statul
-    nu le aplică cum cere directiva), Comisia a decis la 14 noiembrie 2024 să sesizeze Curtea de Justiție a UE împotriva României.
-  checked: '2026-12-01'
+  text: România trebuie să se asigure că apele reziduale din așezările urbane cu cel puțin 2.000 de persoane și din industrii
+    precum cele agroalimentare sunt colectate și tratate. În 2006 și 2007, România a comunicat Comisiei Europene 10 acte naționale
+    pentru această directivă, printre care Legea apelor nr. 107/1996 și Hotărârea de Guvern nr. 188/2002. Comisia Europeană
+    are deschisă din iunie 2018 o procedură împotriva României pentru aplicare greșită, adică legile există, dar statul nu
+    le aplică cum cere directiva. La 14 noiembrie 2024, Comisia a decis să sesizeze Curtea de Justiție a UE, considerând că
+    România nu și-a îndeplinit integral obligațiile de colectare și epurare.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: 'eab7c4649023a7e6'
+  fingerprint: c2bda50870c277df
 - celex: 31992L0043
   text: 'Directiva cere statelor UE să mențină biodiversitatea prin conservarea habitatelor naturale și a speciilor sălbatice,
     creând rețeaua europeană Natura 2000. Comisia are trei proceduri deschise împotriva României pentru aplicare greșită,
@@ -26,57 +28,74 @@
   - GPT-6.2 Astra
   fingerprint: '1eeb82929988eb2c'
 - celex: 31994L0062
-  text: Directiva stabilește regulile UE pentru ambalaje și deșeurile lor, de la prevenire la reciclare, iar România a comunicat
-    Comisiei mai multe legi prin care o aplică. Într-o procedură împotriva României pentru aplicare greșită, Comisia i-a trimis
-    la 8 iulie 2026 un aviz motivat, adică îi cere oficial să-și îndeplinească obligația. Potrivit Comisiei, România nu a
-    atins obiectivele pentru 2020, 2021, 2022 și 2023 privind reciclarea totalului deșeurilor de ambalaje și a sticlei.
-  checked: '2026-12-01'
+  text: Directiva a stabilit regulile UE pentru gestionarea tuturor ambalajelor introduse pe piața UE și a tuturor deșeurilor
+    de ambalaje, indiferent de material, domeniul de folosire sau proveniență. De la 12 august 2026, directiva a fost abrogată
+    și înlocuită de Regulamentul (UE) 2025/40, cu excepția anumitor reguli care continuă să se aplice ulterior. Pentru aplicarea
+    directivei, România a comunicat Comisiei Europene mai multe acte naționale, printre care Legea nr. 249/2015 privind modalitatea
+    de gestionare a ambalajelor și a deșeurilor de ambalaje. Împotriva României este deschisă o procedură pentru aplicare
+    greșită, deoarece în 2020, 2021, 2022 și 2023 nu a îndeplinit obiectivele de reciclare pentru totalul deșeurilor de ambalaje
+    și sticlă. La 8 iulie 2026, Comisia a decis să trimită un aviz motivat, etapă în care cere oficial statului să își îndeplinească
+    obligația, de obicei în două luni.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: 'e0fda4b9773cedbb'
+  fingerprint: 20d592a6ddd635af
 - celex: 31999L0031
-  text: Directiva stabilește cerințe stricte pentru depozitele de deșeuri, ca să reducă efectele lor asupra apelor, solului,
-    aerului și sănătății oamenilor. Împotriva României sunt deschise trei proceduri pentru aplicare greșită, iar Curtea de
-    Justiție a UE a obligat-o deja la 1,5 milioane de euro și penalități zilnice. Comisia a decis să sesizeze Curtea pentru
-    depozite încă nereabilitate și, prin aviz motivat, i-a cerut oficial tratarea deșeurilor înainte de depozitare.
-  checked: '2026-12-02'
+  text: România trebuie să se asigure că operatorii depozitelor de deșeuri solicită o autorizație, că acestea primesc doar
+    deșeuri tratate și că tarifele lor acoperă toate costurile. Pentru această directivă, România a comunicat Comisiei Europene
+    mai multe acte naționale, printre care Ordonanța de urgență nr. 78/2000 și Ordonanța Guvernului nr. 2/2021. Într-o procedură
+    deschisă împotriva României pentru aplicare greșită, Curtea de Justiție a UE a obligat statul la 14 decembrie 2023 la
+    o sumă fixă de 1,5 milioane de euro și la 600 de euro pe depozit și pe zi de întârziere, până la executarea completă a
+    hotărârii din 18 octombrie 2018. Într-o a doua procedură împotriva României pentru aplicare greșită, Comisia a decis la
+    30 ianuarie 2026 să sesizeze Curtea de Justiție a UE pentru 9 depozite de deșeuri nereabilitate. Într-o a treia procedură
+    împotriva României pentru aplicare greșită, privind lipsa tratării corespunzătoare a deșeurilor înainte de depozitare,
+    Comisia a trimis la 25 iulie 2024 un aviz motivat, cerându-i oficial să își îndeplinească obligația.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: 6fafdf8e6abe16d3
+  fingerprint: 66fb36e8d1767fd5
 - celex: 32001L0029
-  text: 'Directiva adaptează dreptul de autor la societatea informațională: statele trebuie să le dea autorilor dreptul de
-    a autoriza sau interzice copierea, comunicarea publică și distribuirea operelor. Comisia are o procedură împotriva României
-    pentru transpunere neconformă, legată de licențele colective cu efect extins din legea românească pentru comunicarea publică
-    a operelor muzicale. Din 18 iunie 2025 e în etapa de aviz motivat: Comisia îi cere oficial României să își îndeplinească
-    obligația, în două luni.'
-  checked: '2026-12-01'
+  text: România trebuie să acorde autorilor dreptul exclusiv asupra reproducerii, comunicării publice și distribuirii către
+    public a operelor lor, cu excepțiile prevăzute, și să protejeze prin lege măsurile tehnologice eficiente. Între 2006 și
+    2019, România a comunicat Comisiei Europene Legea nr. 8/1996, inclusiv republicarea din 2018, și acte care o modifică,
+    printre care Legea nr. 15/2019. Comisia are însă deschisă împotriva României o procedură pentru transpunere neconformă,
+    considerând că legile comunicate nu pun în practică regulile directivei complet sau corect. La 18 iunie 2025, Comisia
+    a decis să trimită României un aviz motivat, cerându-i oficial să își îndeplinească obligația, altfel putând duce cazul
+    la Curtea de Justiție a UE. Comisia și-a exprimat îngrijorarea că domeniul larg al sistemului românesc de licențe colective
+    cu efect extins pentru operele muzicale afectează exercitarea dreptului exclusiv de comunicare publică al autorilor.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: '49389b6e87d3763e'
+  fingerprint: c12c9a874cf23de8
 - celex: 32001L0042
-  text: 'Directiva obligă statele, deci și România, să evalueze efectele asupra mediului ale unor planuri și programe publice,
-    de exemplu în energie sau transport, înainte de adoptare, cu consultarea publicului. România a comunicat Comisiei Hotărârea
-    de Guvern cu numărul 1076 din 2004. Comisia are o procedură împotriva României pentru aplicarea greșită a directivei,
-    ajunsă la aviz motivat: consideră că statul tot nu și-a îndeplinit obligația și îi cere oficial să o facă.'
-  checked: '2026-12-01'
+  text: România trebuie să facă o evaluare de mediu, în timpul pregătirii și înainte de adoptare, pentru anumite planuri și
+    programe publice care pot avea efecte semnificative asupra mediului. Directiva nu se aplică planurilor și programelor
+    care au ca scop unic apărarea națională sau protecția civilă și nici celor financiare sau bugetare. România a comunicat
+    Comisiei Europene, la 20 septembrie 2006, Hotărârea de Guvern nr. 1076, publicată în Monitorul Oficial la 5 august 2004.
+    Comisia Europeană are deschisă o procedură de încălcare împotriva României pentru aplicare greșită, adică legile există,
+    dar statul nu le aplică cum cere directiva. La 2 iulie 2020, România a primit un aviz motivat, prin care Comisia îi cere
+    oficial să își îndeplinească obligația, altfel putând duce cazul la Curtea de Justiție a UE.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: 'd0e336562c404b77'
+  fingerprint: 4a63ceb2743df21e
 - celex: 32003L0004
-  text: Directiva garantează dreptul oricui de a primi, la cerere, informațiile despre mediu deținute de autoritățile publice,
-    fără să spună de ce, iar autoritățile le pun treptat la dispoziția publicului. România trebuie să asigure acest drept
-    și a comunicat Comisiei Europene Hotărârea de Guvern numărul 878 din 2005. Comisia are deschisă împotriva României o procedură
-    pentru aplicare greșită, iar la 2 iulie 2020 i-a trimis un aviz motivat, prin care îi cere oficial să-și îndeplinească
-    obligația.
-  checked: '2026-12-01'
+  text: România trebuie să asigure oricărei persoane fizice sau juridice accesul, la cerere și fără să declare un interes,
+    la informațiile despre mediu deținute de autoritățile publice sau pentru ele. Termenul stabilit de directivă pentru adoptarea
+    legilor naționale, 14 februarie 2005, a trecut înainte ca România să adere la UE, la 1 ianuarie 2007. România a comunicat
+    Comisiei Europene, la 4 octombrie 2006, Hotărârea de Guvern nr. 878, publicată la 22 august 2005. Comisia Europeană are
+    deschisă o procedură de încălcare împotriva României pentru aplicare greșită, ceea ce înseamnă că legile există, dar,
+    după Comisie, statul nu le aplică cum cere directiva. Din 2 iulie 2020, procedura este în etapa de aviz motivat, în care
+    Comisia cere oficial statului să își îndeplinească obligația, de obicei în 2 luni.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: '45bca5370390bc79'
+  fingerprint: 4050eda9a5b235a8
 - celex: 32004R0550
   text: 'Regulamentul stabilește reguli pentru servicii de navigație aeriană sigure și eficiente în cerul unic european, cu
     tarife echitabile și transparente pentru utilizatorii spațiului aerian. Se aplică direct în România: prestatorii au nevoie
@@ -111,27 +130,34 @@
   - GPT-6.2 Astra
   fingerprint: '05837fe5d6b5911b'
 - celex: 32005L0036
-  text: Directiva ajută cetățenii UE, ai SEE/AELS și ai Elveției să-și vadă recunoscute calificările profesionale când vor
-    să practice o profesie reglementată în altă țară decât cea unde s-au calificat. România trebuia să adopte până la 20 octombrie
-    2007 legile care pun în practică directiva și a comunicat Comisiei, între altele, Legea 200/2004. Din 16 decembrie 2024,
-    împotriva României e deschisă o procedură pentru transpunere neconformă, privind verificări prealabile nejustificate ale
-    calificărilor, aflată la punerea în întârziere, o scrisoare oficială.
-  checked: '2026-12-01'
+  text: România trebuie să asigure recunoașterea reciprocă a calificărilor profesionale pentru cetățenii UE, ai țărilor SEE/AELS
+    și ai Elveției calificați în altă țară, în profesiile reglementate neacoperite de directive specifice. România a avut
+    termen până la 20 octombrie 2007 să transpună directiva, adică să adopte propriile legi care pun în practică regulile
+    ei și să le comunice Comisiei Europene. Între 2006 și 2024, România a comunicat Comisiei mai multe legi și acte naționale,
+    printre care Legea nr. 200/2004, Hotărârea Guvernului nr. 414/2020 și Legea nr. 154/2024. Din 16 decembrie 2024, Comisia
+    are deschisă împotriva României o procedură pentru transpunere neconformă, în etapa de punere în întârziere, privind verificări
+    prealabile nejustificate ale calificărilor în prestarea serviciilor. Această scrisoare oficială arată că, după Comisie,
+    legile comunicate nu transpun directiva complet sau corect și oferă statului, de obicei, 2 luni să răspundă.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: 'bc90d4cf5ddf2808'
+  fingerprint: 28b19ccef103f206
 - celex: 32006L0123
-  text: Directiva le ușurează prestatorilor de servicii să se stabilească și să lucreze în alte state din UE, iar România
-    trebuia să adopte legile necesare până la 28 decembrie 2009. Pe 8 iulie 2026, Comisia a deschis o procedură împotriva
-    României pentru transpunere neconformă, trimițându-i o punere în întârziere, adică o scrisoare oficială. Comisia consideră
-    că România încalcă directiva prin regimuri restrictive obligatorii de autorizare sau de certificare pentru serviciile
-    de construcții și instalații cu impact energetic.
-  checked: '2026-12-01'
+  text: România trebuie să aplice regulile Directivei 2006/123, care ușurează stabilirea prestatorilor dintr-un stat membru
+    și oferirea de servicii între statele membre, dar exclude impozitarea și mai multe activități, fără a afecta legislația
+    muncii. România a avut termen până la 28 decembrie 2009 pentru transpunere, adică să adopte propriile legi care pun în
+    practică directiva și să le comunice Comisiei Europene. Între 2012 și 2020, România a comunicat Comisiei 10 acte naționale,
+    printre care Legea nr. 64/2014, Hotărârea Guvernului nr. 481/2015 și Ordinul nr. 1256/2020. Din 8 iulie 2026, Comisia
+    are deschisă împotriva României o procedură pentru transpunere neconformă, prin punere în întârziere, o scrisoare oficială
+    trimisă când consideră că legile nu transpun corect directiva. Procedura vizează regimuri restrictive obligatorii de autorizare
+    sau de certificare pentru serviciile de construcții și instalații cu impact energetic, despre care Comisia consideră că
+    impun cerințe nejustificate față de directivă.
+  checked: '2026-12-07'
   reviewers:
-  - Fable 5.2
+  - Opus 5.5
   - GPT-6.2 Astra
-  fingerprint: '1791f91deb791728'
+  fingerprint: ff2e1ac9e2ce4bf9
 - celex: 32008L0050
   text: România trebuie să se asigure că aerul exterior este evaluat după pragurile directivei, că există planuri pentru depășiri
     sau riscuri, că publicul este informat și că se publică rapoarte anuale. România trebuia să adopte legile naționale până
