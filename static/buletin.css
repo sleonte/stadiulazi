@@ -1313,3 +1313,18 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
 @media (forced-colors: active) {
   .dhead :is(.ro-status, .ro-quick, .personal) { border: 1px solid CanvasText; }
 }
+
+/* ---- D-019: nota generală despre AI, sub tot subsolul, și secțiunea #ai din Metodologie ---- */
+.site-footer .footer-ai { color: var(--muted); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
+.site-footer .footer-row--cu-nota-ai { padding-block-end: .8rem; }
+.site-footer .footer-ai--rind { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin: 0; padding-block: .4rem 1rem; border-block-start: 1px solid var(--rule); }
+.footer-ai .footer-ai-link, .met-ai li > a, .met-ai-trimitere a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; max-inline-size: 100%; color: var(--accent); text-decoration: underline; text-underline-offset: .15em; }
+.footer-ai-link { font-weight: 640; }
+.footer-ai .footer-ai-link:focus-visible, .met-ai li > a:focus-visible, .met-ai-trimitere a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.met-ai .met-ai-surse { margin-block: .5rem; }
+.met-ai-surse li > p { margin: 0; }
+.met-ai-trimiteri { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; padding-left: 0; list-style: none; }
+.met-ai-trimiteri li { min-inline-size: 0; }
+@media (max-width: 640px) {
+  .site-footer .footer-ai--rind { flex-direction: column; align-items: flex-start; padding-block-start: .65rem; }
+}
