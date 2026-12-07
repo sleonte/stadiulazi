@@ -69,6 +69,56 @@ def test_a_directive_first_in_a_list_item_counts():
     assert legislatie.declarations(text, "32008L0048") == []  # OUG 73/2012: numită numai ca actul modificat
 
 
+def test_a_directive_coordinated_with_the_one_before_counts():
+    """Legea nr. 220/2026: „Directiva 2012/19/UE …, publicată în …, precum și Directiva (UE) 2024/884”."""
+    first = ("Prezenta ordonanță de urgență transpune în legislația națională Directiva 2012/19/UE din 4 iulie 2012 privind "
+             "DEEE, publicată în Jurnalul Oficial al Uniunii Europene, seria L, nr. 197 din 24 iulie 2012")
+    second = "Directiva (UE) 2024/884 din 13 martie 2024 de modificare a Directivei 2012/18/UE privind DEEE."
+    for link in (", precum și ", " și ", ", ", ", cu modificările ulterioare, ", ", precum și prevederile art. 1 din "):
+        text = f"{first}{link}{second}"
+        for celex in ("32012L0019", "32024L0884"):
+            assert legislatie.declarations(text, celex) == [(text, False)], (link, celex)
+        assert legislatie.declarations(text, "32012L0018") == []  # numai modificată
+    vat = first.replace("DEEE", "taxa pe valoarea adăugată, cu modificările ulterioare")  # „adăugată” nu e „completată cu”
+    assert legislatie.declarations(f"{vat}, și {second}", "32024L0884")
+    # O enumerare lungă de cifre romane urmată de un cuvânt nepermis nu costă exponențial (fără posesiv: minute).
+    assert legislatie.declarations(f"{first}, art. 1, anexele {'I, ' * 60}necunoscut din Directiva (UE) 2024/884.", "32024L0884") == []
+    # Genitivul ține de „de modificare a …”; „prin Directiva A, …, și Directiva B”: B poate fi tot un act modificator;
+    # fără Jurnalul Oficial nu se știe unde se încheie trimiterea dinainte.
+    for text in (f"{first} și a Directivei (UE) 2024/884.",
+                 "Prezenta lege transpune Directiva 98/27/CE, modificată prin Directiva 1999/44/CE, publicată în Jurnalul "
+                 "Oficial nr. L 171 din 7 iulie 1999, și Directiva (UE) 2024/884.",
+                 "Prezenta lege transpune Directiva 98/27/CE privind Directiva 1999/44/CE și Directiva (UE) 2024/884.",
+                 *(f"Prezenta lege transpune Directiva 98/27/CE, {how} Directiva 1999/44/CE, publicată în Jurnalul Oficial "
+                   "nr. L 171 din 7 iulie 1999, și Directiva (UE) 2024/884."
+                   for how in ("astfel cum a fost modificată de", "modificată de către", "completată cu", "care abrogă",
+                               "care modifică și completează", "modificată prin dispozițiile",
+                               "astfel cum a fost modificată prin art. 1 din", "modificată ultima dată prin anexa la",
+                               "astfel cum a fost modificată, ultima dată, de art. 2 din")),
+                 "Prezenta ordonanță transpune Directiva 2012/27/UE, modificată prin art. 1 din Directiva (UE) 2018/2002, publicată "
+                 "în Jurnalul Oficial, seria L, nr. 328 din 21 decembrie 2018, și art. 70 din Directiva (UE) 2024/884.",
+                 # directiva coordonată nu este obiectul lui „transpune”
+                 f"{first}, prevederile Directivei (UE) 2024/884 urmând să fie transpuse printr-un act normativ distinct.",
+                 f"{first}, Directiva (UE) 2024/884 urmând a fi transpusă prin hotărâre a Guvernului.",
+                 f"{first} și Directiva (UE) 2024/884 nu se aplică.",
+                 f"{first}, prevederile Directivei (UE) 2024/884 făcând obiectul unui act distinct.",
+                 f"{first}, și art. 5 din Legea nr. 1/2000 privind prevederile Directivei (UE) 2024/884.",
+                 f"{first}, și prevederile necesare aplicării Directivei (UE) 2024/884.",
+                 f"{first}, art. 1 pct. 25 referitor la modificarea art. 91 din Directiva (UE) 2024/884."):
+        assert legislatie.declarations(text, "32024L0884") == []
+
+
+def test_a_long_coordinated_sentence_quotes_only_its_directive():
+    """Legea nr. 157/2011: o frază lungă cu mai multe directive; citatul nu se termină cu legătura spre următoarea."""
+    act = "Directiva {} " + "privind ceva " * 40 + "publicată în Jurnalul Oficial, seria L, nr. 1 din 3 octombrie 2003"
+    text = ("Prezenta lege transpune " + act.format("2003/109/CE") + ", art. 2 din Directiva 2003/86/CE, publicată în Jurnalul "
+            "Oficial, seria L, nr. 251 din 3 octombrie 2003, și " + act.format("2008/115/CE") + ", " + act.format("2009/50/CE") + ".")
+    assert legislatie.declarations(text, "32003L0086") == [
+        ("Prezenta lege transpune […] art. 2 din Directiva 2003/86/CE, publicată în Jurnalul Oficial, seria L, nr. 251 din "
+         "3 octombrie 2003 […]", False)]
+    assert legislatie.declarations(text, "32003L0086", cut_after=True)[0][0].endswith("octombrie 2003 […]")  # un singur „[…]”
+
+
 def test_no_self_reference_or_no_verb_is_not_a_declaration():
     assert legislatie.declarations("Ordonanța nr. 50/2010 transpune Directiva 2008/48/CE. Text.", "32008L0048") == []
     assert legislatie.declarations("Prezenta lege are în vedere Directiva 2008/48/CE. Text.", "32008L0048") == []
