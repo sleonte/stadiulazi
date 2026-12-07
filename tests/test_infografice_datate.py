@@ -581,7 +581,7 @@ def _iv_rep(number: str, decisions: list, celex: str = "32020L0001"):
 
 def test_intervals_first_dates_supplementary_and_court_end():
     """Primul aviz suplimentar nu deschide intervalul; capătul al treilea e hotărârea sau clasarea, cea mai timpurie;
-    o procedură apare o singură dată, oricâte copii are; sub prag, fără mediană."""
+    o procedură apare o singură dată, oricâte copii are; sub prag, fără mediană, cu intervalul observat."""
     a = [_iv_dec(date(2020, 1, 1), Stage.formal_notice), _iv_dec(date(2020, 3, 1), Stage.formal_notice, "Punere în întârziere suplimentară"),
          _iv_dec(date(2020, 6, 1), Stage.reasoned_opinion, "Aviz motivat suplimentar"),
          _iv_dec(date(2020, 10, 1), Stage.reasoned_opinion), _iv_dec(date(2021, 1, 1), Stage.referred, ruling=("judgment", date(2022, 1, 1))),
@@ -594,12 +594,32 @@ def test_intervals_first_dates_supplementary_and_court_end():
     assert fn_ro["rows"][0]["days"] == (date(2020, 10, 1) - date(2020, 1, 1)).days
     assert (ro_ref["n_start"], ro_ref["rows"][0]["days"]) == (1, (date(2021, 1, 1) - date(2020, 10, 1)).days)
     assert ref_end["rows"][0]["end"] == date(2022, 1, 1) and ref_end["rows"][0]["end_label"] == "hotărârea Curții"
-    assert all(r["median"] is None for r in t["rows"])
-    many = [_iv_rep(f"INFR(2020){i:04d}", [_iv_dec(date(2020, 1, 1), Stage.formal_notice),
-                                             _iv_dec(date(2020, 1, 1) + timedelta(days=100 + i), Stage.reasoned_opinion)])
-            for i in range(build.INTERVAL_MIN)]
-    t = build.intervals_context(many, [], DAY)
-    assert t["rows"][0]["median"] == 100 + build.INTERVAL_MIN // 2 and t["rows"][1]["n"] == 0
+    assert all(r["median"] is None for r in t["rows"]) and not t["all_median"]
+    assert fn_ro["range"] == "274 de zile"
+    assert build._interval_range([]) == "Niciun caz până acum" and build._interval_range([5, 5]) == "5 zile"
+    assert build._interval_range([133, 208, 776]) == "Între 133 și 776 de zile"
+    claim = build.intervals_sheet(t, [{"label": "Registrul", "url": "https://example.org", "retrieved": DAY}])["claim"]
+    assert "intervalul a fost: de la punerea în întârziere la avizul motivat, 274 de zile (1 din 2 proceduri);" in claim
+
+
+def test_intervals_threshold_and_mixed_claim():
+    """9 proceduri: cel mai scurt și cel mai lung interval; 10: mediana. „Afirmația” numește mediana când rândurile diferă."""
+    def ctx(n):
+        return build.intervals_context([
+            _iv_rep(f"INFR(2020){i:04d}", [_iv_dec(date(2020, 1, 1), Stage.formal_notice),
+                                           _iv_dec(date(2020, 1, 1) + timedelta(days=100 + i), Stage.reasoned_opinion)])
+            for i in range(n)], [], DAY)
+
+    def sheet(t):
+        return build.intervals_sheet(t, [{"label": "Registrul", "url": "https://example.org", "retrieved": DAY}])
+
+    nine, ten = ctx(9), ctx(10)
+    assert nine["rows"][0]["median"] is None and nine["rows"][0]["range"] == "Între 100 și 108 zile"
+    assert ten["rows"][0]["median"] == 105 and ten["rows"][1]["n"] == 0
+    assert "avizul motivat, între 100 și 108 zile (9 din 9 proceduri);" in sheet(nine)["claim"]
+    claim = sheet(ten)["claim"]
+    assert "avizul motivat, mediana 105 zile (10 din 10 proceduri);" in claim and "sesizarea Curții, niciun caz până acum;" in claim
+    assert sheet(ctx(1))["plate"]["line"] == "ajunsă la aviz motivat"
 
 
 def test_intervals_deferred_referral_order_closure_art260_and_regulations():
@@ -707,9 +727,11 @@ def test_intervals_unify_untyped_copy_with_typed_decision():
 def test_intervals_worst_case_fits(tmp_path, few):
     t = build.intervals_context([], [], DAY)
     for r in t["rows"]:
-        r.update(n=8888, n_start=88888, median=None if few else 8888)
+        r.update(n=8888, n_start=88888, median=None if few else 8888, range="Între 8888 și 8888 de zile")
+    t["all_median"] = not few
     html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path="", **t)
-    assert ("Prea puține proceduri" in html) == few
+    assert ("Între 8888 și 8888 de zile" in html) == few and ("sau, sub 10 proceduri" in html) == few
+    assert "Prea puține" not in html
     # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără
     assert "Comisia a decis sesizarea Curții" in html and "amânată sau retrasă fără hotărâre ori ordonanță nu se numără" in html
     assert _render_fits(tmp_path, html)

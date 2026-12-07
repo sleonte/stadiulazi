@@ -128,7 +128,7 @@ def zile(n: int) -> str:
     """Numărarea în română: '1 zi', '5 zile', '20 de zile' (numerele terminate în 01-19 nu iau "de")."""
     if n == 1:
         return "1 zi"
-    return f"{n} zile" if 0 < n % 100 < 20 else f"{n} de zile"
+    return f"{n} zile" if n == 0 or 0 < n % 100 < 20 else f"{n} de zile"
 
 
 def cate(n: int, singular: str, plural: str) -> str:
@@ -3214,9 +3214,10 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
 # motivat care nu e suplimentar -> prima sesizare a Curții (art. 258) -> prima hotărâre sau ordonanță a Curții în
 # cauză pe acea sesizare ori clasarea, dacă vine prima; o sesizare amânată sau retrasă fără hotărâre ori ordonanță nu
 # contează (o retragere privește cea mai recentă sesizare art. 258 ori decizie art. 260 dinaintea ei). Fiecare interval
-# numără doar procedurile ajunse la capătul lui, deschise sau nu; sub INTERVAL_MIN de proceduri, planșa nu dă mediana.
+# numără doar procedurile ajunse la capătul lui, deschise sau nu; sub INTERVAL_MIN de proceduri, planșa dă cel mai scurt
+# și cel mai lung interval în locul medianei (_interval_range).
 # Completează „Cât durează procedurile”, care arată durata întreagă.
-INTERVAL_MIN = 15
+INTERVAL_MIN = 10
 INTERVALS = (
     ("fn_ro", "De la punerea în întârziere la avizul motivat", "a urmat un aviz motivat", "punere în întârziere"),
     ("ro_ref", "De la avizul motivat la sesizarea Curții", "Comisia a decis sesizarea Curții", "aviz motivat"),
@@ -3234,6 +3235,13 @@ def _median(days: list[int]) -> int:
     """Mediana unei liste ordonate, rotunjită la zi (la număr par, media celor două din mijloc, x,5 în sus)."""
     n = len(days)
     return days[n // 2] if n % 2 else (days[n // 2 - 1] + days[n // 2] + 1) // 2
+
+
+def _interval_range(days: list[int]) -> str:
+    """Ce arată planșa sub INTERVAL_MIN de proceduri, din lista ordonată a zilelor."""
+    if not days:
+        return "Niciun caz până acum"
+    return zile(days[0]) if days[0] == days[-1] else f"Între {days[0]} și {zile(days[-1])}"
 
 
 def intervals_context(reports: list[DirectiveReport], regulations: list[RegulationReport], today: date) -> dict:
@@ -3321,10 +3329,12 @@ def intervals_context(reports: list[DirectiveReport], regulations: list[Regulati
         rows.append({"key": key, "label": label, "reached": reached, "start_ro": start_ro, "n": n,
                      "n_start": r["n_start"], "rows": r["rows"],
                      "median": _median(days) if n >= INTERVAL_MIN else None,
+                     "range": _interval_range(days),
                      "q1": days[n // 4] if n >= INTERVAL_MIN else None,
                      "q3": days[(3 * n) // 4] if n >= INTERVAL_MIN else None,
                      "min": days[0] if days else None, "max": days[-1] if days else None})
-    return {"w": 1080, "h": 1080, "retrieved": today, "rows": rows, "n_cases": len(cases), "min_cases": INTERVAL_MIN}
+    return {"w": 1080, "h": 1080, "retrieved": today, "rows": rows, "n_cases": len(cases), "min_cases": INTERVAL_MIN,
+            "all_median": all(r["median"] is not None for r in rows)}
 
 
 def intervals_sheet(t: dict, registers: list[dict]) -> dict:
@@ -3332,14 +3342,18 @@ def intervals_sheet(t: dict, registers: list[dict]) -> dict:
     parts = []
     for r in t["rows"]:
         head = r["label"][0].lower() + r["label"][1:]
-        parts.append(f"{head}, {zile(r['median'])} ({cate(r['n'], 'procedură', 'proceduri')})" if r["median"] is not None
-                     else f"{head}, prea puține proceduri pentru o mediană ({r['n']})")
+        if r["median"] is not None:
+            value = zile(r["median"]) if t["all_median"] else f"mediana {zile(r['median'])}"
+        else:
+            value = r["range"][0].lower() + r["range"][1:]
+        parts.append(f"{head}, {value}" + (f" ({r['n']} din {cate(r['n_start'], 'procedură', 'proceduri')})" if r["n"] else ""))
     claim = (f"La {date_ro(day)}, în procedurile Comisiei împotriva României legate de actele urmărite de {SITE_NAME}, "
-             f"intervalul median a fost: {'; '.join(parts)}.")
+             f"{'intervalul median' if t['all_median'] else 'intervalul'} a fost: {'; '.join(parts)}.")
     first = t["rows"][0]
     return _sheet(
         "intervalele-dintre-etape", "Intervalele dintre etapele procedurii",
-        "Cât trece, în procedurile Comisiei împotriva României, de la o etapă la următoarea: mediana zilelor.",
+        "Cât trece, în procedurile Comisiei împotriva României, de la o etapă la următoarea"
+        + (": mediana zilelor." if t["all_median"] else "."),
         claim, "registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție)", registers,
         "infografice/intervale.html", t["w"], t["h"],
         "Procedurile Comisiei împotriva României legate de directivele și regulamentele urmărite, fiecare o singură "
@@ -3349,11 +3363,11 @@ def intervals_sheet(t: dict, registers: list[dict]) -> dict:
         "Curții nu se numără, iar o retragere privește sesizarea cea mai recentă dinaintea ei. Intră doar procedurile "
         "care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. Mediana (la un număr par de "
         "proceduri, media celor două din mijloc, rotunjită la zi) se dă numai de la "
-        f"{t['min_cases']} proceduri în sus; cuartilele sunt valorile de la un sfert și de la trei sferturi din șirul "
-        "ordonat.",
+        f"{t['min_cases']} proceduri în sus, iar sub acest număr se dau cel mai scurt și cel mai lung "
+        "interval; cuartilele sunt valorile de la un sfert și de la trei sferturi din șirul ordonat.",
         {"value": zile(first["median"]) if first["median"] is not None else cate(first["n"], "procedură", "proceduri"),
          "line": "de la punerea în întârziere la aviz, mediana" if first["median"] is not None
-                 else "ajunse la aviz motivat", "source": "Registrul Comisiei", "tone": ""},
+                 else "ajunsă la aviz motivat" if first["n"] == 1 else "ajunse la aviz motivat", "source": "Registrul Comisiei", "tone": ""},
         kind="intervale", t=t)
 
 

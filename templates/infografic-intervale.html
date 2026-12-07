@@ -1,16 +1,16 @@
 {% extends "_infografic.html" %}
 {# D-017 (4) A: intervalele dintre etapele procedurii. Trei rânduri, câte o mediană, cu numărul procedurilor din care
-   vine; sub pragul minim, fără cifră. #}
+   vine; sub pragul minim, cel mai scurt și cel mai lung interval. #}
 {% block title %}Intervalele dintre etapele procedurii{% endblock %}
 {% block board_class %} iv{% endblock %}
 {% block body %}
 <h1>Cât trece între etape</h1>
-<p class="lead iv-lead">Procedurile Comisiei împotriva României, la actele urmărite: intervalul median dintre două etape.</p>
+<p class="lead iv-lead">Procedurile Comisiei împotriva României, la actele urmărite: intervalul median dintre două etape{% if not all_median %} sau, sub {{ min_cases }} proceduri, cel mai scurt și cel mai lung{% endif %}.</p>
 <ol class="iv-rows" role="list">
   {% for r in rows %}<li>
     <h2 class="iv-h">{{ r.label }}</h2>
     {% if r.median is not none %}<p class="iv-val"><b>{{ r.median | zile }}</b>{% if r.median >= 60 %}<span>circa {{ r.median | durata }}</span>{% endif %}</p>
-    {% else %}<p class="iv-val is-few"><b>Prea puține proceduri pentru mediană</b></p>{% endif %}
+    {% else %}<p class="iv-val is-few"><b>{{ r.range }}</b></p>{% endif %}
     <p class="iv-n">În {{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }} cu {{ r.start_ro }}, {{ r.reached }}.</p>
   </li>
   {% endfor %}
