@@ -11,18 +11,21 @@
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
-   "text": "Cunoscută ca NIS 2, stabilește reguli comune pentru un nivel ridicat de securitate cibernetică în UE, mai ales pentru entitățile mijlocii și mari din sectoare critice precum energia, transportul, sectorul bancar, sănătatea, apa, infrastructura digitală și administrația publică. Aceste entități trebuie să ia măsuri pentru gestionarea riscurilor cibernetice, aprobate și supravegheate de conducere, și să raporteze incidentele grave echipei naționale de intervenție sau autorității competente. Fiecare stat adoptă o strategie națională de securitate cibernetică și are echipe de intervenție în caz de incidente, care cooperează între ele într-o rețea europeană.",
-   "checked": "2026-11-01",
+   "text": "Stabilește reguli comune de securitate cibernetică, pe care statele membre le aplică de la 18 octombrie 2024, în principal pentru organizații mijlocii și mari din sectoare critice, de exemplu energie, sănătate sau transporturi. Cere ca aceste organizații să ia măsuri adecvate și proporționale pentru gestionarea riscurilor cibernetice, aprobate și supravegheate de conducere, care poate fi trasă la răspundere pentru încălcări. Cere ca ele să raporteze autorității competente sau echipei de intervenție CSIRT orice incident care provoacă ori poate provoca organizației perturbări operaționale grave sau pierderi financiare, ori prejudicii materiale sau morale considerabile altor persoane. Obligă statele membre să desemneze una dintre echipele lor CSIRT pentru coordonarea dezvăluirii vulnerabilităților din produse sau servicii TIC și să se asigure că persoanele din statele membre le pot raporta, anonim la cerere. Nu se aplică sistemului judiciar, parlamentelor, băncilor centrale și nici instituțiilor administrației publice care desfășoară activități în securitatea națională, siguranța publică, apărare sau aplicarea legii.",
+   "checked": "2026-12-06",
    "sources": [
     {
      "label": "EUR-Lex, sinteza oficială a Directivei 2022/2555",
      "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32022L2555",
-     "retrieved": "2026-11-01"
+     "retrieved": "2026-12-06"
     }
    ],
    "reviewed": "auto",
    "basis": "sinteza",
-   "reviewers": []
+   "reviewers": [
+    "Opus 5.5",
+    "GPT-6.2 Astra"
+   ]
   },
   "acronym": {
    "text": "NIS 2",
@@ -57,7 +60,7 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    }
@@ -81,12 +84,12 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      },
      {
       "label": "EUR-Lex, textul directivei 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    },
@@ -108,12 +111,12 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      },
      {
       "label": "EUR-Lex, textul directivei 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    }
@@ -130,7 +133,7 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    },
@@ -141,7 +144,7 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    },
@@ -152,7 +155,7 @@
      {
       "label": "EUR-Lex, informații despre document 32022L2555",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    }
@@ -161,16 +164,16 @@
    {
     "label": "EUR-Lex, textul directivei 32022L2555",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L2555",
-    "retrieved": "2026-12-06"
+    "retrieved": "2026-12-07"
    },
    {
     "label": "EUR-Lex, informații despre document 32022L2555",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022L2555",
-    "retrieved": "2026-12-06"
+    "retrieved": "2026-12-07"
    }
   ]
  },
- "retrieved": "2026-12-06",
+ "retrieved": "2026-12-07",
  "statuses": [
   {
    "country": "AT",
@@ -179,7 +182,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-10-01",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "AT",
@@ -333,17 +336,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0254, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -354,7 +357,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "BE",
@@ -389,12 +392,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -405,7 +408,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-10-01",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "BG",
@@ -475,17 +478,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0257, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -496,7 +499,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-10-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "CY",
@@ -566,17 +569,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0259, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -587,7 +590,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-07-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "CZ",
@@ -1605,17 +1608,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0261, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -1626,7 +1629,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-05-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "DE",
@@ -1913,17 +1916,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0263, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -1934,7 +1937,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-01-30",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "DK",
@@ -2112,17 +2115,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0265, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -2133,7 +2136,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-05-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "EE",
@@ -2516,17 +2519,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0267, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -2537,7 +2540,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-02-12",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "EL",
@@ -2620,12 +2623,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -2636,7 +2639,7 @@
    "stage_label_ro": "Sesizarea Curții de Justiție",
    "stage_date": "2026-07-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2693,27 +2696,27 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0270, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0270, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Curtea de Justiție, cauza C-1080/26 (INFR(2024)0270)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-1080/26",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -2724,7 +2727,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-05-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "FI",
@@ -2939,17 +2942,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0272, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -2960,7 +2963,7 @@
    "stage_label_ro": "Sesizarea Curții de Justiție",
    "stage_date": "2026-07-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "FR",
@@ -3198,27 +3201,27 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0274, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0274, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Curtea de Justiție, cauza C-1089/26 (INFR(2024)0274)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-1089/26",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -3229,7 +3232,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "HR",
@@ -3264,12 +3267,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -3280,7 +3283,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-10-01",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "HU",
@@ -3818,17 +3821,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0277, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -3839,7 +3842,7 @@
    "stage_label_ro": "Sesizarea Curții de Justiție",
    "stage_date": "2026-07-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -3896,27 +3899,27 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0279, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0279, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Curtea de Justiție, cauza C-1076/26 (INFR(2024)0279)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-1076/26",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -3927,7 +3930,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "IT",
@@ -3950,12 +3953,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -3966,7 +3969,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-02-12",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "LT",
@@ -4277,12 +4280,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4293,7 +4296,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-07-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "LU",
@@ -4363,17 +4366,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0282, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4384,7 +4387,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-01-30",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "LV",
@@ -4466,17 +4469,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0284, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4487,7 +4490,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-10-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "MT",
@@ -4546,12 +4549,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4562,7 +4565,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-10-01",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "NL",
@@ -4667,22 +4670,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0288, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0288, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4693,7 +4696,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-10-01",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "PL",
@@ -4835,17 +4838,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0290, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4856,7 +4859,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-05-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "PT",
@@ -4927,17 +4930,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0292, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -4948,7 +4951,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-10-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "RO",
@@ -5206,12 +5209,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -5222,7 +5225,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-05-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "SE",
@@ -5425,17 +5428,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0296, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -5446,7 +5449,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2026-01-30",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "SI",
@@ -5516,17 +5519,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comunicat CE, INFR(2024)0298, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -5537,7 +5540,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2025-10-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 780,
+   "days_from_deadline": 781,
    "measures": [
     {
      "country": "SK",
@@ -5692,12 +5695,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32022L2555)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L2555)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   }

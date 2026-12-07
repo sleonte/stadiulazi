@@ -11,19 +11,19 @@
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
-   "text": "Stabilește regulile prin care cetățenii UE care locuiesc într-un alt stat membru decât cel al cărui cetățean sunt pot vota și candida acolo la alegerile europene, în aceleași condiții ca cetățenii acelui stat. Directiva înlocuiește Directiva 93/109/CE începând cu 30 septembrie 2027. Cei care și-au pierdut aceste drepturi în țara de origine, printr-o hotărâre judecătorească individuală sau printr-o decizie administrativă care poate fi atacată în instanță, nu le pot exercita nici în statul în care locuiesc. Statele trebuie să se asigure că nimeni nu votează sau candidează în mai multe state la aceleași alegeri, iar votul anticipat, prin poștă, electronic sau prin internet, când există pentru propriii cetățeni, trebuie oferit și acestor alegători. Un stat în care acești cetățeni sunt peste 20% din populația cu vârstă de vot poate cere, cu respectarea dreptului UE, o perioadă minimă de ședere de până la cinci ani pentru vot și de 10 ani pentru candidatură.",
-   "checked": "2026-12-04",
+   "text": "Va înlocui Directiva 93/109/CE începând cu 30 septembrie 2027 și stabilește cum pot vota și candida la alegerile pentru Parlamentul European cetățenii UE fără cetățenia statului membru de reședință, în aceleași condiții ca cetățenii acestuia. Obligă statele membre care oferă propriilor cetățeni vot anticipat, prin poștă, electronic sau prin internet să îl ofere în condiții similare și acestor cetățeni ai UE. Dacă acești cetățeni depășesc 20% din populația cu vârstă de vot, statul membru poate impune, conform dreptului UE, o ședere minimă de până la cinci ani pentru vot și de 10 ani pentru a candida. Nu pot exercita în statul membru gazdă dreptul de vot sau de a candida cei privați de el în statul membru de origine printr-o hotărâre judecătorească individuală sau o decizie administrativă atacabilă în instanță. Cere statelor membre să facă schimb de informații relevante și să se asigure că nimeni nu votează sau nu candidează în mai mult de un stat membru la aceleași alegeri.",
+   "checked": "2026-12-06",
    "sources": [
     {
      "label": "EUR-Lex, sinteza oficială a Directivei 2025/1788",
      "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-04"
+     "retrieved": "2026-12-06"
     }
    ],
    "reviewed": "auto",
    "basis": "sinteza",
    "reviewers": [
-    "Fable 5.2",
+    "Opus 5.5",
     "GPT-6.2 Astra"
    ]
   },
@@ -54,12 +54,12 @@
      {
       "label": "EUR-Lex, informații despre document 32025L1788",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L1788",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      },
      {
       "label": "EUR-Lex, textul directivei 32025L1788",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1788",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    }
@@ -76,7 +76,7 @@
      {
       "label": "EUR-Lex, informații despre document 32025L1788",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L1788",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    },
@@ -87,7 +87,7 @@
      {
       "label": "EUR-Lex, informații despre document 32025L1788",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L1788",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    },
@@ -98,7 +98,7 @@
      {
       "label": "EUR-Lex, informații despre document 32025L1788",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L1788",
-      "retrieved": "2026-12-06"
+      "retrieved": "2026-12-07"
      }
     ]
    }
@@ -107,16 +107,16 @@
    {
     "label": "EUR-Lex, textul directivei 32025L1788",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1788",
-    "retrieved": "2026-12-06"
+    "retrieved": "2026-12-07"
    },
    {
     "label": "EUR-Lex, informații despre document 32025L1788",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025L1788",
-    "retrieved": "2026-12-06"
+    "retrieved": "2026-12-07"
    }
   ]
  },
- "retrieved": "2026-12-06",
+ "retrieved": "2026-12-07",
  "statuses": [
   {
    "country": "AT",
@@ -125,7 +125,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -135,12 +135,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -151,7 +151,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [
     {
      "country": "BE",
@@ -174,12 +174,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -190,7 +190,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -200,12 +200,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -216,7 +216,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -226,12 +226,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -242,7 +242,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -252,12 +252,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -268,7 +268,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -278,12 +278,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -294,7 +294,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -304,12 +304,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -320,7 +320,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -330,12 +330,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -346,7 +346,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -356,12 +356,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -372,7 +372,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [
     {
      "country": "ES",
@@ -467,12 +467,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -483,7 +483,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -493,12 +493,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -509,7 +509,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -519,12 +519,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -535,7 +535,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -545,12 +545,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -561,7 +561,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -571,12 +571,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -587,7 +587,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -597,12 +597,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -613,7 +613,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -623,12 +623,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -639,7 +639,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -649,12 +649,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -665,7 +665,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -675,12 +675,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -691,7 +691,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -701,12 +701,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -717,7 +717,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -727,12 +727,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -743,7 +743,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [
     {
      "country": "NL",
@@ -766,12 +766,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -782,7 +782,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -792,12 +792,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -808,7 +808,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -818,12 +818,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -834,7 +834,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -844,12 +844,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -860,7 +860,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -870,12 +870,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -886,7 +886,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -896,12 +896,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   },
@@ -912,7 +912,7 @@
    "stage_label_ro": "Termen neîmplinit",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": -297,
+   "days_from_deadline": -296,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -922,12 +922,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32025L1788)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32025L1788)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1788",
-     "retrieved": "2026-12-06"
+     "retrieved": "2026-12-07"
     }
    ]
   }
