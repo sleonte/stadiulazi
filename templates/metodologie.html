@@ -31,6 +31,7 @@
       <li><a href="#curte">Curtea de Justiție și sumele</a></li>
       <li><a href="#comparatie">România față de celelalte state</a></li>
       <li><a href="#rezumate">Rezumatele și paragrafele despre România</a></li>
+      <li><a href="#ai">Cum folosim AI și unde verifici</a></li>
       <li><a href="#te-privesc-direct">Cum alegem actele care te privesc direct</a></li>
       {% if n_regs %}<li><a href="#regulamente">Ce regulamente urmărim</a></li>{% endif %}
       {% if state_page %}<li><a href="#proceduri">Toate procedurile împotriva României</a></li>{% endif %}
@@ -229,7 +230,35 @@
   {% endif %}
   <p><strong>„Ce înseamnă pentru România”.</strong> Pe pagina unei directive{% if n_regs %} sau a unui regulament{% endif %} cu rezumat poate apărea, după rezumat, un paragraf de cel mult cinci propoziții despre ce înseamnă actul pentru România. Îl scrie automat un model AI, numai din date oficiale: rezumatul, termenele, stadiul României, măsurile notificate, procedurile împotriva României cu deciziile lor și hotărârile Curții, pasajele despre procedură din comunicatele Comisiei și, la directive, raportarea MAE. Cel puțin două modele AI independente confirmă fiecare afirmație pe baza acelorași date, iar paragraful intră numai dacă toate îl aprobă. Nota de sub texte spune că a fost scris automat, ziua verificării și că nu a fost citit încă de un om. Când se schimbă datele site-ului folosite la scriere (de exemplu, Comisia trece o procedură la etapa următoare) sau când ultima decizie trimite la alt comunicat, paragraful nu mai apare până când este scris din nou.</p>
   <p id="pentru-tine"><strong>„Ce înseamnă pentru tine”.</strong> Numai unde actul atinge direct oamenii (de exemplu creditele de consum, salariile, produsele sau călătoriile), pagina poate avea și o secțiune de cel mult cinci propoziții, scrisă la persoana a doua: ce drepturi îți dau regulile UE și ce trebuie să-ți facă firma sau statul. Secțiunea o scrie automat un model AI, din aceeași sursă EUR-Lex ca rezumatul (sinteza oficială sau textul actului); tot modelul spune când actul nu atinge direct oamenii, iar atunci secțiunea lipsește. Cel puțin două modele AI independente confirmă fiecare afirmație cu sursa, iar secțiunea intră numai dacă toate o aprobă. Secțiunea stă înaintea rezumatului, iar nota de sub texte trimite la sursă, spune ziua verificării și că secțiunea nu a fost citită încă de un om. Ea descrie regulile UE, nu situația din România: o directivă se aplică prin legile naționale, iar stadiul lor este arătat separat pe pagină. Când rezumatul este rescris, secțiunea nu mai apare până când este scrisă din nou.</p>
-  <p><strong>Ce fac modelele AI pe acest site.</strong> Scriu și verifică rezumatele, paragrafele despre România și secțiunile „Ce înseamnă pentru tine”, încadrează actele care te privesc direct (vezi <a href="#te-privesc-direct">mai jos</a>) și verifică acronimele (vezi <a href="#surse">De unde vin datele</a>), în afara actualizării zilnice. Tot în afara ei transcriu rândurile rapoartelor MAE, ca să verificăm citirea lor (vezi <a href="#mae-verificare">mai sus</a>); nu scriu textul raportării MAE citat pe site. Nu stabilesc niciun stadiu, nicio dată și nicio legătură între o procedură și un act: acestea vin numai din registrele oficiale, după regulile de pe această pagină.</p>
+  <p class="met-ai-trimitere">Vezi <a href="#ai">cum folosim AI și unde verifici</a>.</p>
+</section>
+
+{#- D-019: secțiunea spre care trimite nota din subsolul fiecărei pagini (_nota-ai-subsol.html). -#}
+<section aria-labelledby="ai" class="met-ai">
+  <h2 id="ai" tabindex="-1">Cum folosim AI și unde verifici</h2>
+  <h3>Ce scriem cu AI</h3>
+  <p>În prezent, Gemini 4 Neon (nivelul mediu) scrie rezumatele și textele „Ce înseamnă pentru tine” și „Ce înseamnă pentru România”. Tot el încadrează actele care te privesc direct. Textele și încadrările mai vechi au fost făcute de alte modele AI și verificate tot de modele AI independente.</p>
+  <p>Separat, folosim modele AI pentru a verifica acronimele și pentru a transcrie rândurile din rapoartele Ministerului Afacerilor Externe (MAE). Transcrierile ne ajută să verificăm citirea rapoartelor. Pe site cităm formulările din rapoarte: textul citat este al MAE, nu îl scrie un model AI.</p>
+  <ul aria-label="Detalii despre folosirea AI" class="met-ai-trimiteri" role="list">
+    <li><a href="#te-privesc-direct">Actele care te privesc direct</a></li>
+    <li><a href="#surse">Acronimele</a></li>
+    <li><a href="#mae-verificare">Citirea rapoartelor MAE</a></li>
+  </ul>
+  <h3>Cum verificăm textele</h3>
+  <p>În prezent, Opus 5.5 și GPT-6.2 Astra verifică independent fiecare afirmație. Ambele folosesc același material din care a fost scris textul. Publicăm textul doar dacă ambele îl aprobă. Cele mai multe texte automate nu au fost citite de un om. Notele de pe fișe spun când și de câte modele a fost verificat textul și dacă a fost citit de un om.</p>
+  <p>Verificarea nu caută separat hotărârile Curții sau schimbările ulterioare ale legii. De exemplu, rezumatul poate descrie o prevedere pe care Curtea a declarat-o între timp nevalidă.</p>
+  <h3>Datele din registre</h3>
+  <p>Modelele AI nu stabilesc niciun stadiu, nicio dată și nicio legătură între o procedură și un act. Acestea vin numai din registrele oficiale, după regulile de pe această pagină. Actualizăm site-ul zilnic, fără modele AI; unele registre sunt verificate săptămânal. Preluarea automată poate avea lacune.</p>
+  <ul class="met-ai-trimiteri" role="list"><li><a href="#limite">Ce nu arată site-ul</a></li></ul>
+  <h3>Unde verifici</h3>
+  <p>Verifică întotdeauna informațiile cu textele și registrele oficiale. Pe fișe găsești legături spre sursele folosite.</p>
+  <ul class="method met-ai-surse">
+    <li><a href="https://eur-lex.europa.eu/homepage.html?locale=ro">EUR-Lex</a><p>Actele UE, versiunile consolidate și măsurile naționale notificate.</p></li>
+    <li><a href="https://legislatie.just.ro/">Portalul legislativ al Ministerului Justiției</a><p>Actele românești publicate în Monitorul Oficial.</p></li>
+    <li><a href="https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO">Registrul Comisiei Europene</a><p>Procedurile de încălcare a dreptului UE și deciziile Comisiei.</p></li>
+    <li><a href="https://curia.europa.eu/">CURIA</a> și <a href="https://eur-lex.europa.eu/collection/eu-law/eu-case-law.html?locale=ro">EUR-Lex (jurisprudență)</a><p>Hotărârile Curții de Justiție a UE.</p></li>
+  </ul>
+  <p>{{ site_name }} este un proiect independent. Site-ul nu este o sursă oficială și nu oferă consultanță juridică.</p>
 </section>
 
 <section aria-labelledby="te-privesc-direct">

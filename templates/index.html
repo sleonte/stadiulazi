@@ -217,7 +217,7 @@
 {% endblock %}
 
 {% block footer %}
-<div class="footer-row">
+<div class="footer-row footer-row--cu-nota-ai">
   <div>
     <p><strong>{{ site_name }}</strong>{% if edition %} <span data-volatil>· Date la <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span>{% endif %}</p>
     {% include "_legatura-actualizare.html" %}
@@ -226,4 +226,5 @@
   </div>
   <a href="{{ root }}date/toate.csv">Descarcă datele CSV (CC BY 4.0)</a>
 </div>
+{% include "_nota-ai-subsol.html" %}
 {% endblock %}

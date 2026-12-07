@@ -1689,8 +1689,9 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     assert all(kind in html for kind in ctx["kinds_ro"]) and "ultima verificare: 1 octombrie 2026" in html
     # Fiecare intrare din cuprins duce la o secțiune; secțiunile care spun fapte din registre
     # au un rând de sursă (celelalte descriu site-ul însuși).
-    anchors = re.findall(r'<li><a href="#([a-z-]+)">', html)
-    assert len(anchors) == 15 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
+    toc = html.split('<nav class="met-toc"', 1)[1].split("</nav>", 1)[0]
+    anchors = re.findall(r'<li><a href="#([a-z-]+)">', toc)
+    assert len(anchors) == 16 and all(f'<h2 id="{a}" tabindex="-1">' in html for a in anchors)
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
         section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> <span data-volatil>\((preluat|verificat) la \d\d\.\d\d\.\d{4}\)</span>', section), a
@@ -4708,6 +4709,45 @@ def test_the_privacy_page_and_the_links_to_it(raw, statuses, tmp_path, monkeypat
         assert bool(current) == (html.parent.name == "confidentialitate"), html
     not_found = (site / "404.html").read_text().split('<footer class="site-footer">', 1)[1].split("</footer>", 1)[0]
     assert link.findall(not_found) == [("/confidentialitate/", "")]  # servită la orice adâncime
+
+
+def test_every_footer_has_one_note_about_ai(raw, statuses, tmp_path, monkeypatch):
+    """Fișa D-019 (varianta A): fiecare subsol, inclusiv al primei pagini și al paginii 404, are o singură notă
+    generală despre AI, în afara <nav>, cu legătura spre /metodologie/#ai, iar nota ajunge și în varianta Markdown."""
+    from pipeline import run
+
+    monkeypatch.setattr(build, "SITE_URL", "https://stadiulazi.ro")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+
+    note = re.compile(r'<p class="footer-ai footer-ai--rind"><span>Scriem unele texte cu ajutorul AI\. Ele și datele '
+                      r'preluate automat pot avea erori\. Verifică întotdeauna textele oficiale\.</span> '
+                      r'<a class="footer-ai-link" href="([^"]*)">Cum folosim AI și unde verifici</a></p>')
+    pages = 0
+    for html in sorted(site.rglob("*.html")):
+        text = html.read_text()
+        if '<footer class="site-footer">' not in text:
+            assert "footer-ai" not in text, html  # planșele imaginilor de distribuit nu au subsol, deci nici notă
+            continue
+        footer = text.split('<footer class="site-footer">', 1)[1].split("</footer>", 1)[0]
+        found = note.findall(footer)
+        assert len(found) == 1 and len(note.findall(text)) == 1, html
+        assert "footer-ai" not in "".join(re.findall(r"<nav.*?</nav>", footer, re.S)), html
+        page_url = "https://stadiulazi.ro/" + html.relative_to(site).as_posix()
+        assert urljoin(page_url, found[0]) == "https://stadiulazi.ro/metodologie/#ai", (html, found[0])
+        pages += 1
+    assert pages > 5
+    assert note.search((site / "404.html").read_text()).group(1) == "/metodologie/#ai"  # servită la orice adâncime
+    method = (site / "metodologie" / "index.html").read_text()
+    assert method.count('<h2 id="ai" tabindex="-1">Cum folosim AI și unde verifici</h2>') == 1
+    assert '<li><a href="#ai">Cum folosim AI și unde verifici</a></li>' in method
+    assert "Ce fac modelele AI pe acest site" not in method  # mutat în secțiunea #ai, fără dublură
+    for md in ((site / "index.md"), (site / "metodologie" / "index.md")):
+        assert "[Cum folosim AI și unde verifici](https://stadiulazi.ro/metodologie/#ai)" in md.read_text(), md
 
 
 def test_home_page_renders_without_an_edition(raw, statuses):

@@ -123,7 +123,7 @@
     {% block footer %}
     {# Subsolul comun al paginilor interioare (etapa 2): numele, ediția, apoi legăturile spre date și reguli;
        sub el, ce ține de pagina curentă (exporturile ei, alte trimiteri), din blocul footer_extra. #}
-    <div class="footer-row">
+    <div class="footer-row footer-row--cu-nota-ai">
       <div>
         <p><strong>{{ site_name }}</strong>{% if edition %} <span data-volatil>· Ediția din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span>{% endif %}</p>
         {% include "_legatura-actualizare.html" %}
@@ -136,6 +136,7 @@
         <a href="{{ root }}confidentialitate/"{% if (active | default("")) == "confidentialitate" %} aria-current="page"{% endif %}>Confidențialitate</a>
       </nav>
     </div>
+    {% include "_nota-ai-subsol.html" %}
     {% endblock %}
   </div>
 </footer>
