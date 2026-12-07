@@ -25,6 +25,8 @@ DIRECTIVE_PROPS = [
     "resource_legal_eli",
     "resource_legal_date_signature",
     "resource_legal_date_entry-into-force",
+    "resource_legal_date_end-of-validity",
+    "resource_legal_in-force",
     "official-journal-act_date_publication",
     "directive_date_transposition",
 ]
@@ -577,9 +579,22 @@ def _real_date(value: str) -> date | None:
     return d if d >= PLACEHOLDER_BEFORE else None
 
 
+def _in_force_flag(value: str) -> bool:
+    if value not in ("0", "1", "true", "false"):
+        raise ValueError(f"valoare neașteptată a marcajului „în vigoare”: {value!r}")
+    return value in ("1", "true")
+
+
+def _valid_until(untils: set[date]) -> date | None:
+    """Cea mai târzie dată de sfârșit; None când Cellar nu are niciuna sau una dintre ele este 9999-12-31 (celelalte
+    sunt atunci sfârșituri parțiale)."""
+    return max(untils) if untils and NO_END not in untils else None
+
+
 def parse_directive(raw: dict) -> dict:
-    """Întoarce {eli, signed, published_oj, in_force, transposition_dates}."""
+    """Întoarce {eli, signed, published_oj, in_force, valid_until, in_force_flag, transposition_dates}."""
     out: dict = {"transposition_dates": []}
+    untils: set[date] = set()
     for row in _rows(raw):
         prop, value = row["p"].split("#")[-1], row["o"]
         match prop:
@@ -592,10 +607,16 @@ def parse_directive(raw: dict) -> dict:
                 # 10.10.2023, 30.06.2024 și 12.10.2025). Intrarea în vigoare este cea mai veche.
                 d = date.fromisoformat(value)
                 out["in_force"] = min(out.get("in_force", d), d)
+            case "resource_legal_date_end-of-validity":
+                if d := _real_date(value):
+                    untils.add(d)
+            case "resource_legal_in-force":
+                out["in_force_flag"] = _in_force_flag(value)
             case "official-journal-act_date_publication":
                 out["published_oj"] = date.fromisoformat(value)
             case "directive_date_transposition":
                 out["transposition_dates"].append(_real_date(value))
+    out["valid_until"] = _valid_until(untils)
     out["transposition_dates"] = sorted(set(out["transposition_dates"]) - {None})
     return out
 
@@ -746,7 +767,7 @@ def parse_delegated(raw: dict) -> dict[str, dict]:
         # restul nu are sfârșit). Actul s-a încheiat numai când nicio valoare nu este 9999-12-31; atunci
         # sfârșitul lui este cea mai târzie dintre ele.
         untils = act.pop("untils", set())
-        act["valid_until"] = max(untils) if untils and NO_END not in untils else None
+        act["valid_until"] = _valid_until(untils)
     return out
 
 
@@ -839,9 +860,7 @@ def parse_regulation(raw: dict) -> dict:
                 if d := _real_date(value):
                     out["untils"].add(d)
             case "resource_legal_in-force":
-                if value not in ("0", "1", "true", "false"):
-                    raise ValueError(f"valoare neașteptată a marcajului „în vigoare”: {value!r}")
-                out["in_force_flag"] = value in ("1", "true")
+                out["in_force_flag"] = _in_force_flag(value)
             case "work_has_resource-type":
                 if value.startswith(RESOURCE_TYPE):
                     kind = REGULATION_KINDS.get(value.removeprefix(RESOURCE_TYPE))
@@ -850,8 +869,7 @@ def parse_regulation(raw: dict) -> dict:
             case "resource_legal_date_deadline":
                 if d := _real_date(value):
                     out["deadlines"].add(d)
-    untils = out.pop("untils")
-    out["valid_until"] = max(untils) if untils and NO_END not in untils else None
+    out["valid_until"] = _valid_until(out.pop("untils"))
     out["deadlines"] = sorted(out["deadlines"])
     return out
 

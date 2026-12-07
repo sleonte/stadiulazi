@@ -335,6 +335,10 @@ class Directive(BaseModel):
     signed: date | None
     published_oj: date | None
     in_force: date | None
+    # Ca la Regulation: sfârșitul valabilității (None: niciun sfârșit înregistrat) și marcajul „în vigoare” din Cellar.
+    # Lipsesc din datele prelucrate înainte de 2026-12-07. Folosite numai de filtrul „Te privesc direct”.
+    valid_until: date | None = None
+    in_force_flag: bool | None = None
     title_in_english: bool = False  # nicio versiune românească în Cellar (directive abrogate înainte de 2007)
     short_name_derived: bool = False  # True: derivat din titlul oficial, nu scris de mână
     summary: Summary | None  # din content/summaries.yaml, citit de un om sau automat: `reviewed`

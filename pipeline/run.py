@@ -1024,6 +1024,8 @@ def make_directive(entry: dict | None, raw: dict[str, dict], day: date, celex: s
         signed=meta.get("signed"),
         published_oj=meta.get("published_oj"),
         in_force=meta.get("in_force"),
+        valid_until=meta.get("valid_until"),
+        in_force_flag=meta.get("in_force_flag"),
         summary=auto_summary,
         areas=cellar.parse_areas(raw["cellar_directive"]),
         transposition_dates=dates,

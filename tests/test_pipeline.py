@@ -3058,11 +3058,48 @@ def test_methodology_counts_only_the_listed_acts_classified_yes(raw, statuses, m
     assert (ctx["n_direct_dir"], ctx["n_direct_reg"]) == (1, 1)
     html = build._env().get_template("metodologie.html").render(root="../", **ctx)
     section = html.split('<h2 id="te-privesc-direct" tabindex="-1">', 1)[1].split("</section>", 1)[0]
-    assert "Azi sunt încadrate astfel 1 directivă și 1 regulament." in section
+    assert "Azi sunt în filtru 1 directivă și 1 regulament." in section
     # Fără nicio încadrare, nimic nu intră în filtru.
     monkeypatch.setattr(cetateni, "load", lambda path=None: {})
     ctx = build.methodology_context([report], glossary, None, regs)
     assert (ctx["n_direct_dir"], ctx["n_direct_reg"]) == (0, 0)
+
+
+def test_direct_filter_leaves_out_acts_no_longer_in_force(raw, statuses, monkeypatch):
+    """Decizia proprietarului din 2026-12-07: un act al cărui sfârșit de valabilitate a trecut și pe care Cellar nu îl
+    mai marchează „în vigoare” nu apare în filtru, deși încadrarea lui rămâne „da”."""
+    from pipeline import cetateni, run
+    report, _ = _sanctions_report(raw, statuses)
+    reg = run.regulation_reports(_reg_bulk(raw, {}), DAY, {})[0]
+    monkeypatch.setattr(cetateni, "load", lambda path=None: {report.directive.celex: True, reg.regulation.celex: True})
+    before = timedelta(days=1)
+    for r, field in ((report, "directive"), (reg, "regulation")):
+        def ended(until, flag):
+            act = getattr(r, field).model_copy(update={"valid_until": until, "in_force_flag": flag})
+            return r.model_copy(update={field: act})
+        celex = getattr(r, field).celex
+        for until, flag, shown in ((None, None, True), (None, False, True), (r.retrieved, False, True),
+                                   (r.retrieved - before, True, True), (r.retrieved - before, False, False),
+                                   (r.retrieved - before, None, False)):
+            assert (celex in build.direct_acts([ended(until, flag)])) == shown, (field, until, flag)
+    gone = report.model_copy(update={"directive": report.directive.model_copy(
+        update={"valid_until": report.retrieved - before, "in_force_flag": False})})
+    assert [row["direct"] for row in build.register_rows([report], {})] == [True]
+    assert [row["direct"] for row in build.register_rows([gone], {})] == [False]
+    assert (build.direct_context([report], [], DAY)["n"], build.direct_context([gone], [], DAY)["n"]) == (1, 0)
+
+
+def test_parse_directive_reads_the_end_of_validity():
+    p = "http://publications.europa.eu/ontology/cdm#resource_legal_"
+    def parsed(flag, *untils):
+        out = cellar.parse_directive(_sparql([{"p": p + "in-force", "o": flag},
+                                              *({"p": p + "date_end-of-validity", "o": u} for u in untils)]))
+        return out["valid_until"], out["in_force_flag"]
+    assert parsed("0", "2025-10-11", "2024-07-17") == (date(2025, 10, 11), False)  # 2012/27
+    assert parsed("1", "2024-07-17", "9999-12-31") == (None, True)  # un sfârșit parțial
+    assert parsed("1") == (None, True)
+    with pytest.raises(ValueError, match="în vigoare"):
+        parsed("poate")
 
 
 def test_register_page_carries_the_direct_filter(raw, statuses, monkeypatch):
