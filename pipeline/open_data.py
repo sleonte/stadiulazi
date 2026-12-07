@@ -42,6 +42,8 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (Directive, "signed"): "data_semnarii",
     (Directive, "published_oj"): "data_publicarii_jo",
     (Directive, "in_force"): "data_intrarii_in_vigoare",
+    (Directive, "valid_until"): "valabil_pana_la",
+    (Directive, "in_force_flag"): "in_vigoare",
     (Directive, "title_in_english"): "titlu_in_engleza",
     (Directive, "short_name_derived"): "nume_scurt_din_titlu",
     (Directive, "summary"): "rezumat",

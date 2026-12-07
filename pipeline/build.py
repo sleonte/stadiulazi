@@ -11,6 +11,7 @@ import re
 import shutil
 import unicodedata
 from collections import Counter
+from collections.abc import Iterable
 from html import escape, unescape
 from datetime import date, timedelta
 from pathlib import Path
@@ -1591,15 +1592,25 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
-def direct_acts() -> set[str]:
-    """Actele încadrate „te privesc direct” cu acordul recenzenților (content/cetateni.yaml, filtrul D-015)."""
-    return {c for c, yes in cetateni.load().items() if yes}
+def direct_acts(reports: Iterable[DirectiveReport | RegulationReport]) -> set[str]:
+    """Dintre actele date, cele din filtrul „Te privesc direct” (D-015): încadrate „da” cu acordul recenzenților
+    (content/cetateni.yaml) și neieșite din vigoare la ziua datelor lor (decizia proprietarului din 2026-12-07). Un act nu
+    mai este în vigoare după aceeași regulă ca pe pagina regulamentului: sfârșitul valabilității a trecut, iar Cellar
+    nu îl mai marchează „în vigoare”. Fără un sfârșit înregistrat, actul rămâne."""
+    yes = {c for c, answer in cetateni.load().items() if answer}
+    out = set()
+    for r in reports:
+        act = r.directive if isinstance(r, DirectiveReport) else r.regulation
+        ended = act.valid_until is not None and act.valid_until < r.retrieved and act.in_force_flag is not True
+        if act.celex in yes and not ended:
+            out.add(act.celex)
+    return out
 
 
 def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list[dict]:
     """Câte un rând pe directivă, pentru tabelul cu toate directivele, după termen, de la cel mai vechi."""
     rows = []
-    direct = direct_acts()
+    direct = direct_acts(reports)
     for r in reports:
         d = r.directive
         by_code = {s.country: s for s in r.statuses}
@@ -2865,10 +2876,10 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "stages": [(st, STAGE_LABEL_RO[st], glossary.stages[st]) for st in WAFFLE_ORDER],
         "labels": {st.value: label for st, label in STAGE_LABEL_RO.items()},
         "kinds_ro": list(CASE_KIND_RO.values()),
-        # Filtrul „Te privesc direct” (D-015): câte acte de pe site au încadrarea „da”, aprobată de recenzenți.
-        "n_direct_dir": len(direct_acts() & {r.directive.celex for r in reports}),
+        # Filtrul „Te privesc direct” (D-015): câte acte de pe site arată (direct_acts).
+        "n_direct_dir": len(direct_acts(reports)),
         # Numai regulamentele din cele trei liste ale paginii (ca `listed`), pe care filtrul le poate arăta.
-        "n_direct_reg": len(direct_acts() & {g.regulation.celex for g in regulations or () if _listed(g)}),
+        "n_direct_reg": len(direct_acts(g for g in regulations or () if _listed(g))),
         "n_human": summaries["human"],
         "n_auto": summaries["auto"],
         "n_none": sum(r.directive.summary is None for r in reports),
@@ -3044,7 +3055,7 @@ def terms_sheet(t: dict, registers: list[dict]) -> dict:
 
 
 # --- D-017 (2): „Te privesc direct” -------------------------------------------------------------------------------
-# Actele urmărite încadrate „te privesc direct” (content/cetateni.yaml, criteriul aprobat la 2026-12-06): stadiul
+# Actele urmărite, neieșite din vigoare, încadrate „te privesc direct” (direct_acts, criteriul aprobat la 2026-12-06): stadiul
 # României la directive, în ordinea celor șapte stadii; la regulamente, care se aplică direct, numai dacă registrul
 # Comisiei arată o procedură deschisă (sau că nu au fost încă verificate); trei exemple, o selecție editorială
 # fixă (DIRECT_EXAMPLES), din care rămân numai actele încă urmărite și încadrate, completate cu directivele cu termenul
@@ -3057,7 +3068,7 @@ DIRECT_EXAMPLES = ("32024L2853", "32023L2225", "32024R0886")  # produsele cu def
 
 def direct_context(reports: list[DirectiveReport], regulations: list[RegulationReport], today: date,
                    chosen: set[str] | None = None) -> dict:
-    chosen = direct_acts() if chosen is None else chosen
+    chosen = direct_acts([*reports, *regulations]) if chosen is None else chosen
     dirs = [r for r in reports if r.directive.celex in chosen]
     regs = [r for r in regulations if r.regulation.celex in chosen]
     stages = Counter(_ro(r).stage for r in dirs)
@@ -3089,7 +3100,7 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
 def direct_sheet(t: dict, registers: list[dict]) -> dict:
     day = t["retrieved"]
     open_dirs = sum(k for st, _, k in t["stages"] if st in LADDER)
-    claim = (f"La {date_ro(day)}, {cate(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'privea' if t['n'] == 1 else 'priveau'} "
+    claim = (f"La {date_ro(day)}, {cate(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'care nu ieșise din vigoare privea' if t['n'] == 1 else 'care nu ieșiseră din vigoare priveau'} "
              f"direct oamenii, schimbându-le drepturile, obligațiile, produsele sau serviciile folosite: {cate(t['n_dir'], 'directivă', 'directive')} și "
              f"{cate(t['n_reg'], 'regulament', 'regulamente')}. România avea o procedură deschisă a Comisiei la "
              f"{open_dirs} dintre aceste directive și la {t['reg_open']} dintre regulamente.")
@@ -3099,7 +3110,7 @@ def direct_sheet(t: dict, registers: list[dict]) -> dict:
         "stadiul României.",
         claim, f"registrul Comisiei Europene, EUR-Lex și selecția „Te privesc direct” a {SITE_NAME}", registers,
         "infografice/te-privesc.html", t["w"], t["h"],
-        "Actele urmărite încadrate „te privesc direct”: îți dau drepturi sau obligații ca persoană ori schimbă produsele "
+        "Actele urmărite care nu au ieșit din vigoare, încadrate „te privesc direct”: îți dau drepturi sau obligații ca persoană ori schimbă produsele "
         "și serviciile pe care le folosești (încadrarea fiecărui act a fost verificată de doi recenzenți). "
         "La directive, stadiul României; regulamentele se aplică direct, deci contează numai dacă registrul Comisiei "
         "arată o procedură deschisă. Exemplele sunt o selecție.",
@@ -4110,7 +4121,7 @@ def _listed(r: RegulationReport) -> bool:
 
 
 def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
-    direct = direct_acts()
+    direct = direct_acts(regulations)
 
     def row(r: RegulationReport) -> dict:
         g = r.regulation
