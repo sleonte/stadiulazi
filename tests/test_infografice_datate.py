@@ -710,4 +710,6 @@ def test_intervals_worst_case_fits(tmp_path, few):
         r.update(n=8888, n_start=88888, median=None if few else 8888)
     html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path="", **t)
     assert ("Prea puține proceduri" in html) == few
+    # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără
+    assert "Comisia a decis sesizarea Curții" in html and "amânată sau retrasă fără hotărâre ori ordonanță nu se numără" in html
     assert _render_fits(tmp_path, html)
