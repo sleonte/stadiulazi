@@ -351,7 +351,8 @@ PAGE = (ROOT / "tests" / "fixtures" / "amprenta" / "pagina.html")
 # pipeline/indexare.py (într-un PR fără alte schimbări de conținut: docs/operare.md, „Indexare”) și pune aici
 # valorile noi, împreună cu noul AMPRENTA_V. Excepție: marcaje noi numai în șabloane sau ramuri de șablon noi (pagini
 # care nu existau, ca fișele datate D-016) nu schimbă amprenta niciunei pagini publicate; atunci se schimbă numai
-# INVENTORY_SHA.
+# INVENTORY_SHA. La fel la D-018: marcajul nou cuprinde numai text nou (data din banda de pe telefon), pe fișe al căror
+# text se schimbă oricum cu adevărat; o migrare ar ascunde schimbarea. Marcajele vechi au rămas cum erau.
 PINNED = {1: "ec339777edf25894"}
 
 
@@ -384,7 +385,7 @@ def _inventory() -> dict:
             "python": ["checked (rândul plății, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-INVENTORY_SHA = "fe7bdcedac6a3cae"  # D-017 (1): marcaj nou numai în ramura nouă a fișei (termene); AMPRENTA_V rămâne 1
+INVENTORY_SHA = "4d129c46e3895dbc"  # D-018, vezi nota de deasupra lui PINNED
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -403,6 +404,7 @@ EXCEPTIONS = {
     ("directive.html", 'MAE raportează, situația la {{ m.edition | date_ro }}'):
         "ediția raportului MAE: o ediție nouă e o schimbare reală",
     ("directive.html", '{{ ruling(dec, r.retrieved, withdrawal(c, dec)) }}'): "apelul macroului; textul e marcat în macro",
+    ("directive.html", 'ro_lead.number if ro_lead else "această directivă") }}'): "apelul macroului; textul e marcat în macro",
     ("directive.html", 'Raportarea MAE, situația la {{ m.edition | date_ro }}'): "ediția raportului MAE, în lista surselor",
     ("proceduri.html", 'În {{ retrieved.year }}'): "anul: schimbarea anului e reală",
 }

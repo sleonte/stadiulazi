@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_texte.html" import reading, quick with context %}
 {% block title %}{{ g | regulation_title }}{% endblock %}
 {% block description %}{{ r | regulation_description }}{% endblock %}
 {% block ld_text %}{{ g.summary.text if g.summary else g.title_ro }}{% endblock %}
@@ -23,14 +24,15 @@
 <section class="dhead" aria-labelledby="h-title">
   <p class="num-line">{{ g | regulation_number }}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ g.celex }}</span></p>
   <h1 id="h-title"{% if g.title_in_english %} lang="en"{% endif %}{% if g.short_name_ro | length > 200 %} class="is-longer"{% elif g.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ g.short_name_ro }}</h1>
-  {% if not g.title_in_english %}<p class="file-text-link"><a href="{{ text_url }}">Textul integral pe EUR-Lex</a></p>{% endif %}
-
-  <div class="file-layout">
-    {#- Ca la fișa directivei (D-005): ce are România de la Comisie, imediat sub titlu, cu dovada. Un regulament nu
-        are termen de transpunere, deci nici stadiu fără procedură; panoul spune numai ce arată registrul. -#}
+  {% set asked = r.retrieved if r.cases_fetched else r.scanned %}
+  {{ quick("România și Comisia", asked, (ro.stage_label_ro if ro_lead.decisions else "Procedură deschisă") if ro_lead else "Nicio procedură deschisă" if asked else "Neverificat încă", ro_lead_url if ro_lead else register_url, ro_lead.number if ro_lead else "acest regulament") }}
+  <div class="file-layout is-regulation">
+    {{ reading(g, "regulation", personal | default(none), romania | default(none), root) }}
+    <aside class="file-rail" aria-label="Stadiu și date de bază">
+    {#- Ca la fișa directivei (D-018): ce are România de la Comisie, în dreapta, cu dovada. Un regulament nu are
+        termen de transpunere, deci nici stadiu fără procedură; panoul spune numai ce arată registrul. -#}
     <section class="ro-status" aria-labelledby="h-ro-status">
-      {%- set asked = r.retrieved if r.cases_fetched else r.scanned %}
-      <div class="ro-status-top"><h2 id="h-ro-status">România și Comisia</h2>{% if asked %} <span data-volatil>{% if not r.cases_fetched %}verificat {% endif %}la <time datetime="{{ asked.isoformat() }}">{{ asked | date_short }}</time></span>{% endif %}</div>
+      <div class="ro-status-top"><h2 id="h-ro-status" tabindex="-1">România și Comisia</h2>{% if asked %} <span data-volatil>{% if not r.cases_fetched %}verificat {% endif %}la <time datetime="{{ asked.isoformat() }}">{{ asked | date_short }}</time></span>{% endif %}</div>
       {% if ro_lead %}
       {#- Fără nicio decizie în registru, stadiul procedurii nu are dovadă: panoul spune numai că este deschisă. -#}
       <p class="ro-now">{% if ro_lead.decisions %}România: {{ pill(ro.stage, ro.stage_label_ro) }}.{% else %}România: procedură deschisă.{% endif %}</p>
@@ -60,22 +62,14 @@
       <div><dt>Acte notificate de România conform EUR-Lex</dt><dd>{% if ro.measures %}<a class="fact-num" href="#masuri-RO">{{ ro.measures | length }}</a>{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %} înregistrări, {{ na | cate("act distinct", "acte distincte") }}{% endif %}{% else %}0{% endif %}<small><a href="{{ measures_url }}">EUR-Lex</a></small></dd></div>
       <div><dt>Termene în EUR-Lex</dt><dd>{% if g.deadlines %}<a class="fact-num" href="#dl-h">{{ g.deadlines | length }}</a>{% else %}Niciunul{% endif %}<small><a href="{{ g.sources[0].url }}">EUR-Lex</a></small></dd></div>
     </dl>
+    <p class="note">Îl urmărim pentru că {% for t in why %}{% if r.scanned %}{{ t | volatile_in(r.scanned | date_ro) }}{% else %}{{ t }}{% endif %}{% if not loop.last %}{% if loop.revindex == 2 %} și {% else %}, {% endif %}{% endif %}{% endfor %}.</p>
+    </aside>
   </div>
 
-  {% if g.summary %}
-  <p class="lead">{{ g.summary.text }}</p>
-  {% if g.summary.reviewed == "auto" %}
-  <p class="src-line">Rezumat scris automat după {{ src_links(g.summary.sources) }} și verificat de {{ g.summary.reviewer_count | in_litere }} modele AI independente, care au confirmat fiecare afirmație cu sursa, la {{ g.summary.checked | date_ro }}. Nu a fost citit încă de un om.</p>
-  {% else %}
-  <p class="src-line">Rezumat după {{ src_links(g.summary.sources) }}, verificat la {{ g.summary.checked | date_ro }}.</p>
-  {% endif %}
-  {% else %}
-  <p class="lead"{% if g.title_in_english %} lang="en"{% endif %}>{{ g.title_ro }}</p>
-  <p class="src-line">Titlul oficial, după {{ src_links(g.sources[:1]) }}. Numele scurt este preluat din titlul oficial; rezumatul în limbaj simplu nu este scris încă.</p>
-  {% endif %}
+  <div class="file-docs">
+  {% if not g.title_in_english %}<p class="file-text-link"><a href="{{ text_url }}">Textul integral pe EUR-Lex</a></p>{% endif %}
   {% if g.title_in_english %}<p class="note">Titlul este în engleză: EUR-Lex nu are o versiune în română.</p>{% endif %}
   <p class="note">Un regulament se aplică direct în fiecare stat membru: nu se transpune și nu are termen de transpunere. Statele pot avea totuși obligații prevăzute în el (autorități, sancțiuni, rapoarte, ținte).</p>
-  <p class="note">Îl urmărim pentru că {% for t in why %}{% if r.scanned %}{{ t | volatile_in(r.scanned | date_ro) }}{% else %}{{ t }}{% endif %}{% if not loop.last %}{% if loop.revindex == 2 %} și {% else %}, {% endif %}{% endif %}{% endfor %}.</p>
   <p class="stamp"><span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}<a href="#share-h">Distribuie</a></p>
   {% if g.summary %}
   <div class="inline-drawers">
@@ -86,25 +80,9 @@
     </details>
   </div>
   {% endif %}
+  </div>
 </section>
 
-{% if personal is defined and personal %}
-{% set many = personal.sources | length > 1 %}
-<section class="personal" id="ce-inseamna-pentru-tine" aria-labelledby="h-personal" tabindex="-1">
-  <h2 id="h-personal">Ce înseamnă pentru tine</h2>
-  <p class="personal-note"><strong>Scris automat</strong> după {{ "sursele" if many else "sursa" }} de mai jos. La <time datetime="{{ personal.checked.isoformat() }}">{{ personal.checked | date_ro }}</time>, {{ personal.reviewers | in_litere }} modele AI independente au verificat fiecare afirmație cu {{ "sursele" if many else "sursa" }}. Nu a fost citit încă de un om.</p>
-  <ul class="personal-links" role="list">{% for s in personal.sources %}<li><a href="{{ s.url }}">{% if loop.first %}{{ "Sinteza oficială pe EUR-Lex" if "/LSU/" in s.url else "Textul regulamentului pe EUR-Lex" }}{% else %}{{ s.label }}{% endif %}</a></li>{% endfor %}</ul>
-  <p class="personal-text">{{ personal.text }}</p>
-</section>
-{% endif %}
-
-{% if romania is defined and romania %}
-<section class="ro-impact" id="ce-inseamna-pentru-romania" aria-labelledby="h-ro-impact">
-  <h2 id="h-ro-impact">Ce înseamnă pentru România</h2>
-  <p class="ro-impact-note"><strong>Scris automat</strong> din datele acestei fișe și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei despre procedură. La <time datetime="{{ romania.checked.isoformat() }}">{{ romania.checked | date_ro }}</time>, cel puțin două modele AI independente au confirmat fiecare afirmație pe baza acelorași date. Nu a fost citit încă de un om.</p>
-  <p class="ro-impact-text">{{ romania.text }}</p>
-</section>
-{% endif %}
 <nav class="file-nav" aria-label="În această fișă">
   <a href="#eu-h">Statele membre</a>
   <a href="#dl-h">Termene</a>
@@ -218,7 +196,7 @@
 </section>
 
 <section aria-labelledby="about-h">
-  <h2 id="about-h">Toate sursele</h2>
+  <h2 id="about-h" tabindex="-1">Toate sursele</h2>
   <ol class="sources">
     {% for s in all_sources %}
     <li><a href="{{ s.url }}">{{ s.label }}</a> <span class="muted" data-volatil>preluat la {{ s.retrieved | date_short }}</span></li>

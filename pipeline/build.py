@@ -26,7 +26,7 @@ from .cellar import window
 from .countries import BY_CODE
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
-from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord
+from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -1721,6 +1721,8 @@ def _env() -> Environment:
     env.filters["date_ro"] = date_ro
     env.filters["volatile_in"] = volatile_in
     env.filters["volatile_count"] = volatile_count
+    env.globals["text_note"] = text_note
+    env.globals["text_source_label"] = text_source_label
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
     env.filters["date_short"] = date_short
@@ -4254,6 +4256,90 @@ def personal_section(report: DirectiveReport | RegulationReport, kind: str, entr
     act = report.directive if kind == "directive" else report.regulation
     summary = act.summary.model_dump(mode="json") if act.summary else None
     return personal.current(act.celex, summary, entries)
+
+
+def text_source_label(url: str, label: str, primary: bool) -> str:
+    """Numele scurt al sursei unui text: sinteza sau textul actului (prima sursă); celelalte, cu numele din date."""
+    if not primary:
+        return label
+    if "/LSU/" in str(url):
+        return "Sinteza pe EUR-Lex"
+    return "Textul în engleză pe EUR-Lex" if "în limba engleză" in label else "Textul pe EUR-Lex"
+
+
+def text_note(summary: Summary | None, for_you: dict | None, ro: dict | None) -> dict | None:
+    """Nota unică despre textele scrise automat de pe fișa unui act (D-018): care sunt, când și de câte modele au fost
+    verificate, că nu le-a citit încă un om, și sursele lor EUR-Lex, fiecare o dată. Ce au în comun se spune o singură
+    dată. None când pagina nu are niciun text automat (rezumatul verificat de un om își poartă singur data și sursa)."""
+    you, country = "„Ce înseamnă pentru tine”", "„Ce înseamnă pentru România”"
+    auto = summary if summary and summary.reviewed == "auto" else None
+    # (numele în nominativ, la genitiv după „cu excepția”, data, numărul de modele)
+    eur = []
+    if auto:
+        eur.append(("Rezumatul", "rezumatului", auto.checked, auto.reviewer_count))
+    if for_you:
+        eur.append((you, f"textului {you}", for_you["checked"], for_you["reviewers"]))
+    every = eur + ([(country, f"textului {country}", ro["checked"], None)] if ro else [])
+    if not every:
+        return None
+
+    def day(d: date) -> Markup:
+        return Markup('<time datetime="{}">{}</time>').format(d.isoformat(), date_ro(d))
+
+    def bold(s: str) -> Markup:
+        return Markup("<strong>{}</strong>").format(s)
+
+    models = "modele AI independente"
+    origin = "din datele fișei și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei"
+    if len(every) == 1:
+        name, _, checked, n = every[0]
+        name = bold(name if name == "Rezumatul" else f"Textul {name}")
+        if ro:
+            lines = [Markup("{} a fost scris automat {}. A fost verificat la {} de cel puțin două {}. Nu a fost citit încă de un om.")
+                     .format(name, origin, day(checked), models)]
+        else:
+            lines = [Markup("{} a fost scris automat și verificat la {} de {} {}. Nu a fost citit încă de un om.")
+                     .format(name, day(checked), number_word_f(n), models)]
+    elif not ro and eur[0][2:] == eur[1][2:]:
+        lines = [Markup("{} au fost scrise automat și verificate la {} de {} {}. Nu au fost citite încă de un om.")
+                 .format(bold(f"Rezumatul și {you}"), day(eur[0][2]), number_word_f(eur[0][3]), models)]
+    else:
+        opening = Markup("<strong>Texte scrise automat.</strong> Nu au fost citite încă de un om.")
+        days = [e[2] for e in every]
+        common = max(days, key=days.count)
+        odd = [e for e in every if e[2] != common]
+        said = days.count(common) > 1  # deschiderea spune datele, deci rândurile nu le mai repetă
+        if said:
+            opening += Markup(" Verificate la {}").format(day(common))
+            if odd:
+                opening += Markup(", cu excepția {}, verificat la {}").format(odd[0][1], day(odd[0][2]))
+            opening += "."
+        lines = [opening]
+        if len(eur) == 1:
+            name, _, checked, n = eur[0]
+            when = "" if said else Markup(" · verificare la {}").format(day(checked))
+            lines.append(Markup("{}{} · {} {}.").format(bold(name), when, number_word_f(n), models))
+        elif eur:
+            same = eur[0][3] == eur[1][3]
+            names = []
+            for name, _, checked, n in eur:
+                inside = ([] if said else [day(checked)]) + ([] if same else [f"{number_word_f(n)} modele"])
+                names.append(bold(name) + (Markup(" ({})").format(Markup(", ").join(inside)) if inside else ""))
+            how = (f"{'' if said else 'verificate de '}{number_word_f(eur[0][3])} {models}" if same
+                   else "verificare cu modele AI independente")
+            lines.append(Markup("{} și {} · {}.").format(*names, how))
+        if ro:
+            when = "" if said else Markup(" · verificare la {}").format(day(ro["checked"]))
+            lines.append(Markup("{}{} · cel puțin două {}. {}.").format(bold(country), when, models, origin[0].upper() + origin[1:]))
+
+    used: dict[str, tuple[str, set[str]]] = {}
+    groups = ([("rezumat", [(str(s.url), s.label) for s in auto.sources])] if auto else []) + (
+        [("pentru tine", [(s["url"], s["label"]) for s in for_you["sources"]])] if for_you else [])
+    for owner, sources in groups:
+        for i, (url, label) in enumerate(sources):
+            used.setdefault(url, (text_source_label(url, label, i == 0), set()))[1].add(owner)
+    return {"lines": lines, "sources": [
+        (label if len(owners) == len(groups) else f"{label} · {min(owners)}", url) for url, (label, owners) in used.items()]}
 
 
 def write_regulations(env: Environment, regulations: list[RegulationReport], areas: dict[str, str], retrieved: date,

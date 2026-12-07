@@ -64,7 +64,8 @@ def to_markdown(html: str, url: str) -> str:
             tag.insert_after(NavigableString(" "))
     for tag in soup.find_all(DROP):
         tag.decompose()
-    for tag in soup.select('[hidden], [aria-hidden="true"]'):
+    # .ro-quick: reperul de pe telefon, care repetă panoul României
+    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick'):
         tag.decompose()
     for a in soup.find_all("a"):
         href = (a.get("href") or "").strip()
