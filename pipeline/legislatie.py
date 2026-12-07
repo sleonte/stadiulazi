@@ -13,7 +13,8 @@ cele 303 directive (2026-11-30): 9.348 de acte găsite, 877 păstrate, 5,9 MB (c
 
 Ce ajunge pe site: numai un act care spune el însuși că transpune directiva, într-o frază cu „prezenta”,
 „prezentul” (lege, ordonanță, hotărâre, ordin...) urmată de verbul „transpune”/„transpun”, în care directiva
-este primul act al Uniunii numit după verb, după o liniuță sau după un punct și virgulă al unei liste. O
+este primul act al Uniunii numit după verb, după o liniuță sau după un punct și virgulă al unei liste, ori este
+coordonată cu actul dinainte, după data Jurnalului Oficial al acestuia („…, precum și Directiva (UE) 2024/884”). O
 directivă numită după alt act în același element („Directiva 2011/90/UE ... de modificare a ... Directivei
 2008/48/CE”, „Decizia Consiliului 2003/33/CE ... la Directiva 1999/31/CE”) nu este cea transpusă. Fraza se citează cuvânt cu cuvânt (cu spațiile comasate). Deciziile (Curtea Constituțională,
 Înalta Curte, prim-ministrul) sunt lăsate deoparte: citează legi, nu transpun. O căutare fără rezultat nu
@@ -107,6 +108,32 @@ ROMAN_AFTER = {"art", "articolul", "cap", "capitolul", "titlul", "secț", "secț
 BREAK = re.compile(r"\s\.\.\.\s|\+\s*(?:Articolul|Capitolul|Titlul|Anexa|Secțiunea|Partea|Art\.)(?:\s+[\w^.]+)?\s")  # paragraf nou
 STARS = re.compile(r"(?:^|\s)\*(?:\s*\*){0,2}\s")  # nota de la sfârșitul actului: „* * * Prezenta lege transpune …”
 ITEM = re.compile(r"\s[—–]\s|;\s|:\s")  # elementele unei liste: liniuțe, punct și virgulă, două puncte
+# Directiva coordonată cu actul dinainte în același element: „Directiva 2012/19/UE …, publicată în Jurnalul Oficial …
+# din 24 iulie 2012, precum și Directiva (UE) 2024/884” (Legea nr. 220/2026). Data Jurnalului Oficial încheie trimiterea
+# la actul dinainte; după „precum și”, „și” sau virgulă urmează direct „Directiva” (nu genitivul „a Directivei”, care
+# ține de „de modificare a …”) ori „prevederile”, „art. N …”.
+JOINED = re.compile(r"\b(?:Jurnalul\s+Oficial|JOUE|JOCE|JO)\b(?:(?!Directiv|Decizi|Regulament|vigoare)[^;:]){0,120}?"
+                    r"\bdin\s+(?:data\s+de\s+)?\d{1,2}(?:\s+[a-zăâîșț]+\s+|\.\d{1,2}\.)\d{4}"
+                    r"(?:\s*,?\s+cu\s+(?:modificările|completările)(?:\s+și\s+completările)?\s+ulterioare)?"
+                    r"(?P<link>\s*,?\s+(?:precum\s+)?și\s+|\s*,\s+)"
+                    r"(?=(?:parțial\s+)?(?:Directiva\b|prevederile\b|dispozițiile\b|art\.|articol(?:ul|ele)\b))", re.IGNORECASE)
+# „modificată prin (de, cu) Directiva A, publicată în …, și Directiva B”, „care abrogă Directiva A, …, și Directiva B”: B
+# poate fi tot un act modificator sau abrogat, nu cel transpus. De aici încolo, elementul nu mai dă nimic (pierdere acceptată).
+THROUGH = re.compile(r"\b(?:(?:prin|de|către|cu)(?:\s+(?:prevederile|dispozițiile))?|care\s+(?:\w+\s+){1,4})\s*"
+                     r"\b(?:Directiv|Decizi|Regulament)|"
+                     # „modificată (ultima dată) prin art. 1 din Directiva A, …, și art. 70 din Directiva B”
+                     r"\b(?:modificat|completat|amendat|înlocuit|abrogat|rectificat|introdus)\w*\b[^;:]{0,80}?"
+                     r"\b(?:prin|de|către|cu)\b|\bprin\s+(?:art\.|articol|anex|pct\.|punct)", re.IGNORECASE)
+# După o coordonare, până la directivă pot sta numai trimiteri la părți ale ei („prevederile art. 2 pct. 30-39 și anexele
+# I, II ale Directivei …”), nu alte cuvinte: „art. 5 din Legea nr. 1/2000 …”, „prevederile necesare aplicării Directivei …”,
+# „art. 1 pct. 25 referitor la modificarea art. 91 din Directiva …”. Posesiv („*+”) și fără alternative suprapuse: nu revine.
+BEFORE_JOINED = re.compile(r"(?:(?:parțial|integral|prevederile|dispozițiile|art|articol(?:ul|ele|ului|elor)|alin|alineat\w*|lit|litera|literele|"
+                           r"pct|punct(?:ul|ele)|par|paragraf\w*|tez[aăe]\w*|anex\w*|partea|părțile|prim(?:ul|a)|doilea|doua|treilea|treia|"
+                           r"patrulea|patra|cincea|și|din|al|ale|la|[ivxl]{2,}|[a-z]|\d+(?:\^\d+)?[a-z]?)(?!\w)|[\s.,()\-–])*+",
+                           re.IGNORECASE)
+# „…, prevederile Directivei B urmând să fie transpuse printr-un act distinct”, „Directiva B nu se aplică”: un verb propriu,
+# la gerunziu (altul decât „privind” și „având în vedere”, din titluri) sau dintre acestea. Caută și în titlul directivei: pierdere acceptată.
+NOT_OBJECT = re.compile(r"\b(?:(?!privind\b|având\s+în\s+vedere\b)\w+(?:ând|ind)|urmeaz[ăa]|nu|va|vor|a\s+fost|au\s+fost|este|sunt|transpus\w*|se\s+transpun\w*)\b", re.IGNORECASE)
 
 
 def number(celex: str) -> tuple[str, int]:
@@ -824,7 +851,7 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
     paranteză, „care” sau „nu” între ele („Prezenta strategie … vizează conformarea cu Legea … care transpune Directiva …”
     nu spune nimic despre ea însăși; verificat la 2026-11-30). Citatul începe la ultima graniță dinaintea lui:
     începutul frazei, „:”, ghilimele, „+ Articolul N”. Directiva trebuie să fie primul act al Uniunii numit după
-    verb în elementul ei („transpune Decizia Consiliului 2003/33/CE … la Directiva 1999/31/CE” nu o transpune pe
+    verb în elementul ei sau primul după o coordonare cu el (JOINED; „transpune Decizia Consiliului 2003/33/CE … la Directiva 1999/31/CE” nu o transpune pe
     aceasta din urmă). O frază dintre ghilimele deschise, precedată de o formulă de modificare („cu următorul
     cuprins”, „va avea următorul cuprins”, „după cum urmează”...) sau al cărei „prezent…” numește alt fel de act
     decât `kind` („Prezenta ordonanță” într-o lege), sau care stă într-un articol „N^M” și are ca subiect o parte
@@ -876,11 +903,10 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
         cuts = [0] + [m.end() for m in ITEM.finditer(tail)]
         for k, cut in enumerate(cuts):
             piece = tail[cut:cuts[k + 1] if k + 1 < len(cuts) else len(tail)]
-            ref = EU_ACT.search(piece)
-            if not ref:
-                continue
-            if not (ref.group(1).lower().startswith("directiv") and _same(celex, ref.group(2), ref.group(3))):
-                continue  # primul act numit în acest element nu este directiva (cea pomenită după el nu contează)
+            named = _named(piece, celex)
+            if not named:
+                continue  # directiva nu este actul transpus din acest element (cea doar pomenită după alt act nu contează)
+            piece, ref, joined = named
             sentence = text[start:stop].strip()
             truncated = False
             if len(sentence) > QUOTE_MAX:
@@ -892,7 +918,9 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
                     near = near + 1 if near != -1 else len(head) - 40
                     head = f"{head[:first]} […] {head[near:]}"
                 item = _around(piece, ref).strip(" ;:—–")
-                gap = " " if k == 0 or item.startswith("[…]") else " […] "
+                if joined and not item.endswith("[…]") and not tail.endswith(piece):
+                    item += " […]"  # fraza continuă cu alt act coordonat
+                gap = " " if (k == 0 and not joined) or item.startswith("[…]") else " […] "
                 sentence = f"{head}{gap}{item}"
             # Un capăt rupt de un marcaj al portalului („(”, „Capitolul 19 -”): se taie și se marchează.
             ragged = re.search(r"\s*(?:\(|[-–—]|\b(?:Capitolul|Anexa|Articolul|Titlul)\s+\w+\s*[-–—]?)\s*$", sentence)
@@ -906,11 +934,27 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
                     sentence = sentence[:-1].rstrip()
             if start == 0 and cut_before:
                 sentence = f"[…] {sentence}"
-            if truncated or (stop == len(text) and cut_after):
+            if truncated or (stop == len(text) and cut_after and not (joined and sentence.endswith("[…]"))):
                 sentence = f"{sentence} […]"
             out.append((sentence, inserted))
             break
     return out
+
+
+def _named(piece: str, celex: str) -> tuple[str, re.Match, bool] | None:
+    """Directiva, dacă elementul spune că ea este cea transpusă: primul act al Uniunii numit în element sau primul de
+    după o coordonare (JOINED). Întoarce partea de element, trimiterea din ea și dacă partea vine după o coordonare."""
+    joins = list(JOINED.finditer(piece))
+    for i, cut in enumerate([0, *(m.end() for m in joins)]):
+        if cut and THROUGH.search(piece, 0, cut):
+            return None
+        part = piece[cut:joins[i].start("link") if cut and i < len(joins) else len(piece)]
+        ref = EU_ACT.search(part)
+        if ref and ref.group(1).lower().startswith("directiv") and _same(celex, ref.group(2), ref.group(3)):
+            if cut and (not BEFORE_JOINED.fullmatch(part, 0, ref.start()) or NOT_OBJECT.search(part, ref.end())):
+                continue
+            return part, ref, cut > 0
+    return None
 
 
 def _around(piece: str, ref: re.Match) -> str:
