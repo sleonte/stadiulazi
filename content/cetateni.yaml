@@ -1187,10 +1187,15 @@
   - GPT-6.2 Astra
 - celex: 32013L0059
   te_priveste: true
-  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
-    ei nu a fost aprobat.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure, prin legile lor, că
+    înaintea unei investigații sau a unui tratament cu radiații tu sau reprezentantul tău primiți, ori de câte ori e necesar,
+    informații despre beneficii și riscuri. Dacă faci un tratament cu substanțe radioactive, tu sau reprezentantul tău trebuie
+    să primiți în scris, înainte să pleci din spital, clinică sau altă instituție similară, instrucțiuni ca să-i expui cât
+    mai puțin pe cei din jur. Dacă lucrezi expus la radiații și dozele tale sunt monitorizate individual, firma sau, dacă
+    ești lucrător extern, angajatorul trebuie să-ți dea la cerere acces la rezultate. Dacă poți fi afectat de o urgență radiologică,
+    trebuie să fii informat dinainte, fără să ceri, despre măsurile de protecție și despre ce ai de făcut.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -1693,15 +1698,15 @@
   - GPT-6.2 Astra
 - celex: 32016L1919
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure asistență juridică
-    gratuită în proceduri penale, în situațiile de mai jos, dacă nu îți permiți un avocat și interesele justiției o impun.
-    Te încadrezi ca suspect sau acuzat dacă ești privat de libertate, trebuie să fii asistat de un avocat potrivit dreptului
-    UE sau intern ori trebuie sau poți fi prezent la un act de cercetare sau de strângere de probe. Trebuie să primești această
-    asistență fără întârzieri nejustificate, cel târziu înainte să fii interogat sau înainte de acte specifice de cercetare
-    ori de strângere de probe. Dacă cererea ta de asistență juridică gratuită este respinsă, trebuie să fii informat în scris.
-    Dacă aceste drepturi îți sunt încălcate, trebuie să ai o cale de atac efectivă potrivit legii naționale.'
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor UE, cu excepția Danemarcei și Irlandei,
+    să-ți asigure asistență juridică gratuită dacă ești suspectat sau acuzat într-o cauză penală, nu ai bani de avocat și
+    interesele justiției o impun. Regula se aplică în anumite situații, de exemplu când ești privat de libertate sau când
+    trebuie să fii prezent la o confruntare ori la o reconstituire. Asistența trebuie să-ți fie acordată fără întârzieri nejustificate,
+    cel târziu înainte să fii interogat sau înainte de anumite acte de cercetare ori de strângere de probe. Dacă cererea ta
+    este respinsă, trebuie să fii informat în scris. Dacă ești arestat pe baza unui mandat european de arestare, țara care
+    te arestează trebuie să-ți asigure asistență juridică gratuită, care poate depinde de resursele tale.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -2189,19 +2194,28 @@
   - GPT-6.2 Astra
 - celex: 32019L0882
   te_priveste: true
-  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
-    ei nu a fost aprobat.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor ca, în general de la 28 iunie 2025,
+    anumite produse și servicii să respecte cerințe de accesibilitate pentru persoanele cu dizabilități. Cerințele se aplică
+    numai dacă nu schimbă natura de bază a produsului sau serviciului și nu impun o sarcină disproporționată pentru firme.
+    Printre ele sunt calculatoarele, smartphone-urile, serviciile bancare pentru consumatori, cărțile electronice și comerțul
+    online. Furnizorul unui astfel de serviciu, în afară de microîntreprinderi, trebuie să pună la dispoziție informații scrise
+    și orale despre serviciu, ușor accesibile pentru persoanele cu dizabilități. Statul trebuie să-ți dea, la cerere, informații
+    despre felul în care firmele aplică aceste cerințe.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
 - celex: 32019L0904
   te_priveste: true
-  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
-    ei nu a fost aprobat.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să se asigure că anumite produse
+    din plastic de unică folosință puse pe piață poartă un marcaj vizibil, ușor de citit și care nu se șterge, pe ambalaj
+    sau pe produs. Printre ele sunt articolele sanitare, șervețelele umede, produsele din tutun cu filtru și paharele pentru
+    băuturi. Marcajul trebuie să-ți spună că produsul conține plastic și ce efect negativ are asupra mediului dacă e aruncat.
+    Tot marcajul trebuie să-ți arate cum se aruncă produsul în mod corect sau ce moduri de aruncare trebuie evitate. Regulile
+    privind marcarea se aplică de la 3 iulie 2021.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -2992,10 +3006,14 @@
   - GPT-6.2 Astra
 - celex: 32021L2118
   te_priveste: true
-  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
-    ei nu a fost aprobat.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure, de la 23 decembrie
+    2023, dreptul de a cere oricând un certificat privind istoricul daunelor. Certificatul arată cererile de despăgubire ale
+    altora care au implicat vehiculul tău asigurat în cel puțin ultimii cinci ani de contract, sau faptul că nu au existat.
+    Istoricul trebuie atestat în 15 zile de la cerere. Un asigurător care folosește aceste certificate la stabilirea primei
+    trebuie să le trateze pe cele din alte state membre la fel ca pe cele din țară, inclusiv la reduceri. Această regulă se
+    aplică de la 23 aprilie 2024 sau de la data aplicării modelului de certificat adoptat de Comisie, dacă aceasta e mai târzie.'
+  checked: '2026-12-06'
+  writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -3600,15 +3618,6 @@
     de TVA pentru combustibilii fosili și lemnul de foc cel târziu la 1 ianuarie 2030, modificând TVA-ul inclus în prețul
     de cumpărare, și stabilește ce bunuri și servicii de consum, precum panourile solare pentru locuințe sau bicicletele,
     pot avea TVA redusă.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32022L0738
-  te_priveste: false
-  motiv: Directiva privește regulile pentru firmele de transport rutier de mărfuri care închiriază vehicule fără șofer și
-    cooperarea dintre autoritățile statelor membre, fără să creeze drepturi sau protecții directe pentru cetățenii obișnuiți.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:

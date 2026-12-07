@@ -1641,19 +1641,13 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0055
 - celex: 32013L0059
   basis: text
-  text: Stabilește norme uniforme de securitate de bază pentru protecția sănătății împotriva pericolelor radiațiilor ionizante
-    în expunerile profesionale, medicale și ale populației și a înlocuit, de la 6 februarie 2018, cinci directive anterioare.
-    Cere statelor să introducă un control reglementat și limite de doză pentru expunerile planificate ale lucrătorilor și
-    ale populației, dar aceste limite nu se aplică expunerilor în scopuri medicale. Obligă statele să interzică adăugarea
-    deliberată de substanțe radioactive în producerea alimentelor, a hranei pentru animale și a produselor cosmetice, în fabricarea
-    jucăriilor și a ornamentelor personale, precum și importul sau exportul lor. Impune statelor să stabilească un plan național
-    de acțiune pentru riscurile pe termen lung ale expunerii la radon în locuințe, în clădirile cu acces public și în locurile
-    de muncă. Nu se aplică expunerii la fondul natural de radiații, la radionuclizii din scoarța terestră neperturbată deasupra
-    solului sau la radiațiile cosmice în zbor ori în spațiu, în afara echipajelor aeriene sau spațiale.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Stabilește norme de securitate de bază uniforme pentru protecția sănătății oamenilor împotriva radiațiilor
+    ionizante, fie că sunt expuși profesional, medical sau ca membri ai populației. Se aplică situațiilor de expunere
+    planificată, existentă sau de urgență cu un risc de radiații care nu poate fi neglijat, de exemplu folosirii
+    și transportului materialelor radioactive și expunerii la radonul din interior. Directiva cuprinde, între altele,
+    limite de doză pentru expunerea profesională și pentru populație, protecția lucrătoarelor însărcinate și reguli
+    de pregătire pentru situații de urgență.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, textul Directivei 2013/59
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0059
@@ -2082,19 +2076,12 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L1164
 - celex: 32016L1919
   basis: sinteza
-  text: Stabilește norme minime comune privind asistența juridică gratuită pentru persoanele suspectate și cele acuzate în
-    proceduri penale care sunt private de libertate, trebuie să fie asistate de un avocat potrivit dreptului UE sau intern
-    și nu își permit, sau trebuie ori pot fi prezente la un act de cercetare sau de strângere de probe. Cere statelor UE să
-    asigure acestor persoane asistență juridică gratuită atunci când nu au resurse suficiente pentru un avocat și interesele
-    justiției o impun. Permite statelor să verifice starea materială, temeinicia sau ambele, dar temeinicia se consideră îndeplinită
-    când persoana este adusă în fața unei instanțe pentru o hotărâre privind detenția sau în perioada de detenție. Cere statului
-    de executare să acorde asistență juridică gratuită persoanelor căutate printr-un mandat european de arestare, de la arestare
-    până la predare sau refuzul definitiv al predării, statul putând verifica starea materială. Nu se aplică în Danemarca,
-    Irlanda și Regatul Unit.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Stabilește reguli minime comune în UE privind dreptul la asistență juridică gratuită pentru persoanele suspectate
+    sau acuzate în procedurile penale și pentru cele căutate printr-un mandat european de arestare. Cine nu are
+    bani suficienți pentru un avocat are dreptul la asistență juridică gratuită atunci când interesele justiției
+    o cer, iar aceasta se acordă fără întârzieri nejustificate, cel târziu înainte de interogare. Dacă cererea este
+    respinsă, persoana trebuie informată în scris și are o cale de atac.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2016/1919
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L1919
@@ -2461,38 +2448,31 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0879
 - celex: 32019L0882
   basis: sinteza
-  text: Stabilește cerințe comune de accesibilitate pentru anumite produse și servicii, de exemplu calculatoare, smartphone-uri,
-    servicii bancare destinate consumatorilor sau comerț electronic, pe care statele le aplică de la 28 iunie 2025, cu posibile
-    amânări. Statele pot amâna conformarea până la 28 iunie 2027 pentru comunicațiile de urgență către 112, până la 28 iunie
-    2030 pentru furnizorii de servicii ale căror facilități au fost deja utilizate legal până la 28 iunie 2025 și pot permite
-    terminalelor cu autoservire să funcționeze până la sfârșitul vieții economice utile, dar cel mult 20 de ani de la intrarea
-    în serviciu. Cere statelor să se asigure că produsele vizate sunt concepute și fabricate pentru a maximiza utilizarea
-    de către persoanele cu dizabilități și că furnizorii oferă informații accesibile despre servicii și accesibilitatea lor.
-    Cerințele de accesibilitate nu se aplică dacă modifică natura de bază a produsului sau serviciului ori impun o sarcină
-    disproporționată pentru operatori. Directiva nu se aplică microîntreprinderilor care oferă servicii și exclude anumite
-    tipuri de conținut, de exemplu hărțile online ale căror informații esențiale sunt furnizate într-un mod digital accesibil.
-  checked: '2026-12-06'
+  text: Stabilește reguli comune în UE pentru ca anumite produse și servicii să poată fi folosite de persoanele cu dizabilități
+    la fel ca de ceilalți, de exemplu calculatoare, smartphone-uri, bancomate, cărți electronice, servicii bancare pentru
+    consumatori și comerțul online. Noile reguli se aplică de la 28 iunie 2025, dar statele pot permite ca terminalele cu
+    autoservire să funcționeze până la sfârșitul vieții lor economice utile, cel mult 20 de ani de la punerea în funcțiune.
+    Cerințele nu se aplică microîntreprinderilor care oferă servicii și nici atunci când ar schimba natura de bază a produsului
+    sau a serviciului ori ar pune o sarcină disproporționată pe operatori. Fabricanții trebuie să însoțească produsele cu
+    instrucțiuni ușor de înțeles, iar furnizorii de servicii trebuie să ofere publicului informații scrise și orale, ușor
+    accesibile persoanelor cu dizabilități, despre serviciu și despre felul în care respectă cerințele. Statele membre trebuie
+    să verifice dacă cerințele sunt respectate, să urmărească plângerile și să prevadă sancțiuni pentru încălcări.
+  checked: '2026-12-04'
   reviewers:
-  - Opus 5.5
+  - Fable 5.2
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2019/882
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0882
 - celex: 32019L0904
   basis: sinteza
-  text: Cere statelor membre să interzică introducerea pe piață a anumitor produse din plastic de unică folosință, de exemplu
-    tacâmuri, farfurii, paie și bețișoare de vată, precum și a produselor din plastic oxo-degradabil. Interdicția nu se aplică
-    paielor și bețișoarelor de vată utilizate cu dispozitive implantabile active sau alte dispozitive medicale, nici bețelor
-    pentru baloane de uz industrial sau profesional care nu sunt distribuite consumatorilor. De la 3 iulie 2024, statele aplică
-    regula ca sticlele de plastic de unică folosință cu capace din plastic să poată fi introduse pe piață numai dacă capacele
-    rămân atașate în timpul utilizării prevăzute. Stabilește un obiectiv de colectare pentru reciclare de 90% a sticlelor
-    de plastic de unică folosință până în 2029, cu un obiectiv intermediar de 77% până în 2025. Impune statelor ca producătorii
-    anumitor produse din plastic de unică folosință să acopere costuri precum colectarea și curățarea deșeurilor și măsurile
-    de sensibilizare, exceptând costurile de colectare pentru șervețelele umede și baloane.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Reduce impactul asupra mediului al anumitor produse din plastic, mai ales al celor de unică folosință, și
+    interzice punerea pe piață a unora pentru care există alternative, cum ar fi tacâmurile, farfuriile și paharele
+    din polistiren expandat. Pentru sticlele de plastic de unică folosință stabilește un obiectiv de colectare separată
+    de 90% până în 2029 și un conținut minim de plastic reciclat, iar capacele din plastic trebuie să rămână atașate.
+    Șervețelele umede și produsele din tutun cu filtre poartă un marcaj despre plasticul conținut, iar producătorii
+    plătesc, cu unele excepții, colectarea și curățarea deșeurilor, după principiul „poluatorul plătește”.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2019/904
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32019L0904
@@ -2808,20 +2788,12 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32021L1883
 - celex: 32021L2118
   basis: text
-  text: Modifică regulile asigurării auto obligatorii și cere statelor membre să înființeze sau să autorizeze un organism
-    care despăgubește persoanele prejudiciate rezidente, cel puțin în limitele asigurării obligatorii, când asigurătorul vehiculului
-    intră în faliment sau lichidare. Impune statelor ca asigurarea obligatorie să acopere cel puțin 6.450.000 de euro pe accident
-    sau 1.300.000 de euro pe persoană prejudiciată pentru vătămări corporale și 1.300.000 de euro pe accident pentru daune
-    materiale. Cere statelor ca asigurătorii care iau în considerare certificatele privind istoricul daunelor la stabilirea
-    primelor să le trateze pe cele din alte state membre la fel ca pe cele interne, inclusiv la reduceri. Permite statelor
-    să verifice asigurarea vehiculelor care staționează obișnuit în alt stat membru fără a le opri, dacă verificarea este
-    nediscriminatorie, necesară, proporțională și face parte dintr-un sistem general aplicat și vehiculelor locale. Nu se
-    aplică vehiculelor folosite în activități sportive cu motor în zone delimitate cu acces restricționat, dacă statul se
-    asigură că există o asigurare sau o garanție alternativă pentru prejudiciile aduse terților.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Modifică Directiva 2009/103/CE privind asigurarea de răspundere civilă auto și controlul acestei obligații.
+    Schimbă definiția vehiculului, care ține seama de viteza maximă constructivă și de masa proprie, și limitează
+    controalele de asigurare pentru vehiculele care staționează în mod obișnuit în alt stat membru. Sumele minime
+    asigurate sunt de 6.450.000 de euro pe accident sau 1.300.000 de euro de persoană pentru vătămări corporale
+    și de 1.300.000 de euro pe accident pentru daune materiale.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, textul Directivei 2021/2118
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32021L2118
@@ -2890,20 +2862,13 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0542
 - celex: 32022L0738
   basis: text
-  text: Cere statelor membre să le permită firmelor stabilite pe teritoriul lor să folosească vehicule închiriate fără șofer
-    pentru transportul rutier de mărfuri în aceleași condiții ca pe vehiculele proprii, dacă respectă cerințele directivei.
-    Fiecare stat membru trebuie să permită pe teritoriul său vehiculele închiriate de firme din alt stat membru dacă respectă
-    condițiile directivei, între care înmatricularea sau punerea legală în circulație în orice stat membru și, după caz, normele
-    europene de transport rutier. Pentru vehiculele înmatriculate sau puse în circulație în alt stat membru, statul în care
-    este stabilită firma poate cere înmatricularea națională după cel puțin 30 de zile sau le poate restricționa pentru transportul
-    pe cont propriu. Permite ca documentele de la bordul vehiculului care dovedesc respectarea condițiilor să fie prezentate
-    pe hârtie sau în format electronic. Cere statelor membre ca numerele de înmatriculare ale vehiculelor închiriate folosite
-    de firme de transport rutier de mărfuri pentru terți să fie înscrise în registrul electronic național și accesibile autorităților
-    la controalele în trafic.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Modifică Directiva 2006/1/CE privind folosirea vehiculelor închiriate fără șofer pentru transportul rutier
+    de mărfuri. Fiecare stat trebuie să permită pe teritoriul său, în anumite condiții, vehiculele închiriate de
+    firme stabilite în alt stat membru, iar firmele de la el pot folosi vehicule închiriate în aceleași condiții
+    ca pe cele proprii. Când vehiculul închiriat este înmatriculat sau pus în circulație potrivit legislației altui
+    stat membru, statul în care este stabilită firma poate pune unele limite, de exemplu la perioada de folosire
+    sau la numărul vehiculelor închiriate, iar autoritățile statelor cooperează și schimbă informații.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, textul Directivei 2022/738
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0738

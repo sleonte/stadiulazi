@@ -1094,21 +1094,21 @@
   checked: '2026-12-07'
   summary: 3540373253696b7c
 - celex: 32016L1919
-  text: Directiva cere statelor să-ți asigure asistență juridică gratuită în proceduri penale, în situațiile de mai jos, dacă
-    nu îți permiți un avocat și interesele justiției o impun. Te încadrezi ca suspect sau acuzat dacă ești privat de libertate,
-    trebuie să fii asistat de un avocat potrivit dreptului UE sau intern ori trebuie sau poți fi prezent la un act de cercetare
-    sau de strângere de probe. Trebuie să primești această asistență fără întârzieri nejustificate, cel târziu înainte să
-    fii interogat sau înainte de acte specifice de cercetare ori de strângere de probe. Dacă cererea ta de asistență juridică
-    gratuită este respinsă, trebuie să fii informat în scris. Dacă aceste drepturi îți sunt încălcate, trebuie să ai o cale
-    de atac efectivă potrivit legii naționale.
-  checked: '2026-12-07'
+  text: Directiva cere statelor UE, cu excepția Danemarcei și Irlandei, să-ți asigure asistență juridică gratuită dacă ești
+    suspectat sau acuzat într-o cauză penală, nu ai bani de avocat și interesele justiției o impun. Regula se aplică în anumite
+    situații, de exemplu când ești privat de libertate sau când trebuie să fii prezent la o confruntare ori la o reconstituire.
+    Asistența trebuie să-ți fie acordată fără întârzieri nejustificate, cel târziu înainte să fii interogat sau înainte de
+    anumite acte de cercetare ori de strângere de probe. Dacă cererea ta este respinsă, trebuie să fii informat în scris.
+    Dacă ești arestat pe baza unui mandat european de arestare, țara care te arestează trebuie să-ți asigure asistență juridică
+    gratuită, care poate depinde de resursele tale.
+  checked: '2026-12-04'
   reviewers:
-  - Opus 5.5
+  - Fable 5.2
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2016/1919
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32016L1919
-  summary: 68a94b9e186e6b7d
+  summary: f16d6fc8bc8c2d09
 - celex: 32016L2284
   applies: false
   reason: Directiva stabilește obligații pentru statele membre și pentru Comisia Europeană privind reducerea emisiilor naționale
@@ -1586,12 +1586,6 @@
     fără să creeze direct drepturi sau protecții pentru cetățeni.
   checked: '2026-12-07'
   summary: c1f2ece0aa6f670a
-- celex: 32022L0738
-  applies: false
-  reason: Directiva privește regulile pentru firmele de transport rutier de mărfuri care închiriază vehicule fără șofer și
-    cooperarea dintre autoritățile statelor membre, fără să creeze drepturi sau protecții directe pentru cetățenii obișnuiți.
-  checked: '2026-12-07'
-  summary: 49efcae45d2072ca
 - celex: 32022L2041
   text: Directiva cere statelor UE să-ți garanteze dreptul la negociere salarială colectivă, dacă ai un contract sau un raport
     de muncă recunoscut în țara ta. În statele cu salariu minim prin lege, acesta trebuie actualizat cel puțin o dată la doi
