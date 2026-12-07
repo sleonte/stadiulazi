@@ -420,10 +420,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0054
   summary: 2189b4ed5d03aebd
 - celex: 32006L0112
-  applies: false
-  reason: Directiva stabilește regulile sistemului comun de TVA pentru statele membre, autoritățile fiscale și firme, fără
-    să acorde direct drepturi, protecții sau informații cetățenilor obișnuiți.
+  text: Directiva cere statelor membre să aplice o cotă standard de TVA de cel puțin 15% bunurilor și serviciilor pe care
+    le cumperi în UE de la cineva care le furnizează în cursul activității sale. Statele pot aplica și una sau două cote reduse,
+    de cel puțin 5%, pentru anumite bunuri sau servicii, cu diverse excepții în anumite condiții. Directiva prevede și scutiri
+    de TVA, majoritatea obligatorii pentru state, de exemplu pentru îngrijirea medicală, serviciile sociale, financiare și
+    de asigurări. Dacă imporți bunuri din afara UE, datorezi în general TVA la import. De la 1 iulie 2028, când cumperi la
+    distanță bunuri importate din afara UE, furnizorul sau, după caz, platforma va răspunde mereu de plata acestei taxe.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2006/112
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32006L0112
   summary: 44a031c542d9af49
 - celex: 32006L0123
   text: Directiva cere statelor membre să-ți asigure acces fără discriminare după cetățenie, naționalitate sau reședință în
@@ -459,11 +468,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0036
   summary: 7c0cc43a39972643
 - celex: 32007L0059
-  applies: false
-  reason: Directiva stabilește cerințele și procedurile administrative de certificare a mecanicilor de locomotivă, precum
-    și obligațiile autorităților naționale și ale întreprinderilor feroviare, fără a acorda drepturi, protecții sau informații
-    directe oamenilor obișnuiți.
-  checked: '2026-12-06'
+  text: Directiva cere statelor să-ți impună un permis valabil 10 ani și un certificat complementar dacă conduci locomotive
+    și trenuri în sistemul feroviar din UE. Statele te pot scuti însă dacă lucrezi exclusiv pe anumite rețele sau linii, de
+    exemplu pe metrouri, tramvaie sau infrastructură privată. Trebuie să ai cel puțin 20 de ani, deși statele pot elibera
+    permise de la 18 ani valabile doar pe teritoriul lor. Mai trebuie să ai o formare de bază și să treci examene medicale
+    și psihologice la un medic și un psiholog recunoscuți de autoritatea competentă. Certificatul complementar îți este emis
+    de angajator și arată căile ferate și tipurile de trenuri pentru care ești autorizat.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2007/59
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32007L0059
   summary: 08847fe1743ade68
 - celex: 32007L0060
   text: Directiva cere statelor să îți pună la dispoziție, conform legislației europene, evaluarea preliminară, hărțile și
@@ -603,11 +620,19 @@
   checked: '2026-12-07'
   summary: 02d881203e5293ce
 - celex: 32009L0133
-  applies: false
-  reason: Directiva stabilește reguli fiscale pentru operațiuni între firme din state membre diferite, precum fuziuni, divizări,
-    transferuri de active și schimburi de acțiuni, și pentru mutarea sediului social al unor societăți europene, fără să acorde
-    direct drepturi sau protecții cetățenilor obișnuiți.
+  text: Directiva cere statelor să îți asigure o protecție fiscală ca acționar la fuziuni, divizări sau schimburi de acțiuni
+    între firme din state membre diferite. Nu ți se impozitează venitul, profitul sau câștigul de capital doar pentru titlurile
+    de capital ale firmei beneficiare sau achizitoare primite în schimbul celor vechi. Această protecție se aplică numai dacă
+    nu le atribui noilor titluri o valoare fiscală mai mare decât aveau cele vechi imediat înainte de operațiune. Statul îți
+    poate totuși impozita câștigul atunci când transferi ulterior titlurile primite, la fel ca pentru cele deținute anterior.
+    De asemenea, statul poate lua în calcul la impozitarea ta orice plată în numerar efectuată la momentul operațiunii.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2009/133
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32009L0133
   summary: b34badab779b6ce6
 - celex: 32009L0138
   applies: false
@@ -802,11 +827,16 @@
   checked: '2026-12-07'
   summary: 10c3efc6f88371ec
 - celex: 32013L0030
-  applies: false
-  reason: Directiva privește în principal reguli de siguranță pentru operatorii petrolieri și gazieri offshore și proceduri
-    de autorizare, raportare și intervenție ale autorităților, nu drepturi sau obligații directe pentru viața de zi cu zi
-    a oamenilor.
+  text: Directiva cere statelor ca, înainte de forajul unei sonde de explorare, să poți fi pe deplin informat despre efectele
+    posibile ale operațiunilor offshore planificate. Înainte de începerea acestui foraj, trebuie să poți și să-ți faci cunoscute
+    opiniile despre aceste efecte ale operațiunilor petroliere și gaziere.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2013/30
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32013L0030
   summary: 006a432afc7689f4
 - celex: 32013L0032
   applies: false
@@ -931,10 +961,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0052
   summary: e150fc619ac7942a
 - celex: 32014L0062
-  applies: false
-  reason: Directiva stabilește norme minime de drept penal, sancțiuni pentru falsificarea banilor și reguli de competență
-    și analiză pentru autorități, fără a acorda drepturi, protecții directe sau informații cetățenilor obișnuiți.
+  text: Directiva cere statelor membre ale UE să stabilească prin lege sancțiuni penale pentru falsificarea tuturor monedelor
+    autorizate legal, inclusiv a monedei euro. Dacă primești bani falși cu bună-credință și îi pui în circulație știind că
+    sunt falși, statele membre pot prevedea sancțiuni eficace, inclusiv amenzi și închisoare. Dacă pui fraudulos și cu intenție
+    în circulație bani falși, pedeapsa maximă cu închisoarea trebuie să fie de cel puțin cinci ani. Dacă produci sau modifici
+    fraudulos bani cu intenție, nivelul minim al sancțiunii este închisoarea de cel puțin opt ani. Poți fi sancționat penal
+    și pentru tentativa de a falsifica ori pune în circulație bani falși sau dacă instigi ori sprijini pe altcineva.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2014/62
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0062
   summary: 80fbef2cb87ddfa4
 - celex: 32014L0065
   text: Directiva cere statelor să-ți asigure o informare mai bună despre produsele și serviciile care îți sunt oferite sau
@@ -974,11 +1013,16 @@
   checked: '2026-12-07'
   summary: 8d8227d32ecfc7f9
 - celex: 32015L0849
-  applies: false
-  reason: Directiva stabilește obligații pentru bănci, instituții financiare, anumite firme și profesii și pentru autorități,
-    pentru a preveni spălarea banilor și finanțarea terorismului, fără să le acorde direct drepturi, protecții sau informații
-    oamenilor obișnuiți.
+  text: Directiva cere statelor să interzică băncilor să îți păstreze conturi, carnete de economii sau casete de valori anonime.
+    Dacă ești posesorul unui card preplătit, pragul de identificare scade de la 250 de euro la 150 de euro. Directiva va fi
+    înlocuită de o nouă directivă europeană începând cu 9 iulie 2027.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2015/849
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32015L0849
   summary: 83a8a97e7b437270
 - celex: 32015L1535
   applies: false
@@ -1441,11 +1485,20 @@
   checked: '2026-12-07'
   summary: 9a859dbb17545d79
 - celex: 32020L1057
-  applies: false
-  reason: Directiva (UE) 2020/1057 reglementează procedurile administrative pentru transportatori, controlul și sancțiunile
-    aplicate de autorități, concurența cu operatorii din afara UE și o excepție de la normele generale de detașare, fără să
-    stabilească direct drepturi sau protecții pentru șoferi.
+  text: Dacă ești șofer în transportul rutier comercial, directiva cere țărilor UE să aplice reguli specifice pentru detașarea
+    ta de la 2 februarie 2022. Tot de la această dată, când ești detașat, ți se aplică aceleași reguli privind remunerarea
+    ca și lucrătorilor locali din țara gazdă. Pentru cabotaj și transport internațional există o excepție de la regulile generale
+    de detașare, numai dacă angajatorul tău are un contract de servicii cu o parte care activează în țara UE gazdă. Această
+    excepție nu include tranzitul, transportul bilateral de mărfuri și de călători și nici transportul bilateral cu două opriri
+    suplimentare legate de transport. Pentru detașarea ta, transportatorul trebuie să folosească sistemul electronic IMI ca
+    să trimită declarații de detașare și eventualele informații solicitate.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2020/1057
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32020L1057
   summary: 574627a70fa64fb3
 - celex: 32020L1151
   applies: false
@@ -1581,10 +1634,17 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0431
   summary: 444b58e1316fcc59
 - celex: 32022L0542
-  applies: false
-  reason: Directiva stabilește regulile fiscale și opțiunile statelor membre privind cotele reduse de TVA și locul impozitării,
-    fără să creeze direct drepturi sau protecții pentru cetățeni.
+  text: Directiva le permite statelor membre să aplice cote reduse de TVA pentru bunuri pe care le cumperi, de exemplu biciclete
+    sau scaune auto pentru copii. Statele pot aplica și o cotă de TVA sub 5 % pentru anumite categorii, de exemplu alimente,
+    medicamente sau panouri solare pe locuința ta. Dacă cumperi combustibili fosili sau lemn de foc, cotele reduse de TVA
+    vor înceta să se aplice cel târziu la 1 ianuarie 2030.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2022/542
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0542
   summary: c1f2ece0aa6f670a
 - celex: 32022L2041
   text: Directiva cere statelor care au un salariu minim stabilit prin lege să-ți asigure, ca angajat, acces la protecția
@@ -1637,16 +1697,35 @@
   checked: '2026-12-07'
   summary: 5acaaeba65192493
 - celex: 32023L0175
-  applies: false
-  reason: Directiva stabilește reguli tehnice pentru industria alimentară privind autorizarea solventului de extracție 2-metiloxolan,
-    criteriile de puritate ale acestuia și limitele maxime de reziduuri, fără să acorde drepturi sau informații directe consumatorilor.
+  text: Directiva cere statelor să permită folosirea solventului 2-metiloxolan la fabricarea unor alimente pe care le poți
+    cumpăra, cu limite maxime de reziduuri. În grăsimile, uleiurile sau untul de cacao fabricate cu acest solvent nu pot rămâne
+    mai mult de 1 mg/kg de reziduuri. În produsele degresate de soia, în forma în care le cumperi, limita maximă de reziduuri
+    este de 30 mg/kg. Solventul folosit la fabricarea acestor alimente trebuie să aibă o puritate de cel puțin 99,9%, raportat
+    la substanța uscată. Autoritatea Europeană pentru Siguranța Alimentară a concluzionat că solventul nu ridică probleme
+    de siguranță când este folosit conform destinației și se respectă limitele maxime.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2023/175
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L0175
   summary: 584b5a19a19b259d
 - celex: 32023L0946
-  applies: false
-  reason: Directiva stabilește reguli tehnice de stabilitate și proceduri de certificare și notificare pentru navele de pasageri
-    ro-ro, adresate companiilor maritime și autorităților, fără să le ofere pasagerilor drepturi sau informații directe.
+  text: Directiva cere statelor să impună cerințe de stabilitate în caz de avarie navelor de pasageri ro-ro cu care călătorești
+    pe curse regulate în Uniune. Navele noi, autorizate să transporte peste 1.350 de persoane, trebuie să respecte noile cerințe
+    internaționale de stabilitate, bazate pe probabilitatea de supraviețuire după coliziune. Navele existente care făceau
+    curse regulate în porturi ale Uniunii până la 5 decembrie 2024 trebuie să respecte în continuare cerințele de stabilitate
+    anterioare. Și navele sub pavilionul unui stat din afara Uniunii trebuie să respecte aceste cerințe înainte de a face
+    curse regulate în porturi ale statelor membre. Poți consulta pe pagina web a autorității maritime competente lista publică
+    a zonelor maritime traversate de aceste nave și înălțimile semnificative ale valurilor.
   checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2023/946
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L0946
   summary: 016d3ff415913e81
 - celex: 32023L0970
   text: Directiva cere statelor să-ți asigure transparență salarială, prin norme care ar trebui să se aplice de la 7 iunie
@@ -2427,10 +2506,20 @@
   checked: '2026-12-06'
   summary: 6bfaa25479416da5
 - celex: 32025L2364
-  applies: false
-  reason: Actul stabilește reguli tehnice pentru industrie privind derogările temporare de folosire a plumbului în aliaje
-    de oțel, aluminiu și cupru din echipamentele electrice și electronice, fără a crea drepturi directe pentru cetățeni.
-  checked: '2026-12-06'
+  text: Directiva cere statelor ca, de la 1 iulie 2026, majoritatea excepțiilor pentru plumb să nu se aplice echipamentelor
+    electrice și electronice pentru publicul larg pe care copilul tău le-ar putea introduce în gură. Regula vizează echipamentul
+    sau părțile lui accesibile, în utilizare normală sau previzibilă, pentru excepțiile privind plumbul din oțel, aluminiu
+    și cupru. Un echipament sau o parte accesibilă se încadrează dacă are o dimensiune sub 5 cm ori o parte detașabilă sau
+    proeminentă sub 5 cm. Excepția se aplică totuși dacă se demonstrează că rata de eliberare a plumbului nu depășește 0,05
+    μg/cm² pe oră, cu sau fără acoperire. În plus, la articolele acoperite, acoperirea trebuie să mențină această limită cel
+    puțin doi ani în utilizare normală sau rezonabil previzibilă.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2025/2364
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L2364
   summary: 0820b044be308a5b
 - celex: 32025L2449
   applies: false
@@ -2475,10 +2564,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0074
   summary: ee25a75e143aff2f
 - celex: 32026L0192
-  applies: false
-  reason: Directiva stabilește reguli tehnice pentru producătorii de jucării privind cazurile în care este permisă prezența
-    cobaltului în anumite materiale și componente, fără a le oferi direct oamenilor drepturi, protecții sau informații noi.
-  checked: '2026-12-06'
+  text: Directiva cere statelor să permită, începând cu 29 august 2026, prezența cobaltului în anumite jucării și componente
+    pe care le cumperi. Cobaltul este clasificat ca substanță cancerigenă, mutagenă și toxică pentru reproducere, fiind permis
+    prin această directivă pentru utilizări evaluate ca sigure. Astfel, jucăriile și componentele din oțel inoxidabil pot
+    conține cobalt ca impuritate în nichelul din acest material. De asemenea, cobaltul este permis în componentele jucăriilor
+    destinate să conducă curentul electric. Cobaltul poate fi prezent și în magneții pe bază de neodim din jucării, dacă aceștia
+    nu pot fi înghițiți sau inhalați.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2026/192
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0192
   summary: 95b29b06dec4f3fa
 - celex: 32026L0288
   applies: false
