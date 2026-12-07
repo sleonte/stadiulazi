@@ -194,17 +194,17 @@
 
   {% elif s.kind == "intervale" %}{% set t = s.t %}
   <dl class="infog-facts infog-trio">
-    {% for r in t.rows %}<div><dt>{{ r.label }}</dt><dd>{% if r.median is not none %}{{ r.median | zile }}{% else %}fără mediană{% endif %} <small>{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }}</small></dd></div>
+    {% for r in t.rows %}<div><dt>{{ r.label }}</dt><dd>{% if r.median is not none %}{{ r.median | zile }}{% else %}{{ r.range }}{% endif %} <small>{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }}</small></dd></div>
     {% endfor %}
   </dl>
   {% for r in t.rows %}
   <h3 class="infog-h">{{ r.label }}</h3>
-  {% if r.n %}<p class="infog-note">{% if r.median is not none %}Mediana {{ r.median | zile }}; prima cuartilă {{ r.q1 | zile }}, a treia cuartilă {{ r.q3 | zile }}. {% else %}Sub {{ t.min_cases }} proceduri planșa nu dă mediana. {% endif %}Cel mai scurt interval: {{ r.min | zile }}; cel mai lung: {{ r.max | zile }}.</p>
+  {% if r.n %}<p class="infog-note">{% if r.median is not none %}Mediana {{ r.median | zile }}; prima cuartilă {{ r.q1 | zile }}, a treia cuartilă {{ r.q3 | zile }}. {% endif %}{% if r.n == 1 %}Singurul interval observat: {{ r.min | zile }}.{% else %}Cel mai scurt interval: {{ r.min | zile }}; cel mai lung: {{ r.max | zile }}.{% endif %}</p>
   <dl class="infog-facts infog-decisions">
     {% for x in r.rows %}<div><dt>{{ x.days | zile }}<small><time datetime="{{ x.start.isoformat() }}">{{ x.start | date_ro }}</time> – <time datetime="{{ x.end.isoformat() }}">{{ x.end | date_ro }}</time>{% if x.end_label %} · {{ x.end_label }}{% endif %}</small></dt><dd><a href="{{ x.case_url }}">{{ x.case }}</a></dd></div>
     {% endfor %}
   </dl>
-  {% else %}<p class="infog-note">Niciun interval de acest fel până acum.</p>{% endif %}
+  {% else %}<p class="infog-note">Nicio procedură nu a ajuns la capătul intervalului.</p>{% endif %}
   {% endfor %}
   <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă a fiecăreia.</p>
 

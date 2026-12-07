@@ -242,7 +242,7 @@ def test_glossary_explains_every_stage():
         assert "{stat}" in entry.headline
 
 
-@pytest.mark.parametrize("n, text", [(1, "1 zi"), (5, "5 zile"), (19, "19 zile"), (20, "20 de zile"), (318, "318 zile"), (325, "325 de zile"), (101, "101 zile")])
+@pytest.mark.parametrize("n, text", [(0, "0 zile"), (1, "1 zi"), (5, "5 zile"), (19, "19 zile"), (20, "20 de zile"), (318, "318 zile"), (325, "325 de zile"), (101, "101 zile")])
 def test_zile(n, text):
     assert build.zile(n) == text
 
