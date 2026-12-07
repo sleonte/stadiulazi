@@ -99,15 +99,6 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
-- celex: 31994L0062
-  te_priveste: true
-  motiv: Schimbă concret ambalajele produselor pe care le cumperi, impunând cerințe de siguranță, igienă, greutate și volum
-    minime și limitarea substanțelor periculoase, precum și sisteme de returnare sau colectare a ambalajelor folosite.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
 - celex: 31997L0081
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure că, fără motive obiective,
@@ -251,15 +242,6 @@
   motiv: Directiva reglementează doar procedurile administrative prin care statele autorizează furnizorii de rețele și servicii
     de comunicații electronice, le alocă frecvențe radio și numere și le percep taxe, fără să stabilească drepturi sau protecții
     directe pentru cetățeni.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32002L0021
-  te_priveste: true
-  motiv: Îți dă, ca utilizator al unui serviciu de comunicații electronice, dreptul concret de a contesta la un organism independent
-    deciziile autorității naționale de reglementare care te afectează.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
@@ -471,15 +453,6 @@
     naționale în legătură cu gestionarea calității apei. De asemenea, poți participa la stabilirea, revizuirea și actualizarea
     listelor privind calitatea apei. Regulile nu se aplică piscinelor, bazinelor din stațiunile balneare sau apelor captive
     create artificial care sunt tratate sau folosite în scopuri terapeutice.'
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32006L0012
-  te_priveste: true
-  motiv: Ca deținător de deșeuri, directiva îți impune obligația să nu le abandonezi ori elimini necontrolat, să le predai
-    spre colectare, recuperare sau eliminare ori să le gestionezi conform regulilor și să suporți costurile eliminării.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
@@ -749,16 +722,6 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
-- celex: 32009L0125
-  te_priveste: true
-  motiv: Cerințele minime de proiectare ecologică stabilite în baza acestui cadru și obligația marcajului CE schimbă concret
-    produsele cu impact energetic pe care le cumperi, iar măsurile de punere în aplicare adoptate în temeiul lui rămân în
-    vigoare până la abrogarea lor.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
 - celex: 32009L0133
   te_priveste: true
   motiv: Dacă deții acțiuni la o societate implicată într-o fuziune, divizare sau schimb de acțiuni între state membre, directiva
@@ -953,15 +916,6 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
-- celex: 32011L0095
-  te_priveste: true
-  motiv: Acordă drepturi concrete refugiaților și beneficiarilor de protecție subsidiară din UE, precum protecția împotriva
-    returnării, unitatea familiei, accesul la locuri de muncă și la facilități de integrare.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
 - celex: 32011L0096
   te_priveste: false
   motiv: Directiva reglementează doar impozitarea profiturilor distribuite între societățile-mamă și filialele lor din state
@@ -975,15 +929,6 @@
   te_priveste: false
   motiv: Directiva stabilește doar reguli tehnice pentru operatorii industriali care depozitează temporar deșeuri de mercur
     metalic și nu oferă drepturi, informații sau protecții directe oamenilor obișnuiți.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32011L0098
-  te_priveste: true
-  motiv: Acordă lucrătorilor din afara UE drepturi directe ca persoane, inclusiv un permis unic de ședere și de muncă, dreptul
-    de a locui, lucra și circula în statul emitent și tratament egal în privința condițiilor de muncă, educației și formării.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
@@ -1146,26 +1091,6 @@
   te_priveste: true
   motiv: Îți dă dreptul, ca membru al publicului, să fii informat pe deplin și să îți exprimi opinia cu privire la posibilele
     efecte ale operațiunilor petroliere și gaziere offshore planificate înainte de începerea forajului de explorare.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32013L0032
-  te_priveste: true
-  motiv: Oferă direct solicitanților de protecție internațională dreptul la un interviu personal, la o cale de atac efectivă
-    în instanță, la asistență juridică gratuită în această procedură și protecție împotriva reținerii exclusiv pe motivul
-    cererii de azil.
-  checked: '2026-12-07'
-  writer: Gemini 4 Neon
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
-- celex: 32013L0033
-  te_priveste: true
-  motiv: Deși a fost abrogată și înlocuită începând cu 11 iunie 2026, directiva le conferă persoanelor care solicită protecție
-    internațională și familiilor lor drepturi concrete privind cazarea, îngrijirile medicale, accesul la muncă, educația copiilor
-    și protecția împotriva detenției arbitrare.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
