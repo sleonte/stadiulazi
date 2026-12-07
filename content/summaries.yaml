@@ -1034,17 +1034,21 @@
   - label: EUR-Lex, textul Directivei 2008/106
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32008L0106
 - celex: 32008L0115
-  basis: sinteza
-  text: Stabilește reguli comune pentru returnarea cetățenilor din afara UE care stau ilegal pe teritoriul unui
-    stat membru, cu garanții procedurale, și încurajează returnarea voluntară. De regulă, statul emite o decizie
-    de returnare care poate acorda între șapte și 30 de zile pentru plecare voluntară, iar dacă persoana nu pleacă,
-    statul execută îndepărtarea, care trebuie amânată dacă i-ar pune viața în pericol. Luarea în custodie nu poate
-    depăși șase luni, iar persoana are dreptul la informații, la o cale de atac, la asistență juridică și la asistență
-    lingvistică dacă este necesar.
-  checked: '2026-11-01'
+  basis: text
+  text: Stabilește reguli comune pentru statele membre privind întoarcerea persoanelor aflate în ședere ilegală care nu sunt
+    cetățeni ai Uniunii și nu au drept comunitar la liberă circulație, cu respectarea drepturilor fundamentale. Permite statelor
+    să nu aplice directiva persoanelor prinse trecând ilegal frontiera externă fără drept ulterior de ședere, celor în procedură
+    de extrădare sau returnate ca sancțiune penală ori în urma uneia. Obligă statele să emită în scris deciziile de returnare,
+    precum și eventualele decizii de îndepărtare sau de interdicție de intrare, cu o cale de atac efectivă pentru persoana
+    vizată. Interdicția de intrare în statele membre nu ar trebui să depășească, în principiu, cinci ani, dar poate fi mai
+    lungă dacă persoana reprezintă o amenințare gravă pentru ordinea publică, siguranța publică sau securitatea națională.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
   sources:
-  - label: EUR-Lex, sinteza oficială a Directivei 2008/115
-    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32008L0115
+  - label: EUR-Lex, textul Directivei 2008/115
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32008L0115
 - celex: 32009L0038
   basis: sinteza
   text: Cere statelor să garanteze informarea și consultarea în chestiuni transnaționale angajaților din întreprinderile și

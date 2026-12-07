@@ -960,6 +960,12 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2014/52
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32014L0052
   summary: e150fc619ac7942a
+- celex: 32014L0059
+  applies: false
+  reason: Directiva stabilește reguli pentru bănci, firme de investiții și autorități privind prevenirea și gestionarea situațiilor
+    în care o instituție financiară intră în dificultate, fără să le acorde direct drepturi sau servicii cetățenilor.
+  checked: '2026-12-07'
+  summary: 16560fafb712d39a
 - celex: 32014L0062
   text: Directiva cere statelor membre ale UE să stabilească prin lege sancțiuni penale pentru falsificarea tuturor monedelor
     autorizate legal, inclusiv a monedei euro. Dacă primești bani falși cu bună-credință și îi pui în circulație știind că
@@ -2067,6 +2073,21 @@
     ale ledurilor pentru ecrane și sisteme de proiecție, fără a acorda cetățenilor drepturi, informații sau protecții directe.
   checked: '2026-12-06'
   summary: 5036c88b0dcecdad
+- celex: 32024L1438
+  text: Directiva cere statelor să-ți asigure, prin legi naționale aplicabile de la 14 iunie 2026, reguli noi pentru miere,
+    sucuri, gemuri și lapte conservat. Pe eticheta amestecurilor de miere trebuie să vezi țările de origine în ordinea descrescătoare
+    a greutății. Dacă alegi un suc de fructe cu zaharuri reduse, zaharurile lui naturale trebuie să fie scăzute cu cel puțin
+    30%, fără îndulcitori. La laptele conservat, parțial sau integral deshidratat, modificarea compoziției prin transformarea
+    lactozei în glucoză și galactoză trebuie scrisă vizibil și de neșters pe ambalaj, dacă statul o permite. Produsele puse
+    pe piață sau etichetate înainte de 14 iunie 2026 după regulile vechi pot fi vândute în continuare până la epuizarea stocurilor.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2024/1438
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1438
+  summary: b68310c8bbd0b929
 - celex: 32024L1499
   text: Directiva cere statelor să desemneze una sau mai multe instituții publice independente, dotate să te ajute dacă ești
     discriminat. Mandatul lor se extinde ca să te sprijine și dacă ești discriminat la muncă din cauza religiei, convingerilor,
@@ -2433,6 +2454,22 @@
   - label: EUR-Lex, textul Directivei 2025/1539
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L1539
   summary: b3b6915d363ac43f
+- celex: 32025L1788
+  text: Directiva cere statelor să-ți asigure, de la 30 septembrie 2027, dreptul de a vota și a candida la alegerile europene,
+    dacă ești cetățean UE și ai reședința într-un stat membru fără a-i avea cetățenia. Vei putea face asta în aceleași condiții
+    ca cetățenii acelui stat, dacă nu ai fost privat individual de aceste drepturi. Totuși, dacă cetățenii UE fără cetățenia
+    acelui stat depășesc 20% din populația cu vârstă de votare, statul îți poate cere o ședere minimă de până la cinci ani
+    pentru vot și de 10 ani pentru a candida. Autoritățile vor trebui să te informeze din timp despre înscriere și vot, într-un
+    limbaj clar și accesibil, inclusiv pentru persoanele cu dizabilități. Dacă cetățenii acelui stat pot vota anticipat, prin
+    poștă, electronic sau prin internet, vei avea acces la aceste metode în condiții similare.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2025/1788
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L1788
+  summary: 897929b1842f42af
 - celex: 32025L1801
   applies: false
   reason: Directiva actualizează procedurile administrative și listele tehnice folosite de autorități pentru controalele și
@@ -2637,6 +2674,38 @@
     și nu se aplică persoanelor fizice care nu sunt antreprenori.
   checked: '2026-12-06'
   summary: 7ddde7ef084ccfcf
+- celex: 32026L0804
+  text: Directiva cere statelor să-ți asigure, de la 11 mai 2028, o fișă despre garantarea depozitelor înainte de contract,
+    când se modifică informațiile din ea și cel puțin o dată la cinci ani. Dacă o fuziune bancară sau o operațiune similară
+    îți reduce protecția, vei putea retrage sau transfera fără penalizări până la valoarea acoperirii pierdute, în trei luni
+    de la notificare. Dacă schema de garantare a depozitelor îți rambursează peste 10.000 de euro, vei primi banii prin transfer
+    bancar sau, dacă nu este posibil, printr-o altă plată trasabilă, fără numerar. Dacă depozitele nu îți sunt rambursate
+    sau recunoscute în termenele legale, vei putea cere rambursarea în cinci ani de la constatarea oficială sau hotărârea
+    judecătorească privind indisponibilitatea lor.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2026/804
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0804
+  summary: 3d68b010d818674b
+- celex: 32026L2055
+  text: Directiva cere statelor membre care cer calificări pentru profesia de fizioterapeut să introducă, până la 26 mai 2028
+    cel târziu, recunoașterea automată a calificării tale. Aceasta se va aplica dacă calificarea îți permite să profesezi
+    în statul membru unde ai obținut-o, respectă cerințele minime și a fost notificată Comisiei și celorlalte state membre.
+    Astfel, ca cetățean al Uniunii Europene, vei putea profesa ca angajat sau pe cont propriu în alt stat membru, în aceleași
+    condiții ca fizioterapeuții formați acolo. Printre cerințele minime sunt cel puțin 240 de credite ECTS și cel puțin 1.000
+    de ore de practică clinică supravegheată, în contact direct cu pacienții. Dacă calificarea ta nu respectă aceste cerințe
+    sau ceri recunoașterea într-un stat exceptat de la acest cadru, se aplică sistemul general de recunoaștere.
+  checked: '2026-12-07'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2026/2055
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2055
+  summary: a1a171e8a629032f
 - celex: 32026L2250
   applies: false
   reason: Actul stabilește reguli tehnice pentru producția, testarea oficială și etichetarea cartofilor de sămânță folosiți
