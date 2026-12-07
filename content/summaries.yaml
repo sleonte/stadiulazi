@@ -2874,19 +2874,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022L0738
 - celex: 32022L2041
   basis: sinteza
-  text: Cere statelor membre cu salarii minime legale să folosească criterii care includ cel puțin puterea de cumpărare raportată
-    la costul vieții, nivelul, creșterea și distribuția salariilor, precum și nivelurile și tendințele productivității naționale
-    pe termen lung. Impune acestor state să actualizeze salariul minim legal cel puțin o dată la doi ani, sau cel puțin o
-    dată la patru ani dacă folosesc un mecanism de indexare automată care nu duce la scăderea acestuia. Cere statelor membre
-    să promoveze negocierile colective privind salariile, cu implicarea partenerilor sociali, și să stabilească un plan de
-    acțiune și condiții favorabile dacă rata de acoperire este sub 80%. Impune statelor membre să asigure accesul lucrătorilor
-    la soluționarea litigiilor și la reparații, să protejeze lucrătorii și reprezentanții acestora împotriva oricărui tratament
-    nefavorabil din partea angajatorului și să aplice sancțiuni pentru încălcarea obligațiilor. Nu obligă statele membre să
-    introducă un salariu minim legal sau să declare general aplicabilă vreo convenție colectivă, nu impune un nivel unic al
-    salariilor minime în UE și nu afectează autonomia partenerilor sociali.
-  checked: '2026-12-06'
+  text: Obligă statele membre care au un salariu minim stabilit prin lege să folosească criterii prin care să verifice dacă
+    acesta este adecvat. Aceste state trebuie să actualizeze salariul minim cel puțin o dată la doi ani, sau cel puțin o dată
+    la patru ani dacă folosesc indexarea automată, și să implice sindicatele și patronatele în stabilirea și actualizarea
+    lui. Statele membre trebuie să garanteze dreptul la negociere colectivă a salariilor, iar când rata de acoperire a acestor
+    negocieri este sub 80%, trebuie să creeze condiții favorabile, prin lege sau după consultarea sindicatelor și patronatelor,
+    și un plan de acțiune pentru a o crește. Statele cu salariu minim stabilit prin lege trebuie să organizeze controale și
+    inspecții pe teren eficace, proporționale și nediscriminatorii, iar statele membre trebuie să aplice sancțiuni pentru
+    încălcarea obligațiilor din directivă. Directiva nu obligă statele să introducă un salariu minim stabilit prin lege și
+    le lasă să decidă nivelul acestuia.
+  checked: '2026-12-04'
   reviewers:
-  - Opus 5.5
+  - Fable 5.2
   - GPT-6.2 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2022/2041
