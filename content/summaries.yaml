@@ -2234,19 +2234,13 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32018L0131
 - celex: 32018L0843
   basis: text
-  text: Extinde regulile europene împotriva spălării banilor și finanțării terorismului, cerând statelor să le aplice și furnizorilor
-    de servicii de schimb între monede virtuale și monede fiduciare, precum și furnizorilor de portofele digitale. Cere statelor
-    să asigure accesul publicului larg la informațiile privind beneficiarii reali ai firmelor și ai altor entități juridice
-    înregistrate pe teritoriul lor. Permite statelor excepții de la acest acces, de la caz la caz, în circumstanțe excepționale
-    de risc disproporționat, precum frauda sau violența, ori când beneficiarul real este minor sau în incapacitate juridică.
-    Impune statelor să interzică instituțiilor de credit și celor financiare deținerea de conturi, carnete de economii sau
-    casete de valori anonime. Obligă statele să creeze mecanisme centralizate automatizate pentru identificarea rapidă a celor
-    care dețin sau controlează conturi de plăți, conturi bancare cu IBAN și casete de valori la instituții de credit de pe
-    teritoriul lor.
-  checked: '2026-12-06'
-  reviewers:
-  - Opus 5.5
-  - GPT-6.2 Astra
+  text: Modifică Directiva (UE) 2015/849 privind spălarea banilor și finanțarea terorismului și extinde regulile
+    la noi activități. Acestea includ furnizorii de servicii de schimb între monede virtuale și monede fiduciare,
+    furnizorii de portofele digitale și comerțul cu opere de artă când o tranzacție sau o serie de tranzacții legate
+    între ele ajunge la cel puțin 10 000 de euro, iar agenții imobiliari sunt vizați și când intermediază închirieri
+    cu o chirie lunară de cel puțin 10 000 de euro. Statele trebuie să interzică instituțiilor de credit și instituțiilor
+    financiare conturile, carnetele de economii și casetele de valori anonime.
+  checked: '2026-11-01'
   sources:
   - label: EUR-Lex, textul Directivei 2018/843
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32018L0843
