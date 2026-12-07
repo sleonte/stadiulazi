@@ -1110,6 +1110,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32013L0055
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32013L0059
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” scrisă pentru act: Directiva cere statelor să-ți asigure, prin legile lor, că
@@ -1239,6 +1248,16 @@
     despre drepturile tale, inclusiv despre cum poți face o reclamație.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32014L0059
+  te_priveste: true
+  motiv: Te privește direct ca deponent și client al unei bănci, deoarece stabilește că, în caz de colaps al băncii, poți
+    suporta pierderi pentru partea negarantată a depozitelor de peste 100.000 de euro, însă abia ultimul, după acționari și
+    ceilalți creditori.
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -1536,6 +1555,15 @@
   motiv: Stabilește norme tehnice, formate de date, coduri și proceduri pentru sistemele și declarațiile vamale, fără drepturi
     sau obligații concrete descrise pentru un om obișnuit.
   checked: '2026-12-06'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32016L0097
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
@@ -1891,6 +1919,15 @@
     și fără întârziere. Dacă incapacitatea pe termen lung face greu de evaluat suma totală, primești plăți intermediare ca
     să nu ajungi nejustificat într-o situație dificilă. Nu trebuie să existe presiuni asupra ta ca să accepți o despăgubire
     mai mică decât suma stabilită în contract.'
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32018L0843
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
   checked: '2026-12-07'
   writer: Gemini 4 Neon
   reviewers:
@@ -5215,6 +5252,20 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L1438
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure, prin legi naționale
+    aplicabile de la 14 iunie 2026, reguli noi pentru miere, sucuri, gemuri și lapte conservat. Pe eticheta amestecurilor
+    de miere trebuie să vezi țările de origine în ordinea descrescătoare a greutății. Dacă alegi un suc de fructe cu zaharuri
+    reduse, zaharurile lui naturale trebuie să fie scăzute cu cel puțin 30%, fără îndulcitori. La laptele conservat, parțial
+    sau integral deshidratat, modificarea compoziției prin transformarea lactozei în glucoză și galactoză trebuie scrisă vizibil
+    și de neșters pe ambalaj, dacă statul o permite. Produsele puse pe piață sau etichetate înainte de 14 iunie 2026 după
+    regulile vechi pot fi vândute în continuare până la epuizarea stocurilor.'
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32024L1499
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să desemneze una sau mai multe
@@ -6882,6 +6933,21 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32025L1788
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure, de la 30 septembrie
+    2027, dreptul de a vota și a candida la alegerile europene, dacă ești cetățean UE și ai reședința într-un stat membru
+    fără a-i avea cetățenia. Vei putea face asta în aceleași condiții ca cetățenii acelui stat, dacă nu ai fost privat individual
+    de aceste drepturi. Totuși, dacă cetățenii UE fără cetățenia acelui stat depășesc 20% din populația cu vârstă de votare,
+    statul îți poate cere o ședere minimă de până la cinci ani pentru vot și de 10 ani pentru a candida. Autoritățile vor
+    trebui să te informeze din timp despre înscriere și vot, într-un limbaj clar și accesibil, inclusiv pentru persoanele
+    cu dizabilități. Dacă cetățenii acelui stat pot vota anticipat, prin poștă, electronic sau prin internet, vei avea acces
+    la aceste metode în condiții similare.'
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32025L1801
   te_priveste: false
   motiv: Directiva actualizează procedurile administrative și listele tehnice folosite de autorități pentru controalele și
@@ -6965,6 +7031,15 @@
     ianuarie 2029.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32025L2647
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -8068,6 +8143,53 @@
     și introduse pe piață înainte de 10 aprilie 2030.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L0804
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure, de la 11 mai 2028,
+    o fișă despre garantarea depozitelor înainte de contract, când se modifică informațiile din ea și cel puțin o dată la
+    cinci ani. Dacă o fuziune bancară sau o operațiune similară îți reduce protecția, vei putea retrage sau transfera fără
+    penalizări până la valoarea acoperirii pierdute, în trei luni de la notificare. Dacă schema de garantare a depozitelor
+    îți rambursează peste 10.000 de euro, vei primi banii prin transfer bancar sau, dacă nu este posibil, printr-o altă plată
+    trasabilă, fără numerar. Dacă depozitele nu îți sunt rambursate sau recunoscute în termenele legale, vei putea cere rambursarea
+    în cinci ani de la constatarea oficială sau hotărârea judecătorească privind indisponibilitatea lor.'
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L1024
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L1194
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2055
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor membre care cer calificări pentru
+    profesia de fizioterapeut să introducă, până la 26 mai 2028 cel târziu, recunoașterea automată a calificării tale. Aceasta
+    se va aplica dacă calificarea îți permite să profesezi în statul membru unde ai obținut-o, respectă cerințele minime și
+    a fost notificată Comisiei și celorlalte state membre. Astfel, ca cetățean al Uniunii Europene, vei putea profesa ca angajat
+    sau pe cont propriu în alt stat membru, în aceleași condiții ca fizioterapeuții formați acolo. Printre cerințele minime
+    sunt cel puțin 240 de credite ECTS și cel puțin 1.000 de ore de practică clinică supravegheată, în contact direct cu pacienții.
+    Dacă calificarea ta nu respectă aceste cerințe sau ceri recunoașterea într-un stat exceptat de la acest cadru, se aplică
+    sistemul general de recunoaștere.'
+  checked: '2026-12-07'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
