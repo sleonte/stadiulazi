@@ -8,6 +8,8 @@
   "signed": null,
   "published_oj": null,
   "in_force": "2000-12-02",
+  "valid_until": null,
+  "in_force_flag": true,
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
@@ -53,7 +55,7 @@
      {
       "label": "EUR-Lex, informații despre document 32000L0078",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32000L0078",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -70,7 +72,7 @@
      {
       "label": "EUR-Lex, informații despre document 32000L0078",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32000L0078",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -81,7 +83,7 @@
      {
       "label": "EUR-Lex, informații despre document 32000L0078",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32000L0078",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -90,16 +92,16 @@
    {
     "label": "EUR-Lex, textul directivei 32000L0078",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32000L0078",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    },
    {
     "label": "EUR-Lex, informații despre document 32000L0078",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32000L0078",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    }
   ]
  },
- "retrieved": "2026-12-07",
+ "retrieved": "2026-12-08",
  "statuses": [
   {
    "country": "AT",
@@ -108,7 +110,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-10-08",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "AT",
@@ -790,7 +792,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-133/05",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62005CJ0133",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -852,22 +854,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-133/05 (INFR(2004)0095)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-133/05",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-133/05",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62005CJ0133",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -878,7 +880,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2014-09-25",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "BE",
@@ -1330,12 +1332,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1346,7 +1348,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "BG",
@@ -1405,12 +1407,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1421,7 +1423,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2007-12-11",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "CY",
@@ -1516,12 +1518,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1532,8 +1534,20 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-02-26",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_26292",
+     "title": "Zákon č. 99/1963 Sb., občanský soudní řád",
+     "act_type": "Zákon",
+     "local_id": "99/1963",
+     "notified": "2004-01-15",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "1963-12-04",
+     "journal_pages": null
+    },
     {
      "country": "CZ",
      "celex": "72000L0078CZE_26293",
@@ -1544,6 +1558,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "1992-12-28",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_26294",
+     "title": "Zákon č. 30/2000 Sb., kterým se mění zákon č. 99/1963 Sb., občanský soudní řád, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "30/2000",
+     "notified": "2004-01-15",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2000-02-23",
      "journal_pages": null
     },
     {
@@ -1676,6 +1702,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "1991-11-15",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_26626",
+     "title": "Zákon č. 150/2002 Sb., soudní řád správní",
+     "act_type": "Zákon",
+     "local_id": "150/2002",
+     "notified": "2004-04-07",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2002-04-17",
      "journal_pages": null
     },
     {
@@ -2016,6 +2054,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_120150",
+     "title": "Zákon č. 519/1991 Sb., kterým se mění a doplňuje občanský soudní řád a notářský řád",
+     "act_type": "Zákon",
+     "local_id": "519/1991",
+     "notified": "2005-04-08",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "1991-12-18",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_120152",
      "title": "Zákon č. 349/1999 Sb., o Veřejném ochránci práv",
      "act_type": "Zákon",
@@ -2112,6 +2162,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_123500",
+     "title": "Zákon č. 251/2005 Sb., o inspekci práce",
+     "act_type": "Zákon",
+     "local_id": "251/2005",
+     "notified": "2005-08-23",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2005-06-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_123621",
      "title": "Zákon č. 6/2002 Sb., o soudech, soudcích, přísedících a státní správě soudů a o změně některých dalších zákonů (zákon o soudech a soudcích)",
      "act_type": "Zákon",
@@ -2144,6 +2206,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2005-12-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_129582",
+     "title": "Zákon č. 413/2005 Sb., o změně zákonů v souvislosti s přijetím zákona o ochraně utajovaných informací a o bezpečnostní způsobilosti",
+     "act_type": "Zákon",
+     "local_id": "413/2005",
+     "notified": "2006-03-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2005-10-18",
      "journal_pages": null
     },
     {
@@ -2196,6 +2270,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_135697",
+     "title": "Zákon č. 262/2006 Sb., zákoník práce",
+     "act_type": "Zákon",
+     "local_id": "262/2006",
+     "notified": "2006-09-25",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2006-06-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_139832",
      "title": "Zákon č. 112/2006 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o životním a existenčním minimu a zákona o pomoci v hmotné nouzi",
      "act_type": "Zákon",
@@ -2204,6 +2290,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2006-03-31",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_139834",
+     "title": "Zákon č. 264/2006 Sb., kterým se mění některé zákony v souvislosti s přijetím zákoníku práce",
+     "act_type": "Zákon",
+     "local_id": "264/2006",
+     "notified": "2007-01-03",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2006-06-07",
      "journal_pages": null
     },
     {
@@ -2388,6 +2486,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_153762",
+     "title": "Zákon č. 362/2007, kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "362/2007",
+     "notified": "2008-02-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2007-12-28",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_153763",
      "title": "Zákon č. 379/2007 Sb., kterým se mění zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky a o změně některých zákonů, ve znění pozdějších předpisů, zákon č. 325/1999 Sb., o azylu a o změně zákona č. 283/1991 Sb., o Policii České republiky, ve znění pozdějších předpisů, (zákon o azylu), ve znění pozdějších předpisů, a některé další zákony",
      "act_type": "Zákon",
@@ -2484,6 +2594,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_185248",
+     "title": "Zákon č. 185/2011 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "185/2011",
+     "notified": "2011-08-10",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-07-08",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_185631",
      "title": "Zákon č. 272/2009 Sb., kterým se mění zákon č. 221/1999 Sb., o vojácích z povolání, ve znění pozdějších předpisů, zákon č. 143/1992 Sb., o platu a odměně za pracovní pohotovost v rozpočtových a v některých dalších organizacích a orgánech, ve znění pozdějších předpisů, a zákon č. 141/1961 Sb., o trestním řízení soudním (trestní řád), ve znění pozdějších předpisů",
      "act_type": "Zákon",
@@ -2508,6 +2630,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_188488",
+     "title": "Zákon č. 365/2011 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "365/2011",
+     "notified": "2012-01-04",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-12-06",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_188674",
      "title": "Zákon č. 103/2004 Sb., kterým se mění zákon č. 266/1994 Sb., o dráhách, ve znění pozdějších předpisů, zákon č. 56/2001 Sb., o podmínkách provozu vozidel na pozemních komunikacích a o změně zákona č. 168/1999 Sb., o pojištění odpovědnosti za škodu způsobenou provozem vozidla a o změně některých souvisejících zákonů (zákon o pojištění odpovědnosti z provozu vozidla), ve znění zákona č. 307/1999 Sb., ve znění pozdějších předpisů, a zákon č. 111/1994 Sb., o silniční dopravě, ve znění pozdějších předpisů",
      "act_type": "Zákon",
@@ -2516,6 +2650,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2004-03-05",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_189062",
+     "title": "Zákon č. 367/2011 Sb., kterým se mění zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "367/2011",
+     "notified": "2012-02-01",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-12-06",
      "journal_pages": null
     },
     {
@@ -2556,6 +2702,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_209366",
      "title": "Zákon č. 239/2013 Sb., kterým se mění zákon č. 56/2001 Sb., o podmínkách provozu vozidel na pozemních komunikacích a o změně zákona č. 168/1999 Sb., o pojištění odpovědnosti za škodu způsobenou provozem vozidla a o změně některých souvisejících zákonů (zákon o pojištění odpovědnosti z provozu vozidla), ve znění zákona č. 307/1999 Sb., ve znění pozdějších předpisů, a další související zákony",
      "act_type": "Zákon",
@@ -2568,6 +2726,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_211450",
+     "title": "Zákon č. 303/2013 Sb., kterým se mění některé zákony v souvislosti s přijetím rekodifikace soukromého práva",
+     "act_type": "Zákon",
+     "local_id": "303/2013",
+     "notified": "2013-12-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-09-30",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_212933",
      "title": "Zákon České národní rady č.  551/1991 Sb., o Všeobecné zdravotní pojišťovně České republiky",
      "act_type": "Zákon",
@@ -2576,6 +2746,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "1991-12-30",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_215840",
+     "title": "Zákon č. 293/2013 Sb., kterým se mění zákon č. 99/1963 Sb., občanský soudní řád, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "293/2013",
+     "notified": "2014-05-12",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-09-27",
      "journal_pages": null
     },
     {
@@ -2660,6 +2842,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2015-08-17",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72000L0078CZE_238956",
+     "title": "Zákon č. 88/2016 Sb., kterým se mění zákon č. 309/2006 Sb., kterým se upravují další požadavky bezpečnosti a ochrany zdraví při práci v pracovněprávních vztazích a o zajištění bezpečnosti a ochrany zdraví při činnosti nebo poskytování služeb mimo pracovněprávní vztahy (zákon o zajištění dalších podmínek bezpečnosti a ochrany zdraví při práci), ve znění pozdějších předpisů, zákon č. 251/2005 Sb., o inspekci práce, ve znění pozdějších předpisů, zákon č. 455/1991 Sb., o živnostenském podnikání (živnostenský zákon), ve znění pozdějších předpisů, a zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "88/2016",
+     "notified": "2016-06-30",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-03-31",
      "journal_pages": null
     },
     {
@@ -2976,6 +3170,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_202303575",
+     "title": "Zákon č. 172/2023 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o ochraně oznamovatelů",
+     "act_type": "Zákon",
+     "local_id": "172/2023",
+     "notified": "2023-06-20",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2023-06-20",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_202305085",
      "title": "Zákon č. 281/2023 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a některé další",
      "act_type": "Zákon",
@@ -3084,6 +3290,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_202503570",
+     "title": "Zákon č. 120/2025 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "120/2025",
+     "notified": "2025-06-21",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-04-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_202503629",
      "title": "Zákon č. 178/2023 Sb., kterým se mění některé zákony v oblasti obrany",
      "act_type": "Zákon",
@@ -3108,6 +3326,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72000L0078CZE_202505539",
+     "title": "Zákon č. 314/2025 Sb., kterým se mění zákon č. 325/1999 Sb., o azylu, ve znění pozdějších předpisů, zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky a o změně některých zákonů, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "314/2025",
+     "notified": "2025-10-09",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-09-02",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72000L0078CZE_202609114",
      "title": "Zákon č. 197/2026 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o právních poměrech státních zaměstnanců v ministerstvech a jiných správních úřadech (zákon o státních zaměstnancích)",
      "act_type": "Zákon",
@@ -3119,7 +3349,7 @@
      "journal_pages": null
     }
    ],
-   "measures_after_directive": 96,
+   "measures_after_directive": 112,
    "measures_undated": 0,
    "cases": [
     {
@@ -3255,12 +3485,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3271,7 +3501,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-10-28",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "DE",
@@ -3353,7 +3583,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-43/05",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62005CJ0043",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -3426,22 +3656,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-43/05 (INFR(2004)0014)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-43/05",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-43/05",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62005CJ0043",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3452,7 +3682,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-01-29",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "DK",
@@ -3618,12 +3848,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3634,7 +3864,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-10-29",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "EE",
@@ -3740,12 +3970,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3756,7 +3986,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2017-04-27",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "EL",
@@ -4054,22 +4284,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2011)4082, 16.04.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_293",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2011)4082, 28.05.2015",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_15_5061",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4080,7 +4310,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2008-09-18",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "ES",
@@ -4175,12 +4405,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4191,7 +4421,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-10-08",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "FI",
@@ -4822,17 +5052,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-99/05 (INFR(2004)0105)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-99/05",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4843,7 +5073,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-06-25",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "FR",
@@ -4973,12 +5203,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4989,7 +5219,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "HR",
@@ -5108,12 +5338,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5124,7 +5354,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2021-06-09",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "HU",
@@ -5288,7 +5518,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-286/12",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62012CJ0286",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -5339,47 +5569,47 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2012)2012, 17.01.2012",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_24",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2012)2012, 07.03.2012",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_222",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2012)2012, 25.04.2012",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_12_395",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-286/12 (INFR(2012)2012)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-286/12",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-286/12",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62012CJ0286",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2012)2012, 20.11.2013",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_13_1112",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2021)2073, 09.06.2021",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_21_2743",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5390,7 +5620,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-11-24",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "IE",
@@ -5564,12 +5794,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5580,7 +5810,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2014-07-10",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "IT",
@@ -5662,7 +5892,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-312/11",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62011CJ0312",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -5724,22 +5954,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-312/11 (INFR(2006)2441)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-312/11",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-312/11",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62011CJ0312",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5750,7 +5980,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-03-18",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "LT",
@@ -5880,12 +6110,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5896,7 +6126,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2007-01-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "LU",
@@ -5989,17 +6219,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-70/05 (INFR(2004)0069)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-70/05",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6010,7 +6240,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-09-30",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "LV",
@@ -6212,12 +6442,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6228,7 +6458,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-11-20",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "MT",
@@ -6346,12 +6576,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6362,7 +6592,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2013-05-30",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "NL",
@@ -6515,12 +6745,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6531,7 +6761,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-05-19",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "PL",
@@ -6756,12 +6986,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6772,7 +7002,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-11-24",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "PT",
@@ -6854,12 +7084,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6870,7 +7100,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "RO",
@@ -6924,17 +7154,54 @@
    "measures_after_directive": 3,
    "measures_undated": 0,
    "cases": [],
-   "national_acts": [],
+   "national_acts": [
+    {
+     "doc_id": "73606",
+     "kind_ro": "LEGE",
+     "number": "324",
+     "title": "LEGE nr. 324 din 14 iulie 2006 pentru modificarea și completarea Ordonanței Guvernului nr. 137/2000 privind prevenirea și sancționarea tuturor formelor de discriminare",
+     "journal_number": "626",
+     "journal_date": "2006-07-20",
+     "quote": "Prezenta lege transpune prevederile Directivei Consiliului 2000/43/CE privind aplicarea principiului egalității de tratament între persoane, fără deosebire de origine rasială sau etnică, publicată în Jurnalul Oficial al Comunităților Europene (JOCE) nr. L180 din 19 iulie 2000, și prevederile Directivei Consiliului 2000/78/CE de creare a unui cadru general în favoarea egalității de tratament, în ceea ce privește încadrarea în munca și ocuparea forței de muncă, publicată în Jurnalul Oficial al Comunităților Europene (JOCE) nr. L303 din 2 decembrie 2000.",
+     "inserted": false,
+     "notified": true,
+     "sources": [
+      {
+       "label": "Portalul legislativ (legislatie.just.ro), LEGE nr. 324 din 14 iulie 2006 pentru modificarea și completarea Ordonanței Guvernului nr. 137/2000 privind prevenirea ș",
+       "url": "https://legislatie.just.ro/Public/DetaliiDocument/73606",
+       "retrieved": "2026-12-02"
+      }
+     ]
+    },
+    {
+     "doc_id": "79377",
+     "kind_ro": "ORDONANȚĂ",
+     "number": "137",
+     "title": "ORDONANȚĂ nr. 137 din 31 august 2000 (*republicată*) privind prevenirea și sancționarea tuturor formelor de discriminare*)",
+     "journal_number": "99",
+     "journal_date": "2007-02-08",
+     "quote": "Prezenta lege transpune prevederile Directivei Consiliului 2000/43/CE privind aplicarea principiului egalității de tratament între persoane, fără deosebire de origine rasială sau etnică, publicată în Jurnalul Oficial al Comunităților Europene (JOCE) nr. L180 din 19 iulie 2000, și prevederile Directivei Consiliului 2000/78/CE de creare a unui cadru general în favoarea egalității de tratament, în ceea ce privește încadrarea în munca și ocuparea forței de muncă, publicată în Jurnalul Oficial al Comunităților Europene (JOCE) nr. L303 din 2 decembrie 2000.",
+     "inserted": true,
+     "notified": false,
+     "sources": [
+      {
+       "label": "Portalul legislativ (legislatie.just.ro), ORDONANȚĂ nr. 137 din 31 august 2000 (*republicată*) privind prevenirea și sancționarea tuturor formelor de discriminare",
+       "url": "https://legislatie.just.ro/Public/DetaliiDocument/79377",
+       "retrieved": "2026-12-02"
+      }
+     ]
+    }
+   ],
    "sources": [
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6945,7 +7212,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-09-30",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "SE",
@@ -7098,12 +7365,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -7114,7 +7381,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2007-12-11",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "SI",
@@ -7545,12 +7812,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -7561,7 +7828,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-11-20",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 8406,
+   "days_from_deadline": 8407,
    "measures": [
     {
      "country": "SK",
@@ -8184,12 +8451,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32000L0078)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32000L0078)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32000L0078",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }

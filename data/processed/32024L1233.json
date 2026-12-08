@@ -8,6 +8,8 @@
   "signed": "2024-04-24",
   "published_oj": "2024-04-30",
   "in_force": "2024-05-20",
+  "valid_until": null,
+  "in_force_flag": true,
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
@@ -54,12 +56,12 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      },
      {
       "label": "EUR-Lex, textul directivei 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -76,7 +78,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -87,7 +89,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -98,7 +100,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -109,7 +111,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1233",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -118,16 +120,16 @@
    {
     "label": "EUR-Lex, textul directivei 32024L1233",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1233",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    },
    {
     "label": "EUR-Lex, informații despre document 32024L1233",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1233",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    }
   ]
  },
- "retrieved": "2026-12-07",
+ "retrieved": "2026-12-08",
  "statuses": [
   {
    "country": "AT",
@@ -136,7 +138,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "AT",
@@ -1396,12 +1398,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1412,7 +1414,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1447,12 +1449,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1463,7 +1465,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1498,12 +1500,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1514,7 +1516,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1549,12 +1551,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1565,7 +1567,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "CZ",
@@ -1637,6 +1639,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2004-01-23",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_26626",
+     "title": "Zákon č. 150/2002 Sb., soudní řád správní",
+     "act_type": "Zákon",
+     "local_id": "150/2002",
+     "notified": "2004-04-07",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2002-04-17",
      "journal_pages": null
     },
     {
@@ -1730,6 +1744,18 @@
      "act_type": "Zákon",
      "local_id": "253/2005",
      "notified": "2005-08-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2005-06-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_123500",
+     "title": "Zákon č. 251/2005 Sb., o inspekci práce",
+     "act_type": "Zákon",
+     "local_id": "251/2005",
+     "notified": "2005-08-23",
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2005-06-29",
@@ -1869,6 +1895,30 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_135697",
+     "title": "Zákon č. 262/2006 Sb., zákoník práce",
+     "act_type": "Zákon",
+     "local_id": "262/2006",
+     "notified": "2006-09-25",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2006-06-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_139834",
+     "title": "Zákon č. 264/2006 Sb., kterým se mění některé zákony v souvislosti s přijetím zákoníku práce",
+     "act_type": "Zákon",
+     "local_id": "264/2006",
+     "notified": "2007-01-03",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2006-06-07",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_145106",
      "title": "Zákon č. 189/2006 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o nemocenském pojištění",
      "act_type": "Zákon",
@@ -1881,6 +1931,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_153762",
+     "title": "Zákon č. 362/2007, kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "362/2007",
+     "notified": "2008-02-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2007-12-28",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_153763",
      "title": "Zákon č. 379/2007 Sb., kterým se mění zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky a o změně některých zákonů, ve znění pozdějších předpisů, zákon č. 325/1999 Sb., o azylu a o změně zákona č. 283/1991 Sb., o Policii České republiky, ve znění pozdějších předpisů, (zákon o azylu), ve znění pozdějších předpisů, a některé další zákony",
      "act_type": "Zákon",
@@ -1889,6 +1951,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2007-12-21",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_155098",
+     "title": "Zákon č. 213/2007 Sb., kterým se mění zákon č. 117/1995 Sb., o státní sociální podpoře, ve znění pozdějších předpisů, zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů, zákon č. 251/2005 Sb., o inspekci práce, ve znění pozdějších předpisů, a zákon č. 108/2006 Sb., o sociálních službách, ve znění zákona č. 29/2007 Sb.",
+     "act_type": "Zákon",
+     "local_id": "213/2007",
+     "notified": "2008-04-11",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2007-08-22",
      "journal_pages": null
     },
     {
@@ -2013,6 +2087,30 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_188488",
+     "title": "Zákon č. 365/2011 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "365/2011",
+     "notified": "2012-01-04",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-12-06",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_188490",
+     "title": "Zákon č. 375/2011 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o zdravotních službách, zákona o specifických zdravotních službách a zákona o zdravotnické záchranné službě",
+     "act_type": "Zákon",
+     "local_id": "375/2011",
+     "notified": "2012-01-04",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-12-08",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_189061",
      "title": "Zákon č. 350/2011 Sb., o chemických látkách a chemických směsích a o změně některých zákonů (chemický zákon)",
      "act_type": "Zákon",
@@ -2025,6 +2123,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_189062",
+     "title": "Zákon č. 367/2011 Sb., kterým se mění zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "367/2011",
+     "notified": "2012-02-01",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2011-12-06",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_189066",
      "title": "Zákon č. 1/2012 Sb., kterým se mění zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů, a další související zákony",
      "act_type": "Zákon",
@@ -2033,6 +2143,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2012-01-05",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
      "journal_pages": null
     },
     {
@@ -2069,6 +2191,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2011-12-30",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_211450",
+     "title": "Zákon č. 303/2013 Sb., kterým se mění některé zákony v souvislosti s přijetím rekodifikace soukromého práva",
+     "act_type": "Zákon",
+     "local_id": "303/2013",
+     "notified": "2013-12-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-09-30",
      "journal_pages": null
     },
     {
@@ -2205,6 +2339,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_238956",
+     "title": "Zákon č. 88/2016 Sb., kterým se mění zákon č. 309/2006 Sb., kterým se upravují další požadavky bezpečnosti a ochrany zdraví při práci v pracovněprávních vztazích a o zajištění bezpečnosti a ochrany zdraví při činnosti nebo poskytování služeb mimo pracovněprávní vztahy (zákon o zajištění dalších podmínek bezpečnosti a ochrany zdraví při práci), ve znění pozdějších předpisů, zákon č. 251/2005 Sb., o inspekci práce, ve znění pozdějších předpisů, zákon č. 455/1991 Sb., o živnostenském podnikání (živnostenský zákon), ve znění pozdějších předpisů, a zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "88/2016",
+     "notified": "2016-06-30",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2016-03-31",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_243426",
      "title": "Nález Ústavního soudu č 219/2014 Sb., ve věci návrhu na vyslovení protiústavnosti části ustanovení § 140 odst. 4 písm. f) zákona č. 435/2004 Sb., o zaměstnanosti, ve znění zákona č. 367/2011 Sb. a zákona č. 1/2012 Sb.",
      "act_type": "Nález Ústavního soudu",
@@ -2249,6 +2395,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2016-12-30",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_246929",
+     "title": "Zákon č. 93/2017 Sb., kterým se mění zákon č. 435/2004 Sb., o zaměstnanosti, ve znění pozdějších předpisů, zákon č. 251/2005 Sb., o inspekci práce, ve znění pozdějších předpisů, a zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů",
+     "act_type": "Zákon",
+     "local_id": "93/2017",
+     "notified": "2017-04-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2017-03-30",
      "journal_pages": null
     },
     {
@@ -2397,6 +2555,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_202303575",
+     "title": "Zákon č. 172/2023 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o ochraně oznamovatelů",
+     "act_type": "Zákon",
+     "local_id": "172/2023",
+     "notified": "2023-06-20",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2023-06-20",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_202303836",
      "title": "Zákon č. 173/2023 Sb., kterým se mění zákon č. 325/1999 Sb., o azylu, ve znění pozdějších předpisů, zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky a o změně některých zákonů, ve znění pozdějších předpisů, a další související zákony",
      "act_type": "Zákon",
@@ -2529,6 +2699,30 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_202502994",
+     "title": "Zákon č. 84/2025 Sb., kterým se mění zákon č. 247/2014 Sb., o poskytování služby péče o dítě v dětské skupině a o změně souvisejících zákonů, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "84/2025",
+     "notified": "2025-05-23",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-03-27",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1233CZE_202503570",
+     "title": "Zákon č. 120/2025 Sb., kterým se mění zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a některé další zákony",
+     "act_type": "Zákon",
+     "local_id": "120/2025",
+     "notified": "2025-06-21",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-04-29",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_202503661",
      "title": "Zákon č. 417/2024 Sb., kterým se mění zákon č. 155/1995 Sb., o důchodovém pojištění, ve znění pozdějších předpisů, a další související zákony",
      "act_type": "Zákon",
@@ -2565,6 +2759,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72024L1233CZE_202505539",
+     "title": "Zákon č. 314/2025 Sb., kterým se mění zákon č. 325/1999 Sb., o azylu, ve znění pozdějších předpisů, zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky a o změně některých zákonů, ve znění pozdějších předpisů, a další související zákony",
+     "act_type": "Zákon",
+     "local_id": "314/2025",
+     "notified": "2025-10-09",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2025-09-02",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72024L1233CZE_202505850",
      "title": "Zákon č. 360/2025 Sb., kterým se mění některé zákony v souvislosti s přijetím zákona o jednotném měsíčním hlášení zaměstnavatele",
      "act_type": "Zákon",
@@ -2588,7 +2794,7 @@
      "journal_pages": null
     }
    ],
-   "measures_after_directive": 9,
+   "measures_after_directive": 12,
    "measures_undated": 0,
    "cases": [],
    "national_acts": [],
@@ -2596,12 +2802,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2612,7 +2818,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "DE",
@@ -2660,12 +2866,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2676,7 +2882,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2686,12 +2892,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2702,7 +2908,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "EE",
@@ -2749,12 +2955,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2765,7 +2971,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "EL",
@@ -2788,12 +2994,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2804,7 +3010,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "ES",
@@ -2959,12 +3165,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2975,7 +3181,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "FI",
@@ -3407,12 +3613,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3423,7 +3629,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "FR",
@@ -3471,12 +3677,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3487,7 +3693,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "HR",
@@ -3714,12 +3920,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3730,7 +3936,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -3765,12 +3971,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3781,7 +3987,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -3791,12 +3997,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3807,7 +4013,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "IT",
@@ -3830,12 +4036,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3846,7 +4052,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "LT",
@@ -3954,12 +4160,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3970,7 +4176,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "LU",
@@ -4018,12 +4224,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4034,7 +4240,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "LV",
@@ -4118,12 +4324,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4134,7 +4340,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -4169,12 +4375,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4185,7 +4391,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -4220,12 +4426,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4236,7 +4442,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -4271,12 +4477,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4287,7 +4493,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "PT",
@@ -4383,12 +4589,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4399,7 +4605,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "RO",
@@ -4842,12 +5048,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4858,7 +5064,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -4893,12 +5099,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4909,7 +5115,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-07-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -4944,12 +5150,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4960,7 +5166,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 200,
+   "days_from_deadline": 201,
    "measures": [
     {
      "country": "SK",
@@ -5235,12 +5441,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1233)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1233)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1233",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }

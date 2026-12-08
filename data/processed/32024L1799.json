@@ -8,6 +8,8 @@
   "signed": "2024-06-13",
   "published_oj": "2024-07-10",
   "in_force": "2024-07-30",
+  "valid_until": null,
+  "in_force_flag": true,
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
@@ -56,12 +58,12 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      },
      {
       "label": "EUR-Lex, textul directivei 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -78,7 +80,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -89,7 +91,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -100,7 +102,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -111,7 +113,7 @@
      {
       "label": "EUR-Lex, informații despre document 32024L1799",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -120,16 +122,16 @@
    {
     "label": "EUR-Lex, textul directivei 32024L1799",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1799",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    },
    {
     "label": "EUR-Lex, informații despre document 32024L1799",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024L1799",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    }
   ]
  },
- "retrieved": "2026-12-07",
+ "retrieved": "2026-12-08",
  "statuses": [
   {
    "country": "AT",
@@ -138,7 +140,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "AT",
@@ -185,12 +187,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -201,7 +203,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "BE",
@@ -261,17 +263,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0528, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -282,7 +284,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -317,17 +319,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0533, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -338,7 +340,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -373,17 +375,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0540, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -394,7 +396,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "CZ",
@@ -418,6 +420,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "1992-12-31",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72024L1799CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
      "journal_pages": null
     },
     {
@@ -490,17 +504,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0548, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -511,7 +525,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "DE",
@@ -534,12 +548,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -550,7 +564,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "DK",
@@ -585,12 +599,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -601,7 +615,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -636,17 +650,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0560, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -657,7 +671,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "EL",
@@ -728,12 +742,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -744,7 +758,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -779,17 +793,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0572, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -800,7 +814,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "FI",
@@ -859,12 +873,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -875,8 +889,20 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
+    {
+     "country": "FR",
+     "celex": "72024L1799FRA_202502408",
+     "title": "LOI n° 2025-391 du 30 avril 2025 portant diverses dispositions d'adaptation au droit de l'Union européenne en matière économique, financière, environnementale, énergétique, de transport, de santé et de circulation des personnes",
+     "act_type": "Loi",
+     "local_id": "2025-391",
+     "notified": "2025-05-02",
+     "journal": "Journal Officiel de la République Française  (JORF)",
+     "journal_number": null,
+     "journal_date": "2025-05-02",
+     "journal_pages": null
+    },
     {
      "country": "FR",
      "celex": "72024L1799FRA_202608183",
@@ -998,7 +1024,7 @@
      "journal_pages": null
     }
    ],
-   "measures_after_directive": 0,
+   "measures_after_directive": 1,
    "measures_undated": 0,
    "cases": [
     {
@@ -1031,17 +1057,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0585, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1052,7 +1078,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "HR",
@@ -1124,17 +1150,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0591, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1145,7 +1171,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "HU",
@@ -1228,12 +1254,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1244,7 +1270,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "IE",
@@ -1267,12 +1293,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1283,7 +1309,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "IT",
@@ -1331,17 +1357,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0603, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1352,7 +1378,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "LT",
@@ -1447,12 +1473,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1463,7 +1489,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1498,17 +1524,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0615, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1519,7 +1545,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1554,17 +1580,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0621, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1575,7 +1601,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "MT",
@@ -1623,17 +1649,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0627, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1644,7 +1670,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1679,17 +1705,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0634, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1700,7 +1726,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1735,17 +1761,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0642, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1756,7 +1782,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1791,17 +1817,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0647, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1812,7 +1838,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1865,17 +1891,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0655, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1886,7 +1912,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1921,17 +1947,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0662, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1942,7 +1968,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-09-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "SI",
@@ -2002,17 +2028,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2026)0668, 24.09.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1834",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2023,7 +2049,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 129,
+   "days_from_deadline": 130,
    "measures": [
     {
      "country": "SK",
@@ -2046,12 +2072,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32024L1799)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1799)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1799",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }

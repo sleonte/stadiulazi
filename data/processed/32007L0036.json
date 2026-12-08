@@ -8,6 +8,8 @@
   "signed": null,
   "published_oj": null,
   "in_force": "2007-08-03",
+  "valid_until": null,
+  "in_force_flag": true,
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
@@ -54,12 +56,12 @@
      {
       "label": "EUR-Lex, informații despre document 32007L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32007L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      },
      {
       "label": "EUR-Lex, textul directivei 32007L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32007L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -76,7 +78,7 @@
      {
       "label": "EUR-Lex, informații despre document 32007L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32007L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -87,7 +89,7 @@
      {
       "label": "EUR-Lex, informații despre document 32007L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32007L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -96,16 +98,16 @@
    {
     "label": "EUR-Lex, textul directivei 32007L0036",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32007L0036",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    },
    {
     "label": "EUR-Lex, informații despre document 32007L0036",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32007L0036",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    }
   ]
  },
- "retrieved": "2026-12-07",
+ "retrieved": "2026-12-08",
  "statuses": [
   {
    "country": "AT",
@@ -114,7 +116,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-11-20",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -160,12 +162,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -176,7 +178,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-06-16",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "BE",
@@ -246,7 +248,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-391/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0391",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -273,22 +275,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-391/10 (INFR(2009)0435)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-391/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-391/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0391",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -299,7 +301,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -309,12 +311,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -325,7 +327,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2013-01-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -428,12 +430,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -444,7 +446,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-01-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "CZ",
@@ -528,6 +530,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2006-03-08",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72007L0036CZE_129582",
+     "title": "Zákon č. 413/2005 Sb., o změně zákonů v souvislosti s přijetím zákona o ochraně utajovaných informací a o bezpečnostní způsobilosti",
+     "act_type": "Zákon",
+     "local_id": "413/2005",
+     "notified": "2006-03-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2005-10-18",
      "journal_pages": null
     },
     {
@@ -640,6 +654,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72007L0036CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72007L0036CZE_208590",
      "title": "Zákon č. 90/2012 Sb., o obchodních společnostech a družstvech (zákon o obchodních korporacích)",
      "act_type": "Zákon",
@@ -660,6 +686,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2013-08-19",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72007L0036CZE_211450",
+     "title": "Zákon č. 303/2013 Sb., kterým se mění některé zákony v souvislosti s přijetím rekodifikace soukromého práva",
+     "act_type": "Zákon",
+     "local_id": "303/2013",
+     "notified": "2013-12-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-09-30",
      "journal_pages": null
     },
     {
@@ -735,7 +773,7 @@
      "journal_pages": null
     }
    ],
-   "measures_after_directive": 15,
+   "measures_after_directive": 17,
    "measures_undated": 0,
    "cases": [
     {
@@ -779,12 +817,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -795,7 +833,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "DE",
@@ -842,12 +880,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -858,7 +896,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "DK",
@@ -881,12 +919,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -897,7 +935,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-01-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "EE",
@@ -956,12 +994,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -972,7 +1010,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2012-11-21",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "EL",
@@ -1042,7 +1080,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-410/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0410",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -1104,22 +1142,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-410/10 (INFR(2009)0446)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-410/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-410/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0410",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1130,7 +1168,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-11-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1187,7 +1225,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-375/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0375",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -1214,22 +1252,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-375/10 (INFR(2009)0451)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-375/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-375/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0375",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1240,7 +1278,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-11-20",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1286,12 +1324,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1302,7 +1340,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-02-16",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1359,7 +1397,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-428/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0428",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -1386,22 +1424,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-428/10 (INFR(2009)0456)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-428/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-428/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0428",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1412,7 +1450,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "HR",
@@ -1459,12 +1497,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1475,7 +1513,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-03-18",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "HU",
@@ -1558,12 +1596,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1574,7 +1612,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1584,12 +1622,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1600,7 +1638,7 @@
    "stage_label_ro": "Aviz motivat",
    "stage_date": "2025-12-11",
    "stage_kind": "non_conformity",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "IT",
@@ -1694,22 +1732,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2025)4004, 07.05.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_982",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2025)4004, 11.12.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_2745",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1720,7 +1758,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "LT",
@@ -1791,12 +1829,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1807,7 +1845,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-11-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "LU",
@@ -1877,7 +1915,7 @@
          {
           "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-390/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0390",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -1904,22 +1942,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-390/10 (INFR(2009)0469)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-390/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-390/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CJ0390",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1930,7 +1968,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-01-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -1976,12 +2014,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -1992,7 +2030,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-03-18",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2038,12 +2076,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2054,7 +2092,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-09-30",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2122,12 +2160,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2138,7 +2176,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "PL",
@@ -2161,12 +2199,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2177,7 +2215,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-06-24",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "PT",
@@ -2259,12 +2297,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2275,7 +2313,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "RO",
@@ -2377,12 +2415,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2393,7 +2431,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2011-03-14",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [],
    "measures_after_directive": 0,
    "measures_undated": 0,
@@ -2450,7 +2488,7 @@
          {
           "label": "EUR-Lex, decizia Curții de Justiție în cauza C-374/10",
           "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0374",
-          "retrieved": "2026-12-07"
+          "retrieved": "2026-12-08"
          }
         ]
        },
@@ -2477,22 +2515,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Curtea de Justiție, cauza C-374/10 (INFR(2009)0481)",
      "url": "https://curia.europa.eu/juris/liste.jsf?num=C-374/10",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, decizia Curții de Justiție în cauza C-374/10",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62010CB0374",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2503,7 +2541,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2009-11-20",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "SI",
@@ -2574,12 +2612,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2590,7 +2628,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2010-03-18",
    "stage_kind": "non_communication",
-   "days_from_deadline": 6335,
+   "days_from_deadline": 6336,
    "measures": [
     {
      "country": "SK",
@@ -2697,12 +2735,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32007L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32007L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32007L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }

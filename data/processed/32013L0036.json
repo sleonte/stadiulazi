@@ -8,6 +8,8 @@
   "signed": null,
   "published_oj": null,
   "in_force": "2013-07-17",
+  "valid_until": null,
+  "in_force_flag": true,
   "title_in_english": false,
   "short_name_derived": true,
   "summary": {
@@ -53,12 +55,12 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      },
      {
       "label": "EUR-Lex, textul directivei 32013L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -75,7 +77,7 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    },
@@ -86,7 +88,7 @@
      {
       "label": "EUR-Lex, informații despre document 32013L0036",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0036",
-      "retrieved": "2026-12-07"
+      "retrieved": "2026-12-08"
      }
     ]
    }
@@ -95,16 +97,16 @@
    {
     "label": "EUR-Lex, textul directivei 32013L0036",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013L0036",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    },
    {
     "label": "EUR-Lex, informații despre document 32013L0036",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013L0036",
-    "retrieved": "2026-12-07"
+    "retrieved": "2026-12-08"
    }
   ]
  },
- "retrieved": "2026-12-07",
+ "retrieved": "2026-12-08",
  "statuses": [
   {
    "country": "AT",
@@ -113,7 +115,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "AT",
@@ -184,12 +186,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -200,7 +202,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2018-06-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "BE",
@@ -414,17 +416,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0020, 28.04.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_1452",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -435,7 +437,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "BG",
@@ -626,12 +628,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -642,7 +644,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "CY",
@@ -880,17 +882,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0043, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -901,7 +903,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "CZ",
@@ -937,6 +939,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2002-04-12",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72013L0036CZE_26626",
+     "title": "Zákon č. 150/2002 Sb., soudní řád správní",
+     "act_type": "Zákon",
+     "local_id": "150/2002",
+     "notified": "2004-04-07",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2002-04-17",
      "journal_pages": null
     },
     {
@@ -1165,6 +1179,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2006-03-08",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72013L0036CZE_129582",
+     "title": "Zákon č. 413/2005 Sb., o změně zákonů v souvislosti s přijetím zákona o ochraně utajovaných informací a o bezpečnostní způsobilosti",
+     "act_type": "Zákon",
+     "local_id": "413/2005",
+     "notified": "2006-03-17",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2005-10-18",
      "journal_pages": null
     },
     {
@@ -1553,6 +1579,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72013L0036CZE_202882",
+     "title": "Zákon č. 89/2012 Sb., občanský zákoník",
+     "act_type": "Zákon",
+     "local_id": "89/2012",
+     "notified": "2013-04-05",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2012-03-22",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72013L0036CZE_203981",
      "title": "Zákon č. 470/2011 Sb., kterým se mění zákon č. 187/2006 Sb., o nemocenském pojištění, ve znění pozdějších předpisů, a některé další zákony",
      "act_type": "Zákon",
@@ -1609,6 +1647,18 @@
      "journal": "Sbirka Zakonu CR",
      "journal_number": null,
      "journal_date": "2013-08-19",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
+     "celex": "72013L0036CZE_211450",
+     "title": "Zákon č. 303/2013 Sb., kterým se mění některé zákony v souvislosti s přijetím rekodifikace soukromého práva",
+     "act_type": "Zákon",
+     "local_id": "303/2013",
+     "notified": "2013-12-13",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2013-09-30",
      "journal_pages": null
     },
     {
@@ -1925,6 +1975,18 @@
     },
     {
      "country": "CZ",
+     "celex": "72013L0036CZE_272327",
+     "title": "Zákon č. 110/2019 Sb., o zpracování osobních údajů",
+     "act_type": "Zákon",
+     "local_id": "110/2019",
+     "notified": "2019-04-30",
+     "journal": "Sbirka Zakonu CR",
+     "journal_number": null,
+     "journal_date": "2019-04-24",
+     "journal_pages": null
+    },
+    {
+     "country": "CZ",
      "celex": "72013L0036CZE_282681",
      "title": "Zákon č. 119/2020 Sb., kterým se mění některé zákony v oblasti regulace podnikání na finančním trhu",
      "act_type": "Zákon",
@@ -2224,7 +2286,7 @@
      "journal_pages": null
     }
    ],
-   "measures_after_directive": 49,
+   "measures_after_directive": 51,
    "measures_undated": 0,
    "cases": [
     {
@@ -2268,12 +2330,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2284,7 +2346,7 @@
    "stage_label_ro": "Fără procedură CE deschisă",
    "stage_date": null,
    "stage_kind": null,
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "DE",
@@ -2379,12 +2441,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2395,7 +2457,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2017-02-15",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "DK",
@@ -2634,12 +2696,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2650,7 +2712,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "EE",
@@ -2757,12 +2819,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2773,7 +2835,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "EL",
@@ -2892,12 +2954,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -2908,7 +2970,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2026-06-04",
    "stage_kind": "other_law",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "ES",
@@ -3167,37 +3229,37 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0089, 25.01.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_18_349",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0089, 19.07.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_18_4488",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0089, 08.11.2018",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_18_6260",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2025)2121, 17.07.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_1628",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2025)2121, 04.06.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_26_1084",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3208,7 +3270,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "FI",
@@ -3387,12 +3449,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3403,7 +3465,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "FR",
@@ -3570,12 +3632,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -3586,7 +3648,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2018-06-07",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "HR",
@@ -4497,12 +4559,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4513,7 +4575,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "HU",
@@ -4764,12 +4826,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4780,7 +4842,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "IE",
@@ -4863,12 +4925,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4879,7 +4941,7 @@
    "stage_label_ro": "Punere în întârziere",
    "stage_date": "2025-11-21",
    "stage_kind": "other_law",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "IT",
@@ -4973,22 +5035,22 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0142, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2025)2152, 21.11.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_2481",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -4999,7 +5061,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-07-22",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "LT",
@@ -5765,17 +5827,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0147, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5786,7 +5848,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-05-26",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "LU",
@@ -5893,12 +5955,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -5909,7 +5971,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2017-02-15",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "LV",
@@ -6027,17 +6089,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0159, 28.04.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_1452",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6048,7 +6110,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "MT",
@@ -6359,12 +6421,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6375,7 +6437,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2017-10-04",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "NL",
@@ -6613,17 +6675,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0170, 28.04.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_1452",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -6634,7 +6696,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2018-07-19",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "PL",
@@ -7076,17 +7138,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0179, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -7097,7 +7159,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-05-26",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "PT",
@@ -7383,17 +7445,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0187, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -7404,7 +7466,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2015-12-10",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "RO",
@@ -7734,12 +7796,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -7750,7 +7812,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-04-28",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "SE",
@@ -8241,12 +8303,12 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8257,7 +8319,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2017-04-27",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "SI",
@@ -8447,17 +8509,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0213, 16.10.2014",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_14_589",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8468,7 +8530,7 @@
    "stage_label_ro": "Clasarea cauzei",
    "stage_date": "2016-12-08",
    "stage_kind": "non_communication",
-   "days_from_deadline": 4724,
+   "days_from_deadline": 4725,
    "measures": [
     {
      "country": "SK",
@@ -8814,17 +8876,17 @@
     {
      "label": "EUR-Lex, măsuri naționale de transpunere (32013L0036)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/NIM/?uri=CELEX:32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013L0036)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0036",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Comunicat CE, INFR(2014)0215, 28.04.2016",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_16_1452",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }
@@ -8844,17 +8906,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32025R0791",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025R0791",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32025R0791 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025R0791",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32025R0791",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025R0791",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8872,17 +8934,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32025R1275",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025R1275",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32025R1275 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32025R1275",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32025R1275",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025R1275",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8900,17 +8962,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32024R0857",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R0857",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32024R0857 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R0857",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32024R0857",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R0857",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8928,17 +8990,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32024R0856",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R0856",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32024R0856 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R0856",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32024R0856",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024R0856",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8956,17 +9018,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32022R2403",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R2403",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32022R2403 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022R2403",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32022R2403",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022R2403",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -8984,17 +9046,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32022R2580",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R2580",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32022R2580 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022R2580",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32022R2580",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022R2580",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9012,17 +9074,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32022R2579",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R2579",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32022R2579 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022R2579",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32022R2579",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022R2579",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9040,17 +9102,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32022R0192",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R0192",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32022R0192 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32022R0192",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32022R0192",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022R0192",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9068,17 +9130,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32021R0923",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32021R0923",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32021R0923 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32021R0923",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32021R0923",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021R0923",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9096,17 +9158,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32021R0539",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32021R0539",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32021R0539 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32021R0539",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32021R0539",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021R0539",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9124,17 +9186,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32017R0180",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R0180",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32017R0180 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R0180",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32017R0180",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32017R0180",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9152,17 +9214,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32016R1608",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R1608",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32016R1608 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32016R1608",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32016R1608",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R1608",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9180,17 +9242,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32016R0861",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0861",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32016R0861 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32016R0861",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32016R0861",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0861",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9208,17 +9270,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32016R0098",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0098",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32016R0098 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32016R0098",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32016R0098",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0098",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9236,17 +9298,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R1222",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R1222",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R1222 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R1222",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R1222",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R1222",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9264,17 +9326,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R1152",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R1152",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R1152 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R1152",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R1152",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R1152",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9292,17 +9354,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R1151",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R1151",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R1151 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R1151",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R1151",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R1151",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9320,17 +9382,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R0530",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R0530",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R0530 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R0530",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R0530",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R0530",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9348,17 +9410,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R0527",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R0527",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R0527 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R0527",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R0527",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R0527",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9376,17 +9438,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R0524",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R0524",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R0524 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R0524",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R0524",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R0524",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   },
@@ -9404,17 +9466,17 @@
     {
      "label": "EUR-Lex, textul regulamentului delegat 32014R0604",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R0604",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "EUR-Lex, informații despre document 32014R0604 (temeiul juridic)",
      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32014R0604",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     },
     {
      "label": "Registrul Comisiei Europene, procedurile cu temei juridic 32014R0604",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014R0604",
-     "retrieved": "2026-12-07"
+     "retrieved": "2026-12-08"
     }
    ]
   }
