@@ -161,6 +161,8 @@ def test_no_editions_still_writes_both_archives(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "SITE", tmp_path / "site")
     gallery = build.write_dated_infographics(build._env(), [], [], date(2025, 3, 1))
     assert (tmp_path / "site/infografice/pachet/index.html").is_file() and (tmp_path / "site/infografice/anul/index.html").is_file()
+    for kind in ("pachet", "anul"):  # arhivele țin de Infografice, dar nu sunt pagina Infografice
+        assert '<a href="../../infografice/" aria-current="true">Infografice</a>' in (tmp_path / f"site/infografice/{kind}/index.html").read_text()
     assert [s["slug"] for s in gallery] == ["anul/2025"]
 
 

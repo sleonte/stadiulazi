@@ -1,7 +1,7 @@
 // Prima pagină: filele „Decizii recente” / „Termene apropiate”. Fără script, ambele liste sunt pe pagină, una sub
 // alta, iar legăturile #decizii și #h-next duc la ele. Cu script, o filă se alege din clic, din săgețile stânga/dreapta,
-// Home și End, din adresă (#decizii, #h-next) și din legăturile antetului către ele. Un salt la o filă aduce în
-// vedere titlul „Actualizări” și filele (nu numai lista) și, din antet, mută focusul pe fila aleasă.
+// Home și End, din adresă (#decizii, #h-next) și din legăturile paginii către ele, dacă are. Un salt la o filă aduce în
+// vedere titlul „Actualizări” și filele (nu numai lista) și, dintr-o legătură, mută focusul pe fila aleasă.
 // Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
 // Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
 // atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
@@ -55,7 +55,7 @@
     for (var i = 0; i < panels.length; i++) if ("#" + panels[i].id === hash) return i;
     return -1;
   }
-  // `push`: o legătură din antet lasă o intrare în istoric (Înapoi revine unde era cititorul); filele și tastele
+  // `push`: o legătură din pagină lasă o intrare în istoric (Înapoi revine unde era cititorul); filele și tastele
   // doar înlocuiesc adresa.
   function activate(i, push) {
     select(i);
@@ -76,7 +76,7 @@
   // Înapoi/Înainte: fila urmează adresa, ca la încărcare (fără fragmentul unei file, „Decizii recente”); poziția o
   // reface browserul, fără un salt în plus.
   window.addEventListener("popstate", function () { var i = indexFor(location.hash); select(i === -1 ? 0 : i); });
-  // Legăturile către file (din antet): fila se alege aici, adresa se schimbă fără salt, iar focusul trece pe filă.
+  // Legăturile din pagină către file: fila se alege aici, adresa se schimbă fără salt, iar focusul trece pe filă.
   Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
     var i = indexFor(a.getAttribute("href"));
     if (i === -1) return;
