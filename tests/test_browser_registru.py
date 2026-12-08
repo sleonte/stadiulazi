@@ -131,3 +131,27 @@ def test_chosen_stage_with_zero_stays_enabled(page):
     page.goto("/registru/?ro=referred&direct=1")
     assert page.locator("[data-count]").inner_text() == "0"
     assert option(page, "referred") == ("Sesizarea Curții de Justiție (0)", False)
+
+
+def test_shared_address_with_a_stage_absent_from_this_edition_shows_zero(page):
+    page.goto("/registru/?ro=fines")  # dezactivată din șablon
+    assert page.input_value('select[name="ro"]') == "fines"
+    assert page.locator("[data-count]").inner_text() == "0"
+    assert option(page, "fines")[0].endswith(" (0)") and not option(page, "fines")[1]
+
+
+def test_default_stage_disabled_meanwhile_is_restored(page):
+    page.goto("/registru/")
+    page.evaluate("history.pushState(null, '', '?ro=not_due&q=pasagerilor')")
+    page.evaluate("dispatchEvent(new PopStateEvent('popstate'))")
+    assert option(page, "open") == ("Orice procedură deschisă (0)", True)
+    page.go_back()
+    page.wait_for_function("document.querySelector('[data-count]').textContent === '5'")
+    assert page.input_value('select[name="ro"]') == "open"
+    assert option(page, "open") == ("Orice procedură deschisă (5)", False)
+    page.goto("/registru/?ro=referred&direct=1&q=pasagerilor")
+    page.click("[data-all]")
+    assert page.input_value('select[name="ro"]') == "toate" and page.locator("[data-count]").inner_text() == "1"
+    page.click("[data-clear]")
+    page.wait_for_function("document.querySelector('[data-count]').textContent === '6'")
+    assert option(page, "open") == ("Orice procedură deschisă (5)", False)
