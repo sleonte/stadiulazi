@@ -19,17 +19,30 @@
     return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
-  function matches(li, v) {
-    var d = li.dataset;
-    if (v.q) {
-      var words = fold(v.q).split(/\s+/).filter(Boolean);
-      for (var i = 0; i < words.length; i++) if (d.q.indexOf(words[i]) < 0) return false;
-    }
-    if (v.stadiu === "open" ? !OPEN[d.stage] : v.stadiu && d.stage !== v.stadiu) return false;
-    if (v.tip && d.kind !== v.tip) return false;
-    if (v.an && d.year !== v.an) return false;
-    if (v.dg && d.dg !== v.dg) return false;
-    return true;
+  // Filtrele pe care procedura nu le trece; `words` sunt cuvintele căutate, normalizate o singură dată.
+  function misses(d, v, words) {
+    var out = [];
+    if (!words.every(function (w) { return d.q.indexOf(w) >= 0; })) out.push("q");
+    if (v.stadiu === "open" ? !OPEN[d.stage] : v.stadiu && d.stage !== v.stadiu) out.push("stadiu");
+    if (v.tip && d.kind !== v.tip) out.push("tip");
+    if (v.an && d.year !== v.an) out.push("an");
+    if (v.dg && d.dg !== v.dg) out.push("dg");
+    return out;
+  }
+
+  // Numerele din opțiunile „Stadiu”, „Tip de procedură” și „Departamentul Comisiei” urmează celelalte filtre active:
+  // fiecare spune câte proceduri ar rămâne alegând acea opțiune. O opțiune cu zero se dezactivează, afară de cea
+  // aleasă (rămâne de citit în listă, cu zero rezultate).
+  var counted = { stadiu: "stage", tip: "kind", dg: "dg" };
+  function updateCounts(counts) {
+    Object.keys(counted).forEach(function (f) {
+      Array.prototype.forEach.call(form.elements[f].options, function (opt) {
+        if (!opt.value) return;
+        var n = counts[f][opt.value] || 0;
+        opt.textContent = opt.textContent.replace(/ \(\d+\)$/, "") + " (" + n + ")";
+        opt.disabled = n === 0 && !opt.selected;
+      });
+    });
   }
 
   function values() {
@@ -44,17 +57,26 @@
     Object.keys(labels).forEach(function (f) {
       if (!v[f]) return;
       var el = form.elements[f];
-      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text);
+      // Fără numărul din opțiune: numărul curent se citește o singură dată, în rezumatul de deasupra.
+      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
     });
     return parts.join(" · ");
   }
 
   function apply(updateUrl) {
     var v = values(), shown = 0, filtered = fields.some(function (f) { return v[f]; });
+    var words = fold(v.q).split(/\s+/).filter(Boolean), counts = { stadiu: {}, tip: {}, dg: {} };
     groups.forEach(function (sec) {
       var n = 0;
       sec.querySelectorAll("li[data-q]").forEach(function (li) {
-        var ok = matches(li, v);
+        var d = li.dataset, miss = misses(d, v, words), ok = !miss.length;
+        // Un rând intră în numerele unui filtru când trece toate celelalte filtre.
+        Object.keys(counted).forEach(function (f) {
+          if (miss.length > 1 || (miss.length && miss[0] !== f)) return;
+          var key = d[counted[f]], c = counts[f];
+          c[key] = (c[key] || 0) + 1;
+          if (f === "stadiu" && OPEN[key]) c.open = (c.open || 0) + 1;
+        });
         li.hidden = !ok;
         if (ok) n++;
       });
@@ -65,6 +87,7 @@
       shown += n;
     });
     count.textContent = shown;
+    updateCounts(counts);
     var text = describe(v);
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
@@ -83,14 +106,15 @@
     setTimeout(function () { apply(true); form.elements.q.focus(); }, 0);
   }
 
-  // Refă din adresă o vedere distribuită; o valoare necunoscută se ignoră.
+  // Refă din adresă o vedere distribuită; o valoare necunoscută se ignoră. O opțiune dezactivată (zero proceduri sub
+  // filtrele de dinainte) este cunoscută: adresa o păstrează, iar numerele se refac după ea.
   function restore() {
     var params = new URLSearchParams(location.search);
     fields.forEach(function (f) {
       var el = form.elements[f], val = params.get(f);
       if (!val) { el.value = ""; return; }
       if (el.tagName === "SELECT") {
-        var known = Array.prototype.some.call(el.options, function (o) { return o.value === val && !o.disabled; });
+        var known = Array.prototype.some.call(el.options, function (o) { return o.value === val; });
         if (!known) { el.value = ""; return; }  // o valoare necunoscută nu lasă în urmă ce rămăsese în formular
       }
       el.value = val;

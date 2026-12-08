@@ -32,13 +32,13 @@
     return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
-  function matches(li, v) {
-    var d = li.dataset;
-    if (v.q) {
-      var words = fold(v.q).split(/\s+/).filter(Boolean);
-      for (var i = 0; i < words.length; i++) if (d.q.indexOf(words[i]) < 0) return false;
-    }
-    if (v.ro === "open" ? !OPEN[d.ro] : v.ro && v.ro !== ALL && d.ro !== v.ro) return false;
+  function matchesRo(d, ro) {
+    return ro === "open" ? !!OPEN[d.ro] : !ro || ro === ALL || d.ro === ro;
+  }
+
+  // Toate filtrele în afară de „Stadiul României”; `words` sunt cuvintele căutate, normalizate o singură dată.
+  function matchesRest(d, v, words) {
+    for (var i = 0; i < words.length; i++) if (d.q.indexOf(words[i]) < 0) return false;
     if (v.termen === "past" || v.termen === "future" || v.termen === "none") {
       if (d.due !== v.termen) return false;
     } else if (v.termen && d.year !== v.termen) return false;
@@ -51,17 +51,8 @@
   // Numerele din opțiunile „Stadiul României” urmează celelalte filtre active (căutarea, Termen, Domeniu, Față de
   // cele mai multe state, „Te privesc direct”): fiecare spune câte directive ar rămâne alegând acel stadiu. Opțiunea
   // cu zero se dezactivează, ca în șablon, afară de cea aleasă (rămâne de citit în listă, cu zero rezultate).
-  var roSelect = form.elements.ro;
-  function updateRoCounts(v) {
-    var byStage = {}, open = 0, rest = {};
-    Object.keys(v).forEach(function (k) { rest[k] = v[k]; });
-    rest.ro = ALL;
-    rows.forEach(function (li) {
-      if (!matches(li, rest)) return;
-      byStage[li.dataset.ro] = (byStage[li.dataset.ro] || 0) + 1;
-      if (OPEN[li.dataset.ro]) open++;
-    });
-    Array.prototype.forEach.call(roSelect.options, function (opt) {
+  function updateRoCounts(byStage, open) {
+    Array.prototype.forEach.call(form.elements.ro.options, function (opt) {
       if (opt.value === ALL) return;
       var n = opt.value === "open" ? open : byStage[opt.value] || 0;
       opt.textContent = opt.textContent.replace(/ \(\d+\)$/, "") + " (" + n + ")";
@@ -91,14 +82,19 @@
   }
 
   function apply(updateUrl) {
-    var v = values(), shown = 0;
+    var v = values(), shown = 0, byStage = {}, open = 0;
+    var words = fold(v.q).split(/\s+/).filter(Boolean);
     rows.forEach(function (li) {
-      var ok = matches(li, v);
+      var d = li.dataset, rest = matchesRest(d, v, words), ok = rest && matchesRo(d, v.ro);
+      if (rest) {
+        byStage[d.ro] = (byStage[d.ro] || 0) + 1;
+        if (OPEN[d.ro]) open++;
+      }
       li.hidden = !ok;
       if (ok) shown++;
     });
     count.textContent = shown;
-    updateRoCounts(v);
+    updateRoCounts(byStage, open);
     var text = describe(v);
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
