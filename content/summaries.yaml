@@ -4916,6 +4916,18 @@
   sources:
   - label: EUR-Lex, textul Directivei 2026/2055
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2055
+- celex: 32026L2154
+  basis: text
+  text: Actualizează regulile europene privind transportul interior de mărfuri periculoase pe cale rutieră, feroviară și pe
+    căile navigabile interioare cu ultimele versiuni modificate ale acordurilor internaționale din domeniu. Aceste versiuni
+    actualizate ale acordurilor se vor aplica de la 1 ianuarie 2027, cu o perioadă de tranziție până la 30 iunie 2027.
+  checked: '2026-12-08'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2026/2154
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2154
 - celex: 32026L2250
   basis: text
   text: Introduce cerințe pentru producția de cartofi de sămânță prebază din semințe adevărate de cartof, la soiurile cu înmulțire
@@ -5014,3 +5026,16 @@
   sources:
   - label: EUR-Lex, textul Directivei 2026/2649
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2649
+- celex: 32026L2671
+  basis: text
+  text: Actualizează regulile de examinare pe care statele le vor aplica de la 1 iulie 2027 pentru anumite soiuri de plante
+    agricole și de legume incluse în cataloagele naționale, de exemplu cânepă, floarea-soarelui sau tomate. Noile reguli nu
+    se vor aplica examinărilor oficiale ale soiurilor începute înainte de 1 iulie 2027 și nefinalizate până la acea dată,
+    care vor continua după regulile anterioare.
+  checked: '2026-12-08'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Directivei 2026/2671
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2671

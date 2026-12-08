@@ -323,6 +323,23 @@
   sources:
   - label: EUR-Lex, sinteza oficială a Regulamentului (UE) nr. 492/2011
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011R0492
+- celex: 32011R1173
+  basis: sinteza
+  text: Stabilește un sistem gradual de sancțiuni pentru țările din zona euro care nu respectă Pactul de stabilitate și de
+    creștere sau își manipulează statisticile economice. Țările din zona euro care nu acționează eficient pentru a corecta
+    un deficit excesiv pot fi amendate cu 0,2% din produsul intern brut (PIB) al anului precedent. Consiliul, la recomandarea
+    Comisiei Europene, poate amenda o țară din zona euro cu până la 0,2% din PIB dacă își prezintă eronat datele privind deficitul
+    și datoria cu intenție sau din neglijență gravă. Sancțiunea propusă de Comisie pentru nerespectarea regulilor bugetare
+    se adoptă, cu excepția cazului în care o majoritate calificată a țărilor din zona euro o respinge. Comisia poate recomanda
+    Consiliului reducerea sau anularea unei astfel de sancțiuni în circumstanțe economice excepționale sau în urma cererii
+    motivate a țării în cauză.
+  checked: '2026-12-08'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Regulamentului (UE) nr. 1173/2011
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32011R1173
 - celex: 32011R1178
   basis: sinteza
   text: Stabilește normele detaliate ale UE pentru personalul navigant din aviația civilă, adică piloții și membrii
@@ -426,6 +443,24 @@
   sources:
   - label: EUR-Lex, textul Regulamentului delegat (UE) nr. 305/2013
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013R0305
+- celex: 32013R0473
+  basis: text
+  text: Obligă statele membre din zona euro să prezinte anual Comisiei Europene și Eurogrupului, până la 15 octombrie, un
+    proiect de plan bugetar pentru anul următor, care este făcut public imediat după transmitere. Comisia emite un aviz până
+    la 30 noiembrie și, în cazuri excepționale de abateri deosebit de grave de la obligațiile bugetare ale Pactului de stabilitate
+    și de creștere, cere statului, după consultare, un proiect revizuit. Aceste state trebuie să își bazeze planurile bugetare
+    pe termen mediu și proiectele de buget pe previziuni macroeconomice independente și să instituie organisme independente
+    care supraveghează respectarea normelor bugetare numerice. Când Consiliul decide că un stat membru are un deficit excesiv,
+    acesta raportează periodic execuția bugetară, la cererea Comisiei, până la încheierea procedurii. Regulile privind proiectele
+    de planuri bugetare, raportarea emisiunilor de datorie publică și corectarea deficitelor excesive nu se aplică statelor
+    membre aflate sub un program de ajustare macroeconomică.
+  checked: '2026-12-08'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+  sources:
+  - label: EUR-Lex, textul Regulamentului (UE) nr. 473/2013
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013R0473
 - celex: 32013R0575
   basis: sinteza
   text: Stabilește un set unic de reguli prudențiale pe care trebuie să le respecte băncile din UE, pentru ca acestea
