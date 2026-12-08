@@ -85,26 +85,16 @@
     <a href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>
   </div>
   {% endif %}
-  {% if is_home %}
-  <nav class="primary-nav" aria-label="Navigare principală">
-    <div class="nav-links">
-      <a href="{{ root }}index.html" aria-current="page">Acasă</a>
-      <a href="#decizii">Decizii</a>
-      <a href="#h-next">Termene</a>
-      <a href="#h-eu">România în UE</a>
-    </div>
-    <a class="nav-register" href="{{ root }}registru/">Registrul directivelor</a>
-  </nav>
-  {% else %}
+  {# Același meniu pe toate paginile (D-020, varianta A); pe Acasă, „România în UE” sare în pagina deschisă. #}
   {% set resources = [("sanctiuni", "Sancțiuni"), ("infografice", "Infografice"), ("presa", "Pentru presă"), ("metodologie", "Metodologie")] %}
   {% set in_resources = (active | default("")) in resources | map("first") | list or (section | default("")) in resources | map("first") | list %}
   <nav class="primary-nav" aria-label="Navigare principală">
     <div class="nav-links">
-      <a href="{{ root }}index.html">Acasă</a>
+      <a href="{{ root }}index.html"{{ current("home") }}>Acasă</a>
       <a href="{{ root }}registru/"{{ current("registru") }}>Registru</a>
       {% if state_page %}<a href="{{ root }}proceduri/"{{ current("proceduri") }}>Proceduri</a>{% endif %}
       <a href="{{ root }}regulamente/"{{ current("regulamente") }}>Regulamente</a>
-      <a href="{{ root }}index.html#h-eu">România în UE</a>
+      <a href="{% if not is_home %}{{ root }}index.html{% endif %}#h-eu">România în UE</a>
       <details class="resources"{% if in_resources %} data-active="true"{% endif %}>
         <summary>Resurse{% if in_resources %}<span class="sr-only"> · secțiunea curentă</span>{% endif %}</summary>
         <ul>
@@ -113,7 +103,6 @@
       </details>
     </div>
   </nav>
-  {% endif %}
 </header>
 <main id="main" tabindex="-1" class="wrap {% block wrap_class %}{% endblock %}">
 {% block content %}{% endblock %}

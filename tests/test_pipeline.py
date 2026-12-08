@@ -5263,3 +5263,36 @@ def test_package_context_boxes_format_and_overflow():
     assert ed["h"] == 1620 and len(ed["shown"]) == build.PACKAGE_ROWS - 1 and ed["more"] == 21 - len(ed["shown"])
     assert "Z" in [r["case"] for r in ed["shown"]] and ed["when"] == "8–14 iulie 2026" and ed["multi_day"]
     assert build.package_context(many[:11], day)["h"] == 1620 and build.package_context(many[:10], day)["h"] == 1350
+
+
+def test_every_page_has_the_same_main_menu(raw, statuses, tmp_path, monkeypatch):
+    """D-020 A: Acasă are meniul celorlalte pagini, cu aceleași intrări în aceeași ordine; „România în UE” e acolo o
+    ancoră locală, iar „Acasă” singura intrare curentă. „Proceduri” lipsește peste tot când pagina nu e construită."""
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    report, case = _sanctions_report(raw, statuses)
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    site = build.build_site([report], glossary, {}, _sanctions(case))
+
+    def menu(html: str) -> list[tuple[str, str, str]]:
+        navs = re.findall(r'<nav class="primary-nav" aria-label="Navigare principală">(.*?)</nav>', html, re.S)
+        assert len(navs) == 1
+        # „Resurse” e un <details> nativ, cu declanșatorul lui și cele patru legături în listă.
+        assert len(re.findall(r"<details\b[^>]*>\s*<summary>Resurse.*?</summary>\s*<ul>(?:\s*<li><a [^>]*>[^<]*</a></li>){4}\s*</ul>", navs[0])) == 1
+        return re.findall(r'<a href="([^"]*)"(?: aria-current="(\w+)")?>([^<]*)</a>', navs[0])
+
+    labels = ["Acasă", "Registru", "Regulamente", "România în UE", "Sancțiuni", "Infografice", "Pentru presă", "Metodologie"]
+    home = menu((site / "index.html").read_text())
+    assert [label for _, _, label in home] == labels
+    assert [(label, cur) for _, cur, label in home if cur] == [("Acasă", "page")]
+    assert next(href for href, _, label in home if label == "România în UE") == "#h-eu"
+    directive = f"directiva/{report.directive.celex}"
+    for page, root, current in (("registru", "../", [("Registru", "page")]), (directive, "../../", [("Registru", "true")]),
+                                ("presa", "../", [("Pentru presă", "page")]), ("confidentialitate", "../", [])):
+        got = menu((site / page / "index.html").read_text())
+        assert [label for _, _, label in got] == labels, page
+        assert [(label, cur) for _, cur, label in got if cur] == current, page
+        assert next(href for href, _, label in got if label == "România în UE") == f"{root}index.html#h-eu", page
+    env = build._env()
+    env.globals["state_page"] = True
+    assert [label for _, _, label in menu(build.render_home(env, [report], {}))] == labels[:2] + ["Proceduri"] + labels[2:]

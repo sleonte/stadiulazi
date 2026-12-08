@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {# D-016: toate edițiile pachetului lunar (kind "pachet") sau toți anii (kind "an"), cele mai noi primele. #}
-{% set active = "infografice" %}
 {% set section = "infografice" %}
 {% set pk = kind == "pachet" %}
 {% set og = {"path": "infografice/" ~ ("pachet/" if pk else "anul/"), "title": "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine", "description": "Toate edițiile infograficului." } %}
