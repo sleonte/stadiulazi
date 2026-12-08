@@ -48,6 +48,27 @@
     return true;
   }
 
+  // Numerele din opțiunile „Stadiul României” urmează celelalte filtre active (căutarea, Termen, Domeniu, Față de
+  // cele mai multe state, „Te privesc direct”): fiecare spune câte directive ar rămâne alegând acel stadiu. Opțiunea
+  // cu zero se dezactivează, ca în șablon, afară de cea aleasă (rămâne de citit în listă, cu zero rezultate).
+  var roSelect = form.elements.ro;
+  function updateRoCounts(v) {
+    var byStage = {}, open = 0, rest = {};
+    Object.keys(v).forEach(function (k) { rest[k] = v[k]; });
+    rest.ro = ALL;
+    rows.forEach(function (li) {
+      if (!matches(li, rest)) return;
+      byStage[li.dataset.ro] = (byStage[li.dataset.ro] || 0) + 1;
+      if (OPEN[li.dataset.ro]) open++;
+    });
+    Array.prototype.forEach.call(roSelect.options, function (opt) {
+      if (opt.value === ALL) return;
+      var n = opt.value === "open" ? open : byStage[opt.value] || 0;
+      opt.textContent = opt.textContent.replace(/ \(\d+\)$/, "") + " (" + n + ")";
+      opt.disabled = n === 0 && !opt.selected;
+    });
+  }
+
   function values() {
     var v = {};
     fields.forEach(function (f) { v[f] = form.elements[f].value.trim(); });
@@ -77,6 +98,7 @@
       if (ok) shown++;
     });
     count.textContent = shown;
+    updateRoCounts(v);
     var text = describe(v);
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
