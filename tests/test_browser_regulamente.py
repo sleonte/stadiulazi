@@ -178,6 +178,25 @@ def test_direct_filter_keeps_only_the_acts_that_concern_you(page):
     assert "direct=1" not in page.url
 
 
+def test_collection_counts_follow_the_search_and_the_direct_filter(page):
+    def texts():
+        return page.evaluate("Array.from(document.querySelector('select[name=colectie]').options, o => o.textContent)")
+    page.goto("/regulamente/")
+    assert texts() == ["Toate colecțiile", "Cu proceduri deschise (2)", "Cu măsuri notificate (2)",
+                       "Cu termene în EUR-Lex (3)"]
+    page.check('input[name="direct"]')
+    assert texts() == ["Toate colecțiile", "Cu proceduri deschise (0)", "Cu măsuri notificate (1)",
+                       "Cu termene în EUR-Lex (1)"]
+    page.uncheck('input[name="direct"]')
+    # Cu o colecție aleasă, celelalte își păstrează numărul de rânduri potrivite (rândurile ascunse se numără).
+    page.select_option('select[name="colectie"]', "proceduri")
+    page.fill('input[name="q"]', "criptoactive")
+    page.wait_for_function("document.querySelector('[data-count]').textContent === '1'")
+    assert texts() == ["Toate colecțiile", "Cu proceduri deschise (1)", "Cu măsuri notificate (1)",
+                       "Cu termene în EUR-Lex (0)"]
+    assert page.locator("[data-active]").inner_text().endswith("Colecția: Cu proceduri deschise")
+
+
 def test_direct_filter_empty_state_offers_to_remove_it(page):
     page.goto("/regulamente/?direct=1&q=criptoactive")
     assert page.locator(".ledger-row:visible").count() == 0

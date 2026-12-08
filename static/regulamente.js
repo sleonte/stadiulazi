@@ -40,13 +40,15 @@
   function apply(updateUrl) {
     var v = values();
     var words = fold(v.q).split(/\s+/).filter(Boolean);
-    var seen = {};
+    var seen = {}, hits = {};
     groups.forEach(function (g) {
       var inGroup = !v.colectie || g.dataset.group === v.colectie;
       var shown = 0;
       g.querySelectorAll(".ledger-row[data-q]").forEach(function (li) {
-        var ok = inGroup && (!v.direct || li.dataset.direct === "da") &&
+        var hit = (!v.direct || li.dataset.direct === "da") &&
           words.every(function (w) { return li.dataset.q.indexOf(w) >= 0; });
+        if (hit) hits[g.dataset.group] = (hits[g.dataset.group] || 0) + 1;
+        var ok = inGroup && hit;
         li.hidden = !ok;
         if (ok) { shown++; seen[li.dataset.celex] = true; }
       });
@@ -57,6 +59,11 @@
       // La o căutare sau un filtru, titlul colecției spune câte dintre ale ei se văd, nu doar totalul colecției.
       var gn = g.querySelector(".reg-group-n");
       if (gn) gn.textContent = narrowed ? "(" + shown + " din " + gn.getAttribute("data-total") + ")" : "(" + gn.getAttribute("data-total") + ")";
+    });
+    // Numerele din opțiunile „Colecția” urmează căutarea și filtrul „Te privesc direct”: fiecare spune câte rânduri
+    // ar rămâne alegând acea colecție, nu totalul ei din ediție.
+    Array.prototype.forEach.call(form.elements.colectie.options, function (opt) {
+      if (opt.value) opt.textContent = opt.textContent.replace(/ \(\d+\)$/, "") + " (" + (hits[opt.value] || 0) + ")";
     });
     var n = Object.keys(seen).length;
     count.textContent = n;
