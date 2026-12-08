@@ -952,6 +952,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32011R1173
+  te_priveste: false
+  motiv: Regulamentul stabilește sancțiuni între instituțiile UE și guvernele din zona euro pentru nerespectarea regulilor
+    bugetare sau manipularea datelor privind deficitul și datoria, fără a crea drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-08'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32011R1178
   te_priveste: false
   motiv: Stabilește cerințe tehnice și proceduri administrative pentru licențierea piloților, a echipajelor de cabină și a
@@ -1130,6 +1139,15 @@
     trebuie să fii informat dinainte, fără să ceri, despre măsurile de protecție și despre ce ai de făcut.'
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32013R0473
+  te_priveste: false
+  motiv: Regulamentul stabilește reguli de monitorizare și coordonare a bugetelor naționale și a deficitelor excesive între
+    statele din zona euro și instituțiile Uniunii Europene, fără să creeze drepturi sau protecții directe pentru cetățeni.
+  checked: '2026-12-08'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
@@ -8193,6 +8211,16 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026L2154
+  te_priveste: false
+  motiv: Actul actualizează doar trimiterile la acordurile internaționale privind transportul interior de mărfuri periculoase,
+    fiind o modificare tehnică adresată statelor membre și sectorului de transport, fără a acorda drepturi sau protecții directe
+    oamenilor obișnuiți.
+  checked: '2026-12-08'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
 - celex: 32026L2325
   te_priveste: false
   motiv: Directiva actualizează doar lista tehnică a produselor din domeniul apărării și militare vizate de regulile privind
@@ -8233,6 +8261,15 @@
     informații directe oamenilor obișnuiți.
   checked: '2026-12-06'
   writer: runda „Ce înseamnă pentru tine” (content/personal.yaml)
+  reviewers:
+  - Opus 5.5
+  - GPT-6.2 Astra
+- celex: 32026L2671
+  te_priveste: false
+  motiv: Actul actualizează doar protocoalele tehnice după care autoritățile examinează soiurile de plante agricole și de
+    legume pentru înscrierea în cataloagele oficiale, fără să stabilească drepturi sau protecții directe pentru cetățeni.
+  checked: '2026-12-08'
+  writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
