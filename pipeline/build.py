@@ -4268,69 +4268,52 @@ def text_source_label(url: str, label: str, primary: bool) -> str:
 
 
 def text_note(summary: Summary | None, for_you: dict | None, ro: dict | None) -> dict | None:
-    """Nota unică despre textele scrise automat de pe fișa unui act (D-018): care sunt, când și de câte modele au fost
-    verificate, că nu le-a citit încă un om, și sursele lor EUR-Lex, fiecare o dată. Ce au în comun se spune o singură
-    dată. None când pagina nu are niciun text automat (rezumatul verificat de un om își poartă singur data și sursa)."""
+    """Nota unică despre textele scrise automat de pe fișa unui act (D-018, D-021): care sunt, când au fost verificate,
+    că nu le-a citit încă un om, și sursele lor EUR-Lex, fiecare o dată. Verificarea de către modele AI se spune o
+    singură dată, ca prag („cel puțin două”); numărul exact al fiecărui text rămâne în content/ și îl explică
+    Metodologia. None când pagina nu are niciun text automat (rezumatul verificat de un om își poartă singur data și sursa)."""
     you, country = "„Ce înseamnă pentru tine”", "„Ce înseamnă pentru România”"
     auto = summary if summary and summary.reviewed == "auto" else None
-    # (numele în nominativ, la genitiv după „cu excepția”, data, numărul de modele)
-    eur = []
-    if auto:
-        eur.append(("Rezumatul", "rezumatului", auto.checked, auto.reviewer_count))
-    if for_you:
-        eur.append((you, f"textului {you}", for_you["checked"], for_you["reviewers"]))
-    every = eur + ([(country, f"textului {country}", ro["checked"], None)] if ro else [])
+    every = ([("Rezumatul", auto.checked)] if auto else []) + ([(you, for_you["checked"])] if for_you else []) + (
+        [(country, ro["checked"])] if ro else [])
     if not every:
         return None
 
     def day(d: date) -> Markup:
-        return Markup('<time datetime="{}">{}</time>').format(d.isoformat(), date_ro(d))
+        # spații inseparabile: ziua, luna și anul nu se despart la capăt de rând (D-021)
+        return Markup('<time datetime="{}">{}</time>').format(d.isoformat(), date_ro(d).replace(" ", "\xa0"))
 
     def bold(s: str) -> Markup:
         return Markup("<strong>{}</strong>").format(s)
 
-    models = "modele AI independente"
+    models = "cel puțin două modele AI independente"
     origin = "din datele fișei și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei"
     if len(every) == 1:
-        name, _, checked, n = every[0]
+        name, checked = every[0]
         name = bold(name if name == "Rezumatul" else f"Textul {name}")
         if ro:
-            lines = [Markup("{} a fost scris automat {}. A fost verificat la {} de cel puțin două {}. Nu a fost citit încă de un om.")
+            lines = [Markup("{} a fost scris automat {}. A fost verificat la {} de {}. Nu a fost citit încă de un om.")
                      .format(name, origin, day(checked), models)]
         else:
-            lines = [Markup("{} a fost scris automat și verificat la {} de {} {}. Nu a fost citit încă de un om.")
-                     .format(name, day(checked), number_word_f(n), models)]
-    elif not ro and eur[0][2:] == eur[1][2:]:
-        lines = [Markup("{} au fost scrise automat și verificate la {} de {} {}. Nu au fost citite încă de un om.")
-                 .format(bold(f"Rezumatul și {you}"), day(eur[0][2]), number_word_f(eur[0][3]), models)]
+            lines = [Markup("{} a fost scris automat și verificat la {} de {}. Nu a fost citit încă de un om.")
+                     .format(name, day(checked), models)]
     else:
-        opening = Markup("<strong>Texte scrise automat.</strong> Nu au fost citite încă de un om.")
-        days = [e[2] for e in every]
-        common = max(days, key=days.count)
-        odd = [e for e in every if e[2] != common]
-        said = days.count(common) > 1  # deschiderea spune datele, deci rândurile nu le mai repetă
-        if said:
-            opening += Markup(" Verificate la {}").format(day(common))
-            if odd:
-                opening += Markup(", cu excepția {}, verificat la {}").format(odd[0][1], day(odd[0][2]))
-            opening += "."
-        lines = [opening]
-        if len(eur) == 1:
-            name, _, checked, n = eur[0]
-            when = "" if said else Markup(" · verificare la {}").format(day(checked))
-            lines.append(Markup("{}{} · {} {}.").format(bold(name), when, number_word_f(n), models))
-        elif eur:
-            same = eur[0][3] == eur[1][3]
-            names = []
-            for name, _, checked, n in eur:
-                inside = ([] if said else [day(checked)]) + ([] if same else [f"{number_word_f(n)} modele"])
-                names.append(bold(name) + (Markup(" ({})").format(Markup(", ").join(inside)) if inside else ""))
-            how = (f"{'' if said else 'verificate de '}{number_word_f(eur[0][3])} {models}" if same
-                   else "verificare cu modele AI independente")
-            lines.append(Markup("{} și {} · {}.").format(*names, how))
-        if ro:
-            when = "" if said else Markup(" · verificare la {}").format(day(ro["checked"]))
-            lines.append(Markup("{}{} · cel puțin două {}. {}.").format(bold(country), when, models, origin[0].upper() + origin[1:]))
+        days = list(dict.fromkeys(d for _, d in every))  # în ordinea primului text verificat în acea zi
+        opening = Markup("<strong>Texte scrise automat.</strong> Nu au fost citite încă de un om. Verificate de {}").format(models)
+        provenance = Markup("{} · {}.").format(bold(country), origin)
+        if len(days) == 1:
+            lines = [opening + Markup(" la {}.").format(day(days[0]))] + ([provenance] if ro else [])
+        else:
+            lines = [opening + "."]
+            for d in days:
+                names = [n for n, checked in every if checked == d]
+                joined = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} și {names[-1]}"
+                line = Markup("{} · {}.").format(bold(joined), day(d))
+                if names == [country]:
+                    line += Markup(" {}.").format(origin[0].upper() + origin[1:])
+                lines.append(line)
+            if ro and [c for _, c in every].count(ro["checked"]) > 1:  # RO împarte rândul cu alt text
+                lines.append(provenance)
 
     used: dict[str, tuple[str, set[str]]] = {}
     groups = ([("rezumat", [(str(s.url), s.label) for s in auto.sources])] if auto else []) + (

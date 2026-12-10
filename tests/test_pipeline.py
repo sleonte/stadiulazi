@@ -2036,7 +2036,7 @@ def test_auto_summaries_load_and_reject_bad_entries(tmp_path):
 
 
 def test_summary_note_counts_its_own_reviewers(tmp_path):
-    """„Verificat de N modele AI”: N vine din recenzenții fiecărui rezumat; cele mai vechi, fără listă, au avut doi."""
+    """N vine din recenzenții fiecărui rezumat (cele mai vechi, fără listă, au avut doi); nota arată numai pragul (D-021)."""
     f = tmp_path / "summaries.yaml"
     f.write_text(yaml.safe_dump([AUTO]))
     assert content.load_auto_summaries(f)["32023L2225"].reviewer_count == 2
@@ -2044,7 +2044,7 @@ def test_summary_note_counts_its_own_reviewers(tmp_path):
     three = content.load_auto_summaries(f)["32023L2225"]
     assert three.reviewer_count == 3 and three.reviewers[0] == "Fable 5.2"
     assert [build.number_word_f(n) for n in (2, 3, 7)] == ["două", "trei", "7"]
-    assert "de trei modele AI independente" in build.text_note(three, None, None)["lines"][0]
+    assert "de cel puțin două modele AI independente" in build.text_note(three, None, None)["lines"][0]  # D-021: pragul, nu numărul
 
 
 def test_the_content_files_no_other_test_opens_load():

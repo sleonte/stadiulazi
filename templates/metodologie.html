@@ -219,10 +219,10 @@
 
 <section aria-labelledby="rezumate">
   <h2 id="rezumate" tabindex="-1">Rezumatele și paragrafele despre România</h2>
-  <p>Pe pagina unei directive, un rezumat de cel mult cinci fraze spune ce face directiva. Fiecare text scris automat poartă mențiunea „Scris automat”, care duce la o notă comună, sub texte: ce a fost scris automat, când și de câte modele AI a fost verificat, după ce surse și că nu a fost citit încă de un om. Un rezumat verificat de un om o spune sub el, cu data și sursa.</p>
+  <p>Pe pagina unei directive, un rezumat de cel mult cinci fraze spune ce face directiva. Fiecare text scris automat poartă mențiunea „Scris automat”, care duce la nota comună de sub texte. Nota spune când au fost verificate textele de modele AI independente, că nu au fost citite încă de un om și unde găsești sursele. Un rezumat verificat de un om o spune sub el, cu data și sursa.</p>
   <ul class="method">
     {% if n_human %}<li>{{ n_human | cate("rezumat este verificat", "rezumate sunt verificate") }} de un om, față de sursă.</li>{% endif %}
-    {% if n_auto %}<li>{{ n_auto | cate("rezumat este scris", "rezumate sunt scrise") }} automat, de un model AI, după sinteza oficială în română de pe EUR-Lex, când o avem în arhivă, sau după textul directivei; la rescriere se poate folosi și textul actului de modificare. Cel puțin două modele AI independente au confruntat fiecare afirmație cu sursa; nota de sub texte spune câte și trimite la sursă. Aceste rezumate nu au fost citite încă de un om, iar nota spune și asta.</li>{% endif %}
+    {% if n_auto %}<li>{{ n_auto | cate("rezumat este scris", "rezumate sunt scrise") }} automat, de un model AI, după sinteza oficială în română de pe EUR-Lex, când o avem în arhivă, sau după textul directivei; la rescriere se poate folosi și textul actului de modificare. Cel puțin două modele AI independente au confruntat fiecare afirmație cu sursa. Nota de sub texte trimite la sursa folosită. Aceste rezumate nu au fost citite încă de un om, iar nota spune și asta.</li>{% endif %}
     {% if n_none %}<li>{{ n_none | cate("directivă nu are", "directive nu au") }} încă rezumat; pagina spune asta.</li>{% endif %}
   </ul>
   {% if n_regs %}
@@ -245,7 +245,8 @@
     <li><a href="#mae-verificare">Citirea rapoartelor MAE</a></li>
   </ul>
   <h3>Cum verificăm textele</h3>
-  <p>În prezent, Opus 5.5 și GPT-6.2 Astra verifică independent fiecare afirmație. Ambele folosesc același material din care a fost scris textul. Publicăm textul doar dacă ambele îl aprobă. Cele mai multe texte automate nu au fost citite de un om. Notele de pe fișe spun când și de câte modele a fost verificat textul și dacă a fost citit de un om.</p>
+  <p>În prezent, Opus 5.5 și GPT-6.2 Astra verifică independent fiecare afirmație. Ambele folosesc același material din care a fost scris textul. Publicăm textul doar dacă ambele îl aprobă. Cele mai multe texte automate nu au fost citite de un om. Notele de pe fișe spun ziua verificării, dacă textele au fost citite de un om și unde găsești sursele.</p>
+  <p>La fiecare text automat, publicarea cere aprobarea a cel puțin două modele AI independente. Numărul poate varia între runde. Un rezumat sau un text „Ce înseamnă pentru tine” poate avea, de exemplu, doi sau trei verificatori. Pentru textul „Ce înseamnă pentru România” se aplică același prag minim.</p>
   <p>Verificarea nu caută separat hotărârile Curții sau schimbările ulterioare ale legii. De exemplu, rezumatul poate descrie o prevedere pe care Curtea a declarat-o între timp nevalidă.</p>
   <h3>Datele din registre</h3>
   <p>Modelele AI nu stabilesc niciun stadiu, nicio dată și nicio legătură între o procedură și un act. Acestea vin numai din registrele oficiale, după regulile de pe această pagină. Actualizăm site-ul zilnic, fără modele AI; unele registre sunt verificate săptămânal. Preluarea automată poate avea lacune.</p>

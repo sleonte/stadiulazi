@@ -102,7 +102,7 @@ def test_page_shows_the_section_with_its_source_and_provenance(raw, statuses):
     assert page.index('id="ce-inseamna-pentru-tine"') < page.index('class="lead"') < page.index('id="despre-textele-automate"')
     note = page.split('id="despre-textele-automate"', 1)[1].split("</aside>", 1)[0]
     assert page.count('id="despre-textele-automate"') == 1 and note.count(summary["sources"][0]["url"]) == 1
-    assert "Textul pe EUR-Lex" in note and 'datetime="2026-12-04"' in note and "două modele AI independente" in note
+    assert "Textul pe EUR-Lex" in note and 'datetime="2026-12-04"' in note and "cel puțin două modele AI independente" in note
     from pipeline import content
     glossary = content.load_glossary(build.ROOT / "content" / "glossary.yaml")
     directive = build._env().get_template("directive.html").render(
@@ -124,46 +124,53 @@ def _summary(day=date(2026, 12, 6), reviewed="auto", n=2, url="https://eur-lex.e
 
 
 def test_one_note_covers_every_automatic_text():
-    """D-018: o singură notă; ce au textele în comun (data, modelele, sursa) se spune o dată."""
-    d6, d4, d2 = date(2026, 12, 6), date(2026, 12, 4), date(2026, 12, 2)
+    """D-018, D-021: o singură notă; verificarea de către modele AI se spune o dată, ca prag; data comună tot o dată."""
+    d6, d4, d2, d7 = date(2026, 12, 6), date(2026, 12, 4), date(2026, 12, 2), date(2026, 12, 7)
     lsu = "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32026L0001"
     txt = "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0001"
     you = lambda day=d6, n=2, url=lsu: {"text": "x", "checked": day, "reviewers": n, "sources": [{"label": "y", "url": url}]}  # noqa: E731
     ro = lambda day=d6: {"text": "x", "checked": day}  # noqa: E731
 
     def said(*args):
-        return [re.sub(r"<[^>]+>", "", str(x)) for x in build.text_note(*args)["lines"]]
+        lines = [re.sub(r"<[^>]+>", "", str(x)).replace("\xa0", " ") for x in build.text_note(*args)["lines"]]
+        assert " ".join(lines).count("modele AI") == 1
+        return lines
 
     origin = "din datele fișei și, când a fost folosit, dintr-un pasaj al comunicatului Comisiei."
     t, r = "„Ce înseamnă pentru tine”", "„Ce înseamnă pentru România”"
     assert build.text_note(None, None, None) is None and build.text_note(_summary(reviewed="human"), None, None) is None
-    assert said(_summary(), None, None) == [
-        "Rezumatul a fost scris automat și verificat la 6 decembrie 2026 de două modele AI independente. Nu a fost citit încă de un om."]
+    assert said(_summary(), None, None) == said(_summary(n=3), None, None) == [
+        "Rezumatul a fost scris automat și verificat la 6 decembrie 2026 de cel puțin două modele AI independente. "
+        "Nu a fost citit încă de un om."]
     assert said(_summary(reviewed="human"), you(d4), None) == [
-        f"Textul {t} a fost scris automat și verificat la 4 decembrie 2026 de două modele AI independente. Nu a fost citit încă de un om."]
+        f"Textul {t} a fost scris automat și verificat la 4 decembrie 2026 de cel puțin două modele AI independente. "
+        "Nu a fost citit încă de un om."]
     assert said(_summary(reviewed="human"), None, ro()) == [
         f"Textul {r} a fost scris automat {origin} A fost verificat la 6 decembrie 2026 de cel puțin două modele AI "
         "independente. Nu a fost citit încă de un om."]
-    assert said(_summary(), you(), None) == [
-        f"Rezumatul și {t} au fost scrise automat și verificate la 6 decembrie 2026 de două modele AI independente. "
-        "Nu au fost citite încă de un om."]
     assert build.text_source_label(txt, "EUR-Lex, textul în limba engleză al Directivei 1975/442", True) == "Textul în engleză pe EUR-Lex"
-    opening, ro_row = "Texte scrise automat. Nu au fost citite încă de un om.", "cel puțin două modele AI independente. D" + origin[1:]
-    assert said(_summary(), you(d4), None) == [
-        opening, f"Rezumatul (6 decembrie 2026) și {t} (4 decembrie 2026) · verificate de două modele AI independente."]
-    assert said(_summary(n=3), you(), None) == [
-        opening + " Verificate la 6 decembrie 2026.", f"Rezumatul (trei modele) și {t} (două modele) · verificare cu modele AI independente."]
-    assert said(_summary(n=3), you(d4), None)[1] == (
-        f"Rezumatul (6 decembrie 2026, trei modele) și {t} (4 decembrie 2026, două modele) · verificare cu modele AI independente.")
-    assert said(_summary(), None, ro(d2)) == [
-        opening, "Rezumatul · verificare la 6 decembrie 2026 · două modele AI independente.",
-        f"{r} · verificare la 2 decembrie 2026 · {ro_row}"]
-    assert said(_summary(), you(), ro()) == [
-        opening + " Verificate la 6 decembrie 2026.", f"Rezumatul și {t} · două modele AI independente.", f"{r} · {ro_row}"]
-    assert said(_summary(), you(d4), ro())[0] == (
-        f"{opening} Verificate la 6 decembrie 2026, cu excepția textului {t}, verificat la 4 decembrie 2026.")
-    assert said(_summary(), you(d4), ro(d4))[0].endswith("cu excepția rezumatului, verificat la 6 decembrie 2026.")
-    assert said(_summary(), you(d4), ro(d2))[2] == f"{r} · verificare la 2 decembrie 2026 · {ro_row}"
+    opening = "Texte scrise automat. Nu au fost citite încă de un om. Verificate de cel puțin două modele AI independente"
+    on6, prov, alone = opening + " la 6 decembrie 2026.", f"{r} · {origin}", " D" + origin[1:]
+    # aceeași zi: data intră în deschidere, oricâte modele are fiecare text
+    assert said(_summary(), you(), None) == said(_summary(n=3), you(), None) == [on6]
+    assert said(_summary(), you(), ro()) == said(_summary(n=3), you(), ro()) == said(_summary(reviewed="human"), you(), ro()) == [on6, prov]
+    assert said(_summary(), None, ro()) == [on6, prov]
+    # zile diferite: câte un rând pe zi, cu textele verificate atunci
+    assert said(_summary(), you(d4), None) == said(_summary(n=3), you(d4), None) == [
+        opening + ".", "Rezumatul · 6 decembrie 2026.", f"{t} · 4 decembrie 2026."]
+    assert said(_summary(), None, ro(d7)) == [opening + ".", "Rezumatul · 6 decembrie 2026.", f"{r} · 7 decembrie 2026." + alone]
+    assert said(_summary(reviewed="human"), you(d4), ro()) == [
+        opening + ".", f"{t} · 4 decembrie 2026.", f"{r} · 6 decembrie 2026." + alone]
+    assert said(_summary(), you(d4), ro()) == [
+        opening + ".", f"Rezumatul și {r} · 6 decembrie 2026.", f"{t} · 4 decembrie 2026.", prov]
+    assert said(_summary(), you(d4), ro(d4)) == [
+        opening + ".", "Rezumatul · 6 decembrie 2026.", f"{t} și {r} · 4 decembrie 2026.", prov]
+    assert said(_summary(), you(), ro(d2)) == [
+        opening + ".", f"Rezumatul și {t} · 6 decembrie 2026.", f"{r} · 2 decembrie 2026." + alone]
+    assert str(build.text_note(_summary(), you(d4), ro())["lines"][1]) == (  # numele în aldine, data în <time>, ca grup de cuvinte
+        f'<strong>Rezumatul și {r}</strong> · <time datetime="2026-12-06">6\xa0decembrie\xa02026</time>.')
+    assert said(_summary(), you(d4), ro(d2)) == [
+        opening + ".", "Rezumatul · 6 decembrie 2026.", f"{t} · 4 decembrie 2026.", f"{r} · 2 decembrie 2026." + alone]
     # sursa comună apare o dată; una care ține de un singur text spune al cui e
     assert build.text_note(_summary(), you(), None)["sources"] == [("Sinteza pe EUR-Lex", lsu)]
     assert build.text_note(_summary(), you(url=txt), None)["sources"] == [

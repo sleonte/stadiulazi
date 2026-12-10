@@ -245,7 +245,7 @@ class Summary(Explainer):
     reviewed: Literal["human", "auto"] = "auto"  # „human” numai când un om a citit rezumatul (content.load_auto_summaries)
     basis: Literal["sinteza", "text"] = "sinteza"  # din ce a fost scris
     # Modelele-recenzent care au aprobat un rezumat "auto" (summarize.py le scrie de la 2026-12-01). Lipsesc la cele
-    # mai vechi, verificate de două modele; pagina spune câte au fost (`reviewer_count`), nu un număr scris de mână.
+    # mai vechi, verificate de două modele (`reviewer_count`). Pagina arată numai pragul de cel puțin două (D-021).
     reviewers: list[str] = []
 
     @property
