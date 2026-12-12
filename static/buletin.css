@@ -784,6 +784,28 @@ main.doc > .page-intro { margin-top: 36px; }
 .press .facts > li { display: block; padding: 1rem 0 1.05rem; }
 .press .facts .fact { max-width: 60ch; font: 700 clamp(1.12rem, 1.7vw, 1.3rem)/1.35 var(--serif); letter-spacing: -.008em; }
 .press-aside #contact { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.press-as-of-narrow { display: none; }
+.press-package { margin: 1.6rem 0 2rem; padding: 1.15rem 1.2rem 1.25rem; border-top: 3px solid var(--accent); background: var(--wash); }
+.press-package h2 { margin: 0; }
+.press-package-when { color: var(--muted); font-weight: 400; }
+.press-package .fact { max-width: 60ch; margin: .7rem 0 0; font: 700 clamp(1.12rem, 1.7vw, 1.3rem)/1.35 var(--serif); }
+.press-package .src-line { margin-top: .5rem; }
+.press-package-list { margin-top: .8rem; }
+.press-package-list > summary { cursor: pointer; color: var(--accent); font-weight: 690; min-height: 44px; display: flex; align-items: center; gap: .35rem; width: max-content; }
+.press-package-list > summary::-webkit-details-marker { display: none; }
+.press-package-list > summary::before { content: "▸"; font-size: .8em; }
+.press-package-list[open] > summary::before { content: "▾"; }
+.press-package-more { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .5rem 0 0; font-size: .88rem; }
+.press-package-more a { color: var(--accent); font-weight: 690; display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 600px) {
+  .press-as-of-wide { display: none; }
+  .press-as-of-narrow { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 1rem; }
+  main.doc.press > .page-intro { margin-top: 12px; padding-bottom: .9rem; }
+  .press-package { margin-top: .9rem; padding: .9rem .9rem 1rem; }
+  .press-package .fact { font-size: 1.05rem; }
+}
+.press-package-list ol { margin: .4rem 0 0; padding-left: 1.4rem; }
+.press-package-list li { margin: .35rem 0; max-width: 80ch; }
 .fact-note { max-width: 70ch; margin: .45rem 0 0; color: var(--ink-2); font-size: .92rem; line-height: 1.5; }
 .fact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .88rem; }
 .fact-actions a { color: var(--accent); font-weight: 690; }

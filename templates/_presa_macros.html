@@ -1,0 +1,2 @@
+{% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
+{% macro copy(text, of, label="Copiază") %}<button type="button" class="btn" data-text="{{ text }}" aria-describedby="{{ of }}" hidden>{{ label }}</button>{% endmacro %}

@@ -5,9 +5,7 @@
 {% block description %}Cifrele de pe site în propoziții de preluat într-un articol, fiecare cu sursa oficială și ziua preluării, un rezumat de copiat, cum citezi și datele deschise.{% endblock %}
 {% block wrap_class %}doc press{% endblock %}
 {% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
-
-{% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
-{% macro copy(text, of, label="Copiază") %}<button type="button" class="btn" data-text="{{ text }}" aria-describedby="{{ of }}" hidden>{{ label }}</button>{% endmacro %}
+{% from "_presa_macros.html" import src, copy %}
 
 {% block content %}
 <section class="page-intro">
@@ -15,11 +13,14 @@
     <h1>Pentru presă</h1>
     <p class="lead">Cifrele de pe site, în propoziții de citat, fiecare cu sursa oficială, ziua în care am preluat-o și pagina care o arată pe larg. Registrele se schimbă: verifică în sursă înainte de publicare.</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
+  <p class="as-of{% if package %} press-as-of-wide{% endif %}"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
 </section>
+{% if package %}{% include "_presa_pachet.html" %}{% endif %}
+{% if package %}<p class="as-of press-as-of-narrow"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>{% endif %}
 <p class="stamp press-stamp"><span>{% if has_court %}EUR-Lex, registrul Comisiei Europene și Curtea de Justiție a UE{% else %}EUR-Lex și registrul Comisiei Europene{% endif %}</span><span>CC BY 4.0</span></p>
 <nav aria-label="Cuprins">
   <ol class="toc press-toc">
+    {% if package %}<li><a href="#ultimul-pachet">{{ package.title }}</a></li>{% endif %}
     <li><a href="#cifre">Cifre de citat</a></li>
     <li><a href="#rezumat">Rezumat de copiat</a></li>
     <li><a href="#citare">Regulile de citare</a></li>
@@ -27,6 +28,7 @@
     <li><a href="#contact">Contact</a></li>
   </ol>
 </nav>
+
 
 <div class="press-layout">
 <section class="press-facts" aria-labelledby="cifre">

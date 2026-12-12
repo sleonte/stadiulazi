@@ -385,7 +385,7 @@ def _inventory() -> dict:
             "python": ["checked (rândul plății, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-INVENTORY_SHA = "4d129c46e3895dbc"  # D-018, vezi nota de deasupra lui PINNED
+INVENTORY_SHA = "eb2296925389204e"  # „Ultimul pachet” pe /presa/ (text nou, „Date la” și sub pachet pe telefon; macro-urile mutate în _presa_macros.html), vezi nota de deasupra lui PINNED
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

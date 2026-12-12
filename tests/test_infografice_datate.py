@@ -794,3 +794,53 @@ def test_intervals_worst_case_fits(tmp_path, few):
     # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără
     assert "Comisia a decis sesizarea Curții" in html and "amânată sau retrasă fără hotărâre ori ordonanță nu se numără" in html
     assert _render_fits(tmp_path, html)
+
+
+def test_press_latest_package_lists_every_decision_against_romania():
+    """/presa/, „Ultimul pachet”: cea mai nouă ediție aleasă din toate deciziile privind România (și cele fără act
+    urmărit), o dată fiecare cauză, zi și tip, cu o propoziție de citat cu sursa; fișa datată e legată când are o zi comună."""
+    from pipeline.models import Decision
+    day, later = date(2026, 11, 19), date(2026, 11, 20)
+    fn, ro = "Formal notice Art. 258 TFEU", "Reasoned opinion Art. 258 TFEU"
+    page = NS(path="directiva/32014L0065/", name="Piețele instrumentelor financiare", english=False)
+    memo = "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2269"
+    state = NS(retrieved=DAY, sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
+        NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
+            Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn),
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", memo_url=memo),  # aceeași decizie, fără tip, cu comunicatul
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en=ro)])),  # câștigă, comunicatul rămâne
+        NS(pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
+            Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn)])),
+        NS(pages=[], case=NS(number="INFR(2024)2095", title="Air navigation", decisions=[
+            Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere suplimentară",
+                     type_en="Additional formal notice Art. 258 TFEU")])),
+    ])
+    rows = build.package_all_decisions(state, day, later)
+    assert [(r["case"], r["extra"]) for r in rows] == [("INFR(2024)2095", True), ("INFR(2026)2175", False), ("INFR(2025)0359", False)]
+    # Ediția are numai ziua actelor urmărite; ziua următoare, numai cu decizii fără act urmărit, intră tot în pachet.
+    ed = {"days": [day], "key": "2026-11-19", "n": 1}
+    pk = build.latest_package_context(state, [ed])
+    assert pk["text"] == ("Între 19 și 20 noiembrie 2026, Comisia Europeană a luat 3 decizii privind România în procedurile "
+                          "de constatare a neîndeplinirii obligațiilor: 2 puneri în întârziere (dintre care una suplimentară) "
+                          "și 1 aviz motivat.")
+    assert pk["title"] == "Ultimul pachet" and pk["memos"] == [memo]
+    assert pk["sheet"] == {"page": "infografice/pachet/2026-11-19/", "n": 1}
+    assert "stadiulazi.ro/presa)" in pk["to_copy"] and memo in pk["to_copy"]
+    assert ("Deciziile: INFR(2024)2095 (punere în întârziere suplimentară, 20.11.2026); INFR(2026)2175 (punere în "
+            "întârziere, 20.11.2026); INFR(2025)0359 (aviz motivat, 19.11.2026).") in pk["to_copy"]
+    assert build.latest_package_context(state, [])["sheet"] is None
+    flipped = NS(**{**vars(state), "cases": [NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets",
+                                                                     decisions=state.cases[0].case.decisions[::-1])), *state.cases[1:]]})
+    assert build.latest_package_context(flipped, [])["memos"] == [memo]  # în ambele ordini ale copiilor
+    # Avizele: „unul suplimentar”; o singură decizie suplimentară își spune felul în nume.
+    extra = Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat suplimentar",
+                     type_en="Additional reasoned opinion Art. 258 TFEU")
+    two = NS(**{**vars(state), "cases": [*state.cases, NS(pages=[], case=NS(number="INFR(2015)0001", title="x", decisions=[extra]))]})
+    assert "2 avize motivate (dintre care unul suplimentar)" in build.latest_package_context(two, [])["text"]
+    one = NS(**{**vars(state), "cases": [state.cases[0], two.cases[-1]]})
+    one.cases[0] = NS(pages=[], case=NS(number="INFR(2024)0001", title="y", decisions=[]))
+    assert build.latest_package_context(one, [])["text"].endswith(": 1 aviz motivat suplimentar.")
+    assert build.latest_package_context(None, [ed]) is None
+    html = build._env().get_template("_presa_pachet.html").render(root="../", package=pk)
+    assert 'id="ultimul-pachet"' in html and "Vezi cele 3 decizii" in html and "(titlul din registru, netradus)" in html
+    assert html.count("· 20.11.2026 ·") == 2 and "Fișa ediției: planșa (1 decizie privind actele urmărite)" in html

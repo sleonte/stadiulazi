@@ -3630,8 +3630,11 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
                                                   "procedură deschisă împotriva României.")
 
     page = env.get_template("presa.html").render(root="../", **ctx)
-    assert page.count('<p class="fact"') == len(ctx["facts"]) == page.count('class="src-line">Sur') - 1  # încă unul: cel al rezumatului
-    assert page.count(' data-text="') == len(ctx["facts"]) + 1 == page.count(" hidden>") - 1  # și propoziția despre buton
+    # „Ultimul pachet” are și el o propoziție și o sursă, înaintea cifrelor.
+    pk = ctx["package"]
+    assert pk["text"].endswith("Comisia Europeană a luat 1 decizie privind România în procedurile de constatare a neîndeplinirii obligațiilor: 1 aviz motivat.")
+    assert page.count('<p class="fact"') - 1 == len(ctx["facts"]) == page.count('class="src-line">Sur') - 2  # plus rezumatul și pachetul
+    assert page.count(' data-text="') == len(ctx["facts"]) + 2 == page.count(" hidden>") - 1  # rezumatul, pachetul; și propoziția despre buton
     for f in ctx["facts"]:  # fiecare buton e descris de propoziția lui și poartă textul de copiat neatins
         assert f'id="{f["id"]}"' in page and f'aria-describedby="{f["id"]}"' in page
         assert f'data-text="{escape(f["to_copy"])}"' in page
