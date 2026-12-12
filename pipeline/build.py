@@ -3581,7 +3581,11 @@ def _package_order(r: dict) -> tuple:
 PACKAGE_ROWS = 15
 
 
-def package_context(rows: list[dict], retrieved: date, key: str | None = None) -> dict:
+def package_height(rows_h: int) -> int:
+    return 1080 if rows_h <= 3 else 1350 if rows_h <= 10 else 1620
+
+
+def package_context(rows: list[dict], retrieved: date, key: str | None = None, n_all: int | None = None) -> dict:
     """O ediție: totalurile pe casete, rândurile planșei (cele mai multe pe care le încape formatul ales după numărul
     lor) și toate rândurile pentru fișă."""
     rows = sorted(rows, key=_package_order)
@@ -3596,7 +3600,7 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None) -
     # încap în 1350.
     # Nota „și încă N alte decizii, fără casetă” ocupă cât un rând.
     rows_h = n + (1 if counts["other"] else 0)
-    h = 1080 if rows_h <= 3 else 1350 if rows_h <= 10 else 1620
+    h = package_height(rows_h)
     shown = rows
     if n > PACKAGE_ROWS:
         # câte un rând din fiecare casetă prezentă, apoi în ordinea listei, până la PACKAGE_ROWS - 1 (ultimul rând
@@ -3609,12 +3613,13 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None) -
     return {
         "w": 1080, "h": h, "retrieved": retrieved, "key": key or days[0].isoformat(), "days": days,
         "when": _days_ro(days), "n": n, "boxes": boxes, "rows": rows, "shown": shown, "more": n - len(shown),
-        "dense": len(shown) + (1 if counts["other"] else 0) > 6, "parts": parts, "n_extra": len(extra), "multi_day": len(days) > 1, "n_other": counts["other"],
+        # Rândul cu totalul României din registru (n_all) ocupă cât o parte de rând: de la 6 rânduri, planșa e densă.
+        "dense": len(shown) + (1 if counts["other"] else 0) + (1 if n_all and n_all > n else 0) > 6, "parts": parts, "n_extra": len(extra), "multi_day": len(days) > 1, "n_other": counts["other"],
         # Un comunicat o singură dată (/RO/ și /EN/ sunt același), în ordinea zilelor.
         "memos": list({romania.press_key(r["memo"]): r["memo"] for r in sorted(rows, key=lambda r: r["date"]) if r["memo"]}.values()),
         # Fără comunicat al Comisiei, ediția nu se numește „pachet lunar”: poate fi o zi cu una-două decizii.
         "title": "Pachetul lunar al Comisiei pentru România" if any(r["memo"] for r in rows) else "Deciziile Comisiei pentru România",
-        "n_all": None,  # câte decizii privind România are registrul în aceleași zile, în toate cauzele (write_dated_infographics)
+        "n_all": n_all if n_all and n_all > n else None, "all_when": "în aceste zile" if len(days) > 1 else "în aceeași zi",  # câte decizii privind România are registrul în aceleași zile, în toate cauzele (write_dated_infographics)
     }
 
 
@@ -3686,7 +3691,7 @@ def package_keys(packages: list[list[dict]], known: dict[str, list[str]]) -> tup
     return keys, sorted(set(known) - set(keys))
 
 
-def state_totals(state: StateRecord | None) -> dict | None:
+def state_totals(state: StateRecord | None, until: date | None = None) -> dict | None:
     """Ce are registrul pentru România în toate cauzele, nu numai în cele legate de actele urmărite: deciziile pe zi
     (o dată fiecare cauză, zi și tip de decizie), anul primei decizii și anii clasărilor fiecărei cauze. Planșele
     pachetului și ale anului numără actele urmărite (D-016) și spun lângă cifră câte are registrul în total."""
@@ -3697,14 +3702,23 @@ def state_totals(state: StateRecord | None) -> dict | None:
     closed: dict[int, set] = {}
     for x in state.cases:
         c = x.case
+        # Aceeași regulă ca ro_decisions: o decizie fără tipul englezesc este aceeași cu cea tipizată din aceeași zi
+        # cu aceeași formulare românească, dacă formularea duce la un singur tip.
+        types: dict[tuple, set] = {}
         for d in c.decisions:
-            per_day.setdefault(d.date, set()).add((c.number, d.type_en or d.label_ro))
-            if d.stage == Stage.case_closed:
+            if d.type_en:
+                types.setdefault((d.date, d.label_ro), set()).add(d.type_en)
+        for d in c.decisions:
+            if until and d.date > until:
+                continue  # o înregistrare a statului mai nouă decât ziua planșelor
+            same = types.get((d.date, d.label_ro), set())
+            per_day.setdefault(d.date, set()).add((c.number, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro)))
+            if d.stage == Stage.case_closed and not (until and d.date > until):
                 closed.setdefault(d.date.year, set()).add(c.number)
-        if c.decisions:
+        if c.decisions and not (until and min(d.date for d in c.decisions) > until):
             first[c.number] = min(d.date for d in c.decisions).year
     return {"per_day": {d: len(v) for d, v in per_day.items()}, "opened": Counter(first.values()),
-            "closed": {y: len(v) for y, v in closed.items()}}
+            "closed": {y: len(v) for y, v in closed.items()}, "sources": list(state.sources)}
 
 
 def write_dated_infographics(env: Environment, reports: list[DirectiveReport], regulations: list[RegulationReport],
@@ -3721,12 +3735,12 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
     keys, lost = package_keys(packages, known)
     if lost:  # o singură dată: cheile pierdute nu se mai scriu în fișier
         print(f"avertisment: edițiile pachetului lunar {', '.join(lost)} nu mai există (adresele lor dau 404)")
-    totals = state_totals(state)
-    editions = [package_context(p, retrieved, key) for p, key in zip(packages, keys)]
+    totals = state_totals(state, retrieved)
+    # Toate deciziile privind România din zilele fiecărei ediții; spuse numai când sunt mai multe decât cele arătate.
+    editions = [package_context(p, retrieved, key, sum(totals["per_day"].get(d, 0) for d in {r["date"] for r in p}) if totals else None)
+                for p, key in zip(packages, keys)]
     for ed in editions:
-        # Toate deciziile privind România din zilele ediției; numai când sunt mai multe decât cele arătate.
-        n_all = sum(totals["per_day"].get(d, 0) for d in ed["days"]) if totals else 0
-        ed["n_all"] = n_all if n_all > ed["n"] else None
+        ed["all_sources"] = totals["sources"] if ed["n_all"] else []
     if keys_file:
         keys_file.parent.mkdir(parents=True, exist_ok=True)
         keys_file.write_text(json.dumps({ed["key"]: [d.isoformat() for d in ed["days"]] for ed in editions},
@@ -3748,8 +3762,10 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
         y = year_context(rows, reports, regulations, year, retrieved)
         all_opened = totals["opened"].get(year, 0) if totals else 0
         all_closed = totals["closed"].get(year, 0) if totals else 0
-        y["opened_all"] = all_opened if all_opened > y["opened"] else None
-        y["closed_all"] = all_closed if all_closed > y["closed"] else None
+        # Totalurile registrului, spuse numai când unul dintre ele este mai mare decât cifra arătată.
+        if totals and (all_opened > y["opened"] or all_closed > y["closed"]):
+            y["opened_all"], y["closed_all"] = all_opened, all_closed
+            y["all_sources"] = totals["sources"]
         if year == retrieved.year and not y["n_decisions"] and year > YEARS_FROM:
             continue  # anul nou are pagina de la prima lui decizie
         s = year_sheet(y, registers)
@@ -3803,11 +3819,11 @@ def package_sheet(ed: dict, registers: list[dict]) -> dict:
     claim = (f"{'Între' if ed['multi_day'] else 'La'} {ed['when'] if not ed['multi_day'] else ed['when'].replace('–', ' și ', 1)}, "
              f"Comisia Europeană a luat {cate(n, 'decizie', 'decizii')} privind România în cauze legate de directivele și "
              f"regulamentele urmărite de {SITE_NAME}: {_si(ed['parts'])}."
-             + (f" În {'aceste zile' if ed['multi_day'] else 'aceeași zi'}, registrul are {cate(ed['n_all'], 'decizie', 'decizii')} "
+             + (f" {ed['all_when'].capitalize()}, registrul are {cate(ed['n_all'], 'decizie', 'decizii')} "
                 "privind România în toate cauzele." if ed.get("n_all") else ""))
     # EUR-Lex pentru acte (numele și numerele lor), registrul Comisiei pentru decizii, ca în subsolul planșei.
     sources = [*registers, *({"label": "Comisia Europeană, comunicatul pachetului de proceduri", "url": m,
-                                  "retrieved": ed["retrieved"]} for m in ed["memos"])]
+                                  "retrieved": ed["retrieved"]} for m in ed["memos"]), *ed.get("all_sources", [])]
     named = "Pachetul Comisiei" if ed["memos"] else "Deciziile Comisiei"
     sheet = _sheet(
         f"pachet/{ed['key']}", f"{named} din {ed['when']}",
@@ -3822,10 +3838,13 @@ def package_sheet(ed: dict, registers: list[dict]) -> dict:
         + ("Pachetul are decizii din mai multe zile, grupate după datele din registru. " if ed["multi_day"] else ""),
         {"value": cate(n, "decizie", "decizii"),
          "line": f"{'pachetul' if ed['memos'] else 'deciziile'} Comisiei din {ed['when']}, privind actele urmărite"
-                 + (f" ({n_all} privind România în toate cauzele)" if (n_all := ed.get("n_all")) else ""),
+                 + (f" ({cate(n_all, 'decizie', 'decizii')} privind România în registru, {ed['all_when']})"
+                    if (n_all := ed.get("n_all")) else ""),
          "source": "Registrul Comisiei", "tone": ""},
         kind="pachet", ed=ed)
-    alt = f"Infografic: {named} pentru România, {ed['when']}: " + (_si(ed["parts"]) if n else "nicio decizie") + "."
+    alt = (f"Infografic: {named} pentru România, {ed['when']}: " + (_si(ed["parts"]) if n else "nicio decizie")
+           + (f", privind actele urmărite; {cate(ed['n_all'], 'decizie', 'decizii')} privind România în registru, {ed['all_when']}"
+              if ed.get("n_all") else "") + ".")
     return _og(sheet, alt)
 
 
@@ -3834,22 +3853,22 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
     until = "" if y["final"] else f", până la {date_ro(y['until'])}"
     claim = (f"În {year}{until}, Comisia Europeană a inițiat {cate(y['opened'], 'procedură', 'proceduri')} și a clasat "
              f"{y['closed']} în cauzele împotriva României legate de actele urmărite de {SITE_NAME}"
-             + (f" (în toate cauzele împotriva României, registrul are {y['opened_all'] or y['opened']} inițiate și "
-                f"{y['closed_all'] or y['closed']} clasate)" if y.get("opened_all") or y.get("closed_all") else "")
+             + (f" (în toate cauzele împotriva României, registrul are {cate(y['opened_all'], 'procedură inițiată', 'proceduri inițiate')} "
+                f"și {cate(y['closed_all'], 'procedură clasată', 'proceduri clasate')})" if y.get("opened_all") is not None else "")
              + ". Dintre directivele "
              f"urmărite, {y['deadlines']} {'are' if y['deadlines'] == 1 else 'au'} termenul principal în {year}.")
     sheet = _sheet(
         f"anul/{year}", f"Anul {year} într-o imagine",
         f"Procedurile Comisiei împotriva României inițiate și clasate în {year}, termenele directivelor și deciziile pe lună.",
-        claim, "registrul Comisiei Europene și EUR-Lex", registers, f"infografice/anul/{year}/plansa.html", y["w"], y["h"],
+        claim, "registrul Comisiei Europene și EUR-Lex", [*registers, *y.get("all_sources", [])], f"infografice/anul/{year}/plansa.html", y["w"], y["h"],
         "Cauzele împotriva României legate de directivele și regulamentele urmărite azi. O procedură inițiată are prima "
         "decizie a Comisiei în an; una clasată are decizia de clasare în an, oricând ar fi început. Termenele sunt "
         "termenele principale de transpunere ale directivelor urmărite. O directivă urmărită numai printr-o procedură "
         "deschisă iese din listă la închiderea ei, deci clasarea ei nu se numără aici."
         + ("" if y["final"] else " Bilanț provizoriu: anul nu s-a încheiat la data datelor."),
         {"value": f"{y['opened']} · {y['closed']}", "line": f"proceduri inițiate și clasate în {year}, privind actele urmărite"
-                 + (f" ({y['opened_all'] or y['opened']} și {y['closed_all'] or y['closed']} în toate cauzele României)"
-                    if y.get("opened_all") or y.get("closed_all") else ""),
+                 + (f" ({y['opened_all']} și {y['closed_all']} în toate cauzele României)"
+                    if y.get("opened_all") is not None else ""),
          "source": "Registrul Comisiei", "tone": "dark"},
         kind="an", y=y)
     months = "; ".join(f"{m['abbr']} {m['k'] if m['state'] != 'future' else 'fără date'}" for m in y["months"])

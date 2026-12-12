@@ -117,7 +117,7 @@ def test_state_totals_count_every_case_against_romania():
     anii clasărilor. Fără înregistrarea statului: nimic."""
     def dec(day, stage, type_en):
         return NS(date=date.fromisoformat(day), stage=stage, type_en=type_en, label_ro=type_en)
-    state = NS(cases=[
+    state = NS(sources=[], cases=[
         NS(case=NS(number="A", decisions=[dec("2025-12-03", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.case_closed, "Closing")])),
         NS(case=NS(number="B", decisions=[dec("2026-11-19", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.formal_notice, "LFN")])),
         NS(case=NS(number="C", decisions=[])),
@@ -126,6 +126,12 @@ def test_state_totals_count_every_case_against_romania():
     assert totals["per_day"] == {date(2025, 12, 3): 1, date(2026, 11, 19): 2}
     assert totals["opened"] == {2025: 1, 2026: 1} and totals["closed"] == {2026: 1}
     assert build.state_totals(None) is None
+    # Deciziile de după ziua planșelor nu intră; o decizie fără tip e aceeași cu cea tipizată din aceeași zi.
+    assert build.state_totals(state, date(2026, 1, 1))["per_day"] == {date(2025, 12, 3): 1}
+    untyped = NS(sources=[], cases=[NS(case=NS(number="D", decisions=[dec("2026-11-19", Stage.formal_notice, "LFN"),
+                                                                       NS(date=date(2026, 11, 19), stage=Stage.formal_notice,
+                                                                          type_en=None, label_ro="LFN")]))])
+    assert build.state_totals(untyped)["per_day"] == {date(2026, 11, 19): 1}
 
 
 def test_year_plate_with_all_cases_fits(tmp_path):
@@ -294,9 +300,9 @@ def test_package_worst_case_fits(tmp_path, n, start, other):
     from pipeline import images
     env = build._env()
     rows = _worst(n, start) if other else [r for r in _worst(2 * n) if r["group"] != "other"][:n]
-    ed = build.package_context(rows, DAY)  # (1, 1): o ediție numai cu o amânare; fără „altă decizie”: pragurile goale
+    # (1, 1): o ediție numai cu o amânare; fără „altă decizie”: pragurile goale. Cu rândul cel mai lung al totalului României.
+    ed = build.package_context(rows, DAY, n_all=999)
     assert other or (not ed["n_other"] and ed["n"] == n)
-    ed["n_all"] = 999  # cel mai lung subtitlu: „…, din 999 privind România”
     shutil.copytree(ROOT / "static", tmp_path / "static")
     page = tmp_path / "infografice" / "pachet" / ed["key"] / "plansa.html"
     page.parent.mkdir(parents=True)
@@ -361,7 +367,7 @@ def test_package_preview_fits(tmp_path, memo, big, extras):
     ed = {"memos": ["https://x/inf_26_1"] if memo else [], "when": "28 septembrie–4 octombrie 2026", "n": 5 * k,
           "boxes": [(st, "", k) for st in (*build.PACKAGE_BOXES, Stage.fines)] if extras else [(st, "", k) for st in build.PACKAGE_BOXES],
           "n_other": k if extras else 0, "retrieved": DAY}
-    ed["n_all"] = 999
+    ed["n_all"], ed["all_when"] = 999, "în aceste zile"
     ctx = build.og_package(ed)
     assert [b[1] for b in ctx["og_boxes"]] == list(build.OG_BOX_LABEL.values()) and ctx["n_fines"] == (k if extras else 0)
     html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/pachet/2026-09-28/", **ctx)
@@ -401,14 +407,15 @@ def test_dated_sheets_say_how_many_decisions_romania_has_in_all_cases(tmp_path, 
     shown = [r for r in rows if r["date"] == date(2026, 11, 19)]
     extra = NS(case=NS(number="INFR(2026)2175", decisions=[NS(date=date(2026, 11, 19), stage=Stage.formal_notice,
                                                                 type_en="LFN", label_ro="Punere în întârziere")]))
-    state = NS(cases=[*(NS(case=NS(number=r["case"], decisions=[NS(date=r["date"], stage=r["group"], type_en=r["type_en"],
+    state = NS(sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[*(NS(case=NS(number=r["case"], decisions=[NS(date=r["date"], stage=r["group"], type_en=r["type_en"],
                                                                      label_ro=r["label"])])) for r in shown), extra])
     gallery = build.write_dated_infographics(build._env(), reports, regulations, DAY, None, state)
     board = (tmp_path / "infografice/pachet/2026-11-19/plansa.html").read_text()
-    assert f"din {len(shown) + 1} privind România" in board
+    assert f"{len(shown) + 1} decizii privind România în registru, în aceeași zi" in board
     pk = next(s for s in gallery if s["slug"].startswith("pachet/"))
     assert pk["claim"].endswith(f"În aceeași zi, registrul are {len(shown) + 1} decizii privind România în toate cauzele.")
-    assert f"({len(shown) + 1} privind România în toate cauzele)" in pk["plate"]["line"]
+    assert f"({len(shown) + 1} decizii privind România în registru, în aceeași zi)" in pk["plate"]["line"]
+    assert "https://x/ro" in pk["to_copy"]  # sursa totalului: procedurile României din registru
     # Fără înregistrarea statului, nimic nu se adaugă.
     monkeypatch.setattr(build, "SITE", tmp_path / "fara")
     plain = build.write_dated_infographics(build._env(), reports, regulations, DAY)
