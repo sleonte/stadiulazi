@@ -1374,3 +1374,16 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
    element cu tabindex="-1" aflat în focus nu are contur: Safari îl arată la orice salt spre un fragment, deci
    :focus-visible nu ajunge. #h-pend dă regulii specificitatea unui id; stă la sfârșit ca să câștige la egalitate. */
 [data-clic] :is([tabindex="-1"], #h-pend):focus { outline: none; }
+
+/* D-023: procedurile marcate cu art. 260 alin. (3) pe proceduri/ */
+.finder-wrap { scroll-margin-block-start: 1rem; }
+.finder-wrap:focus { outline: none; }
+.reg-topic { margin-block-start: .65rem; padding-block-start: .4rem; border-block-start: 1px solid var(--rule); }
+.art260-note { max-width: 72ch; margin: 0 0 1rem; font-size: .9rem; }
+.art260-note p { margin: 0 0 .4rem; }
+.art260-src { color: var(--muted); font-size: .82rem; }
+.js .art260-nojs { display: none; }
+.art260-note summary { display: list-item; list-style-position: inside; width: fit-content; max-width: 100%; min-height: 44px; padding-block: .6rem; color: var(--accent); font-size: .86rem; font-weight: 680; cursor: pointer; }
+.case-mark { display: block; margin-block-start: .24rem; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.case-stage:has(.case-mark) { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.method .code { overflow-wrap: anywhere; }

@@ -150,6 +150,7 @@
     {% endfor %}
   </ol>
   <p class="src-line">Sursa: <a href="{{ register.url }}">{{ register.label }}</a> <span data-volatil>(preluat la {{ retrieved | date_short }})</span>.{% if ruled_open.n %} Pentru directivele urmărite, registrul mai arată {% if ruled_open.n == 1 %}o procedură deschisă{% else %}{{ ruled_open.n | in_litere }} proceduri deschise{% endif %} în stadiul sesizării Curții în care Curtea s-a pronunțat deja ({% if ruled_open.judgments %}{% if ruled_open.n == 1 %}o hotărâre{% else %}hotărâri{% endif %}{% elif ruled_open.n == 1 %}o decizie publicată în EUR-Lex{% else %}decizii publicate în EUR-Lex{% endif %}), deci nu {% if ruled_open.n == 1 %}este listată{% else %}sunt listate{% endif %} aici.{% endif %}{% if pending_note %} {{ pending_note }}{% endif %}</p>
+  {% if state_page %}<p class="src-line">Pentru etapa de dinaintea primei decizii de sesizare a Curții, <a href="{{ root }}proceduri/?stadiu=reasoned_opinion&amp;art260_3=da#filtre-proceduri">vezi avizele motivate marcate cu art. 260 alin. (3)</a>.</p>{% endif %}
 </section>
 
 <section class="sanc-section" aria-labelledby="h-eu">
@@ -187,6 +188,7 @@
     <li>„Sumă forfetară” se plătește o singură dată. „Penalitate cu titlu cominatoriu” se datorează pe zi, de la data stabilită de Curte până când statul execută hotărârea; totalul ei nu apare în hotărâre și nu îl calculăm.</li>
     <li>Plățile apar numai cu o sursă publicată, numită lângă plată: un document oficial (o hotărâre a Guvernului, un raport al MAE, raportul anual al Comisiei privind aplicarea dreptului UE) sau răspunsul scris al autorității care a plătit, așa cum l-a publicat presa. Până atunci, fișa spune că nu am găsit o sursă oficială publicată care să ateste o plată și ziua ultimei căutări.</li>
     <li>Deciziile Comisiei și stadiile vin din registrul Comisiei Europene; hotărârile, ziua introducerii acțiunilor și reperele din cronologie, din textul hotărârilor pe EUR-Lex (Cellar), cu punctul care le consemnează. Fiecare sursă are ziua în care am preluat-o sau am verificat-o.</li>
+    {% if state_page %}<li>În lista procedurilor împotriva României poți vedea ce marchează registrul înainte de prima decizie de sesizare a Curții. <a href="{{ root }}proceduri/?stadiu=reasoned_opinion&amp;art260_3=da#filtre-proceduri">Vezi avizele motivate marcate cu art. 260 alin. (3)</a>.</li>{% endif %}
   </ul>
     <ul class="source-items">
       {% for sh in sheets %}{% for cc, r in sh.earlier %}<li><a href="{{ r.sources[0].url }}">EUR-Lex, hotărârea {{ cc }}</a> · <span data-volatil>Preluată la {{ r.sources[0].retrieved | date_short }}</span>.</li>{% endfor %}<li><a href="{{ sh.ruling.sources[0].url }}">EUR-Lex, hotărârea {{ sh.court_case }}</a> · <span data-volatil>Preluată la {{ sh.ruling.sources[0].retrieved | date_short }}</span>.</li>{% endfor %}

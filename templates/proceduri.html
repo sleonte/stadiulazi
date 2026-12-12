@@ -20,6 +20,7 @@
 </dl>
 <p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
 
+<div id="filtre-proceduri" class="finder-wrap" tabindex="-1">
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>
   <p class="reg-scope">Cauți în {{ total | cate("procedură", "proceduri") }} împotriva României, după număr, titlul din registru, actul vizat sau numărul cauzei de la Curte.</p>
   <label class="reg-search">Caută o procedură
@@ -40,6 +41,9 @@
       </select>
     </label>
   </div>
+  <div class="reg-topic">
+    <label class="reg-check"><input type="checkbox" name="art260_3" value="da">Doar procedurile marcate cu art. 260 alin. (3)</label>
+  </div>
   <details class="reg-more">
     <summary>Mai multe filtre</summary>
     <div class="reg-filter-row">
@@ -59,6 +63,18 @@
   </details>
 </form>
 
+<div class="art260-note">
+  <p>Dacă Comisia decide sesizarea Curții, poate cere o sumă forfetară sau o penalitate încă de la prima sesizare. Regula privește necomunicarea măsurilor pentru directive adoptate prin procedură legislativă. Curtea decide dacă stabilește o sumă.</p>
+  <p class="art260-src"><a href="https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX%3A12016E260">Art. 260 alin. (3) TFUE</a> · <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/PDF/?uri=celex%3A62018CJ0549#page=9">Hotărârea C-549/18, pct. 44</a> · {{ marked.n | cate("procedură marcată", "proceduri marcate") }} în <a href="{{ sources[0].url }}">registrul Comisiei Europene</a><span data-volatil>, date preluate la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span>: {{ marked.reasoned_opinion | cate("aviz motivat", "avize motivate") }}, {{ marked.formal_notice | cate("punere în întârziere", "puneri în întârziere") }}.</p>
+  <p class="art260-nojs">Filtrele au nevoie de JavaScript. Mai jos poți citi lista completă și poți căuta în pagină numărul unei proceduri.</p>
+  <details>
+    <summary>Cum sunt alese procedurile marcate</summary>
+    <p>Marcăm procedurile de necomunicare deschise la punere în întârziere sau la aviz motivat, înainte de prima decizie de sesizare a Curții, dacă decizia pentru stadiul curent are eticheta „Art. 258-260(3) TFEU” în registrul Comisiei.</p>
+    {% if marked.example %}<p>Unele proceduri de necomunicare apar cu eticheta „Art. 258 TFEU”. De exemplu, {% if marked.example.stage.value == "reasoned_opinion" %}avizul motivat{% else %}punerea în întârziere{% endif %} pentru <a href="{{ marked.example.source.url }}">{{ marked.example.number }}</a> are această etichetă. Găsești astfel de cazuri prin filtrul „Tip de procedură” sau căutând numărul procedurii în lista completă.</p>{% endif %}
+  </details>
+</div>
+</div>
+
 <div class="reg-result-top" data-result-top hidden>
   <div>
     <p class="reg-count" role="status" aria-live="polite"><strong><span data-count>{{ total }}</span> din {{ total | cate("procedură", "proceduri") }}</strong></p>
@@ -68,8 +84,9 @@
 </div>
 
 <div class="reg-empty" data-empty hidden>
-  <p><strong>Nicio procedură nu corespunde căutării.</strong> Am căutat în numerele procedurilor, titlurile din registru, actele vizate și cauzele de la Curte.</p>
-  <p class="reg-actions"><button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
+  <p data-empty-plain><strong>Nicio procedură nu corespunde căutării.</strong> Am căutat în numerele procedurilor, titlurile din registru, actele vizate și cauzele de la Curte.</p>
+  <p data-empty-art260 hidden><strong>Nicio procedură marcată cu art. 260 alin. (3) în selecția curentă.</strong></p>
+  <p class="reg-actions"><button type="button" class="reg-button" data-art260-off hidden>Scoate filtrul art. 260 alin. (3)</button><button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
 </div>
 
 <div class="cases-list">
@@ -78,7 +95,7 @@
     <h2 class="case-year-h" id="an-{{ year }}">{{ year }} <span>· {{ items | length | cate("procedură", "proceduri") }}<span data-shown hidden></span></span></h2>
     <ul class="case-items" role="list">
       {% for r in items %}
-      <li data-q="{{ r.search }}" data-stage="{{ r.stage.value }}" data-kind="{{ r.kind.value }}" data-year="{{ r.year }}" data-dg="{{ r.dg }}"{% if r.active %} class="is-open"{% endif %}>
+      <li data-q="{{ r.search }}" data-stage="{{ r.stage.value }}" data-kind="{{ r.kind.value }}" data-year="{{ r.year }}" data-dg="{{ r.dg }}"{% if r.mark_260_3 %} data-art260="da"{% endif %}{% if r.active %} class="is-open"{% endif %}>
         <details class="case">
           <summary class="case-summary">
             <span class="case-dates">
@@ -89,7 +106,7 @@
               {% if r.pages %}<strong>{% for p in r.pages %}<span{% if p.english %} lang="en"{% endif %}>{{ p.name }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</strong>{% else %}<strong lang="">{{ r.title }}</strong>{% endif %}
               <small><span class="code">{{ r.number }}</span> · {{ r.kind_ro }}</small>
             </span>
-            <span class="case-stage"><span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span>{% if r.recent %} <span class="nou" title="O decizie a Comisiei în ultimele {{ recent_days }} de zile">nou</span>{% endif %}</span>
+            <span class="case-stage"><span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span>{% if r.recent %} <span class="nou" title="O decizie a Comisiei în ultimele {{ recent_days }} de zile">nou</span>{% endif %}{% if r.mark_260_3 %}<small class="case-mark">Art. 260 alin. (3) TFUE</small>{% endif %}</span>
           </summary>
           <div class="case-body">
             <p class="case-links">
@@ -137,6 +154,7 @@
         <li>{{ n_on_pages }} dintre proceduri privesc o directivă sau un regulament care are pagină pe site: legătura duce acolo, cu situația celor 27 de state. O procedură are legătura când registrul numește ca temei juridic al ei un act cu pagină pe site; o legăm după numărul procedurii, niciodată după titlu. Pentru celelalte, registrul nu le încadrează la un act cu pagină pe site; arătăm titlul din registru, în limba în care l-a scris Comisia (de obicei engleza).</li>
         <li>Deschide o procedură pentru sursa ei: legătura „Fișa cauzei … în registrul Comisiei”. Tot acolo sunt deciziile, cu comunicatele de presă și cauzele de la Curtea de Justiție.</li>
         <li>„nou” marchează o decizie a Comisiei în ultimele {{ recent_days }} de zile.</li>
+        <li>„Art. 260 alin. (3) TFUE” sub stadiu marchează o procedură de necomunicare deschisă, la punere în întârziere sau la aviz motivat, încă fără o decizie de sesizare a Curții, a cărei decizie pentru stadiul curent poartă în registru eticheta „Art. 258-260(3) TFEU”. În CSV, coloana <span class="code">marcaj_art_260_3_inainte_de_sesizare</span> spune dacă procedura este marcată, iar <span class="code">eticheta_deciziei_de_stadiu_en</span> dă eticheta deciziei care dă stadiul curent (goală când registrul nu o dă sau când o procedură închisă nu are o decizie de clasare).</li>
       </ul>
     </details>
     <details open>
