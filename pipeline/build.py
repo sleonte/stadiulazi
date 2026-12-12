@@ -2153,6 +2153,14 @@ def check_facts(facts: list[dict]) -> None:
                 raise ValueError(f"pagina Pentru presă: o sursă fără denumire, legătură sau dată pentru „{f['text'][:60]}…”")
 
 
+# Deciziile „suplimentare” (Additional formal notice / reasoned opinion), spuse în propoziția „Ultimului pachet”, cu
+# acordul substantivului: „una suplimentară” la puneri, „unul suplimentar” la avize.
+PACKAGE_EXTRA = {
+    Stage.formal_notice: ("una suplimentară", "punere în întârziere suplimentară"),
+    Stage.reasoned_opinion: ("unul suplimentar", "aviz motivat suplimentar"),
+}
+
+
 def latest_package_context(state: StateRecord | None, editions: list[dict]) -> dict | None:
     """„Ultimul pachet” de pe /presa/: cea mai nouă ediție, aleasă din toate deciziile privind România din registru
     (nu numai cele ale actelor urmărite), cu aceeași regulă de grupare ca planșele (group_packages), toate deciziile ei
@@ -2170,10 +2178,12 @@ def latest_package_context(state: StateRecord | None, editions: list[dict]) -> d
         if counts[g]:
             part = cate(counts[g], *PACKAGE_COUNT[g])
             extra = sum(r["extra"] for r in rows if r["group"] == g)
-            if extra and counts[g] > 1:
-                part += f" (dintre care {'una suplimentară' if extra == 1 else f'{extra} suplimentare'})"
-            elif extra:
-                part = part.replace("punere în întârziere", "punere în întârziere suplimentară", 1)
+            if extra and g in PACKAGE_EXTRA:
+                one, single = PACKAGE_EXTRA[g]
+                if counts[g] > 1:
+                    part += f" (dintre care {one if extra == 1 else f'{extra} suplimentare'})"
+                else:
+                    part = cate(1, single, single)
             parts.append(part)
     when = _days_ro(days)
     said_when = f"Între {when.replace('–', ' și ', 1)}" if len(days) > 1 else f"La {when}"
@@ -3782,12 +3792,15 @@ def package_all_decisions(state: StateRecord, since: date, until: date) -> list[
                 continue
             same = types.get((d.date, d.label_ro), set())
             key = (d.date, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro))
+            memo = str(d.memo_url) if d.memo_url else ""
             if key in seen and (seen[key]["typed"] or not d.type_en):
+                seen[key]["memo"] = seen[key]["memo"] or memo  # comunicatul, oricare copie îl are
                 continue
+            memo = memo or (seen[key]["memo"] if key in seen else "")
             group = _decision_group(d)
             seen[key] = {"date": d.date, "case": c.number, "case_url": PUBLIC_CASE.format(number=c.number), "group": group,
                          "label": d.label_ro, "short": _short_label(d.label_ro, group), "typed": bool(d.type_en),
-                         "pages": x.pages, "title": c.title, "memo": str(d.memo_url) if d.memo_url else "",
+                         "pages": x.pages, "title": c.title, "memo": memo,
                          "extra": "additional" in d.type_en.lower() if d.type_en else "suplimentar" in d.label_ro.lower()}
         out += seen.values()
     return sorted(out, key=_package_order)

@@ -13,9 +13,10 @@
     <h1>Pentru presă</h1>
     <p class="lead">Cifrele de pe site, în propoziții de citat, fiecare cu sursa oficială, ziua în care am preluat-o și pagina care o arată pe larg. Registrele se schimbă: verifică în sursă înainte de publicare.</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
+  <p class="as-of{% if package %} press-as-of-wide{% endif %}"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>
 </section>
 {% if package %}{% include "_presa_pachet.html" %}{% endif %}
+{% if package %}<p class="as-of press-as-of-narrow"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}cum-se-actualizeaza/">Cum se actualizează</a> <a href="{{ root }}metodologie/">Cum au fost obținute datele</a></p>{% endif %}
 <p class="stamp press-stamp"><span>{% if has_court %}EUR-Lex, registrul Comisiei Europene și Curtea de Justiție a UE{% else %}EUR-Lex și registrul Comisiei Europene{% endif %}</span><span>CC BY 4.0</span></p>
 <nav aria-label="Cuprins">
   <ol class="toc press-toc">

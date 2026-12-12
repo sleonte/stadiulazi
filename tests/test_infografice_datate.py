@@ -807,8 +807,8 @@ def test_press_latest_package_lists_every_decision_against_romania():
     state = NS(retrieved=DAY, sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
         NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
             Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn),
-            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en=ro, memo_url=memo),
-            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat")])),  # aceeași decizie, fără tip
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", memo_url=memo),  # aceeași decizie, fără tip, cu comunicatul
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en=ro)])),  # câștigă, comunicatul rămâne
         NS(pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
             Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn)])),
         NS(pages=[], case=NS(number="INFR(2024)2095", title="Air navigation", decisions=[
@@ -827,6 +827,17 @@ def test_press_latest_package_lists_every_decision_against_romania():
     assert pk["sheet"] == {"page": "infografice/pachet/2026-11-19/", "n": 1}
     assert "stadiulazi.ro/presa)" in pk["to_copy"] and memo in pk["to_copy"]
     assert build.latest_package_context(state, [])["sheet"] is None
+    flipped = NS(**{**vars(state), "cases": [NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets",
+                                                                     decisions=state.cases[0].case.decisions[::-1])), *state.cases[1:]]})
+    assert build.latest_package_context(flipped, [])["memos"] == [memo]  # în ambele ordini ale copiilor
+    # Avizele: „unul suplimentar”; o singură decizie suplimentară își spune felul în nume.
+    extra = Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat suplimentar",
+                     type_en="Additional reasoned opinion Art. 258 TFEU")
+    two = NS(**{**vars(state), "cases": [*state.cases, NS(pages=[], case=NS(number="INFR(2015)0001", title="x", decisions=[extra]))]})
+    assert "2 avize motivate (dintre care unul suplimentar)" in build.latest_package_context(two, [])["text"]
+    one = NS(**{**vars(state), "cases": [state.cases[0], two.cases[-1]]})
+    one.cases[0] = NS(pages=[], case=NS(number="INFR(2024)0001", title="y", decisions=[]))
+    assert build.latest_package_context(one, [])["text"].endswith(": 1 aviz motivat suplimentar.")
     assert build.latest_package_context(None, [ed]) is None
     html = build._env().get_template("_presa_pachet.html").render(root="../", package=pk)
     assert 'id="ultimul-pachet"' in html and "Vezi cele 3 decizii" in html and "(titlul din registru, netradus)" in html

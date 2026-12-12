@@ -784,6 +784,14 @@ main.doc > .page-intro { margin-top: 36px; }
 .press .facts > li { display: block; padding: 1rem 0 1.05rem; }
 .press .facts .fact { max-width: 60ch; font: 700 clamp(1.12rem, 1.7vw, 1.3rem)/1.35 var(--serif); letter-spacing: -.008em; }
 .press-aside #contact { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.press-as-of-narrow { display: none; }
+@media (max-width: 600px) {
+  .press-as-of-wide { display: none; }
+  .press-as-of-narrow { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 1rem; }
+  main.doc.press > .page-intro { margin-top: 12px; padding-bottom: .9rem; }
+  .press-package { margin-top: .9rem; padding: .9rem .9rem 1rem; }
+  .press-package .fact { font-size: 1.05rem; }
+}
 .press-package { margin: 1.6rem 0 2rem; padding: 1.15rem 1.2rem 1.25rem; border-top: 3px solid var(--accent); background: var(--wash); }
 .press-package h2 { margin: 0; }
 .press-package-when { color: var(--muted); font-weight: 400; }
