@@ -1,0 +1,15 @@
+{% from "_presa_macros.html" import src, copy %}
+<section class="press-package" aria-labelledby="ultimul-pachet">
+  <h2 id="ultimul-pachet">{{ package.title }} <span class="press-package-when">din {% if package.days | length == 1 %}<time datetime="{{ package.days[0].isoformat() }}">{{ package.when }}</time>{% else %}{{ package.when }}{% endif %}</span></h2>
+  <p class="fact" id="citat-pachet">{{ package.text }}</p>
+  <p class="src-line">Sursa: {% for s in package.register %}<a href="{{ s.url }}">Registrul Comisiei Europene</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <div class="fact-actions">{{ copy(package.to_copy, "citat-pachet", "Copiază cu sursa") }}</div>
+  <details class="press-package-list">
+    <summary>Vezi {{ "decizia" if package.n == 1 else "cele " ~ (package.n | cate("decizie", "decizii")) }}</summary>
+    <ol>
+      {% for r in package.rows %}<li><a href="{{ r.case_url }}">{{ r.case }}</a> · {{ r.short }}{% if package.days | length > 1 %} · {{ r.date | date_short }}{% endif %} · {% if r.pages %}{% for p in r.pages %}<a href="{{ root }}{{ p.path }}"{% if p.english %} lang="en"{% endif %}>{{ p.name }}</a>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}<span lang="">{{ r.title }}</span> <span class="muted">(titlul din registru, netradus)</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% if package.memos or package.sheet %}<p class="press-package-more">{% if package.memos %}<a href="{{ package.memos[0] }}">Comunicatul Comisiei</a>{% endif %}{% if package.sheet %}<a href="{{ root }}{{ package.sheet.page }}">Fișa ediției: planșa ({{ package.sheet.n | cate("decizie", "decizii") }} privind actele urmărite)</a>{% endif %}</p>{% endif %}
+</section>

@@ -2153,34 +2153,50 @@ def check_facts(facts: list[dict]) -> None:
                 raise ValueError(f"pagina Pentru presă: o sursă fără denumire, legătură sau dată pentru „{f['text'][:60]}…”")
 
 
-def latest_package_context(ed: dict | None, state: StateRecord | None) -> dict | None:
-    """„Ultimul pachet” de pe /presa/: toate deciziile privind România din zilele celei mai noi ediții, din registru
-    (toate cauzele), cu o propoziție de citat; planșa ediției rămâne pe fișa ei (actele urmărite)."""
-    if not ed or state is None:
+def latest_package_context(state: StateRecord | None, editions: list[dict]) -> dict | None:
+    """„Ultimul pachet” de pe /presa/: cea mai nouă ediție, aleasă din toate deciziile privind România din registru
+    (nu numai cele ale actelor urmărite), cu aceeași regulă de grupare ca planșele (group_packages), toate deciziile ei
+    și o propoziție de citat. Fișa datată a ediției (actele urmărite, D-016) e legată când are o zi comună cu ea."""
+    if state is None:
         return None
-    rows = package_all_decisions(state, ed["days"])
+    rows = package_all_decisions(state, PACKAGE_FROM, state.retrieved)
     if not rows:
         return None
+    rows = sorted(group_packages(rows)[-1], key=_package_order)
+    days = sorted({r["date"] for r in rows})
     counts = Counter(r["group"] for r in rows)
-    parts = [cate(counts[g], *PACKAGE_COUNT[g]) for g in PACKAGE_ORDER if counts[g]]
-    when = ed["when"] if not ed["multi_day"] else ed["when"].replace("–", " și ", 1)
-    text = (f"{'Între' if ed['multi_day'] else 'La'} {when}, Comisia Europeană a luat {cate(len(rows), 'decizie', 'decizii')} "
-            f"privind România în procedurile de constatare a neîndeplinirii obligațiilor: {_si(parts)}.")
-    memos = [{"label": "Comisia Europeană, comunicatul pachetului de proceduri", "url": m, "retrieved": ed["retrieved"]}
-             for m in ed["memos"]]
-    sources = [*state.sources, *memos]
-    page = f"infografice/pachet/{ed['key']}/"
-    check_facts([_fact("Ultimul pachet", text, "registrul Comisiei Europene", sources, ("", page))])
+    parts = []
+    for g in PACKAGE_ORDER:
+        if counts[g]:
+            part = cate(counts[g], *PACKAGE_COUNT[g])
+            extra = sum(r["extra"] for r in rows if r["group"] == g)
+            if extra and counts[g] > 1:
+                part += f" (dintre care {'una suplimentară' if extra == 1 else f'{extra} suplimentare'})"
+            elif extra:
+                part = part.replace("punere în întârziere", "punere în întârziere suplimentară", 1)
+            parts.append(part)
+    when = _days_ro(days)
+    said_when = f"Între {when.replace('–', ' și ', 1)}" if len(days) > 1 else f"La {when}"
+    text = (f"{said_when}, Comisia Europeană a luat {cate(len(rows), 'decizie', 'decizii')} privind România în procedurile "
+            f"de constatare a neîndeplinirii obligațiilor: {_si(parts)}.")
+    memos = list({romania.press_key(r["memo"]): r["memo"] for r in sorted(rows, key=lambda r: r["date"]) if r["memo"]}.values())
+    register = list(state.sources)
+    sources = [*register, *({"label": "Comisia Europeană, comunicatul pachetului de proceduri", "url": m,
+                             "retrieved": state.retrieved} for m in memos)]
+    check_facts([_fact("Ultimul pachet", text, "registrul Comisiei Europene", sources, ("", "presa/"))])
+    edition = next((ed for ed in reversed(editions) if set(ed["days"]) & set(days)), None)
     return {
-        "title": "Ultimul pachet" if ed["memos"] else "Ultimele decizii", "when": ed["when"], "days": ed["days"],
-        "text": text, "sources": sources, "memos": ed["memos"], "rows": rows, "n": len(rows), "n_tracked": ed["n"], "page": page,
+        "title": "Ultimul pachet" if memos else "Ultimele decizii", "when": when, "days": days, "text": text,
+        "register": register, "memos": memos, "rows": rows, "n": len(rows),
+        "sheet": {"page": f"infografice/pachet/{edition['key']}/", "n": edition["n"]} if edition else None,
+        # Citarea trimite la /presa/ (lista completă) și la registru: fișa ediției arată numai actele urmărite.
         "to_copy": "\n".join([text, f"Sursa: registrul Comisiei Europene, date preluate la {retrieved_days(sources)} "
-                               f"({SITE_NAME}, {page_address(page)}).", _links(_public(sources))]),
+                               f"({SITE_NAME}, {page_address('presa/')}).", _links(_public(sources))]),
     }
 
 
 def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: dict,
-                  state: StateRecord | None = None, regs: dict | None = None, package: dict | None = None) -> dict:
+                  state: StateRecord | None = None, regs: dict | None = None, editions: list[dict] | None = None) -> dict:
     home = home_context(reports, areas)
     day = home["retrieved"]
     registers = home["sources"]  # EUR-Lex (Cellar), apoi registrul Comisiei
@@ -2392,7 +2408,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         *([_links(public)] if (public := _public(brief_sources)) else []),
     ])
     return {
-        "package": latest_package_context(package, state),
+        "package": latest_package_context(state, editions or []),
         "retrieved": day, "n": n, "groups": list(groups.items()), "facts": [f for items in groups.values() for f in items],
         "brief": brief, "summary_text": summary_text, "brief_sources": brief_sources, "court_note": court_note,
         "address": address, "has_state": state is not None, "has_court": has_court, "labels": labels,
@@ -2499,7 +2515,7 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"],
-                                                                env.globals.get("latest_package")))))
+                                                                env.globals.get("package_editions", [])))))
     write_feed(SITE, reports, areas)
     markdown.write_markdown(SITE, SITE_URL)
     write_markdown_headers(SITE, SITE_URL)
@@ -3749,11 +3765,10 @@ def state_totals(state: StateRecord | None, until: date | None = None) -> dict |
             "closed": {y: len(v) for y, v in closed.items()}, "sources": list(state.sources)}
 
 
-def package_all_decisions(state: StateRecord, days: list[date]) -> list[dict]:
-    """Toate deciziile privind România din zilele unei ediții, în toate cauzele (nu numai cele ale actelor urmărite),
-    o dată fiecare cauză, zi și tip de decizie (regula din ro_decisions), în ordinea casetelor planșei. Subiectul este
-    pagina noastră a actului, când procedura are una, altfel titlul din registru, netradus."""
-    wanted = set(days)
+def package_all_decisions(state: StateRecord, since: date, until: date) -> list[dict]:
+    """Toate deciziile privind România din `since` până în `until`, în toate cauzele (nu numai cele ale actelor
+    urmărite), o dată fiecare cauză, zi și tip de decizie (regula din ro_decisions), în ordinea casetelor planșei.
+    Subiectul este pagina noastră a actului, când procedura are una, altfel titlul din registru, netradus."""
     out = []
     for x in state.cases:
         c = x.case
@@ -3763,7 +3778,7 @@ def package_all_decisions(state: StateRecord, days: list[date]) -> list[dict]:
                 types.setdefault((d.date, d.label_ro), set()).add(d.type_en)
         seen: dict[tuple, dict] = {}
         for d in c.decisions:
-            if d.date not in wanted:
+            if not since <= d.date <= until:
                 continue
             same = types.get((d.date, d.label_ro), set())
             key = (d.date, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro))
@@ -3772,7 +3787,8 @@ def package_all_decisions(state: StateRecord, days: list[date]) -> list[dict]:
             group = _decision_group(d)
             seen[key] = {"date": d.date, "case": c.number, "case_url": PUBLIC_CASE.format(number=c.number), "group": group,
                          "label": d.label_ro, "short": _short_label(d.label_ro, group), "typed": bool(d.type_en),
-                         "pages": x.pages, "title": c.title}
+                         "pages": x.pages, "title": c.title, "memo": str(d.memo_url) if d.memo_url else "",
+                         "extra": "additional" in d.type_en.lower() if d.type_en else "suplimentar" in d.label_ro.lower()}
         out += seen.values()
     return sorted(out, key=_package_order)
 
@@ -3792,14 +3808,13 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
     if lost:  # o singură dată: cheile pierdute nu se mai scriu în fișier
         print(f"avertisment: edițiile pachetului lunar {', '.join(lost)} nu mai există (adresele lor dau 404)")
     totals = state_totals(state, retrieved)
-    env.globals["latest_package"] = None
+    env.globals["package_editions"] = []
     # Toate deciziile privind România din zilele fiecărei ediții; spuse numai când sunt mai multe decât cele arătate.
     editions = [package_context(p, retrieved, key, sum(totals["per_day"].get(d, 0) for d in {r["date"] for r in p}) if totals else None)
                 for p, key in zip(packages, keys)]
     for ed in editions:
         ed["all_sources"] = totals["sources"] if ed["n_all"] else []
-    if editions:
-        env.globals["latest_package"] = editions[-1]  # secțiunea „Ultimul pachet” de pe /presa/
+    env.globals["package_editions"] = editions  # „Ultimul pachet” de pe /presa/ trimite la fișa ediției lui
     if keys_file:
         keys_file.parent.mkdir(parents=True, exist_ok=True)
         keys_file.write_text(json.dumps({ed["key"]: [d.isoformat() for d in ed["days"]] for ed in editions},

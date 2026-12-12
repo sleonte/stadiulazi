@@ -797,28 +797,37 @@ def test_intervals_worst_case_fits(tmp_path, few):
 
 
 def test_press_latest_package_lists_every_decision_against_romania():
-    """/presa/, „Ultimul pachet”: toate deciziile privind România din zilele ediției (și cele fără act urmărit), o dată
-    fiecare cauză, zi și tip, cu o propoziție de citat cu sursa; fără înregistrarea statului sau fără decizii, nimic."""
+    """/presa/, „Ultimul pachet”: cea mai nouă ediție aleasă din toate deciziile privind România (și cele fără act
+    urmărit), o dată fiecare cauză, zi și tip, cu o propoziție de citat cu sursa; fișa datată e legată când are o zi comună."""
     from pipeline.models import Decision
-    day = date(2026, 11, 19)
+    day, later = date(2026, 11, 19), date(2026, 11, 20)
+    fn, ro = "Formal notice Art. 258 TFEU", "Reasoned opinion Art. 258 TFEU"
     page = NS(path="directiva/32014L0065/", name="Piețele instrumentelor financiare", english=False)
-    state = NS(sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
+    memo = "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2269"
+    state = NS(retrieved=DAY, sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
         NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
-            Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en="Formal notice Art. 258 TFEU"),
-            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en="Reasoned opinion Art. 258 TFEU"),
+            Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn),
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en=ro, memo_url=memo),
             Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat")])),  # aceeași decizie, fără tip
         NS(pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
-            Decision(date=day, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en="Formal notice Art. 258 TFEU")])),
+            Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn)])),
+        NS(pages=[], case=NS(number="INFR(2024)2095", title="Air navigation", decisions=[
+            Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere suplimentară",
+                     type_en="Additional formal notice Art. 258 TFEU")])),
     ])
-    rows = build.package_all_decisions(state, [day])
-    assert [(r["case"], r["short"]) for r in rows] == [("INFR(2026)2175", "Punere în întârziere"), ("INFR(2025)0359", "Aviz motivat")]
-    ed = {"days": [day], "when": "19 noiembrie 2026", "multi_day": False, "memos": ["https://x/inf_26_1"], "retrieved": DAY,
-          "key": "2026-11-19", "n": 1}
-    pk = build.latest_package_context(ed, state)
-    assert pk["text"] == ("La 19 noiembrie 2026, Comisia Europeană a luat 2 decizii privind România în procedurile de constatare "
-                          "a neîndeplinirii obligațiilor: 1 punere în întârziere și 1 aviz motivat.")
-    assert pk["title"] == "Ultimul pachet" and pk["n_tracked"] == 1 and pk["page"] == "infografice/pachet/2026-11-19/"
-    assert "stadiulazi.ro/infografice/pachet/2026-11-19)" in pk["to_copy"] and "https://x/inf_26_1" in pk["to_copy"]
-    assert build.latest_package_context(None, state) is None and build.latest_package_context(ed, None) is None
-    assert build.latest_package_context({**ed, "days": [date(2026, 1, 2)]}, state) is None
-    assert build.latest_package_context({**ed, "memos": []}, state)["title"] == "Ultimele decizii"
+    rows = build.package_all_decisions(state, day, later)
+    assert [(r["case"], r["extra"]) for r in rows] == [("INFR(2024)2095", True), ("INFR(2026)2175", False), ("INFR(2025)0359", False)]
+    # Ediția are numai ziua actelor urmărite; ziua următoare, numai cu decizii fără act urmărit, intră tot în pachet.
+    ed = {"days": [day], "key": "2026-11-19", "n": 1}
+    pk = build.latest_package_context(state, [ed])
+    assert pk["text"] == ("Între 19 și 20 noiembrie 2026, Comisia Europeană a luat 3 decizii privind România în procedurile "
+                          "de constatare a neîndeplinirii obligațiilor: 2 puneri în întârziere (dintre care una suplimentară) "
+                          "și 1 aviz motivat.")
+    assert pk["title"] == "Ultimul pachet" and pk["memos"] == [memo]
+    assert pk["sheet"] == {"page": "infografice/pachet/2026-11-19/", "n": 1}
+    assert "stadiulazi.ro/presa)" in pk["to_copy"] and memo in pk["to_copy"]
+    assert build.latest_package_context(state, [])["sheet"] is None
+    assert build.latest_package_context(None, [ed]) is None
+    html = build._env().get_template("_presa_pachet.html").render(root="../", package=pk)
+    assert 'id="ultimul-pachet"' in html and "Vezi cele 3 decizii" in html and "(titlul din registru, netradus)" in html
+    assert html.count("· 20.11.2026 ·") == 2 and "Fișa ediției: planșa (1 decizie privind actele urmărite)" in html
