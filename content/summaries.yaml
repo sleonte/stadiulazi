@@ -9,6 +9,8 @@
 # De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py (scripts/rezumate_local.sh), cu agenții din
 # pipeline/prompts/agenti.toml (de la 2026-12-12: Gemini 4 Neon scrie, Opus 5.5 și GPT-6.3 Astra verifică; între 2026-12-05
 # și 2026-12-11 verificau Opus 5.5 și GPT-6.2 Astra; până atunci: Opus 5.5 scria, Fable 5.2 și GPT-6.2 Astra verificau);
+# de la 2026-12-12, un rezumat al lui Gemini 4 Neon respins și după corectură îl scrie de la capăt Fable 5.2 (scriitorul
+# de rezervă din agenti.toml), cu aceiași recenzenți; scriitorul nu se înregistrează în intrare;
 # reviewers: cei care au aprobat intrarea.
 
 - celex: 31975L0442

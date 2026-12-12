@@ -29,6 +29,15 @@ prompt = "arg"
 # surse secundare la 2026-12-05: costul din raport e o estimare.
 pret_usd = { intrare = 3.0, cache = 0.3, iesire = 15.0 }
 
+# Scriitorul de rezervă, ales de proprietar la 2026-12-12 după proba din PR #137 (14 din 20 de rezumate respinse ale
+# lui Gemini 4 Neon au trecut): numai pentru rezumate (pipeline/summarize.py), nu și pentru „pentru tine”, „pentru
+# România” sau încadrare. Când recenzenții nu aprobă rezumatul scriitorului nici după corectura lui (sau scriitorul
+# renunță la corectură), rezerva scrie de la capăt, din aceeași sursă, cu o singură corectură, iar aceiași recenzenți
+# îl verifică. Nu poate fi și recenzent: nimeni nu își verifică propriul text (de aceea nu Opus 5.5).
+[fallback_writer]
+name = "Fable 5.2"
+command = ["claude", "-p", "--model", "claude-fable-5-2", "--effort", "medium", "--output-format", "text"]
+
 [[reviewers]]
 name = "Opus 5.5"
 command = ["claude", "-p", "--model", "claude-opus-5-5", "--effort", "medium", "--output-format", "text"]

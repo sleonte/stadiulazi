@@ -831,3 +831,118 @@ def test_a_round_with_a_broken_prompt_stops_before_any_model_works(tmp_path, mon
         with pytest.raises(ValueError, match="nu are parametrul cuvinte"):
             main(args)
         assert usage.calls == []  # după fiecare rundă: următoarea ar șterge dovada
+
+
+# Scriitorul de rezervă (decizia proprietarului din 2026-12-12): rezumatul respins și după corectură îl scrie de la
+# capăt alt model, verificat de aceiași recenzenți.
+ALWAYS_WRONG = Agent("principal", fake(f"print(json.dumps({{'text': {WRONG!r}, 'claims': []}}))"))
+ALWAYS_GOOD = Agent("rezerva", fake(f"print(json.dumps({{'text': {GOOD!r}, 'claims': []}}))"))
+
+
+def test_a_summary_rejected_after_its_revision_is_rewritten_by_the_fallback_writer():
+    res = summarize.with_fallback(ACT, SRC, ALWAYS_WRONG, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert res.accepted and res.text == GOOD and res.writer == "rezerva"
+    assert res.previous.writer == "principal" and not res.previous.accepted and len(res.previous.rounds) == 2
+    text = summarize.report([res], [], date(2026, 12, 12))
+    assert "### Scris de principal (scriitorul principal)" in text and "### Scris de rezerva (scriitorul de rezervă)" in text
+
+
+def test_the_fallback_writer_is_not_called_when_the_writer_passes_or_on_a_technical_error():
+    passed = summarize.with_fallback(ACT, SRC, WRITER, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert passed.accepted and passed.writer == "scriitor" and passed.previous is None
+    broken = Agent("stricat", fake("sys.exit(3)"))
+    failed = summarize.with_fallback(ACT, SRC, broken, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert not failed.accepted and failed.writer == "stricat" and failed.previous is None
+
+
+def test_a_fallback_rejected_too_leaves_the_summary_out():
+    res = summarize.with_fallback(ACT, SRC, ALWAYS_WRONG, ALWAYS_WRONG, [STRICT, APPROVE])
+    assert not res.accepted and res.previous is not None
+
+
+def test_the_fallback_writer_is_fable_and_never_one_of_the_reviewers(tmp_path):
+    fallback = summarize.load_fallback()
+    assert fallback.name == "Fable 5.2" and "claude-fable-5-2" in fallback.command and "medium" in fallback.command
+    assert fallback.name not in {r.name for r in summarize.load_agents()[1]}
+    bad = tmp_path / "agenti.toml"
+    bad.write_text((summarize.PROMPTS / "agenti.toml").read_text().replace('name = "Fable 5.2"', 'name = "Opus 5.5"'))
+    with pytest.raises(ValueError, match="rezervă"):
+        summarize.load_fallback(bad)
+    none = tmp_path / "fara.toml"
+    text = (summarize.PROMPTS / "agenti.toml").read_text()
+    none.write_text(text.replace("[fallback_writer]", "[fallback_writer_off]"))
+    assert summarize.load_fallback(none) is None
+
+
+def test_the_fallback_writer_waits_for_a_real_rejection():
+    # O eroare tehnică după prima respingere nu e o respingere după corectură.
+    fails_on_revision = Agent("principal", fake(
+        f"if 'Obiecțiile recenzenților' in prompt: sys.exit(3)\nprint(json.dumps({{'text': {WRONG!r}, 'claims': []}}))"))
+    res = summarize.with_fallback(ACT, SRC, fails_on_revision, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert not res.accepted and res.writer == "principal" and res.error
+    # Un text oprit numai de verificarea formei nu l-a văzut niciun recenzent.
+    one = Agent("o-fraza", fake("print(json.dumps({'text': 'O singură frază.'}))"))
+    res = summarize.with_fallback(ACT, SRC, one, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert not res.accepted and res.writer == "o-fraza" and res.previous is None
+    # Renunțarea la corectură după obiecțiile recenzenților cheamă rezerva.
+    gives_up = Agent("principal", fake(
+        f"text = '' if 'Obiecțiile recenzenților' in prompt else {WRONG!r}\nprint(json.dumps({{'text': text}}))"))
+    res = summarize.with_fallback(ACT, SRC, gives_up, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert res.accepted and res.writer == "rezerva" and res.previous.error == summarize.GAVE_UP
+
+
+def test_the_fallback_writer_cannot_be_a_reviewer_under_another_name(tmp_path):
+    bad = tmp_path / "agenti.toml"
+    bad.write_text((summarize.PROMPTS / "agenti.toml").read_text().replace(
+        '"claude-fable-5-2"', '"claude-opus-5-5"', 1))
+    with pytest.raises(ValueError, match="același model"):
+        summarize.load_fallback(bad)
+
+
+def test_a_reviewer_failing_in_the_second_round_does_not_call_the_fallback_writer():
+    falls = Agent("cade", fake(
+        "summary = prompt.split('## Rezumatul de verificat')[1].split('## Actul')[0]\n"
+        "if 'orice' not in summary: sys.exit(3)\n"
+        "print(json.dumps({'claims': [{'text': 'x', 'verdict': 'imprecisa'}], 'pass': False}))"))
+    res = summarize.with_fallback(ACT, SRC, WRITER, ALWAYS_GOOD, [falls, APPROVE])
+    assert not res.accepted and res.error and res.writer == "scriitor" and res.previous is None
+
+
+def test_a_malformed_answer_is_never_read_as_a_rejection_that_calls_the_fallback_writer():
+    garbled = Agent("ciudat", fake(
+        "summary = prompt.split('## Rezumatul de verificat')[1].split('## Actul')[0]\n"
+        "bad = 'orice' in summary\n"
+        "print(json.dumps({'claims': [{'text': 'x', 'verdict': 'imprecisa'}], 'pass': False} if bad"
+        " else {'claims': 'invalid', 'pass': False}))"))
+    res = summarize.with_fallback(ACT, SRC, WRITER, ALWAYS_GOOD, [garbled, APPROVE])
+    assert not res.accepted and res.previous is None
+    no_text = Agent("principal", fake(
+        f"print(json.dumps({{}} if 'Obiecțiile recenzenților' in prompt else {{'text': {WRONG!r}}}))"))
+    res = summarize.with_fallback(ACT, SRC, no_text, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert not res.accepted and res.previous is None and res.error != summarize.GAVE_UP
+
+
+def test_odd_verdict_values_or_a_correction_stopped_by_its_shape_do_not_call_the_fallback_writer():
+    odd = Agent("ciudat", fake(
+        "summary = prompt.split('## Rezumatul de verificat')[1].split('## Actul')[0]\n"
+        "print(json.dumps({'claims': [{'text': 'x', 'verdict': []}], 'pass': False}))"))
+    res = summarize.with_fallback(ACT, SRC, ALWAYS_WRONG, ALWAYS_GOOD, [odd, APPROVE])
+    assert not res.accepted and res.previous is None
+    short = Agent("principal", fake(
+        f"text = 'O frază.' if 'Obiecțiile recenzenților' in prompt else {WRONG!r}\n"
+        "print(json.dumps({'text': text}))"))
+    res = summarize.with_fallback(ACT, SRC, short, ALWAYS_GOOD, [STRICT, APPROVE])
+    assert not res.accepted and res.previous is None and "pipeline" in res.rounds[-1]["verdicts"]
+
+
+@pytest.mark.parametrize("answer", [
+    {"pass": True, "claims": []},
+    {"pass": True, "claims": [{"text": "x", "verdict": "sustinuta"}], "overall_objection": [""]},
+    {"pass": False, "claims": [{"text": "x", "verdict": "sustinuta"}]},
+    {"pass": False, "claims": "invalid"},
+    {"pass": False, "claims": [{"text": "x", "verdict": "imprecisa"}], "overall_objection": None},
+])
+def test_only_a_clear_approval_or_rejection_counts_for_the_fallback_writer(answer):
+    assert not summarize.clear(answer)
+    assert summarize.clear({"pass": False, "claims": [{"text": "x", "verdict": "imprecisa"}], "overall_objection": ""})
+    assert summarize.clear({"pass": True, "claims": [{"text": "x", "verdict": "sustinuta"}], "overall_objection": ""})
