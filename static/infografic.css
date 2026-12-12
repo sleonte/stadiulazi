@@ -223,7 +223,8 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .og h1 { font-size: 52px; line-height: 1.05; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .og-sub { margin: 8px 0 0; font-size: 28px; line-height: 1.25; }
 .og-sub b { font-weight: 720; }
-.og-sub .og-all { display: block; margin-top: 2px; color: var(--muted); }
+.og-sub .og-all { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; }
+.og-pk-sub { font-size: 36px; }
 .og-sub .yr-prov { display: inline; font-size: inherit; }
 .og-boxes { flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 26px 0 26px; }
 .og-boxes li { min-height: 0; justify-content: space-between; padding: 14px 16px 14px; font-size: 30px; line-height: 1.15; }
