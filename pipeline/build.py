@@ -834,67 +834,149 @@ def official_short(d) -> str:
     return official_number(d).removeprefix("Directiva ")
 
 
-def _decision_pill(dec) -> str:
-    """Textul etichetei unui rând de decizie: denumirea oficială; articolul numai când este 260."""
-    if dec.stage == Stage.referred:
-        return STAGE_LABEL_RO[Stage.referred]
-    return dec.label_ro.replace(", art. 258 TFUE", "").replace(", art. 258/260(3) TFUE", "")
+# Titlul unui rând al cronologiei pentru o decizie a Comisiei: denumirea ei oficială, ca acțiune a Comisiei
+# („Aviz motivat suplimentar” -> „Comisia a decis emiterea avizului motivat suplimentar”). O denumire necunoscută
+# rămâne cum o scrie registrul.
+DECISION_ACT_RO = {
+    "Punere în întârziere": "punerea în întârziere",
+    "Punere în întârziere suplimentară": "punerea în întârziere suplimentară",
+    "A doua punere în întârziere suplimentară": "a doua punere în întârziere suplimentară",
+    "A treia punere în întârziere suplimentară": "a treia punere în întârziere suplimentară",
+    "Aviz motivat": "emiterea avizului motivat",
+    "Aviz motivat suplimentar": "emiterea avizului motivat suplimentar",
+    "Sesizarea Curții": "sesizarea Curții",
+    "Clasarea cauzei": "clasarea cauzei",
+}
+ORDINAL_TIME_RO = {2: "a doua oară", 3: "a treia oară"}
+ORDINAL_RULING_RO = {1: "prima", 2: "a doua", 3: "a treia"}
 
 
-def _road(case, entry, directive, ruling_dec, today: date, running: dict | None) -> list[dict]:
-    """Drumul procedurii: termenul, deciziile Comisiei (cele suplimentare strânse în note), hotărârile
-    Curții, ziua de azi cât timp curge o penalitate și rândul „plata”."""
-    notes = entry.road
+def road_decision_title(dec, referrals_before: int) -> str:
+    base, _, art = dec.label_ro.removesuffix(" + Comunicat de presă").partition(", ")
+    act = DECISION_ACT_RO.get(base)
+    if act is None:
+        return f"Decizia Comisiei: {dec.label_ro}"
+    if base == "Sesizarea Curții" and referrals_before:
+        act += " " + ORDINAL_TIME_RO.get(referrals_before + 1, "din nou")
+    elif "260 TFUE" in art and "punere" in base.lower():
+        act += " în temeiul art. 260 TFUE"
+    return f"Comisia a decis {act}"
+
+
+def _proof(label: str, url, retrieved: date, feminine: bool = True) -> dict:
+    """O dovadă pe un rând: legătura și ziua ei; „Preluată” pentru o hotărâre, „Preluat” pentru registru."""
+    return {"label": label, "url": str(url), "when": f"{'Preluată' if feminine else 'Preluat'} la {date_short(retrieved)}"}
+
+
+def ruling_proof(cc: str, cr, points: str | None = None) -> dict:
+    src = cr.sources[0]
+    return _proof(f"Hotărârea {cc}" + (f", {points}" if points else ""), src.url, src.retrieved)
+
+
+def dispositive_points(points: list[int]) -> str:
+    """„dispozitivul, punctul 2”, „dispozitivul, punctele 2 și 3”."""
+    if not points:
+        return "dispozitivul"
+    return f"dispozitivul, {'punctul' if len(points) == 1 else 'punctele'} " + " și ".join(map(str, points))
+
+
+def _road(case, entry, directive, rulings: dict, register: dict, points: list[int]) -> list[dict]:
+    """Cronologia cauzei (R7): termenul, fiecare decizie a Comisiei din registru (și cele suplimentare), ziua
+    introducerii fiecărei acțiuni la Curte, hotărârile, reperele consemnate în hotărâri și plățile cu sursă.
+    Fiecare rând își are dovezile, fiecare cu ziua ei (R8); `rulings` sunt hotărârile fișei, după numărul cauzei."""
+
+    def cited(note, where: str, required: bool = False) -> list[dict]:
+        # Un reper scris de mână are sursa lui: hotărârea fișei și punctul care îl consemnează.
+        if note is None or (note.ruling is None and not note.points and not required):
+            return []
+        if note.ruling is None or not note.points:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, {where}: trebuie ruling și points")
+        if note.ruling not in rulings:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, {where}: {note.ruling} nu este o hotărâre a acestei fișe")
+        day = date.fromisoformat(where) if re.fullmatch(r"\d{4}-\d\d-\d\d", where) else note.date
+        if day and rulings[note.ruling].date < day:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, {where}: hotărârea {note.ruling} este mai veche decât reperul")
+        return [ruling_proof(note.ruling, rulings[note.ruling], note.points)]
+
     rows = []
     if entry.deadline:
-        rows.append({"date": entry.deadline["date"], "kind": "term", "title": entry.deadline["label"], "meta": [entry.deadline.get("meta", "")]})
-    elif directive.transposition_dates:
-        rows.append({"date": directive.transposition_dates[0], "kind": "term", "title": "Termenul de transpunere", "meta": []})
+        dl = entry.deadline
+        if dl.date is None or not dl.title:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}: termenul are nevoie de date și title")
+        rows.append({"date": dl.date, "kind": "term", "title": dl.title, "meta": dl.meta, "proofs": cited(dl, "termenul", required=True)})
+    elif directive.main_deadline:
+        note = next((n for n in directive.transposition_notes if n.date == directive.main_deadline), None)
+        proofs = []
+        if note and note.articles:
+            src = note.sources[-1]
+            proofs = [_proof(f"{official_number(directive)}, {texts.article_ro(note.articles[0])}", src.url, src.retrieved)]
+        rows.append({"date": directive.main_deadline, "kind": "term", "title": "Termenul de transpunere", "meta": "", "proofs": proofs})
+    referrals = 0
     for dec in case.decisions:
-        if "suplimentar" in dec.label_ro.lower():
-            continue
-        note = notes.get(dec.date)
-        meta = note if isinstance(note, str) else (note or {}).get("meta", "")
-        if dec.court_case and not meta:
-            meta = f"{dec.label_ro.split(', ', 1)[-1]} · cauza {dec.court_case}"
-        rows.append({"date": dec.date, "kind": "ce", "stage": dec.stage, "pill": _decision_pill(dec), "meta": [meta]})
-        cr = dec.court_ruling
-        if cr:
-            note = notes.get(cr.date)
-            override = note if isinstance(note, dict) else {}
-            if cr.sanctions:
-                title = f"Hotărârea Curții: {sanction_phrase(cr.sanctions, running)}"
-            else:
-                title = override.get("title") or f"Hotărârea Curții: {cr.outcome_ro or 'hotărâre'}"
-            meta_note = note if isinstance(note, str) else override.get("meta", "")
-            rows.append({"date": cr.date, "kind": "judgment", "heavy": bool(cr.sanctions), "title": title,
-                         "meta": [cr.ecli or "", meta_note]})
-    if running:
-        rows.append({"date": today, "kind": "today", "title": f"Azi: {zile_nr(running['days'])} de la hotărâre",
-                     "meta": ["procedura Comisiei figurează încă deschisă în registru"]})
-    if entry.payments:
-        for pay in entry.payments:
-            rows.append({"date": pay.date, "kind": "pay", "title": f"{pay.what_ro}: {eur(pay.amount_eur)}",
-                         "meta": [f"{pay.source.label} (verificat la {date_short(pay.checked)})"], "link": str(pay.source.url)})
-    else:
-        rows.append({"date": None, "date_text": "plata", "kind": "pay",
-                     "title": "Nu am găsit o sursă oficială despre plată", "checked": entry_checked(entry),
-                     "meta": [entry.payment_note]})
-    # Rândurile datate în ordine cronologică (o plată poate veni înaintea clasării: C-549/18, plătită la 10.12.2020,
-    # clasată la 9.06.2021); numai rândul „plata” fără dată rămâne ultimul. Sortarea e stabilă: la aceeași dată,
-    # ordinea de mai sus (decizia, apoi hotărârea, apoi ziua de azi).
-    rows = sorted((r for r in rows if r["date"]), key=lambda r: r["date"]) + [r for r in rows if not r["date"]]
-    for row in rows:
-        row.setdefault("date_text", date_short(row["date"]) if row["date"] else "")
-        row["meta"] = [m for m in row["meta"] if m]
+        note = entry.road.get(dec.date)
+        rows.append({"date": dec.date, "kind": "ce", "stage": dec.stage, "title": road_decision_title(dec, referrals),
+                     "meta": note.meta if note else "", "proofs": [*cited(note, str(dec.date)), register]})
+        if "Sesizarea" in dec.label_ro:
+            referrals += 1
+    judged = [(cc, cr) for cc, cr in rulings.items()]
+    for i, (cc, cr) in enumerate(sorted(judged, key=lambda x: x[1].date), start=1):
+        note = entry.road.get(cr.date)
+        if note and note.ruling and note.ruling != cc:
+            cited(note, str(cr.date))  # o hotărâre care nu este a fișei oprește construirea
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, {cr.date}: rândul hotărârii {cc} trimite la {note.ruling}")
+        nth = f"{ORDINAL_RULING_RO.get(i, '')} hotărâre" if len(judged) > 1 else "hotărârea"
+        title = (f"Curtea a pronunțat {nth} · {cc}" if cr.kind == "judgment"
+                 else f"Curtea a emis o ordonanță · {cc}")
+        where = note.points if note and note.points else dispositive_points(points if cr.sanctions else [])
+        rows.append({"date": cr.date, "kind": "judgment", "heavy": bool(cr.sanctions), "title": title,
+                     "meta": note.meta if note else "", "proofs": [ruling_proof(cc, cr, where)], "court_case": cc,
+                     "short_ro": note.short_ro if note else None})
+    for cc, day in entry.filed.items():
+        if cc not in rulings:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, filed: {cc} nu este o hotărâre a acestei fișe")
+        rows.append({"date": day, "kind": "action", "title": f"Acțiunea a fost introdusă la Curte · {cc}", "meta": "",
+                     "proofs": [ruling_proof(cc, rulings[cc], "partea introductivă")], "court_case": cc})
+    for fact in entry.facts:
+        if fact.date is None or not fact.title:
+            raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}: un reper are nevoie de date și title")
+        rows.append({"date": fact.date, "kind": "fact", "title": fact.title, "meta": fact.meta,
+                     "proofs": cited(fact, str(fact.date), required=True), "short_ro": fact.short_ro})
+    for pay in entry.payments:
+        rows.append({"date": pay.date, "kind": "pay", "title": f"{pay.what_ro} de {eur(pay.amount_eur)}", "meta": "",
+                     "proofs": [payment_proof(pay)]})
+    # În ordine cronologică (o plată poate veni înaintea clasării: C-549/18, plătită la 10.12.2020, clasată la
+    # 9.06.2021). Sortarea e stabilă: la aceeași dată rămâne ordinea de mai sus, deci rânduri distincte.
+    rows.sort(key=lambda r: r["date"])
     return rows
+
+
+def sanctions_about(sanc: dict) -> str:
+    """Descrierea planșei Sancțiuni (galeria, distribuirea; D-022, F6): sumele forfetare și penalitățile din fișe,
+    deschise sau nu, fiecare cu cauza ei, iar pentru penalitate, totalul negăsit."""
+    lumps = [f"{eur(x.amount_eur)} în cauza {sh['court_case']}" for sh in sanc["sheets"] for x in sh["lumps"]]
+    pens = [f"{eur(x.amount_eur)} {penalty_per(x)} în cauza {sh['court_case']}" for sh in sanc["sheets"] for x in sh["penalties"]]
+    said = []
+    if lumps:
+        said.append(f"{'Suma forfetară' if len(lumps) == 1 else 'Sumele forfetare'} stabilite de Curtea de Justiție: {_si(lumps)}")
+    if pens:
+        said.append(f"{'penalitatea' if lumps else 'Penalitatea'} de {_si(pens)}, al cărei total nu l-am găsit în sursele consultate")
+    return "; ".join(said).replace("Suma forfetară stabilite", "Suma forfetară stabilită") + "." if said else (
+        "Hotărârile Curții de Justiție în cauzele privind directivele urmărite.")
+
+
+def payment_proof(pay) -> dict:
+    """Sursa unei plăți: legătura, ziua publicării sursei, când o are (fixă, deci în amprentă), și ziua verificării."""
+    proof = {"label": pay.source.label, "url": str(pay.source.url), "when": f"Verificat la {date_short(pay.checked)}"}
+    if pay.published:
+        proof["fixed"] = f"Articol din {date_short(pay.published)}"
+    return proof
 
 
 def entry_checked(entry) -> date:
     """Ziua ultimei căutări consemnate a unei plăți: niciodată ziua rulării, care s-ar muta singură."""
     if entry.checked is None:
         raise ValueError(f"content/sanctiuni.yaml: {entry.court_case} nu are ziua verificării (checked)")
-    return max([entry.checked, *(p.checked for p in entry.payments)])
+    return max([entry.checked, *(p.checked for p in entry.payments if p.kind != "request")])
 
 
 def _links(sources: list) -> str:
@@ -937,18 +1019,68 @@ def sanction_states_sentence(n_with: int, ro_n: int) -> str:
     procedurilor României, nu al directivelor ei aflate în acest stadiu: o procedură poate fi încadrată la
     mai multe directive urmărite.
     """
-    kind = "procedură de sancționare (art. 260 alin. (2) TFUE) deschisă"
+    kind = "procedură de sancționare deschisă (art. 260 alin. (2) TFUE) la directivele urmărite"
     if not n_with:
-        return f"Pentru directivele urmărite, Comisia Europeană nu are nicio {kind} împotriva vreunuia dintre cele 27 de state."
-    said = (f"Pentru directivele urmărite, Comisia Europeană are o {kind} împotriva "
-            f"{'unuia' if n_with == 1 else f'a {n_with}'} dintre cele 27 de state.")
+        return f"Niciunul dintre cele 27 de state nu are o {kind}."
     if not ro_n:
-        return f"{said} România nu are niciuna."
-    ro, others = "are una" if ro_n == 1 else f"are {ro_n}", n_with - 1
+        many = "Un singur stat are cel puțin o" if n_with == 1 else f"{cate(n_with, 'stat', 'state')} au cel puțin câte o"
+        return f"{many} {kind}; România nu are niciuna."
+    ro = "o procedură" if ro_n == 1 else f"{cate(ro_n, 'procedură', 'proceduri')}"
+    others = n_with - 1
     if not others:
-        return f"{said} România {ro} și este singurul stat în această situație."
-    rest = "un alt stat are cel puțin una" if others == 1 else f"alte {cate(others, 'stat au', 'state au')} cel puțin câte una"
-    return f"{said} România {ro}; {rest}."
+        said = f"Numai România are cel puțin o {kind}."
+    else:
+        said = f"România și încă {'un stat' if others == 1 else cate(others, 'stat', 'state')} au cel puțin câte o {kind}."
+    return f"{said} Pentru România, registrul arată {ro}."
+
+
+# Limita penalității, cu cuvintele dispozitivului: „executarea completă a Hotărârii din 18 octombrie 2018,
+# Comisia/România (C-301/17, EU:C:2018:846)”. Pe pagină, fără numele părților și ECLI, cu numărul cauzei.
+UNTIL_RULING = re.compile(r"^executarea (?P<full>completă )?a Hotărârii din (?P<day>\d{1,2} \w+ \d{4}),[^()]*\((?P<cc>C-\d+/\d+)")
+UNKNOWN_TOTAL_RO = "Totalul penalității nu l-am găsit în sursele consultate."
+
+
+def penalty_applies(pen, cr) -> dict:
+    """Perioada unei penalități, din dispozitiv: de la ce dată și până la ce, în trei forme (fișa, primul ecran,
+    textul de citat). Nimic nu se deduce: o limită pe care tiparul nu o recunoaște se arată cuvânt cu cuvânt."""
+    start = pen.from_date or cr.date
+    m = UNTIL_RULING.match(pen.until_ro or "")
+    # Numărul cauzei nu se rupe pe două rânduri (C-301/17): pe pagină, într-un <span class="nw">.
+    nw = Markup('<span class="nw">{}</span>').format
+    if m:
+        act = f"executarea {m['full'] or ''}a hotărârii"
+        until, short = Markup("{} din {}, cauza {}").format(act, m["day"], nw(m["cc"])), Markup("{} {}").format(act, nw(m["cc"]))
+        cite = f"{act} din {m['day']}, în cauza {m['cc']}"
+    else:
+        until = short = cite = pen.until_ro
+    since = "de la pronunțare" if start == cr.date else f"de la {date_ro(start)}"
+    if not until:  # dispozitivul nu spune o limită: nici pagina
+        return {"from": start, "until": None, "board": f"Din {date_ro(start)}.", "box": f"Din {date_ro(start)}.", "short": f"De la {date_ro(start)}.", "cite": since}
+    board = (f"Din {date_ro(start)}, până la {act} {m['cc']} din {m['day']}." if m else
+             Markup("Din {}, până la {}.").format(date_ro(start), until))
+    return {"from": start, "until": until, "board": board, "box": Markup("Din {}, până la {}.").format(date_ro(start), until),
+            "short": Markup("De la {}, până la {}.").format(date_ro(start), short), "cite": f"{since} până la {cite}"}
+
+
+def cite_ruling(entry, cr, dispositive: list[dict], anchor: str) -> dict:
+    """Textul de citat al unei hotărâri (secțiunea „Citează”): o propoziție din cifrele dispozitivului, sursa cu
+    ziua preluării și adresa fișei. Același text pe pagină și în butonul de copiere."""
+    parts = []
+    for d in sorted(dispositive, key=lambda d: d["sanction"].kind != "lump_sum"):
+        x = d["sanction"]
+        if x.kind == "lump_sum":
+            parts.append(f"o sumă forfetară de {eur(x.amount_eur)}")
+        else:
+            parts.append(f"o penalitate de {eur(x.amount_eur)} {penalty_per(x)}, {penalty_applies(x, cr)['cite']}")
+    pens = any(d["sanction"].kind == "penalty" for d in dispositive)
+    text = (f"În hotărârea din {date_ro(cr.date)}, în cauza {entry.court_case}, Curtea de Justiție a Uniunii Europene "
+            f"a obligat România să plătească Comisiei Europene {' și '.join(parts)}." + (f" {UNKNOWN_TOTAL_RO}" if pens else ""))
+    src = cr.sources[0]
+    where = dispositive_points([d["point"] for d in dispositive])
+    source_line = f"Sursa este EUR-Lex, hotărârea {entry.court_case}, {where}, preluată la {date_short(src.retrieved)}. {src.url}"
+    link_line = f"Fișa hotărârii la {SITE_URL}/sanctiuni/#{anchor}"
+    return {"text": text, "where": where, "url": str(src.url), "retrieved": src.retrieved,
+            "to_copy": "\n".join([text, source_line, link_line])}
 
 
 def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], sanctions: Sanctions) -> dict:
@@ -973,23 +1105,51 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
         lump_total += sum(x.amount_eur for x in lumps)
         running = None
         if pens and case.active:
-            days = (today - cr.date).days
-            running = {**(entry.running or {}), "days": days, "rate": pens[0], "from": cr.date,
+            running = {**(entry.running or {}), "rate": pens[0], "from": pens[0].from_date or cr.date,
                        "unit_short_ro": unit_short(pens[0], entry.running), "per_ro": penalty_per(pens[0])}
             penalties.append(running)
         judgments.append(cr.date)
         earlier = [(d.court_case, d.court_ruling) for d in case.decisions if d.court_ruling and d.court_ruling.date < cr.date]
-        points = [cr.operative_ro.index(x.text_ro) + 1 for x in cr.sanctions if x.text_ro in cr.operative_ro]
+        # Fiecare sumă cu punctul dispozitivului care o stabilește, în ordinea punctelor; un punct pe care
+        # dispozitivul nu îl are oprește construirea (sumele vin numai din dispozitiv).
+        dispositive = []
+        for x in cr.sanctions:
+            if x.text_ro not in cr.operative_ro:
+                raise ValueError(f"{entry.court_case}: o sumă nu este, cuvânt cu cuvânt, un punct al dispozitivului")
+            dispositive.append({"point": cr.operative_ro.index(x.text_ro) + 1, "sanction": x})
+        dispositive.sort(key=lambda d: d["point"])
+        points = [d["point"] for d in dispositive]
         closed = None if case.active else next((d.date for d in reversed(case.decisions) if d.stage == Stage.case_closed), None)
+        rulings = {d.court_case: d.court_ruling for d in case.decisions if d.court_case and d.court_ruling}
+        for day in entry.road:
+            if day not in {d.date for d in case.decisions} | {r.date for r in rulings.values()}:
+                raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, road: {day} nu este ziua unei decizii sau a unei hotărâri")
+        # Registrul așa cum l-a citit rularea pentru această directivă (R8): ziua instantaneului, nu a paginii.
+        register = _proof(f"Registrul Comisiei, {case.number}", register_url, report.retrieved, feminine=False)
+        anchor = entry.court_case.lower().replace("/", "-")
+        payments = [{**pay.model_dump(), "proof": payment_proof(pay),
+                     "text": f"{pay.what_ro} de {eur(pay.amount_eur)} la {date_ro(pay.date)}"
+                             f"{', ' + pay.basis_ro if pay.basis_ro else ''}."} for pay in entry.payments]
         sheets.append({
             "entry": entry, "directive": report.directive, "case": case, "ruling": cr, "court_case": entry.court_case,
             "lumps": lumps, "penalties": pens, "running": running, "stage": case.stage,
             "stage_label": STAGE_LABEL_RO[case.stage], "closed": closed,
             "number": official_number(report.directive),
             "earlier": earlier,
-            "road": _road(case, entry, report.directive, dec, today, running),
+            "road": _road(case, entry, report.directive, rulings, register, points),
             "points": points,
+            "dispositive": dispositive,
+            "where": dispositive_points(points),
             "register_url": register_url,
+            "register": register,
+            "anchor": anchor,
+            "cite": cite_ruling(entry, cr, dispositive, anchor),
+            "payments": payments,
+            # O cerere de plată (kind: request) nu atestă o plată: fișa și planșa spun atunci că nu am găsit una.
+            "paid": [pay for pay in payments if pay["kind"] != "request"],
+            "active": case.active,
+            "checked": entry_checked(entry),
+            "applies": penalty_applies(pens[0], cr) if pens else None,
         })
     # Cele 27 de state: directivele urmărite cu o procedură în stadiul de sancționare, pe stat.
     strip = []
@@ -1050,6 +1210,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
         "judgments_ro": "o hotărâre" if n_j == 1 else f"{NUMBER_WORDS_RO[n_j] if n_j <= 10 else n_j} hotărâri",
         "court_cases": [cc for sh in sheets for cc in [*(c for c, _ in sh["earlier"]), sh["court_case"]]],
         "lump_total": lump_total,
+        "lump_links": [(x.amount_eur, sh["court_case"], str(sh["ruling"].sources[0].url)) for sh in sheets for x in sh["lumps"]],
         "judgments": sorted(judgments),
         "penalties": penalties,
         "lead_parts": [e.lead_ro for e in sanctions.cases],
@@ -1079,63 +1240,33 @@ def sanctions_summary(ctx: dict) -> dict:
 
 
 def infographic_context(ctx: dict) -> dict:
-    """Imaginea de distribuit: un pătrat pentru fiecare 100 000 € de sumă forfetară, blocul penalității,
-    două linii de calendar de la anul primului eveniment până la sfârșitul acestui an."""
-    today = ctx["retrieved"]
-    lanes = []
+    """Planșa de distribuit (F6): câte un pătrat pentru fiecare 100 000 € de sumă forfetară, penalitatea separat,
+    cu perioada ei din dispozitiv, și reperele fiecărei cauze ca rânduri datate, fără axă proporțională."""
+    boards, squares = [], []
     for sh in ctx["sheets"]:
-        events = []
+        lump = sum(x.amount_eur for x in sh["lumps"])
+        # O sumă care nu este un multiplu exact al unității nu primește pătrate: rotunjirea ar desena altă sumă.
+        squares.append((sh, lump // 100_000 if lump and lump % 100_000 == 0 else None))
+        start = min((r.date for _, r in sh["earlier"]), default=None)
+        n_rulings = len(sh["earlier"]) + 1
+        events, history = [], []
         for row in sh["road"]:
-            if row["kind"] == "term":
-                events.append((row["date"], "term", "termen"))
-            elif row["kind"] == "ce" and row["stage"] in (Stage.referred, Stage.fines) and "Sesizarea" in row["pill"]:
-                events.append((row["date"], "fines" if row["stage"] == Stage.fines else "referred",
-                               "sesizare, art. 260" if row["stage"] == Stage.fines else "sesizarea Curții"))
+            if start and row["date"] < start:
+                continue
+            if row["kind"] == "ce" and row["title"].startswith("Comisia a decis sesizarea Curții"):
+                events.append((row["date"], "Decizia de sesizare"))
+            elif row["kind"] == "action":
+                events.append((row["date"], "Acțiunea introdusă"))
             elif row["kind"] == "judgment":
-                if row["heavy"]:
-                    # Suma forfetară pe primul rând, penalitatea pe al doilea (\n: .big-lb în infografic-sanctiuni.html),
-                    # cu unitatea ei numai când hotărârea are una; altfel penalitatea este o sumă pe zi.
-                    def sanction_label(x):
-                        if x.kind == "lump_sum":
-                            return eur(x.amount_eur)
-                        if not x.unit_ro:  # dispozitivul hotărăște dacă există o unitate; fișa, numai forma ei scurtă
-                            return f"{eur(x.amount_eur)} pe zi"
-                        unit = (sh["entry"].running or {}).get("unit_short_ro") or x.unit_ro.split(" ")[0]
-                        return f"{eur(x.amount_eur)} pe {unit} și pe zi"
-                    label = "hotărâre: " + "\n+ ".join(
-                        sanction_label(x) for x in sorted(sh["ruling"].sanctions, key=lambda x: x.kind != "lump_sum"))
-                    events.append((row["date"], "big", label))
-                else:
-                    note = sh["entry"].road.get(row["date"])
-                    events.append((row["date"], "first", (note or {}).get("short_ro", "prima hotărâre") if isinstance(note, dict) else "prima hotărâre"))
-            elif row["kind"] == "ce" and row["stage"] == Stage.case_closed:
-                events.append((row["date"], "closed", "clasarea cauzei"))
-        if sh["running"]:
-            events.append((today, "now", "azi"))
-        if sh["earlier"]:
-            # O procedură în temeiul art. 260: culoarul ei începe la prima hotărâre, nu la termenul directivei.
-            first = min(r.date for _, r in sh["earlier"])
-            events = [e for e in events if e[0] >= first]
-        lanes.append({"sheet": sh, "events": events})
-    start = date(min(e[0].year for lane in lanes for e in lane["events"] if e[0].year >= 2000), 1, 1)
-    end = date(today.year + 1, 1, 1)
-    span = (end - start).days
-    x = lambda d: round(100 * (d - start).days / span, 1)  # noqa: E731
-    for lane in lanes:
-        lane["events"] = [{"date": d, "kind": k, "label": lb, "x": x(d)} for d, k, lb in lane["events"] if d >= start]
-        for e in lane["events"]:
-            if "\n" in e["label"]:
-                # Eticheta pe două rânduri (.big-lb): începe cu o cincime din lățimea ei înaintea punctului, dar
-                # rămâne între marginile axei (984 px; 17 px, cam 0,56 em pe caracter, data pe primul rând).
-                width = max(len(line) for line in (f"{e['date']:%d.%m.%Y} " + e["label"]).split("\n")) * 17 * 0.56
-                e["left_px"] = round(min(max(e["x"] * 9.84 - 0.2 * width, 0), 984 - width))
-        lane["run_from"] = x(lane["sheet"]["running"]["from"]) if lane["sheet"]["running"] else None
-    return {
-        **ctx,
-        "lanes": lanes,
-        "years": [(y, x(date(y, 1, 1))) for y in range(start.year, end.year)],
-        "squares": [(sh, sum(l.amount_eur for l in sh["lumps"]) // 100_000) for sh in ctx["sheets"]],
-    }
+                nth = ORDINAL_RULING_RO.get(sum(1 for r in sh["road"] if r["kind"] == "judgment" and r["date"] <= row["date"]), "")
+                label = f"{nth.capitalize()} hotărâre" if n_rulings > 1 else "Hotărârea Curții"
+                events.append((row["date"], label + (f" · {row['short_ro']}" if row.get("short_ro") else "")))
+            elif row["kind"] == "fact" and row.get("short_ro") and row["date"] < sh["ruling"].date:
+                which = f"{ORDINAL_RULING_RO.get(n_rulings, 'ultima')} hotărâre" if n_rulings > 1 else "hotărâre"
+                history.append(f"Înainte de {which}, la {date_short(row['date'])}, {row['short_ro']}.")
+        boards.append({"heading": " și ".join([*(cc for cc, _ in sh["earlier"]), sh["court_case"]]),
+                       "events": events, "history": history})
+    return {**ctx, "boards": boards, "squares": squares}
 
 
 # --- Imagini de distribuit (infograficele 1-5; 6 este mai sus): pagini de mărime fixă exportate ca PNG,
@@ -2342,8 +2473,8 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         rulings = [s for sh in sanc["sheets"] for s in sh["ruling"].sources[:1]]
         facts.append(_fact(
             "Sancțiuni",
-            "Pentru directivele urmărite, Curtea de Justiție a Uniunii Europene a obligat România să plătească Comisiei Europene "
-            f"{sanc['n_cases_ro']}: {sanc['lead']}.",
+            # Propozițiile de citat ale paginii Sancțiuni (D-022, „Citează”), câte una pentru fiecare hotărâre.
+            " ".join(sh["cite"]["text"] for sh in sanc["sheets"]),
             court, rulings, page, from_court=True))
         # Fiecare sumă lângă hotărârea care o stabilește; totalul este al nostru și se spune că este un total.
         # O penalitate care curge curge pentru că registrul arată încă procedura deschisă: acea sursă stă alături
@@ -4083,21 +4214,27 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     if sanc["sheets"]:
         rulings = [s for sh in sanc["sheets"] for s in sh["ruling"].sources[:1]]
         pens = sanc["penalties"]
+        # Toate penalitățile fișelor, și cele din proceduri închise între timp (planșa le păstrează și ea).
+        all_pens = [{"rate": x, "per_ro": penalty_per(x), "from": x.from_date or sh["ruling"].date}
+                    for sh in sanc["sheets"] for x in sh["penalties"]]
+        lead_fig = ({"value": eur(sanc["lump_total"]), "line": f"sume forfetare stabilite în {sanc['judgments_ro']}"}
+                    if sanc["lump_total"] or not all_pens else
+                    {"value": eur(all_pens[0]["rate"].amount_eur), "line": f"penalitate {all_pens[0]['per_ro']}"})
         claim = (f"Pentru directivele urmărite, până la {date_ro(day)}, Curtea de Justiție a Uniunii Europene a obligat România "
                  f"să plătească Comisiei Europene {sanc['n_cases_ro']}: {sanc['lead']}.")
         sheets.append(_sheet(
             "sanctiunile-curtii", "Sancțiunile Curții",
-            "Sumele forfetare și penalitățile pe care Curtea de Justiție le-a stabilit în hotărâri.",
+            # Descrierea din galerie și de la distribuire (D-022, F6): ambele sume, rata cu unitatea ei, totalul negăsit.
+            sanctions_about(sanc),
             claim, "hotărârile Curții de Justiție a UE, pe EUR-Lex" + (" și registrul Comisiei Europene" if pens else ""),
             [*rulings, *(registers[1:] if pens else [])], "sanctiuni/infografic.html", 1080, 1440,
             "Hotărârile Curții de Justiție în cauzele privind directivele urmărite. Sumele sunt cele din dispozitivul "
             "hotărârilor; nu calculăm sume pe care Curtea sau Comisia nu le-au stabilit.",
-            {"value": eur(sanc["lump_total"]), "line": f"sume forfetare stabilite în {sanc['judgments_ro']}",
-             "source": "Curtea de Justiție a UE", "tone": "edge"},
+            {**lead_fig, "source": "Curtea de Justiție a UE", "tone": "edge"},
             kind="sanctiuni", lump_total=sanc["lump_total"], judgments_ro=sanc["judgments_ro"],
             lumps=[(x.amount_eur, sh["ruling"].date, sh["court_case"], str(sh["ruling"].sources[0].url),
                     sh["directive"].short_name_ro) for sh in sanc["sheets"] for x in sh["lumps"]],
-            penalties=pens))
+            penalties=all_pens))
 
     report = next((r for r in reports if r.directive.celex == _example_card(reports)["celex"]))
     card = card_context(report)

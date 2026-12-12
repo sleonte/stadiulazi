@@ -860,69 +860,76 @@ main.doc > .page-intro { margin-top: 36px; }
   .met-toc-list a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.25; }
 }
 
-/* Sancțiuni (etapa 4b): două panouri de totaluri (sumele forfetare pe cărămiziu, penalitatea pe --wash), apoi câte o
-   fișă pe hotărâre ca rând de listă: data și cauza la stânga, suma, drumul cauzei și dispozitivul la dreapta. */
-.sanc .page-intro { margin-top: 36px; }
-.sanc .page-intro h1 { max-width: 19ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
-.sanc .page-intro .lead { font-size: clamp(1rem, 1.4vw, 1.08rem); }
-.sanc-stamp { display: block; margin-top: .7rem; }
-.sanc-sums { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 1.1rem; }
-/* Se rup după loc, nu după un prag: cu textul mărit, al doilea panou trece sub primul înainte să se strângă. */
-.sanc-sum { flex: 1.1 1 20rem; min-width: 0; padding: clamp(1.1rem, 2.4vw, 1.6rem); background: var(--wash); color: var(--ink); }
-.sanc-sum.is-pen { flex-grow: 1; }
-.sanc-sum.is-lump { background: var(--brick); color: var(--brick-ink); }
-.sanc-sum.is-lump a { color: var(--brick-ink); }
-.sanc .sanc-sum > h2 { font: 700 .95rem/1.3 var(--sans); letter-spacing: 0; }
-.sanc-fig { margin: .35rem 0 0; font: 700 min(clamp(2.5rem, 5.6vw, 4.2rem), 13vw)/1 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+/* Sancțiuni (D-022, varianta A): primul ecran are două rânduri egale pe hârtie (sumele forfetare, penalitatea),
+   fiecare cu eticheta, valoarea cu unitatea și nota cu dovezile; fișa unei hotărâri are antetul pe toată lățimea,
+   valorile și dispozitivul la stânga, aplicarea, plata și registrul la dreapta, cronologia închisă dedesubt. */
+.sanc :is(h2, h3, article)[id] { scroll-margin-block-start: 1.15rem; }
+.sanc :is(h2, h3, article)[tabindex="-1"]:focus-visible { outline: 2px solid var(--accent); }
+.sanc .page-intro { margin-top: clamp(.55rem, 2vw, 1.6rem); padding-block: 1.2rem .65rem; border: 0; align-items: end; }
+.sanc .page-intro h1 { max-width: 24ch; font-size: clamp(2.35rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.sanc .page-intro .lead { max-width: 60ch; margin-top: .65rem; font-size: clamp(1rem, 1.4vw, 1.08rem); }
+.sanc .law { margin: 0; font: 600 .8rem/1.45 var(--mono); color: var(--muted); justify-self: end; }
+.sanc-nav { display: flex; flex-wrap: wrap; column-gap: clamp(.9rem, 2.4vw, 1.65rem); margin-block: .2rem .75rem; border-bottom: 1px solid var(--rule); }
+.sanc-nav a, .sanc-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 690; text-underline-offset: .18em; }
 .sanc .nw { white-space: nowrap; }
-.sanc-unit { margin: .45rem 0 0; font: 700 clamp(1.05rem, 1.6vw, 1.2rem)/1.3 var(--serif); }
-.sanc-sum-l { margin: .55rem 0 0; max-width: 52ch; font-size: .9rem; line-height: 1.5; }
-.sanc-src { margin: .55rem 0 0; font-size: .9rem; }
-.sanc-sum.is-pen .sanc-src a { color: var(--accent); font-weight: 650; }
-.sanc-by { list-style: none; margin: .8rem 0 0; padding: 0; border-top: 1px solid var(--brick-rule); font-size: .9rem; }
-.sanc-by li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .8rem; padding: .45rem 0; border-bottom: 1px solid var(--brick-rule); }
-.sanc-by b { font-variant-numeric: tabular-nums; min-width: 7.5rem; }
-.sanc-by a { font-weight: 650; }
-.sanc-also { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; margin: 0; padding: .8rem 0; border-bottom: 1px solid var(--rule); font-size: .9rem; }
-.sanc-also .kicker { color: var(--muted); letter-spacing: .035em; text-transform: none; }
-.sanc-also b { font: 700 1.35rem/1 var(--serif); font-variant-numeric: tabular-nums; }
-.sanc-also > span:not(.kicker) { flex: 1 1 22rem; color: var(--muted); }
-.sanc-also a { color: var(--accent); font-weight: 690; }
-
+.sanc .overview { border-bottom: 1px solid var(--rule); }
+.sanc .overview article { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: .35rem clamp(.8rem, 2.4vw, 1.6rem); align-items: baseline; min-width: 0; padding-block: 1rem; }
+.sanc .overview article + article { border-top: 1px solid var(--rule); }
+.sanc .overview h2 { margin: 0; font: 700 1rem/1.3 var(--sans); letter-spacing: 0; }
+.sanc .overview .amount { margin: 0; font: 700 clamp(2.35rem, 4.5vw, 3.8rem)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sanc .overview .unit { margin: .25rem 0 0; max-width: 32ch; font-size: .92rem; font-weight: 690; line-height: 1.4; }
+.sanc .annotation { max-width: 54ch; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.sanc .annotation p { margin: 0; }
+.sanc .annotation strong { color: var(--ink); }
+.sanc .annotation .overview-sources { margin-top: .3rem; }
+.sanc .annotation .overview-sources a { font-weight: 650; }
 .sanc-section { margin-top: clamp(2rem, 4vw, 3rem); }
 .sanc .sanc-section > h2 { padding-bottom: .45rem; border-bottom: 1px solid var(--rule); font: 700 clamp(1.7rem, 3.4vw, 2.5rem)/1.08 var(--serif); letter-spacing: -.025em; }
 .sanc-section > .note, .sanc-section > .prose { max-width: 70ch; }
 /* Fișa unei hotărâri: un rând al listei, nu o casetă. */
-.sanc .sheet { --cal-bg: var(--paper); display: grid; grid-template-columns: minmax(8rem, .5fr) minmax(0, 2.2fr); gap: .4rem clamp(1rem, 3vw, 2.4rem); margin: 0; padding: 1.4rem 0 1.6rem; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
-.sanc .note + .sheet { margin-top: .9rem; border-top: 1px solid var(--rule); }
-.sheet-side { min-width: 0; }
-.sheet-date { display: block; color: var(--muted); font: 500 .8rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
-.sheet-case { margin: .15rem 0 0; font: 700 .86rem/1.4 var(--mono); }
-.sanc .sheet-stage { margin: .7rem 0 0; text-align: left; }
-.sanc .sheet-stage .cal-meta { display: block; margin-top: .3rem; color: var(--muted); font-size: .78rem; }
-.sheet-main { min-width: 0; }
-.sanc .sheet-title { margin: 0; font: 700 clamp(1.3rem, 2.2vw, 1.6rem)/1.15 var(--serif); letter-spacing: -.015em; }
+.sanc .ruling { margin: 0; padding: 1.1rem 0 1.35rem; background: none; border-radius: 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.sanc .ruling-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 1rem; min-width: 0; }
+.sanc .ruling-meta { margin: 0; color: var(--muted); font: 560 .8rem/1.5 var(--mono); }
+.sanc .sheet-title { margin: .28rem 0 0; max-width: 38ch; font: 700 clamp(1.3rem, 2.2vw, 1.6rem)/1.15 var(--serif); letter-spacing: -.015em; }
 .sanc .sheet-title a { color: var(--ink); }
 .sanc .sheet-title a:hover { color: var(--accent); }
-.sanc .sheet-ref { margin-top: .3rem; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
-.sanc .sums { gap: .6rem 2.4rem; margin-top: 1rem; }
-.sanc .fig { font: 700 clamp(1.8rem, 3.4vw, 2.4rem)/1.05 var(--serif); letter-spacing: -.03em; }
-.sanc .fig-unit { font: 700 1rem/1.3 var(--serif); letter-spacing: 0; }
-.sanc .fig-l { color: var(--muted); max-width: 46ch; }
-.sheet-link { margin: .7rem 0 0; }
-.sheet-link a { color: var(--accent); font-size: .9rem; font-weight: 690; }
-.sanc .sheet-about { margin-top: .9rem; max-width: 66ch; }
-.sanc .cal-road { margin-top: 1.2rem; }
-.sanc .cal-road .stage { font-size: .76rem; }
+.sanc .ruling-directive { margin: .26rem 0 0; font-size: .88rem; color: var(--muted); }
+.sanc .ruling-core { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); column-gap: clamp(1.2rem, 4.2vw, 4rem); row-gap: 1.1rem; }
+.sanc .ruling-decision, .sanc .ruling-facts, .sanc .ruling-dispositive { min-width: 0; }
+.sanc .ruling-facts { border-left: 1px solid var(--rule); padding-left: 1.05rem; }
+.sanc .ruling-core h4 { margin: 0; font: 700 1.13rem/1.25 var(--serif); }
+.sanc .ruling-figures { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; padding: 0; margin: .85rem 0 1rem; list-style: none; }
+.sanc .ruling-figures li { flex: 1 1 11rem; min-width: 0; max-width: 19rem; }
+.sanc .ruling-figures span { display: block; max-width: 35ch; }
+.sanc .ruling-figures .kind { color: var(--muted); font-size: .83rem; font-weight: 690; }
+.sanc .ruling-figures .fig { display: block; margin-top: .13rem; font: 700 clamp(1.8rem, 3.4vw, 2.4rem)/1.05 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sanc .ruling-figures .per { margin-top: .16rem; font-size: .88rem; font-weight: 650; }
+.sanc .ruling-figures .meaning { margin-top: .16rem; font-size: .84rem; color: var(--muted); }
+.sanc .ruling-dispositive blockquote { margin: .56rem 0 0; padding: 0 0 0 .72rem; border-left: 1px solid var(--strong-rule); font: 400 1rem/1.43 var(--serif); max-width: 72ch; }
+.sanc .ruling-dispositive blockquote strong { font: 680 .8rem/1.3 var(--sans); }
+.sanc .ruling-dispositive .sanc-link { margin-top: .15rem; }
+.sanc .ruling-dispositive .source-date { margin: -.1rem 0 0; font-size: .83rem; color: var(--muted); overflow-wrap: anywhere; }
+.sanc .ruling-facts p { margin: .35rem 0 0; font-size: .88rem; line-height: 1.45; max-width: 58ch; }
+.sanc .ruling-facts > .ruling-about { margin-top: 0; }
+.sanc .ruling-facts .proof { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.sanc .ruling-facts > section { margin-top: .95rem; }
+.sanc .ruling-facts .status-row { margin-top: .95rem; padding-top: .55rem; border-top: 1px solid var(--rule); font-size: .85rem; }
+.sanc .ruling-road { grid-column: 1 / -1; margin-top: .9rem; border-block: 1px solid var(--rule); }
+.sanc .ruling-road summary { list-style-position: inside; min-height: 44px; padding: .62rem 0; color: var(--accent); cursor: pointer; font-weight: 680; }
+.sanc .ruling-road .cal { margin-top: .2rem; }
+.sanc .ruling-road :is(.cal-title, .cal-meta) { overflow-wrap: anywhere; }
+.sanc .cal-action .cal-mark { background: var(--st-referred); border: 1px solid var(--edge); border-radius: 2px; }
+.sanc .cal-fact .cal-mark { --size: 9px; border-color: var(--muted); }
 .sanc .cal-judgment.is-heavy { border-top-color: var(--ink); }
-.sanc .running { margin-top: 1.3rem; padding: 1rem 1.1rem 1.1rem; border-radius: 0; background: var(--wash); }
-.sanc .running-h { font-family: var(--serif); font-size: 1.1rem; }
-.sanc .meter b { font: 700 1.3rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
-.sanc .meter span, .sanc .band b, .sanc .band s { color: var(--muted); }
-.sanc .band .band-run { background: var(--ink); border-radius: 0; }
-.sanc .band .band-on { border-top-color: var(--strong-rule); }
-.sanc .sheet blockquote { margin-top: .9rem; padding-left: .9rem; border-left: 2px solid var(--accent); font-family: var(--serif); font-size: .98rem; }
-.sanc .sheet blockquote + blockquote { margin-top: .6rem; }
+.sanc .cite-entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; margin-top: .6rem; }
+.sanc .cite-entry { padding: .85rem 0 1rem; border-bottom: 1px solid var(--rule); min-width: 0; }
+.sanc .cite-entry h3 { margin: 0 0 .5rem; font: 700 1.35rem/1.15 var(--serif); }
+.sanc .cite-entry .cite-text { max-width: 66ch; margin: 0 0 .5rem; }
+.sanc .cite-entry .cite-meta { margin: .38rem 0 0; font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
+.sanc .cite-entry button { min-height: 44px; max-width: 100%; margin-top: .5rem; white-space: normal; }
+.sanc .source-items { padding-left: 1.2rem; font-size: .9rem; }
+.sanc .source-items li { margin-block: .45rem; }
+.sanc .source-items a { overflow-wrap: anywhere; }
 .sanc .tilemap { margin-top: 1rem; }
 /* Cauzele la Curte: data și cauza într-o coloană îngustă, ca rândurile hotărârilor. */
 .sanc .pend { max-width: none; margin-top: .9rem; }
@@ -944,39 +951,43 @@ main.doc > .page-intro { margin-top: 36px; }
 .sanc .keyfacts { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .sanc .keyfacts div { border-top-color: var(--ink); }
 .sanc .keyfacts dd { font-family: var(--serif); }
+@media (max-width: 820px) {
+  .sanc .overview article { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  .sanc .annotation { grid-column: 2; }
+  .sanc .ruling-core { grid-template-columns: minmax(0, 1fr); }
+  .sanc .ruling-facts { padding: 0; border: 0; }
+}
 @media (max-width: 700px) {
-  .sanc .sheet { grid-template-columns: minmax(0, 1fr); }
-  .sheet-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; }
-  .sanc .sheet-stage { flex-basis: 100%; margin-top: .3rem; }
   .sanc .pend li { grid-template-columns: minmax(0, 1fr); row-gap: .15rem; }
-  .sanc .meter { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .sanc .page-intro { padding-top: .6rem; gap: .3rem; }
+  .sanc .page-intro h1 { font-size: clamp(2.05rem, 8.7vw, 2.65rem); }
+  .sanc .page-intro .lead { margin-top: .45rem; font-size: .94rem; }
+  .sanc .law { justify-self: start; font-size: .73rem; }
+  .sanc-nav { margin-block: 0 .4rem; column-gap: .85rem; }
+  .sanc-nav a { font-size: .83rem; }
+  .sanc .overview article { grid-template-columns: minmax(0, 1fr); padding-block: .5rem; gap: .15rem; }
+  .sanc .annotation { grid-column: auto; font-size: .82rem; }
+  .sanc .overview .amount { font-size: clamp(2rem, 10.1vw, 2.85rem); }
+  .sanc .overview .unit { margin-top: .18rem; font-size: .87rem; }
+  .sanc .ruling-head { grid-template-columns: minmax(0, 1fr); }
+  .sanc .ruling-figures { gap: .6rem 1rem; }
+  .sanc .ruling-figures li { flex-basis: 7rem; }
+  .sanc .cite-entries { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .sanc .ruling-figures li { flex-basis: 100%; }
 }
 @media (max-width: 640px), (pointer: coarse) {
-  .sanc-by a, .sanc-src a, .sanc-also a, .sheet-link a, .sanc .as-of a, .sanc .sheet-title a, .sanc .sheet .src-line a, .sanc .sheet-stage a.stage, .sanc .cal-title a,
-  .sanc .pend a, .sanc .sanc-section > .src-line a, .sanc .drawers .src-line a { display: inline-flex; align-items: center; min-height: 44px; }
-}
-@media (forced-colors: active) {
-  .sanc-sum, .sanc .running { border: 1px solid CanvasText; }
-  .sanc .band .band-run { background: CanvasText; }
+  .sanc .annotation a, .sanc .sheet-title a, .sanc .status-row a, .sanc .proof a, .sanc .cal-meta a, .sanc .cite-meta a,
+  .sanc .pend a, .sanc .sanc-section > .src-line a, .sanc .source-items a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* Text mărit (recenzia etapei 4b), pe toate paginile: titlul unui rând de cronologie are interlinia cel puțin pe
    măsura literei (la 100% rămâne rândul de 22 px, aliniat cu marcajul); rândurile hărții cresc odată cu textul. */
 .cal-title { line-height: max(calc(var(--cal-mid) * 2), 1.3em); }
 .tilemap { grid-auto-rows: minmax(var(--t), auto); }
-/* Banda penalității: când nu încape pe un rând (ecran îngust sau text mare), etichetele trec pe rânduri proprii,
-   sub și deasupra barei, în loc să stea poziționate peste ea. */
-.running { container-type: inline-size; }
-@container (max-width: 34em) {
-  .band { display: grid; grid-template-columns: 78fr 22fr; align-items: center; gap: .3rem 0; height: auto; }
-  .band > :is(b, s, i) { position: static; }
-  .band .band-start { grid-column: 1 / -1; grid-row: 1; white-space: normal; }
-  .band .band-run { grid-column: 1; grid-row: 2; width: auto; height: 10px; }
-  .band .band-on { grid-column: 2; grid-row: 2; width: auto; }
-  .band .band-days { grid-column: 1; grid-row: 3; justify-self: start; }
-  .band .band-today { grid-column: 2; grid-row: 3; justify-self: start; transform: none; }
-  .band .band-until { grid-column: 1 / -1; grid-row: 4; justify-self: end; white-space: normal; text-align: right; }
-}
 @media (max-width: 640px), (pointer: coarse) {
   .sanc-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }

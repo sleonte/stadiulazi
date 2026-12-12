@@ -382,12 +382,12 @@ def _inventory() -> dict:
             marks[p.name] = found
     return {"sabloane": marks, "chei": sorted(indexare.VOLATILE_KEYS), "prezenta": sorted(indexare.PRESENCE_KEYS),
             "atribute": list(amprenta.ATTRS),
-            "python": ["checked (rândul plății, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
+            "python": ["when (dovezile datate, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-# Sancțiuni (R4, 2026-12-12): același marcaj pe zilele de la hotărâre, într-o frază nouă a unei pagini al cărei text
-# se schimbă oricum; ca la D-018, fără migrare. Înainte: „Ultimul pachet” pe /presa/ (eb2296925389204e).
-INVENTORY_SHA = "a0ba634961875e06"  # Sancțiuni R4 după „Ultimul pachet”; regula: nota de deasupra lui PINNED
+# Sancțiuni (D-022, 2026-12-12): fiecare sursă a paginii are ziua ei (R8), marcată ca volatilă; pagina se rescrie
+# oricum, deci, ca la D-018, fără migrare. Înainte: Sancțiuni R4 (a0ba634961875e06).
+INVENTORY_SHA = "9fb180010e2e7d2a"  # Sancțiuni D-022; regula: nota de deasupra lui PINNED
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

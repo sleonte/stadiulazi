@@ -109,8 +109,10 @@
 
   {% elif s.kind == "sanctiuni" %}
   <figure class="infog-figure is-edge">
-    <p class="infog-value">{{ s.lump_total | eur }}</p>
+    {% if s.lump_total or not s.penalties %}<p class="infog-value">{{ s.lump_total | eur }}</p>
     <figcaption>Sume forfetare stabilite în {{ s.judgments_ro }}; fiecare se plătește o singură dată.</figcaption>
+    {% else %}<p class="infog-value">{{ s.penalties[0].rate.amount_eur | eur }}</p>
+    <figcaption>Penalitate cu titlu cominatoriu, {{ s.penalties[0].per_ro }}.</figcaption>{% endif %}
   </figure>
   <h3 class="infog-h">Valorile</h3>
   <dl class="infog-facts">

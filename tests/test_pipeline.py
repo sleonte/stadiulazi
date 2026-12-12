@@ -1495,57 +1495,128 @@ def _sanctions(case):
 
 
 def test_sanctions_page(raw, statuses):
+    import html as htmllib
     report, case = _sanctions_report(raw, statuses)
     sanctions = _sanctions(case)
     ctx = build.sanctions_context([report], {}, sanctions)
     assert ctx["lump_total"] == 3_000_000 and ctx["judgments"] == [date(2026, 9, 1)] and ctx["penalties"] == []
     assert [s["code"] for s in ctx["strip"]] == build.MATRIX_ORDER and len(ctx["strip"]) == 27 and ctx["n_with"] == 0
     (sheet,) = ctx["sheets"]
-    assert [r["kind"] for r in sheet["road"]] == ["term", "ce", "ce", "ce", "judgment", "pay"]
-    assert sheet["road"][0]["date"] == date(2025, 11, 20) and sheet["road"][-1]["title"].startswith("Nu am găsit o sursă oficială despre plată")
-    assert sheet["points"] == [2] and sheet["number"] == "Directiva (UE) 2023/2225"
-    # Fără nicio plată, rândul „plata” spune ziua ultimei căutări consemnate (a fișierului), nu ziua rulării.
-    assert sheet["road"][-1]["checked"] == sanctions.checked
+    # Cronologia (R7): termenul, fiecare decizie din registru, hotărârea; fără plată, niciun rând „plata”.
+    assert [r["kind"] for r in sheet["road"]] == ["term", "ce", "ce", "ce", "judgment"]
+    assert sheet["road"][0]["date"] == date(2025, 11, 20) and sheet["road"][-1]["title"] == "Curtea a pronunțat hotărârea · C-1/26"
+    assert sheet["points"] == [2] and sheet["number"] == "Directiva (UE) 2023/2225" and sheet["anchor"] == "c-1-26"
+    # Fiecare rând își are dovezile, cu ziua lor (R8): hotărârea, preluată; registrul, preluat la ziua raportului.
+    assert sheet["road"][-1]["proofs"] == [{"label": "Hotărârea C-1/26, dispozitivul, punctul 2",
+                                            "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62026CJ0001",
+                                            "when": f"Preluată la {build.date_short(DAY)}"}]
+    assert sheet["road"][1]["proofs"][-1]["when"] == f"Preluat la {build.date_short(report.retrieved)}"
+    # Fără nicio plată, fișa spune ziua ultimei căutări consemnate (a fișierului), nu ziua rulării.
+    assert sheet["checked"] == sanctions.checked
     later = build.sanctions_context([report.model_copy(update={"retrieved": date(2027, 3, 1)})], {}, sanctions)
-    assert later["sheets"][0]["road"][-1]["checked"] == sanctions.checked
+    assert later["sheets"][0]["checked"] == sanctions.checked
     own = sanctions.model_copy(deep=True)
     own.cases[0].checked = date(2026, 12, 12)
-    assert build.sanctions_context([report], {}, own)["sheets"][0]["road"][-1]["checked"] == date(2026, 12, 12)
+    assert build.sanctions_context([report], {}, own)["sheets"][0]["checked"] == date(2026, 12, 12)
+    # Textul de citat: din cifrele dispozitivului, cu sursa, ziua ei și adresa fișei.
+    assert sheet["cite"]["text"] == ("În hotărârea din 1 septembrie 2026, în cauza C-1/26, Curtea de Justiție a Uniunii Europene "
+                                     f"a obligat România să plătească Comisiei Europene o sumă forfetară de {build.eur(3_000_000)}.")
+    assert sheet["cite"]["to_copy"].split("\n")[1:] == [
+        f"Sursa este EUR-Lex, hotărârea C-1/26, dispozitivul, punctul 2, preluată la {build.date_short(DAY)}. "
+        "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62026CJ0001",
+        f"Fișa hotărârii la {build.SITE_URL}/sanctiuni/#c-1-26"]
     html = build._env().get_template("sanctiuni.html").render(root="../", **ctx)
-    assert html.count('class="cal-pay"') == 1  # câte un rând „plata” pentru fiecare hotărâre
+    assert 'class="cal-pay"' not in html and "Nu am găsit o sursă oficială publicată care să ateste o plată" in html
+    assert f"Ultima verificare consemnată la {build.date_ro(sanctions.checked)}." in html
     assert "amendă" not in html and "transpus" not in html
     assert 'class="states tilemap"' in html and html.count('<abbr title=') == 27 and '<abbr title="România" class="is-ro">RO</abbr>' in html
-    # Fiecare bloc cu cifre are rândul lui de sursă: foaia, banda, lista celor în curs, parametrii.
-    for marker in ('<article class="sheet"', 'class="states tilemap"', '<ol class="pend">', 'class="keyfacts params"'):
+    # Ancorele: fișa, citatul și titlurile publicate înainte; butonul copiază același text.
+    for anchor in ('id="c-1-26"', 'id="citeaza-c-1-26"', 'href="#citeaza-c-1-26"', 'href="#c-1-26"', 'id="citeaza"',
+                   'id="h-32023L2225"', 'id="h-ce"', 'id="h-pend"', 'id="h-eu"', 'id="h-calc"'):
+        assert anchor in html, anchor
+    assert html.count("data-text=") == 1 and htmllib.unescape(html).count(sheet["cite"]["to_copy"]) == 1
+    # Fiecare bloc cu cifre are sursa lui: fișa, harta, lista celor în curs, parametrii.
+    for marker, source in (('<article class="ruling"', 'class="source-date"'), ('class="states tilemap"', 'class="src-line"'),
+                           ('<ol class="pend">', 'class="src-line"'), ('class="keyfacts params"', 'class="source-items"')):
         block = html.split(marker, 1)[1].split("</section>", 1)[0]
-        assert 'class="src-line"' in block, marker
-    assert "Nicio hotărâre nu a stabilit o penalitate pe zi." in html
-    # O penalitate stabilită într-o procedură închisă între timp: fișa păstrează hotărârea, panoul spune că nu mai curge.
+        assert source in block, marker
+    # Fără nicio penalitate, primul ecran are numai sumele forfetare, la singular.
+    assert "Penalitate" not in html.split('class="overview"', 1)[1].split("</div>\n\n", 1)[0]
+    assert "Sumă forfetară stabilită de Curte" in html and "Penalitatea se adaugă separat" not in html
+    # O penalitate stabilită într-o procedură închisă între timp: fișa păstrează rata, primul ecran spune că procedura e închisă.
     landfill = ["Obligă România la plata către Comisia Europeană a unei penalități cu titlu cominatoriu în cuantum de 600 de euro "
                 "pe depozit de deșeuri și pe zi de întârziere, începând de la data pronunțării prezentei hotărâri."]
     (pen,) = court.parse_sanctions(landfill, date(2023, 12, 14))
+    applies = build.penalty_applies(pen, sheet["ruling"])
     closed = build._env().get_template("sanctiuni.html").render(
-        root="../", **{**ctx, "sheets": [{**sheet, "penalties": [pen], "running": None}]})
-    assert "Procedura Comisiei în care Curtea a stabilit penalitatea figurează închisă în registru la data ediției." in closed and "nu a stabilit o penalitate" not in closed
-    assert "600 € <span class=\"fig-unit\">pe depozit de deșeuri și pe zi de întârziere</span>" in closed
-    # Fără penalitate care curge, titlul panoului rămâne adevărat; fișa unei proceduri închise nu spune „curge”.
-    assert '<h2 id="h-pen">Penalitate pe zi</h2>' in closed and "Penalitate care curge" not in closed
-    assert "stabilită pe zi în dispozitiv; procedura Comisiei figurează închisă în registru" in closed
-    fig = closed.split('<span class="fig-unit">', 1)[1].split("</div>", 1)[0]
-    assert "curge" not in fig
-    # Cronologia: o plată datată stă la data ei, înaintea clasării de după ea; numai rândul fără dată rămâne ultimul.
+        root="../", **{**ctx, "sheets": [{**sheet, "penalties": [pen], "running": None, "applies": applies}]})
+    assert "Procedura în care Curtea a stabilit penalitatea figurează închisă în registru la data preluării." in closed
+    assert "pe depozit de deșeuri și pe zi de întârziere" in closed and "curge" not in closed
+    # Cronologia: o plată datată stă la data ei, înaintea clasării de după ea.
     from pipeline.content import Payment
     closure = Decision(date=date(2026, 12, 1), stage=Stage.case_closed, label_ro="Clasarea cauzei")
     paid = case.model_copy(deep=True, update={"active": False})
     paid.decisions.append(closure)
-    pay = Payment(case="C-1/26", date=date(2026, 10, 15), amount_eur=3_000_000, what_ro="Plătită",
+    pay = Payment(case="C-1/26", date=date(2026, 10, 15), amount_eur=3_000_000, what_ro="Ministerul Finanțelor a plătit suma forfetară",
+                  kind="lump_sum", published=date(2026, 10, 20),
                   source=Source(label="Ministerul Finanțelor", url="https://mfinante.gov.ro/x", retrieved=DAY), checked=DAY)
     entry = sanctions.cases[0].model_copy(update={"payments": [pay]})
-    road = build._road(paid, entry, report.directive, paid.decisions[-2], DAY, None)
+    rulings = {"C-1/26": paid.decisions[-2].court_ruling}
+    road = build._road(paid, entry, report.directive, rulings, sheet["register"], [2])
     assert [r["kind"] for r in road][-3:] == ["judgment", "pay", "ce"] and [r["date"] for r in road] == sorted(r["date"] for r in road)
-    assert [r["kind"] for r in build._road(case, sanctions.cases[0], report.directive, case.decisions[-1], DAY, None)][-1] == "pay"
+    assert road[-2]["title"] == f"Ministerul Finanțelor a plătit suma forfetară de {build.eur(3_000_000)}"
+    assert road[-2]["proofs"][0] | {} == {"label": "Ministerul Finanțelor", "url": "https://mfinante.gov.ro/x",
+                                         "fixed": "Articol din 20.10.2026", "when": f"Verificat la {build.date_short(DAY)}"}
+    # O notă scrisă de mână trebuie să stea pe o decizie sau pe o hotărâre a fișei, iar punctul ei pe o hotărâre a fișei.
+    from pipeline.content import RoadNote
+    stray = sanctions.model_copy(deep=True)
+    stray.cases[0].road = {date(2026, 2, 2): RoadNote(meta="x")}
+    with pytest.raises(ValueError, match="nu este ziua unei decizii"):
+        build.sanctions_context([report], {}, stray)
+    stray.cases[0].road = {date(2026, 9, 1): RoadNote(meta="x", ruling="C-9/99", points="punctul 1")}
+    with pytest.raises(ValueError, match="nu este o hotărâre a acestei fișe"):
+        build.sanctions_context([report], {}, stray)
+    stray.cases[0].road = {}
+    stray.cases[0].filed = {"C-1/26": date(2026, 1, 20)}
+    filed = build.sanctions_context([report], {}, stray)["sheets"][0]["road"]
+    assert [r["title"] for r in filed if r["kind"] == "action"] == ["Acțiunea a fost introdusă la Curte · C-1/26"]
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
-    assert info.count('<i class="u"></i>') == 30 and "amendă" not in info
+    assert info.split('class="square-grid"', 1)[1].split("</div>", 1)[0].count("<i></i>") == 30 and "amendă" not in info
+    assert "Un pătrat reprezintă 100 000 €" in info and "Penalitate" not in info
+    # Subsolul planșei este cel pe care îl măsoară garda de depășire (images.OVERFLOW_JS).
+    assert 'class="board-foot ib-foot"' in info
+    # Recenzie D-022: o cerere de plată nu atestă o plată; reperele scrise de mână au hotărârea și punctul lor,
+    # iar hotărârea nu poate fi mai veche decât reperul; procedura închisă fără decizie de clasare nu e „deschisă”.
+    asked = sanctions.model_copy(deep=True)
+    asked.cases[0].payments = [Payment(case="C-1/26", date=date(2026, 10, 1), amount_eur=3_000_000, kind="request",
+                                       what_ro="Comisia a cerut plata sumei forfetare",
+                                       source=Source(label="Comisia", url="https://ec.europa.eu/x", retrieved=DAY), checked=DAY)]
+    actx = build.sanctions_context([report], {}, asked)
+    page = build._env().get_template("sanctiuni.html").render(root="../", **actx)
+    assert "Comisia a cerut plata sumei forfetare" in page and "Nu am găsit o sursă oficială publicată care să ateste o plată" in page
+    plansa = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(actx))
+    assert "nu am găsit o sursă oficială publicată care să ateste o plată" in plansa
+    for bad, msg in (({"date": date(2026, 2, 1), "title": "Un reper"}, "trebuie ruling și points"),
+                     ({"date": date(2026, 9, 2), "title": "Un reper", "ruling": "C-1/26", "points": "punctul 1"}, "mai veche decât reperul")):
+        wrong = sanctions.model_copy(deep=True)
+        wrong.cases[0].facts = [RoadNote(**bad)]
+        with pytest.raises(ValueError, match=msg):
+            build.sanctions_context([report], {}, wrong)
+    inactive = report.model_copy(update={"statuses": [
+        s.model_copy(update={"cases": [s.cases[0].model_copy(update={"active": False})]}) if s.country == "RO" else s
+        for s in report.statuses]})
+    page = build._env().get_template("sanctiuni.html").render(root="../", **build.sanctions_context([inactive], {}, sanctions))
+    assert "Procedura figurează închisă în registru la data preluării." in page and "figurează deschisă" not in page
+    # O hotărâre numai cu penalitate: descrierea din galerie nu are sume forfetare goale.
+    only_pen = {"sheets": [{**sheet, "lumps": [], "penalties": [pen]}]}
+    assert build.sanctions_about(only_pen) == (f"Penalitatea de {build.eur(600)} pe depozit de deșeuri și pe zi de întârziere în cauza "
+                                               "C-1/26, al cărei total nu l-am găsit în sursele consultate.")
+    assert build.sanctions_about(ctx) == f"Suma forfetară stabilită de Curtea de Justiție: {build.eur(3_000_000)} în cauza C-1/26."
+    # Fără limită în dispozitiv, pagina nu inventează una.
+    assert build.penalty_applies(pen, sheet["ruling"])["short"] == "De la 14 decembrie 2023." and "până la" not in build.penalty_applies(pen, sheet["ruling"])["cite"]
+    # O sumă care nu este un multiplu de 100 000 €: fără pătrate, ca să nu deseneze altă sumă.
+    odd = build.infographic_context({**ctx, "sheets": [{**sheet, "lumps": [sheet["lumps"][0].model_copy(update={"amount_eur": 1_643_000})]}]})
+    assert odd["squares"][0][1] is None
     assert build.official_number(type("D", (), {"title_ro": "Directiva Consiliului din 21 mai 1991 privind apele", "celex": "31991L0271", "number": "1991/271", "title_in_english": False})()) == "Directiva 91/271/CEE"
 
 
@@ -1769,15 +1840,15 @@ def test_pending_first_referral_with_or_without_sums(raw, statuses, labels, firs
             in env.get_template("sanctiuni.html").render(root="../", **linked))
 
 
-def test_pending_tile_counts_add_up():
-    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Decizii de sesizare a Curții fără hotărâre")[1].split(".</span>")[0]
-    from jinja2 import Environment
-    t = Environment().from_string(tile.split("<span>", 1)[1])
+def test_pending_counts_add_up():
+    """Nota listei sesizărilor fără hotărâre împarte cauzele după temei (fosta casetă „Decizii de sesizare”)."""
+    text = open(build.ROOT / "templates" / "sanctiuni.html").read()
+    note = build._env().from_string(text.split('<p class="note">{% set np')[1].split("</p>")[0].join(["{% set np", ""]))
     pending = [{"second": True, "sums_first": False}, {"second": False, "sums_first": True},
                {"second": False, "sums_first": False}, {"second": False, "sums_first": False}]
-    assert t.render(pending=pending, pending_first_only=False) == (
-        "1 la a doua sesizare (art. 260 alin. (2) TFUE), 1 la prima sesizare cu cerere de sancțiuni pecuniare (art. 260 alin. (3) TFUE), "
-        "2 la prima sesizare în temeiul art. 258 TFUE")
+    assert note.render(pending=pending, pending_numbered=4, pending_first_only=False).endswith(
+        ". 1 la a doua sesizare (art. 260 alin. (2) TFUE), 1 la prima sesizare cu cerere de sancțiuni pecuniare (art. 260 alin. (3) TFUE), "
+        "2 la prima sesizare în temeiul art. 258 TFUE.")
 
 
 def test_pending_note_says_referral_not_at_court():
@@ -1792,10 +1863,10 @@ def test_pending_note_says_referral_not_at_court():
         "Comisia nu a decis sesizarea Curții de Justiție în nicio cauză împotriva României care să nu aibă încă o hotărâre.")
     one = note.render(pending=[p], pending_numbered=0, pending_first_only=True)
     assert one.startswith("Comisia a decis sesizarea Curții de Justiție într-o cauză împotriva României care nu are încă o hotărâre;")
-    assert "registrul nu dă încă numărul de la Curte al cauzei. Este la prima sesizare:" in one and "Toate" not in one
+    assert "registrul nu dă încă numărul de la Curte al cauzei. Este la prima sesizare, în temeiul art. 258 TFUE:" in one and "Toate" not in one
     four = note.render(pending=[p] * 4, pending_numbered=3, pending_first_only=True)
     assert four.startswith("Comisia a decis sesizarea Curții de Justiție în patru cauze împotriva României care nu au încă o hotărâre; "
-                           "pentru trei, registrul dă numărul cauzei de la Curte. Toate sunt la prima sesizare: în astfel de cauze Curtea poate constata")
+                           "pentru trei, registrul dă numărul cauzei de la Curte. Toate sunt la prima sesizare, în temeiul art. 258 TFUE: în astfel de cauze Curtea poate constata")
     assert "pentru una, registrul" in note.render(pending=[p] * 2, pending_numbered=1, pending_first_only=False)
     assert "; pentru toate, registrul dă numărul cauzei de la Curte." in note.render(pending=[p] * 2, pending_numbered=2, pending_first_only=False)
     assert "hotărâre; registrul dă numărul cauzei de la Curte. Este la prima" in note.render(pending=[p], pending_numbered=1, pending_first_only=True)
@@ -1805,10 +1876,6 @@ def test_pending_note_says_referral_not_at_court():
         " Pentru directivele urmărite, registrul mai arată o procedură deschisă în stadiul sesizării Curții în care Curtea "
         "s-a pronunțat deja (o hotărâre), deci nu este listată aici.")
     assert "(decizii publicate în EUR-Lex), deci nu sunt listate" in ruled.render(ruled_open={"n": 2, "judgments": False})
-    tile = build._env().from_string(text.split('<span class="kicker">Decizii de sesizare a Curții fără hotărâre</span>')[1].split("</p>")[0])
-    assert "<span>la prima sesizare, în temeiul art. 258 TFUE: în astfel de cauze Curtea nu poate stabili sancțiuni pecuniare." in tile.render(
-        pending=[p], pending_first_only=True)
-    assert "<span>niciuna." in tile.render(pending=[], pending_first_only=True)
 
 
 def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
@@ -3715,16 +3782,16 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
             "deschisă în registru. Fiecare sumă") in sums["text"]
     assert sums["cite"].endswith("și registrul Comisiei Europene") and len(sums["sources"]) == len(sanc["sheets"]) + 1
     # Propoziția paginii Sancțiuni, din funcția care o scrie acolo; numai registrul o susține.
-    said = "Pentru directivele urmărite, Comisia Europeană are o procedură de sancționare (art. 260 alin. (2) TFUE) deschisă împotriva "
-    assert strip["text"] == said + "a 15 dintre cele 27 de state. România are una; alte 14 state au cel puțin câte una."
+    kind = "procedură de sancționare deschisă (art. 260 alin. (2) TFUE) la directivele urmărite"
+    assert strip["text"] == f"România și încă 14 state au cel puțin câte o {kind}. Pentru România, registrul arată o procedură."
     assert strip["text"] in htmllib.unescape(env.get_template("sanctiuni.html").render(root="../", **running))
     assert not strip["from_court"] and strip["cite"] == "registrul Comisiei Europene" and strip["page"][1] == "sanctiuni/#h-eu"
-    assert build.sanction_states_sentence(22, 3) == said + "a 22 dintre cele 27 de state. România are 3; alte 21 de state au cel puțin câte una."
-    assert build.sanction_states_sentence(2, 1) == said + "a 2 dintre cele 27 de state. România are una; un alt stat are cel puțin una."
-    assert build.sanction_states_sentence(1, 1) == said + "unuia dintre cele 27 de state. România are una și este singurul stat în această situație."
-    assert build.sanction_states_sentence(3, 0) == said + "a 3 dintre cele 27 de state. România nu are niciuna."
-    assert build.sanction_states_sentence(0, 0) == ("Pentru directivele urmărite, Comisia Europeană nu are nicio procedură de sancționare "
-                                                    "(art. 260 alin. (2) TFUE) deschisă împotriva vreunuia dintre cele 27 de state.")
+    assert build.sanction_states_sentence(22, 3) == f"România și încă 21 de state au cel puțin câte o {kind}. Pentru România, registrul arată 3 proceduri."
+    assert build.sanction_states_sentence(2, 1) == f"România și încă un stat au cel puțin câte o {kind}. Pentru România, registrul arată o procedură."
+    assert build.sanction_states_sentence(1, 1) == f"Numai România are cel puțin o {kind}. Pentru România, registrul arată o procedură."
+    assert build.sanction_states_sentence(3, 0) == f"3 state au cel puțin câte o {kind}; România nu are niciuna."
+    assert build.sanction_states_sentence(1, 0) == f"Un singur stat are cel puțin o {kind}; România nu are niciuna."
+    assert build.sanction_states_sentence(0, 0) == f"Niciunul dintre cele 27 de state nu are o {kind}."
     assert more["court_note"] == ("registrul dă numărul cauzei de la Curte pentru 0 din singura procedură împotriva României în care "
                                   "Comisia a decis sesizarea")
     assert "nu „cauza a ajuns la Curte”: registrul dă numărul" in env.get_template("presa.html").render(root="../", **more)
@@ -3747,7 +3814,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # și nicio hotărâre: nici ștampila paginii, nici rezumatul nu numesc Curtea.
     register_only = build.press_context([report], {}, {"sheets": [], "penalties": [], "n_with": 3,
                                                        "states_line": build.sanction_states_sentence(3, 0)})
-    assert [f["text"] for f in dict(register_only["groups"])["Sancțiuni"]] == [said + "a 3 dintre cele 27 de state. România nu are niciuna."]
+    assert [f["text"] for f in dict(register_only["groups"])["Sancțiuni"]] == [build.sanction_states_sentence(3, 0)]
     assert not register_only["has_court"] and register_only["summary_text"].count("\n• ") == 3
     assert "Surse: registrul Comisiei Europene și EUR-Lex. Date preluate" in register_only["summary_text"]
     assert "Curtea de Justiție a UE</span>" not in env.get_template("presa.html").render(root="../", **register_only)
@@ -3789,7 +3856,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     first_dir = report.model_copy(update={"statuses": [ro_fines if s.country == "RO" else s for s in report.statuses]})
     spanning = build.sanctions_context([first_dir, first_dir.model_copy(update={"directive": twin})], {}, _sanctions(case))
     assert spanning["strip"][0] == {"code": "RO", "name": "România", "n": 2} and spanning["n_with"] == 1
-    assert spanning["states_line"] == said + "unuia dintre cele 27 de state. România are una și este singurul stat în această situație."
+    assert spanning["states_line"] == build.sanction_states_sentence(1, 1)
     assert "ro_n" not in spanning and "n_others" not in spanning
     # Un singur regulament: la singular.
     single = build.press_context([report], {}, {"sheets": [], "penalties": []}, None, {"total": 1, "open": 1, "ro_open": 0})

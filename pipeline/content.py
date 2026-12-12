@@ -6,9 +6,10 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 from datetime import date
 import unicodedata
 from pathlib import Path
+from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .models import Acronym, Glossary, LabelledDate, Source, Summary
 
@@ -180,9 +181,35 @@ class Payment(BaseModel):
     case: str  # numărul cauzei de la Curte, C-549/18
     date: date
     amount_eur: int
+    # Cine a plătit și ce, ca început de propoziție: „Ministerul Finanțelor a plătit suma forfetară” (urmează suma).
     what_ro: str = Field(min_length=1)
+    # Natura sumei, numai când sursa o spune; o cerere de plată a Comisiei nu este o plată. Fără ea, nu se ghicește.
+    kind: Literal["lump_sum", "penalty", "request"] | None = None
+    basis_ro: str = ""  # pe ce se sprijină sursa: „potrivit extrasului de cont citat în răspunsul ministerului”
+    published: date | None = None  # ziua publicării sursei (articolul), alta decât ziua verificării
     source: Source
     checked: date
+
+
+Day = date  # numele câmpului `date` de mai jos acoperă tipul, iar adnotările se evaluează la nevoie
+
+
+class RoadNote(BaseModel):
+    """O notă pe un rând al cronologiei unei cauze, sau un reper propriu (`facts`): textul și, când îl are, punctul
+    hotărârii care îl susține (`ruling` = numărul cauzei de la Curte, una dintre hotărârile fișei)."""
+
+    model_config = ConfigDict(extra="forbid")
+    date: Day | None = None  # numai la `facts` și `deadline`
+    title: str | None = None
+    meta: str = ""
+    ruling: str | None = None
+    points: str | None = None  # „punctul 16”, „dispozitivul, punctul 1”
+    short_ro: str | None = None  # eticheta pe planșă
+
+
+def _note(value):
+    """Nota scrisă ca un simplu șir este textul ei."""
+    return {"meta": value} if isinstance(value, str) else value
 
 
 class SanctionCase(BaseModel):
@@ -192,14 +219,29 @@ class SanctionCase(BaseModel):
     lead_ro: str
     short_ro: str
     about: str
-    deadline: dict | None = None  # {date, label, meta}: primul rând din road, când nu este data de transpunere
-    road: dict[date, str | dict] = {}
+    name_ro: str = ""  # titlul tematic scurt al fișei, când numele scurt al directivei e prea lung (D-022)
+    # Primul rând al cronologiei, când nu este data de transpunere: {date, title, meta, ruling, points}.
+    deadline: RoadNote | None = None
+    road: dict[date, RoadNote] = {}  # note pe rândurile datate (decizii ale Comisiei, hotărâri)
+    facts: list[RoadNote] = []  # repere care nu sunt decizii: fiecare cu data și punctul hotărârii
+    # Ziua introducerii acțiunii la Curte, după numărul cauzei, așa cum o scrie partea introductivă a hotărârii.
+    filed: dict[str, date] = {}
     running: dict | None = None
     payments: list[Payment] = []
     payment_note: str
     # Ziua în care un om a căutat ultima oară o plată pentru această cauză; implicit, `checked` al fișierului
     # (îl pune Sanctions), niciodată ziua rulării.
     checked: date | None = None
+
+    @field_validator("deadline", mode="before")
+    @classmethod
+    def _deadline(cls, v):
+        return _note(v)
+
+    @field_validator("road", mode="before")
+    @classmethod
+    def _road(cls, v):
+        return {k: _note(x) for k, x in (v or {}).items()}
 
 
 class SanctionParameters(BaseModel):
