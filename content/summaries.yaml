@@ -3464,14 +3464,20 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L0884
 - celex: 32024L0927
   basis: text
-  text: Modifică Directivele 2011/61/UE și 2009/65/CE privind, între altele, delegarea, riscul de lichiditate, raportarea,
-    serviciile de depozitar și de custodie și împrumuturile acordate de fondurile de investiții alternative. La
-    autorizare, administratorii fondurilor de investiții alternative trebuie să dea informații detaliate despre
-    conducere și despre funcțiile delegate altora, iar activitatea lor trebuie decisă de cel puțin două persoane
-    cu bună reputație și experiență suficientă, care lucrează cu normă întreagă și sunt domiciliate în Uniune. Autoritatea
-    europeană ESMA ține un registru public central al acestor administratori autorizați și al fondurilor pe care
-    le administrează sau le distribuie în Uniune.
-  checked: '2026-11-01'
+  text: Cere ca administratorii fondurilor de investiții alternative de tip deschis și organismele de plasament colectiv în
+    valori mobiliare (OPCVM) să aleagă cel puțin două instrumente de administrare a lichidităților dintr-o listă comună, cu
+    excepția fondurilor de piață monetară, pentru care pot alege unul singur. Un astfel de instrument este, de exemplu, limitarea
+    temporară și parțială a dreptului investitorilor de a-și răscumpăra unitățile sau acțiunile din fond. Cere ca administratorii
+    să se asigure că un fond de investiții alternativ nu acordă împrumuturi, de exemplu, administratorului său, personalului
+    acestuia sau depozitarului fondului, regulă care nu privește împrumuturile acordate înainte de 15 aprilie 2024. Cere ca
+    administratorii de fonduri de investiții alternative și societățile de administrare a OPCVM-urilor să anunțe autoritățile
+    înainte ca delegarea unor funcții sau servicii către terți să intre în vigoare și să nu delege atât de mult încât să devină
+    entități de tip „cutie poștală”. Statele aplică noile reguli de la 16 aprilie 2026, cu excepția celor despre raportarea
+    către autoritățile de supraveghere, pe care le vor aplica de la 16 aprilie 2027.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/927
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L0927
@@ -3495,12 +3501,15 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1069
 - celex: 32024L1174
   basis: text
-  text: Modifică Directiva 2014/59/UE și Regulamentul (UE) 806/2014 în privința cerinței minime de fonduri proprii
-    și datorii eligibile pe care trebuie să o îndeplinească instituțiile și alte entități. Această cerință nu se
-    mai stabilește, ca regulă, pentru entitățile pe care planul de rezoluție prevede să le lichideze prin procedura
-    obișnuită de insolvență. Autoritatea de rezoluție o poate totuși impune după ce analizează efectele asupra stabilității
-    financiare și, în anumite condiții, o poate stabili pe bază consolidată pentru o filială.
-  checked: '2026-11-01'
+  text: Modifică unele reguli privind cerința minimă de fonduri proprii și datorii eligibile pentru instituțiile de credit
+    și firmele de investiții. Prevede că autoritățile de rezoluție nu stabilesc această cerință pentru entitățile destinate
+    lichidării, regulă pe care statele o aplică de la 14 noiembrie 2024. Permite totuși unei autorități să evalueze dacă este
+    justificat să stabilească cerința pentru o astfel de entitate, la un nivel peste suma suficientă pentru acoperirea pierderilor,
+    ținând seama în special de efectele asupra stabilității financiare.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/1174
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1174
@@ -3692,12 +3701,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1416
 - celex: 32024L1438
   basis: text
-  text: Modifică patru directive despre miere, sucuri de fructe, gemuri, jeleuri și marmelade și anumite tipuri
-    de lapte conservat. Pe eticheta mierii trebuie scrisă țara în care a fost recoltată, iar la amestecurile din
-    mai multe țări, țările se trec în ordinea ponderii lor în greutate, de regulă cu procentul fiecăreia. Sucurile
-    de fructe pot purta mențiunea „sucurile de fructe conțin numai zaharuri prezente în mod natural”, iar anumite
-    sucuri și nectaruri obținute din concentrat trebuie să spună asta pe etichetă, lângă denumirea produsului.
-  checked: '2026-11-01'
+  text: Cere ca eticheta mierii care provine din mai multe țări să arate țările în care a fost recoltată, în ordinea descrescătoare
+    a ponderii lor, împreună cu procentul fiecăreia. Statele pot permite, pentru mierea pusă pe piață pe teritoriul lor, ca
+    la amestecurile din mai mult de patru țări procentul să fie scris numai pentru cele mai mari patru cote, dacă acestea
+    trec împreună de 50% din amestec. Această excepție nu este posibilă când cota celei de a cincea țări sau ale altor țări
+    sunt egale cu a patra. Introduce denumirea „suc de fructe cu zaharuri reduse” pentru sucul din care s-au scos, printr-un
+    procedeu autorizat, cel puțin 30% din zaharurile prezente în mod natural, păstrându-i celelalte caracteristici esențiale.
+    Statele aplică noile reguli de la 14 iunie 2026, iar produsele puse pe piață sau etichetate înainte de această dată după
+    vechile reguli pot fi vândute până la epuizarea stocurilor.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/1438
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1438
@@ -3843,13 +3858,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024L1760
 - celex: 32024L1785
   basis: text
-  text: Modifică Directiva 2010/75/UE privind emisiile industriale, al cărei titlu cuprinde de acum și emisiile
-    generate de creșterea animalelor, precum și Directiva 1999/31/CE privind depozitele de deșeuri. Directiva 2010/75/UE
-    stabilește norme pentru prevenirea sau reducerea continuă a emisiilor în aer, apă și sol, pentru prevenirea
-    generării de deșeuri, utilizarea eficientă a resurselor, economia circulară și decarbonizare. Sunt schimbate
-    mai multe definiții, printre care cea a poluării, care cuprinde substanțe, vibrații, căldură, zgomot sau mirosuri
-    introduse în aer, apă sau sol.
-  checked: '2026-11-01'
+  text: Extinde regulile Uniunii privind poluarea industrială la marile fabrici de baterii, nu și la cele care doar asamblează
+    baterii, și la extracția la scară industrială a unor minereuri, de exemplu cupru, litiu sau aur. Cere statelor ca fermele
+    de porci și de păsări de curte care ating anumite praguri de capacitate să nu funcționeze fără autorizație sau înregistrare,
+    cu excepția, de exemplu, a creșterii porcilor în regim de producție ecologică. Cere statelor să prevadă, pentru cele mai
+    grave încălcări comise de o persoană juridică, amenzi al căror maxim să fie de cel puțin 3% din cifra de afaceri anuală
+    din Uniune a operatorului din anul financiar anterior amenzii. Ca alternativă, statele pot folosi sancțiuni penale, dacă
+    acestea sunt la fel de eficiente, proporționale și descurajante ca aceste amenzi. Cere statelor să se asigure că persoanele
+    a căror sănătate a fost afectată de încălcarea regulilor naționale adoptate pe baza directivei pot cere și obține despăgubiri.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/1785
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1785
@@ -4096,14 +4116,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L2963
 - celex: 32024L2994
   basis: text
-  text: Modifică Directivele 2009/65/CE, 2013/36/UE și (UE) 2019/2034 în ceea ce privește tratamentul riscului de
-    concentrare din expunerile față de contrapărți centrale și al riscului de contraparte pentru tranzacțiile cu
-    instrumente financiare derivate compensate la nivel central. Conducerea instituțiilor trebuie să facă planuri
-    cu obiective măsurabile pentru riscul de concentrare din expunerile față de contrapărțile centrale cu servicii
-    de importanță sistemică semnificativă, iar autoritățile competente urmăresc cum gestionează instituțiile acest
-    risc. Dacă riscul este excesiv, autoritatea le poate cere instituțiilor să își reducă expunerile față de contrapartea
-    centrală respectivă.
-  checked: '2026-11-01'
+  text: Elimină limitele privind riscul de contraparte pentru tranzacțiile cu instrumente financiare derivate ale organismelor
+    de plasament colectiv în valori mobiliare, dacă tranzacțiile sunt compensate printr-o contraparte centrală autorizată
+    sau recunoscută în temeiul Regulamentului (UE) nr. 648/2012. Cere statelor să se asigure că organul de conducere al instituțiilor
+    de credit și al firmelor de investiții face planuri specifice, cu obiective măsurabile, pentru a urmări și a trata riscul
+    de concentrare rezultat din expunerile față de contrapărțile centrale care oferă servicii de importanță sistemică semnificativă
+    pentru Uniune sau pentru unul ori mai multe state membre. Cere ca autoritățile de supraveghere să evalueze și să urmărească
+    felul în care instituțiile de credit și firmele de investiții gestionează acest risc, inclusiv planurile făcute. Dă autorităților
+    puterea de a le cere să își reducă expunerile față de o contraparte centrală sau să le realinieze în conturile lor de
+    compensare, atunci când consideră că riscul de concentrare este excesiv.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/2994
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L2994
@@ -4123,13 +4148,18 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3010
 - celex: 32024L3017
   basis: text
-  text: Modifică Directiva 2009/18/CE privind investigarea accidentelor din transportul maritim, ale căror investigații
-    de siguranță nu stabilesc vinovăția sau răspunderea cuiva. Statele trebuie să investigheze accidentele maritime
-    foarte grave ale navelor sub pavilionul lor sau produse în apele lor, dar pentru navele de pescuit mai scurte
-    de 15 metri decid după o evaluare preliminară, iar investigația începe în cel mult două luni de la accident.
-    Investigațiile sunt independente de anchetele penale, iar autoritățile care le fac raportează fără instrucțiuni
-    sau ingerințe din partea celor afectați de rezultate.
-  checked: '2026-11-01'
+  text: Modifică regulile europene despre investigarea accidentelor de pe mare, investigații care nu urmăresc stabilirea vinovăției
+    sau a răspunderii. Cere statelor să se asigure că o autoritate independentă investighează orice accident maritim foarte
+    grav care implică o navă sub pavilionul lor, se produce în apele lor teritoriale sau interne ori implică un interes deosebit
+    al lor. Pentru navele de pescuit mai scurte de 15 metri, autoritatea face fără întârziere, și nu mai târziu de două luni
+    de la accidentul maritim foarte grav, o evaluare preliminară ca să decidă dacă îl investighează sau nu. Autoritățile depun
+    toate eforturile ca raportul despre accident, cu concluziile și eventualele recomandări, să fie pus la dispoziția publicului
+    în 12 luni de la data accidentului. Regulamentul (UE) nr. 1286/2011, cu metodologia comună de investigare, va fi abrogat
+    de la 27 iunie 2027, locul metodologiei fiind luat de liniile directoare ale Organizației Maritime Internaționale.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/3017
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3017
@@ -4188,13 +4218,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3100
 - celex: 32024L3101
   basis: text
-  text: Modifică Directiva 2005/35/CE privind poluarea cauzată de nave, ca orice companie sau persoană responsabilă
-    de deversări ilegale de substanțe poluante să primească sancțiuni administrative efective, proporționale și
-    descurajante. Substanțele poluante includ hidrocarburile, substanțele lichide nocive în vrac, apele uzate și
-    gunoiul de la nave, precum și reziduurile de la sistemele de epurare a gazelor de eșapament. Sancțiunile trebuie
-    să includă amenzi pentru compania răspunzătoare, iar autoritățile țin cont, printre altele, de gravitatea deversării,
-    de daunele produse și de beneficiile obținute din încălcare.
-  checked: '2026-11-01'
+  text: 'Extinde regulile Uniunii despre poluarea cauzată de nave la mai multe substanțe: pe lângă hidrocarburi și substanțe
+    lichide nocive în vrac, acoperă substanțele dăunătoare transportate ambalat, apele uzate, gunoiul de pe nave și reziduurile
+    din sistemele de epurare a gazelor de eșapament. Cere statelor să considere încălcări deversările acestor substanțe de
+    pe nave în zonele acoperite de directivă, cu excepția celor care respectă condițiile din regulile internaționale, în principal
+    Convenția Marpol 73/78. Nu acoperă deversările făcute în temeiul Convenției de la Londra din 1972 privind prevenirea poluării
+    marine prin deversare de deșeuri și alte materiale și al Protocolului la aceasta din 1996. Cere statelor să prevadă și
+    să aplice sancțiuni administrative eficiente, proporționale și descurajatoare, care să includă amenzi pentru compania
+    ținută răspunzătoare de încălcare. Statele fără acces direct la mare sau fără porturi maritime nu sunt obligate să aplice
+    unele dintre reguli, de exemplu pe cea privind inspecția navelor suspecte aflate în porturi.'
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/3101
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3101
@@ -4258,13 +4294,19 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0025
 - celex: 32025L0050
   basis: sinteza
-  text: Stabilește un cadru comun în UE pentru restituirea mai rapidă și mai sigură a impozitului reținut la sursă
-    în exces la plățile transfrontaliere de dividende și, după caz, de dobânzi. Statele trebuie să emită un certificat
-    digital de rezidență fiscală în 14 zile de la o cerere completă, iar acolo unde se aplică procedurile trebuie
-    să permită reducerea impozitului direct la sursă sau rambursarea rapidă, în 60 de zile de la încheierea perioadei
-    de cerere. Intermediarii financiari certificați verifică documentele contribuabililor, raportează plățile autorităților
-    și răspund pentru pierderile de venituri din impozit.
-  checked: '2026-11-01'
+  text: Stabilește reguli comune în UE, pe care statele le vor aplica de la 1 ianuarie 2030, pentru restituirea mai rapidă
+    a impozitului reținut la sursă în exces la plățile transfrontaliere de dividende și, după caz, la dobânzi. Cere statelor
+    să aplice cel puțin un sistem rapid, fie reținerea impozitului direct la cota redusă, fie reținerea integrală urmată de
+    rambursare în 60 de zile calendaristice de la încheierea perioadei de solicitare a rambursării rapide. Această cerință
+    se aplică în statele care nu oferă deja o procedură națională cuprinzătoare de scutire de impozitul reținut la sursă la
+    momentul plății. Se aplică și în statele unde rata de capitalizare bursieră este de cel puțin 1,5% în fiecare dintre patru
+    ani consecutivi, potrivit celor mai recente patru publicații ESMA disponibile la 31 decembrie 2028, și continuă să se
+    aplice chiar dacă rata scade ulterior sub prag. Cere tuturor statelor membre să emită un certificat digital care atestă
+    rezidența fiscală a contribuabilului, în 14 zile calendaristice de la primirea unei cereri complete.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Directivei 2025/50
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0050
@@ -4330,25 +4372,38 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0425
 - celex: 32025L0516
   basis: text
-  text: Modifică Directiva 2006/112/CE pentru a adapta regulile privind TVA la era digitală. Statele pot obliga,
-    în condițiile pe care le stabilesc, firmele stabilite pe teritoriul lor să emită facturi electronice pentru
-    anumite livrări și servicii interne și pot renunța la acordul destinatarului stabilit tot pe teritoriul lor.
-    Persoana impozabilă care, printr-o piață sau o platformă online, facilitează vânzarea la distanță a unor bunuri
-    importate în loturi cu o valoare de cel mult 150 de euro este considerată că a primit și a livrat ea însăși
-    aceste bunuri.
-  checked: '2026-11-01'
+  text: Cere statelor ca facturile să fie emise, ca regulă, în format electronic, dar le permite să accepte facturi pe hârtie
+    sau în alte formate pentru tranzacțiile care nu trebuie raportate digital. Statele vor aplica această regulă de la 1 iulie
+    2030, cu termen până la 1 ianuarie 2035 pentru facturarea și raportarea electronică națională în statele care la 1 ianuarie
+    2024 aveau o obligație națională de raportare digitală în timp real bazată pe tranzacții ori care, înainte de acea dată,
+    primiseră autorizația de a o introduce sau, dacă autorizația nu era necesară, adoptaseră o lege care o introduce. Cere
+    ca platformele online care intermediază în Uniune închirieri de locuințe de cel mult 30 de nopți la rând pentru aceeași
+    persoană sau transport rutier de persoane să perceapă ele TVA, în afară de cazul în care prestatorul le dă codul său de
+    TVA emis în statele în care are loc prestația sau codul primit într-unul dintre regimurile speciale indicate de directivă
+    și declară că va percepe el taxa. Statele vor aplica această regulă pentru platforme cel mai devreme de la 1 iulie 2028
+    și cel târziu de la 1 ianuarie 2030. Regula pentru platforme nu se aplică prestărilor din regimul special pentru agențiile
+    de turism, iar statele pot excepta și prestările făcute pe teritoriul lor în regimul special pentru întreprinderile mici.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/516
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0516
 - celex: 32025L0794
   basis: text
-  text: 'Modifică Directivele 2022/2464 și 2024/1760 în ceea ce privește datele de la care se aplică anumite cerințe
-    de raportare și de diligență necesară în materie de durabilitate a întreprinderilor. Pentru regulile de diligență
-    necesară din Directiva 2024/1760, aplicarea are loc în etape: întâi pentru întreprinderile constituite în UE
-    cu, în medie, peste 3 000 de angajați și peste 900 de milioane de euro cifră de afaceri netă mondială și pentru
-    cele din țări terțe cu peste 900 de milioane de euro cifră de afaceri netă în Uniune, apoi pentru celelalte
-    întreprinderi menționate în articolul 2 al acestei directive.'
-  checked: '2026-11-01'
+  text: Amână cu doi ani cerințele de raportare privind durabilitatea pentru întreprinderile care urmau să raporteze pentru
+    exercițiile financiare care încep de la 1 ianuarie 2025 sau de la 1 ianuarie 2026. Statele vor aplica aceste cerințe pentru
+    exercițiile financiare care încep la 1 ianuarie 2027 sau după această dată, respectiv la 1 ianuarie 2028 sau după această
+    dată. Nu amână raportarea pentru întreprinderile care au obligația să raporteze pentru exercițiile financiare care încep
+    la 1 ianuarie 2024 sau după această dată, de exemplu întreprinderile mari de interes public cu peste 500 de angajați în
+    medie. Amână cu un an, la 26 iulie 2028, data de la care statele vor aplica regulile privind diligența necesară în materie
+    de durabilitate primei categorii de societăți vizate, cu excepția măsurilor de raportare, aplicate pentru exercițiile
+    financiare care încep la 1 ianuarie 2029 sau ulterior.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2025/794
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L0794
@@ -4824,48 +4879,70 @@
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0804
 - celex: 32026L0805
   basis: text
-  text: Modifică directiva-cadru privind apa 2000/60/CE, Directiva 2006/118/CE privind apele subterane și Directiva
-    2008/105/CE privind standardele de calitate a mediului în domeniul apei. Definește deteriorarea stării unui
-    corp de apă ca scăderea cu o clasă a cel puțin unuia dintre elementele sale calitative sau orice înrăutățire
-    a unui element aflat deja în clasa cea mai joasă și introduce valori declanșatoare bazate pe efectele poluanților.
-    Statele nu încalcă directiva când un proiect nou are asupra apei un impact negativ scurt, nedetectabil după
-    un an (trei ani pentru elementele biologice), dacă sunt îndeplinite mai multe condiții.
-  checked: '2026-11-01'
+  text: Adaugă noi substanțe pe listele de poluanți cu limite de concentrație pentru apele de suprafață și pentru apele subterane,
+    de exemplu substanțe PFAS, medicamente și pesticide. Cere statelor să țină seama de limitele pentru substanțele noi de
+    la 22 decembrie 2027 și să stabilească până la aceeași dată un program suplimentar de monitorizare a lor. Cere statelor
+    să pună la dispoziția publicului și a Agenției Europene de Mediu datele de monitorizare disponibile și validate, o dată
+    la trei ani pe cele biologice din apele de suprafață și o dată la doi ani pe cele chimice din apele de suprafață și subterane.
+    Cere statelor să se asigure că membrii publicului interesat pot contesta la o instanță sau la alt organism independent
+    și imparțial anumite decizii, acte sau omisiuni din domeniul protecției apelor, dacă au un interes suficient sau, unde
+    legea națională o cere, susțin că li s-a încălcat un drept.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/805
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0805
 - celex: 32026L0806
   basis: text
-  text: Modifică Directiva 2014/59/UE privind intervenția timpurie și procedura de rezoluție, inclusiv declanșarea
-    și finanțarea ei, precum și Directiva 2014/24/UE privind serviciile de evaluare din această procedură. Instituțiile
-    trebuie să își actualizeze planurile de redresare cel puțin o dată pe an sau după schimbări care pot avea un
-    efect important asupra planurilor, dar dacă astfel de schimbări nu au apărut, autoritățile pot acorda, în mod
-    excepțional, o scutire de cel mult 12 luni. Aceste planuri nu se pot baza, de exemplu, pe sprijin financiar
-    public extraordinar sau pe asistență de urgență privind lichiditatea de la banca centrală.
-  checked: '2026-11-01'
+  text: Modifică cadrul de rezoluție, prin care sunt gestionate în mod ordonat băncile și firmele de investiții aflate în
+    dificultate. Cere statelor ca, prin reguli pe care le vor aplica de la 12 mai 2028, la insolvența unei bănci depozitele
+    să fie plătite înaintea creanțelor creditorilor obișnuiți fără garanții, cu un număr limitat de excepții. Cere statelor
+    să se asigure că autoritățile pornesc sau cer pornirea lichidării ordonate a unei instituții care intră sau riscă să intre
+    în dificultate, dacă nu există o perspectivă rezonabilă ca alte măsuri să împiedice acest lucru într-un interval de timp
+    rezonabil, iar rezoluția nu este necesară în interes public. Cere statelor să se asigure că deponenții au acces la o sumă
+    zilnică adecvată din depozitele eligibile atunci când competențele de suspendare a obligațiilor de plată sau de livrare
+    sunt exercitate asupra acestor depozite, iar ele nu sunt considerate indisponibile.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/806
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L0806
 - celex: 32026L1021
   basis: text
-  text: Stabilește reguli minime comune în UE pentru definirea infracțiunilor de corupție și a sancțiunilor, precum
-    și măsuri pentru prevenirea și combaterea corupției. Acoperă, între altele, mita în sectorul public și în cel
-    privat, deturnarea de fonduri, traficul de influență și obstrucționarea justiției, iar noțiunea de funcționar
-    public include și funcționarii Uniunii și ai organizațiilor internaționale. Directiva cuprinde și reguli privind
-    strategiile naționale, organismele anticorupție și protecția persoanelor care raportează infracțiuni.
-  checked: '2026-11-01'
+  text: Stabilește reguli minime pentru definirea și pedepsirea infracțiunilor de corupție în statele Uniunii Europene, dar
+    nu se aplică Danemarcei. Cere statelor să pedepsească drept infracțiuni, când sunt săvârșite cu intenție, fapte precum
+    darea de mită unui funcționar public, luarea de mită de către acesta și traficul de influență. Cere ca mita legată de
+    un act prin care funcționarul public își încalcă atribuțiile să se pedepsească cu o pedeapsă maximă de cel puțin cinci
+    ani de închisoare. Cere ca persoanele juridice, de exemplu firmele, să poată răspunde pentru mita dată sau luată în beneficiul
+    lor de o persoană din conducere care are puterea să le reprezinte, să ia decizii în numele lor sau să exercite control
+    în cadrul lor. Cere statelor să se asigure că imunitatea față de anchetă și urmărire penală poate fi ridicată pentru infracțiunile
+    din directivă, cu excepția cazului în care acest lucru contravine constituțiilor, principiilor constituționale și legilor
+    lor.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/1021
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L1021
 - celex: 32026L1024
   basis: text
-  text: Modifică Directiva (UE) 2015/2302 privind pachetele de servicii de călătorie, ca să protejeze mai bine călătorii
-    și să clarifice unele reguli. Precizează când o combinație de servicii de călătorie devine pachet, iar când
-    un comerciant oferă un serviciu suplimentar care nu formează un pachet, trebuie să-l anunțe clar pe călător
-    că nu va avea drepturile aplicabile pachetelor. Înainte de contract, călătorul primește mai multe informații,
-    de exemplu despre accesibilitate, vize și dreptul de a rezilia fără comision în circumstanțe inevitabile și
-    extraordinare.
-  checked: '2026-11-01'
+  text: Modifică regulile privind pachetele de servicii de călătorie, prin dispoziții pe care statele le vor aplica de la
+    29 martie 2029. Cere statelor să permită organizatorului ca, la rezilierea contractului în cazurile prevăzute, să ofere
+    în locul rambursării un voucher de cel puțin aceeași valoare, pe care călătorul nu este obligat să îl accepte. Prevede
+    că, dacă voucherul nu a fost folosit până la sfârșitul valabilității până la valoarea totală a rambursării cuvenite, suma
+    rămasă se plătește călătorului în 14 zile de la sfârșitul valabilității, fără cerere. Cere ca garanția organizatorilor
+    pentru caz de insolvență să acopere toate plățile făcute de călători sau în numele lor, dar, pentru cine a primit un voucher,
+    în limita rambursării cuvenite. Nu se aplică, de exemplu, pachetelor mai scurte de 24 de ore fără cazare peste noapte
+    sau celor cumpărate în baza unui acord general pentru călătorii de afaceri.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2026/1024
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L1024

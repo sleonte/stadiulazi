@@ -1970,6 +1970,12 @@
   - label: EUR-Lex, textul Directivei 2024/1069
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1069
   summary: 8744fa23f3bf3c9b
+- celex: 32024L1174
+  applies: false
+  reason: Actul stabilește reguli tehnice privind cerințele de capital și datorii eligibile pentru grupurile bancare și autoritățile
+    de rezoluție, fără să acorde drepturi, protecții sau informații directe cetățenilor.
+  checked: '2026-12-12'
+  summary: b521f440effc67ad
 - celex: 32024L1203
   text: Directiva prevede ca statele să recunoască drepturile persoanelor afectate de infracțiuni împotriva mediului, pentru
     a-ți permite să participi la procedurile în instanță. Dacă ești afectat de o astfel de infracțiune, aceste reguli urmăresc
@@ -2086,20 +2092,18 @@
   checked: '2026-12-06'
   summary: 5036c88b0dcecdad
 - celex: 32024L1438
-  text: Directiva cere statelor să-ți asigure, prin legi naționale aplicabile de la 14 iunie 2026, reguli noi pentru miere,
-    sucuri, gemuri și lapte conservat. Pe eticheta amestecurilor de miere trebuie să vezi țările de origine în ordinea descrescătoare
-    a greutății. Dacă alegi un suc de fructe cu zaharuri reduse, zaharurile lui naturale trebuie să fie scăzute cu cel puțin
-    30%, fără îndulcitori. La laptele conservat, parțial sau integral deshidratat, modificarea compoziției prin transformarea
-    lactozei în glucoză și galactoză trebuie scrisă vizibil și de neșters pe ambalaj, dacă statul o permite. Produsele puse
-    pe piață sau etichetate înainte de 14 iunie 2026 după regulile vechi pot fi vândute în continuare până la epuizarea stocurilor.
-  checked: '2026-12-07'
+  text: Directiva cere statelor ca, de la 14 iunie 2026, eticheta mierii din mai multe țări să-ți arate țările de origine
+    și, de regulă, procentul fiecăreia. Dacă alegi un suc de fructe cu zaharuri reduse, zaharurile sale naturale trebuie să
+    fie reduse cu cel puțin 30 %, fără îndulcitori. Produsele puse pe piață sau etichetate după vechile reguli înainte de
+    14 iunie 2026 pot fi însă vândute în continuare până la epuizarea stocurilor.
+  checked: '2026-12-12'
   reviewers:
   - Opus 5.5
-  - GPT-6.2 Astra
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, textul Directivei 2024/1438
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L1438
-  summary: b68310c8bbd0b929
+  summary: 66e8935883a472c0
 - celex: 32024L1499
   text: Directiva cere statelor să desemneze una sau mai multe instituții publice independente, dotate să te ajute dacă ești
     discriminat. Mandatul lor se extinde ca să te sprijine și dacă ești discriminat la muncă din cauza religiei, convingerilor,
@@ -2336,6 +2340,12 @@
     plante agricole și legume, fără a stabili drepturi sau obligații directe față de cetățeni.
   checked: '2026-12-06'
   summary: 6c9be0b5261bb8a3
+- celex: 32024L2994
+  applies: false
+  reason: Directiva stabilește reguli tehnice de supraveghere și de gestionare a riscurilor financiare pentru bănci, firme
+    de investiții, fonduri și autoritățile de supraveghere, fără să ofere drepturi, protecții sau informații directe oamenilor.
+  checked: '2026-12-12'
+  summary: f8b99bb1407ba2fd
 - celex: 32024L3010
   applies: false
   reason: Directiva stabilește praguri tehnice de toleranță pentru două virusuri ale plantelor în semințele și răsadurile
@@ -2343,6 +2353,12 @@
     pentru cetățeni.
   checked: '2026-12-06'
   summary: 063828b5f24edd58
+- celex: 32024L3017
+  applies: false
+  reason: Directiva reglementează modul în care autoritățile statelor membre și instituțiile europene investighează și raportează
+    accidentele maritime, fără să stabilească drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-12'
+  summary: e81c240c0be115bc
 - celex: 32024L3019
   applies: false
   reason: Directiva stabilește norme tehnice și obiective de infrastructură și de mediu pentru statele membre, stațiile de
@@ -2392,6 +2408,22 @@
   - label: EUR-Lex, sinteza oficială a Directivei 2025/1
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0001
   summary: 46844abd83a0cf06
+- celex: 32025L0050
+  text: Directiva cere statelor ca, începând cu 1 ianuarie 2030, să-ți faciliteze recuperarea impozitului reținut în plus
+    la dividende și, după caz, dobânzi din alt stat. Statul UE unde ești rezident va trebui să-ți emită un certificat digital
+    de rezidență fiscală în 14 zile calendaristice de la primirea unei cereri complete. Statele fără un sistem național complet
+    de reducere la sursă vor trebui să-ți ofere impozit reținut direct la cota redusă sau rambursare rapidă. În regimul de
+    rambursare rapidă, impozitul reținut în plus îți va fi rambursat în 60 de zile calendaristice de la încheierea perioadei
+    de solicitare. Dacă procedura accelerată îți este refuzată, de exemplu pentru acte incomplete sau indicii de fraudă, vei
+    putea cere în continuare rambursarea prin procedura națională.
+  checked: '2026-12-12'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
+  sources:
+  - label: EUR-Lex, sinteza oficială a Directivei 2025/50
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32025L0050
+  summary: a9256f5f82e19b21
 - celex: 32025L0145
   applies: false
   reason: Actul stabilește reguli tehnice fitosanitare, de testare și de inspecție pentru furnizorii de material de înmulțire
@@ -2418,6 +2450,20 @@
     de TVA, fără să acorde drepturi sau protecții directe cetățenilor obișnuiți.
   checked: '2026-12-06'
   summary: fb8514c562e761d4
+- celex: 32025L0516
+  applies: false
+  reason: Directiva privește obligațiile fiscale ale firmelor și ale platformelor online față de administrațiile fiscale,
+    precum facturarea electronică, raportarea digitală și colectarea TVA, fără să le ofere direct drepturi, protecții sau
+    informații persoanelor obișnuite.
+  checked: '2026-12-12'
+  summary: a0f61f033d50cf53
+- celex: 32025L0794
+  applies: false
+  reason: Directiva modifică termenele de transpunere și de aplicare ale unor obligații de raportare și de diligență necesară
+    în materie de durabilitate care privesc statele membre și întreprinderile, fără să stabilească drepturi sau protecții
+    directe pentru oameni.
+  checked: '2026-12-12'
+  summary: efee319b7dbeadbb
 - celex: 32025L0811
   applies: false
   reason: Directiva stabilește doar ce informații despre combustibil, starea de navigație și certificatele de asigurare trebuie

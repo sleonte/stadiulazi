@@ -5165,6 +5165,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L1174
+  te_priveste: false
+  motiv: Actul stabilește reguli tehnice privind cerințele de capital și datorii eligibile pentru grupurile bancare și autoritățile
+    de rezoluție, fără să acorde drepturi, protecții sau informații directe cetățenilor.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32024L1203
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva prevede ca statele să recunoască drepturile persoanelor
@@ -5272,18 +5281,16 @@
   - GPT-6.2 Astra
 - celex: 32024L1438
   te_priveste: true
-  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure, prin legi naționale
-    aplicabile de la 14 iunie 2026, reguli noi pentru miere, sucuri, gemuri și lapte conservat. Pe eticheta amestecurilor
-    de miere trebuie să vezi țările de origine în ordinea descrescătoare a greutății. Dacă alegi un suc de fructe cu zaharuri
-    reduse, zaharurile lui naturale trebuie să fie scăzute cu cel puțin 30%, fără îndulcitori. La laptele conservat, parțial
-    sau integral deshidratat, modificarea compoziției prin transformarea lactozei în glucoză și galactoză trebuie scrisă vizibil
-    și de neșters pe ambalaj, dacă statul o permite. Produsele puse pe piață sau etichetate înainte de 14 iunie 2026 după
-    regulile vechi pot fi vândute în continuare până la epuizarea stocurilor.'
-  checked: '2026-12-07'
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor ca, de la 14 iunie 2026, eticheta
+    mierii din mai multe țări să-ți arate țările de origine și, de regulă, procentul fiecăreia. Dacă alegi un suc de fructe
+    cu zaharuri reduse, zaharurile sale naturale trebuie să fie reduse cu cel puțin 30 %, fără îndulcitori. Produsele puse
+    pe piață sau etichetate după vechile reguli înainte de 14 iunie 2026 pot fi însă vândute în continuare până la epuizarea
+    stocurilor.'
+  checked: '2026-12-12'
   writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
-  - GPT-6.2 Astra
+  - GPT-6.3 Astra
 - celex: 32024L1499
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să desemneze una sau mai multe
@@ -5348,6 +5355,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L1785
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32024L1788
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor să-ți asigure drepturi pe piața
@@ -5498,6 +5514,24 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L2994
+  te_priveste: false
+  motiv: Directiva stabilește reguli tehnice de supraveghere și de gestionare a riscurilor financiare pentru bănci, firme
+    de investiții, fonduri și autoritățile de supraveghere, fără să ofere drepturi, protecții sau informații directe oamenilor.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
+- celex: 32024L3017
+  te_priveste: false
+  motiv: Directiva reglementează modul în care autoritățile statelor membre și instituțiile europene investighează și raportează
+    accidentele maritime, fără să stabilească drepturi sau obligații directe pentru cetățeni.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32024L3099
   te_priveste: false
   motiv: Directiva privește procedurile administrative și tehnice prin care autoritățile statelor membre inspectează navele
@@ -5517,6 +5551,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024L3101
+  te_priveste: false
+  motiv: Directiva obligă statele să sancționeze companiile maritime pentru deversările de pe nave, ceea ce nu creează drepturi
+    ori obligații pentru un om obișnuit și nu schimbă concret un produs sau serviciu folosit de acesta.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32024L3237
   te_priveste: true
   motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor ca, până la 20 iulie 2027, să-ți
@@ -6862,6 +6905,20 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32025L0050
+  te_priveste: true
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Directiva cere statelor ca, începând cu 1 ianuarie 2030,
+    să-ți faciliteze recuperarea impozitului reținut în plus la dividende și, după caz, dobânzi din alt stat. Statul UE unde
+    ești rezident va trebui să-ți emită un certificat digital de rezidență fiscală în 14 zile calendaristice de la primirea
+    unei cereri complete. Statele fără un sistem național complet de reducere la sursă vor trebui să-ți ofere impozit reținut
+    direct la cota redusă sau rambursare rapidă. În regimul de rambursare rapidă, impozitul reținut în plus îți va fi rambursat
+    în 60 de zile calendaristice de la încheierea perioadei de solicitare. Dacă procedura accelerată îți este refuzată, de
+    exemplu pentru acte incomplete sau indicii de fraudă, vei putea cere în continuare rambursarea prin procedura națională.'
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32025L0145
   te_priveste: false
   motiv: Actul stabilește reguli tehnice fitosanitare, de testare și de inspecție pentru furnizorii de material de înmulțire
@@ -6899,6 +6956,16 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32025L0794
+  te_priveste: false
+  motiv: Directiva modifică termenele de transpunere și de aplicare ale unor obligații de raportare și de diligență necesară
+    în materie de durabilitate care privesc statele membre și întreprinderile, fără să stabilească drepturi sau protecții
+    directe pentru oameni.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32025L0811
   te_priveste: false
   motiv: Directiva stabilește doar ce informații despre combustibil, starea de navigație și certificatele de asigurare trebuie
@@ -8178,15 +8245,24 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026L0805
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-12'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32026L1024
   te_priveste: true
   motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
     ei nu a fost aprobat.
-  checked: '2026-12-07'
+  checked: '2026-12-12'
   writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
-  - GPT-6.2 Astra
+  - GPT-6.3 Astra
 - celex: 32026L1194
   te_priveste: true
   motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul

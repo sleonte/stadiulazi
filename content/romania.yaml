@@ -725,15 +725,17 @@
   - GPT-6.2 Astra
   fingerprint: d239f2d2f58e1779
 - celex: 32024L1785
-  text: Directiva schimbă regulile europene despre emisiile industriale, inclusiv cele din creșterea animalelor, și pe cele
-    despre depozitele de deșeuri. România trebuia să adopte până la 1 iulie 2026 legile care aplică aceste reguli, dar nu
-    a comunicat Comisiei nicio lege. Pe 24 septembrie 2026, Comisia a trimis împotriva României o scrisoare de punere în întârziere
-    pentru necomunicare, iar potrivit raportării MAE stadiul este „Netranspunere” și măsurile „vor fi adoptate”.
-  checked: '2026-12-01'
+  text: Directiva modifică normele europene privind emisiile industriale, al căror titlu cuprinde de acum și emisiile generate
+    de creșterea animalelor, precum și pe cele privind depozitele de deșeuri. Termenul principal al României pentru transpunere,
+    adică să adopte propriile legi care pun în practică directiva și să le comunice Comisiei Europene, a fost 1 iulie 2026.
+    România nu a comunicat Comisiei Europene nicio măsură națională pentru acest act. La 24 septembrie 2026, Comisia Europeană
+    a trimis o scrisoare oficială de punere în întârziere, într-o procedură de încălcare deschisă împotriva României pentru
+    necomunicare. Potrivit raportării MAE, directiva nu este transpusă, iar măsurile naționale de transpunere vor fi adoptate.
+  checked: '2026-12-12'
   reviewers:
-  - Fable 5.2
-  - GPT-6.2 Astra
-  fingerprint: '321adb1e49a89763'
+  - Opus 5.5
+  - GPT-6.3 Astra
+  fingerprint: 321adb1e49a89763
 - celex: 32024L1799
   text: Directiva promovează repararea bunurilor defecte sau deteriorate, în beneficiul consumatorilor și al mediului. România
     trebuia să o transpună până la 31 iulie 2026, adică să adopte propriile legi care pun în practică regulile ei și să le
@@ -770,16 +772,18 @@
   - GPT-6.2 Astra
   fingerprint: 5dd7764f00e7a017
 - celex: 32024L2994
-  text: Directiva schimbă regulile despre riscurile instituțiilor din expunerile față de contrapărți centrale și din tranzacțiile
-    cu instrumente derivate compensate la nivel central. România trebuia să adopte până la 25 iunie 2026 legile care pun în
-    practică regulile ei și a comunicat Comisiei Legea nr.33/2026. Comisia a deschis o procedură împotriva României pentru
-    necomunicare, aflată la punerea în întârziere, adică o scrisoare oficială a Comisiei, iar potrivit raportării MAE transpunerea
-    este parțială.
-  checked: '2026-12-01'
+  text: Directiva modifică regulile europene privind tratamentul riscului de concentrare din expunerile față de contrapărți
+    centrale și al riscului de contraparte pentru tranzacțiile cu instrumente financiare derivate compensate la nivel central.
+    România trebuia să o transpună, adică să adopte propriile legi care pun în practică regulile ei și să le comunice Comisiei
+    Europene, până la 25 iunie 2026. La 24 martie 2026, România a comunicat Comisiei Europene Legea nr. 33/2026 ca măsură
+    națională pentru această directivă. La 14 iulie 2026, în procedura de încălcare deschisă împotriva României pentru necomunicare,
+    Comisia a trimis o scrisoare oficială de punere în întârziere, la care statul are de obicei 2 luni să răspundă. Potrivit
+    raportării MAE privind procedura în ansamblu, transpunerea este parțială și măsurile naționale de transpunere vor fi adoptate.
+  checked: '2026-12-12'
   reviewers:
-  - Fable 5.2
-  - GPT-6.2 Astra
-  fingerprint: '80fb578d181949ec'
+  - Opus 5.5
+  - GPT-6.3 Astra
+  fingerprint: 80fb578d181949ec
 - celex: 32024R0886
   text: 'Cei care oferă trimiterea și primirea de transferuri credit trebuie să ofere și transferuri instant în euro, cu banii
     ajunși în cel mult 10 secunde, 24 de ore din 24. Pe 8 octombrie 2025, Comisia a deschis o procedură împotriva României,
