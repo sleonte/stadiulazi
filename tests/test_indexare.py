@@ -385,9 +385,9 @@ def _inventory() -> dict:
             "python": ["when (dovezile datate, Sancțiuni)", "volatile (propozițiile de la Presă)"]}
 
 
-# Sancțiuni (D-022, 2026-12-12): fiecare sursă a paginii are ziua ei (R8), marcată ca volatilă; pagina se rescrie
-# oricum, deci, ca la D-018, fără migrare. Înainte: Sancțiuni R4 (a0ba634961875e06).
-INVENTORY_SHA = "9fb180010e2e7d2a"  # Sancțiuni D-022; regula: nota de deasupra lui PINNED
+# Proceduri (D-023, 2026-12-12): ziua preluării registrului în nota despre art. 260 alin. (3), marcată ca volatilă;
+# text nou, deci, ca la D-018, fără migrare. Înainte: Sancțiuni D-022 (9fb180010e2e7d2a), Sancțiuni R4 (a0ba634961875e06).
+INVENTORY_SHA = "d635c1dfcbace22e"  # Proceduri D-023; regula: nota de deasupra lui PINNED
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

@@ -2123,6 +2123,39 @@ CASE_STAGES = [Stage.fines, Stage.referred, Stage.reasoned_opinion, Stage.formal
 KIND_ORDER = [CaseKind.non_communication, CaseKind.non_conformity, CaseKind.bad_application, CaseKind.other_law]
 
 
+# D-023: procedurile de necomunicare în care, dacă decide sesizarea Curții, Comisia poate cere o sumă forfetară sau o
+# penalitate încă de la prima sesizare (art. 260 alin. (3) TFUE). Alegem după ce scrie registrul în decizia care dă
+# stadiul curent, exact „Art. 258-260(3) TFEU” (cu spațiile și liniuța normalizate; fișa D-023), nu
+# după tipul procedurii: unele avize de necomunicare sunt etichetate „Art. 258 TFEU” simplu (INFR(2025)0360).
+MARK_260_3 = re.compile(r"Art\.\s*258\s*[-‐‑–]\s*260\s*\(\s*3\s*\)\s*TFEU")
+PRE_REFERRAL = (Stage.formal_notice, Stage.reasoned_opinion)
+
+
+def stage_decision_label(c) -> str | None:
+    """Eticheta englezească a deciziei care dă stadiul curent (ultima decizie explicită în acel stadiu: o amânare sau
+    o retragere a sesizării, care readuce stadiul, și deciziile care îl păstrează nu contează); None când registrul
+    nu o dă (un raport vechi, fără răspunsul englezesc)."""
+    def explicit(d) -> bool:
+        if not d.type_en:
+            return True
+        try:
+            return classify(d.type_en) not in (BACK, KEEP)
+        except ValueError:  # registrul oprește rularea la un tip necunoscut (parse_cases); aici e o probă de test
+            return True
+    dec = next((d for d in reversed(c.decisions) if d.stage == c.stage and explicit(d)), None)
+    return dec.type_en if dec and dec.type_en else None
+
+
+def marked_260_3(c) -> bool:
+    """Deschisă, de necomunicare, la punere în întârziere sau la aviz motivat, fără nicio decizie de sesizare a
+    Curții în istoric, iar decizia care dă stadiul curent trimite la art. 260 alin. (3)."""
+    if not c.active or c.kind != CaseKind.non_communication or c.stage not in PRE_REFERRAL:
+        return False
+    if any(d.stage in (Stage.referred, Stage.fines) for d in c.decisions):
+        return False
+    return bool(MARK_260_3.search(stage_decision_label(c) or ""))
+
+
 def state_rows(record: StateRecord) -> list[dict]:
     rows = []
     for x in record.cases:
@@ -2138,6 +2171,7 @@ def state_rows(record: StateRecord) -> list[dict]:
             "last": last, "recent": (record.retrieved - last).days <= RECENT_DAYS, "court": court,
             "dg": c.lead_dg_ro or "", "title": c.title, "pages": x.pages, "decisions": c.decisions,
             "source": x.sources[0],
+            "mark_260_3": marked_260_3(c), "stage_label_en": stage_decision_label(c),
             "search": _fold(" ".join([c.number, c.title, c.lead_dg_ro or "", *(f"{p.number} {p.official} {p.name}" for p in x.pages),
                                       *(k for k, _ in court)])),
         })
@@ -2177,7 +2211,16 @@ def state_context(record: StateRecord) -> dict:
     kind_n = Counter(r["kind"] for r in rows)
     first = min(r["opened"] for r in rows)
     newest = max(r["opened"] for r in rows)
+    marked = Counter(r["stage"] for r in rows if r["mark_260_3"])
+    # Exemplul din sertar: o procedură de necomunicare deschisă, încă înainte de sesizare, a cărei decizie de stadiu
+    # nu poartă marcajul (azi INFR(2025)0360); întâi avizele motivate, cele mai noi primele. Niciunul: fără exemplu.
+    unmarked = sorted((r for r in rows if r["active"] and r["kind"] == CaseKind.non_communication and r["stage"] in PRE_REFERRAL
+                       and not r["mark_260_3"] and r["stage_label_en"] and "260" not in r["stage_label_en"] and not any(d.stage in (Stage.referred, Stage.fines) for d in r["decisions"])),
+                      key=lambda r: (r["stage"] != Stage.reasoned_opinion, -r["last"].toordinal()))
     return {
+        "marked": {"n": sum(marked.values()), "reasoned_opinion": marked[Stage.reasoned_opinion],
+                   "formal_notice": marked[Stage.formal_notice],
+                   "example": unmarked[0] if unmarked else None},
         "retrieved": record.retrieved, "rows": rows, "groups": sorted(by_year.items(), reverse=True),
         "bars": year_bars(rows), "total": len(rows), "n_open": sum(r["active"] for r in rows),
         "first": first, "newest": newest, "this_year": sum(r["year"] == record.retrieved.year for r in rows),
@@ -2206,6 +2249,7 @@ def write_state_data(record: StateRecord, out: Path) -> None:
         w.writerow([
             "numar", "prima_decizie", "tip", "tip_ro", "deschisa", "stadiu", "stadiu_ro", "data_ultimei_decizii",
             "cauze_curte", "departament_ro", "titlu_registru", "pagini", "sursa", "preluat_la",
+            "marcaj_art_260_3_inainte_de_sesizare", "eticheta_deciziei_de_stadiu_en",
         ])
         for x in record.cases:
             c = x.case
@@ -2216,6 +2260,7 @@ def write_state_data(record: StateRecord, out: Path) -> None:
                 " ".join(dict.fromkeys(d.court_case for d in c.decisions if d.court_case)),
                 c.lead_dg_ro or "", c.title, " ".join(f"{SITE_URL}/{p.path}" for p in x.pages),
                 str(x.sources[0].url), record.retrieved.isoformat(),
+                open_data.yes_no(marked_260_3(c)), stage_decision_label(c) or "",
             ])
 
 

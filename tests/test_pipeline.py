@@ -3647,6 +3647,65 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert rows[2][1] == "2016-03-10" and rows[2][4] == "nu" and rows[2][11] == ""
 
 
+def _mark_case(stage_types, *, active=True, kind=None):
+    """O procedură de probă cu deciziile date ca (stadiu, eticheta englezească)."""
+    from pipeline.models import Case, CaseKind, Decision
+    decs = [Decision(date=date(2025, 1, 1 + i), stage=st, label_ro=st.value, type_en=en)
+            for i, (st, en) in enumerate(stage_types)]
+    return Case(number="INFR(2025)0001", country="RO", title="t", kind=kind or CaseKind.non_communication, kind_ro="k",
+                active=active, decisions=decs)
+
+
+def test_art_260_3_mark_follows_the_label_of_the_stage_decision():
+    """D-023: marcajul urmează eticheta registrului din decizia care dă stadiul curent, nu tipul procedurii; o
+    procedură care a avut vreodată o decizie de sesizare nu mai este „înainte de sesizare”."""
+    from pipeline.models import CaseKind
+    FN, RO_, REF = Stage.formal_notice, Stage.reasoned_opinion, Stage.referred
+    marked = _mark_case([(FN, "Formal notice Art. 258-260(3) TFEU"), (RO_, "Reasoned opinion Art. 258-260(3) TFEU")])
+    assert build.marked_260_3(marked) and build.stage_decision_label(marked) == "Reasoned opinion Art. 258-260(3) TFEU"
+    # INFR(2025)0360: punerea în întârziere marcată, avizul nu; contează avizul.
+    plain = _mark_case([(FN, "Formal notice Art. 258-260(3) TFEU"), (RO_, "Reasoned opinion Art. 258 TFEU")])
+    assert not build.marked_260_3(plain) and build.stage_decision_label(plain) == "Reasoned opinion Art. 258 TFEU"
+    # Fișa cere eticheta exactă „Art. 258-260(3) TFEU”; altă formulare (INFR(2021)0333) nu intră.
+    assert not build.marked_260_3(_mark_case([(FN, "Formal notice Art. 258-260(3) TFEU"), (RO_, "Additional reasoned opinion Article 258 + 260(3) TFEU")]))
+    assert build.marked_260_3(_mark_case([(FN, "Formal notice Art. 258 - 260 (3) TFEU")]))
+    # O amânare care readuce avizul nu este decizia de stadiu: eticheta e a avizului.
+    deferred = _mark_case([(RO_, "Reasoned opinion Art. 258 TFEU"), (REF, "Referral to Court Art. 258-260(3) TFEU"),
+                           (RO_, "Referral to Court Art. 258-260(3) TFEU Deferral")])
+    assert build.stage_decision_label(deferred) == "Reasoned opinion Art. 258 TFEU" and not build.marked_260_3(deferred)
+    # Sesizată, apoi readusă la aviz (retragere, amânare): nu mai este înainte de prima sesizare.
+    back = _mark_case([(RO_, "Reasoned opinion Art. 258-260(3) TFEU"), (REF, "Referral to Court Art. 258-260(3) TFEU"),
+                       (RO_, "Reasoned opinion Art. 258-260(3) TFEU")])
+    assert back.stage == RO_ and not build.marked_260_3(back)
+    assert not build.marked_260_3(_mark_case([(FN, "Formal notice Art. 258-260(3) TFEU")], active=False))
+    assert not build.marked_260_3(_mark_case([(FN, "Formal notice Art. 258-260(3) TFEU")], kind=CaseKind.non_conformity))
+    # Fără eticheta englezească: necunoscută, deci nemarcată.
+    unknown = _mark_case([(FN, "")])
+    assert not build.marked_260_3(unknown) and build.stage_decision_label(unknown) is None
+
+
+def test_procedures_page_shows_the_art_260_3_filter_mark_and_csv(raw, statuses, tmp_path):
+    from pipeline import run
+    from pipeline.models import DirectiveReport
+    report = DirectiveReport(directive=make_directive(ENTRY, raw, DAY), retrieved=DAY, statuses=list(statuses.values()))
+    record = run.state_record(_state_bulk(raw), DAY, [report], [])
+    ccd2 = record.cases[0].case
+    ccd2.decisions[-1].type_en = f"{ccd2.decisions[-1].type_en or 'Formal notice'} Art. 258-260(3) TFEU"
+    is_marked = build.marked_260_3(ccd2)
+    assert is_marked, [(d.stage, d.type_en) for d in ccd2.decisions]
+    ctx = build.state_context(record)
+    html = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert 'name="art260_3" value="da"' in html and 'id="filtre-proceduri"' in html
+    assert "poate cere o sumă forfetară sau o penalitate încă de la prima sesizare" in html
+    assert html.count('data-art260="da"') == int(is_marked) == html.count('class="case-mark"')
+    assert ctx["marked"]["n"] == int(is_marked)
+    build.write_state_data(record, tmp_path)
+    rows = list(csv.reader((tmp_path / "proceduri-romania.csv").open()))
+    assert rows[0][-2:] == ["marcaj_art_260_3_inainte_de_sesizare", "eticheta_deciziei_de_stadiu_en"]
+    assert rows[1][-2] == ("da" if is_marked else "nu")
+    assert rows[2][-2] == "nu"
+
+
 def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, statuses):
     """presa/: propoziții de citat, făcute din contextele din care se generează prima pagină, proceduri/ și sancțiuni/,
     ca o cifră să nu poată diferi de pagina care o arată întreagă; fiecare cu sursele ei și un text de copiat."""

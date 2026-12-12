@@ -10,8 +10,14 @@
   var active = top.querySelector("[data-active]");
   var empty = document.querySelector("[data-empty]");
   var more = form.querySelector(".reg-more");
-  var fields = ["q", "stadiu", "an", "tip", "dg"];
+  var fields = ["q", "stadiu", "an", "tip", "dg", "art260_3"];
   var labels = { stadiu: "Stadiu", an: "Anul primei decizii", tip: "Tip de procedură", dg: "Departamentul Comisiei" };
+  // Caseta D-023: procedurile marcate cu art. 260 alin. (3); în adresă, art260_3=da.
+  var mark = form.elements.art260_3;
+  var MARK_LABEL = "Doar procedurile marcate cu art. 260 alin. (3)";
+  var emptyPlain = empty.querySelector("[data-empty-plain]");
+  var emptyMark = empty.querySelector("[data-empty-art260]");
+  var markOff = empty.querySelector("[data-art260-off]");
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice (ș, ş și s se potrivesc toate).
@@ -27,6 +33,7 @@
     if (v.tip && d.kind !== v.tip) out.push("tip");
     if (v.an && d.year !== v.an) out.push("an");
     if (v.dg && d.dg !== v.dg) out.push("dg");
+    if (v.art260_3 && d.art260 !== "da") out.push("art260_3");
     return out;
   }
 
@@ -47,7 +54,7 @@
 
   function values() {
     var v = {};
-    fields.forEach(function (f) { v[f] = form.elements[f].value.trim(); });
+    fields.forEach(function (f) { v[f] = f === "art260_3" ? (mark.checked ? "da" : "") : form.elements[f].value.trim(); });
     return v;
   }
 
@@ -60,6 +67,7 @@
       // Fără numărul din opțiune: numărul curent se citește o singură dată, în rezumatul de deasupra.
       parts.push(labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
     });
+    if (v.art260_3) parts.push(MARK_LABEL);
     return parts.join(" · ");
   }
 
@@ -92,6 +100,8 @@
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
     empty.hidden = shown > 0;
+    emptyPlain.hidden = !!v.art260_3;
+    emptyMark.hidden = markOff.hidden = !v.art260_3;
     if (updateUrl) {
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată.
       var p = new URLSearchParams();
@@ -112,6 +122,7 @@
     var params = new URLSearchParams(location.search);
     fields.forEach(function (f) {
       var el = form.elements[f], val = params.get(f);
+      if (f === "art260_3") { el.checked = val === "da"; return; }
       if (!val) { el.value = ""; return; }
       if (el.tagName === "SELECT") {
         var known = Array.prototype.some.call(el.options, function (o) { return o.value === val; });
@@ -128,11 +139,12 @@
     timer = setTimeout(function () { apply(true); }, 120);
   });
   form.addEventListener("change", function (e) {
-    if (e.target.tagName === "SELECT") apply(true);
+    if (e.target.tagName === "SELECT" || e.target === mark) apply(true);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
   empty.querySelector("[data-reset]").addEventListener("click", clear);
+  markOff.addEventListener("click", function () { mark.checked = false; apply(true); mark.focus(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { restore(); apply(false); } });
 
   // Legătura unui an duce la pagina fără filtre (așa o deschide și o filă nouă). Pe pagină: un an la vedere e un salt
@@ -146,7 +158,7 @@
       e.preventDefault();
       if (sec.hidden) {
         history.pushState(null, "", location.pathname + "#an-" + y);
-        fields.forEach(function (f) { form.elements[f].value = ""; });
+        fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
         apply(false);
       } else {
         history.pushState(null, "", location.search + "#an-" + y);
