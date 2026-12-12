@@ -20,6 +20,7 @@
 <p class="stamp press-stamp"><span>{% if has_court %}EUR-Lex, registrul Comisiei Europene și Curtea de Justiție a UE{% else %}EUR-Lex și registrul Comisiei Europene{% endif %}</span><span>CC BY 4.0</span></p>
 <nav aria-label="Cuprins">
   <ol class="toc press-toc">
+    {% if package %}<li><a href="#ultimul-pachet">{{ package.title }}</a></li>{% endif %}
     <li><a href="#cifre">Cifre de citat</a></li>
     <li><a href="#rezumat">Rezumat de copiat</a></li>
     <li><a href="#citare">Regulile de citare</a></li>
@@ -27,6 +28,22 @@
     <li><a href="#contact">Contact</a></li>
   </ol>
 </nav>
+
+{% if package %}
+<section class="press-package" aria-labelledby="ultimul-pachet">
+  <h2 id="ultimul-pachet">{{ package.title }} <span class="press-package-when">din {% if package.days | length == 1 %}<time datetime="{{ package.days[0].isoformat() }}">{{ package.when }}</time>{% else %}{{ package.when }}{% endif %}</span></h2>
+  <p class="fact" id="citat-pachet">{{ package.text }}</p>
+  <p class="src-line">Sursa: {{ src(package.sources) }}</p>
+  <div class="fact-actions">{{ copy(package.to_copy, "citat-pachet", "Copiază cu sursa") }}{% if package.memos %}<a href="{{ package.memos[0] }}">Comunicatul Comisiei</a>{% endif %}<a href="{{ root }}{{ package.page }}">Fișa ediției: planșa și sursele ({{ package.n_tracked | cate("decizie", "decizii") }} privind actele urmărite)</a></div>
+  <details class="press-package-list">
+    <summary>Vezi {{ "decizia" if package.n == 1 else "cele " ~ package.n ~ " decizii" }}</summary>
+    <ol>
+      {% for r in package.rows %}<li><a href="{{ r.case_url }}">{{ r.case }}</a> · {{ r.short }}{% if package.days | length > 1 %} · {{ r.date | date_short }}{% endif %} · {% if r.pages %}{% for p in r.pages %}<a href="{{ root }}{{ p.path }}"{% if p.english %} lang="en"{% endif %}>{{ p.name }}</a>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}<span lang="">{{ r.title }}</span> <span class="muted">(titlul din registru, netradus)</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </details>
+</section>
+{% endif %}
 
 <div class="press-layout">
 <section class="press-facts" aria-labelledby="cifre">

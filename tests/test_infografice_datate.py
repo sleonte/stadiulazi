@@ -794,3 +794,31 @@ def test_intervals_worst_case_fits(tmp_path, few):
     # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără
     assert "Comisia a decis sesizarea Curții" in html and "amânată sau retrasă fără hotărâre ori ordonanță nu se numără" in html
     assert _render_fits(tmp_path, html)
+
+
+def test_press_latest_package_lists_every_decision_against_romania():
+    """/presa/, „Ultimul pachet”: toate deciziile privind România din zilele ediției (și cele fără act urmărit), o dată
+    fiecare cauză, zi și tip, cu o propoziție de citat cu sursa; fără înregistrarea statului sau fără decizii, nimic."""
+    from pipeline.models import Decision
+    day = date(2026, 11, 19)
+    page = NS(path="directiva/32014L0065/", name="Piețele instrumentelor financiare", english=False)
+    state = NS(sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
+        NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
+            Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en="Formal notice Art. 258 TFEU"),
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en="Reasoned opinion Art. 258 TFEU"),
+            Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat")])),  # aceeași decizie, fără tip
+        NS(pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
+            Decision(date=day, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en="Formal notice Art. 258 TFEU")])),
+    ])
+    rows = build.package_all_decisions(state, [day])
+    assert [(r["case"], r["short"]) for r in rows] == [("INFR(2026)2175", "Punere în întârziere"), ("INFR(2025)0359", "Aviz motivat")]
+    ed = {"days": [day], "when": "19 noiembrie 2026", "multi_day": False, "memos": ["https://x/inf_26_1"], "retrieved": DAY,
+          "key": "2026-11-19", "n": 1}
+    pk = build.latest_package_context(ed, state)
+    assert pk["text"] == ("La 19 noiembrie 2026, Comisia Europeană a luat 2 decizii privind România în procedurile de constatare "
+                          "a neîndeplinirii obligațiilor: 1 punere în întârziere și 1 aviz motivat.")
+    assert pk["title"] == "Ultimul pachet" and pk["n_tracked"] == 1 and pk["page"] == "infografice/pachet/2026-11-19/"
+    assert "stadiulazi.ro/infografice/pachet/2026-11-19)" in pk["to_copy"] and "https://x/inf_26_1" in pk["to_copy"]
+    assert build.latest_package_context(None, state) is None and build.latest_package_context(ed, None) is None
+    assert build.latest_package_context({**ed, "days": [date(2026, 1, 2)]}, state) is None
+    assert build.latest_package_context({**ed, "memos": []}, state)["title"] == "Ultimele decizii"
