@@ -5,7 +5,9 @@ Un model scrie rezumatul numai din sursă (sinteza oficială EUR-Lex în român�
 actului), iar modelele-recenzent active din agenti.toml verifică independent fiecare afirmație față de aceeași
 sursă. Un rezumat intră numai dacă toți recenzenții activi îl aprobă; altfel scriitorul are o singură rundă de corectură, cu obiecțiile lor,
 și o a doua verificare. Ce nu trece rămâne doar în raport, pentru proprietar (decizia lui din 2026-12-05:
-Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; la 2026-12-12 GPT-6.3 Astra l-a înlocuit pe GPT-6.2 Astra). Recenzenții nu văd verdictele
+Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; la 2026-12-12 GPT-6.3 Astra l-a înlocuit pe GPT-6.2 Astra).
+Un rezumat care nu trece nici după corectură îl scrie de la capăt scriitorul de rezervă din agenti.toml (Fable 5.2,
+decizia proprietarului din 2026-12-12), cu aceeași regulă și aceiași recenzenți. Recenzenții nu văd verdictele
 celorlalți, nici notele scriitorului despre de unde vine fiecare afirmație.
 
 Instrucțiunile agenților sunt în pipeline/prompts/ (scriitor.md, scriitor_revizie.md, recenzent.md), compuse
@@ -90,6 +92,37 @@ def load_agents(path: Path = PROMPTS / "agenti.toml", include_disabled: bool = F
         # content.load_auto_summaries respinge un rezumat automat cu mai puțin de doi recenzenți: aici, înainte de generare.
         raise ValueError(f"{path.name}: trebuie cel puțin doi recenzenți activi, cu nume diferite")
     return writer, reviewers
+
+
+def load_fallback(path: Path = PROMPTS / "agenti.toml") -> Agent | None:
+    """Scriitorul de rezervă pentru rezumate (`[fallback_writer]`), dacă există. Nu poate fi scriitorul și nici un
+    recenzent activ: nimeni nu își verifică propriul text."""
+    raw = tomllib.loads(path.read_text())
+    if "fallback_writer" not in raw:
+        return None
+    a = raw["fallback_writer"]
+    out = Agent(a["name"], list(a["command"]), a.get("prompt") == "arg", price=price(a.get("pret_usd"), a["name"]))
+    writer, reviewers = load_agents(path)
+    others = [writer, *reviewers]
+    if (out.name.strip() in {a.name.strip() for a in others}
+            or (model_of(out) is not None and model_of(out) in {model_of(a) for a in others})):
+        raise ValueError(f"{path.name}: scriitorul de rezervă ({out.name}) nu poate fi scriitorul sau un recenzent "
+                         "(nici sub alt nume, cu același model)")
+    if cli(out) == "agy":
+        raise ValueError(f"{path.name}: scriitorul de rezervă prin agy nu este acceptat")
+    return out
+
+
+
+def model_of(agent: Agent) -> str | None:
+    """Modelul din comandă (`--model X`, `-m X` sau `--model=X`), dacă e scris acolo."""
+    cmd = agent.command
+    for i, part in enumerate(cmd):
+        if part in ("--model", "-m") and i + 1 < len(cmd):
+            return cmd[i + 1]
+        if part.startswith("--model="):
+            return part.split("=", 1)[1]
+    return None
 
 
 PRICE_KEYS = ("intrare", "cache", "iesire")
@@ -640,6 +673,24 @@ def passes(verdict: dict) -> bool:
             and not str(verdict.get("overall_objection") or "").strip())
 
 
+def clear(verdict) -> bool:
+    """Un verdict fără echivoc: o aprobare (`passes`) sau o respingere curată, adică `pass` false, o listă nevidă de
+    afirmații cu verdicte cunoscute, `overall_objection` șir sau lipsă, și măcar o afirmație nesusținută sau o
+    obiecție de ansamblu. Numai pe asemenea verdicte se sprijină chemarea scriitorului de rezervă: un răspuns cu altă
+    formă nu e o respingere."""
+    if not isinstance(verdict, dict):
+        return False
+    claims, overall = verdict.get("claims"), verdict.get("overall_objection")
+    if not (isinstance(claims, list) and claims and ("overall_objection" not in verdict or isinstance(overall, str))
+            and all(isinstance(c, dict) and isinstance(c.get("verdict"), str) and c["verdict"] in VERDICTS
+                    for c in claims)):
+        return False
+    if verdict.get("pass") is True:
+        return passes(verdict)
+    return verdict.get("pass") is False and (
+        any(c["verdict"] != "sustinuta" for c in claims) or bool((overall or "").strip()))
+
+
 def objections(verdicts: dict[str, dict]) -> list[dict]:
     out = []
     for n, v in enumerate(verdicts.values(), 1):
@@ -673,6 +724,8 @@ class Result:
     rounds: list[dict] = field(default_factory=list)  # {text, verdicts: {recenzent: verdict}}
     accepted: bool = False
     error: str | None = None
+    writer: str = ""
+    previous: "Result | None" = None  # încercarea scriitorului principal, când a scris apoi scriitorul de rezervă
 
 
 def reshape(act: Act, src: Source, writer: Agent, draft: dict) -> dict:
@@ -684,10 +737,13 @@ def reshape(act: Act, src: Source, writer: Agent, draft: dict) -> dict:
     return draft
 
 
+GAVE_UP = "scriitorul a renunțat la text la corectură"
+
+
 def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent], draft: dict | None = None) -> Result:
     """`draft`: prima variantă a scriitorului, dacă a fost deja cerută (pipeline/personal_round.py o citește întâi,
     fiindcă scriitorul poate răspunde că secțiunea nu e cazul)."""
-    res = Result(act, src)
+    res = Result(act, src, writer=writer.name)
     try:
         draft = draft if draft is not None else ask(writer, writer_prompt(act, src))
         for attempt in (1, 2):
@@ -707,13 +763,36 @@ def review(act: Act, src: Source, writer: Agent, reviewers: list[Agent], draft: 
             if attempt == 1:
                 draft = ask(writer, revision_prompt(act, src, text, objections(verdicts)))
                 if not str(draft.get("text") or "").strip():  # scriitorul renunță la corectură: nu se mai cere nimic
-                    res.text, res.error = "", "scriitorul a renunțat la text la corectură"
+                    # numai un `text` gol scris de el este renunțare; un răspuns fără `text` e o formă greșită
+                    gave_up = isinstance(draft.get("text"), str)
+                    res.text = ""
+                    res.error = GAVE_UP if gave_up else "răspuns cu formă neașteptată la corectură: fără `text`"
                     return res
     except AgentError as e:
         res.error = str(e)
     except (AttributeError, KeyError, TypeError, ValueError) as e:  # un răspuns JSON valid, dar cu altă formă
         res.error = f"răspuns cu formă neașteptată: {type(e).__name__}: {e}"
     return res
+
+
+def with_fallback(act: Act, src: Source, writer: Agent, fallback: Agent | None, reviewers: list[Agent]) -> Result:
+    """Rezumatul scriitorului principal; dacă recenzenții l-au văzut și nu l-au aprobat nici după corectură (sau
+    scriitorul a renunțat la corectură după obiecțiile lor), îl scrie de la capăt scriitorul de rezervă, cu aceeași
+    regulă. Nu cheamă rezerva o eroare tehnică (agent căzut, timp depășit, oricând în rundă) și nici un text pe care
+    l-a oprit verificarea formei (o corectură oprită la formă nu a fost respinsă de recenzenți), nici un verdict cu formă greșită (o
+    respingere care nu poate fi citită nu e o respingere)."""
+    res = review(act, src, writer, reviewers)
+    real = [rnd["verdicts"] for rnd in res.rounds if "pipeline" not in rnd["verdicts"]]
+    clean = all(clear(v) for verdicts in real for v in verdicts.values())
+    # fără renunțare, ultima rundă trebuie să fie a recenzenților: o corectură oprită la formă nu e o respingere
+    last_real = bool(res.rounds) and "pipeline" not in res.rounds[-1]["verdicts"]
+    if (res.accepted or fallback is None or res.error not in (None, GAVE_UP) or not real or not clean
+            or (res.error is None and not last_real)):
+        return res
+    print(f"{act.celex}: neaprobat pentru {writer.name}; scrie {fallback.name}...", flush=True)
+    second = review(act, src, fallback, reviewers)
+    second.previous = res
+    return second
 
 
 # --- Rezultatul ---------------------------------------------------------------------------------------
@@ -756,41 +835,48 @@ def report(results: list[Result], skipped: list[tuple[Act, str]], today: date) -
     out = [f"# Runda de rezumate, {today.isoformat()}", "",
            f"Aprobate de toți recenzenții: {len(ok)}. Neaprobate: {len(results) - len(ok)}. "
            f"Fără sursă sau prea lungi: {len(skipped)}.", ""]
-    for r in results:
-        state = "aprobat" if r.accepted else ("eroare" if r.error else "neaprobat")
-        out += [f"## {r.act.celex} ({r.act.official_ro}): {state}", ""]
-        if r.error:
-            out += [f"Eroare: {r.error}", ""]
-        for n, rnd in enumerate(r.rounds, 1):
-            out += [f"Runda {n}: {rnd['text']}", ""]
-            for name, v in rnd["verdicts"].items():
-                if not isinstance(v, dict) or not isinstance(v.get("claims") or [], list):
-                    out.append(f"- {name}: răspuns cu formă neașteptată: {str(v)[:300]}")
-                    continue
-                bad = [c for c in v.get("claims") or [] if not isinstance(c, dict) or c.get("verdict") != "sustinuta"]
-                bad = [c if isinstance(c, dict) else {"verdict": "?", "text": str(c)} for c in bad]
-                try:
-                    verdict = "aprobă" if passes(v) else "nu aprobă"
-                except (AttributeError, TypeError):
-                    verdict = "răspuns cu formă neașteptată"
-                line = f"- {name}: {verdict}"
-                if overall := str(v.get("overall_objection") or "").strip():
-                    line += f"; de ansamblu: {overall}"
-                out.append(line)
-                out += [f"  - {c.get('verdict')}: {c.get('text')} ({c.get('reason', '')})" for c in bad]
-            out.append("")
-        if r.claims:
-            out += ["Notele scriitorului (afirmație, citat):", ""]
-            out += [f"- {c.get('claim')}: „{c.get('quote')}”" for c in r.claims if isinstance(c, dict)]
-            out.append("")
+    for final in results:
+        state = "aprobat" if final.accepted else ("eroare" if final.error else "neaprobat")
+        out += [f"## {final.act.celex} ({final.act.official_ro}): {state}", ""]
+        out += _attempt(final.previous, "scriitorul principal") if final.previous else []
+        out += _attempt(final, "scriitorul de rezervă") if final.previous else _attempt(final, None)
     if skipped:
         out += ["## Neîncercate", ""] + [f"- {a.celex} ({a.official_ro}): {why}" for a, why in skipped] + [""]
     return "\n".join(out)
 
 
-def check(writer: Agent, reviewers: list[Agent]) -> bool:
+def _attempt(r: Result, role: str | None) -> list[str]:
+    out = [f"### Scris de {r.writer} ({role})", ""] if role else []
+    if r.error:
+        out += [f"Eroare: {r.error}", ""]
+    for n, rnd in enumerate(r.rounds, 1):
+        out += [f"Runda {n}: {rnd['text']}", ""]
+        for name, v in rnd["verdicts"].items():
+            if not isinstance(v, dict) or not isinstance(v.get("claims") or [], list):
+                out.append(f"- {name}: răspuns cu formă neașteptată: {str(v)[:300]}")
+                continue
+            bad = [c for c in v.get("claims") or [] if not isinstance(c, dict) or c.get("verdict") != "sustinuta"]
+            bad = [c if isinstance(c, dict) else {"verdict": "?", "text": str(c)} for c in bad]
+            try:
+                verdict = "aprobă" if passes(v) else "nu aprobă"
+            except (AttributeError, TypeError):
+                verdict = "răspuns cu formă neașteptată"
+            line = f"- {name}: {verdict}"
+            if overall := str(v.get("overall_objection") or "").strip():
+                line += f"; de ansamblu: {overall}"
+            out.append(line)
+            out += [f"  - {c.get('verdict')}: {c.get('text')} ({c.get('reason', '')})" for c in bad]
+        out.append("")
+    if r.claims:
+        out += ["Notele scriitorului (afirmație, citat):", ""]
+        out += [f"- {c.get('claim')}: „{c.get('quote')}”" for c in r.claims if isinstance(c, dict)]
+        out.append("")
+    return out
+
+
+def check(writer: Agent, reviewers: list[Agent], fallback: Agent | None = None) -> bool:
     good = True
-    for a in [writer, *reviewers]:
+    for a in [writer, *([fallback] if fallback else []), *reviewers]:
         try:
             answer = ask(a, 'Răspunde numai cu obiectul JSON {"ok": true}, fără alt text.')
             print(f"{a.name}: {'răspunde' if answer.get('ok') is True else f'răspuns neașteptat: {answer}'}")
@@ -827,10 +913,12 @@ def main(argv: list[str] | None = None) -> int:
     USAGE.reset()
     writer, reviewers = load_agents(args.agents)
     check_prompts("scriitor.md", "scriitor_revizie.md", "recenzent.md")
+    fallback = load_fallback(args.agents)
     writer = replace(writer, timeout=args.timeout)
+    fallback = fallback and replace(fallback, timeout=args.timeout)
     reviewers = [replace(r, timeout=args.timeout) for r in reviewers]
     if args.check:
-        return 0 if check(writer, reviewers) else 1
+        return 0 if check(writer, reviewers, fallback) else 1
     acts = [a for a in queue(args.data, args.redo) if args.only is None or a.celex in args.only][:args.limit]
     print(f"de rezumat: {len(acts)}" + "".join(f"\n  {a.celex} {a.official_ro}" for a in acts))
     if args.list or not acts:
@@ -853,7 +941,7 @@ def main(argv: list[str] | None = None) -> int:
                 skipped.append((act, f"sursa are {size:,} caractere (limita: {args.max_source:,})"))
             else:
                 print(f"{act.celex}: scriitorul și recenzenții lucrează ({src.basis})...", flush=True)
-                results.append(r := review(act, src, writer, reviewers))
+                results.append(r := with_fallback(act, src, writer, fallback, reviewers))
                 print(f"{act.celex}: {'aprobat' if r.accepted else r.error or 'neaprobat'}", flush=True)
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
