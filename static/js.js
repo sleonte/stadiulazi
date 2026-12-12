@@ -22,6 +22,15 @@
   }
 
 
+  // Titlurile spre care duc legăturile interne primesc focusul, cu contur, ca cititorul de la tastatură să vadă unde a
+  // ajuns (buletin.css). După un clic cu mouse-ul sau o atingere, conturul nu își are rostul: data-clic pe <html> îl
+  // ascunde până la prima tastă apăsată (Safari arată conturul la orice salt spre un fragment, deci :focus-visible
+  // singur nu ajunge). O pagină deschisă direct la un fragment pornește tot cu data-clic (scriptul din <head>,
+  // templates/_tema.js): nu știm dacă saltul a venit de la tastatură, iar starea nu trece între pagini, fiindcă
+  // site-ul nu ține în browser nimic în afară de temă.
+  document.addEventListener("pointerdown", function () { root.setAttribute("data-clic", ""); }, true);
+  document.addEventListener("keydown", function () { root.removeAttribute("data-clic"); }, true);
+
   // Previzualizările imaginilor de distribuit sunt pagini întregi în ramă, micșorate: fiecare ia lățimea ramei,
   // ca o ramă sub cei 324 px ai galeriei (un telefon de 320 px) să arate toată imaginea. Cardul de distribuit al
   // paginii de directivă sau de regulament se lărgește și el la coloana lui. Fără script, ramele își țin scara.

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211a17" media="(prefers-color-scheme: dark)">
 {# Singurul script care rulează înainte de desenare, inline (fără cerere), imediat după meta theme-color pe care le
-   schimbă și înaintea foilor de stiluri, ca să nu le aștepte: adaugă clasa `js` și aplică tema aleasă,
+   schimbă și înaintea foilor de stiluri, ca să nu le aștepte: adaugă clasa `js`, pune `data-clic` când pagina se deschide la un fragment și aplică tema aleasă,
    ca pagina să nu clipească. Sursa: templates/_tema.js; hash-ul lui intră în CSP (build.TEMA_JS_HASH). Restul
    (selectorul de temă, meniurile, „Înapoi la …”) e în static/js.js, cu defer, fără să oprească desenarea. #}
 <script>{{ tema_js }}</script>

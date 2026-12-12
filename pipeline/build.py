@@ -1949,7 +1949,7 @@ def minify_css(css: str) -> str:
     return "".join(out).strip(_CSS_SPACE)
 
 
-# Scriptul inline din <head> (templates/_tema.js): clasa `js` și tema aleasă, înainte de desenare, fără o cerere care
+# Scriptul inline din <head> (templates/_tema.js): clasa `js`, `data-clic` și tema aleasă, înainte de desenare, fără o cerere care
 # blochează afișarea. CSP-ul îl permite numai prin hash-ul lui, deci textul se pune în pagină octet cu octet.
 TEMA_JS = (ROOT / "templates" / "_tema.js").read_text(encoding="utf-8").strip()
 TEMA_JS_HASH = "sha256-" + base64.b64encode(hashlib.sha256(TEMA_JS.encode()).digest()).decode()
