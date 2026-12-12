@@ -37,6 +37,28 @@
   },
   "deadlines": [
    {
+    "date": "2027-03-15",
+    "at_latest": false,
+    "at_earliest": false,
+    "articles": [
+     "11.4"
+    ],
+    "recitals": [],
+    "latest_refs": [],
+    "earliest_refs": [],
+    "quote_from": null,
+    "amended_by": [],
+    "quote": null,
+    "quote_article": null,
+    "sources": [
+     {
+      "label": "EUR-Lex, informații despre document 32024R2746",
+      "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R2746",
+      "retrieved": "2026-12-12"
+     }
+    ]
+   },
+   {
     "date": "2027-09-30",
     "at_latest": true,
     "at_earliest": false,
@@ -54,12 +76,12 @@
      {
       "label": "EUR-Lex, informații despre document 32024R2746",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R2746",
-      "retrieved": "2026-12-11"
+      "retrieved": "2026-12-12"
      },
      {
       "label": "EUR-Lex, textul regulamentului 32024R2746",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R2746",
-      "retrieved": "2026-12-11"
+      "retrieved": "2026-12-12"
      }
     ]
    }
@@ -68,16 +90,16 @@
    {
     "label": "EUR-Lex, informații despre document 32024R2746",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32024R2746",
-    "retrieved": "2026-12-11"
+    "retrieved": "2026-12-12"
    },
    {
     "label": "EUR-Lex, textul regulamentului 32024R2746",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R2746",
-    "retrieved": "2026-12-11"
+    "retrieved": "2026-12-12"
    }
   ]
  },
- "retrieved": "2026-12-11",
+ "retrieved": "2026-12-12",
  "scanned": "2026-12-10",
  "cases_fetched": false,
  "statuses": [
