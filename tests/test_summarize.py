@@ -111,22 +111,23 @@ def test_queue_lists_tracked_acts_without_a_summary(tmp_path):
 def test_agents_file_names_one_writer_and_three_reviewers_with_gemini_set_aside():
     writer, reviewers = summarize.load_agents()
     # Decizia proprietarului (2026-12-05): Gemini 4 Neon scrie, prin agy, cu promptul ca argument și cu prețul de
-    # listă pentru costul estimat; Opus 5.5 și GPT-6.2 Astra verifică.
+    # listă pentru costul estimat; Opus 5.5 și GPT-6.3 Astra (din 2026-12-12) verifică.
     assert writer.name == "Gemini 4 Neon" and summarize.cli(writer) == "agy" and writer.prompt_as_arg
     assert "gemini-4-neon-medium" in writer.command and writer.command[-1] == "-p"
     assert writer.price == {"intrare": 3.0, "cache": 0.3, "iesire": 15.0}
-    assert [r.name for r in reviewers] == ["Opus 5.5", "GPT-6.2 Astra"]
+    assert [r.name for r in reviewers] == ["Opus 5.5", "GPT-6.3 Astra"]
     assert "claude-opus-5-5" in reviewers[0].command and "medium" in reviewers[0].command
     # Decizia proprietarului (2026-12-01): Gemini este scos temporar din recenzii, fără să fie șters.
     assert [r.name for r in summarize.load_agents(include_disabled=True)[1]] == [
-        "Opus 5.5", "GPT-6.2 Astra", "Gemini 4 Carbon"]
+        "Opus 5.5", "GPT-6.3 Astra", "Gemini 4 Carbon"]
 
 
 def test_the_codex_reviewer_is_astra_never_sol():
-    # Decizia proprietarului (2026-12-01): GPT-6.2 Astra verifică rezumatele; GPT-6.2 Sol este numai pentru design.
+    # Deciziile proprietarului (2026-12-01, 2026-12-12): Astra, acum GPT-6.3 Astra, verifică rezumatele; GPT-6.2 Sol
+    # este numai pentru design.
     _, reviewers = summarize.load_agents(include_disabled=True)
     codex = [r for r in reviewers if r.command[0] == "codex"]
-    assert len(codex) == 1 and "gpt-6.2-astra" in codex[0].command
+    assert len(codex) == 1 and "gpt-6.3-astra" in codex[0].command
     assert not any("sol" in part.lower() for r in reviewers for part in r.command)
 
 

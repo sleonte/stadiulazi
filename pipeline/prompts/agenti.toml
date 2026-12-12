@@ -1,5 +1,6 @@
 # Agenții rundelor de texte scrise de modele (pipeline/summarize.py, pipeline/personal_round.py, pipeline/impact.py),
 # aleși de proprietar la 2026-12-05: Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; toți cu efort medium.
+# La 2026-12-12, proprietarul a înlocuit GPT-6.2 Astra cu GPT-6.3 Astra.
 # Un recenzent cu `enabled = false` este scos din rundă fără să fie șters: Gemini 4 Carbon este scos temporar din
 # recenzii (decizia proprietarului din 2026-12-01). Pentru a-l reactiva, șterge rândul `enabled = false`.
 #
@@ -32,13 +33,14 @@ pret_usd = { intrare = 3.0, cache = 0.3, iesire = 15.0 }
 name = "Opus 5.5"
 command = ["claude", "-p", "--model", "claude-opus-5-5", "--effort", "medium", "--output-format", "text"]
 
-# Astra, nu Sol (Sol este rezervat designului); `gpt-6.2-astra` este în catalogul codex-cli 0.172.0 (2026-12-01).
+# Astra, nu Sol (Sol este rezervat designului); `gpt-6.3-astra` este în catalogul codex-cli 0.177.3 (2026-12-12).
 # Fereastra de context implicită a lui Codex pentru Astra este de 272.000 de tokeni (din care 95% utilizabili), prea
-# mică pentru o sursă lungă (--max-source); `model_context_window` o ridică la maximul modelului, 872.000 (verificat la
-# 2026-12-03 cu codex-cli 0.172.0: sesiunea arată `model_context_window` 828.400, adică 95%).
+# mică pentru o sursă lungă (--max-source); `model_context_window` o ridică la maximul modelului, 872.000 (verificat pentru gpt-6.2-astra la
+# 2026-12-03 cu codex-cli 0.172.0: sesiunea arată `model_context_window` 828.400, adică 95%; pentru gpt-6.3-astra catalogul
+# codex-cli 0.177.3 dă aceleași valori, 272.000 implicit și 872.000 maxim, la 2026-12-12).
 [[reviewers]]
-name = "GPT-6.2 Astra"
-command = ["codex", "exec", "--model", "gpt-6.2-astra", "-c", "model_reasoning_effort=medium", "-c", "model_context_window=872000", "--sandbox", "read-only", "--skip-git-repo-check", "-"]
+name = "GPT-6.3 Astra"
+command = ["codex", "exec", "--model", "gpt-6.3-astra", "-c", "model_reasoning_effort=medium", "-c", "model_context_window=872000", "--sandbox", "read-only", "--skip-git-repo-check", "-"]
 
 [[reviewers]]
 name = "Gemini 4 Carbon"

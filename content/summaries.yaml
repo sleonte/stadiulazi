@@ -7,8 +7,9 @@
 # basis: "sinteza" = din sinteza oficială EUR-Lex (LSU), "text" = din directiva însăși.
 # checked: data la care recenzenții au fost de acord. sources: label + url EUR-Lex.
 # De la 2026-12-01 rezumatele noi le scrie pipeline/summarize.py (scripts/rezumate_local.sh), cu agenții din
-# pipeline/prompts/agenti.toml (de la 2026-12-05: Gemini 4 Neon scrie, Opus 5.5 și GPT-6.2 Astra verifică; până atunci:
-# Opus 5.5 scria, Fable 5.2 și GPT-6.2 Astra verificau); reviewers: cei care au aprobat intrarea.
+# pipeline/prompts/agenti.toml (de la 2026-12-12: Gemini 4 Neon scrie, Opus 5.5 și GPT-6.3 Astra verifică; între 2026-12-05
+# și 2026-12-11 verificau Opus 5.5 și GPT-6.2 Astra; până atunci: Opus 5.5 scria, Fable 5.2 și GPT-6.2 Astra verificau);
+# reviewers: cei care au aprobat intrarea.
 
 - celex: 31975L0442
   basis: text

@@ -379,10 +379,10 @@ eșuează, iar raportul o spune.
 
 Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` verifică afirmație cu afirmație
 față de aceeași sursă; intră numai ce aprobă toți. De la 2026-12-05 (decizia proprietarului) scrie Gemini 4 Neon
-și verifică Opus 5.5 și GPT-6.2 Astra, toți cu efort medium; Gemini 4 Carbon rămâne scos din recenzii
+și verifică Opus 5.5 și GPT-6.2 Astra, toți cu efort medium; de la 2026-12-12, GPT-6.3 Astra îl înlocuiește pe GPT-6.2 Astra; Gemini 4 Carbon rămâne scos din recenzii
 (`enabled = false`). Instrucțiunile celor trei tipuri de text (rezumat, „Ce înseamnă pentru tine”, „Ce înseamnă
 pentru România”) au o parte comună, în `pipeline/prompts/comun/` (vezi `docs/dezvoltare.md`). Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
-și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.2 Astra; GPT-6.2 Sol este rezervat designului.
+și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.3 Astra; GPT-6.2 Sol este rezervat designului.
 
 Fiecare raport (rezumate, „Ce înseamnă pentru tine”, „Ce înseamnă pentru România”) are la final secțiunea „Consum”:
 pe agent, cererile (și cele reîncercate sau eșuate), tokenii de intrare, citiți și scriși în cache, de ieșire,
