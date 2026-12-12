@@ -258,7 +258,7 @@ def test_press_marks_only_the_retrieval_day(fixture_site):
     soup = BeautifulSoup((site / "presa" / "index.html").read_text(), "html.parser")
     facts = soup.select("p.fact")
     marked = [f for f in facts if f.select("span[data-volatil]")]
-    assert marked and all(f.get_text().startswith(("La ", "De la începutul anului")) for f in marked)
+    assert marked and all(f.get_text().startswith(("La ", "De la începutul anului", "După registrul Comisiei Europene, consultat la ")) for f in marked)
     assert all(len(f.select("span[data-volatil]")) == 1 for f in marked)
 
 
