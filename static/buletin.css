@@ -433,8 +433,9 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .home .lead-note { margin-top: .5rem; max-width: 55ch; color: var(--muted); font-size: .8rem; }
 /* „Explorează datele” urmează direct după actualizări (style.css dă oricărei secțiuni din main 64 px deasupra). */
 .wrap.home > .further { margin-top: 0; }
-/* style.css ascunde conturul titlurilor focalizabile; #h-eu este destinația „România în UE” din antet. */
-.eu-compare h2[tabindex]:focus { outline: 2px solid currentColor; outline-offset: 4px; }
+/* style.css ascunde conturul titlurilor focalizabile; #h-eu este destinația „România în UE” din antet.
+   Conturul este pentru saltul cu tastatura în aceeași pagină; după un clic îl ascunde regula [data-clic] de la sfârșitul fișierului. */
+.eu-compare h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* ---- Etapa 2: subsolul comun ---- */
 .footer-nav { display: flex; flex-wrap: wrap; gap: .35rem .95rem; font-weight: 640; }
@@ -1101,9 +1102,9 @@ main.doc > .page-intro { margin-top: 36px; }
   .atlas .tile.is-ro[aria-current="true"]:focus-visible { border-style: double; border-width: 3px; }
 }
 /* Salturile din cuprinsul Metodologiei și spre „La Curte acum”: titlul primește focusul (decizia din 2026-12-02,
-   varianta A), cu contur vizibil, fără să captureze clicurile. */
+   varianta A), cu contur vizibil la saltul cu tastatura în aceeași pagină, nu și după un clic (regula [data-clic] de la sfârșitul fișierului), fără să captureze clicurile. */
 :is(.met-body h2[tabindex="-1"], .sanc #h-pend) { scroll-margin-block-start: 1rem; }
-:is(.met-body h2[tabindex="-1"], .sanc #h-pend):focus { outline: 2px solid currentColor; outline-offset: 4px; }
+:is(.met-body h2[tabindex="-1"], .sanc #h-pend):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* Pagina „Cum se actualizează” (D-010, varianta A, aprobată la 2026-12-03). Pragurile se măsoară în
    coloana de conținut (container queries), deci forma îngustă intră și la text mărit. */
@@ -1112,7 +1113,7 @@ main.read-page > .update-intro { grid-template-columns: minmax(0, 1fr); margin-b
 .update-summary { max-width: 70ch; }
 .update-summary h2 { font-size: 1.2rem; }
 .update-intro .update-summary .lead, .update-summary p { margin: .45rem 0 0; color: var(--ink); font-size: 1rem; max-width: none; }
-.update-summary h2[tabindex="-1"]:focus { outline: 2px solid currentColor; outline-offset: 4px; }
+.update-summary h2[tabindex="-1"]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .update-summary h2 { scroll-margin-block-start: 1rem; }
 /* Numai la 320 px cu textul mărit la 200% (fișa D-010): containerul are atunci cel mult 10rem. */
 @container (max-width: 10rem) { .update-intro h1 { font-size: 1.625rem; overflow-wrap: anywhere; } }
@@ -1332,3 +1333,10 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
 @media (max-width: 640px) {
   .site-footer .footer-ai--rind { flex-direction: column; align-items: flex-start; padding-block-start: .65rem; }
 }
+
+/* Contururile titlurilor-țintă (.eu-compare, .met-body, #h-pend, .update-summary, mai sus) sunt pentru salturile cu
+   tastatura în aceeași pagină. După un clic cu mouse-ul sau o atingere (data-clic, pus de static/js.js) și la
+   deschiderea unei pagini direct la un fragment (data-clic pus de templates/_tema.js, până la prima tastă), niciun
+   element cu tabindex="-1" aflat în focus nu are contur: Safari îl arată la orice salt spre un fragment, deci
+   :focus-visible nu ajunge. #h-pend dă regulii specificitatea unui id; stă la sfârșit ca să câștige la egalitate. */
+[data-clic] :is([tabindex="-1"], #h-pend):focus { outline: none; }
