@@ -2203,7 +2203,7 @@ def latest_package_context(state: StateRecord | None, editions: list[dict]) -> d
         # Lista deciziilor merge cu citatul: după ce secțiunea trece la pachetul următor, fiecare număr se verifică în
         # registru (căutarea după număr e o adresă publică verificată; cea după dată nu este).
         "to_copy": "\n".join([text, "Deciziile: " + "; ".join(
-            f"{r['case']} ({r['short'][0].lower() + r['short'][1:]}{', ' + date_short(r['date']) if len(days) > 1 else ''})"
+            f"{r['case']} ({r['short'][:1].lower() + r['short'][1:]}{', ' + date_short(r['date']) if len(days) > 1 else ''})"
             for r in rows) + ".", f"Sursa: registrul Comisiei Europene, date preluate la {retrieved_days(sources)} "
                                f"({SITE_NAME}, {page_address('presa/')}).", _links(_public(sources))]),
     }
