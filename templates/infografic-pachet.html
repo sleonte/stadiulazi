@@ -5,7 +5,7 @@
 {% block body %}
 <h1>{{ title }}</h1>
 <p class="pk-when">{{ when }}</p>
-<p class="lead pk-lead"><b>{{ n | cate("decizie", "decizii") }}</b> privind directivele și regulamentele urmărite</p>
+<p class="lead pk-lead"><b>{{ n | cate("decizie", "decizii") }}</b> privind directivele și regulamentele urmărite{% if n_all is defined and n_all %}, din {{ n_all }} privind România{% endif %}</p>
 <ul class="pk-boxes" role="list">
   {% for st, label, k in boxes %}<li class="{{ 'st-' ~ st.value if k else 'is-zero' }}"><b>{{ k }}</b><span>{{ label }}</span></li>{% endfor %}
 </ul>

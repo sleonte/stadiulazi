@@ -201,6 +201,7 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .yr-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 26px 0 0; }
 .yr-figs div { border-top: 3px solid var(--rule); padding-top: 8px; font-size: 29px; line-height: 1.2; }
 .yr-figs div:first-child { border-top-color: var(--accent); }
+.yr-figs .yr-all { display: block; margin-top: 6px; color: var(--muted); font-size: 22px; line-height: 1.25; }
 .yr-figs b { display: block; font-size: 91px; line-height: 1; font-weight: 740; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
 .yr-h { margin: 30px 0 0; font: 700 36px/1.15 var(--serif); letter-spacing: -.02em; }
 .yr-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; margin: 14px 0 42px; padding-top: 34px; }

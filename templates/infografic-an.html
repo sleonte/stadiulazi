@@ -6,8 +6,8 @@
 <h1>Anul {{ year }} într-o imagine</h1>
 <p class="lead yr-scope">România · Directivele și regulamentele urmărite{% if not final %}<span class="yr-prov">Bilanț provizoriu, până la {{ until | date_ro }}</span>{% endif %}</p>
 <div class="yr-figs">
-  <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}</div>
-  <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}</div>
+  <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}{% if opened_all is defined and opened_all %}<small class="yr-all">din {{ opened_all }} împotriva României</small>{% endif %}</div>
+  <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}{% if closed_all is defined and closed_all %}<small class="yr-all">din {{ closed_all }} împotriva României</small>{% endif %}</div>
   <div><b>{{ deadlines }}</b>{{ "directivă" if deadlines == 1 else "directive" }} cu termenul principal în {{ year }}</div>
 </div>
 <h2 class="yr-h">Decizii ale Comisiei pe lună</h2>

@@ -6,7 +6,7 @@
 {% block body %}
 {% if og_kind == "pachet" %}
 <h1>{{ og_title }}</h1>
-<p class="og-sub"><b>{{ when }}</b> · {% if n %}{{ n | cate("decizie", "decizii") }} privind actele urmărite{% else %}Nicio decizie privind actele urmărite{% endif %}</p>
+<p class="og-sub"><b>{{ when }}</b> · {% if n %}{{ n | cate("decizie", "decizii") }} privind actele urmărite{% if n_all is defined and n_all %}, din {{ n_all }} privind România{% endif %}{% else %}Nicio decizie privind actele urmărite{% endif %}</p>
 <ul class="pk-boxes og-boxes" role="list">
   {% for st, label, k in og_boxes %}<li class="{{ 'st-' ~ st.value if k else 'is-zero' }}"><b>{{ k }}</b><span>{{ label }}</span></li>{% endfor %}
 </ul>
