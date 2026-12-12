@@ -8,7 +8,7 @@ import unicodedata
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .models import Acronym, Glossary, LabelledDate, Source, Summary
 
@@ -197,6 +197,9 @@ class SanctionCase(BaseModel):
     running: dict | None = None
     payments: list[Payment] = []
     payment_note: str
+    # Ziua în care un om a căutat ultima oară o plată pentru această cauză; implicit, `checked` al fișierului
+    # (îl pune Sanctions), niciodată ziua rulării.
+    checked: date | None = None
 
 
 class SanctionParameters(BaseModel):
@@ -218,6 +221,13 @@ class Sanctions(BaseModel):
     cases: list[SanctionCase]
     pending: dict[str, dict] = {}
     pending_note: str = ""
+
+    @model_validator(mode="after")
+    def _case_checked(self):
+        for case in self.cases:
+            if case.checked is None:
+                case.checked = self.checked
+        return self
 
 
 def load_sanctions(path: Path) -> Sanctions:

@@ -2,7 +2,7 @@
 {% from "_tiles.html" import at %}
 {% set active = "sanctiuni" %}
 {% block title %}Sancțiunile Curții de Justiție pentru România{% endblock %}
-{% block description %}Ce a decis Curtea de Justiție că trebuie să plătească România pentru directivele urmărite: sumele din dispozitivul hotărârilor, drumul fiecărei cauze, ce se știe despre plată și ce cauze sunt acum la Curte.{% endblock %}
+{% block description %}Ce a decis Curtea de Justiție că trebuie să plătească România pentru directivele urmărite: sumele din dispozitivul hotărârilor, drumul fiecărei cauze, ce se știe despre plată și în ce cauze Comisia a decis sesizarea Curții, fără hotărâre încă.{% endblock %}
 
 {% block wrap_class %}sanc{% endblock %}
 
@@ -10,7 +10,7 @@
 <section class="page-intro">
   <div>
     <h1>Ce a decis Curtea de Justiție că trebuie să plătească România</h1>
-    <p class="lead">Pentru directivele urmărite, Curtea de Justiție a Uniunii Europene a obligat România să plătească Comisiei Europene {{ n_cases_ro }}: {{ lead }}. Mai jos: ce a hotărât Curtea, cuvânt cu cuvânt, ce se știe despre plată și ce cauze sunt acum la Curte.</p>
+    <p class="lead">Pentru directivele urmărite, Curtea de Justiție a Uniunii Europene a obligat România să plătească Comisiei Europene {{ n_cases_ro }}: {{ lead }}. Mai jos: ce a hotărât Curtea, cuvânt cu cuvânt, ce se știe despre plată și în ce cauze Comisia a decis sesizarea Curții, fără hotărâre încă.</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
 </section>
@@ -30,12 +30,12 @@
   </section>
   <section class="sanc-sum is-pen" aria-labelledby="h-pen">
     {% set running_sheets = sheets | selectattr("running") | list %}
-    <h2 id="h-pen">{% if running_sheets %}Penalitate care curge{% else %}Penalitate pe zi{% endif %}</h2>
+    <h2 id="h-pen">Penalitate pe zi</h2>
     {% for sh in running_sheets %}
     {% set run = sh.running %}
     <p class="sanc-fig">{{ run.rate.amount_eur | eur }}</p>
     <p class="sanc-unit">{{ run.per_ro }}</p>
-    <p class="sanc-sum-l">Curge din {{ run["from"] | date_ro }}, de <span data-volatil>{{ run.days | zile_nr }}</span>. Totalul nu este cunoscut: îl stabilește Comisia la fiecare cerere de plată.</p>
+    <p class="sanc-sum-l">De la {{ run["from"] | date_ro }}, {% if run.rate.until_ro %}până la {{ run.rate.until_ro }} (dispozitivul){% else %}până la executarea hotărârii{% endif %}. Au trecut <span data-volatil>{{ run.days | zile_nr }}</span> de la hotărâre, iar procedura Comisiei figurează încă deschisă în registru. Totalul nu este publicat în nicio sursă pe care am găsit-o.</p>
     <p class="sanc-src">Stabilită prin <a class="ext-nw" href="{{ sh.ruling.sources[0].url }}"><span>hotărârea din {{ sh.ruling.date | date_ro }}, cauza <span class="nw">{{ sh.court_case }}</span></span></a></p>
     {% else %}
     <p class="sanc-fig">niciuna</p>
@@ -43,7 +43,7 @@
     {% endfor %}
   </section>
 </div>
-<p class="sanc-also"><span class="kicker">Cauze la Curte acum</span> <b>{{ pending | length }}</b> <span>{% if pending_first_only %}toate la prima sesizare, în temeiul art. 258 TFUE: în ele Curtea nu poate stabili sume{% else %}{% set n2 = pending | selectattr("second") | list | length %}{% set n3 = pending | selectattr("sums_first") | list | length %}{{ n2 }} la a doua sesizare (art. 260 alin. (2) TFUE), {{ n3 }} la prima sesizare cu cerere de sume (art. 260 alin. (3) TFUE), {{ pending | length - n2 - n3 }} la prima sesizare în temeiul art. 258 TFUE{% endif %}.</span> <a href="#h-pend">Lista cauzelor</a></p>
+<p class="sanc-also"><span class="kicker">Decizii de sesizare a Curții fără hotărâre</span> <b>{{ pending | length }}</b> <span>{% if pending | length == 0 %}niciuna{% elif pending_first_only %}{% if pending | length == 1 %}la prima sesizare{% else %}toate la prima sesizare{% endif %}, în temeiul art. 258 TFUE: în astfel de cauze Curtea nu poate stabili sancțiuni pecuniare{% else %}{% set n2 = pending | selectattr("second") | list | length %}{% set n3 = pending | selectattr("sums_first") | list | length %}{{ n2 }} la a doua sesizare (art. 260 alin. (2) TFUE), {{ n3 }} la prima sesizare cu cerere de sancțiuni pecuniare (art. 260 alin. (3) TFUE), {{ pending | length - n2 - n3 }} la prima sesizare în temeiul art. 258 TFUE{% endif %}.</span> <a href="#h-pend">Lista cauzelor</a></p>
 
 <section class="sanc-section" aria-labelledby="h-ce">
   <h2 id="h-ce">Ce a hotărât Curtea</h2>
@@ -68,7 +68,7 @@
       <div><p class="fig">{{ x.amount_eur | eur }} <span class="fig-unit">{{ x | penalty_per }}</span></p><p class="fig-l">{% if sh.running %}penalitate cu titlu cominatoriu: {{ (sh.entry.running or {}).get("meaning_ro") or "curge până la executarea hotărârii" }}{% else %}penalitate cu titlu cominatoriu, stabilită pe zi în dispozitiv; procedura Comisiei figurează închisă în registru{% endif %}</p></div>
       {% endfor %}
     </div>
-    <p class="sheet-link"><a class="ext-nw" href="{{ sh.ruling.sources[0].url }}">Hotărârea {{ sh.court_case }} pe <span class="nw">EUR-Lex</span></a></p>
+    <p class="sheet-link"><a class="ext-nw" href="{{ sh.ruling.sources[0].url }}"><span>Hotărârea {{ sh.court_case }} pe <span class="nw">EUR-Lex</span></span></a></p>
     <p class="sheet-about">{{ sh.entry.about }}</p>
 
     <ol class="cal cal-road" role="list" aria-label="Drumul cauzei">
@@ -94,7 +94,7 @@
         <div><b data-volatil>{{ run.units | cate(run.unit_short_ro, run.unit_plural_ro) }}</b><span>{{ run.units_label }}</span></div>
         <div><b data-volatil>{{ run.days | zile_nr }}</b><span>de la hotărâre până azi, <span data-volatil>{{ retrieved | date_ro }}</span></span></div>
       </div>
-      <div class="band" role="img" aria-label="Perioada în care curge penalitatea, de la {{ run["from"] | date_ro }} până azi, și mai departe">
+      <div class="band" role="img" aria-label="Perioada de la hotărâre, {{ run["from"] | date_ro }}, până azi; penalitatea se datorează {% if run.rate.until_ro %}până la {{ run.rate.until_ro }}{% else %}până la executarea hotărârii{% endif %}">
         <b class="band-start">{{ run["from"] | date_abbr }} · hotărârea</b>
         <i class="band-run"></i>
         <i class="band-on"></i>
@@ -102,7 +102,7 @@
         <s class="band-days" data-volatil>{{ run.days | zile_nr }}</s>
         <s class="band-until">{{ run.until_short_ro }}</s>
       </div>
-      <p class="note running-note">{{ run.depends_ro }} O stabilește Comisia Europeană la fiecare cerere de plată; o înmulțire simplă ar fi o estimare, nu un fapt, așa că nu apare aici.</p>
+      <p class="note running-note">{{ run.depends_ro }} Nicio sursă publicată pe care am găsit-o nu dă totalul; o înmulțire simplă ar fi o estimare, nu un fapt, așa că nu apare aici.</p>
     </div>
     {% endif %}
 
@@ -125,14 +125,14 @@
 </section>
 
 <section class="sanc-section" aria-labelledby="h-pend">
-  <h2 id="h-pend" tabindex="-1">La Curte acum</h2>
-  <p class="note">{% if pending | length == 0 %}Nicio cauză împotriva României nu este acum la Curtea de Justiție.{% else %}{% if pending | length == 1 %}O cauză împotriva României este la Curtea de Justiție{% else %}{{ pending_words }} cauze împotriva României sunt la Curtea de Justiție{% endif %}{% if pending_first_only and pending_bad_application %}, toate la prima sesizare, pentru aplicarea greșită a unor directive. În astfel de cauze Curtea constată încălcarea; sume pot fi cerute doar dacă România nu execută hotărârea și Comisia sesizează Curtea a doua oară.{% elif pending_first_only %}, toate la prima sesizare. În astfel de cauze Curtea constată încălcarea; sume pot fi cerute doar dacă România nu execută hotărârea și Comisia sesizează Curtea a doua oară.{% else %}.{% endif %}{% endif %}</p>
+  <h2 id="h-pend" tabindex="-1">Decizii de sesizare a Curții, încă fără hotărâre</h2>
+  <p class="note">{% set np = pending | length %}{% if np == 0 %}Comisia nu a decis sesizarea Curții de Justiție în nicio cauză împotriva României care să nu aibă încă o hotărâre.{% else %}Comisia a decis sesizarea Curții de Justiție {% if np == 1 %}într-o cauză{% else %}în {{ np | in_litere }} cauze{% endif %} împotriva României care nu {% if np == 1 %}are{% else %}au{% endif %} încă o hotărâre{% if pending_numbered == 0 %}; registrul nu dă încă numărul de la Curte {% if np == 1 %}al cauzei{% else %}pentru niciuna{% endif %}{% elif pending_numbered < np %}; pentru {% if pending_numbered == 1 %}una{% else %}{{ pending_numbered | in_litere }}{% endif %}, registrul dă numărul cauzei de la Curte{% elif np == 1 %}; registrul dă numărul cauzei de la Curte{% else %}; pentru toate, registrul dă numărul cauzei de la Curte{% endif %}{% if pending_first_only %}. {% if np == 1 %}Este la prima sesizare{% else %}Toate sunt la prima sesizare{% endif %}: în astfel de cauze Curtea poate constata încălcarea, iar sancțiuni pecuniare pot fi cerute doar dacă România nu execută hotărârea și Comisia sesizează Curtea a doua oară{% endif %}.{% endif %}</p>
   <ol class="pend">
     {% for p in pending %}
     <li><p class="pend-when"><time datetime="{{ p.date.isoformat() }}">{{ p.date | date_abbr }}</time><span>Comisia a decis sesizarea Curții</span></p><div><a href="{{ root }}directiva/{{ p.directive.celex }}/index.html">{{ p.name }}</a><span class="k">{{ p.number }} · {% if p.court_case %}Curtea de Justiție, cauza {% if p.court_url %}<a class="ext-nw" href="{{ p.court_url }}"><span class="nw code">{{ p.court_case }}</span></a>{% else %}<span class="code">{{ p.court_case }}</span>{% endif %}{% else %}numărul cauzei nu este încă în registru{% endif %}{% if p.note %} · {{ p.note }}{% endif %} · {{ p.kind }}</span></div></li>
     {% endfor %}
   </ol>
-  <p class="src-line">Sursa: <a href="{{ register.url }}">{{ register.label }}</a> <span data-volatil>(preluat la {{ retrieved | date_short }})</span>.{% if pending_note %} {{ pending_note }}{% endif %}</p>
+  <p class="src-line">Sursa: <a href="{{ register.url }}">{{ register.label }}</a> <span data-volatil>(preluat la {{ retrieved | date_short }})</span>.{% if ruled_open.n %} Pentru directivele urmărite, registrul mai arată {% if ruled_open.n == 1 %}o procedură deschisă{% else %}{{ ruled_open.n | in_litere }} proceduri deschise{% endif %} în stadiul sesizării Curții în care Curtea s-a pronunțat deja ({% if ruled_open.judgments %}{% if ruled_open.n == 1 %}o hotărâre{% else %}hotărâri{% endif %}{% elif ruled_open.n == 1 %}o decizie publicată în EUR-Lex{% else %}decizii publicate în EUR-Lex{% endif %}), deci nu {% if ruled_open.n == 1 %}este listată{% else %}sunt listate{% endif %} aici.{% endif %}{% if pending_note %} {{ pending_note }}{% endif %}</p>
 </section>
 
 <section class="sanc-section" aria-labelledby="h-calc">
@@ -140,7 +140,7 @@
   <div class="drawers">
   <details>
     <summary>Cum ajunge Curtea la sume: formula Comisiei și valorile pentru România</summary>
-    <p class="prose">Comisia propune sumele, Curtea decide și nu este legată de propunere. Propunerea pornește de la o rată de bază pe zi, înmulțită cu un coeficient de gravitate (de la 1 la 20), un coeficient de durată (de la 1 la 3) și factorul „n” al statului, care ține cont de capacitatea de plată. Suma forfetară se calculează pe zilele în care încălcarea a continuat, dar nu poate fi sub un minim stabilit pentru fiecare stat.</p>
+    <p class="prose">Comisia propune sumele, iar Curtea decide. Când un stat nu a executat o hotărâre anterioară (art. 260 alin. (2) TFUE), Curtea nu este legată de propunere. Când statul nu a comunicat legile de transpunere (art. 260 alin. (3) TFUE), Curtea nu poate impune o altă natură a sancțiunii și nici depăși suma indicată de Comisie (hotărârea C-549/18, punctele 52 și 53). În metoda Comisiei, penalitatea pe zi pornește de la o rată de bază, înmulțită cu un coeficient de gravitate (de la 1 la 20), un coeficient de durată (de la 1 la 3) și factorul „n” al statului, care ține cont de capacitatea de plată. Suma forfetară pornește de la o altă rată de bază pe zi, înmulțită cu coeficientul de gravitate, cu factorul „n” și cu numărul zilelor în care încălcarea a continuat; Comisia nu o propune sub un minim stabilit pentru fiecare stat.</p>
     <dl class="keyfacts params">
       <div><dt>Rata de bază, penalitate</dt><dd>{{ params.penalty_rate_eur_per_day | eur }} pe zi</dd></div>
       <div><dt>Rata de bază, sumă forfetară</dt><dd>{{ params.lump_sum_rate_eur_per_day | eur }} pe zi</dd></div>
@@ -153,8 +153,8 @@
     <summary>Cum citești pagina</summary>
     <ul class="method">
     <li>Apar doar sumele stabilite de Curte în hotărâri publicate pe EUR-Lex, pentru cauzele privind directivele urmărite de acest site. Sancțiunile pentru regulamente sau alte obligații din tratate nu intră.</li>
-    <li>„Sumă forfetară” se plătește o singură dată. „Penalitate cu titlu cominatoriu” curge pe zi, până când statul execută hotărârea; totalul ei nu este cunoscut decât din cererile de plată ale Comisiei.</li>
-    <li>Plățile apar numai cu o sursă publicată, numită pe rândul plății: un document oficial (o hotărâre a Guvernului, un raport al MAE, raportul anual al Comisiei privind aplicarea dreptului UE) sau răspunsul scris al autorității care a plătit, așa cum l-a publicat presa. Până atunci, rândul „plata” spune că nu există o sursă publicată.</li>
+    <li>„Sumă forfetară” se plătește o singură dată. „Penalitate cu titlu cominatoriu” se datorează pe zi, de la data stabilită de Curte până când statul execută hotărârea; totalul ei nu apare în hotărâre.</li>
+    <li>Plățile apar numai cu o sursă publicată, numită pe rândul plății: un document oficial (o hotărâre a Guvernului, un raport al MAE, raportul anual al Comisiei privind aplicarea dreptului UE) sau răspunsul scris al autorității care a plătit, așa cum l-a publicat presa. Până atunci, pe rândul „plata” spunem că nu am găsit o sursă oficială despre plată.</li>
     <li>Stadiile și datele vin din registrul Comisiei Europene; hotărârile, din EUR-Lex (Cellar). Fiecare fișă are sursele ei.</li>
   </ul>
     <p class="src-line">Surse: EUR-Lex (Cellar), hotărârile {% for cc in court_cases %}{{ cc }}{% if loop.revindex == 2 %} și {% elif not loop.last %}, {% endif %}{% endfor %}; {{ register.label }}; {{ params.values_source.label }} și {{ params.method_source.label }}. <span data-volatil>Preluate la {{ retrieved | date_short }}.</span></p>
