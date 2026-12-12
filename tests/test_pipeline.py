@@ -3599,10 +3599,19 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     state_html = htmllib.unescape(env.get_template("proceduri.html").render(root="../", **build.state_context(record)))
     assert listed in state_html and listed.startswith("Registrul Comisiei Europene listează 2 proceduri")
     latest = max(r["last"] for r in build.state_context(record)["rows"])
-    assert open_now == (f"După registrul Comisiei Europene, consultat la 4 octombrie 2026 (ultima decizie: {build.date_ro(latest)}), "
+    assert open_now == (f"După registrul Comisiei Europene, consultat la 4 octombrie 2026 (ultima decizie privind România: {build.date_ro(latest)}), "
                         "Comisia are 1 procedură deschisă împotriva României, de orice tip; "
                         "25 de state au mai multe, 0 state mai puține, iar Bulgaria are tot 1.")
     assert "nu se adună" in by_group["Toate procedurile împotriva României"][1]["note"]
+    # La sesizare: o singură procedură, la singular, cu sau fără numărul cauzei.
+    referred_ctx = build.state_context(record)
+    for court, said in (("C-1/26", "registrul dă numărul"), ("", "registrul nu dă numărul")):
+        one_row = [{**referred_ctx["rows"][0], "active": True, "stage": Stage.referred, "court": court}]
+        rows_ctx = {**referred_ctx, "rows": one_row}
+        import unittest.mock as _m
+        with _m.patch.object(build, "state_context", return_value=rows_ctx):
+            note = dict(build.press_context([report], {}, sanc, record)["groups"])["Toate procedurile împotriva României"][2]["note"]
+        assert note.endswith(f"{said} cauzei de la Curte pentru singura procedură aflată în acest stadiu.")
     # Celelalte 26 de numere sunt ale fiecărui stat: registrul însuși stă lângă lista României.
     assert len(by_group["Toate procedurile împotriva României"][1]["sources"]) == len(record.sources) + 1
     assert at_stage == "Procedura deschisă împotriva României este la „Aviz motivat”."
@@ -3749,6 +3758,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # Sumele în cuvinte, ca în presă; penalitatea, cu limita din dispozitiv.
     assert [build.eur_words(x) for x in (3_000_000, 1_500_000, 1_000_000, 600, 1_234_567)] == [
         "3 milioane de euro", "1,5 milioane de euro", "1 milion de euro", "600 de euro", f"{build.nr(1_234_567)} de euro"]
+    assert [build.eur_words(x) for x in (20_000_000, 25_500_000, 101_000_000)] == [
+        "20 de milioane de euro", "25,5 milioane de euro", "101 milioane de euro"]
     limited = {**penalty, "rate": SimpleNamespace(amount_eur=600, until_ro="executarea completă a Hotărârii din 18 octombrie 2018")}
     assert ("din 1 septembrie 2026, până la executarea completă a Hotărârii din 18 octombrie 2018; procedura" in
             dict(build.press_context([report], {}, {**sanc, "penalties": [limited]})["groups"])["Sancțiuni"][1]["text"])

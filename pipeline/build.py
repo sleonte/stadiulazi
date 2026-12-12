@@ -2133,8 +2133,11 @@ def page_address(path: str) -> str:
 def eur_words(n: int) -> str:
     """O sumă în euro, scrisă cum o scrie presa: '3 milioane de euro', '1,5 milioane de euro', '600 de euro'."""
     if n >= 1_000_000 and n % 100_000 == 0:
-        m = f"{n / 1_000_000:g}".replace(".", ",")
-        return "1 milion de euro" if n == 1_000_000 else f"{m} milioane de euro"
+        if n == 1_000_000:
+            return "1 milion de euro"
+        if n % 1_000_000:
+            return f"{n / 1_000_000:g}".replace(".", ",") + " milioane de euro"
+        return f"{cate(n // 1_000_000, 'milioane', 'milioane')} de euro"
     return cate(n, "euro", "euro").replace(str(n), nr(n), 1)
 
 
@@ -2183,8 +2186,8 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         both, registers, ("Unde este România: cele 27 de state", "index.html#h-eu"), summary=True,
         note=("Cifrele numără directive, nu proceduri: o procedură poate privi mai multe directive, iar o directivă poate "
               "avea mai multe proceduri."
-              + (f" {cate(n_undated, 'directivă nu are', 'directive nu au')} termen principal: EUR-Lex nu le înregistrează "
-                 "nicio dată de transpunere." if n_undated else ""))))
+              + (f" {cate(n_undated, 'directivă nu are', 'directive nu au')} termen principal: EUR-Lex nu "
+                 f"{'îi' if n_undated == 1 else 'le'} înregistrează nicio dată de transpunere." if n_undated else ""))))
 
     # Banda primei pagini, stadiu cu stadiu, sub denumirile oficiale.
     at_stage = [f"„{label}” la {k}" for _, label, k in home["band"] if k]
@@ -2234,7 +2237,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         latest = max(r["last"] for r in sc["rows"])
         facts.append(_fact(
             "Toate procedurile împotriva României",
-            f"După registrul Comisiei Europene, consultat la {date_ro(sc['retrieved'])} (ultima decizie: {date_ro(latest)}), "
+            f"După registrul Comisiei Europene, consultat la {date_ro(sc['retrieved'])} (ultima decizie privind România: {date_ro(latest)}), "
             f"Comisia are {cate(c['me'], 'procedură deschisă', 'proceduri deschise')} împotriva "
             f"României, de orice tip; {cate(c['more'], 'stat are', 'state au')} mai multe, {cate(c['fewer'], 'stat', 'state')} mai puține"
             + (f", iar {_si(same)} {'are' if len(same) == 1 else 'au'} tot {c['me']}" if same else "") + ".",
@@ -2252,8 +2255,10 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
                 if n_open > 1 else f"Procedura deschisă împotriva României este {at[0].split(' ', 1)[1]}.",
                 register, sc["sources"], page, summary=True,
                 note=(f"La „{STAGE_LABEL_RO[Stage.referred]}”, scrie „Comisia a decis sesizarea Curții”, nu „cauza a ajuns la Curte”: "
-                      f"registrul dă numărul cauzei de la Curte pentru {sum(bool(r['court']) for r in at_court)} din "
-                      f"{_cele(len(at_court), 'procedură', 'proceduri')} aflate în acest stadiu.") if at_court else ""))
+                      + (f"registrul {'dă' if at_court[0]['court'] else 'nu dă'} numărul cauzei de la Curte pentru singura procedură "
+                         "aflată în acest stadiu." if len(at_court) == 1 else
+                         f"registrul dă numărul cauzei de la Curte pentru {sum(bool(r['court']) for r in at_court)} din "
+                         f"cele {cate(len(at_court), 'procedură', 'proceduri')} aflate în acest stadiu.")) if at_court else ""))
         facts.append(_fact(
             "Toate procedurile împotriva României",
             f"De la începutul anului {sc['retrieved'].year} până la {date_ro(sc['retrieved'])}, Comisia a inițiat "
@@ -3832,8 +3837,8 @@ def _sheet(slug: str, title: str, about: str, claim: str, cite: str, sources: li
     return {
         "slug": slug, "title": title, "about": about, "claim": claim, "cite": cite, "sources": sources,
         "board": board, "png": board.removesuffix(".html") + ".png", "w": w, "h": h, "scope": scope, "plate": plate,
-        "to_copy": (f"{claim}\nSursa: {cite}, date preluate la {retrieved_days(sources)} ({SITE_NAME}, {address}).\n"
-                    f"{_links(sources)}"),
+        "to_copy": "\n".join([f"{claim}\nSursa: {cite}, date preluate la {retrieved_days(sources)} ({SITE_NAME}, {address}).",
+                               *([_links(public)] if (public := _public(sources)) else [])]),
         **kind,
     }
 
