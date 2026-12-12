@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Procedurile Comisiei împotriva României{% endblock %}
-{% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor deschise de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
+{% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor inițiate de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
 {% block head %}<script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
 
 {% set active = "proceduri" %}
@@ -8,7 +8,7 @@
 <section class="page-intro">
   <div>
     <h1>Procedurile Comisiei împotriva României</h1>
-    <p class="lead">Registrul Comisiei Europene listează {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor {% if total == 1 %}deschisă{% else %}deschise{% endif %} împotriva României, cu prima decizie între {{ first | date_ro }} și {{ newest | date_ro }}. {{ n_open | cate("procedură", "proceduri") }} {% if n_open == 1 %}este încă deschisă{% else %}sunt încă deschise{% endif %}, {{ (total - n_open) | cate("procedură", "proceduri") }} {% if total - n_open == 1 %}este închisă{% else %}sunt închise{% endif %}. Le arătăm pe toate, de orice tip și oricare ar fi actul pe care îl privesc, cele mai noi primele, fiecare cu fișa ei din registru.</p>
+    <p class="lead">Registrul Comisiei Europene listează {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor {% if total == 1 %}inițiată{% else %}inițiate{% endif %} împotriva României, cu prima decizie între {{ first | date_ro }} și {{ newest | date_ro }}. {{ n_open | cate("procedură", "proceduri") }} {% if n_open == 1 %}este încă deschisă{% else %}sunt încă deschise{% endif %}, {{ (total - n_open) | cate("procedură", "proceduri") }} {% if total - n_open == 1 %}este închisă{% else %}sunt închise{% endif %}. Le arătăm pe toate, de orice tip și oricare ar fi actul pe care îl privesc, cele mai noi primele, fiecare cu fișa ei din registru.</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/proceduri-romania.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
@@ -113,8 +113,8 @@
 </div>
 
 <section class="years-table" aria-labelledby="h-ani">
-  <h2 id="h-ani">Câte proceduri a deschis Comisia în fiecare an</h2>
-  <p>Fiecare procedură este atribuită anului primei decizii (de regulă punerea în întârziere), separat de stadiul ei la data ediției. În {{ retrieved.year }} {% if this_year == 1 %}a fost deschisă{% else %}au fost deschise{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
+  <h2 id="h-ani">Câte proceduri a inițiat Comisia în fiecare an</h2>
+  <p>Fiecare procedură este atribuită anului primei decizii (de regulă punerea în întârziere), separat de stadiul ei la data ediției. În {{ retrieved.year }} {% if this_year == 1 %}a fost inițiată{% else %}au fost inițiate{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
   <div class="table-wrap">
   <table class="bc-table">
     <thead><tr><th scope="col">An</th><th scope="col" class="num">Prima decizie în acel an</th><th scope="col" class="num">Încă deschise</th></tr></thead>

@@ -3535,7 +3535,7 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert "1992/43" in linked["search"] and "92/43/cee" in linked["search"]
     assert "Numărul fiecărei proceduri duce" not in html  # instrucțiunea rândului vechi
     single = build._env().get_template("proceduri.html").render(root="../", **{**ctx, "total": 1, "n_open": 1})
-    assert "1 procedură de constatare a neîndeplinirii obligațiilor deschisă împotriva României" in single
+    assert "1 procedură de constatare a neîndeplinirii obligațiilor inițiată împotriva României" in single
     build.write_state_data(record, tmp_path)
     rows = list(csv.reader((tmp_path / "proceduri-romania.csv").open()))
     assert rows[0][:3] == ["numar", "prima_decizie", "tip"] and [r[0] for r in rows[1:]] == ["INFR(2026)0131", "INFR(2015)2001"]
@@ -3556,9 +3556,13 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert [f["id"] for f in ctx["facts"]] == [f"cifra-{i}" for i in range(1, len(ctx["facts"]) + 1)]
     for f in ctx["facts"]:
         assert f["sources"] and all((s["label"] if isinstance(s, dict) else s.label) for s in f["sources"])
-        assert f["to_copy"] == (f"{f['text']}\nSursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa).\n"
-                                f"{build._links(f['sources'])}")  # adresele oficiale, copiate cu propoziția
-        for s in f["sources"]:
+        # Propoziția, nota de sub ea, sursa cu pagina care arată cifra și adresele oficiale, fără punctul de interogare Cellar.
+        public = build._public(f["sources"])
+        assert f["to_copy"] == "\n".join([f["text"], *([f["note"]] if f["note"] else []),
+                                         f"Sursa: {f['cite']}, date preluate la 4 octombrie 2026 (Stadiu la zi, {build.page_address(f['page'][1])}).",
+                                         *([build._links(public)] if public else [])])
+        assert "sparql" not in f["to_copy"] and "/presa)" not in f["to_copy"]
+        for s in public:
             assert f"{s['label'] if isinstance(s, dict) else s.label} ({s['url'] if isinstance(s, dict) else s.url})" in f["to_copy"]
     by_group = dict(ctx["groups"])
     env = build._env()
@@ -3573,16 +3577,20 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
                      "cel puțin unui stat.")
     assert ro_line.startswith(f"România are cel puțin o procedură deschisă a Comisiei Europene la {home['ro_state']['open']} din "
                               "singura directivă urmărită cu termenul trecut; ")
+    assert by_group["Directive"][1]["note"].startswith("Cifrele numără directive, nu proceduri")
     assert ro_line.split("; ", 1)[1] in home_html
     # Stadiu cu stadiu, sub denumirile oficiale, cum le numără banda primei pagini; fără "în viitor", fără "transpus".
     assert stages == "La singura directivă urmărită, stadiul României este: „Sesizarea Curții de Justiție” la 1."
     cmp = home["compare_counts"]
-    assert f"„înainte” la {cmp['ahead']} din singura directivă urmărită, „la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}." in majority
+    # Propoziția de citat e scurtă, cu ce se compară și după ce; regula întreagă e în nota de sub ea și se copiază cu ea.
+    assert majority == (f"După stadiul procedurilor Comisiei Europene, față de cele mai multe state România este „înainte” la {cmp['ahead']} "
+                        f"din singura directivă urmărită, „la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}.")
+    rule = by_group["Directive"][3]["note"]
     # Se compară cu nivelul cel mai des întâlnit, care poate fi al unui grup sub jumătate din state: nu „majoritatea”.
-    assert majority.startswith("Față de cele mai multe state, România este") and "majorit" not in majority
-    assert "pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare." in majority
-    assert "sunt la egalitate pe primul loc și România este pe unul dintre ele sau între ele, rezultatul este „la fel”." in majority
-    assert "„la fel”, " not in majority  # aici nimic nu are termenul mai târziu: niciun număr al celor cu termen neîmplinit
+    assert "majorit" not in majority + rule and rule in by_group["Directive"][3]["to_copy"]
+    assert "pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare." in rule
+    assert "sunt la egalitate pe primul loc și România este pe unul dintre ele sau între ele, rezultatul este „la fel”." in rule
+    assert "„la fel”, " not in rule  # aici nimic nu are termenul mai târziu: niciun număr al celor cu termen neîmplinit
     # Cele trei numere sunt și într-o propoziție de pe pagina Metodologie, unde duce legătura "Pe site" a acestui fapt.
     assert by_group["Directive"][3]["page"][1] == "metodologie/#comparatie"
 
@@ -3590,22 +3598,27 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     listed, open_now, at_stage, this_year, referred = (f["text"] for f in by_group["Toate procedurile împotriva României"])
     state_html = htmllib.unescape(env.get_template("proceduri.html").render(root="../", **build.state_context(record)))
     assert listed in state_html and listed.startswith("Registrul Comisiei Europene listează 2 proceduri")
-    assert open_now == ("La 4 octombrie 2026, Comisia Europeană are 1 procedură deschisă împotriva României, de orice tip; "
+    latest = max(r["last"] for r in build.state_context(record)["rows"])
+    assert open_now == (f"După registrul Comisiei Europene, consultat la 4 octombrie 2026 (ultima decizie: {build.date_ro(latest)}), "
+                        "Comisia are 1 procedură deschisă împotriva României, de orice tip; "
                         "25 de state au mai multe, 0 state mai puține, iar Bulgaria are tot 1.")
+    assert "nu se adună" in by_group["Toate procedurile împotriva României"][1]["note"]
     # Celelalte 26 de numere sunt ale fiecărui stat: registrul însuși stă lângă lista României.
     assert len(by_group["Toate procedurile împotriva României"][1]["sources"]) == len(record.sources) + 1
     assert at_stage == "Procedura deschisă împotriva României este la „Aviz motivat”."
-    assert this_year.startswith("De la începutul anului 2026 până la 4 octombrie 2026, Comisia a deschis 1 procedură împotriva României")
+    assert this_year.startswith("De la începutul anului 2026 până la 4 octombrie 2026, Comisia a inițiat 1 procedură împotriva României")
+    assert "inițiate împotriva României" in listed
     assert "în 0 proceduri împotriva României; pentru 0 dintre ele" in referred and ctx["court_note"] is None
     ruling, sums = (f["text"] for f in by_group["Sancțiuni"])
     sanc_html = htmllib.unescape(env.get_template("sanctiuni.html").render(root="../", **sanc))
     assert ruling in sanc_html and [f["from_court"] for f in ctx["facts"]].count(True) == 2 and ctx["has_court"]
     # Niciun stat la stadiul de sancționare în datele de test: pagina Sancțiuni o spune, iar pagina Pentru presă nu are o asemenea propoziție.
     assert sanc["n_with"] == 0 and sanc["states_line"] == build.sanction_states_sentence(0, 0) and sanc["states_line"] in sanc_html
-    assert sums == ("Sume forfetare stabilite de Curtea de Justiție a UE pentru România, la directivele urmărite: 3 000 000 € "
+    assert sums == ("Sume forfetare stabilite de Curtea de Justiție a UE pentru România, la directivele urmărite: 3 milioane de euro "
                     "(hotărârea din 1 septembrie 2026, cauza C-1/26). Fiecare sumă este cea din dispozitivul hotărârii.")
     assert by_group["Regulamente"][0]["text"] == ("Site-ul urmărește separat 884 de regulamente ale Uniunii Europene; 73 au proceduri "
-                                                  "deschise ale Comisiei, 14 cu România printre state.")
+                                                  "deschise ale Comisiei. Pentru 14 dintre aceste regulamente există cel puțin o "
+                                                  "procedură deschisă împotriva României.")
 
     page = env.get_template("presa.html").render(root="../", **ctx)
     assert page.count('<p class="fact"') == len(ctx["facts"]) == page.count('class="src-line">Sur') - 1  # încă unul: cel al rezumatului
@@ -3622,7 +3635,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     *lines, links = ctx["summary_text"].split("\n")
     assert lines[-1] == ("Surse: registrul Comisiei Europene, EUR-Lex și hotărârile Curții de Justiție a UE. "
                          "Date preluate la 4 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa). Stadiul procedurilor, nu un verdict juridic.")
-    assert links == build._links(ctx["brief_sources"]) and links.startswith("Legături: ") and links.count(" (https://") > 1
+    assert links == build._links(build._public(ctx["brief_sources"])) and links.startswith("Legătur") and "sparql" not in ctx["summary_text"]
+    assert page.count('class="fact-note"') == sum(bool(f["note"]) for f in ctx["facts"]) and 'href="mailto:contact@stadiulazi.ro"' in page
 
     # O propoziție fără nimic care s-o susțină oprește construirea.
     with pytest.raises(ValueError, match="nicio sursă pentru"):
@@ -3647,7 +3661,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
         *record.cases[1:]]})
     more = build.press_context([report], {}, running, referred_record)
     _, sums, strip = (f for f in dict(more["groups"])["Sancțiuni"])
-    assert ("Penalitate care curge: 600 € pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă "
+    assert ("Penalitate care curge: 600 de euro pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă "
             "deschisă în registru. Fiecare sumă") in sums["text"]
     assert sums["cite"].endswith("și registrul Comisiei Europene") and len(sums["sources"]) == len(sanc["sheets"]) + 1
     # Propoziția paginii Sancțiuni, din funcția care o scrie acolo; numai registrul o susține.
@@ -3697,8 +3711,8 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     second = {"rate": SimpleNamespace(amount_eur=100), "unit_short_ro": "instalație", "per_ro": "pe instalație și pe zi", "from": date(2026, 9, 2)}
     pens = build.press_context([report], {}, {**sanc, "sheets": [{**sanc["sheets"][0], "lumps": []}], "penalties": [penalty, second]})
     assert dict(pens["groups"])["Sancțiuni"][1]["text"] == (
-        f"Penalitate care curge: {build.eur(600)} pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă deschisă "
-        f"în registru. Penalitate care curge: {build.eur(100)} pe instalație și pe zi, din 2 septembrie 2026; procedura Comisiei figurează "
+        "Penalitate care curge: 600 de euro pe depozit de deșeuri și pe zi de întârziere, din 1 septembrie 2026; procedura Comisiei figurează încă deschisă "
+        "în registru. Penalitate care curge: 100 de euro pe instalație și pe zi, din 2 septembrie 2026; procedura Comisiei figurează "
         "încă deschisă în registru. Fiecare sumă este cea din dispozitivul hotărârii.")
     assert "hotărârile Curții de Justiție a UE. Date preluate" in pens["summary_text"]
 
@@ -3706,16 +3720,17 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     later = build.press_context([report.model_copy(update={"retrieved": date(2026, 10, 6)})], {}, sanc, record)
     counted = dict(later["groups"])["Toate procedurile împotriva României"][1]
     assert ("\nSursa: registrul Comisiei Europene, date preluate la 4 octombrie 2026 și 6 octombrie 2026 "
-            "(Stadiu la zi, stadiulazi.ro/presa).\nLegături: ") in counted["to_copy"]
+            "(Stadiu la zi, stadiulazi.ro/proceduri).\nLegături: ") in counted["to_copy"]
     assert "Date preluate la 4 octombrie 2026 și 6 octombrie 2026 (Stadiu la zi, stadiulazi.ro/presa)." in later["summary_text"]
 
     # „La fel” înainte de termen spune puțin (niciun stat nu are încă o procedură): propoziția le numără pe acestea, una sau mai multe.
     calm = [s.model_copy(update={"stage": Stage.not_due, "cases": []}) for s in report.statuses]
     quiet = report.model_copy(update={"retrieved": date(2025, 11, 1), "statuses": calm})
-    one = dict(build.press_context([quiet], {}, {"sheets": [], "penalties": []})["groups"])["Directive"][3]["text"]
-    assert "„la fel” la 1 și „în urmă” la 0." in one and one.endswith("rezultatul este „la fel”. Directiva „la fel” are termenul principal neîmplinit.")
+    one_fact = dict(build.press_context([quiet], {}, {"sheets": [], "penalties": []})["groups"])["Directive"][3]
+    one = one_fact["note"]
+    assert "„la fel” la 1 și „în urmă” la 0." in one_fact["text"] and one.endswith("rezultatul este „la fel”. Directiva „la fel” are termenul principal neîmplinit.")
     two = dict(build.press_context([quiet, quiet.model_copy(update={"directive": twin})], {}, {"sheets": [], "penalties": []})["groups"])
-    assert two["Directive"][3]["text"].endswith("Dintre directivele „la fel”, 2 au termenul principal neîmplinit.")
+    assert two["Directive"][3]["note"].endswith("Dintre directivele „la fel”, 2 au termenul principal neîmplinit.")
     # Propoziția despre sancționare numără procedurile României, harta numără directive: o procedură încadrată la două directive
     # urmărite este o singură procedură, pe directivele a două pătrate.
     at_fines = case.model_copy(update={"decisions": [*case.decisions, Decision(
@@ -3729,7 +3744,16 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # Un singur regulament: la singular.
     single = build.press_context([report], {}, {"sheets": [], "penalties": []}, None, {"total": 1, "open": 1, "ro_open": 0})
     assert dict(single["groups"])["Regulamente"][0]["text"] == (
-        "Site-ul urmărește separat 1 regulament al Uniunii Europene; 1 are proceduri deschise ale Comisiei, 0 cu România printre state.")
+        "Site-ul urmărește separat 1 regulament al Uniunii Europene; 1 are proceduri deschise ale Comisiei. Pentru 0 dintre aceste "
+        "regulamente există cel puțin o procedură deschisă împotriva României.")
+    # Sumele în cuvinte, ca în presă; penalitatea, cu limita din dispozitiv.
+    assert [build.eur_words(x) for x in (3_000_000, 1_500_000, 1_000_000, 600, 1_234_567)] == [
+        "3 milioane de euro", "1,5 milioane de euro", "1 milion de euro", "600 de euro", f"{build.nr(1_234_567)} de euro"]
+    limited = {**penalty, "rate": SimpleNamespace(amount_eur=600, until_ro="executarea completă a Hotărârii din 18 octombrie 2018")}
+    assert ("din 1 septembrie 2026, până la executarea completă a Hotărârii din 18 octombrie 2018; procedura" in
+            dict(build.press_context([report], {}, {**sanc, "penalties": [limited]})["groups"])["Sancțiuni"][1]["text"])
+    assert [build.page_address(p) for p in ("index.html#h-eu", "registru/?ro=toate", "proceduri/#h-state")] == [
+        "stadiulazi.ro", "stadiulazi.ro/registru", "stadiulazi.ro/proceduri"]
 
 
 def test_state_record_fails_on_a_bad_register_answer(raw, capsys):

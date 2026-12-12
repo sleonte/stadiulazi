@@ -2106,12 +2106,36 @@ def retrieved_days(sources: list) -> str:
 
 
 def _fact(group: str, text: str, cite: str, sources: list, page: tuple[str, str], summary: bool = False,
-          from_court: bool = False, volatile: tuple[str, ...] = ()) -> dict:
+          from_court: bool = False, volatile: tuple[str, ...] = (), note: str = "") -> dict:
     """O propoziție de citat. `from_court`: printre sursele ei este o hotărâre a Curții (numai atunci pagina și
     rezumatul numesc Curtea ca sursă). `volatile`: ziua preluării, scrisă în propoziție, pe care pagina o marchează
-    `data-volatil` (filtrul volatile_in); celelalte date din text rămân în amprentă."""
+    `data-volatil` (filtrul volatile_in); celelalte date din text rămân în amprentă. `note`: ce trebuie știut ca să
+    fie citită corect (regula, ce numără), arătat imediat sub propoziție și copiat cu ea, nu în rezumat."""
     return {"group": group, "text": text, "cite": cite, "sources": list(sources), "page": page, "summary": summary,
-            "from_court": from_court, "volatile": volatile}
+            "from_court": from_court, "volatile": volatile, "note": note}
+
+
+# Punctul de interogare Cellar nu arată nimic unui om: rămâne sursa numită pe pagină, dar textul copiat trimite,
+# în locul lui, la pagina site-ului care arată cifra și sursele ei.
+QUERY_ENDPOINTS = ("https://publications.europa.eu/webapi/rdf/sparql",)
+
+
+def _public(sources: list) -> list:
+    return [s for s in sources if str(_get(s, "url")) not in QUERY_ENDPOINTS]
+
+
+def page_address(path: str) -> str:
+    """Adresa de citat a paginii care arată o cifră, fără ancoră, filtru sau „index.html”: 'stadiulazi.ro/proceduri'."""
+    path = re.split(r"[#?]", path, maxsplit=1)[0].removesuffix("index.html")
+    return site_address(path)
+
+
+def eur_words(n: int) -> str:
+    """O sumă în euro, scrisă cum o scrie presa: '3 milioane de euro', '1,5 milioane de euro', '600 de euro'."""
+    if n >= 1_000_000 and n % 100_000 == 0:
+        m = f"{n / 1_000_000:g}".replace(".", ",")
+        return "1 milion de euro" if n == 1_000_000 else f"{m} milioane de euro"
+    return cate(n, "euro", "euro").replace(str(n), nr(n), 1)
 
 
 def check_facts(facts: list[dict]) -> None:
@@ -2149,11 +2173,18 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
     others = f"{cate(home['n_more'], 'stat are', 'state au')} mai multe, {cate(home['n_fewer'], 'stat are', 'state au')} mai puține"
     if home["n_same"]:
         others += f", {cate(home['n_same'], 'stat are', 'state au')} tot {ro['open']}"
+    # Fără paranteza primei pagini, care nu se poate cita: câte n-au nicio dată în EUR-Lex spune nota.
+    n_undated = home["n_undated"]
     facts.append(_fact(
         "Directive",
         f"România are cel puțin o procedură deschisă a Comisiei Europene la {ro['open']} din "
-        f"{_cele(n_past, 'directivă urmărită', 'directive urmărite')} cu termenul trecut{home['undated_note']}; {others}.",
-        both, registers, ("Unde este România: cele 27 de state", "index.html#h-eu"), summary=True))
+        f"{_cele(n_past, 'directivă urmărită', 'directive urmărite')} cu termenul trecut"
+        f"{' sau fără termen principal' if n_undated else ''}; {others}.",
+        both, registers, ("Unde este România: cele 27 de state", "index.html#h-eu"), summary=True,
+        note=("Cifrele numără directive, nu proceduri: o procedură poate privi mai multe directive, iar o directivă poate "
+              "avea mai multe proceduri."
+              + (f" {cate(n_undated, 'directivă nu are', 'directive nu au')} termen principal: EUR-Lex nu le înregistrează "
+                 "nicio dată de transpunere." if n_undated else ""))))
 
     # Banda primei pagini, stadiu cu stadiu, sub denumirile oficiale.
     at_stage = [f"„{label}” la {k}" for _, label, k in home["band"] if k]
@@ -2169,17 +2200,19 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
     # egalitate, cele trei numere nu pot fi citite.
     cmp = home["compare_counts"]
     same_future = sum(r["due"] == "future" and r["compare"] == "same" for r in home["rows"])
+    # Propoziția de citat spune ce se compară și după ce; regula întreagă a metodologiei („România față de
+    # celelalte state”) stă imediat sub ea și se copiază cu ea (decizia proprietarului, 2026-12-12).
     facts.append(_fact(
         "Directive",
-        f"Față de cele mai multe state, România este „înainte” la {cmp['ahead']} din {_cele(n, 'directivă urmărită', 'directive urmărite')}, "
-        f"„la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}. Se compară nivelul României cu cel mai des întâlnit printre cele 27 "
-        "de state, pe scara: nicio procedură deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare. "
-        "„Înainte” înseamnă sub acest nivel, iar „în urmă”, peste el. Când mai multe niveluri sunt la egalitate pe primul loc și "
-        "România este pe unul dintre ele sau între ele, rezultatul este „la fel”."
-        + ("" if not same_future else " Directiva „la fel” are termenul principal neîmplinit." if cmp["same"] == 1
-           else f" Dintre directivele „la fel”, {same_future} {'are' if same_future == 1 else 'au'} termenul principal neîmplinit."),
-        # Metodologia spune cele trei numere într-o propoziție; registrul le arată cu filtrul „Față de cele mai multe state”.
-        both, registers, ("Metodologie: România față de celelalte state", "metodologie/#comparatie")))
+        f"După stadiul procedurilor Comisiei Europene, față de cele mai multe state România este „înainte” la {cmp['ahead']} din "
+        f"{_cele(n, 'directivă urmărită', 'directive urmărite')}, „la fel” la {cmp['same']} și „în urmă” la {cmp['behind']}.",
+        both, registers, ("Metodologie: România față de celelalte state", "metodologie/#comparatie"),
+        note=("Regula: se compară nivelul României cu cel mai des întâlnit printre cele 27 de state, pe scara: nicio procedură "
+              "deschisă, punere în întârziere, aviz motivat, sesizarea Curții, procedură de sancționare. „Înainte” înseamnă sub acest "
+              "nivel, iar „în urmă”, peste el. Când mai multe niveluri sunt la egalitate pe primul loc și România este pe unul dintre "
+              "ele sau între ele, rezultatul este „la fel”."
+              + ("" if not same_future else " Directiva „la fel” are termenul principal neîmplinit." if cmp["same"] == 1
+                 else f" Dintre directivele „la fel”, {same_future} {'are' if same_future == 1 else 'au'} termenul principal neîmplinit."))))
 
     sc = None
     if state is not None:
@@ -2191,29 +2224,39 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         facts.append(_fact(
             "Toate procedurile împotriva României",
             f"Registrul Comisiei Europene listează {cate(total, 'procedură', 'proceduri')} de constatare a neîndeplinirii obligațiilor "
-            f"{'deschisă' if total == 1 else 'deschise'} împotriva României, cu prima decizie între {date_ro(sc['first'])} și "
+            f"{'inițiată' if total == 1 else 'inițiate'} împotriva României, cu prima decizie între {date_ro(sc['first'])} și "
             f"{date_ro(sc['newest'])}. {cate(n_open, 'procedură', 'proceduri')} {'este încă deschisă' if n_open == 1 else 'sunt încă deschise'}, "
             f"{cate(closed, 'procedură', 'proceduri')} {'este închisă' if closed == 1 else 'sunt închise'}.",
             register, sc["sources"], page))
         same = c["same"]
+        # Ziua consultării nu este ziua ultimei decizii: în săptămâna unui pachet, cifra s-ar putea citi ca fiind
+        # de după el.
+        latest = max(r["last"] for r in sc["rows"])
         facts.append(_fact(
             "Toate procedurile împotriva României",
-            f"La {date_ro(sc['retrieved'])}, Comisia Europeană are {cate(c['me'], 'procedură deschisă', 'proceduri deschise')} împotriva "
+            f"După registrul Comisiei Europene, consultat la {date_ro(sc['retrieved'])} (ultima decizie: {date_ro(latest)}), "
+            f"Comisia are {cate(c['me'], 'procedură deschisă', 'proceduri deschise')} împotriva "
             f"României, de orice tip; {cate(c['more'], 'stat are', 'state au')} mai multe, {cate(c['fewer'], 'stat', 'state')} mai puține"
             + (f", iar {_si(same)} {'are' if len(same) == 1 else 'au'} tot {c['me']}" if same else "") + ".",
             # Procedurile României și registrul însuși: celelalte 26 de numere sunt ale fiecărui stat.
             register, [*sc["sources"], registers[1]], ("Proceduri: cifrele fiecărui stat", "proceduri/#h-state"), summary=True,
-            volatile=(date_ro(sc["retrieved"]),)))
+            volatile=(date_ro(sc["retrieved"]),),
+            note="Cifrele numără proceduri, nu directive, și nu se adună cu cele despre directive sau regulamente: o procedură "
+                 "poate privi mai multe acte, iar unele proceduri nu privesc niciun act urmărit de site."))
         at = [f"{k} la „{label}”" for st, label, k in reversed(sc["stages"]) if st != Stage.case_closed and k]
+        at_court = [r for r in sc["rows"] if r["active"] and r["stage"] == Stage.referred]
         if at:
             facts.append(_fact(
                 "Toate procedurile împotriva României",
                 f"Stadiul celor {cate(n_open, 'procedură deschisă', 'proceduri deschise')} împotriva României: {_si(at)}."
                 if n_open > 1 else f"Procedura deschisă împotriva României este {at[0].split(' ', 1)[1]}.",
-                register, sc["sources"], page, summary=True))
+                register, sc["sources"], page, summary=True,
+                note=(f"La „{STAGE_LABEL_RO[Stage.referred]}”, scrie „Comisia a decis sesizarea Curții”, nu „cauza a ajuns la Curte”: "
+                      f"registrul dă numărul cauzei de la Curte pentru {sum(bool(r['court']) for r in at_court)} din "
+                      f"{_cele(len(at_court), 'procedură', 'proceduri')} aflate în acest stadiu.") if at_court else ""))
         facts.append(_fact(
             "Toate procedurile împotriva României",
-            f"De la începutul anului {sc['retrieved'].year} până la {date_ro(sc['retrieved'])}, Comisia a deschis "
+            f"De la începutul anului {sc['retrieved'].year} până la {date_ro(sc['retrieved'])}, Comisia a inițiat "
             f"{cate(sc['this_year'], 'procedură', 'proceduri')} împotriva României (după data primei decizii din fiecare procedură, de "
             "regulă punerea în întârziere).",
             register, sc["sources"], page, volatile=(date_ro(sc["retrieved"]),)))
@@ -2235,15 +2278,18 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         # Fiecare sumă lângă hotărârea care o stabilește; totalul este al nostru și se spune că este un total.
         # O penalitate care curge curge pentru că registrul arată încă procedura deschisă: acea sursă stă alături
         # de hotărâri.
-        lumps = [f"{eur(x.amount_eur)} (hotărârea din {date_ro(sh['ruling'].date)}, cauza {sh['court_case']})"
+        lumps = [f"{eur_words(x.amount_eur)} (hotărârea din {date_ro(sh['ruling'].date)}, cauza {sh['court_case']})"
                  for sh in sanc["sheets"] for x in sh["lumps"]]
         said = []
         if lumps:
             said.append("Sume forfetare stabilite de Curtea de Justiție a UE pentru România, la directivele urmărite: "
-                        f"{_si(lumps)}{f', în total {eur(sanc['lump_total'])}' if len(lumps) > 1 else ''}.")
+                        f"{_si(lumps)}{f', în total {eur_words(sanc['lump_total'])}' if len(lumps) > 1 else ''}.")
         for pen in sanc["penalties"]:
-            said.append(f"Penalitate care curge: {eur(pen['rate'].amount_eur)} {pen['per_ro']}, din "
-                        f"{date_ro(pen['from'])}; procedura Comisiei figurează încă deschisă în registru.")
+            # Limita penalității, cu cuvintele dispozitivului („până la executarea completă a Hotărârii din ...”).
+            until = getattr(pen["rate"], "until_ro", None)
+            said.append(f"Penalitate care curge: {eur_words(pen['rate'].amount_eur)} {pen['per_ro']}, din "
+                        f"{date_ro(pen['from'])}{f', până la {until}' if until else ''}; procedura Comisiei figurează încă "
+                        "deschisă în registru.")
         if said:
             facts.append(_fact(
                 "Sancțiuni", " ".join([*said, "Fiecare sumă este cea din dispozitivul hotărârii."]),
@@ -2275,8 +2321,8 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         facts.append(_fact(
             "Regulamente",
             f"Site-ul urmărește separat {cate(regs['total'], 'regulament', 'regulamente')} {'al' if regs['total'] == 1 else 'ale'} Uniunii "
-            f"Europene; {regs['open']} {'are' if regs['open'] == 1 else 'au'} proceduri deschise ale Comisiei, {regs['ro_open']} cu România "
-            "printre state.",
+            f"Europene; {regs['open']} {'are' if regs['open'] == 1 else 'au'} proceduri deschise ale Comisiei. Pentru "
+            f"{regs['ro_open']} dintre aceste regulamente există cel puțin o procedură deschisă împotriva României.",
             both, registers, ("Regulamente", "regulamente/")))
 
     check_facts(facts)
@@ -2292,9 +2338,13 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         groups.setdefault(f["group"], []).append(f)
     for i, f in enumerate((f for items in groups.values() for f in items), 1):
         f["id"] = f"cifra-{i}"  # în ordinea de pe pagină
-        # Adresele surselor oficiale merg cu propoziția: cine o lipește poate trimite direct la registru.
-        f["to_copy"] = (f"{f['text']}\nSursa: {f['cite']}, date preluate la {retrieved_days(f['sources'])} ({SITE_NAME}, {address}).\n"
-                        f"{_links(f['sources'])}")
+        # Adresele surselor oficiale merg cu propoziția: cine o lipește poate trimite direct la registru. Citarea
+        # numește pagina care arată cifra; punctul de interogare Cellar nu intră (nu arată nimic unui om).
+        f["address"] = page_address(f["page"][1])
+        f["to_copy"] = "\n".join([
+            f["text"], *([f["note"]] if f["note"] else []),
+            f"Sursa: {f['cite']}, date preluate la {retrieved_days(f['sources'])} ({SITE_NAME}, {f['address']}).",
+            *([_links(public)] if (public := _public(f["sources"])) else [])])
     brief = [f for items in groups.values() for f in items if f["summary"]]
     brief_sources = list({str(_get(s, "url")): s for f in brief for s in f["sources"]}.values())
     # Curtea este numită ca sursă numai unde o hotărâre susține o propoziție: pe pagină, când o are vreo
@@ -2308,7 +2358,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         *(f"• {f['text']}" for f in brief),
         f"Surse: {_si(named)}. Date preluate la {retrieved_days(brief_sources)} ({SITE_NAME}, {address}). "
         "Stadiul procedurilor, nu un verdict juridic.",
-        _links(brief_sources),
+        *([_links(public)] if (public := _public(brief_sources)) else []),
     ])
     return {
         "retrieved": day, "n": n, "groups": list(groups.items()), "facts": [f for items in groups.values() for f in items],

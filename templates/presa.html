@@ -24,6 +24,7 @@
     <li><a href="#rezumat">Rezumat de copiat</a></li>
     <li><a href="#citare">Regulile de citare</a></li>
     <li><a href="#date">Cum citezi și ce poți descărca</a></li>
+    <li><a href="#contact">Contact</a></li>
   </ol>
 </nav>
 
@@ -37,6 +38,7 @@
     {% for f in items %}
     <li>
       <p class="fact" id="{{ f.id }}">{{ f.text | volatile_in(*f.volatile) }}</p>
+      {% if f.note %}<p class="fact-note">{{ f.note }}</p>{% endif %}
       <div class="fact-actions">{{ copy(f.to_copy, f.id, "Copiază cu sursa") }}<a href="{{ root }}{{ f.page[1] }}">{{ f.page[0] }}</a></div>
       <p class="src-line">{{ "Surse" if f.sources | length > 1 else "Sursa" }}: {{ src(f.sources) }}</p>
     </li>
@@ -55,9 +57,12 @@
     {% if has_state %}<li><a href="{{ root }}date/proceduri-romania.csv">Toate procedurile împotriva României (CSV)</a> <span>fiecare procedură din registrul Comisiei, cu stadiul, datele și legătura către sursă.</span></li>{% endif %}
     {% if regs %}<li><a href="{{ root }}date/regulamente.csv">Regulamentele și cele 27 de state (CSV)</a> <span>și <a href="{{ root }}date/regulamente-termene.csv">termenele lor (CSV)</a>.</span></li>{% endif %}
     <li><a href="{{ root }}registru/">Fișierul fiecărei directive</a> <span>de pe pagina ei: CSV și JSON, cu sursele fiecărui stadiu.</span></li>
-    <li><a href="{{ root }}flux.xml">Fluxul deciziilor și termenelor (Atom)</a> <span>Adaugă adresa într-un cititor de fluxuri pentru a urmări deciziile Comisiei în procedurile împotriva României și termenele principale de transpunere ajunse la scadență.</span></li>
+    <li><a href="{{ root }}flux.xml">Fluxul deciziilor și termenelor (Atom)</a> <span>Adaugă adresa într-un cititor de fluxuri pentru a urmări deciziile Comisiei în procedurile împotriva României privind directivele urmărite și termenele principale de transpunere ajunse la scadență, cel mult 50 de intrări. Deciziile privind regulamentele și procedurile fără o directivă urmărită nu sunt în flux: le găsești pe pagina <a href="{{ root }}proceduri/">Proceduri</a>.</span></li>
     <li><a href="{{ root }}infografice/">Infografice</a> <span>imagini de distribuit (PNG), cu sursa scrisă pe ele; fiecare pagină de directivă are și cardul ei.</span></li>
   </ul>
+  <p class="press-note">Fișierele se descarcă direct din browser sau cu <code>curl -O</code>. Unele programe care cer adresa fără să se prezinte (de exemplu <code>pandas.read_csv</code> cu adresa) pot primi „403”: descarcă întâi fișierul sau trimite un antet User-Agent (în pandas, <code>storage_options={"User-Agent": "Mozilla/5.0"}</code>).</p>
+  <h2 id="contact">Contact</h2>
+  <p>Întrebări, o cifră care nu se potrivește cu sursa sau o eroare: scrie la <a href="mailto:contact@stadiulazi.ro">contact@stadiulazi.ro</a>, cu adresa paginii și cifra. Corecturile apar pe site la rularea zilnică următoare.</p>
   <p class="src-line">{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}. Toate datele deschise: CC BY 4.0.</p>
 </aside>
 </div>
@@ -80,7 +85,8 @@
   <h2 id="citare">Cum citezi</h2>
   <ul class="method">
     <li><strong>Sursa și ziua.</strong> Numește sursa primară și ziua preluării: „după registrul Comisiei Europene și EUR-Lex, date preluate la <span data-volatil>{{ retrieved | date_ro }}</span> ({{ site_name }}, {{ "" | site_address }})”. O cifră este adevărată pentru ziua ei: registrul se schimbă cu fiecare decizie nouă a Comisiei.</li>
-    <li><strong>Legătura.</strong> Online, trimite la pagina directivei{% if has_state %} sau la <a href="{{ root }}proceduri/">Proceduri</a>{% endif %}: acolo sunt sursa fiecărui stadiu și ziua preluării.</li>
+    <li><strong>Legătura.</strong> Online, trimite la pagina care arată cifra (textul copiat o numește), la pagina directivei{% if has_state %} sau la <a href="{{ root }}proceduri/">Proceduri</a>{% endif %}: acolo sunt sursa fiecărui stadiu și ziua preluării.</li>
+    <li><strong>Ce numără fiecare cifră.</strong> Unele cifre numără directive, altele proceduri sau regulamente; nu se adună între ele. Nota de sub cifră spune ce numără.</li>
     <li><strong>Stadiu, nu verdict.</strong> Site-ul arată stadiul procedurii Comisiei, nu spune dacă o lege europeană este respectată. „{{ labels["due_no_action"] }}” și „{{ labels["case_closed"] }}” înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</li>
     <li><strong>Comparații între state.</strong> Compară procedurile deschise în aceeași zi, nu numărul total de proceduri: statele au aderat în ani diferiți. Site-ul nu face clasamente; lângă cifra României scrie câte state au mai multe și câte au mai puține.</li>
     {% if court_note %}<li><strong>Sesizarea Curții.</strong> Scrie „Comisia a decis sesizarea Curții”, nu „cauza a ajuns la Curte”: {{ court_note }}.</li>{% endif %}
