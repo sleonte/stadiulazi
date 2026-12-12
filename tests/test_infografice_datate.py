@@ -826,6 +826,8 @@ def test_press_latest_package_lists_every_decision_against_romania():
     assert pk["title"] == "Ultimul pachet" and pk["memos"] == [memo]
     assert pk["sheet"] == {"page": "infografice/pachet/2026-11-19/", "n": 1}
     assert "stadiulazi.ro/presa)" in pk["to_copy"] and memo in pk["to_copy"]
+    assert ("Deciziile: INFR(2024)2095 (punere în întârziere suplimentară, 20.11.2026); INFR(2026)2175 (punere în "
+            "întârziere, 20.11.2026); INFR(2025)0359 (aviz motivat, 19.11.2026).") in pk["to_copy"]
     assert build.latest_package_context(state, [])["sheet"] is None
     flipped = NS(**{**vars(state), "cases": [NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets",
                                                                      decisions=state.cases[0].case.decisions[::-1])), *state.cases[1:]]})
