@@ -116,11 +116,11 @@
   <dl class="infog-facts">
     {% for amount, when, court_case, url, name in s.lumps %}<div><dt>{{ name }}<small>sumă forfetară</small></dt><dd>{{ amount | eur }}<small><a href="{{ url }}">hotărârea din {{ when | date_ro }}, cauza <span class="nw">{{ court_case }}</span></a></small></dd></div>
     {% endfor %}
-    {% for pen in s.penalties %}<div><dt>Penalitate cu titlu cominatoriu<small>curge din {{ pen["from"] | date_ro }}</small></dt><dd>{{ pen.rate.amount_eur | eur }}<small>{{ pen.per_ro }}</small></dd></div>
+    {% for pen in s.penalties %}<div><dt>Penalitate cu titlu cominatoriu<small>de la {{ pen["from"] | date_ro }}</small></dt><dd>{{ pen.rate.amount_eur | eur }}<small>{{ pen.per_ro }}</small></dd></div>
     {% endfor %}
   </dl>
-  {% if s.penalties %}<p class="infog-note">Totalul penalității nu este cunoscut: îl stabilește Comisia la fiecare cerere de plată; nu îl calculăm.</p>{% endif %}
-  <p class="infog-note"><a href="{{ root }}sanctiuni/">Hotărârile și cauzele la Curte</a> · <a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
+  {% if s.penalties %}<p class="infog-note">Totalul penalității nu l-am găsit în sursele consultate; nu îl calculăm.</p>{% endif %}
+  <p class="infog-note"><a href="{{ root }}sanctiuni/">Hotărârile și deciziile de sesizare a Curții</a> · <a href="{{ root }}metodologie/#curte">Cum citim sumele</a></p>
 
   {% elif s.kind == "termene" %}{% set t = s.t %}
   <dl class="infog-facts infog-trio">

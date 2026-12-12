@@ -28,7 +28,8 @@ register:
   url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO"
 
 # Metoda Comisiei și valorile ei anuale pentru România (Comunicarea C/2026/1653 din 12 martie
-# 2026). O modificare pe an. Curtea nu este obligată de propunerea Comisiei; pagina o spune.
+# 2026). O modificare pe an. La art. 260 alin. (2) Curtea nu este legată de propunerea Comisiei; la alin. (3) nu poate
+# depăși suma indicată de ea (C-549/18, punctele 52 și 53); pagina o spune.
 parameters:
   checked: 2026-10-24
   penalty_rate_eur_per_day: 3560
@@ -107,8 +108,8 @@ cases:
       unit_plural_ro: "depozite"
       meaning_ro: "curge pentru fiecare depozit încă neînchis, până la executarea completă a primei hotărâri"
       until_short_ro: "până la închiderea ultimului depozit"
-      depends_ro: "Suma datorată depinde de câte depozite au rămas deschise în fiecare zi."
-      depends_short_ro: "Totalul depinde de câte depozite au rămas deschise în fiecare zi."
+      depends_ro: "Suma datorată depinde de câte depozite erau încă neînchise în fiecare zi."
+      depends_short_ro: "Totalul depinde de câte depozite erau încă neînchise în fiecare zi."
       units: 31
       units_label: "neconforme când Curtea a examinat cauza (situația din 14 septembrie 2023); numărul scade pe măsură ce sunt închise"
       units_label_short: "neconforme la examinarea Curții (situația din 14 septembrie 2023); scad pe măsură ce se închid"

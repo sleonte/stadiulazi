@@ -870,15 +870,15 @@ def _road(case, entry, directive, ruling_dec, today: date, running: dict | None)
             rows.append({"date": cr.date, "kind": "judgment", "heavy": bool(cr.sanctions), "title": title,
                          "meta": [cr.ecli or "", meta_note]})
     if running:
-        rows.append({"date": today, "kind": "today", "title": f"Azi: a {nr(running['days'] + 1)}-a zi a penalității",
-                     "meta": [f"ziua hotărârii este prima; {zile_nr(running['days'])} de la hotărâre"]})
+        rows.append({"date": today, "kind": "today", "title": f"Azi: {zile_nr(running['days'])} de la hotărâre",
+                     "meta": ["procedura Comisiei figurează încă deschisă în registru"]})
     if entry.payments:
         for pay in entry.payments:
             rows.append({"date": pay.date, "kind": "pay", "title": f"{pay.what_ro}: {eur(pay.amount_eur)}",
                          "meta": [f"{pay.source.label} (verificat la {date_short(pay.checked)})"], "link": str(pay.source.url)})
     else:
         rows.append({"date": None, "date_text": "plata", "kind": "pay",
-                     "title": "Nicio sursă oficială publicată", "checked": entry_checked(entry, today),
+                     "title": "Nu am găsit o sursă oficială despre plată", "checked": entry_checked(entry),
                      "meta": [entry.payment_note]})
     # Rândurile datate în ordine cronologică (o plată poate veni înaintea clasării: C-549/18, plătită la 10.12.2020,
     # clasată la 9.06.2021); numai rândul „plata” fără dată rămâne ultimul. Sortarea e stabilă: la aceeași dată,
@@ -890,8 +890,11 @@ def _road(case, entry, directive, ruling_dec, today: date, running: dict | None)
     return rows
 
 
-def entry_checked(entry, today: date) -> date:
-    return max([p.checked for p in entry.payments], default=getattr(entry, "checked", None) or today)
+def entry_checked(entry) -> date:
+    """Ziua ultimei căutări consemnate a unei plăți: niciodată ziua rulării, care s-ar muta singură."""
+    if entry.checked is None:
+        raise ValueError(f"content/sanctiuni.yaml: {entry.court_case} nu are ziua verificării (checked)")
+    return max([entry.checked, *(p.checked for p in entry.payments)])
 
 
 def _links(sources: list) -> str:
@@ -995,7 +998,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
         name = next(s.name_ro for s in reports[0].statuses if s.country == code)
         strip.append({"code": code, "name": name, "n": n})
     # Sesizările Curții împotriva României încă fără hotărâre.
-    pending, seen = [], set()
+    pending, seen, ruled = [], set(), set()
     for r in sorted(reports, key=lambda r: r.directive.celex):
         for case in _ro(r).cases:
             if not case.active or not case.decisions or case.number in seen:
@@ -1011,8 +1014,13 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
                       if case.decisions[i].stage in (Stage.referred, Stage.fines)
                       and "Sesizarea" in case.decisions[i].label_ro), None)
             ref = None if i is None else case.decisions[i]
-            if (ref and case.decisions[-1].stage == ref.stage and ref.court_ruling is None
-                    and not any(d.withdraws_referral for d in case.decisions[i + 1:])):
+            standing = (ref and case.decisions[-1].stage == ref.stage
+                        and not any(d.withdraws_referral for d in case.decisions[i + 1:]))
+            if standing and ref.court_ruling is not None and ref.stage == Stage.referred:
+                # Încă în stadiul sesizării, dar cu o hotărâre (C-638/18): nu e în listă, iar nota o spune, pentru că
+                # alte pagini o numără printre procedurile la care Comisia a decis sesizarea Curții.
+                ruled.add((case.number, ref.court_ruling.kind))
+            elif standing and ref.court_ruling is None:
                 seen.add(case.number)
                 pending.append({
                     "date": ref.date, "directive": r.directive, "number": official_number(r.directive),
@@ -1024,6 +1032,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
                     "sums_first": ref.stage == Stage.referred and "260" in ref.label_ro,
                 })
     pending.sort(key=lambda x: x["date"])
+    ruled_open = {"n": len(ruled), "judgments": all(kind == "judgment" for _, kind in ruled)}
     n_with = sum(1 for s in strip if s["n"])
     # Propoziția de deasupra hărții numără procedurile României, harta numără directive: o procedură poate fi
     # încadrată la mai multe directive urmărite (la 2026-11-21, Spania avea 4 astfel de proceduri pe 6 directive,
@@ -1048,11 +1057,11 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
         "n_with": n_with,
         "states_line": sanction_states_sentence(n_with, ro_n),
         "pending": pending,
-        # Primele sesizări numai în temeiul art. 258: în ele Curtea nu poate stabili sume, ci numai la o a doua
-        # sesizare.
+        # Primele sesizări numai în temeiul art. 258: în ele Curtea nu poate stabili sancțiuni pecuniare, ci numai
+        # la o a doua sesizare.
         "pending_first_only": all(not p["second"] and not p["sums_first"] for p in pending),
-        "pending_bad_application": all(p["kind"] == CASE_KIND_RO[CaseKind.bad_application] for p in pending),
-        "pending_words": NUMBER_WORDS_RO[len(pending)].capitalize() if len(pending) <= 10 else str(len(pending)),
+        "ruled_open": ruled_open,
+        "pending_numbered": sum(1 for p in pending if p["court_case"]),
         "pending_note": sanctions.pending_note,
         "params": sanctions.parameters,
         "register": sanctions.register_source,

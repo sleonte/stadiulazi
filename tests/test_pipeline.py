@@ -1502,8 +1502,15 @@ def test_sanctions_page(raw, statuses):
     assert [s["code"] for s in ctx["strip"]] == build.MATRIX_ORDER and len(ctx["strip"]) == 27 and ctx["n_with"] == 0
     (sheet,) = ctx["sheets"]
     assert [r["kind"] for r in sheet["road"]] == ["term", "ce", "ce", "ce", "judgment", "pay"]
-    assert sheet["road"][0]["date"] == date(2025, 11, 20) and sheet["road"][-1]["title"].startswith("Nicio sursă oficială publicată")
+    assert sheet["road"][0]["date"] == date(2025, 11, 20) and sheet["road"][-1]["title"].startswith("Nu am găsit o sursă oficială despre plată")
     assert sheet["points"] == [2] and sheet["number"] == "Directiva (UE) 2023/2225"
+    # Fără nicio plată, rândul „plata” spune ziua ultimei căutări consemnate (a fișierului), nu ziua rulării.
+    assert sheet["road"][-1]["checked"] == sanctions.checked
+    later = build.sanctions_context([report.model_copy(update={"retrieved": date(2027, 3, 1)})], {}, sanctions)
+    assert later["sheets"][0]["road"][-1]["checked"] == sanctions.checked
+    own = sanctions.model_copy(deep=True)
+    own.cases[0].checked = date(2026, 12, 12)
+    assert build.sanctions_context([report], {}, own)["sheets"][0]["road"][-1]["checked"] == date(2026, 12, 12)
     html = build._env().get_template("sanctiuni.html").render(root="../", **ctx)
     assert html.count('class="cal-pay"') == 1  # câte un rând „plata” pentru fiecare hotărâre
     assert "amendă" not in html and "transpus" not in html
@@ -1763,14 +1770,45 @@ def test_pending_first_referral_with_or_without_sums(raw, statuses, labels, firs
 
 
 def test_pending_tile_counts_add_up():
-    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Cauze la Curte acum")[1].split(".</span>")[0]
+    tile = open(build.ROOT / "templates" / "sanctiuni.html").read().split("Decizii de sesizare a Curții fără hotărâre")[1].split(".</span>")[0]
     from jinja2 import Environment
     t = Environment().from_string(tile.split("<span>", 1)[1])
     pending = [{"second": True, "sums_first": False}, {"second": False, "sums_first": True},
                {"second": False, "sums_first": False}, {"second": False, "sums_first": False}]
     assert t.render(pending=pending, pending_first_only=False) == (
-        "1 la a doua sesizare (art. 260 alin. (2) TFUE), 1 la prima sesizare cu cerere de sume (art. 260 alin. (3) TFUE), "
+        "1 la a doua sesizare (art. 260 alin. (2) TFUE), 1 la prima sesizare cu cerere de sancțiuni pecuniare (art. 260 alin. (3) TFUE), "
         "2 la prima sesizare în temeiul art. 258 TFUE")
+
+
+def test_pending_note_says_referral_not_at_court():
+    """„Comisia a decis sesizarea Curții” (niciodată „la Curte”), la singular și la plural, cu câte au număr de cauză,
+    și procedurile încă în stadiul sesizării în care Curtea s-a pronunțat deja."""
+    text = open(build.ROOT / "templates" / "sanctiuni.html").read()
+    note = build._env().from_string(text.split('<p class="note">{% set np')[1].split("</p>")[0].join(["{% set np", ""]))
+    src = text.split("{% if ruled_open.n %}")[1].split("{% if pending_note %}")[0]
+    ruled = build._env().from_string("{% if ruled_open.n %}" + src)
+    p = {"second": False, "sums_first": False}
+    assert note.render(pending=[], pending_numbered=0, pending_first_only=True) == (
+        "Comisia nu a decis sesizarea Curții de Justiție în nicio cauză împotriva României care să nu aibă încă o hotărâre.")
+    one = note.render(pending=[p], pending_numbered=0, pending_first_only=True)
+    assert one.startswith("Comisia a decis sesizarea Curții de Justiție într-o cauză împotriva României care nu are încă o hotărâre;")
+    assert "registrul nu dă încă numărul de la Curte al cauzei. Este la prima sesizare:" in one and "Toate" not in one
+    four = note.render(pending=[p] * 4, pending_numbered=3, pending_first_only=True)
+    assert four.startswith("Comisia a decis sesizarea Curții de Justiție în patru cauze împotriva României care nu au încă o hotărâre; "
+                           "pentru trei, registrul dă numărul cauzei de la Curte. Toate sunt la prima sesizare: în astfel de cauze Curtea poate constata")
+    assert "pentru una, registrul" in note.render(pending=[p] * 2, pending_numbered=1, pending_first_only=False)
+    assert "; pentru toate, registrul dă numărul cauzei de la Curte." in note.render(pending=[p] * 2, pending_numbered=2, pending_first_only=False)
+    assert "hotărâre; registrul dă numărul cauzei de la Curte. Este la prima" in note.render(pending=[p], pending_numbered=1, pending_first_only=True)
+    assert "la Curte acum" not in text and "sunt la Curtea de Justiție" not in text
+    assert ruled.render(ruled_open={"n": 0, "judgments": True}) == ""
+    assert ruled.render(ruled_open={"n": 1, "judgments": True}) == (
+        " Pentru directivele urmărite, registrul mai arată o procedură deschisă în stadiul sesizării Curții în care Curtea "
+        "s-a pronunțat deja (o hotărâre), deci nu este listată aici.")
+    assert "(decizii publicate în EUR-Lex), deci nu sunt listate" in ruled.render(ruled_open={"n": 2, "judgments": False})
+    tile = build._env().from_string(text.split('<span class="kicker">Decizii de sesizare a Curții fără hotărâre</span>')[1].split("</p>")[0])
+    assert "<span>la prima sesizare, în temeiul art. 258 TFUE: în astfel de cauze Curtea nu poate stabili sancțiuni pecuniare." in tile.render(
+        pending=[p], pending_first_only=True)
+    assert "<span>niciuna." in tile.render(pending=[], pending_first_only=True)
 
 
 def test_directive_page_says_romanias_stage_once_under_the_title(raw, statuses):
