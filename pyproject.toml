@@ -3,6 +3,7 @@ name = "stadiulazi"
 version = "0.1.0"
 description = "Stadiu la zi: directive și proceduri UE, stat cu stat. Site static, cu România evidențiată."
 requires-python = ">=3.12"
+license = "EUPL-1.2"
 dependencies = [
     "beautifulsoup4>=4.12",
     "defusedxml>=0.7",

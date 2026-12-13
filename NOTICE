@@ -1,16 +1,22 @@
 Stadiu la zi — directive și proceduri UE, stat cu stat, cu România evidențiată
 Copyright (c) 2026 contribuitorii proiectului Stadiu la zi
+Licențiat în baza EUPL
 
-Codul (pipeline/, templates/, static/, tests/, scripts/, .github/): Licența publică a Uniunii
-Europene v. 1.2 (EUPL-1.2), vezi LICENSE.
+Codul (pipeline/, templates/, static/, tests/, scripts/, worker/, .github/; fără răspunsurile
+arhivate ale surselor din tests/fixtures/)
+și fișierele de configurare (pyproject.toml, uv.lock, .python-version, .gitignore, .impeccable/):
+Licența publică a Uniunii Europene v. 1.2 (EUPL-1.2), vezi LICENSE.
 LICENSE este textul românesc al licenței din anexa la Decizia de punere în aplicare (UE) 2017/863 a
 Comisiei (JO L 128, 19.5.2017, p. 59), preluat la 2026-11-29 din Cellar, depozitul Oficiului pentru
 Publicații (CELEX 32017D0863): licența și apendicele, fără decizie. Rândurile sunt rupte pentru
 citire; cuvintele și punctuația sunt cele publicate. Articolul 13 al licenței: „Toate versiunile
 lingvistice ale prezentei licențe, aprobată de Comisia Europeană, au valoare identică.”
 
-Conținutul scris de mână (content/), textul site-ului generat și datele deschise pe care le publică
-(date/): Creative Commons Atribuire 4.0 Internațional (CC BY 4.0), vezi LICENSE-content.
+Conținutul editorial (content/), inclusiv textele scrise cu modele AI și verificate de alte modele
+(rezumatele, „Ce înseamnă pentru tine”, „Ce înseamnă pentru România”), textul site-ului generat,
+documentația (README.md, CONTRIBUTING.md, SECURITY.md, DESIGN.md, PRODUCT.md, docs/, inclusiv
+capturile din docs/img/) și datele deschise pe care le publică site-ul (date/): Creative Commons
+Atribuire 4.0 Internațional (CC BY 4.0), vezi LICENSE-content.
 LICENSE-content este codul juridic al licenței în limba română, publicat de Creative Commons la
 https://creativecommons.org/licenses/by/4.0/legalcode.ro (adresa canonică a licenței:
 https://creativecommons.org/licenses/by/4.0/), preluat la 2026-11-29 și extras ca text simplu:
@@ -24,17 +30,27 @@ Datele provin din surse oficiale, reutilizate în condițiile lor:
   (© Uniunea Europeană, https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/),
   reutilizare autorizată în temeiul Deciziei 2011/833/UE a Comisiei;
 - deciziile Curții de Justiție a Uniunii Europene, preluate din Cellar (© Uniunea Europeană);
+- actele normative românești (titluri, numere, date și frazele de transpunere citate cuvânt cu
+  cuvânt), preluate de pe Portalul legislativ al Ministerului Justiției
+  (https://legislatie.just.ro); textele oficiale de natură legislativă și simplele fapte și date nu
+  beneficiază de protecția dreptului de autor (art. 9 lit. b) și f) din Legea nr. 8/1996 privind
+  dreptul de autor și drepturile conexe, republicată);
 - rapoartele lunare ale Ministerului Afacerilor Externe al României despre procedurile de încălcare
   a dreptului UE împotriva României (https://www.mae.ro/node/68149), citate cuvânt cu cuvânt în
   content/mae/ și pe site, fiecare cu sursa sa. Citatele sunt textul MAE, nu sunt licențiate de
   acest proiect.
-Fiecare situație, dată și citat de pe site trimite la sursa sa. Proiectul nu este afiliat niciunei
-instituții a UE și nici Guvernului României.
+Alte surse citate punctual (comunicatele Comisiei Europene, Parlamentul European, instituții
+publice românești, presa) sunt legate acolo unde sunt citate; citatele rămân ale autorilor lor.
+Fiecare situație, dată și citat de pe site trimite la sursa sa. Fișierele
+tests/fixtures/cellar_*.json și tests/fixtures/themis_*.json sunt răspunsuri arhivate ale acestor
+surse, pentru teste, reutilizate în aceleași condiții. Proiectul
+nu este afiliat niciunei instituții a UE și nici Guvernului României.
 
 Imaginile de distribuit folosesc fontul Inter (static/inter.woff2), © 2016 The Inter Project
 Authors, licențiat sub SIL Open Font License 1.1, vezi static/inter-LICENSE.txt.
 
-Logotipul (templates/_logo-complet.svg, templates/_logo-compact.svg) și pictogramele din static/
+Logotipul (templates/_logo-complet.svg, templates/_logo-compact.svg, docs/img/logo-luminos.svg,
+docs/img/logo-intunecat.svg) și pictogramele din static/
 (favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, logo-card.svg,
 logo-mono.svg, semn-mono.svg) folosesc contururile
 literelor din fontul Libre Baskerville Bold, versiunea 2.005, © 2012 The Libre Baskerville Project
