@@ -4013,7 +4013,7 @@ def test_not_found_page_is_built_and_every_link_starts_at_the_sites_root(raw, st
     # Tot site-ul, cum îl construiește rularea zilnică: paginile directivelor și ale regulamentelor și pagina procedurilor României.
     site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
     v = build._env().globals["v"]
-    html = check(site, {f"/static/style.css?v={v}", f"/static/js.js?v={v}", "/index.html", "/registru/", "/regulamente/",
+    html = check(site, {f"/static/buletin.css?v={v}", f"/static/js.js?v={v}", "/index.html", "/registru/", "/regulamente/",
                         "/proceduri/", "/presa/", "/metodologie/#directive", "/metodologie/#regulamente"})
     assert "<h1>Pagina nu a fost găsită</h1>" in html and '<meta name="robots" content="noindex">' in html
     assert "aria-current" not in html  # nicio legătură din antet nu este această pagină

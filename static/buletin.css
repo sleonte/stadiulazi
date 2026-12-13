@@ -1,7 +1,7 @@
 /* Stadiu la zi · Buletin civic (revizia de design 1.0). Hârtie caldă, cerneală, un accent cărămiziu; titluri serif,
-   text sans-serif de sistem, date și identificatori monospace. Încărcat după style.css: aduce tokenurile noi, antetul,
-   subsolul și prima pagină, iar paginile încă nerefăcute primesc culorile noi prin numele vechi ale tokenurilor
-   (stratul de compatibilitate de mai jos, de scos când fiecare pagină a fost refăcută). */
+   text sans-serif de sistem, date și identificatori monospace. Singura foaie de stil a paginilor construite din
+   base.html (planșele infograficelor au infografic.css). Stadiul se arată prin formă, nu doar prin nuanță:
+   plin = o procedură deschisă a Comisiei, pal = niciuna, întrerupt = termenul nu a trecut încă. */
 
 :root {
   color-scheme: light;
@@ -20,53 +20,521 @@
   --serif: Baskerville, Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  /* Stadiile: tonuri ale hârtiei pentru „fără procedură”, ale cărămizii pentru procedurile deschise, tot mai închise
+     în Luminos (și tot mai deschise în Întunecat) pe măsură ce procedura înaintează; textul și forma spun și ele stadiul. Planșele de distribuit au paleta lor,
+     în infografic.css. */
+  --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
+  --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
+  --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;
+  --r: 3px;
+  --r-sheet: 6px;
 }
-/* Întunecat: ales în antet (data-theme, pus de js.js înainte de desenare) sau „Sistem” pe un dispozitiv în modul
+/* Întunecat: ales în antet (data-theme, pus de scriptul inline _tema.js înainte de desenare) sau „Sistem” pe un dispozitiv în modul
    întunecat. Regulile cu :has() (alegerea fără script) sunt separate, ca un browser fără :has() să le sară numai pe
-   ele, și aduc și tokenul vechi pe care style.css îl schimbă după temă (--dim), ca paginile nerefăcute
-   să urmeze și ele alegerea făcută fără script. */
+   ele. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #211a17; --ink: #f8eadc; --muted: #cfb9a9; --rule: #685247; --wash: #392a24; --accent: #f39b84;
   --brick: #842f23; --brick-rule: #bc7566; --bar: #51271e; --soft: #51332a; --strong-rule: #a68070;
+  --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
+  --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
+  --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #211a17; --ink: #f8eadc; --muted: #cfb9a9; --rule: #685247; --wash: #392a24; --accent: #f39b84;
     --brick: #842f23; --brick-rule: #bc7566; --bar: #51271e; --soft: #51332a; --strong-rule: #a68070;
+    --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
+    --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
+    --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
   }
 }
 :root:has(#tema-dark:checked) {
   color-scheme: dark;
   --paper: #211a17; --ink: #f8eadc; --muted: #cfb9a9; --rule: #685247; --wash: #392a24; --accent: #f39b84;
   --brick: #842f23; --brick-rule: #bc7566; --bar: #51271e; --soft: #51332a; --strong-rule: #a68070;
-  --dim: 0.28;
+  --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
+  --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
+  --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
 }
 :root:has(#tema-light:checked) {
   color-scheme: light;
   --paper: #f7f2e8; --ink: #251c17; --muted: #66574e; --rule: #cdbeb0; --wash: #eee4d4; --accent: #a13622;
   --brick: #9d3222; --brick-rule: #cf8a78; --bar: #743022; --soft: #ead4c4; --strong-rule: #9a8172;
-  --dim: 0.2;
+  --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
+  --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
+  --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;
 }
 
-/* Compatibilitate: numele vechi trimit la tokenurile noi, în ambele teme (specificitatea întrece regulile din style.css). */
-:root:root:root {
-  --ground: var(--paper);
-  --sheet: var(--paper);
-  --ink-2: var(--muted);
-  --edge: var(--strong-rule);
-  --ro: var(--accent);
-  --ro-wash: var(--soft);
-  --font: var(--sans);
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+
+/* Suprafețele browserului */
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--ink); }
+:root { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--strong-rule) transparent; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Legăturile care ies de pe site (build.py le dă target="_blank"): o săgeată mică; pentru cititoarele de ecran, textul de după bara oblică. */
+a[target="_blank"]::after {
+  content: "\2197";
+  content: "\2197" / " (se deschide într-o filă nouă)";
+  display: inline-block; margin-left: 0.15em; font-size: 0.8em; text-decoration: none;
 }
 
-body { background: var(--paper); color: var(--ink); }
-a { color: var(--accent); }
+/* ---- Tipografie ---- */
+h1 { font-size: clamp(1.75rem, 3.8vw, 2.6rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 720; margin: 0; text-wrap: balance; max-width: 26ch; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-size: 1.05rem; line-height: 1.3; margin: 0; }
+main > section, main > .section { margin: 64px 0 0; }
+main > section:first-child { margin-top: 36px; }
+.lead { font-size: 1.15rem; line-height: 1.55; max-width: 66ch; margin: 14px 0 0; text-wrap: pretty; }
+.prose { max-width: 68ch; margin: 8px 0 0; }
+.note { color: var(--muted); font-size: 0.9rem; max-width: 70ch; margin: 6px 0 0; }
+.src-line { color: var(--muted); font-size: 0.82rem; line-height: 1.5; max-width: 80ch; margin: 10px 0 0; }
+.src-line a { color: var(--muted); }
+.muted { color: var(--muted); font-size: 0.9em; }
+.num, time { font-variant-numeric: tabular-nums; }
+strong, b { font-weight: 650; }
+
+/* Rândul de buletin de sub titlul fiecărei pagini: când și din ce înregistrări. */
+.stamp { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.stamp > * + *::before { content: ""; display: inline-block; width: 1px; height: 0.9em; background: var(--strong-rule); margin-right: 14px; vertical-align: -1px; }
+
+/* ---- Stadiul: câte o clasă pe stadiu stabilește fondul și umplerea ---- */
+.st-not_due { --st: var(--st-not_due); background: var(--st); fill: var(--st); color: var(--st-ink); }
+.st-due_no_action { --st: var(--st-due_no_action); background: var(--st); fill: var(--st); color: var(--st-ink); }
+.st-case_closed { --st: var(--st-case_closed); background: var(--st); fill: var(--st); color: var(--st-ink); }
+.st-formal_notice { --st: var(--st-formal_notice); background: var(--st); fill: var(--st); color: var(--st-ink-warm); }
+.st-reasoned_opinion { --st: var(--st-reasoned_opinion); background: var(--st); fill: var(--st); color: var(--st-ink-warm); }
+.st-referred { --st: var(--st-referred); background: var(--st); fill: var(--st); color: var(--st-ink-light); }
+.st-fines { --st: var(--st-fines); background: var(--st); fill: var(--st); color: var(--st-ink-light); }
+
+/* Eticheta unui stadiu: termenul oficial pe culoarea lui. */
+.pill { display: inline-block; border-radius: var(--r); padding: 1px 8px; font-size: 0.84rem; font-weight: 600; line-height: 1.45; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+a.pill { text-decoration: none; }
+a.pill:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.cell { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--strong-rule); }
+.cell.st-not_due { box-shadow: none; border: 1px dashed var(--strong-rule); }
+.kind { color: var(--muted); font-size: 0.85rem; }
+
+/* ---- Controale ---- */
+input[type="search"], select {
+  font: inherit; font-size: 0.95rem; width: 100%; min-height: 40px; padding: 7px 10px;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--strong-rule); border-radius: var(--r);
+}
+input::placeholder { color: var(--muted); }
+input[type="search"]:hover, select:hover { border-color: var(--ink); }
+.btn {
+  font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
+  background: var(--paper); border: 1px solid var(--strong-rule); border-radius: var(--r); min-height: 36px; padding: 5px 12px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn[hidden] { display: none; }
+
+/* ---- Sertare ---- */
+details > summary { cursor: pointer; font-weight: 600; color: var(--accent); list-style-position: outside; }
+details > summary::marker { color: var(--muted); }
+.drawers { border-top: 1px solid var(--rule); margin-top: 14px; }
+.drawers > details { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+.drawers > details[open] > summary { margin-bottom: 10px; }
+.drawers > details > :not(summary) { max-width: 78ch; }
+.drawers > details > .table-wrap { max-width: none; }  /* tabelul pe state ia toată coloana, nu lățimea textului */
+.inline-drawers { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 16px 0 0; font-size: 0.92rem; }
+.inline-drawers details[open] { flex-basis: 100%; }
+.inline-drawers details p { max-width: 70ch; margin: 8px 0 0; }
+
+/* ---- Harta cu pătrate: cele 27 de state, cam acolo unde sunt. Fiecare stat este un pătrat egal. ---- */
+.tilemap { --t: 46px; --g: 4px; display: grid; grid-template-columns: repeat(7, var(--t)); grid-auto-rows: var(--t); gap: var(--g); margin: 0; padding: 0; list-style: none; }
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: var(--r); font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.15;
+  color: inherit; text-decoration: none; box-shadow: inset 0 0 0 1px var(--strong-rule); padding: 0; border: 0; min-width: 0;
+}
+.tile.st-not_due { box-shadow: none; border: 1px dashed var(--strong-rule); }
+.tile.st-not_due, .tile.st-due_no_action, .tile.st-case_closed { color: var(--st-ink); }
+.tile.st-formal_notice, .tile.st-reasoned_opinion { color: var(--st-ink-warm); }
+.tile.st-referred, .tile.st-fines { color: var(--st-ink-light); }
+.tile.is-ro { box-shadow: inset 0 0 0 1px var(--strong-rule), 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); z-index: 1; }
+.tile.st-not_due.is-ro { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+a.tile:hover, button.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.tile[aria-current="true"], .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); z-index: 2; }
+.tile .new { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--paper); }
+@media (prefers-reduced-motion: no-preference) { .tile { transition: opacity 0.2s, box-shadow 0.12s; } }
+
+/* ---- Pagina directivei ---- */
+/* Numele unei directive nu se taie niciodată: unul lung coboară o treaptă în mărime și se întinde mai lat, ca să nu umple ecranul. */
+.dhead h1.is-longer { font-size: clamp(1.15rem, 1.9vw, 1.45rem); line-height: 1.25; letter-spacing: -0.01em; max-width: 60ch; }
+/* Stadiul României chiar sub titlu, cu numărul statelor care îl au: răspunsul înaintea rezumatului.
+   Secțiunea de mai jos ("România și celelalte 26 de state") este dovada. */
+.ro-now { margin: 12px 0 0; max-width: 66ch; font-size: 1.1rem; font-weight: 650; line-height: 1.5; }
+/* Cel mai lung nume de stadiu umple un rând pe telefon: eticheta stadiului se oprește puțin înainte, ca virgula să rămână
+   după etichetă și să nu înceapă niciodată rândul următor. */
+.ro-now .pill { font-size: 1rem; padding: 3px 10px; white-space: normal; max-width: calc(100% - 0.5em); vertical-align: 1px; }
+.ro-now > span { display: inline-block; }
+/* Banda valabilității: de la adoptarea directivei la termenul ei și până azi. Termenul este numit deasupra
+   liniei, adoptarea și ziua de azi sub ea, ca datele apropiate să nu se suprapună niciodată.
+   Înălțimile și pozițiile verticale sunt în rem (1rem = 16px la text normal), ca banda să crească odată cu textul mărit
+   din browser; grosimea liniilor și cercurile rămân în px. --axis este marginea de sus a axei (2px grosime): bara
+   parcursă (4px) începe cu 1px mai sus, cercurile au centrul pe mijlocul axei (+1px). */
+.validity { --axis: 1.6875rem; position: relative; margin: 1.75rem 0 0; max-width: 760px; height: 3.625rem; }
+.validity .v-line { position: absolute; top: var(--axis); left: 0; right: 0; height: 2px; background: var(--rule); }
+.validity .v-run { position: absolute; top: calc(var(--axis) - 1px); height: 4px; background: var(--ink); border-radius: 2px; }
+.validity .v-ahead { position: absolute; top: var(--axis); height: 0; border-top: 2px dashed var(--strong-rule); background: var(--paper); } /* golurile liniuțelor acoperă axa */
+.v-dot { position: absolute; top: calc(var(--axis) + 1px); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.v-dot.is-start { margin-left: 0; }
+.v-dot.is-deadline { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--ink); }
+.v-dot.is-today { border-color: var(--muted); }
+/* Eticheta stă centrată pe reperul ei (--at, poziția lui pe axă, în procente), lipită de el la capete (is-start, is-end),
+   dar niciodată în afara benzii: când textul mărit o face mai lată decât locul de până la margine, alunecă spre
+   interior (cqw: lățimea benzii; regulile din @supports de mai jos). La text normal, cât timp încape, rămâne exact pe
+   reper. Fără cqw rămân transformările simple: o declarație cu var() și o unitate necunoscută ar trece de parsare și
+   ar deveni `none` la calcul, deci nu poate sta ca a doua declarație lângă rezervă. */
+.v-lab { --at: 0; --anchor: -50%; position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.v-lab.is-above { bottom: calc(100% - 0.9375rem); } /* ancorată jos: la text mărit crește în sus, nu peste reper */
+.v-lab.is-below { top: 2.5rem; }
+.v-lab.is-start { --anchor: 0%; transform: none; }
+.v-lab.is-end { --anchor: -100%; transform: translateX(-100%); }
+@supports (width: 1cqw) {
+  .validity { container-type: inline-size; }
+  .v-lab, .v-lab.is-start, .v-lab.is-end { transform: translateX(clamp(calc(var(--at) * -1cqw), var(--anchor), calc((100 - var(--at)) * 1cqw - 100%))); }
+}
+.v-lab.is-deadline { color: var(--ink); font-weight: 650; }
+/* D-008, varianta B: termenul și azi la cel mult 6 puncte procentuale pe axă. Termenul stă deasupra axei, azi dedesubt,
+   fiecare legat de data lui printr-o linie scurtă; banda crește cu 1,375rem (22px la text normal). Liniile scurte merg
+   de la centrul cercului până la mijlocul axei. */
+.validity.is-near { --axis: 2.375rem; height: 5rem; }
+.validity.is-near .v-dot.is-deadline { top: 1.75rem; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.validity.is-near .v-dot.is-today { top: 3.125rem; }
+.validity.is-near .v-lab.is-below { top: 3.875rem; }
+.v-stem { position: absolute; width: 2px; margin-left: -1px; background: var(--ink); }
+.v-stem.is-deadline { top: 1.75rem; height: calc(var(--axis) + 1px - 1.75rem); }
+.v-stem.is-today { top: calc(var(--axis) + 1px); height: calc(3.125rem - var(--axis) - 1px); background: var(--muted); }
+@media (forced-colors: active) {
+  .validity .v-line, .validity .v-run, .v-stem, .v-stem.is-today { forced-color-adjust: none; background: CanvasText; }
+  .validity .v-ahead { forced-color-adjust: none; border-top-color: CanvasText; background: Canvas; }
+  .v-dot, .v-dot.is-today { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .v-dot.is-deadline { background: CanvasText; }
+}
+/* Text mărit (de ex. 320 sau 390px la 200%): etichetele de sub axă curg pe două rânduri numai când nu încap în
+   jumătatea lor de bandă; la text normal rămân pe un rând (max-content). Sub bandă rămâne loc pentru două rânduri
+   de etichetă (2 × 0,8rem × 1,2), socotit în rem ca banda, deci crește odată cu textul, la orice lățime. */
+.v-lab.is-below { white-space: normal; width: max-content; max-width: calc(50% - 4px); }
+.v-lab.is-below.is-end { text-align: right; }
+.v-lab.is-below.is-both { max-width: 100%; } /* „adoptată …, azi …”: pornește de la adoptare (left: 0) și e singura etichetă de jos */
+.validity { margin-bottom: 0.795rem; } /* 2,5rem + 1,92rem − 3,625rem: la fel în is-near (3,875rem + 1,92rem − 5rem) */
+.v-say { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Cele 27 de state: harta este selectorul, panoul spune totul despre statul ales. */
+.atlas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 36px; align-items: start; margin-top: 18px; }
+.atlas-side { position: sticky; top: 16px; display: grid; gap: 14px; }
+.atlas .tilemap { --t: 48px; }
+.stage-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-width: calc(7 * 48px + 6 * 4px); }
+.stage-key button, .stage-key span.k { font: inherit; display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; margin: 0 -6px; border: 0; background: none; color: var(--ink); text-align: left; font-size: 0.88rem; border-radius: var(--r); cursor: pointer; }
+.stage-key span.k { cursor: default; }
+.stage-key button:hover { background: var(--paper); }
+.stage-key button[aria-pressed="true"] { background: var(--soft); }
+.stage-key b { font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.stage-key .new-key { color: var(--muted); font-size: 0.8rem; padding-top: 6px; display: flex; gap: 8px; align-items: center; }
+.stage-key .new-key i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin: 0 2px 0 3px; }
+
+.panels { min-width: 0; }
+.spanel { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-sheet); padding: 20px 22px; scroll-margin-top: 16px; }
+.spanel + .spanel { margin-top: 16px; }
+.has-picker .spanel:not(.is-shown) { display: none; }
+.sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.sp-head h3 { font-size: 1.35rem; letter-spacing: -0.015em; }
+.spanel.is-ro .sp-head h3 { color: var(--accent); }
+.sp-nav { display: flex; gap: 6px; }
+.sp-nav[hidden] { display: none; }
+.sp-nav .btn { min-height: 32px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+.sp-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 0; }
+.sp-stage .pill { font-size: 1rem; padding: 3px 10px; white-space: normal; }
+.sp-stage .meta { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.sp-headline { font-size: 1.25rem; font-weight: 650; line-height: 1.3; margin: 14px 0 0; max-width: 40ch; text-wrap: pretty; }
+.spanel p { max-width: 66ch; }
+.sp-peers { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+.sp-block { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+.sp-block > h4 { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.sp-block > p:first-of-type { margin-top: 0; }
+.sp-block details { margin-top: 8px; }
+
+/* Scara: cei patru pași ai Comisiei, unde se află acest stat. */
+.ladder { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: step; }
+.ladder li { position: relative; padding: 18px 8px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.ladder li::before { content: ""; position: absolute; top: 6px; left: 0; right: 0; height: 2px; background: var(--rule); }
+.ladder li::after { content: ""; position: absolute; top: 1px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--strong-rule); }
+.ladder li.done { color: var(--ink); }
+.ladder li.done::before, .ladder li.current::before { background: var(--ink); }
+.ladder li.done::after { background: var(--ink); border-color: var(--ink); }
+.ladder li.current { color: var(--ink); }
+.ladder li.current::before { right: 100%; }
+.ladder li.current::after { width: 14px; height: 14px; top: -2px; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.ladder .here { display: block; margin-top: 3px; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+
+/* Proceduri și decizii ale Curții */
+.cases { list-style: none; padding: 0; margin: 0; }
+.cases > li + li { margin-top: 14px; }
+.case-head { margin: 0; overflow-wrap: anywhere; font-size: 0.92rem; }
+.case-no { font-variant-numeric: tabular-nums; font-weight: 650; }
+.case-steps { list-style: none; margin: 6px 0 0; padding: 0 0 0 12px; border-left: 1px solid var(--rule); font-size: 0.88rem; }
+.case-steps li { margin: 4px 0; overflow-wrap: anywhere; }
+.case-steps time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.ruling { margin: 6px 0 4px; padding: 8px 10px; background: var(--paper); border-radius: var(--r); }
+.mae-claim { margin: 6px 0 4px; padding: 8px 10px; background: var(--paper); border-radius: var(--r); font-size: 0.88rem; }
+.mae-claim p { margin: 0; }
+.mae-claim .src-line { margin-top: 4px; }
+.mae-who { color: var(--muted); }
+.ruling-none { color: var(--muted); font-size: 0.85rem; background: none; padding: 2px 0; }
+.ruling-head { margin: 0; }
+.ruling-sanction { margin: 6px 0 0; font-size: 0.9rem; }
+.ruling-points { margin: 6px 0 0; padding-left: 20px; font-size: 0.88rem; }
+.ruling-points li { margin: 4px 0; overflow-wrap: anywhere; }
+.ro-court ul { margin: 6px 0 0; padding-left: 18px; }
+.ro-court li { margin: 4px 0; }
+.ro-ruling { margin: 12px 0 0; padding: 10px 12px; background: var(--soft); border-radius: var(--r); }
+.ro-ruling p { margin: 4px 0; }
+.measures { list-style: none; font-size: 0.88rem; padding: 0; margin: 8px 0 0; }
+.measures li { margin: 6px 0; overflow-wrap: anywhere; }
+.measures .journal { display: block; color: var(--muted); font-size: 0.82rem; }
+.act-quote { margin: 4px 0 2px; padding: 2px 0 2px 10px; border-left: 2px solid var(--rule); color: var(--muted); font-size: 0.84rem; }
+.national-acts .src-line { margin: 2px 0 0; }
+
+.sp-close { display: none; }
+/* Telefon: statul ales se deschide ca o foaie pe toată înălțimea; anterior și următor le parcurg pe cele 27. */
+@media (max-width: 760px) {
+  .js .panels.is-sheet { position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); padding: 12px; }
+  .js .panels.is-sheet .spanel { min-height: 100%; border-radius: var(--r-sheet); }
+  .sp-nav .sp-close { display: inline-flex; }
+}
+body.has-sheet { overflow: hidden; }
+
+/* Calendar: o listă datată. Dată | linia cu un marcaj | eveniment. */
+.cal-intro { max-width: 68ch; margin: 6px 0 20px; color: var(--muted); }
+.cal { --cal-date: 6.4rem; --cal-col: 18px; --cal-gap: 12px; --cal-mid: 11px; list-style: none; margin: 0; padding: 0; max-width: 780px; }
+.cal > li { --pad: 18px; position: relative; display: grid; padding-top: var(--pad); grid-template-columns: var(--cal-date) calc(var(--cal-col) + var(--lanes, 0) * var(--lane)) minmax(0, 1fr); column-gap: var(--cal-gap); }
+/* Arbore: fiecare procedură a României este o ramură din linia directivei (culoarul 0), câte un culoar pe procedură. */
+.cal { --lane: 18px; }
+.cal-key { max-width: 68ch; margin: -12px 0 20px; color: var(--muted); font-size: 0.88rem; }
+.cal .br { position: absolute; width: 0; left: calc(var(--cal-date) + var(--cal-gap) + var(--cal-col) / 2 - 1px + var(--x) * var(--lane)); border-left: 2px solid var(--strong-rule); }
+.cal .br-through { top: 0; bottom: 0; }
+.cal .cal-deadline .br-top { top: -8px; height: calc(var(--pad) + var(--cal-mid) + 8px); }  /* peste marginea de 6px și linia de 2px de deasupra termenului principal */
+.cal .br-top { top: 0; height: calc(var(--pad) + var(--cal-mid)); }
+.cal .br-bottom { top: calc(var(--pad) + var(--cal-mid)); bottom: 0; }
+.cal .br-fork { top: calc(var(--pad) + var(--cal-mid) - 1px); height: 0; width: calc(var(--x) * var(--lane)); left: calc(var(--cal-date) + var(--cal-gap) + var(--cal-col) / 2); border: 0; border-top: 2px solid var(--strong-rule); }
+.cal > li:first-child { --pad: 0px; }
+.cal > li::before, .cal > li::after { content: ""; position: absolute; width: 0; left: calc(var(--cal-date) + var(--cal-gap) + var(--cal-col) / 2 - 1px); border-left: 2px solid var(--rule); }
+.cal > li::before { top: 0; height: calc(var(--pad) + var(--cal-mid)); }
+.cal > li::after { top: calc(var(--pad) + var(--cal-mid)); bottom: 0; }
+.cal > li:first-child::before, .cal > li:last-child::after { display: none; }
+.cal-today::after, .cal-today ~ li::before, .cal-today ~ li::after { border-left-style: dashed; border-left-color: var(--strong-rule); }
+.cal-date { grid-column: 1; text-align: right; color: var(--muted); font-size: 0.88rem; line-height: calc(var(--cal-mid) * 2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-mark { --size: 11px; grid-column: 2; justify-self: start; margin-left: calc(var(--cal-col) / 2 - var(--size) / 2 + var(--x, 0) * var(--lane)); position: relative; z-index: 1; width: var(--size); height: var(--size); margin-top: calc(var(--cal-mid) - var(--size) / 2); border-radius: 50%; background: var(--cal-bg, var(--paper)); border: 2px solid var(--ink); }
+.cal-ce .cal-mark { background: var(--st); }
+.cal-body { grid-column: 3; min-width: 0; }
+.cal-meta { display: block; margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.cal-meta a { color: var(--muted); }
+.cal-deadline { --pad: 14px; border-top: 2px solid var(--ink); margin-top: 6px; }
+.cal > .cal-deadline:first-child { margin-top: 0; }
+.cal-deadline .cal-mark { --size: 15px; background: var(--ink); }
+.cal-deadline .cal-title { font-weight: 700; font-size: 1.05rem; }
+.cal-deadline .cal-date { color: var(--ink); font-weight: 650; }
+.cal-deadline.is-future { border-top-style: dashed; }
+.cal-deadline.is-future .cal-mark { background: var(--cal-bg, var(--paper)); }
+.cal-who { color: var(--accent); font-weight: 700; margin-right: 0.2em; }
+.cal-rest { margin: 0; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cal-act-name { font-weight: 600; }
+.cal-ro-act .cal-mark { background: var(--accent); border-color: var(--accent); }
+.cal-ro-old .cal-mark { border-color: var(--accent); }
+.cal-ce .cal-mark { --size: 13px; border-radius: 2px; border: 1px solid var(--strong-rule); }
+.cal-ce .cal-mark.st-not_due { border-style: dashed; }
+.cal-ce .cal-title .pill { vertical-align: 1px; white-space: normal; }
+.cal-court .cal-mark { background: var(--st-referred); border-color: var(--st-referred); }
+.cal-today .cal-mark { --size: 9px; border-color: var(--muted); }
+.cal-today .cal-title, .cal-today .cal-date { color: var(--muted); }
+.is-future .cal-date, .is-future .cal-title { color: var(--muted); }
+.is-future .cal-mark { border-style: dashed; border-color: var(--strong-rule); }
+.cal-gap { --pad: 6px; color: var(--muted); font-size: 0.8rem; }
+.cal-gap > span { grid-column: 3; padding-bottom: 2px; }
+.cal-gap::before, .cal-gap::after { border-left-style: dotted !important; border-left-color: var(--strong-rule) !important; }
+.cal-gap::before { height: var(--pad) !important; }
+.cal-acts { list-style: none; margin: 8px 0 0; padding: 0; }
+.cal-acts li { margin: 0 0 8px; font-size: 0.94rem; line-height: 1.45; overflow-wrap: anywhere; }
+.cal-act-date { color: var(--muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; margin-right: 0.3em; }
+details.cal-more { margin: 4px 0 0; }
+details.cal-more > summary { font-size: 0.88rem; }
+.cal-quote blockquote, .sheet blockquote { margin: 6px 0 2px; padding: 2px 0 2px 12px; border-left: 1px solid var(--strong-rule); max-width: 68ch; font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Definițiile stadiilor */
+.glossary { display: grid; gap: 12px; margin: 4px 0 0; }
+.glossary > div { scroll-margin-top: 16px; padding: 6px 8px; margin: 0 -8px; border-radius: var(--r); }
+.glossary > div:target { background: var(--soft); }
+.glossary dd { margin: 4px 0 0; max-width: 70ch; }
+
+/* Tabelul statelor, de citat */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r-sheet); background: var(--paper); margin-top: 8px; }
+table.states { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.states th, .states td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.states thead th { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.states tbody th { font-weight: 600; white-space: nowrap; }
+.states .num { text-align: right; white-space: nowrap; }
+.states td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.states td:nth-child(2) { min-width: 11em; }  /* eticheta stadiului se rupe pe câteva rânduri, nu câte un cuvânt pe rând */
+.states td:nth-child(4) { font-variant-numeric: tabular-nums; min-width: 12em; }  /* numărul cauzei nu se rupe niciodată; tipul procedurii se rupe */
+.states .pill { white-space: normal; }  /* numele lungi de stadiu se rup în loc să lățească tabelul */
+@media (max-width: 1080px) { .states th, .states td { padding: 8px 7px; } .states thead .num { white-space: normal; } }  /* loc pentru cele șase coloane pe tablete */
+.states tr.is-ro { background: var(--soft); }
+.states tr.is-ro th { color: var(--accent); }
+.th-sub { font-weight: 400; }
+.src-cell { min-width: 6em; }  /* [1] [2] ... trec pe rândul următor: un stat cu multe proceduri are multe surse */
+.src-cell a { text-decoration: none; font-size: 0.84rem; white-space: nowrap; }
+.sources { font-size: 0.88rem; padding-left: 24px; }
+.sources li { margin: 4px 0; overflow-wrap: anywhere; }
+.method { padding-left: 20px; margin: 0; }
+.method li { margin: 8px 0; }
+
+/* ---- Pagina Metodologie: textul la lățimea de citire, cele șapte stadii și sursele ca liste cu linii ---- */
+main.doc > section { margin-top: 48px; }
+main.doc > section > p:not(.lead, .stamp, .src-line) { max-width: 70ch; margin: 10px 0 0; }
+main.doc .method { max-width: 70ch; margin-top: 10px; }
+main.doc h3 { margin: 24px 0 0; }
+.toc { padding-left: 24px; margin: 20px 0 0; max-width: 70ch; columns: 2 16rem; column-gap: 40px; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.toc li { margin: 0 0 6px; break-inside: avoid; }
+.stage-defs { margin: 14px 0 0; max-width: 78ch; border-top: 1px solid var(--rule); }
+.stage-defs > div { display: grid; grid-template-columns: 15rem 1fr; gap: 6px 20px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.stage-defs dt { font-weight: 600; }
+.stage-defs dt .pill { white-space: normal; }
+.stage-defs dd { margin: 0; font-size: 0.95rem; }
+@media (max-width: 600px) {
+  .stage-defs > div { grid-template-columns: 1fr; }
+}
+
+/* ---- Pagina Pentru presă: câte o propoziție de citat pe rând, sursa ei dedesubt și un buton care le copiază pe amândouă ---- */
+.facts { list-style: none; margin: 10px 0 0; padding: 0; max-width: 84ch; border-top: 1px solid var(--rule); }
+.facts > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.facts .fact { margin: 0; max-width: 70ch; font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
+.facts .src-line { grid-column: 1; margin: 0; max-width: 70ch; }
+.facts .btn { grid-column: 2; grid-row: 1 / span 2; }
+main.doc .facts + h3 { margin-top: 32px; }
+/* Aceleași propoziții ca un singur bloc de lipit: o foaie albă, ca o fișă de pe pagina Sancțiuni. */
+.brief { max-width: 84ch; }
+.brief-head { margin: 0; font-weight: 650; }
+.brief ul { margin: 8px 0 0; padding-left: 20px; max-width: 70ch; }
+.brief li { margin: 6px 0; }
+.brief .btn { margin-top: 14px; }
+@media (max-width: 600px) {
+  .facts > li { grid-template-columns: minmax(0, 1fr); }
+  .facts .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 4px; }
+}
+
+/* ---- Pagina Registru ---- */
+.peers { display: block; margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+
+/* ---- Pagina Sancțiuni ---- */
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-sheet); padding: 22px 24px; margin-top: 16px; }
+.fig { font-size: 2.2rem; font-weight: 720; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin: 0; }
+.sheet-title { font-size: 1.1rem; margin: 18px 0 0; }
+.sheet-title a { color: var(--ink); text-decoration: none; }
+.sheet-title a:hover { color: var(--accent); text-decoration: underline; }
+.cal-road { --cal-date: 7rem; margin-top: 18px; }
+.cal-road > li { --pad: 14px; }
+.cal-term .cal-mark, .cal-judgment .cal-mark { --size: 15px; }
+.cal-term .cal-mark { background: var(--paper); }
+.cal-judgment .cal-mark { background: var(--ink); }
+.cal-judgment.is-heavy { border-top: 2px solid var(--ink); margin-top: 6px; }
+.cal-judgment.is-heavy .cal-date { color: var(--ink); font-weight: 650; }
+.cal-judgment.is-heavy .cal-title { font-weight: 700; font-size: 1.05rem; }
+.cal-pay { color: var(--muted); }
+.cal-pay .cal-mark { border-style: dashed; border-color: var(--strong-rule); background: var(--paper); }
+.cal-pay .cal-title { font-weight: 600; }
+.sheet { --cal-bg: var(--paper); }
+/* Cele 27 de state numărate pe harta cu pătrate: vișiniu unde statul este în stadiul procedurii de sancționare. */
+.states.tilemap .tile { gap: 2px; }
+.states.tilemap .tile b { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.states.tilemap .tile b.z { font-weight: 500; }
+.states.tilemap .tile abbr { text-decoration: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
+.states.tilemap .tile.st-fines abbr, .states.tilemap .tile.st-fines b { color: var(--st-ink-light); }
+.states.tilemap .tile abbr.is-ro { color: var(--accent); }
+.states.tilemap { margin-top: 16px; }
+.pend { list-style: none; margin: 14px 0 0; padding: 0; max-width: 780px; border-top: 1px solid var(--rule); }
+.pend li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.pend time { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pend a { font-weight: 600; color: var(--ink); text-decoration: none; }
+.pend a:hover { color: var(--accent); text-decoration: underline; }
+.pend .k { display: block; font-size: 0.84rem; color: var(--muted); }
+.keyfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 12px 24px; margin: 14px 0 0; }
+.keyfacts div { border-top: 2px solid var(--ink); padding-top: 6px; }
+.keyfacts dt { color: var(--muted); font-size: 0.82rem; }
+.keyfacts dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Subsol ---- */
+.site-footer p { margin: 4px 0; }
+
+/* ---- Ecrane înguste ---- */
+@media (max-width: 860px) {
+  .atlas { grid-template-columns: 1fr; }
+  .atlas-side { position: static; }
+}
+@media (max-width: 600px) {
+  main > section, main > .section { margin-top: 52px; }
+  .lead { font-size: 1.05rem; }
+  .pend li { grid-template-columns: 1fr; row-gap: 2px; }
+  .spanel { padding: 16px; }
+  .sp-headline { font-size: 1.1rem; }
+  .ladder li { font-size: 0.76rem; }
+  .cal { --cal-date: 5.2rem; --cal-col: 14px; --cal-gap: 9px; --lane: 14px; }
+  .cal-date { font-size: 0.8rem; }
+  .sheet { padding: 16px; }
+  .fig { font-size: 1.7rem; }
+  .cal-road { --cal-date: 5.2rem; }
+  .states th, .states td { padding: 7px 8px; }
+  .v-lab { font-size: 0.74rem; }
+}
+@media (max-width: 420px) {
+  /* Șapte pătrate și șase goluri trebuie să încapă între marginile de 16px și pe cele mai mici telefoane (320px), iar
+     cea mai lungă etichetă de stadiu ("Procedură de sancționare (art. 260 alin. …)") trebuie să se rupă, nu să lățească pagina. */
+  .tilemap { --t: min(40px, calc((100vw - 32px - 6 * var(--g)) / 7)); }
+  .atlas .tilemap { --t: min(41px, calc((100vw - 32px - 6 * var(--g)) / 7)); }
+  .pill { white-space: normal; }
+}
+/* Fără script, o previzualizare de distribuit își păstrează scara scrisă în linie (324px lățime): sub 356px ar fi tăiată, deci
+   rama și imaginea iau amândouă cei 288px ai unui ecran de 320px. Cu scriptul, js.js le scalează exact. */
+@media (max-width: 355px) {
+  html:not(.js) .g-frame { width: 288px; }
+  html:not(.js) .g-frame iframe { transform: scale(calc(var(--s) * 288 / 324)); }
+}
+.keyfacts dd small { display: block; margin-top: 2px; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+.states.tilemap .tile.st-fines abbr.is-ro { color: var(--st-ink-light); }
+.skip:focus { top: 8px; }
+main:focus, h2[tabindex]:focus { outline: none; }
+.nou { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: var(--r); background: var(--ink); color: var(--paper); font-size: 0.78rem; font-weight: 700; }
+.js .panels:not(.is-sheet) .sp-close { display: none; }
+.ladder li { overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 420px) { .ladder li { font-size: 0.78rem; padding-right: 4px; } }
+
+/* ---- Infografice: imaginile de distribuit ca miniaturi vii ---- */
+.g-frame { display: block; position: relative; width: 324px; max-width: 100%; overflow: hidden; border-radius: var(--r-sheet); box-shadow: inset 0 0 0 1px var(--rule); background: var(--paper); }
+.g-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
+.g-frame:hover, .g-frame:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* ---- Pagina directivei: cardul de distribuit și legăturile de distribuire ---- */
+.share .g-frame { margin-top: 16px; }
+.share-card.is-fluid { width: min(100%, 600px); }
+.share-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.share-links .btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* O listă de legături cu câte o explicație (de exemplu, „Unde poți căuta” pe pagina 404). */
+.more { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.more li { padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+.more li > a:first-child { display: block; font-weight: 600; font-size: 1rem; }
+
+body { margin: 0; font: 16px/1.55 var(--sans); background: var(--paper); color: var(--ink); }
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; color: var(--accent); }
 :focus-visible { outline-color: currentColor; }
 .kicker { font-family: var(--mono); font-size: .76rem; font-weight: 650; letter-spacing: .1em; line-height: 1.35; text-transform: uppercase; }
 .shell, .wrap.home { width: min(100% - clamp(32px, 9vw, 140px), 1170px); max-width: none; margin-inline: auto; padding-inline: 0; }
-.skip { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 8px 12px; border: 1px solid var(--ink); border-radius: var(--r); font-weight: 600; background: var(--paper); color: var(--ink); }
 
 /* ---- Antetul ---- */
 .masthead-top { display: flex; justify-content: space-between; align-items: end; gap: 1rem; border-bottom: 1px solid var(--rule); padding: clamp(1.3rem, 3.75vw, 3.4rem) 0 1.28rem; }
@@ -227,7 +695,7 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .home .lead-source { color: var(--accent); font-size: .83rem; font-weight: 680; text-decoration: underline; text-underline-offset: .18em; }
 /* D-011: fișa și dovada au fiecare cel puțin 44 × 44 px, la orice lățime, și trec pe rânduri separate când nu încap. */
 .home .lead-story .lead-main-link, .home .lead-story .lead-source { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
-/* Ca legătura să poată fi flex fără ca săgeata ↗ (style.css) să devină un element separat, la marginea legăturii,
+/* Ca legătura să poată fi flex fără ca săgeata ↗ a legăturilor externe (mai sus) să devină un element separat, la marginea legăturii,
    textul stă într-un singur span, în flux inline, iar săgeata se mută în el, lângă ultimul cuvânt. */
 .home .lead-story .lead-source[target="_blank"]::after { content: none; }
 .home .lead-story .lead-source[target="_blank"] .lead-source-text::after {
@@ -351,7 +819,7 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .eu-list-stages li { overflow-wrap: anywhere; }
 
 /* ---- Subsolul ---- */
-.site-footer { margin-top: 2.5rem; border-top: 1px solid var(--rule); color: var(--muted); }
+.site-footer { padding: 24px 0 48px; font-size: 0.88rem; margin-top: 2.5rem; border-top: 1px solid var(--rule); color: var(--muted); }
 .site-footer a { color: var(--accent); }
 .footer-row { display: flex; justify-content: space-between; align-items: start; gap: .65rem 1.2rem; flex-wrap: wrap; font-size: .8rem; }
 .footer-row strong { color: var(--ink); }
@@ -425,15 +893,15 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 }
 
 /* Paginile interioare iau aceeași lățime ca antetul. */
-.wrap { width: min(100% - clamp(32px, 9vw, 140px), 1170px); max-width: none; padding-inline: 0; }
+.wrap { margin: 0 auto; padding: 0 16px; width: min(100% - clamp(32px, 9vw, 140px), 1170px); max-width: none; padding-inline: 0; }
 @media (max-width: 645px) { .wrap { width: calc(100% - 32px); } }
 
 /* Saltul la „Actualizări” sau la „România în UE” lasă puțin aer deasupra titlului. */
 .updates, .eu-context { scroll-margin-block-start: 1rem; }
 .home .lead-note { margin-top: .5rem; max-width: 55ch; color: var(--muted); font-size: .8rem; }
-/* „Explorează datele” urmează direct după actualizări (style.css dă oricărei secțiuni din main 64 px deasupra). */
+/* „Explorează datele” urmează direct după actualizări (regula generală de mai sus dă oricărei secțiuni din main 64 px deasupra). */
 .wrap.home > .further { margin-top: 0; }
-/* style.css ascunde conturul titlurilor focalizabile; #h-eu este destinația „România în UE” din antet.
+/* Regula generală de mai sus ascunde conturul titlurilor focalizabile; #h-eu este destinația „România în UE” din antet.
    Conturul este pentru saltul cu tastatura în aceeași pagină; după un clic îl ascunde regula [data-clic] de la sfârșitul fișierului. */
 .eu-compare h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
@@ -613,10 +1081,10 @@ details[open] > .case-summary::before { content: "▾"; }
 .back-link { display: inline-flex; align-items: center; min-height: 37px; margin-top: 1.1rem; color: var(--accent); font-size: .85rem; font-weight: 690; }
 .back-link::before { content: "←"; margin-right: .35rem; }
 main > .dhead { margin-top: .9rem; }
-.dhead .num-line { color: var(--accent); font: 710 .79rem/1.4 var(--mono); letter-spacing: .01em; margin-bottom: .55rem; }
+.dhead .num-line { margin: 0 0 6px; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--accent); font: 710 .79rem/1.4 var(--mono); letter-spacing: .01em; margin-bottom: .55rem; }
 .dhead .num-line .code { color: var(--muted); font-weight: 600; }
 .dhead h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.028em; max-width: 30ch; }
-.dhead h1.is-long { max-width: 44ch; }
+.dhead h1.is-long { font-size: clamp(1.4rem, 2.6vw, 1.9rem); max-width: 44ch; }
 .file-text-link { margin: .35rem 0 0; }
 .file-text-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .88rem; font-weight: 690; }
 .ro-status { color: var(--brick-ink); background: var(--brick); padding: clamp(1rem, 2.6vw, 1.5rem); min-width: 0; }
@@ -680,36 +1148,6 @@ main section[aria-labelledby] > h2 { font-family: var(--serif); font-weight: 700
 .states-drawer .stage, .states-block .stage, .spanel .stage, .cal .stage, .glossary .stage { text-decoration: none; }
 a.stage:hover { text-decoration: underline; }
 
-/* Stadiile: tonuri ale hârtiei pentru „fără procedură”, ale cărămizii pentru procedurile deschise, tot mai închise pe
-   măsură ce procedura înaintează; textul și forma spun și ele stadiul. Pe toate paginile site-ului (planșele de
-   distribuit au paleta lor, în infografic.css). Specificitatea întrece tokenurile vechi din style.css, în ambele teme. */
-:root:root:root {
-  --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
-  --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
-  --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;
-}
-:root:root:root[data-theme="dark"] {
-  --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
-  --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
-  --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
-}
-@media (prefers-color-scheme: dark) {
-  :root:root:root:not([data-theme="light"]) {
-    --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
-    --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
-    --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
-  }
-}
-:root:root:root:has(#tema-dark:checked) {
-  --st-not_due: var(--paper); --st-due_no_action: #3f312a; --st-case_closed: #4b4139;
-  --st-formal_notice: #6a3b2f; --st-reasoned_opinion: #a24c38; --st-referred: #dc735a; --st-fines: #f6b6a3;
-  --st-ink: #f8eadc; --st-ink-warm: #f8eadc; --st-ink-light: #211a17;
-}
-:root:root:root:has(#tema-light:checked) {  /* „Luminos” ales fără script, pe un sistem întunecat */
-  --st-not_due: var(--paper); --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf;
-  --st-formal_notice: #ecc9b5; --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
-  --st-ink: #251c17; --st-ink-warm: #251c17; --st-ink-light: #fff3e2;
-}
 .atlas .tile { border-radius: 0; }
 .spanel { border-radius: 0; background: var(--paper); }
 .spanel.is-ro { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
@@ -755,7 +1193,7 @@ a.stage:hover { text-decoration: underline; }
   .atlas .tilemap { --t: 44px; }
 }
 /* România rămâne marcată și când e statul ales; un stat din afara stadiului ales în legendă rămâne lizibil. */
-.tile.is-ro[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--ground), 0 0 0 4px var(--ro), 0 0 0 6px var(--ink); }
+.tile.is-ro[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--paper), 0 0 0 4px var(--accent), 0 0 0 6px var(--ink); }
 .atlas .tile.dim { opacity: 1; background: var(--paper); color: var(--muted); }
 .atlas .tile.dim:not(.is-ro):not([aria-current="true"]) { box-shadow: inset 0 0 0 1px var(--rule); }
 /* Eticheta din propoziția României curge ca text: se poate rupe pe rânduri, iar virgula rămâne lângă ultimul cuvânt. */
@@ -806,7 +1244,7 @@ main.doc > .page-intro { margin-top: 36px; }
 }
 .press-package-list ol { margin: .4rem 0 0; padding-left: 1.4rem; }
 .press-package-list li { margin: .35rem 0; max-width: 80ch; }
-.fact-note { max-width: 70ch; margin: .45rem 0 0; color: var(--ink-2); font-size: .92rem; line-height: 1.5; }
+.fact-note { max-width: 70ch; margin: .45rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .fact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .88rem; }
 .fact-actions a { color: var(--accent); font-weight: 690; }
 .press .facts .src-line { margin-top: .5rem; max-width: 70ch; }
@@ -918,7 +1356,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .sanc .ruling-road summary { list-style-position: inside; min-height: 44px; padding: .62rem 0; color: var(--accent); cursor: pointer; font-weight: 680; }
 .sanc .ruling-road .cal { margin-top: .2rem; }
 .sanc .ruling-road :is(.cal-title, .cal-meta) { overflow-wrap: anywhere; }
-.sanc .cal-action .cal-mark { background: var(--st-referred); border: 1px solid var(--edge); border-radius: 2px; }
+.sanc .cal-action .cal-mark { background: var(--st-referred); border: 1px solid var(--strong-rule); border-radius: 2px; }
 .sanc .cal-fact .cal-mark { --size: 9px; border-color: var(--muted); }
 .sanc .cal-judgment.is-heavy { border-top-color: var(--ink); }
 .sanc .cite-entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; margin-top: .6rem; }
@@ -986,7 +1424,7 @@ main.doc > .page-intro { margin-top: 36px; }
 
 /* Text mărit (recenzia etapei 4b), pe toate paginile: titlul unui rând de cronologie are interlinia cel puțin pe
    măsura literei (la 100% rămâne rândul de 22 px, aliniat cu marcajul); rândurile hărții cresc odată cu textul. */
-.cal-title { line-height: max(calc(var(--cal-mid) * 2), 1.3em); }
+.cal-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; line-height: max(calc(var(--cal-mid) * 2), 1.3em); }
 .tilemap { grid-auto-rows: minmax(var(--t), auto); }
 @media (max-width: 640px), (pointer: coarse) {
   .sanc-footer a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -718,12 +718,12 @@
     "shadows": [
       {
         "name": "tile-edge",
-        "value": "inset 0 0 0 1px var(--edge)",
+        "value": "inset 0 0 0 1px var(--strong-rule)",
         "purpose": "Conturul de bază, continuu, al pătratelor hărții; la „termen neîmplinit” e un chenar întrerupt de 1px. O margine, nu o ridicare."
       },
       {
         "name": "ro-ring",
-        "value": "inset 0 0 0 1px var(--edge), 0 0 0 2px var(--ground), 0 0 0 4px var(--ro)",
+        "value": "inset 0 0 0 1px var(--strong-rule), 0 0 0 2px var(--paper), 0 0 0 4px var(--accent)",
         "purpose": "Pătratul României: un spațiu în culoarea hârtiei, apoi inelul de accent."
       },
       {
@@ -733,7 +733,7 @@
       },
       {
         "name": "tile-selected",
-        "value": "inset 0 0 0 2px var(--ink), 0 0 0 2px var(--ground), 0 0 0 4px var(--ink)",
+        "value": "inset 0 0 0 2px var(--ink), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink)",
         "purpose": "Statul ales: conturul interior de 2px și inelul de cerneală."
       },
       {
@@ -743,7 +743,7 @@
       },
       {
         "name": "tile-selected-ro",
-        "value": "inset 0 0 0 2px var(--ink), 0 0 0 2px var(--ground), 0 0 0 4px var(--ro), 0 0 0 6px var(--ink)",
+        "value": "inset 0 0 0 2px var(--ink), 0 0 0 2px var(--paper), 0 0 0 4px var(--accent), 0 0 0 6px var(--ink)",
         "purpose": "România aleasă: conturul selecției și inelul de accent împreună."
       },
       {
@@ -847,7 +847,6 @@
       "persistence": "Cu script și stocare disponibilă, Luminos și Întunecat se păstrează în browser. Fără stocare, alegerea ține cât pagina curentă. Fără script, alegerea pe pagina curentă cere suport pentru `:has()`."
     },
     "knownIssues": [
-      "static/style.css (sistemul anterior) se încarcă încă înaintea lui static/buletin.css, care mapează numele vechi ale tokenurilor pe cele noi.",
       "Tema întunecată e scrisă de trei ori.",
       "Mărimile textului sunt valori literale, nu tokenuri.",
       "Unele legături secundare au un minim de 36–37 px la bază și trec la 44 px la un prag de lățime, la `pointer: coarse` sau în ambele cazuri, după componentă."

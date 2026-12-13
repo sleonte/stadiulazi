@@ -52,14 +52,14 @@ def test_the_inline_theme_script_is_the_one_whose_hash_csp_allows():
     digest = "sha256-" + base64.b64encode(hashlib.sha256(inline[0].encode()).digest()).decode()
     assert f"script-src 'self' '{digest}';" in build.security_headers()["Content-Security-Policy"]
     # Ordinea din <head>: cele două meta theme-color, imediat scriptul inline care le schimbă, apoi icoanele și manifestul,
-    # apoi foile de stiluri și scripturile cu defer.
+    # apoi foaia de stil și scripturile cu defer.
     head = html.split("</head>", 1)[0]
     order = ["<" + re.match(r"<(\w+)", t)[1].lower() + (re.search(r'(rel|name)="([^"]+)"', t) or ["", "", ""])[2]
              for t in re.findall(r"<(?:meta|link|script)\b[^>]*>", head, re.I | re.ASCII)]
-    assert order[order.index("<metatheme-color"):][:9] == [
+    assert order[order.index("<metatheme-color"):][:8] == [
         "<metatheme-color", "<metatheme-color", "<script", "<linkicon", "<linkicon", "<linkapple-touch-icon",
-        "<linkmanifest", "<linkstylesheet", "<linkstylesheet"]
-    assert order.count("<linkstylesheet") == 2 and order.index("<script") == order.index("<metatheme-color") + 2
+        "<linkmanifest", "<linkstylesheet"]
+    assert order.count("<linkstylesheet") == 1 and order.index("<script") == order.index("<metatheme-color") + 2
 
 
 def test_no_external_script_blocks_rendering_on_any_template():
