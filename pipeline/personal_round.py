@@ -17,9 +17,7 @@ Cu `--write`, decizia scriitorului (e cazul sau nu) merge și la recenzenți, pe
 
 import argparse
 import json
-import os
 import re
-import tempfile
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
@@ -27,6 +25,7 @@ from pathlib import Path
 import httpx
 
 from pipeline import cetateni_round, content, lsu, personal, summarize
+from pipeline.models import sentences_ok
 from pipeline.summarize import Act, Agent, Source, SourceError
 
 NOT_APPLICABLE = "nu_e_cazul"
@@ -145,7 +144,7 @@ def write(done: list[Outcome], today: date, reviewers: list[Agent], path: Path =
     refused = []
     good = []
     for o in done:
-        if o.reason is None and not personal.well_formed(o.result.text):
+        if o.reason is None and not sentences_ok(o.result.text):
             refused.append(f"{o.act.celex}: forma textului")
             continue
         try:
@@ -156,18 +155,7 @@ def write(done: list[Outcome], today: date, reviewers: list[Agent], path: Path =
         good.append(o)
     if not good:
         return refused
-    fd, name = tempfile.mkstemp(prefix=".personal-", suffix=".yaml", dir=path.parent)
-    tmp = Path(name)
-    try:
-        with os.fdopen(fd, "w") as f:
-            f.write(path.read_text() if path.exists() else "")
-        summarize.remove(tmp, {o.act.celex for o in good})
-        summarize.insert(tmp, [entry(o, today, reviewers) for o in good])
-        personal.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
-        tmp.chmod(0o644)
-        os.replace(tmp, path)
-    finally:
-        tmp.unlink(missing_ok=True)
+    summarize.replace_entries(path, [entry(o, today, reviewers) for o in good], personal.load)
     return refused
 
 

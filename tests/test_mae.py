@@ -274,11 +274,10 @@ def test_review_sheet_escapes_pdf_text_and_ties_ticks_to_the_content():
 
 
 def test_register_lookup_keeps_every_directive_a_case_is_under(tmp_path):
-    from pipeline import mae_sheet
     for celex in ("32012L0019", "31994L0062"):
         (tmp_path / f"{celex}.json").write_text(json.dumps({"statuses": [{"cases": [
             {"number": "INFR(2024)2136", "country": "RO", "decisions": []}]}]}))
-    assert mae_sheet.ro_cases(tmp_path)["INFR(2024)2136"][0] == ["31994L0062", "32012L0019"]
+    assert mae.ro_cases(tmp_path)["INFR(2024)2136"][0] == ["31994L0062", "32012L0019"]
 
 
 # Verificarea automată (A, B, C): `auto_checked` cu dovezile din `auto_checks`.

@@ -14,19 +14,17 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date, datetime
 from pathlib import Path
 
 import yaml
 
-from .models import sentences_ok
+from .models import checked_date, sentences_ok
 
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 FILE = CONTENT / "personal.yaml"
 
 FINGERPRINT = re.compile(r"[0-9a-f]{16}")
 CELEX = re.compile(r"[0-9A-Z()]+")
-ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def summary_key(summary: dict) -> str:
@@ -34,21 +32,6 @@ def summary_key(summary: dict) -> str:
     blob = json.dumps([" ".join(summary["text"].split()), [[s["label"], str(s["url"])] for s in summary["sources"]]],
                       ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
-
-
-def well_formed(text: str) -> bool:
-    """Forma cerută și la randare, nu doar la scriere: un text editat de mână peste limite nu apare."""
-    return sentences_ok(text)
-
-
-def _date(value, where: str) -> date:
-    if isinstance(value, datetime) or not isinstance(value, date | str) or (
-            isinstance(value, str) and not ISO_DATE.fullmatch(value)):
-        raise ValueError(f"{where}: checked nu este o dată: {value!r}")
-    try:
-        return value if isinstance(value, date) else date.fromisoformat(value)
-    except ValueError:
-        raise ValueError(f"{where}: checked nu este o dată: {value!r}") from None
 
 
 def load(path: Path = FILE) -> dict[str, dict]:
@@ -87,7 +70,7 @@ def load_entries(entries, name: str) -> dict[str, dict]:
             raise ValueError(f"{where}: apare de două ori")
         if not isinstance(e["summary"], str) or not FINGERPRINT.fullmatch(e["summary"]):
             raise ValueError(f"{where}: summary are 16 caractere hexazecimale, între ghilimele")
-        e["checked"] = _date(e["checked"], where)
+        e["checked"] = checked_date(e["checked"], where)
         if applies:
             if not isinstance(e["text"], str):
                 raise ValueError(f"{where}: text nu este un text")
@@ -111,6 +94,7 @@ def current(celex: str, summary: dict | None, entries: dict[str, dict]) -> dict 
     e = entries.get(celex)
     if not e or e.get("applies", True) is False or summary is None:
         return None
-    if not well_formed(e["text"]) or e["summary"] != summary_key(summary):
+    # Forma cerută și la randare, nu doar la scriere: un text editat de mână peste limite nu apare.
+    if not sentences_ok(e["text"]) or e["summary"] != summary_key(summary):
         return None
     return {"text": e["text"], "checked": e["checked"], "sources": e["sources"], "reviewers": len(e["reviewers"])}

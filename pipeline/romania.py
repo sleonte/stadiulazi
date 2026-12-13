@@ -11,12 +11,11 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date, datetime
 from pathlib import Path
 
 import yaml
 
-from .models import sentences_ok
+from .models import checked_date, sentences_ok
 
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 FILE = CONTENT / "romania.yaml"
@@ -116,7 +115,6 @@ def fingerprint(kind: str, d: dict) -> str:
 
 FINGERPRINT = re.compile(r"[0-9a-f]{16}")
 CELEX = re.compile(r"[0-9A-Z()]+")
-ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def load(path: Path = FILE) -> dict[str, dict]:
@@ -149,27 +147,17 @@ def load(path: Path = FILE) -> dict[str, dict]:
         names = {unicodedata.normalize("NFC", r.strip()).casefold() for r in e["reviewers"]}
         if len(names) < 2 or len(names) != len(e["reviewers"]):
             raise ValueError(f"{where}: un paragraf intră numai cu acordul a cel puțin doi recenzenți diferiți")
-        if isinstance(e["checked"], datetime) or not isinstance(e["checked"], date | str) or (
-                isinstance(e["checked"], str) and not ISO_DATE.fullmatch(e["checked"])):
-            raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}")
-        try:
-            e["checked"] = e["checked"] if isinstance(e["checked"], date) else date.fromisoformat(e["checked"])
-        except ValueError:
-            raise ValueError(f"{where}: checked nu este o dată: {e['checked']!r}") from None
+        e["checked"] = checked_date(e["checked"], where)
         out[e["celex"]] = e
     return out
-
-
-def well_formed(text: str) -> bool:
-    """Forma cerută și la randare, nu doar la scriere: un paragraf editat de mână peste limite nu apare."""
-    return sentences_ok(text)
 
 
 def current(celex: str, kind: str, d: dict, paragraphs: dict[str, dict]) -> dict | None:
     """Paragraful actului, dacă există, are forma cerută, actul are rezumat pe pagină și paragraful a fost scris
     din datele de acum; altfel None (pagina nu îl arată)."""
     e = paragraphs.get(celex)
-    if not e or not well_formed(e["text"]) or summary_of(kind, d) is None:
+    # Forma cerută și la randare, nu doar la scriere: un paragraf editat de mână peste limite nu apare.
+    if not e or not sentences_ok(e["text"]) or summary_of(kind, d) is None:
         return None
     if e["fingerprint"] != fingerprint(kind, d):
         return None

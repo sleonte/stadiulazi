@@ -19,12 +19,9 @@ from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring as safe_fromstring
 
 from . import cellar
+from .ro import date_ro
 
 TEXT_URL = "https://publications.europa.eu/resource/celex/{celex}"
-MONTHS_RO = [
-    "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
-    "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie",
-]
 # O frază se termină la . ; sau : înaintea unei majuscule sau a unui număr de alineat precum "(2)".
 SENTENCE_END = re.compile(r"(?<=[.;:])\s+(?=[A-ZĂÂÎȘȚŞŢ(])")
 
@@ -37,14 +34,17 @@ UNAVAILABLE = "unavailable.json"  # {celex: data la care Cellar nu a avut ultima
 RETRY_UNAVAILABLE_DAYS = 30
 
 
-def unavailable(folder: Path) -> dict[str, date]:
-    f = folder / UNAVAILABLE
+def _dates(f: Path) -> dict[str, date]:
+    """{celex: dată} dintr-un fișier al arhivei de texte (UNAVAILABLE sau TOO_LARGE); {} dacă nu există."""
     return {c: date.fromisoformat(d) for c, d in json.loads(f.read_text()).items()} if f.exists() else {}
+
+
+def unavailable(folder: Path) -> dict[str, date]:
+    return _dates(folder / UNAVAILABLE)
 
 
 def too_large(folder: Path) -> dict[str, date]:
-    f = folder / TOO_LARGE
-    return {c: date.fromisoformat(d) for c, d in json.loads(f.read_text()).items()} if f.exists() else {}
+    return _dates(folder / TOO_LARGE)
 
 
 def due(folder: Path, celexes: list[str], today: date) -> list[str]:
@@ -191,10 +191,6 @@ def _by_id(root: ET.Element, wanted: str) -> ET.Element | None:
     return next((el for el in root.iter() if el.get("id") == wanted), None)
 
 
-def date_ro(d: date) -> str:
-    return f"{d.day} {MONTHS_RO[d.month - 1]} {d.year}"
-
-
 PARAGRAPH_ID = re.compile(r"^(\d{3})\.(\d{3})$")
 
 
@@ -261,15 +257,18 @@ def quote(root: ET.Element | None, article: str | None, d: date, follow: bool = 
     return found[0] if len(found) == 1 else None
 
 
+def _simple_ref(article: str | None) -> tuple[str, str | None] | None:
+    """Trimiterea "19" sau "19.1" desfăcută în (articol, alineat); orice altă formă dă None."""
+    m = re.fullmatch(r"(\d+)(?:\.(\d+))?", article.strip()) if article else None
+    return m.groups() if m else None
+
+
 def paragraph(root: ET.Element | None, article: str | None) -> str | None:
     """Textul alineatului ("19.1") sau al articolului ("19") citat, întreg, cuvânt cu cuvânt; None când nu
     se găsește așa cum e citat (niciodată întregul articol în locul unui alineat care lipsește)."""
-    if root is None or not article:
+    if root is None or not (ref := _simple_ref(article)):
         return None
-    m = re.fullmatch(r"(\d+)(?:\.(\d+))?", article.strip())
-    if not m:
-        return None
-    art, par = m.groups()
+    art, par = ref
     scope = _by_id(root, f"{int(art):03d}.{int(par):03d}") if par else _by_id(root, f"art_{art}")
     return " ".join(_text(scope).split()) if scope is not None else None
 
@@ -289,12 +288,9 @@ def quote_flat(root: ET.Element | None, article: str | None, d: date) -> tuple[s
     alineat începe la rândul care se deschide cu "(1)", "(2)" și ține până la următorul rând de acest fel.
     Se citesc numai trimiterile "14" și "14.1"; data trebuie scrisă explicit acolo, într-un singur loc.
     Niciodată o presupunere."""
-    if root is None or not article:
+    if root is None or not (ref := _simple_ref(article)):
         return None
-    m = re.fullmatch(r"(\d+)(?:\.(\d+))?", article.strip())
-    if not m:
-        return None
-    art, par = m.groups()
+    art, par = ref
     heads = [el for el in root.iter() if el.get("class") in TITLE_CLASSES and "".join(el.itertext()).split() == ["Articolul", art]]
     if len(heads) != 1:
         return None

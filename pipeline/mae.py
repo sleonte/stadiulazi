@@ -40,6 +40,7 @@ import yaml
 from pydantic import BaseModel, Field, ValidationError
 
 from .models import MaeClaim, Source, Stage
+from .ro import MONTHS_RO
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "mae"
@@ -47,9 +48,6 @@ CONTENT = ROOT / "content" / "mae"
 PAGE = "https://www.mae.ro/node/68149"
 
 CLAIMS = ("Transpunere totală", "Transpunere parțială", "Netranspunere")
-MONTHS_RO = {m: i for i, m in enumerate(
-    ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie",
-     "octombrie", "noiembrie", "decembrie"], start=1)}
 TITLE = re.compile(r"Anexa nr\.\s*2 la Raportul privind reprezentarea\s*[–-]\s*(\d{1,2})\s+([a-zăâîșțş]+)\s+(\d{4})")
 DECLARED = re.compile(r"(\d+)\s+(?:de\s+)?acțiuni în constatarea neîndeplinirii obligațiilor")
 CASE = re.compile(r"Cauza\s+(\d{4})/(\d{4})\b")
@@ -272,7 +270,7 @@ def parse_title(text: str) -> tuple[date, str, int]:
     title, declared = TITLE.search(text), DECLARED.search(text)
     if not title or not declared or title.group(2) not in MONTHS_RO:
         raise ValueError("nu este Anexa 2 a MAE: nu s-a găsit titlul, luna sau numărul declarat")
-    day = date(int(title.group(3)), MONTHS_RO[title.group(2)], int(title.group(1)))
+    day = date(int(title.group(3)), MONTHS_RO.index(title.group(2)) + 1, int(title.group(1)))
     return day, title.group(0), int(declared.group(1))
 
 
@@ -394,10 +392,10 @@ def report_lines(index: dict[str, tuple[MaeEdition, MaeRow]], seen: set[str], mi
     return lines
 
 
-def _join_report(edition: MaeEdition, processed: Path = ROOT / "data" / "processed") -> list[str]:
-    """Verificarea (A): fiecare rând comparat cu datele prelucrate din registrul Comisiei (`processed`): procedura
-    este a României, directiva din rând este una dintre cele la care registrul sau site-ul o încadrează, iar
-    stadiul dat de MAE este stadiul din registru la data ediției. Nicio linie: trecută."""
+def ro_cases(processed: Path) -> dict[str, tuple[list[str], dict]]:
+    """Procedurile României din datele prelucrate, după numărul cauzei: (fiecare CELEX la care este
+    încadrată, procedura). Registrul încadrează unele proceduri la mai multe directive; un rând se
+    potrivește când directiva lui este oricare dintre ele."""
     cases: dict[str, tuple[list[str], dict]] = {}
     for path in sorted(processed.glob("3*.json")):
         for status in json.loads(path.read_text())["statuses"]:
@@ -405,6 +403,14 @@ def _join_report(edition: MaeEdition, processed: Path = ROOT / "data" / "process
                 if c["country"] == "RO":
                     under = cases.setdefault(c["number"], ([], c))[0]
                     under += [x for x in (path.stem, c.get("filed_under")) if x and x not in under]
+    return cases
+
+
+def _join_report(edition: MaeEdition, processed: Path = ROOT / "data" / "processed") -> list[str]:
+    """Verificarea (A): fiecare rând comparat cu datele prelucrate din registrul Comisiei (`processed`): procedura
+    este a României, directiva din rând este una dintre cele la care registrul sau site-ul o încadrează, iar
+    stadiul dat de MAE este stadiul din registru la data ediției. Nicio linie: trecută."""
+    cases = ro_cases(processed)
     lines = []
     for row in edition.rows:
         if row.case not in cases:
