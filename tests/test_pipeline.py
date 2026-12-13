@@ -5466,3 +5466,29 @@ def test_every_page_has_the_same_main_menu(raw, statuses, tmp_path, monkeypatch)
     env = build._env()
     env.globals["state_page"] = True
     assert [label for _, _, label in menu(build.render_home(env, [report], {}))] == labels[:2] + ["Proceduri"] + labels[2:]
+
+
+def test_decision_keys_join_an_untyped_copy_only_to_a_single_type():
+    """build.decision_keys: o copie fără tipul englezesc ia cheia copiei tipizate din aceeași zi cu aceeași formulare,
+    numai dacă formularea duce la un singur tip; altfel (alt tip în aceeași zi, altă formulare sau altă zi) cheia ei
+    rămâne formularea românească. Ordinea cheilor e ordinea deciziilor."""
+    day, other = date(2026, 10, 1), date(2026, 10, 2)
+
+    def dec(when, label, type_en=""):
+        return Decision(date=when, stage=Stage.formal_notice, label_ro=label, type_en=type_en)
+
+    decisions = [
+        dec(day, "Scrisoare de punere în întârziere", "Letter of formal notice"),
+        dec(day, "Scrisoare de punere în întârziere"),  # aceeași decizie, copie veche
+        dec(day, "Alt text"),  # altă formulare: decizie separată
+        dec(other, "Scrisoare de punere în întârziere"),  # altă zi: decizie separată
+        dec(day, "Comun", "Type A"), dec(day, "Comun", "Type B"), dec(day, "Comun"),  # formulare cu două tipuri
+        dec(other, "Aviz"), dec(other, "Aviz", "Reasoned opinion"),  # copia fără tip înaintea celei tipizate
+        dec(other, "Aviz", "Reasoned opinion"),  # două copii tipizate de același tip: tot un singur tip
+    ]
+    assert build.decision_keys(decisions) == [
+        (day, "Letter of formal notice"), (day, "Letter of formal notice"), (day, "Alt text"),
+        (other, "Scrisoare de punere în întârziere"), (day, "Type A"), (day, "Type B"), (day, "Comun"),
+        (other, "Reasoned opinion"), (other, "Reasoned opinion"), (other, "Reasoned opinion"),
+    ]
+    assert build.decision_keys([]) == []
