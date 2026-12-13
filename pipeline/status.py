@@ -88,17 +88,7 @@ def country_status(
                 url=themis.PUBLIC_SEARCH.format(celex=c.filed_under),
                 retrieved=today,
             ))
-        for d in c.decisions:
-            if d.memo_url:
-                sources.append(
-                    Source(label=f"Comunicat CE, {c.number}, {d.date:%d.%m.%Y}", url=d.memo_url, retrieved=today)
-                )
-            if d.court_url:
-                sources.append(
-                    Source(label=f"Curtea de Justiție, cauza {d.court_case} ({c.number})", url=d.court_url, retrieved=today)
-                )
-            if d.court_ruling:
-                sources += d.court_ruling.sources
+        sources += _decision_sources(c, today)
 
     country = next(c for c in EU27 if c.code == country_code)
     # Numărul de lângă total se ia după data la care fiecare act a fost publicat în jurnalul oficial al
@@ -123,6 +113,19 @@ def country_status(
         cases=cases,
         sources=_dedupe(sources),
     )
+
+
+def _decision_sources(c: Case, today: date) -> list[Source]:
+    """Sursele deciziilor unei proceduri: comunicatul Comisiei, pagina cauzei la Curte și sursele hotărârii."""
+    sources = []
+    for d in c.decisions:
+        if d.memo_url:
+            sources.append(Source(label=f"Comunicat CE, {c.number}, {d.date:%d.%m.%Y}", url=d.memo_url, retrieved=today))
+        if d.court_url:
+            sources.append(Source(label=f"Curtea de Justiție, cauza {d.court_case} ({c.number})", url=d.court_url, retrieved=today))
+        if d.court_ruling:
+            sources += d.court_ruling.sources
+    return sources
 
 
 def _dedupe(sources: list[Source]) -> list[Source]:
@@ -177,13 +180,7 @@ def regulation_statuses(reg: "Regulation", measures: list[Measure], cases: list[
         if mine_measures:
             sources.insert(0, Source(label=f"EUR-Lex, măsuri naționale ({reg.celex})", url=nim_url(reg.celex), retrieved=today))
         for c in mine:
-            for d in c.decisions:
-                if d.memo_url:
-                    sources.append(Source(label=f"Comunicat CE, {c.number}, {d.date:%d.%m.%Y}", url=d.memo_url, retrieved=today))
-                if d.court_url:
-                    sources.append(Source(label=f"Curtea de Justiție, cauza {d.court_case} ({c.number})", url=d.court_url, retrieved=today))
-                if d.court_ruling:
-                    sources += d.court_ruling.sources
+            sources += _decision_sources(c, today)
         out.append(RegulationStatus(
             country=country.code, name_ro=country.name_ro, stage=stage,
             stage_label_ro=STAGE_LABEL_RO[stage],

@@ -22,6 +22,7 @@ prin scripts/rezumate_local.sh; rularea zilnică nu cheamă niciodată un model.
 import argparse
 import json
 import math
+import os
 import re
 import subprocess  # noqa: S404  # pornește CLI-urile agenților, din comenzile fixe din agenti.toml
 import sys
@@ -29,6 +30,7 @@ import tempfile
 import threading
 import time
 import tomllib
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import date
@@ -828,6 +830,24 @@ def insert(path: Path, entries: list[dict]) -> None:
             lines[-1] += "\n"
         lines[at:at] = block
     path.write_text("".join(lines))
+
+
+def replace_entries(path: Path, entries: list[dict], check: Callable[[Path], object]) -> None:
+    """Înlocuiește intrările acestor acte dintr-o singură mișcare: o copie alături (`remove` + `insert`), verificată cu
+    `check` (încărcarea fișierului; un fișier care nu s-ar încărca nu înlocuiește unul bun), pusă apoi în locul
+    fișierului, ca o oprire la jumătate să nu piardă intrările vechi."""
+    fd, name = tempfile.mkstemp(prefix=f".{path.stem}-", suffix=path.suffix, dir=path.parent)
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(path.read_text() if path.exists() else "")
+        remove(tmp, {e["celex"] for e in entries})
+        insert(tmp, entries)
+        check(tmp)
+        tmp.chmod(0o644)  # mkstemp face fișierul 0600; fișierele din content/ rămân citibile ca celelalte
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def report(results: list[Result], skipped: list[tuple[Act, str]], today: date) -> str:

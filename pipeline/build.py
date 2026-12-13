@@ -24,6 +24,7 @@ from . import amprenta, cetateni, indexare, markdown, open_data, personal, roman
 from .themis import BACK, KEEP, PUBLIC_CASE, PUBLIC_STATE_OPEN, classify
 from .cellar import window
 from .countries import BY_CODE
+from .ro import MONTHS_RO, date_ro
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
 from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
@@ -90,11 +91,6 @@ def check_schedule(source: Path = DISPATCHER) -> dict:
     }
 
 
-MONTHS_RO = [
-    "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
-    "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie",
-]
-
 # Ordinea de afișare în grafice și liste: întâi stadiul Comisiei cel mai avansat.
 STAGE_ORDER = [
     Stage.fines, Stage.referred, Stage.reasoned_opinion, Stage.formal_notice,
@@ -113,10 +109,6 @@ EURLEX_URL = re.compile(
 LADDER = [Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fines]
 
 
-def date_ro(d: date | None) -> str:
-    return f"{d.day} {MONTHS_RO[d.month - 1]} {d.year}" if d else "—"
-
-
 def minute_ro(n: int) -> str:
     """'1 minut', '5 minute', '55 de minute' (aceeași regulă ca la zile)."""
     if n == 1:
@@ -126,9 +118,7 @@ def minute_ro(n: int) -> str:
 
 def zile(n: int) -> str:
     """Numărarea în română: '1 zi', '5 zile', '20 de zile' (numerele terminate în 01-19 nu iau "de")."""
-    if n == 1:
-        return "1 zi"
-    return f"{n} zile" if n == 0 or 0 < n % 100 < 20 else f"{n} de zile"
+    return cate(n, "zi", "zile")
 
 
 def cate(n: int, singular: str, plural: str) -> str:
@@ -456,7 +446,7 @@ def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
                 "date": when, "kind": "ro-act", "title": group_title(ms),
                 "meta": [relative if published else f"notificate {relative}"] if deadline else [],
                 # Rândul grupului spune cât de departe e de termen; meta fiecărui act renunță atunci la asta.
-                "acts": [_act_item(m, deadline) | ({"meta": _act_item(m, deadline)["meta"][:-1]} if deadline else {}) for m in ms],
+                "acts": [(item := _act_item(m, deadline)) | ({"meta": item["meta"][:-1]} if deadline else {}) for m in ms],
             })
 
     drawn = {c.number for c in earlier_closed_cases(ro, report.directive.main_deadline)}
@@ -1370,9 +1360,10 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
     }
 
 
-def overview_context(reports: list[DirectiveReport], areas: dict[str, str], glossary: Glossary) -> dict:
-    """Infograficele 1 și 3: cifrele primei pagini, plus glosarul pentru stadii."""
-    ctx = home_context(reports, areas)
+def overview_context(reports: list[DirectiveReport], areas: dict[str, str], glossary: Glossary,
+                     home: dict | None = None) -> dict:
+    """Infograficele 1 și 3: cifrele primei pagini, plus glosarul pentru stadii. `home`: home_context, dacă e deja calculat."""
+    ctx = home or home_context(reports, areas)
     return {
         **ctx, "g": glossary.stages,
         "zones": [("future", "termen în viitor", ctx["ro_counts"]["not_due"]),
@@ -1562,6 +1553,7 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "lead_length": lead_title_length(lead["name"]) if lead else None,
         "lead_long_steps": LEAD_LONG_STEPS,
         "decisions": decisions[:HOME_DECISIONS],
+        "all_decisions": decisions,  # lista întreagă, pentru fluxul Atom
         "deadlines": deadlines[:NEXT_DEADLINES],
         "rows": rows,
         "retrieved": retrieved,
@@ -1752,7 +1744,6 @@ def _env() -> Environment:
     env.filters["country_name"] = lambda code: BY_CODE[code].name_ro
     env.filters["act_number"] = act_number
     env.filters["article_ro"] = texts.article_ro
-    env.filters["nr"] = nr
     env.filters["eur"] = eur
     env.globals["withdrawal"] = withdrawal
     env.filters["zile_nr"] = zile_nr
@@ -1779,7 +1770,6 @@ def _env() -> Environment:
     env.filters["directive_title"] = directive_title
     env.filters["regulation_title"] = regulation_title
     env.filters["official_number"] = official_number
-    env.filters["official_short"] = official_short
     env.filters["genitive_lower"] = genitive_lower
     env.filters["regulation_number"] = regulation_number
     env.filters["directive_description"] = directive_description
@@ -1878,8 +1868,10 @@ def regulation_description(report: RegulationReport) -> str:
     return (f"{head} – {subject}" if subject else head + ".") + tail
 
 
-def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None) -> str:
-    return external_links_in_new_tab(env.get_template("index.html").render(root="", sanctions=sanctions, ld=home_ld(), **home_context(reports, areas)))
+def render_home(env: Environment, reports: list[DirectiveReport], areas: dict[str, str], sanctions: dict | None = None,
+                home: dict | None = None) -> str:
+    return external_links_in_new_tab(env.get_template("index.html").render(
+        root="", sanctions=sanctions, ld=home_ld(), **(home or home_context(reports, areas))))
 
 
 def render_not_found(env: Environment) -> str:
@@ -2270,8 +2262,9 @@ def latest_package_context(state: StateRecord | None, editions: list[dict]) -> d
 
 
 def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: dict,
-                  state: StateRecord | None = None, regs: dict | None = None, editions: list[dict] | None = None) -> dict:
-    home = home_context(reports, areas)
+                  state: StateRecord | None = None, regs: dict | None = None, editions: list[dict] | None = None,
+                  home: dict | None = None) -> dict:
+    home = home or home_context(reports, areas)
     day = home["retrieved"]
     registers = home["sources"]  # EUR-Lex (Cellar), apoi registrul Comisiei
     by_celex = {r.directive.celex: r.directive for r in reports}
@@ -2510,6 +2503,9 @@ def build_site(
     env.globals["state_page"] = state is not None  # meniul are legătura spre proceduri/ numai când pagina e construită
     env.globals["edition"] = max(r.retrieved for r in reports)
     sanc = sanctions_context(reports, areas, sanctions)
+    # Prima pagină, infograficele, /presa/, Registrul și fluxul Atom pornesc de la aceleași rânduri și decizii:
+    # calculate o singură dată.
+    home = home_context(reports, areas)
     if SITE.exists():
         shutil.rmtree(SITE)
     (SITE / "static").mkdir(parents=True)
@@ -2537,16 +2533,16 @@ def build_site(
         write_open_data(report, SITE / "date")
     write_register_data(reports, SITE / "date")
 
-    (SITE / "index.html").write_text(render_home(env, reports, areas, sanctions_summary(sanc)))
+    (SITE / "index.html").write_text(render_home(env, reports, areas, sanctions_summary(sanc), home))
     (SITE / "404.html").write_text(render_not_found(env))
     (SITE / "sanctiuni").mkdir(parents=True, exist_ok=True)
     (SITE / "sanctiuni" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("sanctiuni.html").render(root="../", **sanc)))
     (SITE / "sanctiuni" / "infografic.html").write_text(
         env.get_template("infografic-sanctiuni.html").render(root="../", **infographic_context(sanc)))
-    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state)
+    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state, home)
 
-    rows = register_rows(reports, areas)
+    rows = home["rows"]
     retrieved = max(r.retrieved for r in reports)
     present = {a for r in rows for a in r["areas"]}
     register = env.get_template("registru.html").render(
@@ -2586,8 +2582,8 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"],
-                                                                env.globals.get("package_editions", [])))))
-    write_feed(SITE, reports, areas)
+                                                                env.globals.get("package_editions", []), home))))
+    write_feed(SITE, reports, areas, home)
     markdown.write_markdown(SITE, SITE_URL)
     write_markdown_headers(SITE, SITE_URL)
     urls = write_indexing(SITE)
@@ -2716,14 +2712,17 @@ def decision_title(label: str) -> str:
     return label
 
 
-def feed_entries(reports: list[DirectiveReport], areas: dict[str, str]) -> list[dict]:
-    """Intrările fluxului, cele mai noi primele: `id`, `date`, `title`, `celex` (pagina directivei), `html`."""
+def feed_entries(reports: list[DirectiveReport], areas: dict[str, str], home: dict | None = None) -> list[dict]:
+    """Intrările fluxului, cele mai noi primele: `id`, `date`, `title`, `celex` (pagina directivei), `html`.
+    `home`: home_context, dacă e deja calculat (rândurile Registrului și toate deciziile)."""
     retrieved = max(r.retrieved for r in reports)
+    decisions = home["all_decisions"] if home else home_decisions(reports, retrieved)
+    rows = home["rows"] if home else register_rows(reports, areas)
     # O intrare pentru fiecare cheie (cauză, zi, tip englezesc): două formulări românești ale aceluiași tip, în aceeași
     # cauză și zi, devin o singură intrare („Decizii ale Comisiei”, cu toate formulările și comunicatele), ca niciun id
     # să nu treacă la altă decizie.
     groups: dict[str, list[dict]] = {}
-    for e in home_decisions(reports, retrieved):
+    for e in decisions:
         if not e["type_en"]:  # un raport vechi, fără tipul englezesc: fără id stabil, decizia nu intră în flux
             continue
         groups.setdefault(f"{e['case']}/{e['date'].isoformat()}/{_feed_slug(decision_type(e['type_en']))}", []).append(e)
@@ -2747,7 +2746,7 @@ def feed_entries(reports: list[DirectiveReport], areas: dict[str, str]) -> list[
                      f"<p>{'Sursa deciziei' if single else 'Sursele deciziilor'}: {' · '.join(sources)}</p>"
                      f"{_feed_summary_html(e)}"),
         })
-    for e in home_deadlines(register_rows(reports, areas), reports, retrieved, reached=True):
+    for e in home_deadlines(rows, reports, retrieved, reached=True):
         own = e["source"] == eurlex_text(e["celex"])
         label = "Textul directivei pe EUR-Lex" if own else "Textul actului care stabilește data, pe EUR-Lex"
         out.append({
@@ -2795,9 +2794,9 @@ def render_feed(entries: list[dict], edition: date) -> str:
             f"{items}</feed>\n")
 
 
-def write_feed(site: Path, reports: list[DirectiveReport], areas: dict[str, str]) -> None:
+def write_feed(site: Path, reports: list[DirectiveReport], areas: dict[str, str], home: dict | None = None) -> None:
     edition = max(r.retrieved for r in reports)
-    (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas), edition), encoding="utf-8")
+    (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas, home), edition), encoding="utf-8")
 
 
 # --- Funcția Pages (Markdown pentru agenții AI) ----------------------------------------------------------
@@ -3097,13 +3096,13 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None,
-                       state: StateRecord | None = None) -> None:
+                       state: StateRecord | None = None, home: dict | None = None) -> None:
     """Imaginile de distribuit: opt pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
-    listează."""
+    listează. `home`: home_context, dacă e deja calculat."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
     out.mkdir(parents=True, exist_ok=True)
-    overview = overview_context(reports, areas, glossary)
+    overview = overview_context(reports, areas, glossary, home)
     pages = [
         # Un pătrat pentru fiecare directivă, cel mult 9 rânduri (la al zecelea, grila de 36 depășește planșa):
         # 36 de coloane cât încap, apoi mai multe, mai mici. Verificarea de depășire de la randare rămâne plasa.
@@ -4347,7 +4346,7 @@ def regulation_why(report: RegulationReport) -> list[str]:
     out = []
     for t in g.tracked:
         if t == "open_case" and report.cases_fetched and not n_open:
-            out.append(REG_WHY_RO["open_case_closed"].format(scanned=texts.date_ro(report.scanned) if report.scanned else "?"))
+            out.append(REG_WHY_RO["open_case_closed"].format(scanned=date_ro(report.scanned) if report.scanned else "?"))
         else:
             out.append(REG_WHY_RO[t])
     return out

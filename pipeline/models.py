@@ -1,7 +1,7 @@
 """Modelul datelor. Fiecare situație publicată și fiecare fapt publicat are cel puțin o sursă."""
 
 import re
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -210,6 +210,21 @@ SENTENCES = (2, 5)
 
 def sentences_ok(text: str) -> bool:
     return SENTENCES[0] <= sentence_count(text) <= SENTENCES[1]
+
+
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def checked_date(value, where: str) -> date:
+    """Data `checked` a unei intrări din content/personal.yaml sau content/romania.yaml: o dată YAML sau un șir
+    AAAA-LL-ZZ, niciodată o dată cu oră."""
+    if isinstance(value, datetime) or not isinstance(value, date | str) or (
+            isinstance(value, str) and not ISO_DATE.fullmatch(value)):
+        raise ValueError(f"{where}: checked nu este o dată: {value!r}")
+    try:
+        return value if isinstance(value, date) else date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(f"{where}: checked nu este o dată: {value!r}") from None
 
 
 def sentence_count(text: str) -> int:

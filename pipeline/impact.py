@@ -15,9 +15,7 @@ Paragrafele aprobate ajung, cu --write, în content/romania.yaml, cu amprenta da
 import argparse
 import html
 import json
-import os
 import re
-import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -25,7 +23,8 @@ import httpx
 import yaml
 
 from pipeline import romania, summarize
-from pipeline.build import date_ro
+from pipeline.models import sentences_ok
+from pipeline.ro import date_ro
 from pipeline.romania import summary_of
 from pipeline.summarize import Act, Source
 
@@ -215,19 +214,8 @@ def entry(res, d: dict, today: date, reviewers) -> dict:
 def write(ok: list, facts: dict[str, dict], today: date, reviewers) -> None:
     """Înlocuiește paragrafele acestor acte în content/romania.yaml dintr-o singură mișcare: scrie o copie alături,
     o verifică și o pune în locul fișierului, ca o oprire la jumătate să nu piardă paragrafele vechi."""
-    ok = [r for r in ok if romania.well_formed(r.text)]
-    fd, name = tempfile.mkstemp(prefix=".romania-", suffix=".yaml", dir=romania.FILE.parent)
-    tmp = Path(name)
-    try:
-        with os.fdopen(fd, "w") as f:
-            f.write(romania.FILE.read_text() if romania.FILE.exists() else "")
-        summarize.remove(tmp, {r.act.celex for r in ok})
-        summarize.insert(tmp, [entry(r, facts[r.act.celex], today, reviewers) for r in ok])
-        romania.load(tmp)  # un fișier care nu s-ar încărca nu înlocuiește unul bun
-        tmp.chmod(0o644)  # mkstemp face fișierul 0600; content/romania.yaml rămâne citibil ca celelalte
-        os.replace(tmp, romania.FILE)
-    finally:
-        tmp.unlink(missing_ok=True)
+    ok = [r for r in ok if sentences_ok(r.text)]
+    summarize.replace_entries(romania.FILE, [entry(r, facts[r.act.celex], today, reviewers) for r in ok], romania.load)
 
 
 def main(argv: list[str] | None = None) -> int:

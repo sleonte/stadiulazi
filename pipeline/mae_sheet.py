@@ -15,7 +15,6 @@ import base64
 import hashlib
 import html
 import io
-import json
 import re
 from datetime import date
 from pathlib import Path
@@ -286,20 +285,6 @@ def row_images(pdf_path: Path) -> list[list[str]]:
             for pngs in row_pngs(pdf_path)]
 
 
-def ro_cases(processed: Path) -> dict[str, tuple[list[str], dict]]:
-    """Procedurile României din datele prelucrate, după numărul cauzei: (fiecare CELEX la care este
-    încadrată, procedura). Registrul încadrează unele proceduri la mai multe directive; un rând se
-    potrivește când directiva lui este oricare dintre ele."""
-    cases: dict[str, tuple[list[str], dict]] = {}
-    for path in sorted(processed.glob("3*.json")):
-        for status in json.loads(path.read_text())["statuses"]:
-            for c in status["cases"]:
-                if c["country"] == "RO":
-                    under = cases.setdefault(c["number"], ([], c))[0]
-                    under += [x for x in (path.stem, c.get("filed_under")) if x and x not in under]
-    return cases
-
-
 def register_note(r: mae.MaeRow, e: mae.MaeEdition, cases: dict[str, tuple[list[str], dict]]) -> str:
     """Procedura Comisiei pentru un rând: directiva ei și stadiul ei la data ediției, semnalate acolo unde
     diferă de ce dă MAE."""
@@ -443,7 +428,7 @@ def main() -> None:
         editions.append((str(path.relative_to(ROOT)), e, images, str(pdf.relative_to(ROOT))))
     if unsafe_output(args.out, file=True):
         raise SystemExit("refuz: fișa conține decupaje din PDF-urile MAE; în repo, numai sub data/review/ (privat)")
-    page = render(editions, ro_cases(ROOT / "data" / "processed"))
+    page = render(editions, mae.ro_cases(ROOT / "data" / "processed"))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page)
     print(f"{args.out}: rânduri: {sum(len(e.rows) for _, e, _, _ in editions)}, ediții: {len(editions)}, "

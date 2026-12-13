@@ -1095,14 +1095,14 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
     def link(case_number: str, page: PageLink) -> None:
         if all(x.path != page.path for x in pages.setdefault(case_number, [])):
             pages[case_number].append(page)
+    def link_statuses(statuses, page: PageLink) -> None:
+        for c in (c for s in statuses if s.country == STATE for c in s.cases):
+            link(c.number, page)
     for r in reports:
         d = r.directive
         here = PageLink(path=f"directiva/{d.celex}/", number=d.number, official=build.official_short(d),
                         name=d.short_name_ro, english=d.title_in_english)
-        for s in r.statuses:
-            if s.country == STATE:
-                for c in s.cases:
-                    link(c.number, here)
+        link_statuses(r.statuses, here)
         for act in r.delegated:  # arătat pe pagina directivei
             for c in act.cases:
                 if c.country == STATE:
@@ -1110,10 +1110,7 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
     for r in regulations:
         g = r.regulation
         here = PageLink(path=f"regulament/{g.celex}/", number=g.number, name=g.short_name_ro, english=g.title_in_english)
-        for s in r.statuses:
-            if s.country == STATE:
-                for c in s.cases:
-                    link(c.number, here)
+        link_statuses(r.statuses, here)
     numbers = {c.number for c in cases}
     if missing := sorted(set(pages) - numbers):
         print(f"proceduri împotriva statului {STATE} de pe paginile noastre care lipsesc din răspunsul registrului pentru "

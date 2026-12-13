@@ -47,7 +47,7 @@ import httpx
 from defusedxml.ElementTree import fromstring as safe_fromstring
 
 from .models import Measure, NationalAct, Source
-from .texts import MONTHS_RO
+from .ro import MONTHS_RO
 
 ENDPOINT = "https://legislatie.just.ro/apiws/FreeWebService.svc/SOAP"
 SOAP_NS = "http://schemas.xmlsoap.org/soap/envelope/"

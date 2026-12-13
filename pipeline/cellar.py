@@ -237,14 +237,19 @@ def _values(celexes: list[str]) -> str:
     return "VALUES ?celex { " + " ".join(f'"{c}"^^{XSD_STRING}' for c in celexes) + " }"
 
 
-def bulk_directive_query(celexes: list[str]) -> str:
-    props = " ".join(f"cdm:{p}" for p in [*DIRECTIVE_PROPS, "resource_legal_is_about_concept_directory-code"])
+def _props_query(celexes: list[str], props: list[str]) -> str:
+    """Proprietățile `props` (nume cdm) ale fiecărui act, câte un rând celex/proprietate/valoare."""
+    names = " ".join(f"cdm:{p}" for p in props)
     return PREFIX + f"""SELECT ?celex ?p ?o WHERE {{
   {_values(celexes)}
   ?w cdm:resource_legal_id_celex ?celex .
-  VALUES ?p {{ {props} }}
+  VALUES ?p {{ {names} }}
   ?w ?p ?o .
 }}"""
+
+
+def bulk_directive_query(celexes: list[str]) -> str:
+    return _props_query(celexes, [*DIRECTIVE_PROPS, "resource_legal_is_about_concept_directory-code"])
 
 
 def bulk_title_query(celexes: list[str], lang: str = "RON") -> str:
@@ -783,18 +788,12 @@ def celexes(raw: dict) -> list[str]:
 
 
 def bulk_regulation_query(celexes: list[str]) -> str:
-    props = " ".join(f"cdm:{p}" for p in [
+    return _props_query(celexes, [
         "resource_legal_eli", "resource_legal_date_signature", "resource_legal_date_entry-into-force",
         "official-journal-act_date_publication", "work_date_document", "resource_legal_in-force",
         "resource_legal_date_end-of-validity", "resource_legal_is_about_concept_directory-code",
         "work_has_resource-type", "resource_legal_date_deadline",
     ])
-    return PREFIX + f"""SELECT ?celex ?p ?o WHERE {{
-  {_values(celexes)}
-  ?w cdm:resource_legal_id_celex ?celex .
-  VALUES ?p {{ {props} }}
-  ?w ?p ?o .
-}}"""
 
 
 def parse_regulation(raw: dict) -> dict:
