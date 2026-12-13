@@ -54,8 +54,7 @@ def base(tmp_path_factory):
         root="../", rows=rows, retrieved=DAY, scanned=DAY, window=build.window(DAY),
         n_past=sum(r["due"] == "past" for r in rows), years=sorted({r["year"] for r in rows}), n_undated=0, areas=[],
         ro_stages=[(st, STAGE_LABEL_RO[st], sum(r["ro"].stage == st for r in rows)) for st in build.STAGE_ORDER],
-        ro_open=sum(r["ro"].stage in build.OPEN_STAGES for r in rows), legend=[], matrix_order=build.MATRIX_ORDER,
-        names={}, sources=[]))
+        ro_open=sum(r["ro"].stage in build.OPEN_STAGES for r in rows), sources=[]))
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(out)))
     server.RequestHandlerClass.log_message = lambda *a: None
     threading.Thread(target=server.serve_forever, daemon=True).start()

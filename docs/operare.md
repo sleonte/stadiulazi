@@ -357,7 +357,7 @@ verificată de un om dacă are `checked` valid; altfel oprește prefixul ediții
 
 `scripts/public_files.txt` listează tot ce poate fi în repo; `scripts/check_public.sh` verifică lista (și
 caută nume, căi locale, trimiteri la fișiere private și date de autentificare) în CI și poate rula ca hook
-pre-commit. `scripts/export_public.sh` copiază numai fișierele listate într-un folder gol.
+pre-commit.
 
 ## Runda de rezumate
 

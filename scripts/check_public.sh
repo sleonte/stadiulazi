@@ -4,9 +4,9 @@
 #   scripts/check_public.sh [folder]   (implicit: rădăcina repo-ului)
 #
 # Într-un repo git verifică fișierele urmărite (git ls-files), deci fișierele private excluse local nu contează;
-# într-un folder fără git, ca exportul făcut de scripts/export_public.sh, verifică toate fișierele. Eșuează la
-# un fișier care nu este în scripts/public_files.txt și la nume personale, căi absolute, trimiteri la fișiere
-# private și orice seamănă cu date de autentificare. Rulează în CI (ci.yml, jobul `public`).
+# într-un folder fără git verifică toate fișierele. Eșuează la un fișier care nu este în scripts/public_files.txt
+# și la nume personale, căi absolute, trimiteri la fișiere private și orice seamănă cu date de autentificare.
+# Rulează în CI (ci.yml, jobul `public`).
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

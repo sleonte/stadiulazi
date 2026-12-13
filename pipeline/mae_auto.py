@@ -234,17 +234,6 @@ def modify_ledger(path: Path, change: Callable[[dict[str, dict]], bool]) -> None
             atomic_write(path, json.dumps({"adrese": entries}, ensure_ascii=False, indent=1, sort_keys=True).encode())
 
 
-def update_ledger(path: Path, changes: dict[str, dict]) -> None:
-    """Pune intrările din `changes` în evidență. Un câmp cu valoarea None se șterge din intrare."""
-    def merge(entries: dict[str, dict]) -> bool:
-        for url, entry in changes.items():
-            merged = {**entries.get(url, {}), **entry}
-            entries[url] = {k: v for k, v in merged.items() if v is not None}
-        return True
-
-    modify_ledger(path, merge)
-
-
 def replace_entry(path: Path, key: str, expected: dict | None, change: dict) -> dict | None:
     """Pune `change` peste intrarea `key` numai dacă ea e încă `expected` (cea citită înaintea cererii HTTP):
     altfel altă rulare a scris-o între timp, cu un răspuns posibil mai nou, și scrierea de aici, poate

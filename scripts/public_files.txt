@@ -1,6 +1,6 @@
 # Lista fișierelor permise în repo-ul public: un fișier sau un folder pe rând, relativ la rădăcină.
-# scripts/check_public.sh refuză orice fișier urmărit de git care nu este aici sau într-un folder de aici;
-# scripts/export_public.sh copiază numai ce este aici. Tot ce nu e numit rămâne privat.
+# scripts/check_public.sh refuză orice fișier urmărit de git care nu este aici sau într-un folder de aici.
+# Tot ce nu e numit rămâne privat.
 pipeline
 templates
 static

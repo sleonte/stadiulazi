@@ -624,133 +624,36 @@ SEVERITY = {
 }
 
 
-# --- Prima pagină: registrul citit ca imagine -----------------------------------------------------
-# Întâi răspunsul, apoi dovada: banda stadiilor, exploratorul (un pătrat pe directivă), termenele
-# următoare, cele 27 de state și tabelul registrului într-un sertar. Scriptul (static/frontpage.js)
-# regrupează și filtrează pătratele din blocul de date de mai jos; fără el, pagina rămâne la gruparea
-# implicită, cu fiecare pătrat ca legătură.
+# --- Prima pagină: banda stadiilor și cele 27 de state -----------------------------------------------
+# Numerele României pe stadii (banda, folosită și de /presa/ și de infografice) și comparația cu
+# celelalte state („România în UE”).
 
-# Ordinea procedurală, de la termen neîmplinit până la Curte: cum parcurge cititorul banda și rândurile
-# exploratorului.
+# Ordinea procedurală, de la termen neîmplinit până la Curte: cum parcurge cititorul banda și barele statelor.
 WAFFLE_ORDER = [
     Stage.not_due, Stage.due_no_action, Stage.case_closed,
     Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fines,
 ]
 
-# Câte o literă pe stadiu și pe tip de procedură în blocul de date; scriptul le citește înapoi.
-STAGE_LETTER = {
-    Stage.not_due: "N", Stage.due_no_action: "D", Stage.case_closed: "C", Stage.formal_notice: "F",
-    Stage.reasoned_opinion: "R", Stage.referred: "J", Stage.fines: "P",
-}
-KIND_LETTER = {
-    None: "-", CaseKind.non_communication: "n", CaseKind.non_conformity: "c",
-    CaseKind.bad_application: "b", CaseKind.other_law: "o",
-}
-TERMEN_CUTS = (2009, 2017)  # "Până în 2009", "2010–2017", apoi câte un rând pe an
-TERMEN_TAIL_MIN = 5  # anii cu puține termene de la capăt (mai puține decât atât) împart un singur rând-interval
 NEXT_DEADLINES = 5
 NO_AREA = "Fără domeniu înregistrat"
-NO_DEADLINE = "Fără dată de transpunere în EUR-Lex"  # rândul primei pagini pentru directivele fără nicio dată înregistrată în Cellar
 
 
 def _ro(report: DirectiveReport):
     return next(s for s in report.statuses if s.country == "RO")
 
 
-def directive_data(rows: list[dict], retrieved: date, names: dict[str, str], areas: dict[str, str]) -> dict:
-    """Blocul de date al paginii: câte o înregistrare scurtă pe directivă, în ordinea registrului. `st` și
-    `k` sunt stadiile și tipurile de procedură ale celor 27 de state, ca litere, în MATRIX_ORDER; `q` este
-    textul de căutare normalizat."""
-    return {
-        "retrieved": retrieved.isoformat(),
-        "countries": [[c, names[c]] for c in MATRIX_ORDER],
-        "tiles": TILE_MAP,
-        "areas": {code: areas.get(code, code) for code in sorted({a for r in rows for a in r["areas"]})},
-        "directives": [
-            {
-                "c": r["celex"], "n": r["official"], "s": r["name"], "d": r["deadline"].isoformat() if r["deadline"] else None,
-                "a": r["areas"], "r": r["tracked_reason"],
-                "st": "".join(STAGE_LETTER[s.stage] for s in r["cells"]),
-                "k": "".join(KIND_LETTER[s.stage_kind] for s in r["cells"]),
-                "rd": r["ro"].stage_date.isoformat() if r["ro"].stage_date else None,
-                "rm": r["ro_peers"],
-                "q": " ".join(dict.fromkeys(r["search"].split())),  # fiecare cuvânt o dată: scriptul potrivește după cuvânt
-            }
-            for r in rows
-        ],
-    }
-
-
-def stage_rows(rows: list[dict]) -> list[dict]:
-    """Câte un rând al exploratorului pe stadiu, în ordinea procedurală; rândurile goale rămân ("0 la Curte"
-    este un fapt)."""
-    return [
-        {"key": st.value, "stage": st, "label": STAGE_LABEL_RO[st], "directives": [r for r in rows if r["ro"].stage == st]}
-        for st in WAFFLE_ORDER
-    ]
-
-
-def termen_rows(rows: list[dict], today: date) -> list[dict]:
-    """Rândurile exploratorului după anul termenului: "Până în 2009", "2010–2017", câte un rând pe an de la
-    2018 până la ultimul an cu TERMEN_TAIL_MIN termene sau mai multe, apoi un interval până la sfârșitul
-    perioadei urmărite pentru anii cu puține termene de după el ("2029–2031"). Anul curent se împarte la
-    ziua de azi, "până azi" și "de azi înainte", cu un rând-marcaj între jumătăți. Se păstrează numai
-    rândurile cu directive, în ordinea termenelor; scriptul construiește aceleași rânduri
-    (`groupsFor("termen")`)."""
-    first_year = TERMEN_CUTS[1] + 1
-    end_year = window(today)[1].year
-    years = Counter(r["year"] for r in rows if r["year"] and r["year"] >= first_year)
-    last_full = max([y for y, n in years.items() if n >= TERMEN_TAIL_MIN] or list(years) or [first_year])
-
-    def bucket(r: dict) -> tuple[str, str, str]:
-        y = r["year"]
-        if y is None:  # nicio dată de transpunere în Cellar; primele în ordinea registrului
-            return "nd", NO_DEADLINE, ""
-        if y <= TERMEN_CUTS[0]:
-            return "b0", f"Până în {TERMEN_CUTS[0]}", ""
-        if y <= TERMEN_CUTS[1]:
-            return "b1", f"{TERMEN_CUTS[0] + 1}–{TERMEN_CUTS[1]}", ""
-        if y > last_full:
-            return "b9", f"{last_full + 1}–{end_year}", ""
-        if y == today.year:
-            return (f"y{y}a", str(y), "până azi") if r["due"] == "past" else (f"y{y}b", str(y), "de azi înainte")
-        return f"y{y}", str(y), ""
-
-    groups: dict[str, dict] = {}
-    for r in rows:  # ordinea registrului, ca grupele să iasă de la cea mai veche
-        key, label, sub = bucket(r)
-        groups.setdefault(key, {"key": key, "label": label, "sub": sub, "directives": []})["directives"].append(r)
-    out: list[dict] = []
-    for g in groups.values():
-        if g["directives"][0]["due"] == "future" and not any(x.get("today") for x in out):
-            out.append({"today": True})
-        out.append(g)
-    return out
-
-
-def area_rows(rows: list[dict], areas: dict[str, str]) -> list[dict]:
-    """Rândurile exploratorului după primul domeniu, de la cel mai mare, apoi după nume."""
-    groups: dict[str, dict] = {}
-    for r in rows:
-        code = r["areas"][0] if r["areas"] else ""
-        label = areas.get(code, code) if code else NO_AREA
-        groups.setdefault(code, {"key": f"a{code or 'none'}", "label": label, "directives": []})["directives"].append(r)
-    return sorted(groups.values(), key=lambda g: (-len(g["directives"]), _fold(g["label"])))
-
-
 def state_bars(rows: list[dict], names: dict[str, str]) -> list[dict]:
     """Cele 27 de state în MATRIX_ORDER (întâi România): numerele pe stadii pentru directivele al căror
     termen a trecut sau care nu au dată de transpunere în Cellar (decizia proprietarului din 2026-11-21),
-    procedurile deschise dintre ele și segmentele barei, în ordinea procedurală. Directivele cu termenul
+    procedurile deschise dintre ele și stadiile, în ordinea procedurală. Directivele cu termenul
     încă netrecut sunt lăsate deoparte: sunt aceleași pentru fiecare stat."""
     past = [r for r in rows if r["due"] != "future"]
     out = []
     for i, code in enumerate(MATRIX_ORDER):
         counts = Counter(r["cells"][i].stage for r in past)
         out.append({
-            "code": code, "name": names[code], "counts": counts,
+            "code": code, "name": names[code],
             "open": sum(counts[st] for st in OPEN_STAGES),
-            "segments": [(st, STAGE_LABEL_RO[st], counts[st]) for st in WAFFLE_ORDER if st != Stage.not_due and counts[st]],
             "summary": "; ".join(f"{STAGE_LABEL_RO[st]} {counts[st]}" for st in WAFFLE_ORDER if counts[st]),
             "stages": [(STAGE_LABEL_RO[st], counts[st]) for st in WAFFLE_ORDER if counts[st]],  # lista de pe telefon (D-002)
         })
@@ -985,17 +888,6 @@ def _links(sources: list) -> str:
     seen = dict.fromkeys(str(_get(s, "url")) for s in sources)
     named = {str(_get(s, "url")): _get(s, "label") for s in reversed(sources)}
     return f"{'Legături' if len(seen) > 1 else 'Legătura'}: {' · '.join(f'{named[u]} ({u})' for u in seen)}"
-
-
-def sanction_phrase(sanctions: list, running: dict | None) -> str:
-    """'sumă forfetară de 1 500 000 € și 600 € pe depozit de deșeuri și pe zi de întârziere'."""
-    parts = []
-    for x in sorted(sanctions, key=lambda x: x.kind != "lump_sum"):  # întâi suma forfetară
-        if x.kind == "lump_sum":
-            parts.append(f"sumă forfetară de {eur(x.amount_eur)}")
-        else:
-            parts.append(f"{eur(x.amount_eur)} {penalty_per(x)}")
-    return " și ".join(parts)
 
 
 def penalty_per(x) -> str:
@@ -1654,8 +1546,6 @@ def lead_title_length(name: str) -> str:
 
 def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
     rows = register_rows(reports, areas)
-    for i, r in enumerate(rows):
-        r["i"] = i  # indicele pătratului în blocul de date
     retrieved = max(r.retrieved for r in reports)
     names = {s.country: s.name_ro for s in reports[0].statuses}
     ro_counts = Counter(r["ro"].stage for r in rows)
@@ -1685,27 +1575,14 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "ro_counts": {st.value: ro_counts[st] for st in WAFFLE_ORDER},
         "ro_open": sum(ro_counts[st] for st in OPEN_STAGES),
         "ro_none": ro_counts[Stage.due_no_action] + ro_counts[Stage.case_closed],
-        # "26 la „Punere în întârziere”, 19 la „Aviz motivat”, ...": numai stadiile în care este România.
-        "ro_parts": [
-            f"{ro_counts[st]} {text}" for st, text in [
-                (Stage.formal_notice, "la „Punere în întârziere”"), (Stage.reasoned_opinion, "la „Aviz motivat”"),
-                (Stage.referred, "la „Sesizarea Curții de Justiție”"), (Stage.fines, "în procedură de sancționare"),
-            ] if ro_counts[st]
-        ],
         "band": [(st, STAGE_LABEL_RO[st], ro_counts[st]) for st in WAFFLE_ORDER],
         "compare_counts": Counter(r["compare"] for r in rows),
-        "stage_rows": stage_rows(rows),
-        "next": sorted((r for r in rows if r["due"] == "future"), key=lambda r: (r["deadline"], r["celex"]))[:NEXT_DEADLINES],
         "states": states,
         "ro_state": ro_state,
         "n_more": sum(s["open"] > ro_state["open"] for s in states),
         "n_fewer": sum(s["open"] < ro_state["open"] for s in states),
         "n_same": sum(s["open"] == ro_state["open"] for s in states) - 1,
         "chart": compare_chart(states),
-        "bar_legend": [(st, STAGE_LABEL_RO[st]) for st in WAFFLE_ORDER if st != Stage.not_due],
-        "matrix_order": MATRIX_ORDER,
-        "names": names,
-        "data": directive_data(rows, retrieved, names, areas),
         "sources": _register_sources(retrieved),
     }
 
@@ -1781,7 +1658,6 @@ def register_rows(reports: list[DirectiveReport], areas: dict[str, str]) -> list
             "eu_summary": f"Cele 27 de state. {summary}.",
             "areas": d.areas,
             "area_names": [areas.get(a, a) for a in d.areas],
-            "tracked_reason": d.tracked_reason,
             "compare": compare_with_majority(r),
             "direct": d.celex in direct,
             "acronym": d.acronym.text if d.acronym else None,
@@ -1817,7 +1693,7 @@ def write_register_data(reports: list[DirectiveReport], out: Path) -> None:
 
 
 def json_data(value) -> Markup:
-    """JSON pentru un bloc <script type="application/json">: UTF-8 ca atare (jumătate din mărimea textului
+    """JSON pentru blocul JSON-LD al unei pagini: UTF-8 ca atare (jumătate din mărimea textului
     scăpat), cu cele trei caractere care ar putea încheia blocul scăpate (indexare.json_text, aceeași funcție
     cu care finalizarea din deploy rescrie JSON-LD-ul)."""
     # Sigur: JSON-ul nu poate ieși din blocul <script>, fiindcă <, > și & sunt scăpate.
@@ -1876,7 +1752,6 @@ def _env() -> Environment:
     env.filters["country_name"] = lambda code: BY_CODE[code].name_ro
     env.filters["act_number"] = act_number
     env.filters["article_ro"] = texts.article_ro
-    env.filters["json_data"] = json_data
     env.filters["nr"] = nr
     env.filters["eur"] = eur
     env.globals["withdrawal"] = withdrawal
@@ -2689,9 +2564,6 @@ def build_site(
         # rămân vizibile (dezactivate), pentru că „nicio procedură la Curte” este în sine un fapt care merită văzut.
         ro_stages=[(st, STAGE_LABEL_RO[st], sum(r["ro"].stage == st for r in rows)) for st in STAGE_ORDER],
         ro_open=sum(r["ro"].stage in OPEN_STAGES for r in rows),
-        legend=[(st, STAGE_LABEL_RO[st]) for st in reversed(STAGE_ORDER)],
-        matrix_order=MATRIX_ORDER,
-        names={s.country: s.name_ro for s in reports[0].statuses},
         sources=_register_sources(retrieved),
     )
     (SITE / "registru").mkdir(parents=True, exist_ok=True)
@@ -4442,7 +4314,6 @@ def _all_sources(report: DirectiveReport, glossary: Glossary) -> list:
 
 # --- Regulamente (decizia proprietarului din 2026-11-15) -------------------------------------------
 
-REG_KIND_RO = {"regulation": "Regulamentul", "delegated": "Regulamentul delegat", "implementing": "Regulamentul de punere în aplicare"}
 REG_KIND_SHORT = {"regulation": "", "delegated": "delegat", "implementing": "de punere în aplicare"}
 REG_WHY_RO = {
     "open_case": "Comisia Europeană are o procedură deschisă pentru el împotriva cel puțin unui stat membru",
