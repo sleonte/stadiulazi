@@ -27,7 +27,7 @@ from .countries import BY_CODE
 from .ro import MONTHS_RO, date_ro
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
-from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
+from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -3435,13 +3435,7 @@ def intervals_context(reports: list[DirectiveReport], regulations: list[Regulati
             # hotărârea Curții se păstrează din oricare copie (copiile pot avea istorice parțiale). Limita din
             # ro_decisions rămâne: o copie fără tip, cu altă formulare sau cu o formulare folosită în aceeași zi pentru
             # două tipuri, e decizie separată (aici: o sesizare pe care retragerea n-o atinge). Nu apare azi (6 dec. 2026).
-            types: dict[str, set] = {}
-            for dec in found:
-                if dec.type_en:
-                    types.setdefault(dec.label_ro, set()).add(dec.type_en)
-            for dec in found:
-                same = types.get(dec.label_ro, set())
-                key = (day, dec.type_en or (next(iter(same)) if len(same) == 1 else dec.label_ro))
+            for dec, key in zip(found, decision_keys(found), strict=True):
                 old = seen.get(key)
                 if old is None:
                     seen[key] = dec
@@ -3609,6 +3603,21 @@ def _short_label(label: str, group) -> str:
     return f"{short}, art. 260" if group == Stage.fines else short
 
 
+def decision_keys(decisions: list[Decision]) -> list[tuple[date, str]]:
+    """Cheia fiecărei decizii, în ordine: (ziua, tipul englezesc). O decizie fără tipul englezesc (date vechi pe o
+    copie) e aceeași cu cea tipizată din aceeași zi cu aceeași formulare românească, dacă formularea duce la un
+    singur tip; altfel cheia ei e formularea românească. Ce se păstrează dintre copii hotărăște fiecare apelant."""
+    types: dict[tuple, set] = {}
+    for d in decisions:
+        if d.type_en:
+            types.setdefault((d.date, d.label_ro), set()).add(d.type_en)
+    keys = []
+    for d in decisions:
+        same = types.get((d.date, d.label_ro), set())
+        keys.append((d.date, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro)))
+    return keys
+
+
 def ro_decisions(reports: list[DirectiveReport], regulations: list[RegulationReport], since: date, until: date) -> list[dict]:
     """Fiecare decizie a Comisiei pentru România, din `since` până în `until`, în cauzele legate de actele urmărite,
     o singură dată (cauză, zi, tipul deciziei), cu toate actele urmărite ale cauzei, întâi după CELEX: actele se
@@ -3633,18 +3642,11 @@ def ro_decisions(reports: list[DirectiveReport], regulations: list[RegulationRep
                         copies.setdefault((c.number, dec.date), []).append((c, dec))
     out = []
     for (number, day), found in copies.items():
-        # O decizie fără tipul englezesc (date vechi pe o copie) e aceeași cu cea care are tipul și aceeași formulare
-        # românească, dacă formularea duce la un singur tip.
-        types = {}
-        for _, dec in found:
-            if dec.type_en:
-                types.setdefault(dec.label_ro, set()).add(dec.type_en)
-        rows: dict[str, dict] = {}
-        for c, dec in found:
-            # Limită cunoscută: o copie fără tip, cu altă formulare decât copia tipizată sau cu o formulare folosită
-            # în aceeași zi pentru două tipuri, rămâne rând separat. Nu apare în datele de azi (6 dec. 2026).
-            same = types.get(dec.label_ro, set())
-            key = dec.type_en or (next(iter(same)) if len(same) == 1 else dec.label_ro)
+        rows: dict[tuple, dict] = {}
+        # Copiile aceleiași decizii au aceeași cheie (decision_keys). Limită cunoscută: o copie fără tip, cu altă
+        # formulare decât copia tipizată sau cu o formulare folosită în aceeași zi pentru două tipuri, rămâne rând
+        # separat. Nu apare în datele de azi (6 dec. 2026).
+        for (c, dec), key in zip(found, decision_keys([dec for _, dec in found]), strict=True):
             row = rows.get(key)
             if row is None or (not row["type_en"] and dec.type_en):
                 group = _decision_group(dec)
@@ -3818,15 +3820,10 @@ def state_totals(state: StateRecord | None, until: date | None = None) -> dict |
         c = x.case
         # Aceeași regulă ca ro_decisions: o decizie fără tipul englezesc este aceeași cu cea tipizată din aceeași zi
         # cu aceeași formulare românească, dacă formularea duce la un singur tip.
-        types: dict[tuple, set] = {}
-        for d in c.decisions:
-            if d.type_en:
-                types.setdefault((d.date, d.label_ro), set()).add(d.type_en)
-        for d in c.decisions:
+        for d, (_, kind) in zip(c.decisions, decision_keys(c.decisions), strict=True):
             if until and d.date > until:
                 continue  # o înregistrare a statului mai nouă decât ziua planșelor
-            same = types.get((d.date, d.label_ro), set())
-            per_day.setdefault(d.date, set()).add((c.number, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro)))
+            per_day.setdefault(d.date, set()).add((c.number, kind))
             if d.stage == Stage.case_closed and not (until and d.date > until):
                 closed.setdefault(d.date.year, set()).add(c.number)
         if c.decisions and not (until and min(d.date for d in c.decisions) > until):
@@ -3842,16 +3839,10 @@ def package_all_decisions(state: StateRecord, since: date, until: date) -> list[
     out = []
     for x in state.cases:
         c = x.case
-        types: dict[tuple, set] = {}
-        for d in c.decisions:
-            if d.type_en:
-                types.setdefault((d.date, d.label_ro), set()).add(d.type_en)
         seen: dict[tuple, dict] = {}
-        for d in c.decisions:
+        for d, key in zip(c.decisions, decision_keys(c.decisions), strict=True):
             if not since <= d.date <= until:
                 continue
-            same = types.get((d.date, d.label_ro), set())
-            key = (d.date, d.type_en or (next(iter(same)) if len(same) == 1 else d.label_ro))
             memo = str(d.memo_url) if d.memo_url else ""
             if key in seen and (seen[key]["typed"] or not d.type_en):
                 seen[key]["memo"] = seen[key]["memo"] or memo  # comunicatul, oricare copie îl are
