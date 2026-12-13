@@ -1,363 +1,262 @@
 ---
-name: "Stadiu la zi"
-description: Un buletin de avertizare pentru transpunerea directivelor UE. O hartă pe zone, un interval de valabilitate, o propoziție simplă pentru fiecare stat, România încercuită cu albastru, o sursă pentru fiecare stadiu.
+name: "Stadiu la zi · Buletin civic"
+description: Un buletin civic pe hârtie caldă pentru actele și procedurile UE. Masthead datat, titluri serif, registre cu linii, un accent cărămiziu, stadiul României la vedere și o sursă lângă fiecare fapt citabil.
 colors:
-  ground: "#eef1f5"
-  sheet: "#ffffff"
-  ink: "#121c28"
-  ink-2: "#4f5b6b"
-  rule: "#d6dce4"
-  edge: "#7d8796"
-  strip: "#121c28"
-  strip-ink: "#f3f5f8"
-  strip-ink-2: "#aab4c2"
-  ro-blue: "#1d55a6"
-  ro-wash: "#e2ebf8"
-  st-not-due: "#dde4ed"
-  st-due-no-action: "#e2ded6"
-  st-case-closed: "#a6cdbf"
-  st-formal-notice: "#f1cd5f"
-  st-reasoned-opinion: "#e68f3a"
-  st-referred: "#b44d2a"
-  st-fines: "#8c2828"
-  ground-dark: "#10151c"
-  sheet-dark: "#18202a"
-  ink-dark: "#e6eaf0"
-  ink-2-dark: "#9ca7b6"
-  rule-dark: "#2a3440"
-  edge-dark: "#66717f"
-  strip-dark: "#070a0e"
-  strip-ink-dark: "#e6eaf0"
-  strip-ink-2-dark: "#8d98a7"
-  ro-blue-dark: "#8fb6ee"
-  ro-wash-dark: "#1a2a40"
-  st-not-due-dark: "#34404f"
-  st-due-no-action-dark: "#48443d"
-  st-case-closed-dark: "#3d7666"
-  st-formal-notice-dark: "#c39d3a"
-  st-reasoned-opinion-dark: "#c97832"
-  st-referred-dark: "#b5532f"
-  st-fines-dark: "#a53a3a"
+  paper: "#f7f2e8"
+  ink: "#251c17"
+  muted: "#66574e"
+  rule: "#cdbeb0"
+  strong-rule: "#9a8172"
+  wash: "#eee4d4"
+  soft: "#ead4c4"
+  accent: "#a13622"
+  brick: "#9d3222"
+  brick-ink: "#fff3e2"
+  brick-rule: "#cf8a78"
+  bar: "#743022"
+  st-not-due: "#f7f2e8"
+  st-due-no-action: "#e4d9c8"
+  st-case-closed: "#d3cdbf"
+  st-formal-notice: "#ecc9b5"
+  st-reasoned-opinion: "#d28b70"
+  st-referred: "#9d3222"
+  st-fines: "#5c1c13"
+  st-ink: "#251c17"
+  st-ink-light: "#fff3e2"
+  card-band: "#121c28"
+  card-band-ink: "#f3f5f8"
+  paper-dark: "#211a17"
+  ink-dark: "#f8eadc"
+  muted-dark: "#cfb9a9"
+  rule-dark: "#685247"
+  strong-rule-dark: "#a68070"
+  wash-dark: "#392a24"
+  soft-dark: "#51332a"
+  accent-dark: "#f39b84"
+  brick-dark: "#842f23"
+  brick-rule-dark: "#bc7566"
+  bar-dark: "#51271e"
+  st-not-due-dark: "#211a17"
+  st-due-no-action-dark: "#3f312a"
+  st-case-closed-dark: "#4b4139"
+  st-formal-notice-dark: "#6a3b2f"
+  st-reasoned-opinion-dark: "#a24c38"
+  st-referred-dark: "#dc735a"
+  st-fines-dark: "#f6b6a3"
+  st-ink-dark: "#f8eadc"
+  st-ink-light-dark: "#211a17"
 typography:
   display:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Baskerville, Georgia, 'Times New Roman', serif"
     fontSize: "clamp(1.75rem, 3.8vw, 2.6rem)"
-    fontWeight: 720
-    lineHeight: 1.12
-    letterSpacing: "-0.025em"
-  figure:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 720
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
-    fontFeature: "tnum"
-  headline:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.5rem"
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.015em"
-  title:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 650
-    lineHeight: 1.3
-  lead:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.15rem"
-    fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.12
+    letterSpacing: "-0.028em"
   body:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.55
-  small:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "0.9rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  caption:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "0.82rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+  kicker:
+    fontFamily: "ui-monospace, 'SFMono-Regular', Consolas, monospace"
+    fontSize: "0.76rem"
+    fontWeight: 650
+    lineHeight: 1.35
+    letterSpacing: "0.1em"
+  interior-issue-date:
+    fontFamily: "ui-monospace, 'SFMono-Regular', Consolas, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 650
+    lineHeight: 1.4
+    letterSpacing: "0.035em"
+  stage:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "0.78rem"
-    fontWeight: 600
+    fontWeight: 680
     lineHeight: 1.3
-rounded:
-  tile: "3px"
-  cell: "2px"
-  sheet: "6px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
-  section: "64px"
 components:
-  sheet:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sheet}"
-    padding: "20px 22px"
-  header-strip:
-    backgroundColor: "{colors.strip}"
-    textColor: "{colors.strip-ink}"
-    height: "52px"
-  tile:
-    backgroundColor: "{colors.st-due-no-action}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    size: "48px"
-  tile-open-case:
-    backgroundColor: "{colors.st-reasoned-opinion}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    size: "48px"
-  tile-referred:
-    backgroundColor: "{colors.st-referred}"
-    textColor: "#ffffff"
-    rounded: "{rounded.tile}"
-    size: "48px"
-  tile-not-due:
-    backgroundColor: "{colors.st-not-due}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    size: "48px"
-  square:
-    backgroundColor: "{colors.st-due-no-action}"
-    rounded: "{rounded.cell}"
-    size: "17px"
-  pill:
-    backgroundColor: "{colors.st-formal-notice}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.tile}"
-    padding: "1px 8px"
-  button:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ro-blue}"
-    rounded: "{rounded.tile}"
-    padding: "5px 12px"
-    height: "36px"
-  button-hover:
-    textColor: "{colors.ro-blue}"
-  input:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    padding: "7px 10px"
-    height: "40px"
-  segmented-selected:
-    backgroundColor: "{colors.ro-wash}"
-    textColor: "{colors.ink}"
-    height: "38px"
-    padding: "6px 12px"
-  token:
-    backgroundColor: "{colors.ro-wash}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    padding: "2px 4px 2px 8px"
-  nou-tag:
+  home-lead-link:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet}"
-    rounded: "{rounded.tile}"
-    padding: "0 5px"
+    textColor: "{colors.paper}"
+    height: "44px"
+    padding: "0.55rem 0.82rem"
+  register-search:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    height: "44px"
+    padding: "0.47rem 0.62rem"
+  theme-trigger:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    size: "44px"
+  stage-quiet:
+    backgroundColor: "{colors.wash}"
+    textColor: "{colors.ink}"
+    typography: "{typography.stage}"
+    padding: "0.19rem 0.38rem"
+  stage-open:
+    backgroundColor: "{colors.soft}"
+    textColor: "{colors.accent}"
+    typography: "{typography.stage}"
+    padding: "0.19rem 0.38rem"
+  ro-status-panel:
+    backgroundColor: "{colors.brick}"
+    textColor: "{colors.brick-ink}"
 ---
 
-# Sistem de design: Stadiu la zi
+# Sistem de design: Stadiu la zi · Buletin civic
+
+Sistemul de design în vigoare pe `stadiulazi.ro`. Direcția „Buletin civic” a înlocuit la începutul lui decembrie 2026 sistemul anterior (fond gri rece, albastru pentru România). Schimbările vizibile se fac prin decizii de design numerotate (D-001, D-002…); numerele de mai jos arată din ce decizie vine o regulă. Unde o decizie mai nouă o schimbă pe una mai veche, regula de aici este cea nouă.
 
 ## Overview
 
-**Creative North Star: "Buletinul de avertizare"**
+**Creative North Star: „Buletinul civic”**
 
-Site-ul se citește ca un buletin de serviciu public, nu ca un tablou de bord. Fiecare pagină este o hartă pe zone, un interval de valabilitate și o propoziție simplă: un fond gri rece, foi albe așezate pe el și o bandă aproape neagră sus. Nu există o culoare de marcă și nici decor. Singura culoare caldă de pe pagină este scala stadiilor, în șapte trepte, așa că orice căldură înseamnă o procedură a Comisiei. Albastrul-cerneală (#1d55a6) se folosește pentru exact două lucruri: România și legăturile.
+Site-ul se citește ca un buletin public tipărit: un masthead datat, titluri serif, registre cu linii, cerneală pe hârtie caldă. Cititorul trece de la stadiu și dată la sursa oficială fără să caute. Ierarhia vine din serif, din grosime și din linii; nu există decor. Un singur accent, cărămiziu, servește legăturilor, selecțiilor, procedurilor deschise și României; pe fișă, panoul cărămiziu al stadiului României scoate în față răspunsul.
 
-Stadiul se citește din formă înaintea nuanței, așa că rezistă la daltonism și la tipar. O celulă plină este o procedură deschisă a Comisiei; o celulă pală înseamnă nicio procedură deschisă; un contur întrerupt este un termen care nu a trecut încă. Un punct sau o etichetă „nou” marchează o decizie a Comisiei din ultimele 30 de zile. România nu este niciodată așezată după un clasament, ci doar marcată: un inel albastru în jurul pătratului ei, abrevierea „RO” cu albastru, o tentă albastră în spatele rândului ei din tabel.
-
-Structura este „un selector, un panou”. Pe prima pagină, banda stadiilor și cele trei zone ale ei filtrează un singur câmp de pătrate (câte unul pentru fiecare directivă). Pe pagina unei directive, o cartogramă 7x7 a celor 27 de state este selectorul, iar un singur panou arată statul ales; pe telefoane, acel panou devine o foaie pe toată înălțimea, cu anteriorul și următorul. Metodologia nu stă niciodată în fluxul unei pagini de date: locuiește în sertarele „Despre date” și, completă, pe pagina ei de proză (`metodologie/`). Tiparul respins este cel obișnuit în categorie: casete KPI deasupra unei bare de filtre, deasupra unui tabel.
+Pe suprafețele care răspund la „unde este România?” (Acasă, fișele), răspunsul și dovada lui vin înaintea explicațiilor lungi; pe Acasă, faptul, fișa și dovada vin înaintea rezumatului la orice lățime. Listele și paginile de proză au alte intrări. Metodologia completă stă pe paginile ei și în sertarele „Despre date”; explicațiile scurte de metodă pot apărea în flux. Tiparul respins rămâne cel obișnuit în categorie: casete KPI deasupra unei bare de filtre, deasupra unui tabel.
 
 **Key Characteristics:**
-- Fond gri-albăstrui rece, foi albe, banda antetului în cerneală; modul luminos și cel întunecat, amândouă de prim rang.
-- Stadiul este purtat atât de formă (plin / pal / întrerupt), cât și de nuanță.
-- Plat: contururi și inele de 1px, fără umbre, fără bare laterale colorate.
-- Pătrate cu raza de 3px; foi cu raza de 6px.
-- România încercuită cu albastru peste tot, niciodată clasată.
-- Un singur font de sistem, cifre tabulare oriunde se aliniază numere.
-- Sursele și termenii oficiali ai Comisiei sunt text vizibil, niciodată decor.
+- Hârtie caldă, cerneală maro-închis, un accent cărămiziu; teme Sistem, Luminos și Întunecat.
+- Titluri serif, text sans-serif de sistem, ediția, kickerele și identificatorii în monospace.
+- Plat: linii și contururi fără estompare, fără umbre și fără decor.
+- Stadiul se citește din text și din formă, nu numai din nuanță.
+- România marcată, niciodată clasată.
+- Sursele și termenii oficiali ai Comisiei sunt text vizibil.
 
 ## Colors
 
-Un fond rece, aproape monocrom, cu o singură voce albastră și o scală caldă a stadiilor, în șapte trepte. Valorile hex de mai jos sunt normative în antetul YAML; valorile pentru modul întunecat sunt cheile `-dark`, puse pe `:root` sub `prefers-color-scheme: dark` și sub `[data-theme="dark"]`.
-
-### Primare
-- **Albastru-cerneală al României** (`ro-blue`, #1d55a6; întunecat #8fb6ee): legăturile, inelul României, starea selectată a controalelor, abrevierea „RO”, treapta curentă de pe scară. 6.6:1 pe fond.
-- **Tenta României** (`ro-wash`, #e2ebf8): segmentul apăsat, jetonul unui filtru care se poate scoate, rândul României din tabel, o hotărâre care privește anume România.
-
-### Secundare (scala stadiilor, singura culoare caldă)
-- **Termen neîmplinit** (`st-not-due`, #dde4ed): termenul nu a trecut încă. Mereu împreună cu un contur întrerupt.
-- **Fără procedură CE deschisă** (`st-due-no-action`, #e2ded6): termenul a trecut, nicio procedură deschisă. Un pal cald.
-- **Clasarea cauzei** (`st-case-closed`, #a6cdbf): procedura Comisiei, închisă după termen.
-- **Punere în întârziere** (`st-formal-notice`, #f1cd5f): „Punere în întârziere”. Text cu cerneală închisă.
-- **Aviz motivat** (`st-reasoned-opinion`, #e68f3a): „Aviz motivat”. Text cu cerneală închisă.
-- **Sesizarea Curții de Justiție** (`st-referred`, #b44d2a): Curtea de Justiție a fost sesizată. Text alb.
-- **Procedură de sancționare (art. 260 alin. (2) TFUE)** (`st-fines`, #8c2828): stadiul sancțiunilor. Text alb.
-
-Textul de pe o culoare de stadiu se alege pentru fiecare stadiu (`--st-ink`, `--st-ink-warm`, `--st-ink-light`), nu se calculează.
+Valorile din antetul YAML sunt cele din `static/buletin.css`; cheile `-dark` sunt pentru tema întunecată. În exemplele de componente, `height` înseamnă înălțimea minimă (44 px la căutare și la legătura principală de pe Acasă); selectorul de temă are 44 × 44 px exact.
 
 ### Neutre
-- **Fond** (`ground`, #eef1f5; întunecat #10151c): pagina. Și umplerea cardului deschis al directivei și a separatoarelor întrerupte „azi”.
-- **Foaie** (`sheet`, #ffffff; întunecat #18202a): panourile, planșa, tabelele, câmpurile, butoanele.
-- **Cerneală** (`ink`, #121c28; întunecat #e6eaf0): textul curent, contururile la hover și la selecție, porțiunea parcursă a benzii valabilității, eticheta „nou”.
-- **Ardezie pentru adnotări** (`ink-2`, #4f5b6b; întunecat #9ca7b6): rândurile de metadate, legendele, etichetele. 5.9:1 pe fond.
-- **Linie de separare** (`rule`, #d6dce4; întunecat #2a3440): liniile subțiri dintre rânduri, marginile foilor.
-- **Contur** (`edge`, #7d8796; întunecat #66717f): conturul de 1px al fiecărei celule pale și al fiecărui control de formular; 3:1 pe fond, așa că celulele și controalele se văd fără nuanță.
-- **Banda antetului** (`strip`, #121c28; întunecat #070a0e) cu `strip-ink` (#f3f5f8) și `strip-ink-2` (#aab4c2): numai bara de sus.
+- **Hârtie** (`paper`): fondul paginii și al panourilor.
+- **Cerneală** (`ink`): textul, liniile de 2 px de deasupra registrelor, legătura principală de pe Acasă.
+- **Adnotare** (`muted`): metadate, legende, rânduri de sursă.
+- **Linie** (`rule`) pentru separatoare; **linie tare** (`strong-rule`) pentru conturul controalelor.
+- **Tentă** (`wash`) și **tentă caldă** (`soft`): filtrele, rândul selectat, etichetele de stadiu.
+- **Banda galeriei de infografice** (`card-band`, `card-band-ink`): o suprafață proprie, închisă, folosită numai în galerie și pentru logotipul compact monocrom. Planșele PNG au paleta lor luminoasă, în `static/infografic.css`.
+
+### Accent
+- **Accent** (`accent`): legăturile, starea deschisă a controalelor, procedurile deschise, marcajul României (inelul de pe hartă, filetul rândului ei din tabele, titlul panoului când statul ales e România), kickerele care anunță un eveniment, etichetele controalelor din antet când rolul lor o cere, punctul din logotip.
+- **Cărămidă** (`brick`, cu `brick-ink`, `brick-rule`): panoul „Stadiul României” de pe fișă. `bar` este fondul barei din caseta „Situația României” de pe Acasă.
+
+### Scala stadiilor
+`not_due` folosește hârtia în ambele teme. Celelalte stadii sunt tonuri ale hârtiei pentru „fără procedură” (`due_no_action`, `case_closed`) și ale cărămizii pentru procedurile deschise (`formal_notice`, `reasoned_opinion`, `referred`, `fines`). În tema luminoasă se închid pe măsură ce procedura înaintează, în cea întunecată se deschid. Textul de pe o culoare de stadiu se alege pe stadiu, nu se calculează: `st-ink` și `st-ink-warm` (identice între ele în fiecare temă) pentru primele cinci stadii, `st-ink-light` pentru `referred` și `fines`.
 
 ### Reguli cu nume
-**The Only Warm Rule.** Culoarea caldă apare numai ca stadiu. Nu folosi niciodată chihlimbar, portocaliu sau roșu pentru accent, pentru avertismente în cadrul interfeței sau pentru decor; dacă e caldă, înseamnă un stadiu al Comisiei.
+**The One Accent Rule.** Cărămiziul înseamnă legătură, selecție, procedură deschisă, România sau panoul stadiului României. Nu se folosește decorativ, nici pe titluri.
 
-**The One Blue Rule.** Albastrul-cerneală înseamnă România sau o legătură. Nu este un accent pentru umplerea butoanelor, pentru titluri sau pentru pictograme dincolo de aceste înțelesuri. Butoanele-text sunt text albastru pe o foaie albă, cu contur.
-
-**The Form Before Hue Rule.** Fiecare marcaj de stadiu trebuie să se poată citi fără culoare: plin, cu contur de 1px = procedură deschisă, pal = nicio procedură deschisă, contur întrerupt de 1px = termenul nu a trecut încă. O suprafață nouă care arată stadii trebuie să refolosească aceste trei forme.
+**The Form Before Hue Rule.** Un stadiu se citește fără culoare. Eticheta poartă textul oficial al Comisiei; punctul din fața ei e gol până la punerea în întârziere și plin de la avizul motivat încolo. Pe hartă, conturul de bază are 1 px. Este întrerupt pentru „termen neîmplinit” și continuu pentru celelalte stadii. Selecția adaugă un contur interior de 2 px. Paleta de bază folosește tonuri ale hârtiei pentru stadiile fără procedură deschisă. De la punerea în întârziere la procedura de sancționare, tonurile cărămizii se închid treptat în tema luminoasă și se deschid treptat în tema întunecată. Textul accesibil al fiecărui pătrat spune stadiul. O suprafață nouă care arată stadii refolosește aceste forme.
 
 ## Typography
 
-**Fontul titlurilor / al textului / al etichetelor:** un singur font, stiva UI a sistemului (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Pe site nu se încarcă niciun font web. Textul curent are 16px / 1.55. Imaginile de distribuit (`static/infografic.css`) sunt singura excepție: includ Inter (`static/inter.woff2`) pentru text și Libre Baskerville Bold, redenumit „Stadiu Titluri” (`static/stadiu-titluri.woff2`), pentru titluri, ambele SIL OFL 1.1, ca PNG-urile pe care rularea zilnică le randează pe Linux să arate ca cele randate pe un Mac (D-009, varianta B).
+- **Titluri:** serif (`Baskerville, Georgia, "Times New Roman", serif`), 700. Paginile interioare folosesc scara comună: `clamp(1.75rem, 3.8vw, 2.6rem)`, interlinie 1.12, spațiere -0.028em. Excepții: titlul articolului principal de pe Acasă (mărimea urmează lungimea, titlul rămâne întreg; D-004, D-011), titlul fișei unui act, titlul paginii Sancțiuni; pagina 404 păstrează lățimea moștenită, iar „Cum se actualizează” micșorează titlul când containerul e foarte îngust.
+- **Text:** sans-serif de sistem, 16px, interlinie 1.55. Controalele au mărimile lor.
+- **Monospace:** ediția din antetul paginilor interioare (pe Acasă, data ediției e sans, 0.82rem), kickerele, codurile CELEX și INFR, datele din „Actualizări” și din registru și cifrele din tabelele de comparație. Nu orice dată e în monospace: data articolului de pe Acasă și datele din cronologie sunt în sans.
+- **Planșele PNG** (`static/infografic.css`) sunt singurele care încarcă fonturi: Inter pentru text și Libre Baskerville Bold, redenumit „Stadiu Titluri”, pentru titluri (SIL OFL 1.1), ca randarea pe Linux să arate ca pe un Mac (D-009). Logotipul este desenat în contururi, deci nu cere fontul pe site.
 
-**Character:** un font de document, strâns sus (spațiere negativă între litere la mărimile mari) și simplu mai jos. Ierarhia vine din grosime (între 650 și 720 pentru accent, 400 pentru text) și din cifrele tabulare, nu dintr-o a doua familie. Numerele care se aliniază sau se compară folosesc `tabular-nums`.
+**The Three Voices Rule.** Serif pentru titluri, sans pentru lectură, monospace pentru ediție, kickere și identificatori. Nicio a patra familie și niciun font web pe site.
 
-### Hierarchy
-CSS-ul folosește în jur de douăzeci de mărimi rem fracționare; aceasta este scara consolidată în jurul căreia se grupează. Intervalele numesc valorile găsite efectiv, nu tokenuri care să existe în foaia de stil (nu există proprietăți personalizate pentru text).
-- **Titlu mare** (720, clamp(1.75rem, 3.8vw, 2.6rem), 1.12, -0.025em): numai `h1` al paginii; limitat la 22–26ch, cu rânduri echilibrate.
-- **Cifră** (720, 1.6–2.2rem, 1.1, -0.02em, cifre tabulare): numărul mare din panoul unui stat (2rem), un total al sancțiunilor (2.2rem), o cifră din rândul sumelor (1.6rem). Scade la 1.7rem pe telefoane.
-- **Titlu de secțiune** (700, 1.5rem, 1.2, -0.015em): `h2` al unei secțiuni.
-- **Titlu** (650–700, 1.1–1.35rem): numele statului din panou (1.35rem), numerele zonelor din bandă (1.35rem), titlul care este o propoziție simplă (1.25rem, 650, max. 40ch), `h3` din cardul directivei și din detalii (1.15rem), numărul din eticheta unui rând (1.15rem), propoziția cu stadiul României de sub titlul unei directive (1.1rem, 650).
-- **Paragraf introductiv** (400, 1.15rem, 1.55, max. 66ch): paragraful de sub titlul unei pagini.
-- **Text** (400, 1rem, 1.55, max. 66–70ch): proza și paragrafele din panouri.
-- **Text mic** (0.88–0.95rem): controalele de formular, corpul tabelelor, listele de proceduri și de măsuri, navigarea, descriptorul din antet, textul din sertare.
-- **Legendă** (0.78–0.85rem): rândurile de metadate, subetichetele rândurilor, rândurile cu surse, metadatele calendarului, legenda, legenda formelor, descriptorul din antet pe telefoane (0.82rem).
-- **Etichetă** (600–700, 0.7–0.8rem): etichetele câmpurilor, antetele tabelelor, codurile din bandă; insigna și titlurile blocurilor din panou sunt cu majuscule, cu spațiere de 0.04–0.08em între litere.
-
-Datoria tipografică (consemnată, nu fixată ca regulă): banda 0.78–0.95rem are în jur de nouă trepte aproape identice (0.78, 0.8, 0.82, 0.84, 0.85, 0.88, 0.9, 0.92, 0.93, 0.95), iar banda titlurilor are cinci (1.05, 1.1, 1.15, 1.25, 1.35). O trecere viitoare ar trebui să le strângă în cele nouă trepte numite mai sus și să introducă proprietăți personalizate reale; până atunci, o lucrare nouă ar trebui să aleagă o valoare deja prezentă în grupa cea mai apropiată, nu una nouă.
-
-### Reguli cu nume
-**The One Face Rule.** O singură familie de sistem. Accentul vine din grosime și mărime, niciodată dintr-un al doilea font.
-
-**The Tabular Rule.** Datele, numerele, numerele cauzelor și termenele se culeg cu cifre tabulare, ca să se alinieze coloanele și rândurile.
+**The Tabular Rule.** `tabular-nums` se aplică global la `time` și `.num`, deci și datelor culese în sans, și oriunde cifrele se aliniază sau se compară (tabelele de comparație, numerele de cauză).
 
 ## Layout
 
-Conținutul stă într-un `.wrap` centrat de 1080px pe fiecare pagină, cu margini laterale de 16px, pe fond. Secțiunile sunt despărțite de un spațiu de 64px (52px sub 600px). Spațierea nu este definită prin tokenuri; ritmul folosit peste tot este 4, 6, 8, 10, 12, 14, 16, 20, 24 și 28px, cu spații mai mari, de la 32 la 56px, între blocurile așezate unul lângă altul.
+Un container de cel mult 1170 px (`min(100% - clamp(32px, 9vw, 140px), 1170px)`); la 645 px și mai puțin, marginile laterale devin 16 px.
 
-Structura, pe pagini:
-- **Prima pagină:** banda antetului, răspunsul în `h1` și paragraful introductiv, apoi o foaie albă, „planșa”, care ține zonele, banda stadiilor (filtrul), o bară de unelte și rânduri cu câte un pătrat de 17px pentru fiecare directivă, cu un card al directivei care se deschide în pagină sub rândul pe care s-a dat clic; apoi următoarele termene, lângă harta celor 27 de state.
-- **Directivă:** titlul, stadiul României într-o propoziție, cu câte state au același stadiu, paragraful introductiv, banda valabilității (semnarea, termenul, azi), apoi un „atlas” pe două coloane: cartograma 7x7 și legenda stadiilor la stânga (fixate la derulare), un singur panou al statului la dreapta. Propoziția cu stadiul vine înaintea paragrafului introductiv, ca pe telefon răspunsul să fie aproape de sus (pe pagina Directivei 2023/2225, la 375px lățime: la 219px de sus, unde înainte era la 1050px; alte titluri și rezumate schimbă ambele cifre); se spune o singură dată acolo și nu din nou deasupra atlasului.
-- **Registru:** o bară de căutare fixată la derulare, deasupra unui tabel cu toate directivele; fiecare rând poartă cele 27 de state ca o bandă de pătrate.
-- **Sancțiuni:** câte o fișă pentru fiecare cauză de la Curte, fiecare cu linia ei de calendar, cu date.
-- **Presă:** o pagină de proză, ca metodologia: cifrele pe care le arată celelalte pagini, ca o listă de propoziții de citat despărțite prin linii (rândul sursei sub fiecare, un buton de copiere alături), aceleași propoziții ca o singură foaie albă de lipit, apoi cum se citează și descărcările.
+Pragurile, pe componente:
+- **820 px inclusiv:** fișele trec pe o singură coloană; comparația UE27 de pe Acasă trece din tabel în listă (D-002); meniul „Resurse” se deschide în flux în loc de ancorat.
+- **645 px inclusiv:** Registru și Regulamente trec la rânduri cu etichete de câmp vizibile; pe Acasă, logotipul complet devine compact (D-006).
+- Acasă mai are ajustări la 1199 și 550 px; „Cum se actualizează” folosește praguri de container.
 
-Grilele care contează: cartograma este o grilă fixă de 7 coloane, cu pătrate de 46–50px și un spațiu de 4px între ele (40–41px sub 420px); banda din Registru are 1 + spațiu + 26 de coloane de pătrate. Punctele de întrerupere observate: 1080 (căutarea și tabelele din Registru se strâng), 920 (tabelul din Registru devine carduri), 900 (tabelul procedurilor devine carduri), 860 (atlasul și harta statelor se așază una sub alta, partea laterală nu mai e fixată la derulare; legăturile din antet devin un singur rând care se derulează pe orizontală), 760 (telefon: filtrele se așază unul sub altul, panoul statului devine o foaie), 600 (text și spații interioare mai strânse; titlul din antet se rupe pe rânduri lângă insignă și comutator), 420 (pătrate mai mici).
+### Acasă (D-002–D-004, D-011, D-020)
+Masthead, apoi articolul principal lângă „Situația României”. Articolul principal se alege așa: o decizie a Comisiei din ziua ediției, altfel primul termen din ziua ediției sau de după, altfel cea mai recentă decizie, altfel prezentarea de rezervă. Faptul, fișa și dovada vin înaintea rezumatului la orice lățime (D-003); pe telefon, „buletinul mobil” nu repetă evenimentul principal. Excepția D-004: până la 645 px, când articolul principal e o decizie cu titlul de cel mult 100 de caractere, titlul folosește toată lățimea, iar fișa și dovada stau alăturate când încap (altfel trec pe rânduri separate, inclusiv cu textul mărit). Urmează „Actualizări” (filele „Decizii recente” și „Termene apropiate”), „România în UE”, „Cum citim datele”, comparația celor 27 de state (`#h-eu`) și „Explorează datele”. Comparația are aceleași date la orice lățime și o singură prezentare la fiecare lățime: România prima, apoi statele în ordinea protocolară.
+
+### Fișa unei directive (D-005, D-008, D-018 B, D-021)
+Titlul; până la 820 px, sub el, un reper scurt cu stadiul României și dovada. Apoi coloana de lectură („Ce înseamnă pentru tine”, dacă există; rezumatul, iar fără rezumat titlul oficial (sau, când titlul paginii e chiar cel oficial, mențiunea aceasta), cu sursa și cu mesajul explicit că rezumatul în limbaj simplu nu este scris încă; „Ce înseamnă pentru România”, dacă există; nota despre textele automate) și, alături sau dedesubt, panoul „Stadiul României” și faptele. Banda valabilității (numai cu termen principal), cronologia, procedurile, „România și celelalte 26 de state” (harta și panoul statului ales; „România și încă N state” sau „singurul stat în acest stadiu” apar în panoul României), tabelul pe state de citat într-un sertar (tabel sau listă, după lățime), regulamentele delegate (când există), „Distribuie” și „Surse și documente”.
+
+### Fișa unui regulament (D-018 B, D-021)
+Aceeași coloană de lectură (inclusiv, fără rezumat, titlul oficial sau mențiunea că titlul afișat e cel oficial, cu sursa și mesajul că rezumatul în limbaj simplu nu este scris încă) și același panou al stadiului. Fără banda valabilității și fără hartă: un tabel sau o listă pe state când există proceduri sau măsuri; altfel răspunsul verificării registrului sau „neverificat încă”; apoi termenele din EUR-Lex. Eticheta stadiului poate fi text simplu.
+
+### Liste și pagini de proză
+- **Registru și Regulamente:** căutare, filtre etichetate (cu „Doar actele care te privesc direct”, D-015), numărul rezultatelor, filtrele active, apoi registrul cu linii.
+- **Proceduri:** procedurile României, câte una pentru fiecare cauză INFR, filtrate după stadiu și tip, cu marcajul art. 260 alin. (3) TFUE (D-023).
+- **Sancțiuni** (D-022): legătura „Citează” în primul ecran, câte o fișă pentru fiecare hotărâre, cu dispozitivul înaintea cronologiei, și secțiunea de citare după fișe. În sinteză, totalul sumelor forfetare și, dacă există o penalitate în curs, rata ei apar pe rânduri distincte, cu aceeași structură. Suma forfetară se plătește o singură dată. Rata penalității are unitatea și perioada de aplicare și trimite la dispozitivul hotărârii. Pentru procedurile închise, rata rămâne în fișa hotărârii. Formula Comisiei și valorile anuale folosite la calcul sunt într-o secțiune separată, cu sursele lor. Plățile și cererile de plată documentate apar în fișa hotărârii, cu suma, data și dovada publicată.
+- **Proză:** Metodologie, Pentru presă (începe cu „Ultimul pachet”), Cum se actualizează (D-010: cuprins, tabele care devin perechi rubrică–valoare când coloana se îngustează, cu praguri de container la 37 și 46 rem), Confidențialitate, 404.
+- **Infografice:** galeria, fișele planșelor, cardurile de distribuit (D-009, D-016, D-017).
 
 ### Reguli cu nume
-**The One Picker, One Panel Rule.** O pagină are un singur control care selectează și o singură suprafață care răspunde. Nu repeta aceleași șapte stadii sau aceleași 27 de state într-un al doilea loc pe aceeași pagină.
+**The One Picker, One Panel Rule.** Pe o suprafață interactivă există un singur control care alege un stat și o singură suprafață care răspunde. Cele 27 de state nu se repetă într-un al doilea selector pe aceeași pagină.
+
+**The Answer First Rule.** Unde pagina răspunde la stadiul României, răspunsul și dovada lui apar înaintea explicațiilor lungi, și pe telefon.
 
 ## Elevation & Depth
 
-Plat. Adâncimea este tonală: fondul, apoi foaia albă, apoi din nou fondul pentru un card inclus (cardul deschis al directivei este o inserție în culoarea fondului pe o planșă albă). Separarea este o linie de 1px sau un contur de 1px. Nu există umbre și nici estompare; bara de căutare fixată și caseta de indicație sunt separate printr-o margine, nu printr-o umbră.
+Plat. Liniile delimitează secțiunile și rândurile (1 px `rule`; 2 px `ink` deasupra unui registru); tentele disting filtrele, panourile și selecțiile. `box-shadow` și filetele se folosesc numai fără estompare, cu rol: inelul României și al selecției pe hartă, filetul rândului României, conturul unei planșe la hover și focus. Săgeata listelor de selecție e desenată din două gradiente în culoarea textului, ca să urmeze tema; nu e decor.
 
-`box-shadow` se folosește în acest sistem numai ca mijloc de contur fără estompare: un contur interior de 1px pe celule, un spațiu de 2px în culoarea fondului plus un inel albastru de 2px pentru România, un contur interior în cerneală la hover și la selecție și o bară albastră interioară de 3px sub segmentul apăsat. Sunt margini sub alt nume.
-
-### Reguli cu nume
-**The No Shadow Rule.** Nu adăuga niciodată o umbră estompată sau decalată. Dacă ceva trebuie să iasă în relief, dă-i un contur de 1px și o umplere de foaie.
-
-**The Ring Rule.** Accentul pe o celulă este un inel (albastru pentru România, cerneală pentru hover sau selecție) desenat în afara unui spațiu de 2px în culoarea fondului, nu o strălucire sau o schimbare de umplere.
+**The No Shadow Rule.** Fără umbre estompate sau decalate, fără străluciri, fără degradeuri decorative.
 
 ## Shapes
 
-Pătrat și discret. Pătratele hărții, celulele, etichetele, butoanele și câmpurile au raza de 3px; pătratele mici, de 12–17px, și segmentele barelor, 2px; foile, panourile, planșa și cardurile, 6px; punctele (semnul „nou”, marcajele valabilității și ale scării) sunt cercuri. Marginile au 1px (`rule` pentru structură, `edge` pentru ce trebuie să se vadă); linia întreruptă de 1px în `edge` este rezervată pentru „termenul nu a trecut încă” și „azi”. Liniile de deasupra sumelor și zonelor au 2px, în cerneală. Fără dungi laterale colorate pe carduri.
+Dreptunghiular: panourile, câmpurile, butoanele și pătratele hărții au colțuri drepte. Marcajul de stadiu este un punct lângă etichetă; reperele benzii valabilității și ale cronologiei sunt cercuri.
 
-Silueta caracteristică este cartograma: 27 de pătrate egale pe o grilă 7x7, așezate cam acolo unde sunt statele (`TILE_MAP` în `pipeline/build.py`), fiecare stat de aceeași mărime, așa că niciun stat nu pare mai mare. Cartograma servește la alegerea unui stat, așa că un stat nu se mută niciodată. Cardul de distribuit al fiecărei directive, unde nu alege nimeni, grupează în schimb cele 27 după stadiu (un rând pentru fiecare stadiu prezent, numărul și eticheta la stânga, România prima în grupa ei), așa că se citește dintr-o privire „România și încă N state”.
+Silueta caracteristică a fișei directivei este harta celor 27 de state: pătrate egale pe o grilă de 7 coloane, așezate cam acolo unde sunt statele (`TILE_MAP` în `pipeline/build.py`), fiecare de aceeași mărime. Harta servește la alegerea unui stat, așa că un stat nu se mută niciodată. Cardul de distribuit, unde nu alege nimeni, grupează statele după stadiu, cu România prima în grupa ei.
 
 ## Components
 
-### Banda antetului
-- Bară aproape neagră, de minimum 52px, numele site-ului („Stadiu la zi”) cu grosimea 650, lângă el descriptorul „Directive și proceduri UE, stat cu stat” în `strip-ink-2`, la 0.92rem, apoi o insignă mică „Prototip”, cu contur și majuscule, o navigare cu opt legături (Unde este România, Registrul, Proceduri, Regulamente, Sancțiuni, Infografice, Presă, Metodologie) în `strip-ink-2`. La hover textul se luminează și se adaugă o tentă de 10%; pagina curentă primește o subliniere interioară de 2px în `strip-ink`.
-- Legăturile stau mereu pe rândul lor, sub numele site-ului. Până la 860px rândul nu se rupe: se derulează pe orizontală când legăturile nu încap (de la circa 800–840px în jos, după fontul sistemului) și merge până la marginea din dreapta a ecranului; acolo legăturile au circa 37px înălțime. Până la 600px descriptorul trece, la 0.82rem, pe rândul lui, sub nume și insignă: cele două rânduri țin aproape cât comutatorul de lângă ele (36.4px față de 36px), deci cu scriptul pornit înălțimea benzii rămâne aproape aceeași, iar fără script, când comutatorul lipsește, blocul rămâne tot pe două rânduri. Pe ecrane mai late descriptorul stă pe rândul numelui și, dacă nu încape, i se rupe textul, fără să se mute insigna sau comutatorul. Pe un telefon de 375px banda a măsurat 85px (89px cu titlul de lucru de dinainte, care se rupea pe două rânduri), față de 201px când șapte legături se rupeau pe trei rânduri (Chromium, fontul de sistem al unui Mac, cu scriptul pornit).
-- O săgeată la fiecare capăt al rândului (`←`, `→`: aceleași săgeți-text ca la anteriorul și următorul din panoul statului, în `strip-ink-2` pe culoarea benzii) apare cât timp sunt legături ascunse în partea aceea. O legătură tăiată de marginea ecranului nu este un semn suficient: la unele lățimi marginea cade între două legături (măsurat cu fontul de sistem al unui Mac: la 320, 414 și 428px nu se vede nimic din textul legăturii următoare). Săgețile le desenează o animație condusă de derulare, fără script; un browser care nu are așa ceva nu arată niciuna. Unde browserul suportă `scroll-initial-target`, rândul pornește cu legătura paginii curente la vedere (la mijloc în Chromium, care o așază și după `scroll-snap-align` al legăturii, când rândul se poate mișca atât de mult), în rest de la prima legătură. Fără bară de derulare unde indicatorul principal este grosier (atingere), una subțire unde este fin (mouse).
-- Așezarea este numai CSS. `static/js.js` adaugă un singur lucru: o legătură care primește focusul tastaturii când este parțial ascunsă este adusă întreagă la vedere (Chromium o lasă tăiată).
-- Limită cunoscută: într-un browser fără animații conduse de derulare (`animation-timeline: scroll()`) nu există săgeți, iar la asemenea lățimi nimic de pe un ecran tactil nu arată că rândul continuă (un mouse primește totuși bara subțire de derulare).
+### Masthead și meniu (D-006, D-014, D-020)
+Logotipul („Stadiu la zi.” în contururi Libre Baskerville Bold, literele în cerneală, punctul în accent; complet pe Acasă peste 645 px, compact în rest; semnul „S cu punct” pentru favicon și formatele mici), descriptorul „Directive și proceduri UE, stat cu stat”, ediția și selectorul de temă. Sub ele, starea actualizării, dedusă din ediție, ceasul cititorului și programul verificărilor: înainte de prima verificare, o notă cu programul; când datele zilei au ajuns, o notă sub ediție; când lipsesc, o bandă cu legătura „Cum se actualizează”. Fără script, sau când calculul programului eșuează, rămâne programul static; când ediția ori ceasul nu sunt plauzibile, poate rămâne doar data ediției. Meniul e același pe toate paginile: Acasă, Registru, Proceduri (când pagina există), Regulamente, România în UE (pe Acasă, saltul la `#h-eu`) și „Resurse” (Sancțiuni, Infografice, Pentru presă, Metodologie). Destinația exactă are `aria-current="page"`; secțiunea părinte a unei fișe are `aria-current="true"`. Cu script, antetul ține deschis un singur panou, iar Escape îl închide și întoarce focusul la declanșator când focusul era în panou. Fără script, panourile se deschid nativ.
 
-### Pătratul hărții (cartograma)
-- Un pătrat de 46–50px, cu codul statului (700, 0.8rem) în centru, eventual cu un număr și o mini-bară de 4px cu stadiile acelui stat. Umplerea este culoarea stadiului; culoarea textului depinde de stadiu.
-- Forma: plin, cu contur interior de 1px = procedură deschisă; pal = niciuna; contur întrerupt de 1px la `not_due`.
-- România: un spațiu de 2px în culoarea fondului, apoi un inel `ro-blue` de 2px, mereu, plus o abreviere albastră unde pătratul are una.
-- Hover: contur interior de 2px în cerneală. Selectat (`aria-current` sau `aria-pressed`): contur interior de 2px în cerneală plus un inel exterior de 2px în cerneală. Un punct de 6px în cerneală, sus în dreapta, marchează o decizie din ultimele 30 de zile (`.new`). Pătratele estompate scad la opacitatea 0.2 (0.28 în modul întunecat). Varianta `is-small` are 15px și nu are text.
-
-### Pătratul directivei (câte unul pentru fiecare directivă)
-- Pătrat de 17px (16px pe telefoane), raza de 2px, aceleași reguli de umplere și de formă ca la pătratele hărții; hover-ul, focusul tastaturii și cardul deschis arată un contur albastru de 2px. Un punct de 5px în centru marchează o decizie recentă. O animație FLIP mută pătratele când se schimbă filtrul.
-
-### Banda stadiilor și zonele
-- Trei zone cu nume (fiecare cu o linie de sus de 2px în cerneală, un număr de 1.35rem, o etichetă) stau deasupra unei bare flex cu câte un segment pentru fiecare stadiu (30px înălțime, 26px pe telefoane). Zonele și segmentele sunt comutatoare `aria-pressed` care filtrează pătratele; zona apăsată devine albastră, segmentele neapăsate se estompează. Legenda formelor de sub ea repetă numai cele trei forme și punctul „nou”.
+### Selectorul de temă (D-001)
+Buton de 44 × 44 px cu pictograma temei (monitor, soare, lună) și un panou: „Temă curentă”, apoi Sistem, Luminos, Întunecat ca rânduri radio de cel puțin 44 px. „Luminos” și „Întunecat” se păstrează în browser; „Sistem” șterge alegerea. Fără script, în browserele cu `:has()`, sau fără stocare, alegerea ține cât pagina curentă.
 
 ### Eticheta stadiului
-- Termenul oficial al Comisiei pe culoarea stadiului său: raza de 3px, spațiu interior de 1px 8px, 0.84rem / 600, cu un contur interior de 1px în tentă de cerneală. Trimite la intrarea din glosar (la hover conturul devine cerneală).
+Termenul oficial al Comisiei, 0.78rem / 680: pe `wash`, cu text `ink`, fără procedură; pe `soft`, cu text `accent`, cu procedură deschisă; punctul de stadiu în față. Pe panoul cărămiziu devine text subliniat și preia cerneala panoului. Unde e legătură, trimite la glosar.
 
-### Butoane și controale
-- Buton: foaie albă, `edge` de 1px, raza de 3px, text albastru 600, 36px înălțime; la hover marginea devine albastră. Nu există un buton principal plin.
-- Căutare și listă de selecție: 40px, alb, `edge` de 1px; la hover marginea devine cerneală; textul-indiciu în `ink-2`.
-- Control segmentat: o singură bandă cu linii, din butoane radio sau comutatoare, 38px; cel selectat este `ro-wash`, cu o bară albastră interioară de 3px dedesubt. Numerele urmează în `ink-2`, cu cifre tabulare.
-- Jetonul unui filtru: o plăcuță `ro-wash` cu un buton albastru de închidere.
-- Focus: contur albastru de 2px, la 2px distanță, peste tot (cerneală pe banda antetului).
+### Harta statelor și panoul statului (D-005)
+Pătratele poartă codul statului, culoarea și forma stadiului; România are un inel `accent` după un spațiu în culoarea hârtiei; selecția are contur de cerneală. O decizie a Comisiei din ultimele 30 de zile privind stadiul afișat are un punct pe pătrat și eticheta „nou” în dosarul statului. Panoul statului ales arată stadiul, data, procedurile, deciziile Curții și actele notificate. Cu script, până la 760 px inclusiv, panoul se deschide ca dialog, cu Anterior/Următor; se închide cu un control propriu sau cu Escape, iar focusul revine la pătratul care l-a deschis (sau la pătratul statului curent). Fără script, legăturile hărții duc la dosarele statelor din pagină.
 
-### Panoul statului și scara
-- O foaie albă cu raza de 6px (cu margine în tentă albastră pentru România): numele, anteriorul și următorul, eticheta stadiului și data ei, un titlu de o propoziție, apoi blocuri despărțite prin linii (procedurile cu pașii lor datați, deciziile Curții, actele notificate) și o scară în patru trepte a stadiilor Comisiei, cu cea curentă ca un punct albastru mare. Pe telefoane: panoul este o foaie fixă pe toată înălțimea, peste pagină, cu un control de închidere; Escape îl închide.
+### Banda valabilității (D-008)
+Adoptarea (când data e disponibilă), termenul și „azi” (ziua datelor) pe o axă. Când termenul și „azi” sunt apropiate, termenul stă deasupra axei și „azi” dedesubt; în aceeași zi se unesc. Același lucru e spus și în text.
 
-### Sertare
-- `details` nativ: titlul sertarului albastru, 600, rânduri despărțite prin linii (`.drawers`) sau în text, care țin metodologia („Despre date”). Pe o pagină de date metodologia nu apare niciodată în afara unui sertar; pagina de metodologie (`metodologie/`), pagina pentru presă (`presa/`) și pagina pentru adrese inexistente (`404.html`) sunt paginile de proză: paragrafe și liste la lățimea de citit; pe prima dintre ele, sursele și cele șapte stadii (cu etichetele lor) ca liste de definiții despărțite prin linii.
+### Textele automate și nota lor (D-007, D-013, D-021)
+„Ce înseamnă pentru tine” și „Ce înseamnă pentru România” sunt mereu automate; rezumatul poate fi automat sau scris ori verificat de un om. Fiecare text automat are titlul lui și marcajul „Scris automat”. Când există cel puțin un text automat, sub ele apare o singură notă: spune o dată că textele au fost verificate de cel puțin două modele AI independente și că nu au fost citite încă de un om, grupează zilele verificării și leagă sursele. Un rezumat citit de un om are mențiunea, data și sursa lui. Când „pentru tine” sau „pentru România” lipsește, secțiunea lipsește; când lipsește rezumatul, rămâne secțiunea cu titlul oficial.
 
-### Rândul cu un fapt (pagina Pentru presă)
-- O propoziție de citat la 1.05rem, rândul sursei sub ea (Legendă: sursele oficiale, cu ziua în care a fost preluată fiecare, apoi pagina site-ului care arată cifra în întregime) și un buton-text „Copiază” la dreapta; rândurile sunt despărțite prin linii de 1px. Sub 600px butonul coboară sub rândul sursei. Butonul este ascuns până când îl arată scriptul și copiază textul pregătit la construire: propoziția, apoi sursa și ziua. Aceleași propoziții se repetă o dată, ca o singură foaie albă de lipit („Rezumat de copiat”); pagina nu dă nicio cifră pe care să nu o arate altă pagină, cu excepția numărului de directive „la fel” al căror termen nu a trecut încă.
+### Raportarea MAE (D-012 A)
+Atribuită separat de stadiul Comisiei, sub procedură. Marcajul spune când citirea a fost verificată automat; la absența procedurii dintr-un raport ulterior, spune că a fost verificată automat citirea a cel puțin uneia dintre edițiile ulterioare luate în calcul. Apare și lângă PDF, în lista surselor.
 
-### Linia calendarului
-- Dată | punct | eveniment, legate printr-o linie de 2px care devine întreruptă după azi. Termenul este un rând mai apăsat (linie de sus de 2px în cerneală, punct plin de 15px, întrerupt cât timp termenul nu a trecut încă); pașii Comisiei folosesc marcaje pătrate în culoarea stadiului; actele României sunt puncte albastre.
+### Filtre și rezultate (D-015, D-023)
+Câmpuri etichetate de cel puțin 44 px, numărul rezultatelor anunțat discret, filtrele active ca jetoane care se pot scoate, resetare. Starea filtrelor se poate distribui prin adresă. În Registru și Regulamente, la revenirea dintr-o fișă, focusul ajunge pe rândul din care s-a deschis fișa când acesta poate fi identificat (din istoric sau din proveniența navigării) și e încă vizibil. La „niciun rezultat”, pagina oferă lărgiri ale selecției care păstrează căutarea, fiecare numai când se aplică: scoaterea filtrului „Te privesc direct”, „Afișează orice stadiu al României” (Registru), trecerea la toate colecțiile (Regulamente), scoaterea marcajului art. 260 alin. (3) (Proceduri); rezultatul poate rămâne tot gol. Opțiunile care arată un număr îl actualizează după celelalte filtre. Filtrul art. 260 alin. (3) se combină cu stadiul și are un marcaj textual pe rând, după regula din PRODUCT.md.
 
-### Tabelul din Registru
-- Antet și bară de căutare fixate la derulare; fiecare rând: numele și numărul directivei, eticheta stadiului României și tipul procedurii, termenul cu timpul rămas sau scurs și o bandă de 27 de pătrate, cu România încercuită. Sub 920px fiecare rând devine un card cu margine.
+### Citarea și distribuirea
+Pe Pentru presă, Sancțiuni și fișele infograficelor: „Copiază” cu sursa, cu confirmare și cu o alternativă manuală (text selectabil, cu focus). Fișa unei directive are un buton care copiază adresa fișei, fără fragmentul statului, cu mesaj de reușită sau eșec; butonul apare când browserul expune `navigator.clipboard`, iar scrierea poate fi refuzată și după afișare. Fișa unui regulament are legături de distribuire.
 
-### Marcajul „nou”
-- Etichetă în culoarea cernelii (umplere `ink`, text `sheet`, raza de 3px, 0.78rem / 700) sau un punct pe pătratele hărții și pe ale directivelor: o decizie a Comisiei din ultimele 30 de zile.
+### Subsolul (D-019)
+Pe paginile interioare: numele, ediția, „Cum se actualizează”, apoi Metodologie, Pentru presă, Date deschise · CSV și Confidențialitate. Acasă are subsolul ei, cu sursele datelor, descărcarea CSV, „Cum se actualizează” și Confidențialitate. Pe toate, dedesubt, nota despre AI pe toată lățimea: unele texte sunt scrise cu ajutorul AI, iar ele și datele preluate automat pot avea erori; legătura duce la `metodologie/#ai`.
+
+### Planșele PNG și cardurile de distribuit (D-009 B, D-016, D-017)
+O singură temă, luminoasă: hârtie, cerneală, titluri „Stadiu Titluri”, antet de ziar cu filet de 3 px. Seria D-017: termenele din lunile următoare, „Te privesc direct”, România pe domenii, intervalele dintre etapele procedurii și previzualizările pachetului lunar și ale anului (D-016). Cardurile actelor și previzualizările au 1200 × 630; planșele au mai multe formate. Titlurile cardurilor se potrivesc la randare: încercările pe toată lățimea se opresc la 24 px, în coloană titlul poate rămâne la 20, 18 sau 16 px, iar elipsa intervine numai când nicio așezare încercată nu încape. Fișa HTML a unei planșe dă afirmația, populația, ediția, valorile și dovada; imaginea le poartă pe cele necesare când circulă singură. Pe pachet și an, cifra spune întotdeauna sfera ei, iar totalul României din registru apare alături când e disponibil și mai mare.
+
+### Focusul
+Conturul de focus de 2 px (culoarea curentă; accent pe controalele care îl cer) marchează controalele și destinațiile de salt tratate explicit, ca comparația de pe Acasă și titlurile din „Cum se actualizează”. După un clic sau o atingere, ținta nu primește contur. Saltul la conținut are ca destinație `#main`, al cărui contur e suprimat.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** marchează România cu inelul albastru (`0 0 0 2px ground, 0 0 0 4px ro-blue` pe pătratele hărții) sau cu text/tentă albastră și arată alături „România și încă N state”.
-- **Do** codifică stadiul atât prin formă, cât și prin culoare: plin, cu contur = procedură deschisă, pal = niciuna, întrerupt = termenul nu a trecut încă.
-- **Do** folosește ca text al etichetei termenii oficiali ai Comisiei pentru stadii și păstrează o legătură spre sursă la fiecare stadiu.
-- **Do** păstrează un singur selector și un singur panou pe pagină; pune metodologia într-un sertar „Despre date” (textul complet este pagina de metodologie).
-- **Do** folosește raza de 3px pentru pătratele hărții, etichete și controale și 6px pentru foi; desparte cu linii și contururi de 1px.
-- **Do** folosește cifre tabulare pentru fiecare dată, număr și număr de cauză.
-- **Do** respectă `prefers-reduced-motion`: tranzițiile sunt opacity 0.2s și box-shadow 0.12s, iar alunecarea FLIP a pătratelor (0.45s, cubic-bezier(0.16, 1, 0.3, 1)) apare numai când mișcarea este permisă.
-- **Do** păstrează țintele de atingere la 36px sau mai mult pentru controale și la 40px pentru câmpuri.
+- **Do** marchează România cu accentul (inel pe hartă, filet în tabel) și arată alături câte state au aceeași situație.
+- **Do** scrie stadiul cu termenul oficial al Comisiei și pune sursa lângă faptele citabile sau la o destinație explicită, cu măsura, populația, unitatea și ediția.
+- **Do** păstrează un singur selector și un singur panou pe o suprafață interactivă.
+- **Do** ține la cel puțin 44 × 44 px controalele principale: căutarea și listele de selecție (înălțime minimă), selectorul de temă (44 × 44 explicit), legătura principală de pe Acasă și cele două acțiuni ale articolului principal. Pe fișe, navigarea și legăturile din reperul scurt au cel puțin 44 × 44 px. În panoul complet, legăturile interne și externe din grupul de dovezi au cel puțin 44 × 44 px.
+- **Do** verifică contrastul în ambele palete, 320–1440 px, textul la 200%, culorile forțate, mișcarea redusă, tastatura, cele trei teme și, unde se promite, lectura fără JavaScript.
+- **Do** adu la zi acest fișier și `.impeccable/design.json` în același PR cu orice schimbare vizibilă nouă, aprobată ca decizie de design.
 
 ### Don't:
-- **Don't** folosi culoare caldă pentru ceva care nu este un stadiu.
+- **Don't** folosi accentul decorativ, nici pe titluri.
 - **Don't** clasa România, nu o colora ca fiind cea mai bună sau cea mai rea și nu o face mai mare decât alte state.
-- **Don't** adăuga umbre, străluciri, estompări, degradeuri sau dungi laterale colorate.
-- **Don't** repeta cele șapte stadii sau cele 27 de state într-un al doilea control pe aceeași pagină.
+- **Don't** adăuga umbre, străluciri sau degradeuri decorative și nici dungi laterale colorate pe carduri.
 - **Don't** construi casete KPI deasupra unei bare de filtre, deasupra unui tabel.
-- **Don't** introduce pe site un al doilea font sau un font web (Inter și „Stadiu Titluri”, incluse în imaginile de distribuit, sunt singura excepție).
-- **Don't** spune despre o directivă „transpus”; arată „notificat conform EUR-Lex” și stadiul Comisiei.
+- **Don't** încărca un font web pe site.
+- **Don't** spune despre un act „transpus”; arată „notificat conform EUR-Lex” și stadiul Comisiei. Scrie „Comisia a decis sesizarea Curții”, nu „a ajuns la Curte”.
 
-### Datorii și defecte pe care le poartă construirea (nefixate ca reguli)
-- Mărimile textului sunt valori rem literale, cu în jur de nouă trepte aproape identice; nu există proprietăți personalizate pentru text.
-- Modul întunecat este scris de două ori (blocul media-query și `[data-theme="dark"]`). Comutatorul din antet (`#theme`, `static/js.js`) setează `data-theme` când alegerea cititorului diferă de cea a sistemului; altfel decide sistemul.
-- Legăturile externe adaugă o săgeată-text (`↗`) prin `::after`; este un semn moștenit, nu un sistem de pictograme de extins.
-- `.sp-block > h4` și `.badge` sunt etichete mici, cu majuscule și spațiere între litere, apropiate de tiparul „eyebrow”; sunt moștenite, nu o regulă pentru suprafețe noi.
-- `.stage-key` fixează în cod lățimea cartogramei (`7 * 48px + 6 * 4px`), iar mai multe reguli au fost adăugate după blocurile responsive, la sfârșitul foii de stil.
-- Spațierea și razele (în afară de 3px / 6px) nu sunt tokenuri.
+### Note de întreținere
+- `static/style.css` (sistemul anterior) se încarcă încă înaintea lui `static/buletin.css`, care mapează numele vechi ale tokenurilor pe cele noi; stratul se scoate când nicio pagină nu mai are nevoie de el. Tema întunecată e scrisă de trei ori (atributul `data-theme`, preferința sistemului și alegerea fără script). Mărimile textului sunt valori literale, nu tokenuri. Unele legături secundare au 36–37 px pe desktop și 44 px numai pe ecrane tactile.
+- Legăturile care se deschid în altă filă au o săgeată-text (`↗`) și un text accesibil care o spune.
