@@ -14,7 +14,7 @@ salvează starea: fișierul apare la prima rulare zilnică. Când
 schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
 un eșec, deschide un issue de eșec.
 
-O rulare pornită de dispecer (ori una programată, dacă o programare GitHub s-ar pune la loc) se oprește
+O rulare pornită de dispecer se oprește
 imediat când ziua UTC de azi are deja o rulare completă confirmată, așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
 istoricul ramurii `data` (nu numai ultimul commit, fiindcă `scripts/legislatie_local.sh` pune și el commit-uri
 cu același titlu) există commit-ul lui `save-state` al zilei, cu „Modul: complet” și „Raportul schimbărilor:

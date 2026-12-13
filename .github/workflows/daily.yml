@@ -40,7 +40,7 @@ on:
         description: "Tratează rularea ca pe una programată: se oprește dacă ziua de azi are deja o rulare completă confirmată"
         type: boolean
         default: false
-      # Modul se scrie în commit-ul stării („Modul: ...”); o rulare programată sau manuală fără el este
+      # Modul se scrie în commit-ul stării („Modul: ...”); o rulare manuală fără el este
       # `complet`. Numai o rulare `complet` încheie ziua (scripts/completa_zilei.py). `actualizare` e rezervat
       # rulărilor suplimentare de după completa zilei (etapa 3): azi rulează la fel, iar `due` nu o oprește.
       mod:
@@ -70,16 +70,13 @@ concurrency:
   queue: max
 
 jobs:
-  # O rulare programată nu face nimic când ziua UTC de azi are deja o rulare completă confirmată
-  # (scripts/completa_zilei.py): un commit al lui save-state în istoricul ramurii `data`, în mod `complet`, cu
-  # raportul schimbărilor scris, al unei rulări a acestui workflow pe main, creată în acea zi, cu save-state
-  # reușit și cu arhivarea reușită pentru exact sha256-ul din commit. La fel o rulare manuală cu
-  # `scheduled: true`, cum o pornește dispecerul din worker/dispecer.mjs. Când lipsește numai arhivarea,
-  # nu pornește nici ea o rulare nouă: se reiau joburile eșuate ale rulării numite („Re-run failed jobs”).
-  # O rulare manuală fără `scheduled: true`, o rulare `mod: actualizare` și una programată când starea nu se
-  # poate citi rulează mereu. Ramurile pentru evenimentul `schedule` (aceeași regulă, plus nimic înainte de
-  # 11:00 UTC, ca o programare întârziată peste miezul nopții să nu facă rularea zilei următoare în zori) au
-  # rămas pentru cazul în care o programare GitHub se pune la loc ca rezervă; azi workflow-ul nu are `schedule`.
+  # O rulare cu `scheduled: true` și `mod: complet`, cum o pornește dispecerul din worker/dispecer.mjs, nu face
+  # nimic când ziua UTC de azi are deja o rulare completă confirmată (scripts/completa_zilei.py): un commit al lui
+  # save-state în istoricul ramurii `data`, în mod `complet`, cu raportul schimbărilor scris, al unei rulări a
+  # acestui workflow pe main, creată în acea zi, cu save-state reușit și cu arhivarea reușită pentru exact
+  # sha256-ul din commit. Când lipsește numai arhivarea, nu pornește nici ea o rulare nouă: se reiau joburile
+  # eșuate ale rulării numite („Re-run failed jobs”). Când starea zilei nu se poate citi, rulează. O rulare
+  # manuală fără `scheduled: true` și o rulare `mod: actualizare` rulează mereu.
   due:
     name: Verifică dacă ziua de azi are o rulare completă
     runs-on: ubuntu-24.04
@@ -99,15 +96,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
           SCHEDULED: ${{ inputs.scheduled }}
           MOD: ${{ inputs.mod || 'complet' }}
         run: |
           day=$(date -u +%F)
-          if [ "$EVENT" = schedule ] && [ "$(date -u +%H)" -lt 11 ]; then
-            echo "programare GitHub ajunsă la verificare înainte de 11:00 UTC ($(date -u +%H:%M)): nimic de făcut"
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          elif { [ "$EVENT" = schedule ] || [ "$SCHEDULED" = true ]; } && [ "$MOD" = complet ]; then
+          if [ "$SCHEDULED" = true ] && [ "$MOD" = complet ]; then
             rc=0
             python3 scripts/completa_zilei.py --day "$day" || rc=$?
             case "$rc" in

@@ -204,25 +204,21 @@ def test_report_mark(tmp_path, monkeypatch, capsys):
 FAKE_DATE = """#!/usr/bin/env bash
 case "$2" in
   +%F) echo 2026-12-03 ;;
-  +%H) echo "$FAKE_HOUR" ;;
-  +%H:%M) echo "$FAKE_HOUR:47" ;;
   *) exit 2 ;;
 esac
 """
 
 
-@pytest.mark.parametrize(("event", "scheduled", "mod", "hour", "code", "run"), [
-    ("schedule", "", "complet", "11", 0, "false"),
-    ("schedule", "", "complet", "11", 10, "false"),  # arhiva de reîncărcat: nu o rulare nouă
-    ("schedule", "", "complet", "11", 11, "true"),
-    ("schedule", "", "complet", "11", 1, "true"),  # starea nu s-a putut citi: rulează, ca înainte
-    ("schedule", "", "complet", "03", 11, "false"),  # programare GitHub înainte de 11:00 UTC
-    ("workflow_dispatch", "true", "complet", "03", 0, "false"),  # declanșatorul
-    ("workflow_dispatch", "true", "complet", "03", 11, "true"),
-    ("workflow_dispatch", "true", "actualizare", "12", 0, "true"),  # actualizarea nu e oprită de due
-    ("workflow_dispatch", "false", "complet", "12", 0, "true"),  # o rulare manuală rulează mereu
+@pytest.mark.parametrize(("scheduled", "mod", "code", "run"), [
+    ("true", "complet", 0, "false"),  # declanșatorul, cu ziua deja completă
+    ("true", "complet", 10, "false"),  # arhiva de reîncărcat: nu o rulare nouă
+    ("true", "complet", 11, "true"),
+    ("true", "complet", 1, "true"),  # starea nu s-a putut citi: rulează
+    ("true", "actualizare", 0, "true"),  # actualizarea nu e oprită de due
+    ("false", "complet", 0, "true"),  # o rulare manuală rulează mereu
+    ("", "complet", 0, "true"),
 ])
-def test_due_step(tmp_path, event, scheduled, mod, hour, code, run):
+def test_due_step(tmp_path, scheduled, mod, code, run):
     step = yaml.safe_load((ROOT / ".github/workflows/daily.yml").read_text())["jobs"]["due"]["steps"][-1]
     bin_ = tmp_path / "bin"
     bin_.mkdir()
@@ -231,8 +227,7 @@ def test_due_step(tmp_path, event, scheduled, mod, hour, code, run):
     for f in bin_.iterdir():
         f.chmod(0o755)
     out = tmp_path / "out"
-    env = {"PATH": f"{bin_}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(out), "EVENT": event, "SCHEDULED": scheduled,
-           "MOD": mod, "FAKE_HOUR": hour}
+    env = {"PATH": f"{bin_}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(out), "SCHEDULED": scheduled, "MOD": mod}
     subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], env=env, check=True, capture_output=True)  # noqa: S603, S607
     assert out.read_text() == f"run={run}\n"
 
