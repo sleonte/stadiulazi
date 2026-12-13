@@ -32,7 +32,7 @@ care arată valoarea corectă.
   [stadiulazi.ro/confidentialitate/](https://stadiulazi.ro/confidentialitate/). Paginile sunt servite cu o
   politică Content-Security-Policy strictă (`pipeline/build.py`, `HEADERS`).
 - Șabloanele escapează toate datele; legăturile spre surse trebuie să fie `http(s)` (Pydantic `HttpUrl`);
-  blocul de date al primei pagini escapează `<`, `>` și `&`. Din titlurile măsurilor naționale din EUR-Lex se
+  blocurile JSON-LD escapează `<`, `>` și `&`. Din titlurile măsurilor naționale din EUR-Lex se
   scot fișele de contact și adresele de e-mail pe care le recunoaște `pipeline/cellar.py` (`redact_contact_data`).
 - Workflow-uri: acțiuni fixate prin SHA-ul commit-ului, fără `pull_request_target`, verificate cu zizmor la fiecare
   schimbare; numai joburile de publicare de pe `main` pot publica. Pull request-urile din fork-uri au nevoie de

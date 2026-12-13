@@ -776,22 +776,13 @@ def _home_report(raw, statuses):
 def test_home_band_counts_sum_to_the_directive_count(raw, statuses):
     ctx = build.home_context([_home_report(raw, statuses)], {})
     assert [st for st, _, _ in ctx["band"]] == build.WAFFLE_ORDER  # stadiile goale rămân: "0 la Curte" este un fapt
+    assert ctx["rows"][0]["ro_peers"] == 15  # România la aviz motivat, ca alte 15 state (registru.html)
     assert sum(n for _, _, n in ctx["band"]) == ctx["n"] == 1
-    assert sum(len(g["directives"]) for g in ctx["stage_rows"]) == 1
     assert [s["code"] for s in ctx["states"]] == build.MATRIX_ORDER and ctx["states"][0]["name"] == "România"
     assert ctx["n_more"] + ctx["n_fewer"] + ctx["n_same"] == 26
 
 
-def test_home_data_blob_has_one_record_per_directive(raw, statuses):
-    ctx = build.home_context([_home_report(raw, statuses)], {"15": "Mediu, consumatori și protecția sănătății"})
-    data = ctx["data"]
-    assert len(data["directives"]) == 1 and [c for c, _ in data["countries"]] == build.MATRIX_ORDER
-    rec = data["directives"][0]
-    assert rec["c"] == "32023L2225" and rec["d"] == "2025-11-20" and rec["r"] == "deadline"
-    assert len(rec["st"]) == 27 and len(rec["k"]) == 27  # câte o literă pe stat, în MATRIX_ORDER
-    assert set(rec["st"]) <= set(build.STAGE_LETTER.values()) and set(rec["k"]) <= set(build.KIND_LETTER.values())
-    assert rec["st"][0] == "R"  # România la aviz motivat, ca alte 15 state
-    assert rec["rm"] == 15 and len(rec["q"].split()) == len(set(rec["q"].split()))
+def test_json_data_cannot_close_its_script_block():
     text = str(build.json_data({"x": "<ș>&"}))
     assert text == '{"x":"\\u003cș\\u003e\\u0026"}'  # UTF-8 păstrat, blocul nu se poate închide înainte de vreme
 
@@ -1257,23 +1248,6 @@ def test_home_page_leads_with_the_latest_decision_and_never_says_transpus(raw, s
     assert html.count(" checked>") == 1 and 'id="tema-system" value="system" autocomplete="off" checked>' in html
 
 
-def test_termen_rows_cover_every_directive_once():
-    def row(celex, deadline):
-        return {"celex": celex, "deadline": deadline, "year": deadline.year, "due": "past" if deadline < DAY else "future"}
-    rows = [row("a", date(1999, 1, 1)), row("b", date(2009, 12, 31)), row("c", date(2012, 5, 5)), row("d", date(2017, 1, 1)),
-            row("e", date(2018, 3, 3)), row("f", date(2020, 1, 1)), row("g", date(2026, 2, 2)), row("h", date(2026, 10, 4)),
-            row("i", date(2026, 12, 1))] + [row(f"j{i}", date(2028, 1, 1)) for i in range(5)] + [row("k", date(2029, 1, 1)), row("l", date(2031, 6, 1))]
-    groups = build.termen_rows(rows, DAY)
-    labels = [(g["label"], g["sub"]) for g in groups if not g.get("today")]
-    assert labels == [("Până în 2009", ""), ("2010–2017", ""), ("2018", ""), ("2020", ""), ("2026", "până azi"),
-                      ("2026", "de azi înainte"), ("2028", ""), ("2029–2031", "")]
-    assert [i for i, g in enumerate(groups) if g.get("today")] == [5]  # marcajul stă înaintea primului rând din viitor
-    seen = [r["celex"] for g in groups if not g.get("today") for r in g["directives"]]
-    assert sorted(seen) == sorted(r["celex"] for r in rows) and len(seen) == len(set(seen))
-    by_area = build.area_rows([dict(r, areas=["15"]) for r in rows[:3]] + [dict(r, areas=[]) for r in rows[3:5]], {"15": "Mediu"})
-    assert [(g["label"], len(g["directives"])) for g in by_area] == [("Mediu", 3), ("Fără domeniu înregistrat", 2)]
-
-
 def test_directive_due_before_the_window_is_tracked_while_a_case_is_open():
     from pipeline import run
     # 2023/958 (ETS aviație): singura dată, 31.12.2023, procedură deschisă de necomunicare. 2011/7 (întârzierea plăților,
@@ -1448,8 +1422,6 @@ def test_sanction_sums_are_parsed_from_the_operative_part():
     assert (lump.kind, lump.amount_eur) == ("lump_sum", 1_500_000) and lump.text_ro == landfills[1]
     # Unitatea de calcul, cu cuvintele dispozitivului (nu „pe depozit rămas deschis”, pe care nu îl spune).
     assert build.penalty_per(pen) == "pe depozit de deșeuri și pe zi de întârziere"
-    assert build.sanction_phrase([pen, lump], None) == (
-        f"sumă forfetară de {build.eur(1_500_000)} și {build.eur(600)} pe depozit de deșeuri și pe zi de întârziere")
     with pytest.raises(ValueError, match="nicio sumă"):
         court.parse_sanctions(["Obligă România la plata unei sume forfetare."], date(2023, 12, 14))
     assert build.eur(1_500_000) == "1\u00a0500\u00a0000\u00a0€" and build.zile_nr(1045) == "1\u00a0045 de zile"
@@ -2140,14 +2112,14 @@ def test_auto_summaries_load_and_reject_bad_entries(tmp_path):
             content.load_auto_summaries(f)
 
 
-def test_summary_note_counts_its_own_reviewers(tmp_path):
-    """N vine din recenzenții fiecărui rezumat (cele mai vechi, fără listă, au avut doi); nota arată numai pragul (D-021)."""
+def test_summary_note_shows_the_reviewer_threshold(tmp_path):
+    """Recenzenții fiecărui rezumat (cele mai vechi, fără listă, au avut doi); nota arată numai pragul (D-021)."""
     f = tmp_path / "summaries.yaml"
     f.write_text(yaml.safe_dump([AUTO]))
-    assert content.load_auto_summaries(f)["32023L2225"].reviewer_count == 2
+    assert content.load_auto_summaries(f)["32023L2225"].reviewers == []
     f.write_text(yaml.safe_dump([{**AUTO, "reviewers": ["Fable 5.2", "GPT-6.2 Astra", "Gemini 4 Carbon"]}]))
     three = content.load_auto_summaries(f)["32023L2225"]
-    assert three.reviewer_count == 3 and three.reviewers[0] == "Fable 5.2"
+    assert len(three.reviewers) == 3 and three.reviewers[0] == "Fable 5.2"
     assert [build.number_word_f(n) for n in (2, 3, 7)] == ["două", "trei", "7"]
     assert "de cel puțin două modele AI independente" in build.text_note(three, None, None)["lines"][0]  # D-021: pragul, nu numărul
 
@@ -3264,9 +3236,6 @@ def test_directive_without_a_transposition_date_is_shown_like_a_regulation(raw, 
     undated = next(r for r in ctx["rows"] if r["deadline"] is None)
     assert ctx["rows"][0] is undated and (undated["due"], undated["year"], undated["days"]) == ("none", None, None)
     assert (ctx["n_past"], ctx["n_future"], ctx["n_undated"]) == (2, 0, 1)  # cea fără dată se numără cu cele cu termenul trecut
-    assert next(x for x in ctx["data"]["directives"] if x["c"] == d.celex)["d"] is None
-    rows = build.termen_rows(ctx["rows"], DAY)
-    assert rows[0]["label"] == build.NO_DEADLINE and not any(r.get("today") for r in rows[:1])
     build.render_home(build._env(), [dated, report], {})
 
     glossary = content.load_glossary(CONTENT / "glossary.yaml")
@@ -3470,8 +3439,7 @@ def test_undated_directive_in_the_register_open_data_and_state_comparison(raw, t
     assert json.loads((tmp_path / "32009L0147.json").read_text())["directiva"]["termen_principal"] is None
     register = build._env().get_template("registru.html").render(
         root="../", rows=build.register_rows([dated, undated], {}), retrieved=DAY, scanned=DAY, window=build.window(DAY),
-        n_past=1, years=[2025], n_undated=1, areas=[], ro_stages=[], ro_open=1, legend=[], matrix_order=build.MATRIX_ORDER,
-        names={s.country: s.name_ro for s in undated.statuses}, sources=[])
+        n_past=1, years=[2025], n_undated=1, areas=[], ro_stages=[], ro_open=1, sources=[])
     assert '<option value="none">Fără dată de transpunere în EUR-Lex</option>' in register
     assert 'data-year=""' in register and "None" not in register.split('<ul class="ledger register"')[1].split("</ul>")[0]
     # Vederea implicită: procedurile deschise ale României; rândul spune câte alte state sunt în același stadiu.

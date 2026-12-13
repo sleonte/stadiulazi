@@ -24,6 +24,18 @@ ROOT = Path(__file__).resolve().parent.parent
 TODAY = date(2026, 12, 3)
 BASE = "https://www.mae.ro/sites/default/files/file/"
 
+
+def update_ledger(path: Path, changes: dict[str, dict]) -> None:
+    """Pune intrările din `changes` în evidență, prin `modify_ledger` (sub lacăt). Un câmp cu valoarea None se
+    șterge din intrare. Doar testele scriu așa evidența; scriptul o schimbă prin `modify_ledger` și `replace_entry`."""
+    def merge(entries: dict[str, dict]) -> bool:
+        for url, entry in changes.items():
+            merged = {**entries.get(url, {}), **entry}
+            entries[url] = {k: v for k, v in merged.items() if v is not None}
+        return True
+
+    mae_auto.modify_ledger(path, merge)
+
 # Numele de fișiere de pe pagina reală nu urmează niciun tipar; legăturile sunt absolute sau relative.
 PAGE = f"""<html><body>
 <a href="{BASE}2026_files/pdf/raport_reprez_30_septembrie_anexa_2.pdf">Anexa 2, septembrie</a>
@@ -158,7 +170,7 @@ def test_a_new_address_for_an_imported_edition_is_a_revision_or_a_copy(tmp_path)
         since = date(2026, 1, 1)
         assert mae_auto.open_revisions(content, ledger, {}, since) == {date(2026, 9, 30): {entries[moved]["sha256"]}}
         # Copia e o adresă a ediției: revalidată săptămânal, deci o corectură pusă numai acolo se vede.
-        mae_auto.update_ledger(ledger, {moved: {"ignorate": [entries[moved]["sha256"]]}})
+        update_ledger(ledger, {moved: {"ignorate": [entries[moved]["sha256"]]}})
         assert mae_auto.open_revisions(content, ledger, {}, since) == {}
         site.pdfs[copy] = b"%PDF-septembrie, numai la copie"
         lines, *_ = mae_auto.revalidate(site.get, content, raw, ledger, date(2026, 12, 11))
@@ -179,7 +191,7 @@ def test_discovery_stops_at_the_deadline_and_says_so(tmp_path):
 def _write_many(args):
     ledger, prefix = args
     for i in range(40):
-        mae_auto.update_ledger(Path(ledger), {f"{prefix}{i}": {"stare": "respins"}})
+        update_ledger(Path(ledger), {f"{prefix}{i}": {"stare": "respins"}})
 
 
 def test_two_concurrent_ledger_writers_lose_nothing(tmp_path):
@@ -193,8 +205,8 @@ def test_two_concurrent_ledger_writers_lose_nothing(tmp_path):
 
 def test_ledger_update_merges_into_an_entry(tmp_path):
     ledger = tmp_path / "vazute.json"
-    mae_auto.update_ledger(ledger, {SEPT: {"sha256": "x", "etag": '"e1"'}})
-    mae_auto.update_ledger(ledger, {SEPT: {"revalidat": "2026-12-03"}})
+    update_ledger(ledger, {SEPT: {"sha256": "x", "etag": '"e1"'}})
+    update_ledger(ledger, {SEPT: {"revalidat": "2026-12-03"}})
     assert mae_auto.read_ledger(ledger)[SEPT] == {"sha256": "x", "etag": '"e1"', "revalidat": "2026-12-03"}
 
 
@@ -348,7 +360,7 @@ def test_a_name_from_the_page_never_writes_outside_raw(tmp_path):
         assert [p.name for p in tmp_path.rglob("*.pdf")] == [found[0].pdf.name]
         assert found[0].pdf.name == f"2026-10-31-{found[0].sha256}.pdf"
         # O evidență al cărei nume de fișier iese din raw/ nu e folosită: revalidarea descarcă adresa din nou, în raw/.
-        mae_auto.update_ledger(ledger, {mae_auto.same_url(evil): {"fisier": "../../x.pdf"}})
+        update_ledger(ledger, {mae_auto.same_url(evil): {"fisier": "../../x.pdf"}})
         mae_auto.revalidate(site.get, content, raw, ledger, TODAY)
         again = mae_auto.candidates(content, raw, ledger, TODAY)
     finally:
@@ -499,7 +511,7 @@ def test_run_skips_pending_editions_and_flags_revisions_ambiguities_and_failed_i
     assert "AMBIGUITATE" in out and not (content / "2026-10-31.yaml").exists()
     assert len(list(raw.glob("2026-10-31-*.pdf"))) == 2
     # Un import eșuat nu e raportat ca „nimic nou”.
-    mae_auto.update_ledger(ledger, {mae_auto.same_url(other): {"stare": "respins"}})
+    update_ledger(ledger, {mae_auto.same_url(other): {"stare": "respins"}})
 
     def broken(*_):
         raise ValueError("tabelul nu se citește")
@@ -790,7 +802,7 @@ def test_a_same_address_revision_of_a_pending_edition_is_flagged(tmp_path, monke
     assert mae_auto.run(args, site.get) == 0  # PR-ul deschis, același PDF
     capsys.readouterr()
     site.pdfs[OCT] = b"%PDF-octombrie, revizuit"  # aceeași adresă, alt conținut; SHA-ul PR-ului rămâne
-    mae_auto.update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})  # o săptămână mai târziu
+    update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})  # o săptămână mai târziu
     assert mae_auto.run(args, site.get) == 1
     out = capsys.readouterr().out
     assert "REVIZIE la aceeași adresă" in out and "REVIZIE a unei ediții în așteptare" in out
@@ -854,21 +866,21 @@ def test_an_open_revision_is_reported_on_every_run_until_it_is_resolved(tmp_path
         return capsys.readouterr().out
 
     def week_later(*urls):
-        mae_auto.update_ledger(ledger, {mae_auto.same_url(u): {"revalidat": "2026-01-01"} for u in urls})
+        update_ledger(ledger, {mae_auto.same_url(u): {"revalidat": "2026-01-01"} for u in urls})
 
     try:
         site = Site({**PDFS, moved: b"%PDF-septembrie, corectat"}, PAGE + f'<a href="{moved}">x</a>')
         _real_discover(site.get, content, raw, ledger, TODAY, text_of)  # anunțul o găsește primul
         assert "2026-09-30: REVIZIE DESCHISĂ" in runs(2, 1, site)
         corrected = mae_auto.read_ledger(ledger)[key]["sha256"]
-        mae_auto.update_ledger(ledger, {key: {"ignorate": [corrected]}})
+        update_ledger(ledger, {key: {"ignorate": [corrected]}})
         assert "REVIZIE DESCHISĂ" not in runs(2, 0, site)
         # Un al treilea PDF la aceeași adresă: revizia e iar deschisă, și după revalidare.
         TEXTS[b"%PDF-septembrie, a doua corectura"] = title("30 septembrie 2026")
         site.pdfs[moved] = b"%PDF-septembrie, a doua corectura"
         week_later(moved)
         assert "REVIZIE DESCHISĂ" in runs(2, 1, site)
-        mae_auto.update_ledger(ledger, {key: {"ignorate": [corrected, mae_auto.read_ledger(ledger)[key]["sha256"]]}})
+        update_ledger(ledger, {key: {"ignorate": [corrected, mae_auto.read_ledger(ledger)[key]["sha256"]]}})
         runs(1, 0, site)
         # Revizia la aceeași adresă a ediției din PR: deschisă la fiecare rulare, și cu 304 (același conținut).
         site.pdfs[OCT] = b"%PDF-octombrie, revizuit"
@@ -1034,7 +1046,7 @@ def test_another_pdf_of_an_edition_in_a_pr_is_kept_with_the_revisions(tmp_path, 
 
 def test_an_old_format_entry_is_asked_without_a_validator_and_completed(tmp_path):
     content, raw, ledger = setup(tmp_path)
-    mae_auto.update_ledger(ledger, {SEPT: {"sha256": edition().sha256, "etag": '"e1"', "revalidat": "2026-11-01"}})
+    update_ledger(ledger, {SEPT: {"sha256": edition().sha256, "etag": '"e1"', "revalidat": "2026-11-01"}})
     site = Site({SEPT: b"%PDF-septembrie"})
     assert mae_auto.revalidate(site.get, content, raw, ledger, TODAY)[:2] == ([], set())
     assert site.asked == [(SEPT, {})]
@@ -1110,11 +1122,11 @@ def test_an_address_that_moves_to_the_next_edition_is_read_again(tmp_path, monke
 
 def test_incomplete_or_hand_broken_entries_are_revalidated_now(tmp_path):
     content, raw, ledger = setup(tmp_path)
-    mae_auto.update_ledger(ledger, {SEPT: {"sha256": edition().sha256, "etag": '"e1"', "revalidat": TODAY.isoformat()}})
+    update_ledger(ledger, {SEPT: {"sha256": edition().sha256, "etag": '"e1"', "revalidat": TODAY.isoformat()}})
     site = Site({SEPT: b"%PDF-septembrie"})
     mae_auto.revalidate(site.get, content, raw, ledger, TODAY)
     assert site.asked == [(SEPT, {})]  # formatul vechi: revalidată azi, dar incompletă, deci întrebată acum
-    mae_auto.update_ledger(ledger, {SEPT: {"revalidat": "ieri"}})
+    update_ledger(ledger, {SEPT: {"revalidat": "ieri"}})
     site.asked.clear()
     assert mae_auto.revalidate(site.get, content, raw, ledger, TODAY)[:2] == ([], set())
     assert len(site.asked) == 1 and mae_auto.read_ledger(ledger)[SEPT]["revalidat"] == TODAY.isoformat()
@@ -1149,7 +1161,7 @@ def test_a_candidate_written_by_another_run_after_revalidation_is_not_imported(t
     def interleaved(*a, **k):
         path = mae_auto.pdf_path(raw, "2026-10-31", edition(body=stale).sha256, False)
         mae_auto.atomic_write(path, stale)
-        mae_auto.update_ledger(ledger, {key: {"sha256": edition(body=stale).sha256,
+        update_ledger(ledger, {key: {"sha256": edition(body=stale).sha256,
                                               "fisier": str(path.relative_to(raw))}})
         return real(*a, **k)
 
@@ -1168,7 +1180,7 @@ def test_discovery_does_not_overwrite_an_address_another_run_wrote_meanwhile(tmp
 
     def get(url, headers):
         if url == OCT:  # altă rulare termină aceeași adresă cât timp aceasta o descarcă
-            mae_auto.update_ledger(ledger, {key: theirs})
+            update_ledger(ledger, {key: theirs})
         return site.get(url, headers)
 
     _, lines, _ = _real_discover(get, content, raw, ledger, TODAY, text_of)
@@ -1232,7 +1244,7 @@ def test_an_unreadable_revision_does_not_become_a_candidate_when_the_pr_closes(t
     args.deja = [f"2026-10-31={edition(body=b'%PDF-octombrie').sha256}"]
     assert mae_auto.run(args, site.get) == 0
     site.pdfs[OCT] = b"%PDF-scanare"
-    mae_auto.update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})
+    update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})
     assert mae_auto.run(args, site.get) == 1 and "REVIZIE DESCHISĂ" in capsys.readouterr().out
     # PR-ul închis; ediția validă apare la altă adresă: scanarea redevine „neparsabil”, se importă cealaltă.
     other = f"{BASE}octombrie_bis_anexa_2.pdf"
@@ -1267,7 +1279,7 @@ def test_an_unreadable_revision_reopens_with_the_pr_and_stays_open_after_the_mer
     args.deja = [f"2026-10-31={oct_sha}"]
     assert mae_auto.run(args, site.get) == 0
     site.pdfs[OCT] = b"%PDF-scanare"
-    mae_auto.update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})
+    update_ledger(ledger, {mae_auto.same_url(OCT): {"revalidat": "2026-01-01"}})
     assert mae_auto.run(args, site.get) == 1
     args.deja = ["2026-10-31=-"]  # PR închis, ramura încă există
     assert mae_auto.run(args, site.get) == 1

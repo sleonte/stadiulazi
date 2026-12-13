@@ -32,48 +32,6 @@ DIRECTIVE_PROPS = [
 ]
 
 
-def _work(celex: str) -> str:
-    return f'?w cdm:resource_legal_id_celex "{celex}"^^{XSD_STRING} .'
-
-
-def directive_query(celex: str) -> str:
-    values = " ".join(f"cdm:{p}" for p in DIRECTIVE_PROPS)
-    return PREFIX + f"""SELECT ?p ?o WHERE {{
-  {_work(celex)}
-  VALUES ?p {{ {values} }}
-  ?w ?p ?o .
-}}"""
-
-
-def title_query(celex: str) -> str:
-    return PREFIX + f"""SELECT ?title WHERE {{
-  {_work(celex)}
-  ?e cdm:expression_belongs_to_work ?w ;
-     cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/RON> ;
-     cdm:expression_title ?title .
-}}"""
-
-
-def measures_query(celex: str) -> str:
-    # O măsură poate pune în aplicare mai multe directive și are atunci câte un CELEX din sectorul 7
-    # pentru fiecare directivă; se păstrează cel al acestei directive.
-    return PREFIX + f"""SELECT ?m ?country ?celex7 ?title ?type ?local ?notified ?journal ?journal_no ?journal_date ?journal_pages WHERE {{
-  {_work(celex)}
-  ?m cdm:measure_national_implementing_implements_resource_legal ?w ;
-     cdm:measure_national_implementing_implemented_by_country ?country ;
-     cdm:resource_legal_id_celex ?celex7 .
-  FILTER(STRSTARTS(STR(?celex7), "7{celex[1:]}"))
-  OPTIONAL {{ ?m cdm:work_title ?title }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_type_act ?type }}
-  OPTIONAL {{ ?m cdm:resource_legal_id_local ?local }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_date_notification ?notified }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_name_official_journal ?journal }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_number_official_journal ?journal_no }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_date_official_journal ?journal_date }}
-  OPTIONAL {{ ?m cdm:measure_national_implementing_page_official_journal ?journal_pages }}
-}}"""
-
-
 # Load balancer-ul endpoint-ului răspunde cu un 403 simplu la un corp POST de circa 8 KB sau mai mult
 # (constatat la 2026-11-12: corpul este interogarea codificată ca formular; 8.187 octeți au trecut,
 # 8.196 au eșuat). Se păstrează o marjă.
