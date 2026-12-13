@@ -5,15 +5,42 @@ așa că regulile sunt stricte.
 
 - **O sursă pentru fiecare fapt.** Fiecare situație, dată și citat are `{label, url, retrieved}`;
   construirea eșuează fără sursă. O corectură are nevoie de sursa oficială (EUR-Lex, registrul
-  Comisiei privind încălcarea dreptului UE, Curtea de Justiție, Monitorul Oficial).
-- **Fapte, nu opinii juridice.** Site-ul nu spune niciodată despre o directivă că este „transpus”;
+  Comisiei privind încălcarea dreptului UE, Curtea de Justiție, Monitorul Oficial prin Portalul
+  legislativ, rapoartele MAE).
+- **Fapte, nu opinii juridice.** Site-ul nu spune niciodată despre o directivă că este „transpusă”;
   spune ce înregistrează EUR-Lex ca notificat și dă stadiul Comisiei. Vezi `docs/dezvoltare.md`, „Ce
   oprește rularea”.
 - **O corectură** se deschide cu formularul „Corectură de fapt” din fila Issues: pagina, ce scrie,
-  ce ar trebui să scrie, sursa oficială și ziua în care ați citit-o.
+  ce ar trebui să scrie, sursa oficială și ziua în care ați citit-o. Fără cont GitHub, aceleași
+  informații se trimit la contact@stadiulazi.ro.
 - **Textul site-ului în română**, cu termenii oficiali ai Comisiei pentru stadii.
-- **Teste:** `uv sync && uv run pytest` trebuie să treacă. Adăugați un test pentru orice regulă nouă
+- **Verificări:** înainte de un pull request trebuie să treacă verificările pe care CI le rulează pe
+  cod (`.github/workflows/ci.yml`):
+
+  ```sh
+  uv sync --locked
+  uv run playwright install --with-deps chromium   # pe Linux, --with-deps cere drepturi de administrator
+  uv run pytest
+  uv run ruff check .
+  node --test worker/test/dispecer.test.mjs worker/test/pagini.test.mjs tests/stare.test.mjs
+  scripts/check_public.sh
+  ```
+
+  CI mai rulează zizmor pe workflow-uri, pip-audit pe dependențe și gitleaks pe istoricul ramurii,
+  iar un pull request care schimbă șabloanele, pipeline-ul sau conținutul primește și o construire
+  de probă a site-ului (`publica.yml`, fără publicare).
+
+  Adăugați un test pentru orice regulă nouă
   de citire a datelor, cu înregistrarea din sursă din care vine și data la care ați verificat-o.
+- **Ramura** se numește `tip/descriere-scurta`, cu tipul `fix`, `continut`, `text`, `redesign`, `ci`
+  sau `docs` și descrierea în română, fără diacritice (`fix/data-termenului`). Excepție: ramurile
+  `rezumate/<zi>` (și `rezumate/<zi>-2`…), făcute de `scripts/rezumate_local.sh`, și cele ale lui
+  Dependabot. Un pull request are o singură schimbare și se integrează prin squash în `main`.
+- **Textele scrise cu modele AI** (rezumatele din `content/summaries.yaml` și
+  `content/regulation_summaries.yaml` fără `reviewed: om`, `content/personal.yaml`,
+  `content/romania.yaml`) și încadrarea din `content/cetateni.yaml` nu se rescriu de mână în pull
+  request-uri: o greșeală se semnalează cu formularul „Corectură de fapt” sau la contact@stadiulazi.ro,
+  iar textul se reface și se verifică din nou.
 - **Workflow-urile** (`.github/`) și tot ce schimbă ce se publică sunt recenzate separat și
   integrate numai de cel care întreține proiectul.
 - **Problemele de securitate:** vezi `SECURITY.md`; nu deschideți un issue public.
@@ -28,7 +55,11 @@ Regulile de lucru ale celui care întreține proiectul, înainte ca o schimbare 
 - **Codul:** două recenzii independente, făcute de modele AI diferite; o constatare rămâne numai când
   recenzenții sunt de acord.
 - **Designul:** o recenzie separată de design pentru schimbările vizibile pe site.
-- **Textele și paginile:** un fact-check al fiecărei afirmații față de sursa ei și față de cod.
+- **Textele și paginile:** verificarea fiecărei afirmații față de sursa ei și față de cod.
+- **Textele scrise cu modele AI** (rezumate, „Ce înseamnă pentru tine”, „Ce înseamnă pentru
+  România”): un model scrie din sursele oficiale și din datele site-ului, cel puțin două alte modele
+  verifică independent fiecare afirmație și intră numai ce aprobă toate. Modelele folosite azi: pagina
+  [Metodologie](https://stadiulazi.ro/metodologie/#ai) și `pipeline/prompts/agenti.toml`.
 - **Aprobarea autorului:** nicio schimbare nu este integrată fără ea.
 
 ## Limba
@@ -40,12 +71,12 @@ funcțiile, variabilele, clasele, modulele, fișierele, clasele CSS, cheile YAML
 stării interne, codurile de stadiu din cod (`formal_notice`…).
 
 Nu se traduce nimic din ce codul compară cu sursele sau cu alt cod: formulările deciziilor din
-registrul Comisiei ("Reasoned opinion ex Art. 228 EC"…), tipurile de procedură, codurile notelor din
+registrul Comisiei („Reasoned opinion ex Art. 228 EC”…), tipurile de procedură, codurile notelor din
 Cellar (AU TARD, ADOPTION…), frazele fixe după care se citesc hotărârile Curții, fișierele din
 `tests/fixtures/`, numele workflow-urilor (`daily`, `ci`), ale artefactelor și ale grupurilor lor.
 Un șir se traduce numai dacă îl citește un om și nimic nu îl compară. Textul
 citat din surse (titlurile cauzelor din registru, titlurile măsurilor naționale) rămâne exact cum
-este scris.
+este scris; din titlurile măsurilor se scot numai datele de contact (vezi `SECURITY.md`).
 
 Reguli de scriere:
 

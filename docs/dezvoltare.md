@@ -9,10 +9,12 @@ proiectului este în [`README.md`](../README.md), regulile pentru contribuții �
 Cerințe: Python 3.12 și [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv sync
-uv run playwright install --only-shell chromium   # Chromium headless pentru imaginile de distribuit (PNG)
+uv sync --locked
+uv run playwright install --with-deps chromium    # Chromium pentru imaginile de distribuit (PNG) și testele din browser, ca în CI
 uv run pytest                                     # testele, pe răspunsuri arhivate ale surselor
 ```
+
+Celelalte verificări din CI (Ruff, testele Node, lista fișierelor publice) sunt în `CONTRIBUTING.md`.
 
 Datele nu sunt în git. O primă rulare le preia de la surse; ca să nu preia din nou textele tuturor actelor,
 se pornește de la starea salvată de rularea zilnică pe ramura `data`:
@@ -43,7 +45,7 @@ scripts/rezumate_local.sh --check         # runda de rezumate (de mână): o cer
 python3 -m http.server -d site 8000       # de văzut la http://localhost:8000 (acest server răspunde la o adresă necunoscută cu propria lui pagină de eroare; a site-ului este la /404.html)
 ```
 
-Din nou `uv run playwright install --only-shell chromium` când `uv.lock` schimbă versiunea playwright.
+Din nou `uv run playwright install --with-deps chromium` când `uv.lock` schimbă versiunea playwright.
 
 ## Structura
 
