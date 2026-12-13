@@ -138,7 +138,7 @@ Valorile din antetul YAML sunt cele din `static/buletin.css`; cheile `-dark` sun
 
 ### Accent
 - **Accent** (`accent`): legăturile, starea deschisă a controalelor, procedurile deschise, marcajul României (inelul de pe hartă, filetul rândului ei din tabele, titlul panoului când statul ales e România), kickerele care anunță un eveniment, etichetele controalelor din antet când rolul lor o cere, punctul din logotip.
-- **Cărămidă** (`brick`, cu `brick-ink`, `brick-rule`, `bar`): panoul „Stadiul României” de pe fișă.
+- **Cărămidă** (`brick`, cu `brick-ink`, `brick-rule`): panoul „Stadiul României” de pe fișă. `bar` este fondul barei din caseta „Situația României” de pe Acasă.
 
 ### Scala stadiilor
 `not_due` folosește hârtia în ambele teme. Celelalte stadii sunt tonuri ale hârtiei pentru „fără procedură” (`due_no_action`, `case_closed`) și ale cărămizii pentru procedurile deschise (`formal_notice`, `reasoned_opinion`, `referred`, `fines`). În tema luminoasă se închid pe măsură ce procedura înaintează, în cea întunecată se deschid. Textul de pe o culoare de stadiu se alege pe stadiu, nu se calculează: `st-ink` și `st-ink-warm` (identice între ele în fiecare temă) pentru primele cinci stadii, `st-ink-light` pentru `referred` și `fines`.
@@ -245,7 +245,7 @@ Conturul de focus de 2 px (culoarea curentă; accent pe controalele care îl cer
 - **Do** marchează România cu accentul (inel pe hartă, filet în tabel) și arată alături câte state au aceeași situație.
 - **Do** scrie stadiul cu termenul oficial al Comisiei și pune sursa lângă faptele citabile sau la o destinație explicită, cu măsura, populația, unitatea și ediția.
 - **Do** păstrează un singur selector și un singur panou pe o suprafață interactivă.
-- **Do** ține la cel puțin 44 × 44 px controalele principale: căutarea și listele de selecție (înălțime minimă), selectorul de temă (44 × 44 explicit), legătura principală de pe Acasă și cele două acțiuni ale articolului principal. Pe fișe, navigarea și legăturile din reperul scurt au cel puțin 44 × 44 px. În panoul complet, legăturile externe din grupul de dovezi au cel puțin 44 × 44 px. Cele interne din același grup au o înălțime minimă de 36 px la bază și de 44 px la `pointer: coarse`.
+- **Do** ține la cel puțin 44 × 44 px controalele principale: căutarea și listele de selecție (înălțime minimă), selectorul de temă (44 × 44 explicit), legătura principală de pe Acasă și cele două acțiuni ale articolului principal. Pe fișe, navigarea și legăturile din reperul scurt au cel puțin 44 × 44 px. În panoul complet, legăturile interne și externe din grupul de dovezi au cel puțin 44 × 44 px.
 - **Do** verifică contrastul în ambele palete, 320–1440 px, textul la 200%, culorile forțate, mișcarea redusă, tastatura, cele trei teme și, unde se promite, lectura fără JavaScript.
 - **Do** adu la zi acest fișier și `.impeccable/design.json` în același PR cu orice schimbare vizibilă nouă, aprobată ca decizie de design.
 
