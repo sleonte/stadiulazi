@@ -258,5 +258,5 @@ Conturul de focus de 2 px (culoarea curentă; accent pe controalele care îl cer
 - **Don't** spune despre un act „transpus”; arată „notificat conform EUR-Lex” și stadiul Comisiei. Scrie „Comisia a decis sesizarea Curții”, nu „a ajuns la Curte”.
 
 ### Note de întreținere
-- `static/style.css` (sistemul anterior) se încarcă încă înaintea lui `static/buletin.css`, care mapează numele vechi ale tokenurilor pe cele noi; stratul se scoate când nicio pagină nu mai are nevoie de el. Tema întunecată e scrisă de trei ori (atributul `data-theme`, preferința sistemului și alegerea fără script). Mărimile textului sunt valori literale, nu tokenuri. Unele legături secundare au 36–37 px pe desktop și 44 px numai pe ecrane tactile.
+- `static/buletin.css` este singura foaie de stil a paginilor (planșele infograficelor au `static/infografic.css`); sistemul anterior, `static/style.css`, și stratul care îi mapa tokenurile pe cele noi au fost scoase. Tema întunecată e scrisă de trei ori (atributul `data-theme`, preferința sistemului și alegerea fără script). Mărimile textului sunt valori literale, nu tokenuri. Unele legături secundare au 36–37 px pe desktop și 44 px numai pe ecrane tactile.
 - Legăturile care se deschid în altă filă au o săgeată-text (`↗`) și un text accesibil care o spune.

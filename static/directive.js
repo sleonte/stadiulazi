@@ -23,7 +23,7 @@
   var panels = Array.prototype.slice.call(wrap.querySelectorAll(".spanel"));
   var tiles = Array.prototype.slice.call(map.querySelectorAll(".tile"));
   var byCode = {}; panels.forEach(function (p, i) { byCode[p.dataset.c] = i; });
-  var phone = window.matchMedia("(max-width: 760px)");  // același prag ca foaia din style.css
+  var phone = window.matchMedia("(max-width: 760px)");  // același prag ca foaia de stil (buletin.css)
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var current = null, opener = null;
   document.documentElement.classList.add("has-picker");
