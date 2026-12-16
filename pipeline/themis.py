@@ -7,6 +7,8 @@ Capcane cunoscute:
 - Un filtru necunoscut este ignorat fără niciun semn, iar API-ul întoarce toate cele ~25.000 de proceduri.
 """
 
+import hashlib
+import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -125,6 +127,19 @@ def check_state_response(raw_ro: dict, raw_en: dict, code: str) -> None:
         raise ValueError(f"proceduri pentru {code}: un număr de cauză apare de două ori")
     if set(numbers) != set(numbers_en):
         raise ValueError(f"proceduri pentru {code}: răspunsurile RO și EN cuprind proceduri diferite")
+
+
+def state_fingerprint(records: list[dict]) -> str:
+    """Amprenta procedurilor unui stat (înregistrările răspunsului cu langCode=EN): fiecare procedură, dacă e
+    deschisă și deciziile ei (data, tipul, cauza la Curte). Se schimbă la orice procedură nouă, închisă sau cu o
+    decizie nouă, inclusiv una care doar mută stadiul. Aceeași funcție o aplică scripts/registru_schimbat.py
+    (fingerprint) registrului de mai târziu, ca să afle dacă s-a schimbat față de rulare."""
+    rows = sorted(
+        [r["infringementNumber"], r["activeInfringementCase"],
+         sorted([d["decisionDate"] or "", d["decisionType"] or "", d.get("normalCuriaReference") or ""]
+                for d in r["decisions"])]
+        for r in records)
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
 def _fetch_all(client: httpx.Client, filters: dict, cap: int) -> dict:

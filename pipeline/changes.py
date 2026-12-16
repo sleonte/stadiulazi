@@ -121,12 +121,15 @@ def _delegated(report: dict) -> dict[str, dict]:
 
 def snapshot(day: date, directives: list[dict], regulations: list[dict], state: dict | None,
              links: list[dict] | None, proposals: dict[str, dict] | None, titles: dict[str, str] | None = None,
-             relations: list[str] | None = None, national_asked: list[str] | None = None) -> dict:
+             relations: list[str] | None = None, national_asked: list[str] | None = None,
+             registry: dict | None = None) -> dict:
     """Instantaneul rulării. `directives` și `regulations` sunt rapoarte serializate ca JSON
     (model_dump(mode="json")); `state`, înregistrarea tuturor procedurilor împotriva României, serializată
     la fel; None pentru ce îi lipsește acestei rulări. `relations`: relațiile despre care a întrebat
     monitorizarea (implicit: cellar.LINK_RELATIONS). `national_asked`: directivele pentru care există un
-    răspuns al Portalului legislativ (legislatie.py); None când arhiva nu îl are. Un regulament delegat care are și pagina lui de
+    răspuns al Portalului legislativ (legislatie.py); None când arhiva nu îl are. `registry`: numerele
+    registrului Comisiei văzute de această rulare (run.registry_counts), cu care scripts/registru_schimbat.py
+    compară registrul de mai târziu; None când rularea nu le are. Un regulament delegat care are și pagina lui de
     regulament se păstrează ca regulament."""
     acts = {r["directive"]["celex"]: _act(r, "directive") for r in directives}
     acts |= {r["regulation"]["celex"]: _act(r, "regulation") for r in regulations}
@@ -152,6 +155,9 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
         "watch_acts": sorted(c for c, a in acts.items() if a["kind"] != "delegated") if links is not None else None,
         "relations": sorted(cellar.LINK_RELATIONS if relations is None else relations) if links is not None else None,
         "national_asked": sorted(national_asked) if national_asked is not None else None,
+        # Nu se păstrează dintr-un instantaneu anterior (carry_over): sunt numerele văzute de această rulare,
+        # sau nimic.
+        "registry": registry,
     }
 
 

@@ -15,7 +15,8 @@
 #                                                  acestea sunt cele mai noi date publicate de ea
 #   scripts/ultima_publicare.sh zilnic             scrie zilnic=<concluzie>: cum s-a încheiat cea mai recentă
 #                                                  publicare a rulării zilnice (jobul „Publică site-ul” din
-#                                                  daily.yml, din ultimele 20 de rulări, după momentul încheierii;
+#                                                  daily.yml, din ultimele 50 de rulări, cu tot cu
+#                                                  verificările registrului, care nu publică; după momentul încheierii;
 #                                                  o repornire contează după momentul ei). Altceva decât
 #                                                  `success` înseamnă o publicare eșuată sau neconfirmată
 #
@@ -81,7 +82,7 @@ case "$mode" in
     ;;
   zilnic)
     : "${GH_REPO:?GH_REPO lipsește}"
-    runs=$(retry gh api "repos/$GH_REPO/actions/workflows/daily.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[].id')
+    runs=$(retry gh api "repos/$GH_REPO/actions/workflows/daily.yml/runs?branch=main&per_page=50" --jq '.workflow_runs[].id')
     jobs=""
     for id in $runs; do
       [[ "$id" =~ ^[0-9]+$ ]] || { echo "id de rulare greșit: $id" >&2; exit 1; }

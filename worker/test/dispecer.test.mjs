@@ -7,6 +7,9 @@ import { test } from "node:test";
 
 import worker, {
   ALERT_MINUTE,
+  CHECK_FIRST,
+  CHECK_LIMIT,
+  START_LIMIT,
   ALERT_RETRY_MS,
   ARCHIVE,
   DONE,
@@ -72,7 +75,7 @@ function github(world) {
       return json({ total_count: n, workflow_runs: [] });
     }
     if ((m = /^actions\/workflows\/daily\.yml\/runs\?branch=main&event=workflow_dispatch&created=%3E%3D[\d-]+&per_page=20&page=(\d+)$/.exec(path))) {
-      const runs = [{ display_title: "daily" }, ...(world.dispatched ?? []).map((op) => ({ display_title: `daily [${op}]`, ...world.runPadding }))];
+      const runs = [{ display_title: "daily" }, ...(world.dispatched ?? []).map((op) => ({ display_title: op.startsWith("daily") ? op : `daily [${op}]`, ...world.runPadding }))];
       return json({ total_count: runs.length, workflow_runs: runs.slice((m[1] - 1) * 20, m[1] * 20) });
     }
     if (/^actions\/workflows\/alerta-zi\.yml\/runs\?branch=main&event=workflow_dispatch&created=%3E%3D[\d-]+&per_page=20$/.test(path)) {
@@ -123,13 +126,15 @@ function setup(world = {}) {
 }
 
 const posts = (calls) => calls.filter((c) => c.method === "POST");
+// O cerere care nu e o verificare a registrului de după completa zilei (rulare `mod: actualizare`).
+const notCheck = (p) => p.body?.inputs?.mod !== "actualizare";
 
 // --- Cazurile comune cu scripts/completa_zilei.py ---------------------------------------------------------
 
 for (const c of CASES.cazuri) {
   test(`caz comun: ${c.nume}`, async () => {
     const s = setup({ commits: c.commits, runs: c.rulari, active: c.active });
-    const out = await s.run(at("12:25"));
+    const out = await s.run(at("10:55")); // înaintea verificărilor registrului (CHECK_FIRST)
     assert.deepEqual([out.result, out.run], c.asteptat);
     const sent = posts(s.gh.calls);
     if (c.dispecer === "nimic") {
@@ -140,7 +145,7 @@ for (const c of CASES.cazuri) {
       assert.deepEqual(sent.map((p) => p.path), ["actions/workflows/daily.yml/dispatches"]);
       assert.deepEqual(sent[0].body, {
         ref: "main",
-        inputs: { scheduled: "true", mod: "complet", operatie: "2026-12-03T1225Z-00000000" },
+        inputs: { scheduled: "true", mod: "complet", operatie: "2026-12-03T1055Z-00000000" },
       });
     }
     assert.ok(s.gh.calls.length <= 50);
@@ -279,7 +284,7 @@ test("alerta de seară: la 18:25, și cu o rulare activă; nu după ce ziua e î
   const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
   const t = setup({ commits: done.commits, runs: done.rulari });
   await t.run(at("19:55"));
-  assert.deepEqual(posts(t.gh.calls), []);
+  assert.deepEqual(posts(t.gh.calls).filter(notCheck), []); // numai verificarea registrului
   assert.equal(ALERT_MINUTE, 18 * 60 + 25);
 });
 
@@ -348,7 +353,7 @@ test("o zi confirmată între două citiri eșuate întrerupe seria lor", async 
   await s.run(at("12:55"));
   s.world.fail = (p) => p.startsWith("commits");
   await s.run(at("13:25"));
-  assert.deepEqual(posts(s.gh.calls), []);
+  assert.deepEqual(posts(s.gh.calls).filter(notCheck), []);
 });
 
 test("rulările active necitite la ultima trecere nu amână alertele datorate", async () => {
@@ -401,8 +406,86 @@ test("alerta de prag refuzată se retrimite și după ce a treia pornire închei
   s.world.post = () => 204;
   Object.assign(s.world, { commits: done.commits, runs: done.rulari });
   await s.run(at("15:25"));
-  assert.deepEqual(posts(s.gh.calls).at(-1).body.inputs, { zi: DAY, motiv: "prag-atins" });
-  assert.equal(posts(s.gh.calls).length, 5);
+  assert.deepEqual(posts(s.gh.calls).filter(notCheck).at(-1).body.inputs, { zi: DAY, motiv: "prag-atins" });
+  assert.equal(posts(s.gh.calls).filter(notCheck).length, 5);
+});
+
+// --- Verificările registrului după completa zilei -----------------------------------------------------------
+
+const checks = (calls) => posts(calls).filter((p) => !notCheck(p));
+
+test("verificările registrului: după completa zilei, de la 11:25, cel mult una pe oră", async () => {
+  const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
+  const s = setup({ commits: done.commits, runs: done.rulari });
+  await s.run(at("10:55"));
+  assert.deepEqual(posts(s.gh.calls), []); // înainte de CHECK_FIRST
+  assert.equal(CHECK_FIRST, 11 * 60 + 25);
+  await s.run(at("11:25"));
+  assert.deepEqual(posts(s.gh.calls), [{
+    method: "POST",
+    path: "actions/workflows/daily.yml/dispatches",
+    body: { ref: "main", inputs: { scheduled: "true", mod: "actualizare", operatie: "2026-12-03T1125Z-00000001" } },
+  }]);
+  assert.equal(s.store.day().checks[0].outcome, "acceptat");
+  assert.deepEqual(s.store.day().starts, []); // nu e o pornire a zilei
+  await s.run(at("11:55")); // pauza
+  assert.equal(checks(s.gh.calls).length, 1);
+  await s.run(at("12:25"));
+  assert.equal(checks(s.gh.calls).length, 2);
+  assert.ok(s.logs.some((l) => l.includes("verificarea registrului 2 din 9 rezervată")));
+});
+
+test("verificările registrului: nu cu o rulare activă sau cu rulările active necitite", async () => {
+  const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
+  const s = setup({ commits: done.commits, runs: done.rulari, active: [{ status: "in_progress" }] });
+  await s.run(at("11:25"));
+  assert.deepEqual(posts(s.gh.calls), []);
+  assert.ok(s.logs.some((l) => l.includes("verificarea registrului așteaptă rularea activă")));
+  s.world.active = [];
+  s.world.fail = (p) => p.includes("status=");
+  await s.run(at("11:55"));
+  assert.deepEqual(posts(s.gh.calls), []);
+  s.world.fail = undefined;
+  await s.run(at("12:25"));
+  assert.equal(checks(s.gh.calls).length, 1);
+});
+
+test("verificările registrului: cel mult CHECK_LIMIT pe zi, fără să atingă pornirile zilei", async () => {
+  const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
+  const s = setup({ commits: [] });
+  await s.run(at("10:25")); // o pornire a zilei, înainte de completă
+  Object.assign(s.world, { commits: done.commits, runs: done.rulari });
+  for (let m = CHECK_FIRST; m <= 19 * 60 + 55; m += 30) {
+    await s.run(at(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`));
+  }
+  assert.equal(checks(s.gh.calls).length, CHECK_LIMIT);
+  assert.equal(s.store.day().starts.length, 1);
+  assert.ok(START_LIMIT > s.store.day().starts.length);
+});
+
+test("verificările registrului: decide nu trece de CHECK_LIMIT, oricât de vechi ar fi cele anterioare", () => {
+  const record = { ...emptyDay(DAY), done: true, checks: Array.from({ length: CHECK_LIMIT }, (_, i) => ({ id: `c${i}`, at: 0, outcome: "acceptat" })) };
+  const input = { day: DAY, minutes: 19 * 60 + 55, verdict: DONE, run: 1, active: false, seen: [], alerts: {}, nonce: "00000000" };
+  assert.deepEqual(decide(record, input, at("19:55")).actions, []);
+  record.checks.pop();
+  assert.deepEqual(decide(record, input, at("19:55")).actions, [{ type: "verificare", id: `${DAY}T1955Z-00000000` }]);
+});
+
+test("verificările registrului: o cerere incertă rămâne numărată și ține pauza", async () => {
+  const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
+  const s = setup({ commits: done.commits, runs: done.rulari, post: () => new Error("timeout") });
+  await s.run(at("11:25"));
+  const id = s.store.day().checks[0].id;
+  assert.equal(s.store.day().checks[0].outcome, "incert");
+  s.world.post = () => 204;
+  s.world.dispatched = [`daily actualizare [${id}]`]; // a pornit totuși: găsită după identificator, în numele `daily actualizare [...]`
+  await s.run(at("11:55"));
+  assert.equal(checks(s.gh.calls).length, 1);
+  assert.equal(s.store.day().checks[0].outcome, "acceptat");
+  assert.ok(s.logs.some((l) => l.includes(`verificarea registrului ${id} a pornit`)));
+  await s.run(at("12:25"));
+  assert.equal(checks(s.gh.calls).length, 2);
+  assert.equal(s.store.day().checks[1].outcome, "acceptat");
 });
 
 test("jurnalul spune când o relansare incertă e găsită după identificator", async () => {

@@ -162,7 +162,12 @@ def test_daily_writes_what_the_rule_reads():
     assert commit_step["env"]["MOD"] == "${{ inputs.mod || 'complet' }}"
     assert jobs["due"]["permissions"] == {"contents": "read", "actions": "read"}
     assert "python3 scripts/completa_zilei.py" in jobs["due"]["steps"][-1]["run"]
-    assert jobs["due"]["steps"][0]["with"]["sparse-checkout"] == "scripts/completa_zilei.py"
+    assert jobs["due"]["steps"][0]["with"]["sparse-checkout"].split() == ["scripts/completa_zilei.py", "scripts/registru_schimbat.py"]
+    # Instantaneul, numai pentru verificările registrului; calea e cea din pas.
+    snap = jobs["due"]["steps"][1]
+    assert snap["if"] == "inputs.scheduled && inputs.mod == 'actualizare'"
+    assert snap["with"]["ref"] == "data" and snap["with"]["path"] == "state"
+    assert f'--snapshot state/{snap["with"]["sparse-checkout"]}' in jobs["due"]["steps"][-1]["run"]
     assert workflow["concurrency"] == {"group": "daily", "queue": "max"}
     mod = workflow[True]["workflow_dispatch"]["inputs"]["mod"]  # PyYAML citește cheia `on` ca True
     assert mod["options"] == ["complet", "actualizare"] and mod["default"] == "complet"
@@ -214,7 +219,14 @@ esac
     ("true", "complet", 10, "false"),  # arhiva de reîncărcat: nu o rulare nouă
     ("true", "complet", 11, "true"),
     ("true", "complet", 1, "true"),  # starea nu s-a putut citi: rulează
-    ("true", "actualizare", 0, "true"),  # actualizarea nu e oprită de due
+    # Verificarea registrului cerută de dispecer: numai cu registrul schimbat.
+    ("true", "actualizare", 0, "true"),
+    ("true", "actualizare", 11, "false"),  # neschimbat
+    ("true", "actualizare", 12, "false"),  # instantaneul fără numerele registrului
+    ("true", "actualizare", 13, "false"),  # pragul de actualizări al zilei
+    ("true", "actualizare", 1, "false"),  # starea nu s-a putut citi: nu rulează
+    ("true", "actualizare", 124, "false"),  # termenul pasului (timeout 200)
+    ("false", "actualizare", 11, "true"),  # o actualizare manuală rulează mereu
     ("false", "complet", 0, "true"),  # o rulare manuală rulează mereu
     ("", "complet", 0, "true"),
 ])
@@ -223,7 +235,9 @@ def test_due_step(tmp_path, scheduled, mod, code, run):
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     (bin_ / "date").write_text(FAKE_DATE)
-    (bin_ / "python3").write_text(f'#!/usr/bin/env bash\n[ "$*" = "scripts/completa_zilei.py --day 2026-12-03" ] || exit 99\nexit {code}\n')
+    script = ("scripts/registru_schimbat.py --day 2026-12-03 --snapshot state/data/processed/changes/snapshot.json"
+              if mod == "actualizare" else "scripts/completa_zilei.py --day 2026-12-03")
+    (bin_ / "python3").write_text(f'#!/usr/bin/env bash\n[ "$*" = "{script}" ] || exit 99\nexit {code}\n')
     for f in bin_.iterdir():
         f.chmod(0o755)
     out = tmp_path / "out"
@@ -298,6 +312,7 @@ def test_dispatcher_sends_only_declared_inputs():
     daily = yaml.safe_load((ROOT / ".github/workflows/daily.yml").read_text())
     alert = yaml.safe_load((ROOT / ".github/workflows/alerta-zi.yml").read_text())
     assert 'inputs: { scheduled: "true", mod: "complet", operatie: action.id }' in source
+    assert 'inputs: { scheduled: "true", mod: "actualizare", operatie: action.id }' in source
     assert set(daily[True]["workflow_dispatch"]["inputs"]) == {"scheduled", "mod", "operatie"}
     # Rularea zilei o cere numai dispecerul: daily.yml nu are programări GitHub (scoase la 2026-12-05).
     assert set(daily[True]) == {"workflow_dispatch"}
@@ -308,7 +323,10 @@ def test_dispatcher_sends_only_declared_inputs():
     assert alert[True]["workflow_dispatch"]["inputs"]["motiv"]["options"] == ["zi-fara-date", "prag-atins"]
     assert alert["jobs"]["alerta"]["permissions"] == {"issues": "write"}
     # Numele rulării poartă identificatorul în forma pe care o caută dispecerul.
-    assert daily["run-name"] == "${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}"
+    # (`daily [<id>]`, iar o verificare a registrului `daily actualizare [<id>]`; regula dispecerului e ancorată la
+    # sfârșit, deci le găsește pe amândouă).
+    assert daily["run-name"] == ("${{ inputs.operatie && format('daily{0} [{1}]', inputs.mod == 'actualizare' && "
+                                 "' actualizare' || '', inputs.operatie) || '' }}")
     assert r"/\[(\d{4}-\d{2}-\d{2}T\d{4}Z-[0-9a-f]{8})\]$/" in source
     config = tomllib.loads((ROOT / "worker/wrangler.toml").read_text())
     assert config["triggers"]["crons"] == ["25,55 10-19 * * *"]

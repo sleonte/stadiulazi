@@ -14,8 +14,9 @@ salvează starea: fișierul apare la prima rulare zilnică. Când
 schimbările zilei cuprind una care merită o alertă (`changes.alerting`), deschide un issue "Schimbări <zi>"; la
 un eșec, deschide un issue de eșec.
 
-O rulare pornită de dispecer se oprește
-imediat când ziua UTC de azi are deja o rulare completă confirmată, așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
+O rulare `mod: complet` pornită de dispecer se oprește
+imediat când ziua UTC de azi are deja o rulare completă confirmată (verificările registrului, rulări `mod:
+actualizare`, au regula lor: „Dispecerul”, mai jos), așa că pornirile în plus nu costă nimic. Regula e în `scripts/completa_zilei.py`: în
 istoricul ramurii `data` (nu numai ultimul commit, fiindcă `scripts/legislatie_local.sh` pune și el commit-uri
 cu același titlu) există commit-ul lui `save-state` al zilei, cu „Modul: complet” și „Raportul schimbărilor:
 scris”, iar rularea numită în el („Rularea: ...”) îl confirmă: e o rulare a lui `daily.yml` pe `main`, creată în
@@ -31,9 +32,10 @@ semnalează cu un avertisment. O
 rulare pornită înainte de miezul nopții UTC, care preia datele după el, nu încheie ziua nouă: rularea trebuie
 creată în ziua pe care o salvează.
 
-O rulare manuală poate primi `mod`: `complet` (implicit, la fel ca rulările cerute de dispecer) sau `actualizare`,
-rezervat rulărilor suplimentare de după completa zilei. Modul se scrie în commit-ul stării; numai o rulare
-`complet` încheie ziua, iar una `actualizare` nu e oprită de `due`. Rulările stau la coadă în grupul de
+O rulare manuală poate primi `mod`: `complet` (implicit, la fel ca pornirile dispecerului) sau `actualizare`,
+rulările suplimentare de după completa zilei. Modul se scrie în commit-ul stării; numai o rulare
+`complet` încheie ziua, iar una `actualizare` pornită de mână (fără `scheduled`) nu e oprită de `due`; cea cerută de
+dispecer rulează numai dacă registrul Comisiei s-a schimbat (verificările registrului, la „Dispecerul”). Rulările stau la coadă în grupul de
 concurență `daily` (`queue: max`): una pornită cât alta rulează nu o mai înlocuiește pe cea care așteaptă.
 
 Arhiva brută ajunge în R2 sub `raw/raw-<zi>-<sha256>.tar.gz`, cu sha256-ul din commit-ul stării („Arhiva:
@@ -84,13 +86,34 @@ Cloudflare, dispecerul (`worker/dispecer.mjs`, configurat în `worker/wrangler.t
 Curții din acea zi au ajuns de obicei în Cellar (amănunte în comentariul din `daily.yml`). La fiecare trecere:
 
 - aplică aceeași regulă ca `due` (`scripts/completa_zilei.py`, pe aceleași cazuri: `tests/completa_cazuri.json`):
-  la „reușită” nu face nimic și ține minte confirmarea: în ziua aceea nu mai pornește nimic (o completă confirmată nu
-  se desface; nici dacă ramura `data` e rescrisă de mână: atunci rularea se pornește tot de mână);
+  la „reușită” nu mai pornește nicio rulare `complet` și ține minte confirmarea (o completă confirmată nu
+  se desface; nici dacă ramura `data` e rescrisă de mână: atunci rularea se pornește tot de mână); de la 11:25
+  UTC cere însă verificările registrului (mai jos);
 - nu face nimic nici cât timp o rulare a lui `daily.yml` pe `main` nu s-a terminat, oricât de veche ar fi;
 - la „arhiva de reîncărcat” reia joburile eșuate ale rulării numite („Re-run failed jobs”);
 - la „de relansat” cere o rulare manuală a lui `daily.yml` pe `main`, cu `scheduled: true`, `mod: complet` și
   un identificator de operație, pe care rularea îl poartă în nume (`daily [<identificator>]`); `due` o tratează
   ca pe una programată.
+
+Verificările registrului: pachetele de decizii ale Comisiei privind încălcarea dreptului UE apar în registru
+după prima rulare a zilei (cel din 2026-12-16, cu INFR(2026)2286 împotriva României, nu era acolo la 10:25 UTC).
+După completa confirmată a zilei, de la 11:25 UTC, dispecerul cere cel mult o dată pe oră (cel mult 9 pe zi) o
+rulare `mod: actualizare` cu `scheduled: true` (numele ei: `daily actualizare [<identificator>]`), numai când
+nimic din `daily.yml` nu rulează; verificările nu țin de pragul și de pauza pornirilor. Jobul ei `due`
+(`scripts/registru_schimbat.py`, cu un termen de 200 de secunde) compară registrul de acum cu ce a văzut ultima
+rulare, scris în instantaneu (`registry` din `data/processed/changes/snapshot.json`, al zilei): numărul
+procedurilor deschise ale fiecărui stat și amprenta tuturor procedurilor României, cu deciziile lor. Rularea
+continuă numai dacă diferă și numai de cel mult 2 ori pe zi (rulările `actualizare` care au trecut de `due`,
+oricum s-ar fi încheiat); altfel se oprește după `due`, în circa un minut, iar o stare care nu se poate citi dă
+un avertisment în rularea respectivă, nu un issue. Limita semnalului: o decizie care doar mută stadiul unei
+proceduri a altui stat (un aviz motivat, o sesizare a Curții), fără nicio procedură nouă sau închisă în aceeași
+zi, se vede abia a doua zi; un pachet lunar deschide și închide mereu proceduri. Issue-ul zilei („Schimbări
+<zi>”) se actualizează, iar rândurile noi (care nu sunt nici în descriere, nici într-un comentariu al botului)
+vin întâi ca un comentariu, ca GitHub să trimită e-mail; fiecare rând se comentează o singură dată, și la o
+reluare (un rând deja comentat, dispărut și reapărut identic în aceeași zi, nu se mai anunță). Dacă descrierea sau comentariile
+nu se pot citi (după trei încercări), pasul se oprește înaintea oricărei schimbări și se reia cu „Re-run failed
+jobs”. Descrierea poartă rularea care a scris-o (`<!-- rularea <id> -->`): reluarea jobului unei rulări mai
+vechi nu înlocuiește lista unei rulări mai noi.
 
 Pornirile automate (rulări noi și reluări) sunt cel mult 3 pe zi, la cel puțin 55 de minute una de alta;
 evidența lor stă într-un Durable Object, se scrie înaintea fiecărei cereri către GitHub, iar timpul se măsoară
