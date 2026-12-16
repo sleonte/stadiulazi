@@ -974,7 +974,7 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     assert "INFR(2024)4004\tClasarea cauzei\t20.11.2026\tPlățile (Directiva 2011/7/UE)" in lines
     assert lines[0].endswith("(toate cauzele din registru)") and lines[-2].startswith("Total: 4 decizii (")
     assert "stadiulazi.ro/infografice/pachet/2026-11-19)" in lines[-1]
-    assert '<td><span lang="">Some title</span> (titlul din registru, netradus)</td>' in (
+    assert '<td role="cell"><span lang="">Some title</span> (titlul din registru, netradus)</td>' in (
         build._env().get_template("infografic-fisa.html").render(root="../../../", s=sheet, retrieved=DAY))
     memo = _decision("INFR(2026)2173", d1, Stage.formal_notice, "Punere în întârziere", title_ro=NS(text="Impozit", basis="comunicat", sources=[{"url": "https://x/inf_1"}]))
     table = build.package_table(build.package_context([memo], DAY))
@@ -986,4 +986,4 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     html = env.get_template("infografic-fisa.html").render(root="../../../", s=sheet, retrieved=DAY)
     for r in ed["rows"]:
         assert html.count(f'id="{r["anchor"]}"') == 1 and f'href="#{r["anchor"]}"' in html
-    assert 'data-table="tabel-decizii"' in html and html.count('<th scope="row">') == len(rows)
+    assert 'data-table="tabel-decizii"' in html and html.count('<th scope="row" role="rowheader">') == len(rows)

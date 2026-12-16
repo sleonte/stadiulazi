@@ -229,16 +229,17 @@
     <summary>Tabel de lipit în articol</summary>
     <div class="fact-actions"><button type="button" class="btn" data-text="{{ tb.text }}" data-table="tabel-decizii" hidden>Copiază tabelul</button></div>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tabel-titlu">
-    <table id="tabel-decizii">
+    {# Rolurile sunt scrise: pe lățimi mici celulele sunt blocuri în CSS, iar unele browsere pierd atunci tabelul. #}
+    <table id="tabel-decizii" role="table">
       <caption id="tabel-titlu">{{ tb.caption }}</caption>
-      <thead><tr>{% for h in tb.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
-      <tbody>
-      {% for r in tb.rows %}<tr><th scope="row"><a href="{{ r.url }}">{{ r.case }}</a></th>{% for c in r.cells %}<td>{{ c }}</td>{% endfor %}<td>{% if r.raw %}<span lang="">{{ r.subject }}</span>{% else %}{{ r.subject }}{% endif %}{% if r.origin_url %} (<a href="{{ r.origin_url }}">{{ r.origin }}</a>){% elif r.origin %} ({{ r.origin }}){% endif %}</td></tr>
+      <thead role="rowgroup"><tr role="row">{% for h in tb.head %}<th scope="col" role="columnheader">{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody role="rowgroup">
+      {% for r in tb.rows %}<tr role="row"><th scope="row" role="rowheader"><a href="{{ r.url }}">{{ r.case }}</a></th>{% for c in r.cells %}<td role="cell">{{ c }}</td>{% endfor %}<td role="cell">{% if r.raw %}<span lang="">{{ r.subject }}</span>{% else %}{{ r.subject }}{% endif %}{% if r.origin_url %} (<a href="{{ r.origin_url }}">{{ r.origin }}</a>){% elif r.origin %} ({{ r.origin }}){% endif %}</td></tr>
       {% endfor %}
       </tbody>
-      <tfoot>
-        <tr><td colspan="{{ tb.head | length }}">{{ tb.total }}</td></tr>
-        <tr><td colspan="{{ tb.head | length }}">{{ tb.source }} <span data-volatil>{{ retrieved | date_ro }}</span> {{ tb.where }}</td></tr>
+      <tfoot role="rowgroup">
+        <tr role="row"><td role="cell" colspan="{{ tb.head | length }}">{{ tb.total }}</td></tr>
+        <tr role="row"><td role="cell" colspan="{{ tb.head | length }}">{{ tb.source }} <span data-volatil>{{ retrieved | date_ro }}</span> {{ tb.where }}</td></tr>
       </tfoot>
     </table>
     </div>

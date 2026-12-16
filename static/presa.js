@@ -28,6 +28,7 @@
     }
     var copy = table.cloneNode(true);
     copy.removeAttribute("id");
+    copy.removeAttribute("role");
     Array.prototype.forEach.call(copy.querySelectorAll("*"), function (el) {
       var href = el.tagName === "A" ? el.href : null;
       Array.prototype.slice.call(el.attributes).forEach(function (a) {

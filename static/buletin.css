@@ -1529,7 +1529,8 @@ main.doc > .page-intro { margin-top: 36px; }
 /* Pe lățimi mici, fiecare decizie stă una sub alta, fără derulare laterală; ce se copiază rămâne un tabel. */
 @container (max-width: 35.9rem) {
   .infog-table :is(table, caption, tbody, tfoot, tr, th, td) { display: block; }
-  .infog-table thead { display: none; }
+  .infog-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }  /* rămâne pentru cititoarele de ecran */
+  .infog-table .table-wrap { position: relative; }
   .infog-table tbody tr { padding: .5rem .7rem; border-top: 1px solid var(--rule); }
   .infog-table tbody :is(th, td) { padding: .1rem 0; border-top: 0; overflow-wrap: anywhere; }
 }
