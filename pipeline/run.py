@@ -314,15 +314,18 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         step("Themis: procedurile pe act și pe stat")
 
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
-            per_celex = dict(pool.map(cases, celexes))
             # Toate procedurile împotriva României, oricare ar fi actul la care sunt încadrate, și procedurile
-            # deschise ale fiecărui stat.
+            # deschise ale fiecărui stat, înaintea procedurilor pe act: din ele se scrie ce a văzut rularea în
+            # registru (registry_counts), cu care scripts/registru_schimbat.py compară registrul de mai târziu. O
+            # decizie intrată în registru în timpul rulării schimbă atunci registrul față de ce s-a scris, deci o
+            # verificare a dispecerului reface ziua, chiar dacă rularea a văzut-o numai la o parte dintre acte.
             bulk["themis_state"] = {
                 "code": STATE,
                 "themis_ro": themis.fetch_state(client, STATE, "RO"),
                 "themis_en": themis.fetch_state(client, STATE, "EN"),
                 "open_by_state": dict(pool.map(lambda c: (c.code, themis.count_open(client, c.code)["open"]), EU27)),
             }
+            per_celex = dict(pool.map(cases, celexes))
         step("Curtea: deciziile (Cellar)")
 
         # Deciziile Curții în procedurile cu sesizarea Curții: metadatele pentru toate statele, textul pentru
@@ -1140,6 +1143,18 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
     )
 
 
+def registry_counts(bulk: dict) -> dict | None:
+    """Ce a văzut această rulare în registrul Comisiei, cum îl întreabă și scripts/registru_schimbat.py:
+    procedurile deschise ale fiecărui stat (themis.count_open) și amprenta tuturor procedurilor lui STATE, cu
+    deciziile lor (themis.state_fingerprint). None pentru o arhivă fără răspunsul pentru tot statul (făcută
+    înainte de 2026-11-21)."""
+    raw = bulk.get("themis_state")
+    if raw is None:
+        return None
+    return {"open": dict(sorted(raw["open_by_state"].items())),
+            "state": {"code": raw["code"], "fingerprint": themis.state_fingerprint(raw["themis_en"]["records"])}}
+
+
 def report_day_changes(day: date, base: dict | None, since: str, latest: dict | None, reports: list[DirectiveReport],
                        regulations: list[RegulationReport], record: StateRecord | None, bulk: dict) -> bool:
     """Compară această rulare cu cea anterioară (pipeline/changes.py): raportul rulării, fișierul zilei,
@@ -1154,7 +1169,8 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
         new = changes.snapshot(
             day, [r.model_dump(mode="json") for r in reports], [r.model_dump(mode="json") for r in regulations],
             record.model_dump(mode="json") if record else None, links, proposals, titles, relations,
-            national_asked=legislatie.complete(bulk.get("legislatie_ro")) if bulk.get("legislatie_ro") else None)
+            national_asked=legislatie.complete(bulk.get("legislatie_ro")) if bulk.get("legislatie_ro") else None,
+            registry=registry_counts(bulk))
         # Întâi se păstrează ce lipsește: la a doua rulare din aceeași zi, a cărei monitorizare a eșuat,
         # monitorizarea zilei (de la prima ei rulare) se compară totuși cu ziua precedentă.
         changes.carry_over(latest, new)

@@ -11,9 +11,10 @@
 # Ramura `data` trebuie să existe înaintea primei rulări, ca ramură orfană, fără .gitignore.
 name: daily
 # Numele unei rulări cerute de dispecer (worker/dispecer.mjs) poartă identificatorul operației, ca o trecere
-# următoare a dispecerului s-o găsească și după o cerere al cărei răspuns nu l-a primit. Fără el, numele e cel
-# implicit al evenimentului.
-run-name: ${{ inputs.operatie && format('daily [{0}]', inputs.operatie) || '' }}
+# următoare a dispecerului s-o găsească și după o cerere al cărei răspuns nu l-a primit, iar o verificare a
+# registrului (`mod: actualizare`) poartă și modul (`daily actualizare [...]`), ca scripts/registru_schimbat.py
+# să numere actualizările zilei. Fără identificator, numele e cel implicit al evenimentului.
+run-name: ${{ inputs.operatie && format('daily{0} [{1}]', inputs.mod == 'actualizare' && ' actualizare' || '', inputs.operatie) || '' }}
 
 # Fără `schedule`: rularea zilei o cere dispecerul din worker/dispecer.mjs (un Worker Cloudflare cu Cron
 # Trigger, la :25 și :55 între 10:25 și 19:55 UTC; prima trecere care poate cere rularea e cea de la 10:25), ca
@@ -37,12 +38,13 @@ on:
   workflow_dispatch:
     inputs:
       scheduled:
-        description: "Tratează rularea ca pe una programată: se oprește dacă ziua de azi are deja o rulare completă confirmată"
+        description: "Tratează rularea ca pe una programată: cu mod complet, se oprește dacă ziua de azi are deja o rulare completă confirmată; cu mod actualizare, rulează numai dacă registrul Comisiei s-a schimbat"
         type: boolean
         default: false
       # Modul se scrie în commit-ul stării („Modul: ...”); o rulare manuală fără el este
-      # `complet`. Numai o rulare `complet` încheie ziua (scripts/completa_zilei.py). `actualizare` e rezervat
-      # rulărilor suplimentare de după completa zilei (etapa 3): azi rulează la fel, iar `due` nu o oprește.
+      # `complet`. Numai o rulare `complet` încheie ziua (scripts/completa_zilei.py). `actualizare`: rulările
+      # suplimentare de după completa zilei; rulează la fel, iar `due` o oprește numai pe cea cerută de dispecer
+      # (`scheduled: true`) când registrul Comisiei nu s-a schimbat (scripts/registru_schimbat.py).
       mod:
         description: "Modul rulării: complet (implicit) sau actualizare"
         type: choice
@@ -76,7 +78,10 @@ jobs:
   # acestui workflow pe main, creată în acea zi, cu save-state reușit și cu arhivarea reușită pentru exact
   # sha256-ul din commit. Când lipsește numai arhivarea, nu pornește nici ea o rulare nouă: se reiau joburile
   # eșuate ale rulării numite („Re-run failed jobs”). Când starea zilei nu se poate citi, rulează. O rulare
-  # manuală fără `scheduled: true` și o rulare `mod: actualizare` rulează mereu.
+  # cu `scheduled: true` și `mod: actualizare`, cum o cere dispecerul după completa zilei, ca verificare a
+  # registrului Comisiei, rulează numai dacă registrul s-a schimbat față de instantaneul ultimei rulări
+  # (scripts/registru_schimbat.py); altfel, sau când nu se poate afla, nu face nimic. O rulare manuală fără
+  # `scheduled: true` rulează mereu.
   due:
     name: Verifică dacă ziua de azi are o rulare completă
     runs-on: ubuntu-24.04
@@ -90,7 +95,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/completa_zilei.py
+          sparse-checkout: |
+            scripts/completa_zilei.py
+            scripts/registru_schimbat.py
+          sparse-checkout-cone-mode: false
+      # Numai instantaneul ultimei rulări, pentru verificarea registrului (circa 8 MB la 2026-12-16).
+      - if: inputs.scheduled && inputs.mod == 'actualizare'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: state
+          persist-credentials: false
+          sparse-checkout: data/processed/changes/snapshot.json
           sparse-checkout-cone-mode: false
       - id: check
         env:
@@ -118,6 +134,22 @@ jobs:
               *)
                 echo "starea zilei nu s-a putut citi (cod $rc): rulez"
                 echo "run=true" >> "$GITHUB_OUTPUT"
+                ;;
+            esac
+          elif [ "$SCHEDULED" = true ] && [ "$MOD" = actualizare ]; then
+            rc=0
+            # Sub termenul jobului (5 minute): o expirare (124) e o stare necitită, nu un job eșuat.
+            timeout 200 python3 scripts/registru_schimbat.py --day "$day" --snapshot state/data/processed/changes/snapshot.json || rc=$?
+            case "$rc" in
+              0) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+              11|13) echo "run=false" >> "$GITHUB_OUTPUT" ;;
+              12)
+                echo "::notice::instantaneul nu e al zilei sau nu are numerele registrului: verificările nu au cu ce compara"
+                echo "run=false" >> "$GITHUB_OUTPUT"
+                ;;
+              *)
+                echo "::warning::registrul nu s-a putut compara (cod $rc): verificarea nu rulează; următoarea verificare a dispecerului încearcă din nou"
+                echo "run=false" >> "$GITHUB_OUTPUT"
                 ;;
             esac
           else
@@ -601,7 +633,9 @@ jobs:
           fi
 
   # Un issue pe zi cu schimbările care merită o alertă; o a doua rulare în aceeași zi îl actualizează.
-  # GitHub le trimite un e-mail celor care urmăresc repo-ul despre un issue nou. Corpul este textul
+  # GitHub le trimite un e-mail celor care urmăresc repo-ul despre un issue nou și despre un comentariu, nu despre
+  # o descriere editată: rândurile de listă noi față de descrierea anterioară (de obicei, pachetul de decizii al
+  # Comisiei găsit de o verificare de după-amiază) se adaugă și ca un comentariu. Corpul este textul
   # pipeline-ului, cu textul din registru și din Cellar făcut inert (fără mențiuni, legături sau trimiteri
   # la issue-uri ale lor).
   alert:
@@ -624,12 +658,57 @@ jobs:
         run: |
           test -f alert.md
           export TITLE="Schimbări $DAY"
+          # Descrierea poartă rularea care a scris-o: o reluare a jobului unei rulări mai vechi (după o actualizare
+          # reușită) nu o înlocuiește cu lista ei, mai veche. Identificatorii rulărilor cresc.
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
+          { echo "<!-- rularea $GITHUB_RUN_ID -->"; cat alert.md; } > "$RUNNER_TEMP/corp.md"
           number=$(gh issue list --state all --search "in:title \"$TITLE\"" --json number,title \
             --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
           if [ -n "$number" ]; then
-            gh issue edit "$number" --body-file alert.md
+            # Descrierea anterioară și comentariile botului, cu trei încercări (numai pentru erori trecătoare scurte;
+            # nu trec de o limită de rată a API-ului); fără ele, pasul se oprește înaintea oricărei schimbări (o
+            # descriere necitită ar lăsa o rulare mai veche să suprascrie lista, iar comentariile necitite ar repeta
+            # rânduri deja anunțate). Reluarea jobului („Re-run failed jobs”) e sigură.
+            citeste() {
+              local i
+              for i in 1 2 3; do
+                if "$@"; then return 0; fi
+                [ "$i" = 3 ] || sleep 5
+              done
+              return 1
+            }
+            citeste_descrierea() { gh issue view "$number" --json body --jq .body > "$RUNNER_TEMP/inainte.md"; }
+            citeste_comentariile() {
+              gh api --paginate "repos/$GH_REPO/issues/$number/comments?per_page=100" \
+                --jq '.[] | select(.user.login == "github-actions[bot]") | .body' > "$RUNNER_TEMP/comentarii.md"
+            }
+            citeste citeste_descrierea || { echo "::error::descrierea issue-ului #$number nu se poate citi"; exit 1; }
+            before=$(sed -n 's/^<!-- rularea \([0-9]\{1,18\}\) -->\r\{0,1\}$/\1/p' "$RUNNER_TEMP/inainte.md" | head -1)
+            if [ -n "$before" ] && [ "$before" -gt "$GITHUB_RUN_ID" ]; then
+              echo "issue-ul #$number are deja lista rulării $before, mai nouă decât $GITHUB_RUN_ID: nimic de schimbat"
+              exit 0
+            fi
+            citeste citeste_comentariile || { echo "::error::comentariile issue-ului #$number nu se pot citi"; exit 1; }
+            # Rândurile de listă din alert.md care nu sunt nici în descriere, nici într-un comentariu al botului
+            # (comparate întregi, ca text fix): fiecare rând nou se comentează o singură dată, oricâte rulări sau
+            # reluări ar urma. grep întoarce 1 când nu găsește nimic, iar orice alt cod e o eroare.
+            cat "$RUNNER_TEMP/inainte.md" "$RUNNER_TEMP/comentarii.md" | tr -d '\r' > "$RUNNER_TEMP/stiute.md"
+            rc=0
+            grep '^- ' alert.md > "$RUNNER_TEMP/lista.md" || rc=$?
+            [ "$rc" -le 1 ]
+            rc=0
+            grep -Fvx -f "$RUNNER_TEMP/stiute.md" "$RUNNER_TEMP/lista.md" > "$RUNNER_TEMP/noi.md" || rc=$?
+            [ "$rc" -le 1 ]
+            # Comentariul înaintea editării: după un comentariu eșuat, reluarea găsește aceleași rânduri noi.
+            if [ -s "$RUNNER_TEMP/noi.md" ]; then
+              { echo "O rulare ulterioară din aceeași zi a găsit $(( $(wc -l < "$RUNNER_TEMP/noi.md") )) schimbări noi (descrierea issue-ului are acum lista întreagă):"
+                echo
+                cat "$RUNNER_TEMP/noi.md"; } > "$RUNNER_TEMP/comentariu.md"
+              gh issue comment "$number" --body-file "$RUNNER_TEMP/comentariu.md"
+            fi
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/corp.md"
           else
-            gh issue create --title "$TITLE" --body-file alert.md
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/corp.md"
           fi
 
   report-failure:

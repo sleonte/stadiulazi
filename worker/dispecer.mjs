@@ -7,14 +7,21 @@
 //
 // La fiecare trecere, între 10:25 și 19:55 UTC (de ce de la această oră: comentariul din daily.yml):
 //   1. aplică regula „completei confirmate a zilei”, aceeași ca scripts/completa_zilei.py (aceleași cazuri,
-//      tests/completa_cazuri.json): „reușită” → nimic;
+//      tests/completa_cazuri.json): „reușită” → nicio pornire (numai verificările registrului, pasul 4);
 //   2. dacă o rulare a lui daily.yml pe main e activă (requested, queued, pending, waiting, in_progress),
 //      oricând ar fi fost creată → nimic (rulările active se citesc înaintea verdictului);
 //   3. „arhiva de reîncărcat” → reia joburile eșuate ale acelei rulări (rerun-failed-jobs);
 //      „de relansat” → cere o rulare nouă (workflow_dispatch) cu `mod: complet` și un identificator de
 //      operație, pe care daily.yml îl pune în numele rulării (`run-name`), ca o trecere următoare s-o
 //      găsească și după o cerere cu rezultat incert;
-//   4. de la 18:25 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de două ori la rând)
+//   4. după completa confirmată a zilei, de la 11:25 UTC, cel mult o dată pe oră și de cel mult CHECK_LIMIT ori pe
+//      zi, cere o rulare `mod: actualizare` (o „verificare”, cu numele `daily actualizare [<identificator>]`),
+//      dacă nimic din daily.yml nu rulează: jobul ei `due`
+//      (scripts/registru_schimbat.py) o lasă să continue numai dacă registrul Comisiei s-a schimbat față de
+//      instantaneul ultimei rulări. Pachetele lunare de proceduri de încălcare a dreptului UE apar în registru
+//      după prima rulare a zilei (cel din 2026-12-16 nu era acolo la 10:25 UTC); fără verificări, ar fi
+//      apărut abia a doua zi;
+//   5. de la 18:25 UTC, o zi încă neîncheiată (sau a cărei stare nu s-a putut citi de două ori la rând)
 //      primește o alertă („zi fără date”), chiar dacă o rulare e activă sau pragul e atins; odată cu a treia
 //      pornire automată a zilei, alerta „prag atins”.
 //
@@ -70,6 +77,11 @@ export const ALERT_TRIES = 3;
 const CLOCK_SKEW_MS = 60_000;
 export const START_LIMIT = 3;
 export const PAUSE_MS = 55 * 60 * 1000;
+// Verificările registrului după completa zilei (pasul 4): prima la 11:25 UTC (13:25 ora României), apoi cel mult
+// una pe oră, la cel puțin PAUSE_MS una de alta, deci cel mult 9 până la 19:55. Fiecare e o rulare scurtă a lui
+// daily.yml (numai `due`), afară de cele care găsesc registrul schimbat.
+export const CHECK_FIRST = 11 * 60 + 25;
+export const CHECK_LIMIT = 9;
 // După cât timp se retrimite o alertă nevăzută sau neconfirmată (wantAlert); nu e legat de pauza pornirilor.
 export const ALERT_RETRY_MS = 60 * 60 * 1000;
 const KEEP_DAYS = 7;
@@ -302,11 +314,11 @@ export function decide(record, input, now) {
   const found = [];
   const done = (note) => ({ record: r, actions, note, found });
   // Evidența: pornirile găsite după identificator, rulările alertelor.
-  for (const start of r.starts) {
-    if (start.kind === "relansare" && start.outcome !== "acceptat" && input.seen.includes(start.id)) {
+  for (const start of [...r.starts, ...(r.checks ?? [])]) {
+    if ((start.kind === "relansare" || start.kind === "verificare") && start.outcome !== "acceptat" && input.seen.includes(start.id)) {
       start.outcome = "acceptat";
       start.found = true;
-      found.push(start.id);
+      found.push(`${start.kind === "verificare" ? "verificarea registrului" : "relansarea"} ${start.id}`);
     }
   }
   // O rulare a alertei ține de ultima ei trimitere numai dacă e creată după rezervarea ei (cu o marjă pentru
@@ -328,7 +340,7 @@ export function decide(record, input, now) {
     r.unknown = 0;
     // O alertă de prag deja trimisă, dar refuzată sau neconfirmată, se termină de trimis și după reușită.
     if (r.alerts["prag-atins"] && wantAlert(r, "prag-atins", now)) reserveAlert(r, actions, "prag-atins", now);
-    return done("ziua are o rulare completă confirmată");
+    return done(`ziua are o rulare completă confirmată${check(r, input, actions, now)}`);
   }
   let kind = input.verdict === ARCHIVE ? "reincarcare" : "relansare";
   let forced = false;
@@ -380,10 +392,28 @@ export function decide(record, input, now) {
   return done(`pornire rezervată (${r.starts.length} din ${START_LIMIT}${forced ? ", după două stări necunoscute" : ""})`);
 }
 
+// O verificare a registrului după completa zilei (pasul 4), rezervată în `record`: numai când rulările active
+// s-au putut citi și nu e niciuna (o actualizare încă în curs ar găsi altfel registrul „schimbat” încă o dată),
+// de la CHECK_FIRST, la cel puțin PAUSE_MS de cea anterioară (măsurată pe ceasul Durable Object-ului, deci o
+// trecere repetată sau întârziată nu cere încă una) și de cel mult CHECK_LIMIT ori pe zi.
+// Nu ține de pornirile zilei: nici de prag, nici de pauza lor. Întoarce o notă pentru jurnal.
+function check(r, input, actions, now) {
+  r.checks ??= [];
+  if (input.minutes < CHECK_FIRST) return "";
+  if (input.active !== false) return input.active === true ? "; verificarea registrului așteaptă rularea activă" : "";
+  if (r.checks.length >= CHECK_LIMIT) return "";
+  const last = r.checks.at(-1);
+  if (last && now - last.at < PAUSE_MS) return "";
+  const id = `${input.day}T${String(Math.floor(input.minutes / 60)).padStart(2, "0")}${String(input.minutes % 60).padStart(2, "0")}Z-${input.nonce}`;
+  r.checks.push({ id, at: now, kind: "verificare", outcome: "rezervat" });
+  actions.push({ type: "verificare", id });
+  return `; verificarea registrului ${r.checks.length} din ${CHECK_LIMIT} rezervată`;
+}
+
 export function settle(record, change) {
   const r = structuredClone(record);
   if (change.id) {
-    const start = r.starts.find((s) => s.id === change.id);
+    const start = [...r.starts, ...(r.checks ?? [])].find((s) => s.id === change.id);
     if (start && start.outcome !== "acceptat") start.outcome = change.outcome;
   }
   if (change.motiv && r.alerts[change.motiv]?.outcome === "rezervat") r.alerts[change.motiv].outcome = change.outcome;
@@ -467,14 +497,14 @@ export async function tick({ now, env, fetchImpl = fetch, nonce = () => crypto.r
   if (!/^[0-9a-f]{8}$/.test(id)) throw new Error("identificator de operație nevalid");
   const decision = await store(env, { op: "decide", day, minutes, verdict: result, run, active, seen, alerts, nonce: id });
   log(`dispecer ${day}: ${result}${run ? ` (rularea ${run})` : ""}, activă: ${active ?? "necunoscut"}; ${decision.note}`);
-  for (const found of decision.found ?? []) log(`dispecer ${day}: relansarea ${found} a pornit (găsită după identificator)`);
+  for (const found of decision.found ?? []) log(`dispecer ${day}: ${found} a pornit (găsită după identificator)`);
   // Fiecare acțiune rezervată se încearcă, oricum ar fi ieșit celelalte; o evidență care nu s-a putut scrie
   // (Durable Object indisponibil) se raportează la sfârșit, ca eroare a trecerii.
   const sent = [];
   const errors = [];
   for (const action of decision.actions) {
     let answer;
-    if (action.type === "pornire" && !OPERATION.test(action.id)) {
+    if (["pornire", "verificare"].includes(action.type) && !OPERATION.test(action.id)) {
       errors.push(`identificator de operație nevalid: ${action.id}`);
       continue;
     }
@@ -487,6 +517,12 @@ export async function tick({ now, env, fetchImpl = fetch, nonce = () => crypto.r
               inputs: { scheduled: "true", mod: "complet", operatie: action.id },
             });
       log(`dispecer ${day}: ${action.kind} ${action.id}${action.run ? ` (rularea ${action.run})` : ""}: ${answer.outcome}, ${answer.detail}`);
+    } else if (action.type === "verificare") {
+      answer = await gh.post("actions/workflows/daily.yml/dispatches", {
+        ref: REF,
+        inputs: { scheduled: "true", mod: "actualizare", operatie: action.id },
+      });
+      log(`dispecer ${day}: verificarea registrului ${action.id}: ${answer.outcome}, ${answer.detail}`);
     } else {
       answer = await gh.post("actions/workflows/alerta-zi.yml/dispatches", {
         ref: REF,
@@ -495,7 +531,7 @@ export async function tick({ now, env, fetchImpl = fetch, nonce = () => crypto.r
       log(`dispecer ${day}: alerta ${action.motiv}: ${answer.outcome}, ${answer.detail}`);
     }
     sent.push({ ...action, outcome: answer.outcome });
-    const change = action.type === "pornire" ? { id: action.id } : { motiv: action.motiv };
+    const change = action.type === "alerta" ? { motiv: action.motiv } : { id: action.id };
     try {
       await store(env, { op: "settle", day, ...change, outcome: answer.outcome });
     } catch (error) {
