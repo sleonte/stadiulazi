@@ -1522,9 +1522,9 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-table[open] > summary::before { content: "▾"; }
 .infog-table[open] { padding-bottom: 1rem; }
 .infog-table-hint { display: none; margin: .6rem 0 0; color: var(--muted); font-size: .82rem; }
-@container (max-width: 35.9em) { .infog-table-hint { display: block; } }
+@container (max-width: 35.9rem) { .infog-table-hint { display: block; } }
 .infog-table table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .88rem; }
-@container (max-width: 35.9em) { .infog-table :is(th, td):last-child { min-width: 16rem; } }
+@container (max-width: 35.9rem) { .infog-table :is(th, td):last-child { min-width: 16rem; } }
 .infog-table caption { padding: .6rem .7rem; text-align: left; font-weight: 690; }
 .infog-table :is(th, td) { padding: .5rem .7rem; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .infog-table tbody th { white-space: nowrap; font-weight: 650; }
