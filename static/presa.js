@@ -17,6 +17,28 @@
     speak = setTimeout(function () { status.textContent = text; }, 50);
   }
 
+  function write(button) {
+    // Un tabel (data-table) se copiază și ca HTML, ca editorul de text să primească un tabel; data-text este același
+    // tabel cu tabulatori. Fără ClipboardItem sau dacă HTML-ul e refuzat, rămâne textul.
+    var table = document.getElementById(button.dataset.table || "");
+    if (!table || typeof ClipboardItem === "undefined" || !navigator.clipboard.write) {
+      return navigator.clipboard.writeText(button.dataset.text);
+    }
+    var copy = table.cloneNode(true);
+    copy.removeAttribute("id");
+    Array.prototype.forEach.call(copy.querySelectorAll("*"), function (el) {
+      var href = el.tagName === "A" ? el.href : null;
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        if (a.name !== "colspan" && a.name !== "scope") el.removeAttribute(a.name);
+      });
+      if (href) el.setAttribute("href", href);
+    });
+    return navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([copy.outerHTML], { type: "text/html" }),
+      "text/plain": new Blob([button.dataset.text], { type: "text/plain" }),
+    })]).catch(function () { return navigator.clipboard.writeText(button.dataset.text); });
+  }
+
   function fallback(button, focus) {
     // Răspunsul unei copieri reușite de dinainte se încheie acum, ca anunțul de mai jos să nu fie șters de cronometrul ei.
     if (timer) { clearTimeout(timer); last(); }
@@ -68,7 +90,7 @@
       // deci se compară cu elementul activ de la clic, nu cu butonul).
       var mine = ++turn, then = document.activeElement;
       if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(button, true); return; }
-      navigator.clipboard.writeText(button.dataset.text).then(
+      write(button).then(
         function () { if (mine === turn) say("Copiat"); },
         function () { if (mine === turn) fallback(button, document.activeElement === then); });
     });
