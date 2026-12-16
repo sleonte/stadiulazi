@@ -166,7 +166,6 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .pk h1 { max-width: 900px; }
 .pk-when { margin: 10px 0 0; font: 700 32px/1.2 var(--serif); letter-spacing: -.015em; }
 .pk-lead { margin-top: 6px; }
-.pk-lead .pk-all { display: block; margin-top: 4px; color: var(--muted); font-size: .8em; }
 .pk-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 20px 0 18px; padding: 0; list-style: none; }
 .pk-boxes li { display: flex; flex-direction: column; justify-content: flex-start; min-height: 108px; padding: 8px 10px; font-size: 22px; line-height: 1.2; }
 .pk-boxes li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -184,6 +183,7 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .pk-stage .sw { width: 14px; height: 14px; margin-top: 6px; }
 .pk-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.015em; }
 .pk-id { display: block; margin-top: 3px; font-size: 23px; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.pk-id.is-long { font-size: 21px; }  /* „14 iul · INFR(2025)2234 · fără act urmărit · netradus” încape întreg */
 .pk-kind { font-size: 23px; line-height: 1.22; color: var(--muted); }
 .pk-other { margin: -6px 0 10px; font-size: 21px; line-height: 1.2; }
 .pk-more { margin: 8px 0 0; font-size: 26px; line-height: 1.2; font-weight: 640; }
@@ -223,7 +223,6 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .og h1 { font-size: 52px; line-height: 1.05; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .og-sub { margin: 8px 0 0; font-size: 28px; line-height: 1.25; }
 .og-sub b { font-weight: 720; }
-.og-sub .og-all { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; }
 .og-pk-sub { font-size: 36px; }
 .og-sub .yr-prov { display: inline; font-size: inherit; }
 .og-boxes { flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 26px 0 26px; }

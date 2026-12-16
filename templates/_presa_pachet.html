@@ -11,5 +11,5 @@
       {% endfor %}
     </ol>
   </details>
-  {% if package.memos or package.sheet %}<p class="press-package-more">{% if package.memos %}<a href="{{ package.memos[0] }}">Comunicatul Comisiei</a>{% endif %}{% if package.sheet %}<a href="{{ root }}{{ package.sheet.page }}">Fișa ediției: planșa ({{ package.sheet.n | cate("decizie", "decizii") }} privind actele urmărite)</a>{% endif %}</p>{% endif %}
+  {% if package.memos or package.sheet %}<p class="press-package-more">{% if package.memos %}<a href="{{ package.memos[0] }}">Comunicatul Comisiei</a>{% endif %}{% if package.sheet %}<a href="{{ root }}{{ package.sheet.page }}">Fișa ediției: planșa ({{ package.sheet.n | cate("decizie", "decizii") }})</a>{% endif %}</p>{% endif %}
 </section>
