@@ -17,7 +17,7 @@
     speak = setTimeout(function () { status.textContent = text; }, 50);
   }
 
-  function write(button) {
+  function write(button, current) {
     // Un tabel (data-table) se copiază și ca HTML, ca editorul de text să primească un tabel; data-text este același
     // tabel cu tabulatori. Fără ClipboardItem sau dacă HTML-ul e refuzat, rămâne textul.
     var table = document.getElementById(button.dataset.table || "");
@@ -36,7 +36,11 @@
     return navigator.clipboard.write([new ClipboardItem({
       "text/html": new Blob([copy.outerHTML], { type: "text/html" }),
       "text/plain": new Blob([button.dataset.text], { type: "text/plain" }),
-    })]).catch(function () { return navigator.clipboard.writeText(button.dataset.text); });
+    })]).catch(function (e) {
+      // Un refuz întârziat nu scrie peste ce a copiat cititorul între timp cu alt buton.
+      if (!current()) throw e;
+      return navigator.clipboard.writeText(button.dataset.text);
+    });
   }
 
   function fallback(button, focus) {
@@ -90,7 +94,7 @@
       // deci se compară cu elementul activ de la clic, nu cu butonul).
       var mine = ++turn, then = document.activeElement;
       if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(button, true); return; }
-      write(button).then(
+      write(button, function () { return mine === turn; }).then(
         function () { if (mine === turn) say("Copiat"); },
         function () { if (mine === turn) fallback(button, document.activeElement === then); });
     });

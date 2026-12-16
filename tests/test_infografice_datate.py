@@ -959,8 +959,12 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     ]
     ed = {**build.package_context(rows, DAY, all_cases=True), "all_sources": []}
     assert {(r["case"], r["group"]): r["anchor"] for r in ed["rows"]} == {
-        ("INFR(2026)2175", Stage.formal_notice): "infr-2026-2175", ("INFR(2025)0001", Stage.formal_notice): "infr-2025-0001",
-        ("INFR(2024)4004", Stage.reasoned_opinion): "infr-2024-4004", ("INFR(2024)4004", Stage.case_closed): "infr-2024-4004-2"}
+        ("INFR(2026)2175", Stage.formal_notice): "infr-2026-2175-punere", ("INFR(2025)0001", Stage.formal_notice): "infr-2025-0001-punere",
+        ("INFR(2024)4004", Stage.reasoned_opinion): "infr-2024-4004-aviz", ("INFR(2024)4004", Stage.case_closed): "infr-2024-4004-clasare"}
+    # O decizie mai veche apărută mai târziu nu mută ancorele publicate.
+    later = build.package_context([*rows, _decision("INFR(2026)2175", d1, Stage.reasoned_opinion, "Aviz motivat"),
+                                   _decision("INFR(2026)2175", d1, Stage.formal_notice, "Punere suplimentară", extra=True)], DAY)
+    assert {r["anchor"] for r in ed["rows"]} < {r["anchor"] for r in later["rows"]} and len({r["anchor"] for r in later["rows"]}) == 6
     sheet = build.package_sheet(ed, build._register_sources(DAY))
     lines = sheet["table"]["text"].split("\n")
     assert lines[1] == "Procedura\tDecizia\tData\tSubiectul" and len(lines) == 4 + len(rows)
@@ -969,6 +973,12 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     assert "INFR(2024)4004\tClasarea cauzei\t20.11.2026\tPlățile (Directiva 2011/7/UE)" in lines
     assert lines[0].endswith("(toate cauzele din registru)") and lines[-2].startswith("Total: 4 decizii (")
     assert "stadiulazi.ro/infografice/pachet/2026-11-19)" in lines[-1]
+    assert '<td><span lang="">Some title</span> (titlul din registru, netradus)</td>' in (
+        build._env().get_template("infografic-fisa.html").render(root="../../../", s=sheet, retrieved=DAY))
+    memo = _decision("INFR(2026)2173", d1, Stage.formal_notice, "Punere în întârziere", title_ro=NS(text="Impozit", basis="comunicat", sources=[{"url": "https://x/inf_1"}]))
+    table = build.package_table(build.package_context([memo], DAY))
+    assert "Impozit (titlu după comunicatul Comisiei: https://x/inf_1)" in table["text"] and "Sursa: registrul" in table["text"]
+    assert "Surse: registrul Comisiei Europene (deciziile) și EUR-Lex (actele), date preluate la" in lines[-1]
     one = build.package_table(build.package_context([rows[0]], DAY))
     assert one["head"] == ["Procedura", "Decizia", "Subiectul"] and one["caption"].endswith("(actele urmărite)")
     env = build._env()

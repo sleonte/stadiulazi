@@ -3726,40 +3726,50 @@ def package_height(rows_h: int) -> int:
     return 1080 if rows_h <= 3 else 1350 if rows_h <= 10 else 1620
 
 
-def decision_anchor(number: str, taken: set[str]) -> str:
-    """Ancora unei decizii pe fișa ediției ei: „infr-2026-2286”; a doua decizie a aceleiași cauze, „infr-2026-2286-2”."""
-    base = re.sub(r"[^a-z0-9]+", "-", number.lower()).strip("-")
-    anchor, i = base, 2
-    while anchor in taken:
-        anchor, i = f"{base}-{i}", i + 1
-    taken.add(anchor)
-    return anchor
+# Ancora unei decizii pe fișa ediției ei vine din cauză și din felul deciziei, nu din locul ei în listă: o decizie mai
+# veche apărută mai târziu în registru nu mută o legătură deja distribuită.
+ANCHOR_KIND = {Stage.formal_notice: "punere", Stage.reasoned_opinion: "aviz", Stage.referred: "sesizare",
+               Stage.fines: "sanctiune", Stage.case_closed: "clasare", "other": "alta"}
 
 
-def decision_subject(r: dict) -> str:
-    """Subiectul unei decizii, ca text simplu: actele urmărite, altfel titlul românesc, altfel cel din registru."""
+def decision_anchor(r: dict) -> str:
+    """„infr-2026-2286-punere”, „infr-2015-2180-aviz-suplimentar”."""
+    case = re.sub(r"[^a-z0-9]+", "-", r["case"].lower()).strip("-")
+    return f"{case}-{ANCHOR_KIND[r['group']]}" + ("-suplimentar" if r["extra"] else "")
+
+
+def decision_subject(r: dict) -> tuple[str, str, str]:
+    """Subiectul unei decizii în tabelul de lipit: textul, de unde vine titlul (gol la actele urmărite) și adresa
+    comunicatului, când titlul îl urmează."""
     if r["acts"]:
-        return "; ".join(f"{a['name']} ({a['official']})" for a in r["acts"])
+        return "; ".join(f"{a['name']} ({a['official']})" for a in r["acts"]), "", ""
     if r["title_ro"]:
-        return r["title_ro"].text + ("" if r["title_ro"].basis == "comunicat" else " (traducerea noastră)")
-    return f"{r['title']} (titlul din registru, netradus)"
+        if r["title_ro"].basis == "comunicat":
+            return r["title_ro"].text, "titlu după comunicatul Comisiei", str(_get(r["title_ro"].sources[0], "url"))
+        return r["title_ro"].text, "traducerea noastră", ""
+    return r["title"], "titlul din registru, netradus", ""
 
 
 def package_table(ed: dict) -> dict:
     """Tabelul de lipit al unei ediții: aceleași rânduri ca lista deciziilor, cu data numai când ediția are mai multe
     zile. `text`: același tabel cu tabulatori, pentru foi de calcul și pentru browserele care nu copiază HTML."""
     head = ["Procedura", "Decizia", *(["Data"] if ed["multi_day"] else []), "Subiectul"]
-    rows = [{"url": r["case_url"], "cells": [r["case"], r["label"], *([date_short(r["date"])] if ed["multi_day"] else []),
-                                             decision_subject(r)]} for r in ed["rows"]]
+    rows, lines = [], []
+    for r in ed["rows"]:
+        subject, origin, url = decision_subject(r)
+        cells = [r["label"], *([date_short(r["date"])] if ed["multi_day"] else [])]
+        rows.append({"url": r["case_url"], "case": r["case"], "cells": cells, "subject": subject, "origin": origin,
+                     "origin_url": url, "raw": not r["acts"] and not r["title_ro"]})
+        note = f" ({origin}{': ' + url if url else ''})" if origin else ""
+        lines.append("\t".join([r["case"], *cells, subject + note]))
     caption = (f"Deciziile Comisiei Europene privind România, {ed['when']}"
                + (" (toate cauzele din registru)" if ed["all_cases"] else " (actele urmărite)"))
     total = f"Total: {cate(ed['n'], 'decizie', 'decizii')} ({_si(ed['parts'])})"
-    source = "Sursa: registrul Comisiei Europene, date preluate la"
+    source = ("Surse: registrul Comisiei Europene (deciziile) și EUR-Lex (actele)" if any(r["acts"] for r in ed["rows"])
+              else "Sursa: registrul Comisiei Europene") + ", date preluate la"
     where = f"({SITE_NAME}, {page_address('infografice/pachet/' + ed['key'] + '/')})"
-    lines = [caption, "\t".join(head), *("\t".join(r["cells"]) for r in rows), total,
-             f"{source} {date_ro(ed['retrieved'])} {where}"]
     return {"head": head, "rows": rows, "caption": caption, "total": total, "source": source, "where": where,
-            "text": "\n".join(lines)}
+            "text": "\n".join([caption, "\t".join(head), *lines, total, f"{source} {date_ro(ed['retrieved'])} {where}"])}
 
 
 def package_context(rows: list[dict], retrieved: date, key: str | None = None, all_cases: bool = False) -> dict:
@@ -3768,9 +3778,13 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None, a
     cele legate de actele urmărite."""
     rows = sorted(rows, key=_package_order)
     days = sorted({r["date"] for r in rows})
+    rows = [{**r, "anchor": decision_anchor(r)} for r in rows]
     taken: set[str] = set()
-    anchors = {id(r): decision_anchor(r["case"], taken) for r in sorted(rows, key=lambda r: r["date"])}
-    rows = [{**r, "anchor": anchors[id(r)]} for r in rows]
+    for r in rows:  # același fel de decizie de două ori în aceeași cauză și ediție: a doua primește un număr
+        base, i = r["anchor"], 2
+        while r["anchor"] in taken:
+            r["anchor"], i = f"{base}-{i}", i + 1
+        taken.add(r["anchor"])
     counts = Counter(r["group"] for r in rows)
     boxes = [(st, PACKAGE_LABEL[st], counts[st]) for st in PACKAGE_BOXES]
     if counts[Stage.fines]:  # „altă decizie” rămâne numai în rânduri și în afirmație: cel mult cinci casete

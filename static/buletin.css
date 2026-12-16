@@ -1510,14 +1510,21 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-facts .nw { white-space: nowrap; }
 .infog-facts dd > a { color: var(--accent); }
 .infog-decisions > div[id] { scroll-margin-top: 1rem; }
-.infog-decisions > div:target { background: var(--wash); box-shadow: inset 3px 0 0 var(--accent); padding-left: .8rem; }
-.infog-table { margin-top: 1.1rem; border-block: 1px solid var(--rule); }
-.infog-table > summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; width: max-content; cursor: pointer; color: var(--accent); font-weight: 690; }
+.infog-decisions > div:target { background: var(--wash); box-shadow: -.4rem 0 0 var(--wash), calc(-.4rem - 3px) 0 0 var(--accent); }
+@media (max-width: 600px) {
+  .infog-decisions > div[id] { flex-direction: column; align-items: stretch; }
+  .infog-decisions > div[id] > :is(dt, dd) { flex: none; width: 100%; }
+}
+.infog-table { margin-top: 1.1rem; border-block: 1px solid var(--rule); container-type: inline-size; }
+.infog-table > summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; width: fit-content; max-width: 100%; cursor: pointer; color: var(--accent); font-weight: 690; }
 .infog-table > summary::-webkit-details-marker { display: none; }
 .infog-table > summary::before { content: "▸"; font-size: .8em; }
 .infog-table[open] > summary::before { content: "▾"; }
 .infog-table[open] { padding-bottom: 1rem; }
-.infog-table table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.infog-table-hint { display: none; margin: .6rem 0 0; color: var(--muted); font-size: .82rem; }
+@container (max-width: 35.9em) { .infog-table-hint { display: block; } }
+.infog-table table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .88rem; }
+@container (max-width: 35.9em) { .infog-table :is(th, td):last-child { min-width: 16rem; } }
 .infog-table caption { padding: .6rem .7rem; text-align: left; font-weight: 690; }
 .infog-table :is(th, td) { padding: .5rem .7rem; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .infog-table tbody th { white-space: nowrap; font-weight: 650; }
