@@ -668,7 +668,7 @@
    "name_ro": "Cehia",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-01-30",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 2782,
    "measures": [
@@ -1175,6 +1175,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1196,6 +1207,11 @@
     {
      "label": "Comunicat CE, INFR(2025)2211, 30.01.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_115",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2025)2211, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -1555,10 +1571,10 @@
   {
    "country": "FI",
    "name_ro": "Finlanda",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "non_conformity",
    "days_from_deadline": 2782,
    "measures": [
     {
@@ -1744,7 +1760,32 @@
    ],
    "measures_after_directive": 0,
    "measures_undated": 15,
-   "cases": [],
+   "cases": [
+    {
+     "number": "INFR(2026)2254",
+     "country": "FI",
+     "title": "Incorrect transposition by Finland of Directive (EU) 2016/1919 on legal aid",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Justiție și Consumatori",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
    "national_acts": [],
    "sources": [
     {
@@ -1755,6 +1796,11 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32016L1919)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016L1919",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2254, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -1827,7 +1873,7 @@
    "name_ro": "Croația",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-04-29",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 2782,
    "measures": [
@@ -2141,6 +2187,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2162,6 +2219,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2053, 29.04.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_720",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2053, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -3930,7 +3992,7 @@
    "name_ro": "Slovenia",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-03-11",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 2782,
    "measures": [
@@ -4113,6 +4175,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere suplimentară, art. 258 TFUE",
+       "type_en": "Additional formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -4134,6 +4207,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2008, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2008, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

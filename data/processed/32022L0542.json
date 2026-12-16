@@ -2070,10 +2070,10 @@
   {
    "country": "PL",
    "name_ro": "Polonia",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "bad_application",
    "days_from_deadline": 715,
    "measures": [
     {
@@ -2151,7 +2151,32 @@
    ],
    "measures_after_directive": 6,
    "measures_undated": 0,
-   "cases": [],
+   "cases": [
+    {
+     "number": "INFR(2026)2136",
+     "country": "PL",
+     "title": "Incorrect application of reduced VAT rates on fuel by Poland",
+     "active": true,
+     "kind": "bad_application",
+     "kind_ro": "Aplicarea greșită a directivelor",
+     "lead_dg_ro": "Impozitare și Uniune Vamală",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
    "national_acts": [],
    "sources": [
     {
@@ -2162,6 +2187,11 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32022L0542)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L0542",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2136, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

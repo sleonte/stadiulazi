@@ -596,9 +596,9 @@
   {
    "country": "LU",
    "name_ro": "Luxemburg",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-06-04",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "other_law",
    "measures": [],
    "cases": [
@@ -621,6 +621,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -636,6 +647,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2064, 04.06.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/INF_26_1084",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2064, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

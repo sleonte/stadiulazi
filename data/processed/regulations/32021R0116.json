@@ -223,10 +223,10 @@
   {
    "country": "DE",
    "name_ro": "Germania",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "other_law",
    "measures": [],
    "cases": [
     {
@@ -263,6 +263,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2279",
+     "country": "DE",
+     "title": "Failure by Germany to lay down and to apply effective, proportionate and dissuasive penalties for infringements of Commission Implementing Regulation (EU) 2021/116.",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Mobilitate și Transporturi",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "sources": [
@@ -274,6 +298,11 @@
     {
      "label": "Comunicat CE, INFR(2023)2048, 14.07.2023",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_23_3445",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2279, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -962,16 +991,46 @@
   {
    "country": "PL",
    "name_ro": "Polonia",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "other_law",
    "measures": [],
-   "cases": [],
+   "cases": [
+    {
+     "number": "INFR(2026)2280",
+     "country": "PL",
+     "title": "Failure by Poland to lay down and apply effective, proportionate and dissuasive penalties for infringements of Commission Implementing Regulation (EU) 2021/116. ",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Mobilitate și Transporturi",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
    "sources": [
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32021R0116)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021R0116",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2280, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

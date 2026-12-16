@@ -1936,9 +1936,9 @@
   {
    "country": "ES",
    "name_ro": "Spania",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2025-07-17",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2026-12-16",
    "stage_kind": "bad_application",
    "days_from_deadline": null,
    "measures": [
@@ -2536,6 +2536,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2587,6 +2598,11 @@
     {
      "label": "Comunicat CE, INFR(2021)4052, 17.07.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_1628",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2021)4052, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -5076,10 +5092,10 @@
   {
    "country": "PT",
    "name_ro": "Portugalia",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "bad_application",
    "days_from_deadline": null,
    "measures": [
     {
@@ -5238,6 +5254,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)4030",
+     "country": "PT",
+     "title": "Non-conformity of the amendments to the BRISA motorway concession and BRISA’s privatisation with Directive 93/37/EEC and the fundamental principles of the EC Treaty (Portugal)",
+     "active": true,
+     "kind": "bad_application",
+     "kind_ro": "Aplicarea greșită a directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -5250,6 +5290,11 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (31993L0037)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31993L0037",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)4030, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

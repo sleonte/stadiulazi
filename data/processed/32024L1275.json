@@ -1019,8 +1019,8 @@
    "name_ro": "Belgia",
    "stage": "reasoned_opinion",
    "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-10-01",
-   "stage_kind": "bad_application",
+   "stage_date": "2026-12-16",
+   "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
     {
@@ -1321,6 +1321,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1347,6 +1358,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2014, 01.10.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0283, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -2578,9 +2594,9 @@
   {
    "country": "DE",
    "name_ro": "Germania",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -2689,6 +2705,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2711,15 +2738,20 @@
      "label": "Comunicat CE, INFR(2026)2017, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0325, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "DK",
    "name_ro": "Danemarca",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [],
@@ -2745,6 +2777,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2762,15 +2805,20 @@
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1275)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0331, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "EE",
    "name_ro": "Estonia",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -2854,7 +2902,7 @@
      "number": "INFR(2025)2184",
      "country": "EE",
      "title": "Failure by Estonia to fully transpose Article 17(15) of the recast Directive (EU) 2024/1275 on the energy performance of buildings",
-     "active": true,
+     "active": false,
      "kind": "non_communication",
      "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
      "lead_dg_ro": "Energie",
@@ -2865,6 +2913,17 @@
        "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
        "type_en": "Formal notice Art. 258-260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_2481",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
        "court_case": null,
        "court_url": null,
        "court_ruling": null,
@@ -2928,6 +2987,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2955,15 +3025,20 @@
      "label": "Comunicat CE, INFR(2026)2019, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0338, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "EL",
    "name_ro": "Grecia",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -3072,6 +3147,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -3093,6 +3179,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2020, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0344, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -4844,8 +4935,8 @@
    "name_ro": "Italia",
    "stage": "reasoned_opinion",
    "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-10-01",
-   "stage_kind": "bad_application",
+   "stage_date": "2026-12-16",
+   "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
     {
@@ -4868,7 +4959,7 @@
      "number": "INFR(2025)2186",
      "country": "IT",
      "title": "Failure by Italy to fully transpose Article 17(15) of the recast Directive (EU) 2024/1275 on the energy performance of buildings",
-     "active": true,
+     "active": false,
      "kind": "non_communication",
      "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
      "lead_dg_ro": "Energie",
@@ -4879,6 +4970,17 @@
        "label_ro": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
        "type_en": "Formal notice Art. 258-260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_2481",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
        "court_case": null,
        "court_url": null,
        "court_ruling": null,
@@ -4942,6 +5044,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -4973,6 +5086,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2024, 01.10.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0411, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -6064,9 +6182,9 @@
   {
    "country": "LV",
    "name_ro": "Letonia",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -6836,6 +6954,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -6858,6 +6987,11 @@
      "label": "Comunicat CE, INFR(2026)2026, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0433, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
@@ -6866,8 +7000,8 @@
    "name_ro": "Malta",
    "stage": "reasoned_opinion",
    "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-10-01",
-   "stage_kind": "bad_application",
+   "stage_date": "2026-12-16",
+   "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [],
    "measures_after_directive": 0,
@@ -6927,6 +7061,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -6953,6 +7098,11 @@
     {
      "label": "Comunicat CE, INFR(2026)2027, 01.10.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1760",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0444, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -7652,9 +7802,9 @@
   {
    "country": "PT",
    "name_ro": "Portugalia",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -7740,6 +7890,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -7762,15 +7923,20 @@
      "label": "Comunicat CE, INFR(2026)2030, 11.03.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_431",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0478, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "RO",
    "name_ro": "România",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-07-14",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 201,
    "measures": [
@@ -7862,6 +8028,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+       "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -7872,7 +8049,7 @@
       "note_ro": "Măsurile naționale de transpunere vor fi adoptate.",
       "stage_ro": "Etapa I a fazei precontencioase – punere în întârziere",
       "deadline": "2026-05-29",
-      "decided_after": false,
+      "decided_after": true,
       "latest_edition": "2026-09-30",
       "sources": [
        {
@@ -7915,6 +8092,11 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32024L1275)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0490, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

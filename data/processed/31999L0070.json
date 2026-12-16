@@ -1686,9 +1686,9 @@
   {
    "country": "ES",
    "name_ro": "Spania",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-04-29",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 9290,
    "measures": [
@@ -1878,6 +1878,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1935,6 +1946,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258 TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1961,6 +1983,11 @@
     {
      "label": "Comunicat CE, INFR(2014)4334, 29.04.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_720",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2014)4334, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     },
     {
@@ -3504,9 +3531,9 @@
   {
    "country": "PT",
    "name_ro": "Portugalia",
-   "stage": "formal_notice",
-   "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2026-04-29",
+   "stage": "reasoned_opinion",
+   "stage_label_ro": "Aviz motivat",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 9290,
    "measures": [
@@ -3694,6 +3721,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Aviz motivat, art. 258 TFUE",
+       "type_en": "Reasoned opinion Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -3725,6 +3763,11 @@
     {
      "label": "Comunicat CE, INFR(2026)4001, 29.04.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_720",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)4001, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

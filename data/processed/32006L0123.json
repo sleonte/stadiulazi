@@ -105,9 +105,9 @@
   {
    "country": "AT",
    "name_ro": "Austria",
-   "stage": "case_closed",
-   "stage_label_ro": "Clasarea cauzei",
-   "stage_date": "2023-12-20",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [
@@ -864,6 +864,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2244",
+     "country": "AT",
+     "title": "Non-conformity of Austrian rules on construction services with the Services Directive and Treaty rules on the free provision of services",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -917,15 +941,20 @@
      "label": "Comunicat CE, INFR(2018)2377, 06.06.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_19_2772",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2244, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "BE",
    "name_ro": "Belgia",
-   "stage": "referred",
-   "stage_label_ro": "Sesizarea Curții de Justiție",
-   "stage_date": "2024-07-25",
+   "stage": "fines",
+   "stage_label_ro": "Procedură de sancționare (art. 260 alin. (2) TFUE)",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [
@@ -1309,6 +1338,41 @@
         ]
        },
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "fines",
+       "label_ro": "Punere în întârziere, art. 260 TFUE",
+       "type_en": "Formal notice Art. 260 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    },
+    {
+     "number": "INFR(2026)2266",
+     "country": "BE",
+     "title": "Non-conformity of Belgian rules on photovoltaic panel installation services with the Services Directive and Treaty rules on the freedom of establishment and free provision of services",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1395,6 +1459,11 @@
     {
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-824/24",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62024CJ0824",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2022)4120, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -3690,9 +3759,9 @@
   {
    "country": "DK",
    "name_ro": "Danemarca",
-   "stage": "case_closed",
-   "stage_label_ro": "Clasarea cauzei",
-   "stage_date": "2023-12-20",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [
@@ -4355,6 +4424,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2248",
+     "country": "DK",
+     "title": "Non-conformity of Danish rules on electrical and water installation services with the Services Directive and the Professional Qualifications Directive",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -4382,6 +4475,11 @@
     {
      "label": "Comunicat CE, INFR(2018)2383, 06.06.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_19_2772",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2248, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -4817,6 +4915,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2246",
+     "country": "EL",
+     "title": "Non-conformity of Greek rules on installation of renewable energy equipment with the Services Directive and Treaty rules on the freedom of establishment",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -4869,6 +4991,11 @@
     {
      "label": "Comunicat CE, INFR(2024)2243, 21.11.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_2481",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2246, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -5306,9 +5433,9 @@
   {
    "country": "FI",
    "name_ro": "Finlanda",
-   "stage": "case_closed",
-   "stage_label_ro": "Clasarea cauzei",
-   "stage_date": "2023-12-20",
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [],
@@ -5384,6 +5511,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2249",
+     "country": "FI",
+     "title": "Non-conformity of Finnish rules on construction services and supervision of electrical works with the Services Directive, Treaty rules on free provision of services and the Professional Qualifications Directive",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -5401,6 +5552,11 @@
     {
      "label": "Comunicat CE, INFR(2018)2385, 06.06.2019",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/MEMO_19_2772",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2249, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -6510,7 +6666,7 @@
      "number": "INFR(2018)2164",
      "country": "HR",
      "title": "Non-conformity of certain national provisions with the Professional Qualifications Directive 2005/36/EC as revised by Directive 2013/55/EU in Croatia",
-     "active": true,
+     "active": false,
      "kind": "non_conformity",
      "kind_ro": "Neconformitatea transpunerii directivelor",
      "lead_dg_ro": "Ocuparea Forței de Muncă, Afaceri Sociale și Incluziune",
@@ -6532,6 +6688,17 @@
        "label_ro": "Aviz motivat, art. 258 TFUE",
        "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
        "court_case": null,
        "court_url": null,
        "court_ruling": null,
@@ -13299,7 +13466,7 @@
      "number": "INFR(2024)2001",
      "country": "HU",
      "title": "Hungary’s law on the ‘Defence of National Sovereignty’ contrary to EU law such as the Fundamental Freedoms and the Charter of Fundamental Rights ",
-     "active": true,
+     "active": false,
      "kind": "non_conformity",
      "kind_ro": "Neconformitatea transpunerii directivelor",
      "lead_dg_ro": "Justiție și Consumatori",
@@ -13352,6 +13519,17 @@
         ]
        },
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "reasoned_opinion",
+       "label_ro": "Desistare",
+       "type_en": "Withdrawal from the Court",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": true
       }
      ],
      "filed_under": null,
@@ -13691,6 +13869,11 @@
      "retrieved": "2026-12-16"
     },
     {
+     "label": "Comunicat CE, INFR(2024)2001, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
+    },
+    {
      "label": "Comunicat CE, INFR(2025)2052, 18.06.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_1241",
      "retrieved": "2026-12-16"
@@ -13712,7 +13895,7 @@
    "name_ro": "Irlanda",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2025-07-17",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [
@@ -13963,6 +14146,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2250",
+     "country": "IE",
+     "title": "Non-conformity of Irish rules on installation of renewable energy equipment and construction services with the Services Directive and Treaty rules on the freedom of establishment and free provision of services",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -13990,6 +14197,11 @@
     {
      "label": "Comunicat CE, INFR(2025)4018, 17.07.2025",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_25_1628",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2250, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -15937,8 +16149,8 @@
    "name_ro": "Portugalia",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2024-12-16",
-   "stage_kind": "bad_application",
+   "stage_date": "2026-12-16",
+   "stage_kind": "non_conformity",
    "days_from_deadline": 6197,
    "measures": [
     {
@@ -16563,6 +16775,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2247",
+     "country": "PT",
+     "title": "Non-conformity of Portuguese rules on construction services with the Services Directive and Treaty rules on the freedom of establishment and the free provision of services",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -16595,6 +16831,11 @@
     {
      "label": "Comunicat CE, INFR(2024)2250, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2247, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

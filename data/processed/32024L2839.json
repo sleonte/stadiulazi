@@ -1117,9 +1117,9 @@
   {
    "country": "HR",
    "name_ro": "Croația",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-07-08",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 383,
    "measures": [
@@ -1181,6 +1181,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258/260(3) TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU  - 260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1202,6 +1213,11 @@
     {
      "label": "Comunicat CE, INFR(2026)0078, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0078, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -1299,9 +1315,9 @@
   {
    "country": "IT",
    "name_ro": "Italia",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-07-08",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 383,
    "measures": [
@@ -1325,7 +1341,7 @@
      "number": "INFR(2026)0085",
      "country": "IT",
      "title": "Lack of transposition of Directive (EU) 2024/2839 by Italy",
-     "active": true,
+     "active": false,
      "kind": "non_communication",
      "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
      "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
@@ -1347,6 +1363,17 @@
        "label_ro": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
        "type_en": "Reasoned opinion Art. 258-260(3) TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
        "court_case": null,
        "court_url": null,
        "court_ruling": null,
@@ -1787,9 +1814,9 @@
   {
    "country": "PT",
    "name_ro": "Portugalia",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2026-07-08",
+   "stage": "referred",
+   "stage_label_ro": "Sesizarea Curții de Justiție",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 383,
    "measures": [],
@@ -1826,6 +1853,17 @@
        "court_url": null,
        "court_ruling": null,
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "referred",
+       "label_ro": "Sesizarea Curții, art. 258/260(3) TFUE",
+       "type_en": "Referral to Court Art. 258 TFEU  - 260(3) TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -1847,6 +1885,11 @@
     {
      "label": "Comunicat CE, INFR(2026)0129, 08.07.2026",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)0129, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]

@@ -21,7 +21,23 @@
   ],
   "text_unavailable": null,
   "text_too_large": null,
-  "summary": null,
+  "summary": {
+   "text": "Anulează autorizația Uniunii pentru produsul biocid unic „Septihol IPA products”, la cererea motivată a titularului STERIS Ireland Limited, și abrogă regulamentul prin care aceasta a fost acordată. Acordă însă o perioadă de grație, astfel că produsul nu se va mai pune la dispoziție pe piață de la 14 iunie 2027. Stocurile existente din acest produs biocid nu se vor mai utiliza de la 11 decembrie 2027.",
+   "checked": "2026-12-16",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/2626",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2626",
+     "retrieved": "2026-12-16"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text",
+   "reviewers": [
+    "Opus 5.5",
+    "GPT-6.3 Astra"
+   ]
+  },
   "deadlines": [
    {
     "date": "2027-06-14",

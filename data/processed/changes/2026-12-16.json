@@ -1,8 +1,18 @@
 {
  "day": "2026-12-16",
  "since": "2026-12-15",
- "compared_with": "instantaneul din 2026-12-15",
+ "compared_with": "instantaneul din 2026-12-15 (a doua rulare din 2026-12-16)",
  "changes": [
+  {
+   "kind": "tracked_added",
+   "act": "31991L0031",
+   "act_kind": "directive",
+   "reason": "open_case",
+   "open_cases": [
+    "PL INFR(2026)2251 formal_notice"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31991L0031"
+  },
   {
    "kind": "tracked_added",
    "act": "32026L2727",
@@ -20,6 +30,3759 @@
    ],
    "open_cases": [],
    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2626"
+  },
+  {
+   "kind": "tracked_removed",
+   "act": "31991L0628",
+   "act_kind": "directive",
+   "open_cases": [
+    "EL INFR(2003)2243 referred"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31991L0628"
+  },
+  {
+   "kind": "tracked_removed",
+   "act": "31993L0119",
+   "act_kind": "directive",
+   "open_cases": [
+    "EL INFR(2003)2243 referred"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31993L0119"
+  },
+  {
+   "kind": "tracked_removed",
+   "act": "32018L2002",
+   "act_kind": "directive",
+   "open_cases": [
+    "HR INFR(2020)0529 reasoned_opinion"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32018L2002"
+  },
+  {
+   "kind": "stage",
+   "act": "31993L0037",
+   "country": "ES",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31993L0037"
+  },
+  {
+   "kind": "decision",
+   "act": "31993L0037",
+   "country": "ES",
+   "case": "INFR(2021)4052",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)4052"
+  },
+  {
+   "kind": "stage",
+   "act": "31993L0037",
+   "country": "PT",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31993L0037"
+  },
+  {
+   "kind": "case_new",
+   "act": "31993L0037",
+   "country": "PT",
+   "case": "INFR(2026)4030",
+   "case_kind": "bad_application",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)4030"
+  },
+  {
+   "kind": "stage",
+   "act": "31999L0031",
+   "country": "FI",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31999L0031"
+  },
+  {
+   "kind": "case_new",
+   "act": "31999L0031",
+   "country": "FI",
+   "case": "INFR(2026)2091",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2091"
+  },
+  {
+   "kind": "stage",
+   "act": "31999L0031",
+   "country": "PT",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31999L0031"
+  },
+  {
+   "kind": "decision",
+   "act": "31999L0031",
+   "country": "PT",
+   "case": "INFR(2021)2258",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)2258"
+  },
+  {
+   "kind": "stage",
+   "act": "31999L0031",
+   "country": "SE",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31999L0031"
+  },
+  {
+   "kind": "case_new",
+   "act": "31999L0031",
+   "country": "SE",
+   "case": "INFR(2026)2092",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2092"
+  },
+  {
+   "kind": "stage",
+   "act": "31999L0070",
+   "country": "ES",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31999L0070"
+  },
+  {
+   "kind": "decision",
+   "act": "31999L0070",
+   "country": "ES",
+   "case": "INFR(2014)4224",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2014)4224"
+  },
+  {
+   "kind": "decision",
+   "act": "31999L0070",
+   "country": "ES",
+   "case": "INFR(2014)4334",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2014)4334"
+  },
+  {
+   "kind": "stage",
+   "act": "31999L0070",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=31999L0070"
+  },
+  {
+   "kind": "decision",
+   "act": "31999L0070",
+   "country": "PT",
+   "case": "INFR(2026)4001",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)4001"
+  },
+  {
+   "kind": "decision",
+   "act": "32000L0031",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Desistare",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32000L0031",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "stage",
+   "act": "32003L0088",
+   "country": "IE",
+   "before": "formal_notice",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32003L0088"
+  },
+  {
+   "kind": "decision",
+   "act": "32003L0088",
+   "country": "IE",
+   "case": "INFR(2014)4131",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2014)4131"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32003L0088",
+   "country": "IE",
+   "case": "INFR(2014)4131",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2014)4131"
+  },
+  {
+   "kind": "case_new",
+   "act": "32005L0036",
+   "country": "DK",
+   "case": "INFR(2026)2248",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2248"
+  },
+  {
+   "kind": "stage",
+   "act": "32005L0036",
+   "country": "HR",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32005L0036"
+  },
+  {
+   "kind": "decision",
+   "act": "32005L0036",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32005L0036",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "stage",
+   "act": "32006L0112",
+   "country": "PL",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32006L0112"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0112",
+   "country": "PL",
+   "case": "INFR(2026)2136",
+   "case_kind": "bad_application",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2136"
+  },
+  {
+   "kind": "stage",
+   "act": "32006L0123",
+   "country": "AT",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32006L0123"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "AT",
+   "case": "INFR(2026)2244",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2244"
+  },
+  {
+   "kind": "stage",
+   "act": "32006L0123",
+   "country": "BE",
+   "before": "referred",
+   "after": "fines",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32006L0123"
+  },
+  {
+   "kind": "decision",
+   "act": "32006L0123",
+   "country": "BE",
+   "case": "INFR(2022)4120",
+   "date": "2026-12-16",
+   "after": "fines",
+   "label": "Punere în întârziere, art. 260 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)4120"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "BE",
+   "case": "INFR(2026)2266",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2266"
+  },
+  {
+   "kind": "stage",
+   "act": "32006L0123",
+   "country": "DK",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32006L0123"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "DK",
+   "case": "INFR(2026)2248",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2248"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "EL",
+   "case": "INFR(2026)2246",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2246"
+  },
+  {
+   "kind": "stage",
+   "act": "32006L0123",
+   "country": "FI",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32006L0123"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "FI",
+   "case": "INFR(2026)2249",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2249"
+  },
+  {
+   "kind": "decision",
+   "act": "32006L0123",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32006L0123",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "decision",
+   "act": "32006L0123",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Desistare",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32006L0123",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "IE",
+   "case": "INFR(2026)2250",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2250"
+  },
+  {
+   "kind": "case_new",
+   "act": "32006L0123",
+   "country": "PT",
+   "case": "INFR(2026)2247",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2247"
+  },
+  {
+   "kind": "stage",
+   "act": "32008L0050",
+   "country": "EL",
+   "before": "referred",
+   "after": "fines",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32008L0050"
+  },
+  {
+   "kind": "decision",
+   "act": "32008L0050",
+   "country": "EL",
+   "case": "INFR(2018)2361",
+   "date": "2026-12-16",
+   "after": "fines",
+   "label": "Punere în întârziere, art. 260 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2361"
+  },
+  {
+   "kind": "stage",
+   "act": "32008L0050",
+   "country": "ES",
+   "before": "referred",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32008L0050"
+  },
+  {
+   "kind": "decision",
+   "act": "32008L0050",
+   "country": "ES",
+   "case": "INFR(2015)2053",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2015)2053"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32008L0050",
+   "country": "ES",
+   "case": "INFR(2015)2053",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2015)2053"
+  },
+  {
+   "kind": "decision",
+   "act": "32008L0098",
+   "country": "AT",
+   "case": "INFR(2023)2142",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2142"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32008L0098",
+   "country": "AT",
+   "case": "INFR(2023)2142",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2142"
+  },
+  {
+   "kind": "stage",
+   "act": "32008L0098",
+   "country": "PT",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32008L0098"
+  },
+  {
+   "kind": "decision",
+   "act": "32008L0098",
+   "country": "PT",
+   "case": "INFR(2021)2258",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)2258"
+  },
+  {
+   "kind": "stage",
+   "act": "32010L0075",
+   "country": "CZ",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32010L0075"
+  },
+  {
+   "kind": "decision",
+   "act": "32010L0075",
+   "country": "CZ",
+   "case": "INFR(2021)2029",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)2029"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32010L0075",
+   "country": "CZ",
+   "case": "INFR(2021)2029",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)2029"
+  },
+  {
+   "kind": "decision",
+   "act": "32011L0007",
+   "country": "ES",
+   "case": "INFR(2026)2049",
+   "date": "2026-12-16",
+   "after": "formal_notice",
+   "label": "Punere în întârziere suplimentară, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2049"
+  },
+  {
+   "kind": "stage",
+   "act": "32011L0096",
+   "country": "FR",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32011L0096"
+  },
+  {
+   "kind": "decision",
+   "act": "32011L0096",
+   "country": "FR",
+   "case": "INFR(2025)4014",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)4014"
+  },
+  {
+   "kind": "stage",
+   "act": "32013L0030",
+   "country": "CY",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0030"
+  },
+  {
+   "kind": "decision",
+   "act": "32013L0030",
+   "country": "CY",
+   "case": "INFR(2022)2220",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)2220"
+  },
+  {
+   "kind": "stage",
+   "act": "32013L0055",
+   "country": "HR",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013L0055"
+  },
+  {
+   "kind": "decision",
+   "act": "32013L0055",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32013L0055",
+   "country": "HR",
+   "case": "INFR(2018)2164",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2018)2164"
+  },
+  {
+   "kind": "case_new",
+   "act": "32013R0952",
+   "country": "BE",
+   "case": "INFR(2026)2274",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2274"
+  },
+  {
+   "kind": "case_new",
+   "act": "32013R0952",
+   "country": "HU",
+   "case": "INFR(2026)2275",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2275"
+  },
+  {
+   "kind": "case_new",
+   "act": "32013R0952",
+   "country": "NL",
+   "case": "INFR(2026)2276",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2276"
+  },
+  {
+   "kind": "stage",
+   "act": "32014L0036",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014L0036"
+  },
+  {
+   "kind": "decision",
+   "act": "32014L0036",
+   "country": "AT",
+   "case": "INFR(2023)2128",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2128"
+  },
+  {
+   "kind": "stage",
+   "act": "32014L0036",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014L0036"
+  },
+  {
+   "kind": "decision",
+   "act": "32014L0036",
+   "country": "HU",
+   "case": "INFR(2023)2132",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2132"
+  },
+  {
+   "kind": "stage",
+   "act": "32014L0036",
+   "country": "NL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32014L0036"
+  },
+  {
+   "kind": "decision",
+   "act": "32014L0036",
+   "country": "NL",
+   "case": "INFR(2023)2134",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2134"
+  },
+  {
+   "kind": "stage",
+   "act": "32016L0800",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016L0800"
+  },
+  {
+   "kind": "decision",
+   "act": "32016L0800",
+   "country": "HU",
+   "case": "INFR(2023)2109",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2109"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32016L0800",
+   "country": "HU",
+   "case": "INFR(2023)2109",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2109"
+  },
+  {
+   "kind": "decision",
+   "act": "32016L1919",
+   "country": "CZ",
+   "case": "INFR(2025)2211",
+   "date": "2026-12-16",
+   "after": "formal_notice",
+   "label": "Punere în întârziere suplimentară, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2211"
+  },
+  {
+   "kind": "stage",
+   "act": "32016L1919",
+   "country": "FI",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016L1919"
+  },
+  {
+   "kind": "case_new",
+   "act": "32016L1919",
+   "country": "FI",
+   "case": "INFR(2026)2254",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2254"
+  },
+  {
+   "kind": "decision",
+   "act": "32016L1919",
+   "country": "HR",
+   "case": "INFR(2026)2053",
+   "date": "2026-12-16",
+   "after": "formal_notice",
+   "label": "Punere în întârziere suplimentară, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2053"
+  },
+  {
+   "kind": "decision",
+   "act": "32016L1919",
+   "country": "SI",
+   "case": "INFR(2026)2008",
+   "date": "2026-12-16",
+   "after": "formal_notice",
+   "label": "Punere în întârziere suplimentară, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2008"
+  },
+  {
+   "kind": "stage",
+   "act": "32016L2284",
+   "country": "EL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016L2284"
+  },
+  {
+   "kind": "decision",
+   "act": "32016L2284",
+   "country": "EL",
+   "case": "INFR(2026)2006",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2006"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32016L2284",
+   "country": "EL",
+   "case": "INFR(2026)2006",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2006"
+  },
+  {
+   "kind": "case_new",
+   "act": "32016L2284",
+   "country": "SE",
+   "case": "INFR(2026)2267",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2267"
+  },
+  {
+   "kind": "stage",
+   "act": "32016R0679",
+   "country": "HU",
+   "before": "referred",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32016R0679"
+  },
+  {
+   "kind": "decision",
+   "act": "32016R0679",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Desistare",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32016R0679",
+   "country": "HU",
+   "case": "INFR(2024)2001",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2001"
+  },
+  {
+   "kind": "stage",
+   "act": "32018L0850",
+   "country": "FI",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018L0850"
+  },
+  {
+   "kind": "case_new",
+   "act": "32018L0850",
+   "country": "FI",
+   "case": "INFR(2026)2091",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2091"
+  },
+  {
+   "kind": "case_new",
+   "act": "32018L0850",
+   "country": "PL",
+   "case": "INFR(2026)2251",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2251"
+  },
+  {
+   "kind": "stage",
+   "act": "32018L0850",
+   "country": "SE",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018L0850"
+  },
+  {
+   "kind": "case_new",
+   "act": "32018L0850",
+   "country": "SE",
+   "case": "INFR(2026)2092",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2092"
+  },
+  {
+   "kind": "stage",
+   "act": "32018L0851",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018L0851"
+  },
+  {
+   "kind": "decision",
+   "act": "32018L0851",
+   "country": "AT",
+   "case": "INFR(2023)2142",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2142"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32018L0851",
+   "country": "AT",
+   "case": "INFR(2023)2142",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)2142"
+  },
+  {
+   "kind": "stage",
+   "act": "32018L2001",
+   "country": "CY",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018L2001"
+  },
+  {
+   "kind": "decision",
+   "act": "32018L2001",
+   "country": "CY",
+   "case": "INFR(2021)0169",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)0169"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32018L2001",
+   "country": "CY",
+   "case": "INFR(2021)0169",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)0169"
+  },
+  {
+   "kind": "stage",
+   "act": "32018L2001",
+   "country": "PL",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018L2001"
+  },
+  {
+   "kind": "decision",
+   "act": "32018L2001",
+   "country": "PL",
+   "case": "INFR(2021)0317",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)0317"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32018L2001",
+   "country": "PL",
+   "case": "INFR(2021)0317",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2021)0317"
+  },
+  {
+   "kind": "stage",
+   "act": "32018R1999",
+   "country": "HR",
+   "before": "reasoned_opinion",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32018R1999"
+  },
+  {
+   "kind": "decision",
+   "act": "32018R1999",
+   "country": "HR",
+   "case": "INFR(2022)2164",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)2164"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32018R1999",
+   "country": "HR",
+   "case": "INFR(2022)2164",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)2164"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0068",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0068"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0068",
+   "country": "AT",
+   "case": "INFR(2024)2207",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2207"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0069",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0069"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0069",
+   "country": "AT",
+   "case": "INFR(2024)2207",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2207"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0882",
+   "country": "BG",
+   "before": "referred",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0882"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0882",
+   "country": "BG",
+   "case": "INFR(2022)0290",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)0290"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L0882",
+   "country": "BG",
+   "case": "INFR(2022)0290",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)0290"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0944",
+   "country": "FR",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0944"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0944",
+   "country": "FR",
+   "case": "INFR(2022)2103",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)2103"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L0944",
+   "country": "FR",
+   "case": "INFR(2022)2103",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)2103"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0997",
+   "country": "BE",
+   "before": "reasoned_opinion",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0997"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0997",
+   "country": "BE",
+   "case": "INFR(2025)0003",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0003"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L0997",
+   "country": "BE",
+   "case": "INFR(2025)0003",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0003"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0997",
+   "country": "CY",
+   "before": "formal_notice",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0997"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0997",
+   "country": "CY",
+   "case": "INFR(2025)0016",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0016"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L0997",
+   "country": "CY",
+   "case": "INFR(2025)0016",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0016"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L0997",
+   "country": "SI",
+   "before": "formal_notice",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L0997"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L0997",
+   "country": "SI",
+   "case": "INFR(2025)0103",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0103"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L0997",
+   "country": "SI",
+   "case": "INFR(2025)0103",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0103"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L1937",
+   "country": "EE",
+   "before": "referred",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L1937"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L1937",
+   "country": "EE",
+   "case": "INFR(2022)0055",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)0055"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L1937",
+   "country": "EE",
+   "case": "INFR(2022)0055",
+   "before": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2022)0055"
+  },
+  {
+   "kind": "stage",
+   "act": "32019L2161",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32019L2161"
+  },
+  {
+   "kind": "decision",
+   "act": "32019L2161",
+   "country": "LV",
+   "case": "INFR(2025)2197",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2197"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32019L2161",
+   "country": "LV",
+   "case": "INFR(2025)2197",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2197"
+  },
+  {
+   "kind": "stage",
+   "act": "32020L0285",
+   "country": "PT",
+   "before": "case_closed",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32020L0285"
+  },
+  {
+   "kind": "case_new",
+   "act": "32020L0285",
+   "country": "PT",
+   "case": "INFR(2026)2272",
+   "case_kind": "non_conformity",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2272"
+  },
+  {
+   "kind": "decision",
+   "act": "32020L2184",
+   "country": "FR",
+   "case": "INFR(2025)2105",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2105"
+  },
+  {
+   "kind": "stage",
+   "act": "32020L2184",
+   "country": "NL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32020L2184"
+  },
+  {
+   "kind": "decision",
+   "act": "32020L2184",
+   "country": "NL",
+   "case": "INFR(2025)2048",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2048"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32020L2184",
+   "country": "NL",
+   "case": "INFR(2025)2048",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2048"
+  },
+  {
+   "kind": "stage",
+   "act": "32021L0514",
+   "country": "BE",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021L0514"
+  },
+  {
+   "kind": "decision",
+   "act": "32021L0514",
+   "country": "BE",
+   "case": "INFR(2023)0003",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)0003"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32021L0514",
+   "country": "BE",
+   "case": "INFR(2023)0003",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)0003"
+  },
+  {
+   "kind": "stage",
+   "act": "32021L0514",
+   "country": "ES",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021L0514"
+  },
+  {
+   "kind": "decision",
+   "act": "32021L0514",
+   "country": "ES",
+   "case": "INFR(2023)0016",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2023)0016"
+  },
+  {
+   "kind": "stage",
+   "act": "32021L0555",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021L0555"
+  },
+  {
+   "kind": "decision",
+   "act": "32021L0555",
+   "country": "AT",
+   "case": "INFR(2024)2207",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2207"
+  },
+  {
+   "kind": "stage",
+   "act": "32021L2118",
+   "country": "IE",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021L2118"
+  },
+  {
+   "kind": "decision",
+   "act": "32021L2118",
+   "country": "IE",
+   "case": "INFR(2024)2074",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2074"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32021L2118",
+   "country": "IE",
+   "case": "INFR(2024)2074",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)2074"
+  },
+  {
+   "kind": "stage",
+   "act": "32021R0116",
+   "country": "DE",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021R0116"
+  },
+  {
+   "kind": "case_new",
+   "act": "32021R0116",
+   "country": "DE",
+   "case": "INFR(2026)2279",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2279"
+  },
+  {
+   "kind": "stage",
+   "act": "32021R0116",
+   "country": "PL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32021R0116"
+  },
+  {
+   "kind": "case_new",
+   "act": "32021R0116",
+   "country": "PL",
+   "case": "INFR(2026)2280",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2280"
+  },
+  {
+   "kind": "stage",
+   "act": "32022L0362",
+   "country": "MT",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L0362"
+  },
+  {
+   "kind": "decision",
+   "act": "32022L0362",
+   "country": "MT",
+   "case": "INFR(2024)0167",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0167"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32022L0362",
+   "country": "MT",
+   "case": "INFR(2024)0167",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0167"
+  },
+  {
+   "kind": "stage",
+   "act": "32022L0542",
+   "country": "PL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L0542"
+  },
+  {
+   "kind": "case_new",
+   "act": "32022L0542",
+   "country": "PL",
+   "case": "INFR(2026)2136",
+   "case_kind": "bad_application",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2136"
+  },
+  {
+   "kind": "stage",
+   "act": "32022L2555",
+   "country": "FI",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555"
+  },
+  {
+   "kind": "decision",
+   "act": "32022L2555",
+   "country": "FI",
+   "case": "INFR(2024)0272",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0272"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32022L2555",
+   "country": "FI",
+   "case": "INFR(2024)0272",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0272"
+  },
+  {
+   "kind": "stage",
+   "act": "32022L2555",
+   "country": "PT",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555"
+  },
+  {
+   "kind": "decision",
+   "act": "32022L2555",
+   "country": "PT",
+   "case": "INFR(2024)0292",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0292"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32022L2555",
+   "country": "PT",
+   "case": "INFR(2024)0292",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0292"
+  },
+  {
+   "kind": "stage",
+   "act": "32022L2555",
+   "country": "SE",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32022L2555"
+  },
+  {
+   "kind": "decision",
+   "act": "32022L2555",
+   "country": "SE",
+   "case": "INFR(2024)0296",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0296"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32022L2555",
+   "country": "SE",
+   "case": "INFR(2024)0296",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0296"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0175",
+   "country": "LU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0175"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L0175",
+   "country": "LU",
+   "case": "INFR(2025)0151",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0151"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L0175",
+   "country": "LU",
+   "case": "INFR(2025)0151",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0151"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0958",
+   "country": "MT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0958"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L0958",
+   "country": "MT",
+   "case": "INFR(2024)0100",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0100"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L0958",
+   "country": "MT",
+   "case": "INFR(2024)0100",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0100"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0958",
+   "country": "SI",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0958"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L0958",
+   "country": "SI",
+   "case": "INFR(2024)0134",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0134"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L0958",
+   "country": "SI",
+   "case": "INFR(2024)0134",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0134"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0959",
+   "country": "LV",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0959"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L0959",
+   "country": "LV",
+   "case": "INFR(2024)0096",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0096"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L0959",
+   "country": "LV",
+   "case": "INFR(2024)0096",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0096"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0959",
+   "country": "SI",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0959"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L0959",
+   "country": "SI",
+   "case": "INFR(2024)0135",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0135"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L0959",
+   "country": "SI",
+   "case": "INFR(2024)0135",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2024)0135"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "CY",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "CY",
+   "case": "INFR(2026)2198",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2198"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "DK",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "DK",
+   "case": "INFR(2026)2201",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2201"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "HR",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "HR",
+   "case": "INFR(2026)2206",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2206"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "HU",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "HU",
+   "case": "INFR(2026)2207",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2207"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "LU",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "LU",
+   "case": "INFR(2026)2209",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2209"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "NL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "NL",
+   "case": "INFR(2026)2212",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2212"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L0970",
+   "country": "PT",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L0970"
+  },
+  {
+   "kind": "case_new",
+   "act": "32023L0970",
+   "country": "PT",
+   "case": "INFR(2026)2214",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2214"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L1791",
+   "country": "EE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L1791"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L1791",
+   "country": "EE",
+   "case": "INFR(2025)0311",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0311"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L1791",
+   "country": "LU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L1791"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L1791",
+   "country": "LU",
+   "case": "INFR(2025)0340",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0340"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2661",
+   "country": "CY",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2661"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2661",
+   "country": "CY",
+   "case": "INFR(2026)0025",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0025"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2661",
+   "country": "EL",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2661"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2661",
+   "country": "EL",
+   "case": "INFR(2026)0054",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0054"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2661",
+   "country": "HR",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2661"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2661",
+   "country": "HR",
+   "case": "INFR(2026)0074",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0074"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2661",
+   "country": "PL",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2661"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2661",
+   "country": "PL",
+   "case": "INFR(2026)0116",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0116"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2661",
+   "country": "SI",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2661"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2661",
+   "country": "SI",
+   "case": "INFR(2026)0142",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0142"
+  },
+  {
+   "kind": "stage",
+   "act": "32023L2864",
+   "country": "NL",
+   "before": "reasoned_opinion",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023L2864"
+  },
+  {
+   "kind": "decision",
+   "act": "32023L2864",
+   "country": "NL",
+   "case": "INFR(2025)0281",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0281"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023L2864",
+   "country": "NL",
+   "case": "INFR(2025)0281",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0281"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1113",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1113"
+  },
+  {
+   "kind": "decision",
+   "act": "32023R1113",
+   "country": "HU",
+   "case": "INFR(2025)2174",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2174"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023R1113",
+   "country": "HU",
+   "case": "INFR(2025)2174",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2174"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1114",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "due_no_action",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1114"
+  },
+  {
+   "kind": "decision",
+   "act": "32023R1114",
+   "country": "HU",
+   "case": "INFR(2025)2174",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2174"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32023R1114",
+   "country": "HU",
+   "case": "INFR(2025)2174",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2174"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1114",
+   "country": "PL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1114"
+  },
+  {
+   "kind": "decision",
+   "act": "32023R1114",
+   "country": "PL",
+   "case": "INFR(2025)2038",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2038"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R1114",
+   "country": "RO",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R1114"
+  },
+  {
+   "kind": "decision",
+   "act": "32023R1114",
+   "country": "RO",
+   "case": "INFR(2025)2040",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2040"
+  },
+  {
+   "kind": "stage",
+   "act": "32023R2405",
+   "country": "LU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32023R2405"
+  },
+  {
+   "kind": "decision",
+   "act": "32023R2405",
+   "country": "LU",
+   "case": "INFR(2026)2064",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2064"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L0505",
+   "country": "EL",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L0505"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L0505",
+   "country": "EL",
+   "case": "INFR(2025)0184",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0184"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L0505",
+   "country": "EL",
+   "case": "INFR(2025)0184",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0184"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L0927",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L0927"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L0927",
+   "country": "AT",
+   "case": "INFR(2026)0216",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0216"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L0927",
+   "country": "AT",
+   "case": "INFR(2026)0216",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0216"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L0927",
+   "country": "CZ",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L0927"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L0927",
+   "country": "CZ",
+   "case": "INFR(2026)0227",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0227"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L0927",
+   "country": "CZ",
+   "case": "INFR(2026)0227",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0227"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L0927",
+   "country": "SE",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L0927"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L0927",
+   "country": "SE",
+   "case": "INFR(2026)0267",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0267"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L0927",
+   "country": "SE",
+   "case": "INFR(2026)0267",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0267"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L0927",
+   "country": "SK",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L0927"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L0927",
+   "country": "SK",
+   "case": "INFR(2026)0271",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0271"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L0927",
+   "country": "SK",
+   "case": "INFR(2026)0271",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0271"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "BG",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "BG",
+   "case": "INFR(2026)0020",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0020"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "FI",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "FI",
+   "case": "INFR(2026)0068",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0068"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1265",
+   "country": "FI",
+   "case": "INFR(2026)0068",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0068"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "HR",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "HR",
+   "case": "INFR(2026)0077",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0077"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "IE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "IE",
+   "case": "INFR(2026)0082",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0082"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "MT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "MT",
+   "case": "INFR(2026)0104",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0104"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "PT",
+   "case": "INFR(2026)0128",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0128"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1265",
+   "country": "RO",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1265"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1265",
+   "country": "RO",
+   "case": "INFR(2026)0133",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0133"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1265",
+   "country": "RO",
+   "case": "INFR(2026)0133",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0133"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "BE",
+   "case": "INFR(2026)0283",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0283"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "DE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "DE",
+   "case": "INFR(2026)0325",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0325"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "DK",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "DK",
+   "case": "INFR(2026)0331",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0331"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "EE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "EE",
+   "case": "INFR(2025)2184",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2184"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1275",
+   "country": "EE",
+   "case": "INFR(2025)2184",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2184"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "EE",
+   "case": "INFR(2026)0338",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0338"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "EL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "EL",
+   "case": "INFR(2026)0344",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0344"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "IT",
+   "case": "INFR(2025)2186",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2186"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1275",
+   "country": "IT",
+   "case": "INFR(2025)2186",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)2186"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "IT",
+   "case": "INFR(2026)0411",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0411"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "LV",
+   "case": "INFR(2026)0433",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0433"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "MT",
+   "case": "INFR(2026)0444",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0444"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "PT",
+   "case": "INFR(2026)0478",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0478"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1275",
+   "country": "RO",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1275"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1275",
+   "country": "RO",
+   "case": "INFR(2026)0490",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0490"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1346",
+   "country": "BG",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1346"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1346",
+   "country": "BG",
+   "case": "INFR(2026)0295",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0295"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1346",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1346"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1346",
+   "country": "HU",
+   "case": "INFR(2026)0390",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0390"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1346",
+   "country": "PL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1346"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1346",
+   "country": "PL",
+   "case": "INFR(2026)0469",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0469"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1346",
+   "country": "SI",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1346"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1346",
+   "country": "SI",
+   "case": "INFR(2026)0507",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0507"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1405",
+   "country": "NL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1405"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1405",
+   "country": "NL",
+   "case": "INFR(2025)0350",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0350"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1405",
+   "country": "NL",
+   "case": "INFR(2025)0350",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0350"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1619",
+   "country": "IT",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1619"
+  },
+  {
+   "kind": "case_new",
+   "act": "32024L1619",
+   "country": "IT",
+   "case": "INFR(2026)2270",
+   "case_kind": "non_communication",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2270"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1619",
+   "country": "MT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1619"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1619",
+   "country": "MT",
+   "case": "INFR(2026)0194",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0194"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1711",
+   "country": "IT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1711"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1711",
+   "country": "IT",
+   "case": "INFR(2025)0148",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0148"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1711",
+   "country": "SK",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1711"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1711",
+   "country": "SK",
+   "case": "INFR(2025)0178",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0178"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1986",
+   "country": "BE",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1986"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1986",
+   "country": "BE",
+   "case": "INFR(2025)0008",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0008"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1986",
+   "country": "BE",
+   "case": "INFR(2025)0008",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0008"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L1986",
+   "country": "SI",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L1986"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L1986",
+   "country": "SI",
+   "case": "INFR(2025)0105",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0105"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L1986",
+   "country": "SI",
+   "case": "INFR(2025)0105",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2025)0105"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "AT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "AT",
+   "case": "INFR(2026)0279",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0279"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "BE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "BE",
+   "case": "INFR(2026)0287",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0287"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "BG",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "BG",
+   "case": "INFR(2026)0296",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0296"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "CY",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "CY",
+   "case": "INFR(2026)0305",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0305"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "CZ",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "CZ",
+   "case": "INFR(2026)0318",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0318"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "DE",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "DE",
+   "case": "INFR(2026)0329",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0329"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L2749",
+   "country": "DE",
+   "case": "INFR(2026)0329",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0329"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "DK",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "DK",
+   "case": "INFR(2026)0334",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0334"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "FI",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "FI",
+   "case": "INFR(2026)0367",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0367"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L2749",
+   "country": "FI",
+   "case": "INFR(2026)0367",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0367"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "FR",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "FR",
+   "case": "INFR(2026)0375",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0375"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "HR",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "HR",
+   "case": "INFR(2026)0383",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0383"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "HU",
+   "case": "INFR(2026)0393",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0393"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "IE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "IE",
+   "case": "INFR(2026)0407",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0407"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "IT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "IT",
+   "case": "INFR(2026)0412",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0412"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "LT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "LT",
+   "case": "INFR(2026)0420",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0420"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L2749",
+   "country": "LT",
+   "case": "INFR(2026)0420",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0420"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "LU",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "LU",
+   "case": "INFR(2026)0429",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0429"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "LV",
+   "case": "INFR(2026)0435",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0435"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "MT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "MT",
+   "case": "INFR(2026)0448",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0448"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L2749",
+   "country": "MT",
+   "case": "INFR(2026)0448",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0448"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "NL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "NL",
+   "case": "INFR(2026)0461",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0461"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "PL",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "PL",
+   "case": "INFR(2026)0472",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0472"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "PT",
+   "case": "INFR(2026)0482",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0482"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "RO",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "RO",
+   "case": "INFR(2026)0494",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0494"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2749",
+   "country": "SE",
+   "before": "formal_notice",
+   "after": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2749"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2749",
+   "country": "SE",
+   "case": "INFR(2026)0502",
+   "date": "2026-12-16",
+   "after": "reasoned_opinion",
+   "label": "Aviz motivat, art. 258-260 alineatul (3) din TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0502"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2839",
+   "country": "HR",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2839"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2839",
+   "country": "HR",
+   "case": "INFR(2026)0078",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0078"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2839",
+   "country": "IT",
+   "before": "reasoned_opinion",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2839"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2839",
+   "country": "IT",
+   "case": "INFR(2026)0085",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0085"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32024L2839",
+   "country": "IT",
+   "case": "INFR(2026)0085",
+   "before": "reasoned_opinion",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0085"
+  },
+  {
+   "kind": "stage",
+   "act": "32024L2839",
+   "country": "PT",
+   "before": "reasoned_opinion",
+   "after": "referred",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32024L2839"
+  },
+  {
+   "kind": "decision",
+   "act": "32024L2839",
+   "country": "PT",
+   "case": "INFR(2026)0129",
+   "date": "2026-12-16",
+   "after": "referred",
+   "label": "Sesizarea Curții, art. 258/260(3) TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0129"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L0872",
+   "country": "EL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L0872",
+   "country": "EL",
+   "case": "INFR(2026)0057",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0057"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L0872",
+   "country": "EL",
+   "case": "INFR(2026)0057",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0057"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L0872",
+   "country": "MT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L0872",
+   "country": "MT",
+   "case": "INFR(2026)0106",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0106"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L0872",
+   "country": "MT",
+   "case": "INFR(2026)0106",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0106"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L0872",
+   "country": "PL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L0872"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L0872",
+   "country": "PL",
+   "case": "INFR(2026)0120",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0120"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L0872",
+   "country": "PL",
+   "case": "INFR(2026)0120",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0120"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "CZ",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "CZ",
+   "case": "INFR(2026)0321",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0321"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "CZ",
+   "case": "INFR(2026)0321",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0321"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "DE",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "DE",
+   "case": "INFR(2026)0330",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0330"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "DE",
+   "case": "INFR(2026)0330",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0330"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "EL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "EL",
+   "case": "INFR(2026)0350",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0350"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "EL",
+   "case": "INFR(2026)0350",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0350"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "HU",
+   "case": "INFR(2026)0396",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0396"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "HU",
+   "case": "INFR(2026)0396",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0396"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "LT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "LT",
+   "case": "INFR(2026)0422",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0422"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "LT",
+   "case": "INFR(2026)0422",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0422"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "LV",
+   "case": "INFR(2026)0438",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0438"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "LV",
+   "case": "INFR(2026)0438",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0438"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "NL",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "NL",
+   "case": "INFR(2026)0464",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0464"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "NL",
+   "case": "INFR(2026)0464",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0464"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1801",
+   "country": "RO",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1801"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1801",
+   "country": "RO",
+   "case": "INFR(2026)0497",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0497"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1801",
+   "country": "RO",
+   "case": "INFR(2026)0497",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0497"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1802",
+   "country": "CY",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1802"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1802",
+   "country": "CY",
+   "case": "INFR(2026)0309",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0309"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1802",
+   "country": "CY",
+   "case": "INFR(2026)0309",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0309"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1802",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1802"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1802",
+   "country": "HU",
+   "case": "INFR(2026)0397",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0397"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1802",
+   "country": "HU",
+   "case": "INFR(2026)0397",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0397"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1802",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1802"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1802",
+   "country": "LV",
+   "case": "INFR(2026)0439",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0439"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1802",
+   "country": "LV",
+   "case": "INFR(2026)0439",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0439"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L1802",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L1802"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L1802",
+   "country": "PT",
+   "case": "INFR(2026)0486",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0486"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L1802",
+   "country": "PT",
+   "case": "INFR(2026)0486",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0486"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2363",
+   "country": "CY",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2363"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2363",
+   "country": "CY",
+   "case": "INFR(2026)0310",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0310"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2363",
+   "country": "CY",
+   "case": "INFR(2026)0310",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0310"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2363",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2363"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2363",
+   "country": "HU",
+   "case": "INFR(2026)0398",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0398"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2363",
+   "country": "HU",
+   "case": "INFR(2026)0398",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0398"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2363",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2363"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2363",
+   "country": "LV",
+   "case": "INFR(2026)0440",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0440"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2363",
+   "country": "LV",
+   "case": "INFR(2026)0440",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0440"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2363",
+   "country": "PT",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2363"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2363",
+   "country": "PT",
+   "case": "INFR(2026)0487",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0487"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2363",
+   "country": "PT",
+   "case": "INFR(2026)0487",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0487"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2364",
+   "country": "HU",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2364"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2364",
+   "country": "HU",
+   "case": "INFR(2026)0399",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0399"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2364",
+   "country": "HU",
+   "case": "INFR(2026)0399",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0399"
+  },
+  {
+   "kind": "stage",
+   "act": "32025L2364",
+   "country": "LV",
+   "before": "formal_notice",
+   "after": "case_closed",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32025L2364"
+  },
+  {
+   "kind": "decision",
+   "act": "32025L2364",
+   "country": "LV",
+   "case": "INFR(2026)0441",
+   "date": "2026-12-16",
+   "after": "case_closed",
+   "label": "Clasarea cauzei",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0441"
+  },
+  {
+   "kind": "case_closed",
+   "act": "32025L2364",
+   "country": "LV",
+   "case": "INFR(2026)0441",
+   "before": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)0441"
+  },
+  {
+   "kind": "case_new",
+   "country": "RO",
+   "case": "INFR(2026)2286",
+   "case_kind": "other_law",
+   "after": "formal_notice",
+   "date": "2026-12-16",
+   "label": "Punere în întârziere, art. 258 TFUE",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2286"
   },
   {
    "kind": "link_new",
@@ -44,8 +3807,15 @@
    "relation": "amends",
    "by": "32026R2695",
    "date": "2026-12-08",
-   "title": "Regulamentul (UE) 2026/2695 al Comisiei din 8 decembrie 2026 de modificare a Regulamentului (UE) 2023/915 în ceea ce privește nivelurile maxime de hidrocarburi aromatice din uleiuri minerale prezente în produsele alimentare",
+   "title": "[EN] Commission Regulation (EU) 2026/2695 of 8 December 2026 amending Regulation (EU) 2023/915 as regards maximum levels of mineral oil aromatic hydrocarbons in food",
    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2695"
+  },
+  {
+   "kind": "link_gone",
+   "act": "32024R3166",
+   "relation": "amends",
+   "by": "32026R2666",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2666"
   },
   {
    "kind": "proposal_status",

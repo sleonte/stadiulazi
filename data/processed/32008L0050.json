@@ -2053,9 +2053,9 @@
   {
    "country": "EL",
    "name_ro": "Grecia",
-   "stage": "referred",
-   "stage_label_ro": "Sesizarea Curții de Justiție",
-   "stage_date": "2021-07-15",
+   "stage": "fines",
+   "stage_label_ro": "Procedură de sancționare (art. 260 alin. (2) TFUE)",
+   "stage_date": "2026-12-16",
    "stage_kind": "bad_application",
    "days_from_deadline": 6033,
    "measures": [],
@@ -2260,6 +2260,17 @@
         ]
        },
        "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "fines",
+       "label_ro": "Punere în întârziere, art. 260 TFUE",
+       "type_en": "Formal notice Art. 260 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
       }
      ],
      "filed_under": null,
@@ -2322,15 +2333,20 @@
      "label": "EUR-Lex, hotărârea Curții de Justiție în cauza C-633/21",
      "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62021CJ0633",
      "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2018)2361, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-16"
     }
    ]
   },
   {
    "country": "ES",
    "name_ro": "Spania",
-   "stage": "referred",
-   "stage_label_ro": "Sesizarea Curții de Justiție",
-   "stage_date": "2019-07-25",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-12-16",
    "stage_kind": "bad_application",
    "days_from_deadline": 6033,
    "measures": [],
@@ -2466,7 +2482,7 @@
      "number": "INFR(2015)2053",
      "country": "ES",
      "title": "AIR - Exceedance of NO2 limit values in Spain ",
-     "active": true,
+     "active": false,
      "kind": "bad_application",
      "kind_ro": "Aplicarea greșită a directivelor",
      "lead_dg_ro": "Mediu",
@@ -2518,6 +2534,17 @@
          }
         ]
        },
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
        "withdraws_referral": false
       }
      ],

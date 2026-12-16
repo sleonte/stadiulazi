@@ -2791,9 +2791,9 @@
   {
    "country": "EE",
    "name_ro": "Estonia",
-   "stage": "referred",
-   "stage_label_ro": "Sesizarea Curții de Justiție",
-   "stage_date": "2023-02-15",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_communication",
    "days_from_deadline": 1825,
    "measures": [
@@ -3045,7 +3045,7 @@
      "number": "INFR(2022)0055",
      "country": "EE",
      "title": "Failure to notify measures transposing and failure to transpose Directive (EU) 2019/1937 on the protection of persons who report breaches of Union law",
-     "active": true,
+     "active": false,
      "kind": "non_communication",
      "kind_ro": "Necomunicarea măsurilor de transpunere a directivelor",
      "lead_dg_ro": "Justiție și Consumatori",
@@ -3097,6 +3097,17 @@
          }
         ]
        },
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
        "withdraws_referral": false
       }
      ],

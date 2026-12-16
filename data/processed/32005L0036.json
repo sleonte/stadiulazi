@@ -7907,7 +7907,7 @@
    "name_ro": "Danemarca",
    "stage": "formal_notice",
    "stage_label_ro": "Punere în întârziere",
-   "stage_date": "2024-12-16",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6997,
    "measures": [
@@ -9636,6 +9636,30 @@
      ],
      "filed_under": null,
      "mae": null
+    },
+    {
+     "number": "INFR(2026)2248",
+     "country": "DK",
+     "title": "Non-conformity of Danish rules on electrical and water installation services with the Services Directive and the Professional Qualifications Directive",
+     "active": true,
+     "kind": "non_conformity",
+     "kind_ro": "Neconformitatea transpunerii directivelor",
+     "lead_dg_ro": "Piață Internă, Industrie, Antreprenoriat și IMM-uri",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
     }
    ],
    "national_acts": [],
@@ -9673,6 +9697,11 @@
     {
      "label": "Comunicat CE, INFR(2024)2104, 16.12.2024",
      "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_24_6006",
+     "retrieved": "2026-12-16"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2248, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
      "retrieved": "2026-12-16"
     }
    ]
@@ -13934,9 +13963,9 @@
   {
    "country": "HR",
    "name_ro": "Croația",
-   "stage": "reasoned_opinion",
-   "stage_label_ro": "Aviz motivat",
-   "stage_date": "2019-03-07",
+   "stage": "case_closed",
+   "stage_label_ro": "Clasarea cauzei",
+   "stage_date": "2026-12-16",
    "stage_kind": "non_conformity",
    "days_from_deadline": 6997,
    "measures": [
@@ -14833,7 +14862,7 @@
      "number": "INFR(2018)2164",
      "country": "HR",
      "title": "Non-conformity of certain national provisions with the Professional Qualifications Directive 2005/36/EC as revised by Directive 2013/55/EU in Croatia",
-     "active": true,
+     "active": false,
      "kind": "non_conformity",
      "kind_ro": "Neconformitatea transpunerii directivelor",
      "lead_dg_ro": "Ocuparea Forței de Muncă, Afaceri Sociale și Incluziune",
@@ -14855,6 +14884,17 @@
        "label_ro": "Aviz motivat, art. 258 TFUE",
        "type_en": "Reasoned opinion Art. 258 TFEU",
        "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/IP_19_1479",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      },
+      {
+       "date": "2026-12-16",
+       "stage": "case_closed",
+       "label_ro": "Clasarea cauzei",
+       "type_en": "Closing of the case",
+       "memo_url": null,
        "court_case": null,
        "court_url": null,
        "court_ruling": null,
