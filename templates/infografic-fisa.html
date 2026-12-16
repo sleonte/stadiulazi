@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {# Fișa unui infografic (etapa 4c a redesignului „Buletin civic”): afirmația, valorile ca text, sfera, ziua și sursele,
    apoi PNG-ul publicat, cu dimensiunile și licența. Planșa din care se face PNG-ul rămâne la adresa ei. #}
+{% from "_titlu_procedura.html" import case_title %}
 {% set section = "infografice" %}
 {# Fișele cu planșă pătrată sau lată (România pe scurt, cardul) își folosesc imaginea; planșele înalte ar fi decupate
    pe la mijloc în previzualizări, deci acolo rămâne marca (Sol, SEO 5), afară de fișele care au o previzualizare
@@ -220,7 +221,7 @@
   <h3 class="infog-h">Deciziile</h3>
   <dl class="infog-facts infog-decisions">
     {% for r in ed.rows %}<div><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
-      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}<span lang="">{{ r.title }}</span> (titlul din registru, netradus) · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo %} · <a href="{{ r.memo }}">Comunicatul Comisiei</a>{% endif %}</small></dd></div>
+      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}</small></dd></div>
     {% endfor %}
   </dl>
   <p class="infog-note">Fiecare ediție are adresa ei; imaginea arată ziua sau zilele deciziilor, iar banda, ziua datelor. {% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% endif %}</p>

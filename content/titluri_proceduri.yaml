@@ -1,0 +1,94 @@
+# Titlurile românești ale procedurilor fără act urmărit: registrul Comisiei le dă titlul numai în engleză sau în
+# franceză. Arătate în locul titlului din registru în infograficul lunar, pe /presa/ și pe /proceduri/.
+#
+# `basis: comunicat` înseamnă că formularea urmează comunicatul Comisiei în română (`quote` este fragmentul lui exact);
+# `basis: traducere`, că am tradus noi titlul din registru. `original` este titlul din registru la data `checked`:
+# când registrul îl schimbă, titlul românesc nu se mai arată, iar raportul rulării o spune. O intrare intră numai cu
+# acordul a cel puțin doi recenzenți diferiți, față de surse. O procedură fără intrare rămâne cu titlul din registru,
+# marcat „netradus”.
+
+- case: "INFR(2026)2286"
+  title: "Respectarea principiilor generale ale dreptului Uniunii"
+  basis: comunicat
+  original: "Breach of general principles of EU law by Romania"
+  quote: "să respecte principiile generale ale dreptului Uniunii"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_2491"
+
+- case: "INFR(2026)2175"
+  title: "Asigurători de viață străini: impozitarea câștigurilor de capital din acțiuni și imobile"
+  basis: traducere
+  original: "Discriminatory taxation of capital gains from shares and from immovable property of foreign life insurers by Romania"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (cauza INFR(2026)2175)"
+      url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2175"
+
+- case: "INFR(2026)2173"
+  title: "Impozit pe câștiguri din transferul titlurilor de valoare prin intermediari nestabiliți în România"
+  basis: comunicat
+  original: "Romania: Taxation of capital gains derived from the transfer of securities handled by non-established financial intermediaries"
+  quote: "transferul titlurilor de valoare"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_1760"
+
+- case: "INFR(2025)2234"
+  title: "Respectarea competenței exclusive a Uniunii în raport cu Tratatul privind Carta energiei"
+  basis: comunicat
+  original: "Failure by Romania to fulfill obligations in relation to the exclusive Union competence under the Energy Charter Treaty"
+  quote: "competența exclusivă a Uniunii Europene"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_115"
+
+- case: "INFR(2025)2134"
+  title: "Transpunerea corectă a normelor UE privind siguranța infrastructurii rutiere"
+  basis: comunicat
+  original: "Incorrect transposition by Romania of Directive (EU) 2019/1936 amending Directive 2008/96/EC on road infrastructure safety management"
+  quote: "să transpună corect normele UE privind siguranța infrastructurii rutiere"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_25_2077"
+
+- case: "INFR(2024)2078"
+  title: "Clădiri: comunicarea raportului privind nivelurile optime din punctul de vedere al costurilor"
+  basis: comunicat
+  original: "Failure by Romania to submit the report required under Article 5(2) of the Directive 2010/31/EU on the Energy Performance of Buildings (EPBD)"
+  quote: "privind nivelurile optime din punctul de vedere al costurilor"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_24_2422"
+
+- case: "INFR(2021)0128"
+  title: "Transpunerea integrală a Directivei REC+"
+  basis: comunicat
+  original: "Lack of full transposition of Directive (EU) 2019/1 (the ECN+ Directive) by Romania"
+  quote: "transpunerea integrală a Directivei REC+"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_23_3445"
+
+- case: "INFR(2020)0556"
+  title: "Notificarea tuturor măsurilor de transpunere – directiva privind eficiența energetică"
+  basis: traducere
+  original: "Failure to notify complete transposition measures for Directive (EU) 2018/2002 on energy efficiency by Romania"
+  checked: 2026-12-16
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (cauza INFR(2020)0556)"
+      url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2020)0556"

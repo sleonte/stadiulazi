@@ -530,12 +530,26 @@ class PageLink(BaseModel):
     english: bool = False  # numele este titlul englezesc (niciunul românesc în Cellar)
 
 
+class CaseTitle(BaseModel):
+    """Titlul românesc al unei proceduri fără act urmărit (content/titluri_proceduri.yaml): după comunicatul Comisiei
+    în română sau tradus de noi din titlul din registru (`original`)."""
+
+    text: str = Field(min_length=1)
+    basis: Literal["comunicat", "traducere"]
+    original: str = Field(min_length=1)
+    quote: str = ""
+    checked: date
+    reviewers: list[str] = Field(min_length=2)
+    sources: Sources
+
+
 class StateCase(BaseModel):
     """O procedură de pe pagina cu toate procedurile împotriva României (proceduri/)."""
 
     case: Case
     opened: date  # data primei ei decizii, de obicei scrisoarea de punere în întârziere
     pages: list[PageLink] = []  # paginile noastre care o arată; niciuna la cele mai multe proceduri închise și pe tratate
+    title_ro: CaseTitle | None = None  # numai pentru o procedură fără pagină la noi
     sources: Sources
 
 
