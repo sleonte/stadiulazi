@@ -1,0 +1,93 @@
+{
+ "day": "2026-12-16",
+ "since": "2026-12-15",
+ "compared_with": "instantaneul din 2026-12-15",
+ "changes": [
+  {
+   "kind": "tracked_added",
+   "act": "32026L2727",
+   "act_kind": "directive",
+   "reason": "deadline",
+   "open_cases": [],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2727"
+  },
+  {
+   "kind": "tracked_added",
+   "act": "32026R2626",
+   "act_kind": "regulation",
+   "reason": [
+    "deadline"
+   ],
+   "open_cases": [],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2626"
+  },
+  {
+   "kind": "link_new",
+   "act": "32014R1321",
+   "relation": "corrects",
+   "by": "32014R1321R(13)",
+   "date": "2026-12-16",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32014R1321R(13)"
+  },
+  {
+   "kind": "link_new",
+   "act": "32019L0997",
+   "relation": "amends",
+   "by": "32026L2727",
+   "date": "2026-12-14",
+   "title": "Directiva (UE) 2026/2727 a Consiliului din 14 decembrie 2026 de modificare a Directivei (UE) 2015/637 privind măsurile de coordonare și cooperare pentru facilitarea protecției consulare a cetățenilor nereprezentați ai Uniunii în țările terțe și a Directivei (UE) 2019/997 de instituire a unui document de călătorie provizoriu al UE",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2727"
+  },
+  {
+   "kind": "link_new",
+   "act": "32023R0915",
+   "relation": "amends",
+   "by": "32026R2695",
+   "date": "2026-12-08",
+   "title": "Regulamentul (UE) 2026/2695 al Comisiei din 8 decembrie 2026 de modificare a Regulamentului (UE) 2023/915 în ceea ce privește nivelurile maxime de hidrocarburi aromatice din uleiuri minerale prezente în produsele alimentare",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2695"
+  },
+  {
+   "kind": "proposal_status",
+   "proposal": "52018PC0135",
+   "before": {
+    "2018/063A/COD": []
+   },
+   "after": {
+    "2018/0063/COD": [
+     "adopted"
+    ],
+    "2018/063A/COD": []
+   },
+   "targets": [
+    "32014L0017"
+   ],
+   "final": [
+    "adopted"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52018PC0135"
+  },
+  {
+   "kind": "proposal_status",
+   "proposal": "52023PC0753",
+   "before": {
+    "2023/0437/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "2023/0437/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32004R0261",
+    "32021R0782"
+   ],
+   "final": [
+    "adopted"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0437(COD)"
+  }
+ ]
+}
