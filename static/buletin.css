@@ -1521,14 +1521,18 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-table > summary::before { content: "▸"; font-size: .8em; }
 .infog-table[open] > summary::before { content: "▾"; }
 .infog-table[open] { padding-bottom: 1rem; }
-.infog-table-hint { display: none; margin: .6rem 0 0; color: var(--muted); font-size: .82rem; }
-@container (max-width: 35.9rem) { .infog-table-hint { display: block; } }
-.infog-table table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .88rem; }
-@container (max-width: 35.9rem) { .infog-table :is(th, td):last-child { min-width: 16rem; } }
+.infog-table table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .infog-table caption { padding: .6rem .7rem; text-align: left; font-weight: 690; }
 .infog-table :is(th, td) { padding: .5rem .7rem; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .infog-table tbody th { white-space: nowrap; font-weight: 650; }
 .infog-table tfoot td { color: var(--muted); font-size: .82rem; }
+/* Pe lățimi mici, fiecare decizie stă una sub alta, fără derulare laterală; ce se copiază rămâne un tabel. */
+@container (max-width: 35.9rem) {
+  .infog-table :is(table, caption, tbody, tfoot, tr, th, td) { display: block; }
+  .infog-table thead { display: none; }
+  .infog-table tbody tr { padding: .5rem .7rem; border-top: 1px solid var(--rule); }
+  .infog-table tbody :is(th, td) { padding: .1rem 0; border-top: 0; overflow-wrap: anywhere; }
+}
 .infog-groups dt { flex: 1 1 9rem; }
 .infog-groups dd { flex: 1.7 1 13rem; }
 .infog-groups dd { font-weight: 400; }

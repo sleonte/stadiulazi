@@ -7,6 +7,8 @@
   var status = document.getElementById("copy-status"), hint = document.getElementById("copy-hint");
   var timer = null, last = null, speak = null, n = 0, turn = 0;
   if (hint) hint.hidden = false;
+  // O copiere de mână (Ctrl+C) încheie și ea o copiere a unui buton aflată încă în așteptare.
+  document.addEventListener("copy", function () { turn++; });
 
   function announce(text) {
     // Rândul citit cu voce tare se golește și se umple puțin după, ca același răspuns de două ori la rând
@@ -29,7 +31,7 @@
     Array.prototype.forEach.call(copy.querySelectorAll("*"), function (el) {
       var href = el.tagName === "A" ? el.href : null;
       Array.prototype.slice.call(el.attributes).forEach(function (a) {
-        if (a.name !== "colspan" && a.name !== "scope") el.removeAttribute(a.name);
+        if (["colspan", "scope", "lang"].indexOf(a.name) < 0) el.removeAttribute(a.name);
       });
       if (href) el.setAttribute("href", href);
     });

@@ -965,6 +965,7 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     later = build.package_context([*rows, _decision("INFR(2026)2175", d1, Stage.reasoned_opinion, "Aviz motivat"),
                                    _decision("INFR(2026)2175", d1, Stage.formal_notice, "Punere suplimentară", extra=True)], DAY)
     assert {r["anchor"] for r in ed["rows"]} < {r["anchor"] for r in later["rows"]} and len({r["anchor"] for r in later["rows"]}) == 6
+    assert "infr-2026-2175-punere-suplimentara" in {r["anchor"] for r in later["rows"]}
     sheet = build.package_sheet(ed, build._register_sources(DAY))
     lines = sheet["table"]["text"].split("\n")
     assert lines[1] == "Procedura\tDecizia\tData\tSubiectul" and len(lines) == 4 + len(rows)

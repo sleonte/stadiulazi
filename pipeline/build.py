@@ -3735,7 +3735,7 @@ ANCHOR_KIND = {Stage.formal_notice: "punere", Stage.reasoned_opinion: "aviz", St
 def decision_anchor(r: dict) -> str:
     """„infr-2026-2286-punere”, „infr-2015-2180-aviz-suplimentar”."""
     case = re.sub(r"[^a-z0-9]+", "-", r["case"].lower()).strip("-")
-    return f"{case}-{ANCHOR_KIND[r['group']]}" + ("-suplimentar" if r["extra"] else "")
+    return f"{case}-{ANCHOR_KIND[r['group']]}" + (("-suplimentara" if r["group"] == Stage.formal_notice else "-suplimentar") if r["extra"] else "")
 
 
 def decision_subject(r: dict) -> tuple[str, str, str]:
