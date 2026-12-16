@@ -3,6 +3,7 @@
 {% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor inițiate de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
 {% block head %}<script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
 
+{% from "_titlu_procedura.html" import title_basis %}
 {% set active = "proceduri" %}
 {% block content %}
 <section class="page-intro">
@@ -22,7 +23,7 @@
 
 <div id="filtre-proceduri" class="finder-wrap" tabindex="-1">
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>
-  <p class="reg-scope">Cauți în {{ total | cate("procedură", "proceduri") }} împotriva României, după număr, titlul din registru, actul vizat sau numărul cauzei de la Curte.</p>
+  <p class="reg-scope">Cauți în {{ total | cate("procedură", "proceduri") }} împotriva României, după număr, titlu, actul vizat sau numărul cauzei de la Curte.</p>
   <label class="reg-search">Caută o procedură
     <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="ex. INFR(2025)0359, clădiri sau 2024/1275">
   </label>
@@ -84,7 +85,7 @@
 </div>
 
 <div class="reg-empty" data-empty hidden>
-  <p data-empty-plain><strong>Nicio procedură nu corespunde căutării.</strong> Am căutat în numerele procedurilor, titlurile din registru, actele vizate și cauzele de la Curte.</p>
+  <p data-empty-plain><strong>Nicio procedură nu corespunde căutării.</strong> Am căutat în numerele procedurilor, titluri, actele vizate și cauzele de la Curte.</p>
   <p data-empty-art260 hidden><strong>Nicio procedură marcată cu art. 260 alin. (3) în selecția curentă.</strong></p>
   <p class="reg-actions"><button type="button" class="reg-button" data-art260-off hidden>Scoate filtrul art. 260 alin. (3)</button><button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
 </div>
@@ -103,7 +104,7 @@
               <span><small>Prima decizie</small> <time datetime="{{ r.opened.isoformat() }}">{{ r.opened | date_short }}</time></span>
             </span>
             <span class="case-what">
-              {% if r.pages %}<strong>{% for p in r.pages %}<span{% if p.english %} lang="en"{% endif %}>{{ p.name }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</strong>{% else %}<strong lang="">{{ r.title }}</strong>{% endif %}
+              {% if r.pages %}<strong>{% for p in r.pages %}<span{% if p.english %} lang="en"{% endif %}>{{ p.name }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</strong>{% elif r.title_ro %}<strong>{{ r.title_ro.text }}</strong>{% else %}<strong lang="">{{ r.title }}</strong>{% endif %}
               <small><span class="code">{{ r.number }}</span> · {{ r.kind_ro }}</small>
             </span>
             <span class="case-stage"><span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span>{% if r.recent %} <span class="nou" title="O decizie a Comisiei în ultimele {{ recent_days }} de zile">nou</span>{% endif %}{% if r.mark_260_3 %}<small class="case-mark">Art. 260 alin. (3) TFUE</small>{% endif %}</span>
@@ -113,7 +114,7 @@
               {% for p in r.pages %}<a class="case-action" href="{{ root }}{{ p.path }}"><span>Deschide {% if "regulament" in p.path %}regulamentul{% else %}directiva{% endif %} {% if p.official %}<span>{{ p.official }}</span>{% else %}<span{% if p.english %} lang="en"{% endif %}>{{ p.number }}</span>{% endif %}</span></a>{% endfor %}
               <a href="{{ r.source.url }}">Fișa cauzei {{ r.number }} în registrul Comisiei</a>
             </p>
-            <p class="reg-title">{% if r.pages %}În registru: {% endif %}<span lang="">{{ r.title }}</span>{% if not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>
+            <p class="reg-title">{% if r.pages or r.title_ro %}În registru: {% endif %}<span lang="">{{ r.title }}</span>{% if r.title_ro %} <span class="muted">(titlul în română: {{ title_basis(r.title_ro) }})</span>{% elif not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>
             <ol class="case-decisions" aria-label="Deciziile Comisiei{% if r.dg %} ({{ r.dg }}){% endif %}">
               {% for d in r.decisions %}
               <li><time datetime="{{ d.date.isoformat() }}">{{ d.date | date_short }}</time> {{ d.label_ro }}{% if d.court_case %}, cauza <a href="{{ d.court_url or 'https://curia.europa.eu/' }}">{{ d.court_case }}</a>{% endif %}{% if d.memo_url %} · <a href="{{ d.memo_url }}">comunicat</a>{% endif %}</li>
@@ -151,7 +152,7 @@
         <li>Lista are fiecare procedură pe care registrul Comisiei Europene o înregistrează împotriva României, de oricare dintre cele patru tipuri: necomunicarea măsurilor de transpunere a unei directive, transpunerea neconformă, aplicarea greșită a unei directive și aplicarea greșită a regulamentelor, a tratatelor sau a deciziilor.</li>
         <li>Procedurile sunt grupate după anul primei decizii, de regulă punerea în întârziere; rândul arată și data ultimei decizii. Anul din numărul procedurii poate fi altul: INFR(2013)2206 a primit punerea în întârziere pe 18 iunie 2015.</li>
         <li>Stadiul este al procedurii însăși: ultima ei decizie, sau „Clasarea cauzei” când registrul o arată închisă (câteva s-au închis prin retragerea acțiunii de la Curte, fără o decizie de clasare: deciziile lor sunt sub rând). O procedură închisă nu spune dacă România a remediat problema; spune doar că procedura s-a încheiat.</li>
-        <li>{{ n_on_pages }} dintre proceduri privesc o directivă sau un regulament care are pagină pe site: legătura duce acolo, cu situația celor 27 de state. O procedură are legătura când registrul numește ca temei juridic al ei un act cu pagină pe site; o legăm după numărul procedurii, niciodată după titlu. Pentru celelalte, registrul nu le încadrează la un act cu pagină pe site; arătăm titlul din registru, în limba în care l-a scris Comisia (de obicei engleza).</li>
+        <li>{{ n_on_pages }} dintre proceduri privesc o directivă sau un regulament care are pagină pe site: legătura duce acolo, cu situația celor 27 de state. O procedură are legătura când registrul numește ca temei juridic al ei un act cu pagină pe site; o legăm după numărul procedurii, niciodată după titlu. Pentru celelalte, registrul nu le încadrează la un act cu pagină pe site; arătăm titlul din registru, în limba în care l-a scris Comisia (de obicei engleza), sau, la câteva, un titlu în română, cu cel din registru în detalii.</li>
         <li>Deschide o procedură pentru sursa ei: legătura „Fișa cauzei … în registrul Comisiei”. Tot acolo sunt deciziile, cu comunicatele de presă și cauzele de la Curtea de Justiție.</li>
         <li>„nou” marchează o decizie a Comisiei în ultimele {{ recent_days }} de zile.</li>
         <li>„Art. 260 alin. (3) TFUE” sub stadiu marchează o procedură de necomunicare deschisă, la punere în întârziere sau la aviz motivat, încă fără o decizie de sesizare a Curții, a cărei decizie pentru stadiul curent poartă în registru eticheta „Art. 258-260(3) TFEU”. În CSV, coloana <span class="code">marcaj_art_260_3_inainte_de_sesizare</span> spune dacă procedura este marcată, iar <span class="code">eticheta_deciziei_de_stadiu_en</span> dă eticheta deciziei care dă stadiul curent (goală când registrul nu o dă sau când o procedură închisă nu are o decizie de clasare).</li>

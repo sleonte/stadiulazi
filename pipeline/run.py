@@ -28,7 +28,7 @@ import yaml
 
 from . import build, cellar, changes, content, court, images, legislatie, mae, texts, themis
 from .countries import EU27
-from .models import (Case, DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
+from .models import (Case, CaseTitle, DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
                      Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
 from .status import all_statuses, regulation_statuses, text_url as status_text_url
 
@@ -1076,10 +1076,11 @@ def write_regulations(reports: list[RegulationReport]) -> None:
 
 
 def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport],
-                 regulations: list[RegulationReport]) -> StateRecord | None:
+                 regulations: list[RegulationReport], titles: dict[str, CaseTitle] | None = None) -> StateRecord | None:
     """Toate procedurile pe care registrul le listează împotriva lui STATE, cele mai noi primele, fiecare cu
     legătura spre paginile noastre care o arată (după numărul cauzei, din legarea acelor pagini prin
-    legalBasis; niciodată după titlu). None pentru o arhivă făcută înainte de 2026-11-21, care nu are un
+    legalBasis; niciodată după titlu). `titles` (content/titluri_proceduri.yaml) dă titlul românesc al unei
+    proceduri fără pagină, cât timp registrul îi păstrează titlul tradus. None pentru o arhivă făcută înainte de 2026-11-21, care nu are un
     răspuns pentru tot statul."""
     raw = bulk.get("themis_state")
     if raw is None:
@@ -1127,9 +1128,20 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
         print(f"proceduri deschise împotriva statului {STATE}: în lista completă: {n_open}, în numărătoare: {counts[STATE]}; "
               "se folosește cifra din lista completă")
         counts = {**counts, STATE: n_open}
+    titles = titles or {}
+    for number in sorted(set(titles) - numbers):
+        print(f"{number}: titlu în content/titluri_proceduri.yaml; procedura lipsește din registru")
+    for c in cases:
+        if c.number in titles and titles[c.number].original != c.title:
+            print(f"{c.number}: registrul are alt titlu decât cel tradus în content/titluri_proceduri.yaml; se arată cel din "
+                  f"registru: {c.title!r}")
+        if c.number in titles and pages.get(c.number):
+            print(f"{c.number}: titlu în content/titluri_proceduri.yaml; procedura are acum o pagină la noi, deci se arată numele actului")
+    shown = {c.number: titles[c.number] for c in cases
+             if c.number in titles and titles[c.number].original == c.title and not pages.get(c.number)}
     rows = [
         StateCase(
-            case=c, opened=c.decisions[0].date, pages=pages.get(c.number, []),
+            case=c, opened=c.decisions[0].date, pages=pages.get(c.number, []), title_ro=shown.get(c.number),
             sources=[Source(label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (cauza {c.number})",
                             url=themis.PUBLIC_CASE.format(number=c.number), retrieved=day)],
         )
@@ -1510,7 +1522,7 @@ def main() -> None:
     # Numai o verificare săptămânală după regula actuală (orice tip de procedură) dă data afirmației de pe
     # pagina Registru.
     scanned = date.fromisoformat(scan["scanned"]) if scan.get("rule") == SCAN_RULE else None
-    record = state_record(bulk, day, reports, reg_reports)
+    record = state_record(bulk, day, reports, reg_reports, content.load_case_titles(CONTENT / "titluri_proceduri.yaml"))
     if record:
         print(f"proceduri împotriva statului {STATE} în registru: {len(record.cases)}, deschise: "
               f"{sum(x.case.active for x in record.cases)}, arătate pe paginile noastre de directivă sau de regulament: "

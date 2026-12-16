@@ -1,0 +1,3 @@
+{# Titlul unei proceduri fără act urmărit: cel românesc, cu originalul, sau cel din registru, marcat. #}
+{% macro case_title(r) %}{% if r.title_ro %}{{ r.title_ro.text }} <span class="muted">({% if r.title_ro.basis == "comunicat" %}titlu {% endif %}{{ title_basis(r.title_ro) }}; în registru: <span lang="">{{ r.title }}</span>)</span>{% else %}<span lang="">{{ r.title }}</span> <span class="muted">(titlul din registru, netradus)</span>{% endif %}{% endmacro %}
+{% macro title_basis(t) %}{% if t.basis == "comunicat" %}după <a href="{{ t.sources[0].url }}">comunicatul Comisiei</a>{% else %}traducerea noastră{% endif %}{% endmacro %}

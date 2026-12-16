@@ -2036,10 +2036,10 @@ def state_rows(record: StateRecord) -> list[dict]:
             "number": c.number, "opened": x.opened, "year": x.opened.year, "active": c.active,
             "kind": c.kind, "kind_ro": c.kind_ro, "stage": c.stage, "stage_label": STAGE_LABEL_RO[c.stage],
             "last": last, "recent": (record.retrieved - last).days <= RECENT_DAYS, "court": court,
-            "dg": c.lead_dg_ro or "", "title": c.title, "pages": x.pages, "decisions": c.decisions,
+            "dg": c.lead_dg_ro or "", "title": c.title, "title_ro": x.title_ro, "pages": x.pages, "decisions": c.decisions,
             "source": x.sources[0],
             "mark_260_3": marked_260_3(c), "stage_label_en": stage_decision_label(c),
-            "search": _fold(" ".join([c.number, c.title, c.lead_dg_ro or "", *(f"{p.number} {p.official} {p.name}" for p in x.pages),
+            "search": _fold(" ".join([c.number, c.title, x.title_ro.text if x.title_ro else "", c.lead_dg_ro or "", *(f"{p.number} {p.official} {p.name}" for p in x.pages),
                                       *(k for k, _ in court)])),
         })
     return rows
@@ -2572,7 +2572,8 @@ def build_site(
         write_state_data(state, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
-        env.get_template("metodologie.html").render(root="../", **methodology_context(reports, glossary, scanned, regulations or [], mae_editions))))
+        env.get_template("metodologie.html").render(root="../", **methodology_context(
+            reports, glossary, scanned, regulations or [], mae_editions, state))))
     (SITE / "cum-se-actualizeaza").mkdir(parents=True, exist_ok=True)
     (SITE / "cum-se-actualizeaza" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("cum-se-actualizeaza.html").render(root="../")))
@@ -3018,7 +3019,7 @@ def _mae_summary(reports: list[DirectiveReport]) -> dict | None:
 
 def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scanned: date | None,
                         regulations: list[RegulationReport] | None = None,
-                        mae_editions: dict[str, int] | None = None) -> dict:
+                        mae_editions: dict[str, int] | None = None, state: StateRecord | None = None) -> dict:
     """Pagina Metodologie: regulile în proză, cu numerele, datele și textele stadiilor luate din date."""
     from .run import MIN_REGULATIONS_SHARE, MIN_SHARE_OF_PREVIOUS, REG_TEXTS_PER_RUN  # run importă build
     day = max(r.retrieved for r in reports)
@@ -3051,6 +3052,8 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
         "n_direct_dir": len(direct_acts(reports)),
         # Numai regulamentele din cele trei liste ale paginii (ca `listed`), pe care filtrul le poate arăta.
         "n_direct_reg": len(direct_acts(g for g in regulations or () if _listed(g))),
+        # Procedurile fără act urmărit arătate cu un titlu în română (content/titluri_proceduri.yaml).
+        "n_titles_ro": sum(x.title_ro is not None for x in state.cases) if state else 0,
         "n_human": summaries["human"],
         "n_auto": summaries["auto"],
         "n_none": sum(r.directive.summary is None for r in reports),
@@ -3625,7 +3628,7 @@ def ro_decisions(reports: list[DirectiveReport], regulations: list[RegulationRep
     o singură dată (cauză, zi, tipul deciziei), cu toate actele urmărite ale cauzei, întâi după CELEX: actele se
     adună după numărul cauzei, nu după copia în care apare decizia (copiile pot avea istorice parțiale).
     Cu `state` (toate procedurile împotriva României din registru), și deciziile din celelalte cauze: rândurile lor au
-    `acts` gol și `title`, titlul din registru, netradus."""
+    `acts` gol, `title`, titlul din registru, și `title_ro`, titlul românesc verificat, când există."""
     acts = [(r.directive.celex, r.directive.short_name_ro, official_number(r.directive), f"directiva/{r.directive.celex}/", r.statuses)
             for r in reports]
     acts += [(g.regulation.celex, g.regulation.short_name_ro, g.regulation.official_ro, f"regulament/{g.regulation.celex}/", g.statuses)
@@ -3653,7 +3656,7 @@ def ro_decisions(reports: list[DirectiveReport], regulations: list[RegulationRep
         for dec in x.case.decisions:
             if since <= dec.date <= until:
                 copies.setdefault((x.case.number, dec.date), []).append((x.case, dec))
-    titles = {x.case.number: x.case.title for x in state.cases} if state else {}
+    titles = {x.case.number: (x.case.title, x.title_ro) for x in state.cases} if state else {}
     out = []
     for (number, day), found in copies.items():
         rows: dict[tuple, dict] = {}
@@ -3670,10 +3673,16 @@ def ro_decisions(reports: list[DirectiveReport], regulations: list[RegulationRep
                     "short": _short_label(dec.label_ro, group), "group": group, "type_en": dec.type_en,
                     "extra": "additional" in dec.type_en.lower() if dec.type_en else "suplimentar" in dec.label_ro.lower(),
                     "memo": (row or {}).get("memo") or (str(dec.memo_url) if dec.memo_url else ""),
-                    "acts": case_acts.get(number, []), "title": titles.get(number, ""),
+                    "acts": case_acts.get(number, []),
+                    "title": titles.get(number, ("", None))[0], "title_ro": titles.get(number, ("", None))[1],
                 }
             if not row["memo"] and dec.memo_url:
                 row["memo"] = str(dec.memo_url)
+        for row in rows.values():
+            # Fișa: comunicatul din care vine titlul, deja legat lângă el, nu se mai leagă o dată ca document al deciziei.
+            t = row["title_ro"]
+            row["title_memo"] = "" if row["acts"] or not t or t.basis != "comunicat" else (
+                "same" if row["memo"] and romania.press_key(row["memo"]) == romania.press_key(str(t.sources[0].url)) else "other")
         out += rows.values()
     return sorted(out, key=lambda r: (r["date"], r["case"], r["label"]))
 
@@ -3749,7 +3758,8 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None, a
         "memos": list({romania.press_key(r["memo"]): r["memo"] for r in sorted(rows, key=lambda r: r["date"]) if r["memo"]}.values()),
         # Fără comunicat al Comisiei, ediția nu se numește „pachet lunar”: poate fi o zi cu una-două decizii.
         "title": "Pachetul lunar al Comisiei pentru România" if any(r["memo"] for r in rows) else "Deciziile Comisiei pentru România",
-        "all_cases": all_cases, "untracked_shown": any(not r["acts"] for r in shown),  # un rând al planșei dintr-o cauză fără act urmărit
+        "all_cases": all_cases, "untranslated_shown": any(not r["acts"] and not r["title_ro"] for r in shown),  # un rând al planșei cu titlul din registru
+        "translated_shown": any(not r["acts"] and r["title_ro"] for r in shown),  # unul cu titlul nostru românesc
     }
 
 
@@ -3843,7 +3853,7 @@ def state_totals(state: StateRecord | None, until: date | None = None) -> dict |
 def package_all_decisions(state: StateRecord, since: date, until: date) -> list[dict]:
     """Toate deciziile privind România din `since` până în `until`, în toate cauzele (nu numai cele ale actelor
     urmărite), o dată fiecare cauză, zi și tip de decizie (regula din ro_decisions), în ordinea casetelor planșei.
-    Subiectul este pagina noastră a actului, când procedura are una, altfel titlul din registru, netradus."""
+    Subiectul este pagina noastră a actului, când procedura are una, altfel titlul românesc verificat (`title_ro`), altfel titlul din registru, netradus."""
     out = []
     for x in state.cases:
         c = x.case
@@ -3859,7 +3869,7 @@ def package_all_decisions(state: StateRecord, since: date, until: date) -> list[
             group = _decision_group(d)
             seen[key] = {"date": d.date, "case": c.number, "case_url": PUBLIC_CASE.format(number=c.number), "group": group,
                          "label": d.label_ro, "short": _short_label(d.label_ro, group), "typed": bool(d.type_en),
-                         "pages": x.pages, "title": c.title, "memo": memo,
+                         "pages": x.pages, "title": c.title, "title_ro": x.title_ro, "memo": memo,
                          "extra": "additional" in d.type_en.lower() if d.type_en else "suplimentar" in d.label_ro.lower()}
         out += seen.values()
     return sorted(out, key=_package_order)

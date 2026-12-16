@@ -4,6 +4,7 @@ Sursele scrise de mână nu au o dată de preluare proprie; primesc data la care
 """
 
 from datetime import date
+import re
 import unicodedata
 from pathlib import Path
 from typing import Literal
@@ -11,7 +12,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .models import Acronym, Glossary, LabelledDate, Source, Summary
+from .models import Acronym, CaseTitle, Glossary, LabelledDate, Source, Summary
 
 
 def _sources(items: list[dict], checked: date) -> list[dict]:
@@ -88,6 +89,31 @@ def load_acronyms(path: Path) -> dict[str, Acronym]:
             raise ValueError(f"{a['celex']}: acronimul {a['acronym']!r} nu apare în citatul din sursă")
         out[a["celex"]] = Acronym(text=a["acronym"], checked=a["checked"], reviewers=reviewers, quote=a["quote"],
                                   sources=_sources(a.get("sources"), a["checked"]))
+    return out
+
+
+# Adresa unui comunicat al Comisiei în română: https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_2491
+PRESS_RO = re.compile(r"https://ec\.europa\.eu/commission/presscorner/detail/ro/[a-z]+_\d{2}_\d+", re.I)
+
+
+def load_case_titles(path: Path) -> dict[str, CaseTitle]:
+    """content/titluri_proceduri.yaml: titlurile românești verificate, după numărul procedurii."""
+    out: dict[str, CaseTitle] = {}
+    for t in yaml.safe_load(path.read_text()) or []:
+        number = t["case"]
+        if number in out:
+            raise ValueError(f"{number}: apare de două ori în {path.name}")
+        reviewers = [r.strip() for r in t.get("reviewers") or []]
+        if len({r.casefold() for r in reviewers if r}) < 2:
+            raise ValueError(f"{number}: un titlu din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
+        if not t["title"].strip() or not t["original"].strip():
+            raise ValueError(f"{number}: un titlu din {path.name} este gol")
+        if (t["basis"] == "comunicat") != bool((t.get("quote") or "").strip()):
+            raise ValueError(f"{number}: un titlu după comunicat are citatul din el, iar o traducere nu are citat")
+        if t["basis"] == "comunicat" and not PRESS_RO.fullmatch((t.get("sources") or [{}])[0].get("url", "")):
+            raise ValueError(f"{number}: prima sursă a unui titlu după comunicat este comunicatul Comisiei în română")
+        out[number] = CaseTitle(text=t["title"], basis=t["basis"], original=t["original"], quote=t.get("quote") or "",
+                                checked=t["checked"], reviewers=reviewers, sources=_sources(t.get("sources"), t["checked"]))
     return out
 
 

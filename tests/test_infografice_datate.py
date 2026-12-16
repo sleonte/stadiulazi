@@ -117,9 +117,9 @@ def test_state_totals_count_every_case_against_romania():
     def dec(day, stage, type_en):
         return NS(date=date.fromisoformat(day), stage=stage, type_en=type_en, label_ro=type_en)
     state = NS(sources=[], cases=[
-        NS(case=NS(number="A", decisions=[dec("2025-12-03", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.case_closed, "Closing")])),
-        NS(case=NS(number="B", decisions=[dec("2026-11-19", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.formal_notice, "LFN")])),
-        NS(case=NS(number="C", decisions=[])),
+        NS(title_ro=None, case=NS(number="A", decisions=[dec("2025-12-03", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.case_closed, "Closing")])),
+        NS(title_ro=None, case=NS(number="B", decisions=[dec("2026-11-19", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.formal_notice, "LFN")])),
+        NS(title_ro=None, case=NS(number="C", decisions=[])),
     ])
     totals = build.state_totals(state)
     assert totals["opened"] == {2025: 1, 2026: 1} and totals["closed"] == {2026: 1}
@@ -283,7 +283,9 @@ def _worst(n: int, start: int = 0) -> list[dict]:
                     "memo": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_1376",  # titlul lung, „Pachetul lunar…”
                     "kind": CaseKind.other_law, "kind_ro": "aplicare greșită a dreptului UE", "kind_full": "", "label": label,
                     "short": build._short_label(label, group), "group": group, "extra": True, "acts": [act, act, act] if i % 2 else [],
-                    "title": "Failure by Romania to fulfill obligations in relation to the exclusive Union competence " * 3})
+                    "title": "Failure by Romania to fulfill obligations in relation to the exclusive Union competence " * 3,
+                    # o parte din rândurile fără act urmărit au titlul românesc
+                    "title_ro": NS(text="Respectarea competenței exclusive a Uniunii în raport cu tratatul " * 3) if i % 4 == 2 else None})
     return out
 
 
@@ -324,6 +326,35 @@ def test_package_worst_case_fits(tmp_path, n, start, other):
           e => e.textContent.includes('netradus') && e.scrollWidth > e.clientWidth)""")
         browser.close()
     assert not spill and not cut
+
+
+@pytest.mark.parametrize("titled", [(), (0,), (0, 1, 2, 3, 4, 5)])
+def test_package_foot_fits_with_six_full_rows(tmp_path, titled):
+    """Șase rânduri pline în 1350 px, cu cea mai mică rezervă, și patru casete: nota despre titluri (toate din registru,
+    amestecate, toate în română) nu scoate planșa din format. O planșă care depășește ar opri construirea."""
+    from pipeline import images
+    rows = [{**r, "date": date(2026, 11, 19), "acts": [], "group": Stage.formal_notice, "short": "Punere în întârziere suplimentară",
+             "title_ro": NS(text="Respectarea competenței exclusive a Uniunii în raport cu tratatul " * 3) if i in titled else None}
+            for i, r in enumerate(_worst(6))]
+    ed = build.package_context(rows, DAY, all_cases=True)
+    assert ed["h"] == 1350 and not ed["dense"]
+    html = build._env().get_template("infografic-pachet.html").render(root="../../../", page_path="infografice/pachet/x/", **ed)
+    assert ("traduse de noi" in html, "netradus" in html) == (bool(titled), len(titled) < 6)
+    shutil.copytree(ROOT / "static", tmp_path / "static")
+    page = tmp_path / "infografice/pachet/x/plansa.html"
+    page.parent.mkdir(parents=True)
+    page.write_text(html)
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        p = browser.new_page(viewport={"width": 1200, "height": 630})
+        p.goto(page.as_uri())
+        assert not p.evaluate(images.OVERFLOW_JS)
+        browser.close()
 
 
 def test_a_day_bringing_a_new_press_release_starts_a_new_package():
@@ -406,7 +437,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     link = NS(path="directiva/32024L0790/", number="2024/790", official="(UE) 2024/790", name="Piețele", english=False)  # ca în run.state_record
     # Cauza 0131 privește direct 2023/2225 și, printr-un act delegat, 2024/790 (cazul mixt): ambele pagini, o dată fiecare.
     mixed = [NS(path="directiva/32023L2225/"), link]
-    tracked = [NS(case=c, pages=mixed if c.number == "INFR(2026)0131" else [])
+    tracked = [NS(title_ro=None, case=c, pages=mixed if c.number == "INFR(2026)0131" else [])
                for r in reports for s in r.statuses if s.country == "RO" for c in s.cases]
     for x in tracked:
         x.case.title = "Tracked"
@@ -417,7 +448,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     delegated.title = "Delegated"
     delegated.decisions.append(_dec("2026-09-02", Stage.formal_notice, *FN))
     state = NS(sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], retrieved=DAY,
-               cases=[*tracked, NS(case=alone, pages=[]), NS(case=delegated, pages=[link])])
+               cases=[*tracked, NS(title_ro=None, case=alone, pages=[]), NS(title_ro=None, case=delegated, pages=[link])])
     rows = build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY, state)
     by = {(r["case"], r["date"].isoformat()): r for r in rows}
     assert len(rows) == 6 + 4  # cele urmărite, o singură dată, plus patru; cea din 2027 e după ziua datelor
@@ -434,7 +465,33 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     assert "https://x/ro" in pk["to_copy"] and pk["plate"]["line"].endswith("privind România")
     board, sheet = ((tmp_path / "infografice/pachet/2026-11-19" / f).read_text() for f in ("plansa.html", "index.html"))
     assert "Breach of general principles of EU law by Romania" in board and "INFR(2026)2286 · fără act urmărit · netradus" in board
-    assert "</span> (titlul din registru, netradus) · fără act urmărit" in sheet
+    assert '<span class="muted">(titlul din registru, netradus)</span> · fără act urmărit' in sheet
+    assert "Titlurile marcate „netradus”" in board and "traduse de noi" not in board
+    # Cu titlul românesc verificat: pe planșă fără „netradus”, în fișă cu felul titlului și cu originalul.
+    own = next(x for x in state.cases if x.case is alone)
+    for basis, said in (("comunicat", 'titlu după <a target="_blank" rel="noopener" href="https://x/ro/inf">comunicatul Comisiei</a>'), ("traducere", "traducerea noastră")):
+        own.title_ro = NS(text="Respectarea principiilor generale", basis=basis, sources=[NS(url="https://x/ro/inf")])
+        shutil.rmtree(tmp_path / "infografice")
+        build.write_dated_infographics(build._env(), reports, regulations, DAY, None, state)
+        board2, sheet2 = ((tmp_path / "infografice/pachet/2026-11-19" / f).read_text() for f in ("plansa.html", "index.html"))
+        assert '<span class="pk-name">Respectarea principiilor generale</span>' in board2
+        assert "INFR(2026)2286 · fără act urmărit</span>" in board2 and "netradus" not in board2 and "traduse de noi" in board2
+        assert (f'Respectarea principiilor generale <span class="muted">({said}; în registru: <span lang="">Breach of general '
+                'principles of EU law by Romania</span>)</span> · fără act urmărit') in sheet2
+    # Comunicatul din care vine titlul nu apare a doua oară în rând; unul diferit se numește „Comunicatul deciziei”.
+    press = "https://ec.europa.eu/commission/presscorner/detail/{}"
+    own.title_ro = NS(text="Respectarea principiilor generale", basis="comunicat", sources=[NS(url=press.format("ro/inf_26_2491"))])
+    for memo, kind in (("RO/inf_26_2491", "same"), ("RO/inf_26_9999", "other")):
+        alone.decisions[0].memo_url = press.format(memo)
+        row = next(r for r in build.ro_decisions(reports, regulations, date(2026, 11, 1), DAY, state) if r["case"] == alone.number)
+        assert row["title_memo"] == kind
+        shutil.rmtree(tmp_path / "infografice")
+        build.write_dated_infographics(build._env(), reports, regulations, DAY, None, state)
+        sheet3 = (tmp_path / "infografice/pachet/2026-11-19/index.html").read_text()
+        line = next(x for x in sheet3.split("<dt>") if "INFR(2026)2286" in x and "fără act urmărit" in x)
+        assert line.lower().count("inf_26_2491") == 1 and ("Comunicatul deciziei</a>" in sheet3) == (kind == "other")
+    alone.decisions[0].memo_url = None
+    own.title_ro = None
     # O zi numai cu decizii fără act urmărit sau numai privind un act delegat este o ediție, dar anul nu o numără.
     for day in ("2026-08-05", "2026-09-02"):
         assert (tmp_path / "infografice/pachet" / day / "index.html").is_file()
@@ -838,13 +895,13 @@ def test_press_latest_package_lists_every_decision_against_romania():
     page = NS(path="directiva/32014L0065/", name="Piețele instrumentelor financiare", english=False)
     memo = "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2269"
     state = NS(retrieved=DAY, sources=[{"label": "registrul, România", "url": "https://x/ro", "retrieved": DAY}], cases=[
-        NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
+        NS(title_ro=None, pages=[page], case=NS(number="INFR(2025)0359", title="Markets", decisions=[
             Decision(date=date(2025, 5, 1), stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn),
             Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", memo_url=memo),  # aceeași decizie, fără tip, cu comunicatul
             Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat", type_en=ro)])),  # câștigă, comunicatul rămâne
-        NS(pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
+        NS(title_ro=None, pages=[], case=NS(number="INFR(2026)2175", title="Discriminatory taxation", decisions=[
             Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere", type_en=fn)])),
-        NS(pages=[], case=NS(number="INFR(2024)2095", title="Air navigation", decisions=[
+        NS(title_ro=None, pages=[], case=NS(number="INFR(2024)2095", title="Air navigation", decisions=[
             Decision(date=later, stage=Stage.formal_notice, label_ro="Punere în întârziere suplimentară",
                      type_en="Additional formal notice Art. 258 TFEU")])),
     ])
@@ -862,18 +919,21 @@ def test_press_latest_package_lists_every_decision_against_romania():
     assert ("Deciziile: INFR(2024)2095 (punere în întârziere suplimentară, 20.11.2026); INFR(2026)2175 (punere în "
             "întârziere, 20.11.2026); INFR(2025)0359 (aviz motivat, 19.11.2026).") in pk["to_copy"]
     assert build.latest_package_context(state, [])["sheet"] is None
-    flipped = NS(**{**vars(state), "cases": [NS(pages=[page], case=NS(number="INFR(2025)0359", title="Markets",
+    flipped = NS(**{**vars(state), "cases": [NS(title_ro=None, pages=[page], case=NS(number="INFR(2025)0359", title="Markets",
                                                                      decisions=state.cases[0].case.decisions[::-1])), *state.cases[1:]]})
     assert build.latest_package_context(flipped, [])["memos"] == [memo]  # în ambele ordini ale copiilor
     # Avizele: „unul suplimentar”; o singură decizie suplimentară își spune felul în nume.
     extra = Decision(date=day, stage=Stage.reasoned_opinion, label_ro="Aviz motivat suplimentar",
                      type_en="Additional reasoned opinion Art. 258 TFEU")
-    two = NS(**{**vars(state), "cases": [*state.cases, NS(pages=[], case=NS(number="INFR(2015)0001", title="x", decisions=[extra]))]})
+    two = NS(**{**vars(state), "cases": [*state.cases, NS(title_ro=None, pages=[], case=NS(number="INFR(2015)0001", title="x", decisions=[extra]))]})
     assert "2 avize motivate (dintre care unul suplimentar)" in build.latest_package_context(two, [])["text"]
     one = NS(**{**vars(state), "cases": [state.cases[0], two.cases[-1]]})
-    one.cases[0] = NS(pages=[], case=NS(number="INFR(2024)0001", title="y", decisions=[]))
+    one.cases[0] = NS(title_ro=None, pages=[], case=NS(number="INFR(2024)0001", title="y", decisions=[]))
     assert build.latest_package_context(one, [])["text"].endswith(": 1 aviz motivat suplimentar.")
     assert build.latest_package_context(None, [ed]) is None
     html = build._env().get_template("_presa_pachet.html").render(root="../", package=pk)
     assert 'id="ultimul-pachet"' in html and "Vezi cele 3 decizii" in html and "(titlul din registru, netradus)" in html
+    state.cases[1].title_ro = NS(text="Impozitarea câștigurilor", basis="traducere", sources=[])
+    titled = build._env().get_template("_presa_pachet.html").render(root="../", package=build.latest_package_context(state, [ed]))
+    assert 'Impozitarea câștigurilor <span class="muted">(traducerea noastră; în registru: <span lang="">Discriminatory taxation</span>)</span>' in titled
     assert html.count("· 20.11.2026 ·") == 2 and "Fișa ediției: planșa (1 decizie)" in html

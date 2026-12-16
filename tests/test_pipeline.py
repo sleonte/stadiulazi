@@ -3571,6 +3571,62 @@ def _state_bulk(raw: dict) -> dict:
                              "themis_en": only_ro(raw["themis_en"], "Romania", "EN"), "open_by_state": counts}}
 
 
+def test_case_titles_in_romanian(raw, statuses, tmp_path, capsys):
+    """content/titluri_proceduri.yaml: cel puțin doi recenzenți, citat numai la formularea după comunicat; titlul apare
+    numai la o procedură fără pagină și numai cât timp registrul îi păstrează titlul tradus."""
+    from pipeline import run
+    from pipeline.models import DirectiveReport
+    titles = content.load_case_titles(CONTENT / "titluri_proceduri.yaml")
+    assert "INFR(2026)2286" in titles and all(len(t.text) <= 100 for t in titles.values())
+    for t in titles.values():
+        assert ("/presscorner/detail/ro/" in str(t.sources[0].url)) == (t.basis == "comunicat")
+    entry = {"case": "INFR(2015)2001", "title": "Nerespectarea articolului 49 din TFUE", "basis": "traducere",
+             "original": "Failure to comply with Article 49 TFEU", "checked": date(2026, 12, 16), "reviewers": ["Ana", "Bogdan"],
+             "sources": [{"label": "registrul", "url": "https://x/ro"}]}
+    f = tmp_path / "t.yaml"
+    for bad, why in (({"reviewers": ["Ana", "ana"]}, "doi recenzenți"), ({"basis": "comunicat"}, "citatul din el"), ({"quote": "x"}, "citat"), ({"title": "  "}, "gol"),
+                     ({"basis": "comunicat", "quote": "  "}, "citatul din el"), ({"basis": "comunicat", "quote": "x"}, "în română"),
+                     ({"basis": "comunicat", "quote": "x", "sources": []}, "în română"),
+                     ({"basis": "comunicat", "quote": "x", "sources": [{"label": "x", "url": "https://example.org/commission/presscorner/detail/ro/inf_26_2491"}]}, "în română")):
+        f.write_text(yaml.safe_dump([entry | bad]))
+        with pytest.raises(ValueError, match=why):
+            content.load_case_titles(f)
+    f.write_text(yaml.safe_dump([entry, entry]))
+    with pytest.raises(ValueError, match="de două ori"):
+        content.load_case_titles(f)
+
+    report = DirectiveReport(directive=make_directive(ENTRY, raw, DAY), retrieved=DAY, statuses=list(statuses.values()))
+    f.write_text(yaml.safe_dump([entry, entry | {"case": "INFR(2026)0131"}, entry | {"case": "INFR(1999)0001"}]))
+    ours = content.load_case_titles(f)
+    ccd2_title = next(x.case.title for x in run.state_record(_state_bulk(raw), DAY, [report], []).cases if x.pages)
+    ours["INFR(2026)0131"].original = ccd2_title
+    ccd2, treaty = run.state_record(_state_bulk(raw), DAY, [report], [], ours).cases
+    old = treaty.model_dump(mode="json", exclude={"title_ro"})  # o stare de dinaintea titlurilor
+    assert type(treaty).model_validate(old).title_ro is None
+    assert ccd2.title_ro is None and treaty.title_ro.text == entry["title"]  # una cu pagină își păstrează numele actului
+    report_out = capsys.readouterr().out
+    assert "INFR(1999)0001: titlu în content/titluri_proceduri.yaml; procedura lipsește din registru" in report_out
+    assert "INFR(2026)0131: titlu în content/titluri_proceduri.yaml; procedura are acum o pagină" in report_out
+    html = build._env().get_template("proceduri.html").render(
+        root="../", **build.state_context(run.state_record(_state_bulk(raw), DAY, [report], [], ours)))
+    assert "<strong>Nerespectarea articolului 49 din TFUE</strong>" in html
+    assert ('În registru: <span lang="">Failure to comply with Article 49 TFEU</span> <span class="muted">(titlul în română: '
+            'traducerea noastră)</span>') in html
+    assert "nerespectarea articolului 49" in html  # și în căutare
+    # Metodologia numără titlurile arătate și tace fără ele.
+    for rec, n in ((run.state_record(_state_bulk(raw), DAY, [report], [], ours), 1), (None, 0)):
+        page = build._env().get_template("metodologie.html").render(
+            root="../", state_page=True, **build.methodology_context([report], content.load_glossary(CONTENT / "glossary.yaml"), DAY, [], None, rec))
+        assert ("1 procedură are și un titlu în română" in page, "sunt scrise tot cu AI" in page) == (bool(n), bool(n))
+    ours["INFR(2015)2001"].text = "Titlu <b>&"
+    html = build._env().get_template("proceduri.html").render(
+        root="../", **build.state_context(run.state_record(_state_bulk(raw), DAY, [report], [], ours)))
+    assert "<strong>Titlu &lt;b&gt;&amp;</strong>" in html
+    ours["INFR(2015)2001"].original += " "  # comparația este exactă: și un spațiu în plus înseamnă alt titlu
+    assert run.state_record(_state_bulk(raw), DAY, [report], [], ours).cases[1].title_ro is None
+    assert "INFR(2015)2001: registrul are alt titlu" in capsys.readouterr().out
+
+
 def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(raw, statuses, tmp_path):
     from pipeline import run
     from pipeline.models import DirectiveReport
