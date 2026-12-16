@@ -8349,6 +8349,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026L2727
+  te_priveste: true
+  motiv: Scriitorul a hotărât că actul îl privește direct pe cititor și a scris secțiunea „Ce înseamnă pentru tine”; textul
+    ei nu a fost aprobat.
+  checked: '2026-12-16'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32026R0002
   te_priveste: false
   motiv: Stabilește doar formatul și termenele de raportare pentru companii privind produsele nevândute eliminate, fără a
@@ -9583,3 +9592,13 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026R2626
+  te_priveste: false
+  motiv: Actul este o decizie administrativă prin care se anulează, la cererea firmei titulare, autorizația unui produs biocid
+    și se stabilesc termenele de retragere de pe piață și de utilizare a stocurilor existente, fără a acorda drepturi, protecții
+    sau informații cetățenilor.
+  checked: '2026-12-16'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
