@@ -44,6 +44,7 @@ Rularea zilnică nu folosește niciun model AI. Ce modele și cum:
 - **Date deschise** (CSV și JSON, CC BY 4.0): [stadiulazi.ro/presa/#date](https://stadiulazi.ro/presa/#date)
 - **Fluxul Atom:** [stadiulazi.ro/flux.xml](https://stadiulazi.ro/flux.xml), deciziile Comisiei în procedurile
   României la directivele urmărite și termenele principale împlinite, cel mult 50 de intrări
+- **Calendarul termenelor** (iCalendar): [stadiulazi.ro/termene.ics](https://stadiulazi.ro/termene.ics)
 - **Contact:** [contact@stadiulazi.ro](mailto:contact@stadiulazi.ro), pentru întrebări sau o cifră care nu se
   potrivește cu sursa
 - **Confidențialitate:** [stadiulazi.ro/confidentialitate/](https://stadiulazi.ro/confidentialitate/), ce date ajung la noi și ce facem cu ele

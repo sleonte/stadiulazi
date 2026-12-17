@@ -999,3 +999,42 @@ def test_package_decisions_have_their_own_address_and_a_table_to_paste():
     for r in ed["rows"]:
         assert html.count(f'id="{r["anchor"]}"') == 1 and f'href="#{r["anchor"]}"' in html
     assert 'data-table="tabel-decizii"' in html and html.count('<th scope="row" role="rowheader">') == len(rows)
+
+
+def _ics_events(text: str) -> list[dict]:
+    """Evenimentele unui .ics, după despăturire; verifică și rândurile: CRLF, cel mult 75 de octeți."""
+    raw = text.encode().split(b"\r\n")
+    assert raw[-1] == b"" and all(len(x) <= 75 and b"\n" not in x and x.decode() is not None for x in raw)
+    lines = text.replace("\r\n ", "").split("\r\n")[:-1]
+    assert lines[0] == "BEGIN:VCALENDAR" and lines[-1] == "END:VCALENDAR" and "VERSION:2.0" in lines
+    events = []
+    for x in lines:
+        if x == "BEGIN:VEVENT":
+            events.append({})
+        elif events and not x.startswith("END:"):
+            name, value = x.split(":", 1)
+            events[-1][name] = value
+    return events
+
+
+def test_calendar_has_the_deadlines_of_the_sheet(monkeypatch):
+    """termene.ics: termenele fișei (șase luni înainte, 30 de zile înapoi), câte o zi întreagă, cu sursa și pagina lor."""
+    monkeypatch.setattr(build, "SITE_URL", "https://exemplu.test/sub")
+    monkeypatch.setattr(build, "official_number", lambda d: f"Directiva (UE) {d.number}")
+    long = "Țesături; fire, ață și îmbrăcăminte " * 5
+    reports = [_term_report("32024L0001", DAY, "Azi"), _term_report("32024L0002", date(2026, 12, 31), long),
+               _term_report("32024L0003", date(2026, 11, 20), "Recent"), _term_report("32024L0004", date(2026, 10, 1), "Vechi"),
+               _term_report("32024L0005", date(2027, 9, 1), "Departe")]
+    text = build.render_calendar(reports, DAY)
+    events = _ics_events(text)
+    assert [e["UID"] for e in events] == [f"termen-32024l000{i}@stadiulazi.ro" for i in (3, 1, 2)]
+    last = events[2]
+    assert (last["DTSTART;VALUE=DATE"], last["DTEND;VALUE=DATE"]) == ("20261231", "20270101")  # ziua întreagă, peste an
+    assert last["SUMMARY"] == "Termen de transpunere: " + long.replace(";", r"\;").replace(",", r"\,")
+    assert last["URL"] == "https://exemplu.test/sub/directiva/32024L0002/" and "eur-lex.europa.eu" in last["DESCRIPTION"]
+    assert last["DTSTAMP"] == "20261206T000000Z" and last["TRANSP"] == "TRANSPARENT"
+    # Un termen mutat păstrează evenimentul: același UID, altă zi.
+    reports[1].directive.main_deadline = date(2027, 1, 15)
+    moved = _ics_events(build.render_calendar(reports, DAY))[2]
+    assert moved["UID"] == last["UID"] and moved["DTSTART;VALUE=DATE"] == "20270115"
+    assert _ics_events(build.render_calendar([], DAY)) == []

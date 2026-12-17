@@ -1482,11 +1482,17 @@ def summary_source(s) -> tuple[str, str]:
     return url, label
 
 
+def deadline_source(celex: str, d, deadline: date) -> tuple[str, str]:
+    """Sursa termenului principal: textul directivei, afară de cazul în care nota EUR-Lex a datei citează textul altui
+    act, care a stabilit data (32024L1760: art. 37 alin. (1), înlocuit prin Directiva (UE) 2026/470)."""
+    note = next((n for n in d.transposition_notes if n.date == deadline), None) if d else None
+    other = [x for x in (note.sources if note else []) if "/TXT/" in str(x.url) and not str(x.url).endswith(celex)]
+    return (str(other[0].url), "Textul care stabilește data, pe EUR-Lex") if other else (eurlex_text(celex), "Textul pe EUR-Lex")
+
+
 def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: date, reached: bool = False) -> list[dict]:
     """Termenele principale din ziua datelor sau de după, cele mai apropiate primele; cu `reached`, cele împlinite (din
-    ziua datelor sau de dinainte), cele mai noi primele (fluxul Atom). Sursa este textul directivei, afară de cazul
-    în care nota EUR-Lex a datei citează textul altui act, care a stabilit data (32024L1760: art. 37 alin. (1),
-    înlocuit prin Directiva (UE) 2026/470); atunci sursa este acel text."""
+    ziua datelor sau de dinainte), cele mai noi primele (fluxul Atom). Sursa: deadline_source."""
     directives = {r.directive.celex: r.directive for r in reports}
     out = []
     keep = (lambda d: d <= edition) if reached else (lambda d: d >= edition)
@@ -1494,11 +1500,7 @@ def home_deadlines(rows: list[dict], reports: list[DirectiveReport], edition: da
                     reverse=reached):
         d = directives.get(r["celex"])
         s = d.summary if d else None
-        source, label = eurlex_text(r["celex"]), "Textul pe EUR-Lex"
-        note = next((n for n in d.transposition_notes if n.date == r["deadline"]), None) if d else None
-        other = [x for x in (note.sources if note else []) if "/TXT/" in str(x.url) and not str(x.url).endswith(r["celex"])]
-        if other:
-            source, label = str(other[0].url), "Textul care stabilește data, pe EUR-Lex"
+        source, label = deadline_source(r["celex"], d, r["deadline"])
         out.append({
             "date": r["deadline"], "celex": r["celex"], "number": r["number"], "official": r["official"], "name": r["name"],
             "topic": r["area_names"][0] if r["area_names"] else "", "relative": r["relative"],
@@ -1758,6 +1760,7 @@ def _env() -> Environment:
     env.globals["tema_js"] = Markup(TEMA_JS)  # noqa: S704 — textul fix din templates/_tema.js, al cărui hash e în CSP
     env.globals["recent_days"] = RECENT_DAYS
     env.globals["site_url"] = SITE_URL
+    env.globals["calendar_webcal"] = re.sub(r"^https?://", "webcal://", f"{SITE_URL}/{CALENDAR_PATH}")
     env.globals["site_name"] = SITE_NAME
     env.globals["feed_title"] = FEED_TITLE
     env.globals["site_descriptor"] = SITE_DESCRIPTOR
@@ -2587,6 +2590,7 @@ def build_site(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"],
                                                                 env.globals.get("package_editions", []), home))))
     write_feed(SITE, reports, areas, home)
+    write_calendar(SITE, reports)
     markdown.write_markdown(SITE, SITE_URL)
     write_markdown_headers(SITE, SITE_URL)
     urls = write_indexing(SITE)
@@ -2800,6 +2804,59 @@ def render_feed(entries: list[dict], edition: date) -> str:
 def write_feed(site: Path, reports: list[DirectiveReport], areas: dict[str, str], home: dict | None = None) -> None:
     edition = max(r.retrieved for r in reports)
     (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas, home), edition), encoding="utf-8")
+
+
+# --- Calendarul termenelor (termene.ics) -----------------------------------------------------------------
+# Un calendar iCalendar (RFC 5545) la care o redacție se poate abona: termenele principale din fereastra fișei
+# „Termenele din lunile următoare” (terms_context): următoarele TERMS_MONTHS luni și ultimele TERMS_RECENT zile, ca un
+# termen să nu dispară din calendar a doua zi. Fiecare eveniment ține o zi întreagă, nu ocupă timpul (TRANSPARENT) și nu
+# are alarmă. UID-ul vine numai din CELEX și nu depinde de SITE_URL: un termen corectat sau amânat mută evenimentul,
+# nu adaugă altul. DTSTAMP este ziua datelor, deci fișierul depinde numai de date.
+CALENDAR_PATH = "termene.ics"
+CALENDAR_TITLE = "termene de transpunere"  # după numele site-ului, ca FEED_TITLE
+
+
+def _ics_line(name: str, value: str) -> str:
+    """Un rând de conținut, împăturit la cel mult 75 de octeți UTF-8 fără să taie un caracter (RFC 5545, 3.1)."""
+    lines, size = [""], 0
+    for ch in f"{name}:{value}":
+        width = len(ch.encode())
+        if size + width > 75:
+            lines.append(" ")
+            size = 1
+        lines[-1] += ch
+        size += width
+    return "\r\n".join(lines) + "\r\n"
+
+
+def _ics_text(text: str) -> str:
+    """O valoare TEXT (RFC 5545, 3.3.11)."""
+    return text.replace("\\", "\\\\").replace(";", r"\;").replace(",", r"\,").replace("\n", r"\n")
+
+
+def render_calendar(reports: list[DirectiveReport], edition: date) -> str:
+    directives = {r.directive.celex: r.directive for r in reports}
+    t = terms_context(reports, edition)
+    out = [("BEGIN", "VCALENDAR"), ("VERSION", "2.0"), ("PRODID", f"-//{_ics_text(SITE_NAME)}//{CALENDAR_TITLE}//RO"),
+           ("CALSCALE", "GREGORIAN"), ("X-WR-CALNAME", _ics_text(f"{SITE_NAME}: {CALENDAR_TITLE}")),
+           ("X-WR-CALDESC", _ics_text(f"Termenele principale de transpunere ale directivelor urmărite de {SITE_NAME}, din următoarele "
+                                      "șase luni și din ultimele 30 de zile. Licența: CC BY 4.0.")),
+           ("REFRESH-INTERVAL;VALUE=DURATION", "P1D"), ("X-PUBLISHED-TTL", "P1D")]
+    for r in [*t["recent"], *t["rows"]]:
+        page = f"{SITE_URL}/directiva/{r['celex']}/"
+        source, label = deadline_source(r["celex"], directives[r["celex"]], r["date"])
+        about = (f"Termenul principal de transpunere pentru {r['official']} este {date_ro(r['date'])}.\n"
+                 f"{label}: {source}\nStadiul fiecărui stat: {page}\nDate preluate la {date_ro(edition)}.")
+        out += [("BEGIN", "VEVENT"), ("UID", f"termen-{r['celex'].lower()}@stadiulazi.ro"),
+                ("DTSTAMP", f"{edition:%Y%m%d}T000000Z"), ("DTSTART;VALUE=DATE", f"{r['date']:%Y%m%d}"),
+                ("DTEND;VALUE=DATE", f"{r['date'] + timedelta(days=1):%Y%m%d}"),
+                ("SUMMARY", _ics_text(f"Termen de transpunere: {r['name']}")), ("DESCRIPTION", _ics_text(about)),
+                ("URL", page), ("TRANSP", "TRANSPARENT"), ("END", "VEVENT")]
+    return "".join(_ics_line(*x) for x in [*out, ("END", "VCALENDAR")])
+
+
+def write_calendar(site: Path, reports: list[DirectiveReport]) -> None:
+    (site / CALENDAR_PATH).write_bytes(render_calendar(reports, max(r.retrieved for r in reports)).encode())
 
 
 # --- Funcția Pages (Markdown pentru agenții AI) ----------------------------------------------------------

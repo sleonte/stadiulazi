@@ -148,6 +148,9 @@
   </dl>
   {% endif %}
   <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea planșa arată actele, nu stadiul.</p>
+  <h3 class="infog-h">Termenele în calendarul tău</h3>
+  <p class="infog-note"><a href="{{ calendar_webcal }}">Abonează-te la calendar</a> · <a href="{{ root }}termene.ics" download>Descarcă fișierul (.ics)</a></p>
+  <p class="infog-note">Calendarul la care te abonezi urmează termenele de aici: cele noi apar, iar cele corectate se mută. În Google Calendar, adaugă-l „De la adresa URL”, cu <code>{{ site_url }}/termene.ics</code>. Fișierul descărcat rămâne cum era în ziua descărcării.</p>
 
   {% elif s.kind == "direct" %}{% set t = s.t %}
   <dl class="infog-facts infog-trio">
