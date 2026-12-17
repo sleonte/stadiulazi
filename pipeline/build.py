@@ -191,6 +191,11 @@ def validate_links(report: DirectiveReport, glossary: Glossary) -> None:
 EXTERNAL_LINK = re.compile(r'<a (?=[^>]*href="https?://)(?![^>]*target=)')
 
 
+def css_string(text: str) -> Markup:
+    """Un șir CSS între ghilimele, sigur și într-un <style> din pagină: orice caracter special devine „\\hex ”."""
+    return Markup('"' + re.sub(r"[^\w .,:;()·–-]", lambda m: f"\\{ord(m.group()):x} ", str(text)) + '"')  # noqa: S704 (numai caractere sigure și coduri hex)
+
+
 def external_links_in_new_tab(page: str) -> str:
     """Legăturile care ies din site se deschid într-o filă nouă; cele din interiorul site-ului rămân în aceeași filă."""
     return EXTERNAL_LINK.sub('<a target="_blank" rel="noopener" ', page)
@@ -1736,6 +1741,7 @@ def _env() -> Environment:
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
     env.filters["date_short"] = date_short
+    env.filters["css_string"] = css_string
     env.filters["distinct_acts"] = distinct_acts
     env.filters["zile"] = zile
     env.filters["durata"] = durata
@@ -3244,10 +3250,11 @@ def terms_context(reports: list[DirectiveReport], today: date) -> dict:
         if not d.main_deadline or not since <= d.main_deadline <= until:
             continue
         note = next((n for n in d.transposition_notes if n.date == d.main_deadline), None)
+        source, source_label = deadline_source(d.celex, d, d.main_deadline)
         row = {"date": d.main_deadline, "celex": d.celex, "name": d.short_name_ro, "official": official_number(d),
                "n_ro": len(distinct_acts(ro.measures)), "n_states": sum(1 for s in report.statuses if s.measures),
                "states": len(report.statuses), "stage": ro.stage, "stage_label": ro.stage_label_ro,
-               "deadline_ref": note_ref(note), "measures_url": nim_url(d.celex)}
+               "deadline_ref": note_ref(note), "source": source, "source_label": source_label, "measures_url": nim_url(d.celex)}
         (rows if d.main_deadline >= today else recent).append(row)
     rows.sort(key=lambda r: (r["date"], r["celex"]))
     recent.sort(key=lambda r: (r["date"], r["celex"]))
