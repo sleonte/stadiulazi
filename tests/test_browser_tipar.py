@@ -76,6 +76,8 @@ def test_print_sheet_keeps_only_the_content(page):
     for width in (673, 438):  # A4 și A5, fără margini: rândul rămâne în pagină
         page.set_viewport_size({"width": width, "height": 900})
         assert page.evaluate("document.querySelector('.infog-decisions dd').getBoundingClientRect().right") <= width
+    # Titlul unei liste lungi se repetă pe paginile pe care continuă lista.
+    assert style(".infog-repeat > .infog-h", "display") == "table-header-group"
     for theme in ("dark", "light"):  # și tema aleasă din antet
         page.evaluate("t => document.documentElement.dataset.theme = t", theme)
         assert style(".infog-claim", "color") == "rgb(0, 0, 0)"

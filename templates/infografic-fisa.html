@@ -86,7 +86,7 @@
     <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
   </dl>
   {% endif %}
-  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte. Pe planșă, culoarea fiecărui pătrat este stadiul României la data ediției.</p>
+  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.<span class="infog-screen"> Pe planșă, culoarea fiecărui pătrat este stadiul României la data ediției.</span></p>
 
   {% elif s.kind == "proceduri" %}
   <dl class="infog-facts infog-trio">
@@ -136,22 +136,24 @@
     <div><dt>Termene trecute în ultimele 30 de zile</dt><dd>{{ t.recent | length }}</dd></div>
   </dl>
   {% if t.rows %}
+  <div class="infog-repeat">
   <h3 class="infog-h">Termenele următoare</h3>
   <dl class="infog-facts infog-decisions">
-    {% for r in t.rows %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{{ r.deadline_ref or "Articolul nu este indicat în sursă" }}</small></dt>
+    {% for r in t.rows %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or "Textul care stabilește data" }}</a></small></dt>
       <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     {% endfor %}
   </dl>
+  </div>
   {% else %}<p class="infog-note">Nicio directivă urmărită cu termen principal în următoarele șase luni.</p>{% endif %}
   {% if t.recent %}
   <h3 class="infog-h">Termenele trecute în ultimele 30 de zile</h3>
   <dl class="infog-facts infog-decisions">
-    {% for r in t.recent %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{{ r.deadline_ref or "Articolul nu este indicat în sursă" }}</small></dt>
+    {% for r in t.recent %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or "Textul care stabilește data" }}</a></small></dt>
       <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · <span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span> · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     {% endfor %}
   </dl>
   {% endif %}
-  <p class="infog-note"><span class="infog-screen">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare.</span> Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea aici apar actele, nu stadiul.</p>
+  <p class="infog-note"><span class="infog-screen">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare.</span> Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea aici sunt numărate actele notificate, nu stadiul.</p>
   <h3 class="infog-h infog-screen">Termenele în calendarul tău</h3>
   <p class="infog-note infog-screen"><a href="{{ calendar_webcal }}">Abonează-te la calendar</a> · <a href="{{ root }}termene.ics" download>Descarcă fișierul (.ics)</a></p>
   <p class="infog-note infog-screen">Calendarul la care te abonezi urmează termenele de aici, și pe cele din ultimele 30 de zile: cele noi apar, iar cele corectate se mută. În Google Calendar, adaugă-l „De la adresa URL”, cu <code>{{ site_url }}/termene.ics</code>. Fișierul descărcat rămâne cum era în ziua descărcării.</p>
@@ -225,12 +227,14 @@
     {% if ed.n_other %}<div><dt>Altă decizie<small>retragerea sau amânarea unei sesizări, adaptarea unei sancțiuni; nu are casetă pe imagine</small></dt><dd>{{ ed.n_other }}</dd></div>{% endif %}
   </dl>
   {% if ed.n_extra %}<p class="infog-note">{% if ed.n_extra == ed.n %}{{ "Decizia este suplimentară" if ed.n == 1 else "Toate deciziile sunt suplimentare" }}{% elif ed.n_extra == 1 %}Una dintre decizii este suplimentară{% else %}{{ ed.n_extra | cate("decizie este", "decizii sunt") }} suplimentare{% endif %}: Comisia revine cu o nouă scrisoare sau cu un nou aviz în aceeași cauză.</p>{% endif %}
+  <div class="infog-repeat">
   <h3 class="infog-h">Deciziile</h3>
   <dl class="infog-facts infog-decisions">
     {% for r in ed.rows %}<div id="{{ r.anchor }}"><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
       <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a{% if r.memo in s.sources | map(attribute="url") | map("string") | list %} class="infog-in-src"{% endif %} href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
     {% endfor %}
   </dl>
+  </div>
   {% set tb = s.table %}
   <details class="infog-table">
     <summary>Tabel de lipit în articol</summary>
@@ -290,11 +294,13 @@
   {% endif %}
 
   <p class="infog-scope"><b>Sfera.</b> {{ s.scope }}</p>
+  <div class="infog-repeat">
   <h3 class="infog-h" id="h-surse">{{ "Surse" if s.sources | length > 1 else "Sursa" }}</h3>
   <ul class="infog-src" aria-labelledby="h-surse">
     {% for x in s.sources %}<li><a href="{{ x.url }}">{{ x.label }}</a> <span data-volatil>preluat la {{ x.retrieved | date_short }}</span></li>
     {% endfor %}
   </ul>
+  </div>
   <p class="infog-note infog-verdict">Stadiul procedurilor, nu un verdict juridic.</p>
 </section>
 
