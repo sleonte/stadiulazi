@@ -231,7 +231,7 @@
   <h3 class="infog-h">Deciziile</h3>
   <dl class="infog-facts infog-decisions">
     {% for r in ed.rows %}<div id="{{ r.anchor }}"><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
-      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a{% if r.memo in s.sources | map(attribute="url") | map("string") | list %} class="infog-in-src"{% endif %} href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
+      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
     {% endfor %}
   </dl>
   </div>

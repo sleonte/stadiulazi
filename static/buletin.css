@@ -1854,8 +1854,8 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
 
 .infog-print .btn { min-height: 44px; }
 /* Foaia de tipar a fișelor de infografic: numai afirmația, valorile, deciziile, sfera și sursele, negru pe alb oricare
-   ar fi tema. Meniul, butoanele, tabelul de lipit și imaginea nu se tipăresc; adresele se tipăresc: a paginii, ale
-   surselor și cea din dreptul fiecărei decizii sau date (afară de un comunicat scris deja la „Surse”: .infog-in-src).
+   ar fi tema. Meniul, butoanele, tabelul de lipit și imaginea nu se tipăresc; adresele se tipăresc numai
+   la „Surse” și, jos, a paginii: din dreptul fiecărei decizii ajung numărul cauzei sau al actului (decizia proprietarului, 2026-12-17).
    Titlul fișei, în capul paginilor de continuare, vine din șablon (@page din infografic-fisa.html). */
 @page fisa {
   margin: 14mm 16mm;
@@ -1875,7 +1875,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
     & :is(.skip, .primary-nav, .theme-picker, .update-status, .footer-nav, .footer-update, .footer-ai-link, .infog-back, .infog-aside,
       .infog-print, .infog-table, .infog-screen, .dec-link, .as-of a) { display: none !important; }
     & a[target="_blank"]::after { content: none; }
-    & .infog-data a[target="_blank"]:not(.infog-in-src)::after { content: " (" attr(href) ")"; font-size: 7.5pt; font-weight: 400; overflow-wrap: anywhere; }
+    & .infog-src a[target="_blank"]::after { content: " (" attr(href) ")"; font-size: 7.5pt; font-weight: 400; overflow-wrap: anywhere; }
     /* Formele care poartă informație rămân și când browserul nu tipărește fundalurile. */
     & :is(.infog-ticks i, .infog-track, .infog-track > span) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     & .stage::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -1906,7 +1906,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
     & .site-footer .footer-row { padding-block: .3rem 0; }
     & .site-footer .footer-ai--rind { padding-block: .2rem 0; }
   }
-  @media (max-width: 600px) {  /* A5: adresele au nevoie de toată lățimea rândului */
+  @media (max-width: 600px) {  /* A5: fiecare decizie pe toată lățimea rândului */
     body:has(.infog-layout) .infog-decisions > div { flex-flow: column nowrap; align-items: stretch; }
     body:has(.infog-layout) .infog-decisions > div > :is(dt, dd) { flex: none; width: 100%; }
   }

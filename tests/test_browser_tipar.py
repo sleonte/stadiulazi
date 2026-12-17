@@ -70,8 +70,7 @@ def test_print_sheet_keeps_only_the_content(page):
     assert "/infografice/pachet/" in style(".infog-layout", "content", "::after")
     assert "https://" in style(".infog-src a", "content", "::after")
     assert style(".infog-claim", "color") == "rgb(0, 0, 0)" and style("body", "backgroundColor") == "rgb(255, 255, 255)"
-    assert "refId=INFR(2026)2175" in page.locator(".infog-decisions dd > a").first.get_attribute("href")
-    assert "refId" in style(".infog-decisions dd > a", "content", "::after")  # fiecare decizie, cu fișa ei din registru
+    assert style(".infog-decisions dd > a", "content", "::after") == "none"  # la decizii ajunge numărul cauzei
     assert style(".stage[data-stage=reasoned_opinion]", "backgroundColor") == "rgb(255, 255, 255)"
     for width in (673, 438):  # A4 și A5, fără margini: rândul rămâne în pagină
         page.set_viewport_size({"width": width, "height": 900})
