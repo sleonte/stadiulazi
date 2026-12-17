@@ -12,7 +12,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .models import Acronym, CaseTitle, Glossary, LabelledDate, Source, Summary
+from .models import Acronym, CaseCard, CaseTitle, Glossary, LabelledDate, Source, Summary
 
 
 def _sources(items: list[dict], checked: date) -> list[dict]:
@@ -114,6 +114,26 @@ def load_case_titles(path: Path) -> dict[str, CaseTitle]:
             raise ValueError(f"{number}: prima sursă a unui titlu după comunicat este comunicatul Comisiei în română")
         out[number] = CaseTitle(text=t["title"], basis=t["basis"], original=t["original"], quote=t.get("quote") or "",
                                 checked=t["checked"], reviewers=reviewers, sources=_sources(t.get("sources"), t["checked"]))
+    return out
+
+
+def load_case_cards(path: Path) -> dict[str, CaseCard]:
+    """content/carduri_proceduri.yaml: procedurile cu card de distribuit, după numărul procedurii (D-024)."""
+    out: dict[str, CaseCard] = {}
+    for c in yaml.safe_load(path.read_text()) or []:
+        number = c["case"]
+        if number in out:
+            raise ValueError(f"{number}: apare de două ori în {path.name}")
+        reviewers = [r.strip() for r in c.get("reviewers") or []]
+        if len({r.casefold() for r in reviewers if r}) < 2:
+            raise ValueError(f"{number}: un card din {path.name} intră numai cu acordul a cel puțin doi recenzenți diferiți")
+        if not PRESS_RO.fullmatch((c.get("sources") or [{}])[0].get("url", "")):
+            raise ValueError(f"{number}: prima sursă a unui card este comunicatul Comisiei în română")
+        court = c.get("court")
+        if court:
+            court = {**court, "source": _sources([court["source"]], c["checked"])[0]}
+        out[number] = CaseCard(title=c["title"].strip(), summary=c["summary"].strip(), quote=c["quote"].strip(), checked=c["checked"],
+                               reviewers=reviewers, sources=_sources(c["sources"], c["checked"]), registry_lang=c.get("registry_lang"), court=court)
     return out
 
 

@@ -90,6 +90,8 @@
   <p class="reg-actions"><button type="button" class="reg-button" data-art260-off hidden>Scoate filtrul art. 260 alin. (3)</button><button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
 </div>
 
+<p class="case-note" data-case-note role="status" tabindex="-1" hidden></p>
+
 <div class="cases-list">
   {% for year, items in groups %}
   <section class="case-year" data-year="{{ year }}" aria-labelledby="an-{{ year }}">
@@ -97,7 +99,7 @@
     <ul class="case-items" role="list">
       {% for r in items %}
       <li data-q="{{ r.search }}" data-stage="{{ r.stage.value }}" data-kind="{{ r.kind.value }}" data-year="{{ r.year }}" data-dg="{{ r.dg }}"{% if r.mark_260_3 %} data-art260="da"{% endif %}{% if r.active %} class="is-open"{% endif %}>
-        <details class="case">
+        <details class="case" id="{{ r.anchor }}">
           <summary class="case-summary">
             <span class="case-dates">
               <span><small>Ultima decizie</small> <time datetime="{{ r.last.isoformat() }}">{{ r.last | date_short }}</time></span>
@@ -112,14 +114,44 @@
           <div class="case-body">
             <p class="case-links">
               {% for p in r.pages %}<a class="case-action" href="{{ root }}{{ p.path }}"><span>Deschide {% if "regulament" in p.path %}regulamentul{% else %}directiva{% endif %} {% if p.official %}<span>{{ p.official }}</span>{% else %}<span{% if p.english %} lang="en"{% endif %}>{{ p.number }}</span>{% endif %}</span></a>{% endfor %}
-              <a href="{{ r.source.url }}">Fișa cauzei {{ r.number }} în registrul Comisiei</a>
+              <a class="ext-nw" href="{{ r.source.url }}">Fișa cauzei {{ r.number }} în registrul <span class="nw">Comisiei</span></a>
+              <a class="case-perma" target="_self" href="{{ site_url }}/proceduri/#{{ r.anchor }}">Legătură permanentă</a>{% if r.card %}
+              <a class="case-jump" href="#card-{{ r.anchor }}">Mergi la cardul de distribuit</a>{% endif %}
             </p>
-            <p class="reg-title">{% if r.pages or r.title_ro %}În registru: {% endif %}<span lang="">{{ r.title }}</span>{% if r.title_ro %} <span class="muted">(titlul în română: {{ title_basis(r.title_ro) }})</span>{% elif not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>
+            {% macro registry_title() %}<p class="reg-title">{% if r.pages or r.title_ro %}În registru: {% endif %}<span lang="{{ r.card.card.registry_lang or '' if r.card else '' }}">{{ r.title }}</span>{% if r.title_ro %} <span class="muted">(titlul în română: {{ title_basis(r.title_ro) }})</span>{% elif r.card or not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>{% endmacro %}
+            {% if r.card %}{% set k = r.card %}
+            <div class="case-columns"><div class="case-main">
+            <h3>{{ k.card.title }}</h3>
+            <p>{{ k.card.summary }} <a href="{{ k.card.sources[0].url }}">Sursa subiectului</a></p>
+            <h3>Deciziile Comisiei</h3>
+            {% if k.art_258 %}<p class="muted">În temeiul <a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:12016E258">art. 258 TFUE</a>, unde nu scrie altfel.</p>{% endif %}
+            <ol class="decision-steps" role="list">
+              {% for s in k.steps %}
+              <li><time datetime="{{ s.date.isoformat() }}">{{ s.date | date_short }}</time> <span><b>{{ s.label }}</b>{% if s.memo_url %} <a href="{{ s.memo_url }}" aria-label="Comunicatul Comisiei din {{ s.date | date_short }}">Comunicatul Comisiei</a>{% endif %}</span></li>
+              {% endfor %}
+            </ol>
+            {% if k.courts or k.unnumbered %}<h3>La Curtea de Justiție</h3>{% endif %}
+            {% for c in k.courts %}
+            <p>Cauza {% if c.url %}<a href="{{ c.url }}">{{ c.case }}</a>{% else %}{{ c.case }}{% endif %}{% if k.courts | length > 1 or k.unnumbered %} (sesizarea decisă la {{ c.referred | date_ro }}){% endif %}{% if c.filing %} · acțiune introdusă la <time datetime="{{ c.filing.filed.isoformat() }}">{{ c.filing.filed | date_ro }}</time> (<a href="{{ c.filing.source.url }}">{{ c.filing.source.label }}</a>){% endif %}{% if c.gone and not c.ruling %} · {% if c.withdrawn %}Comisia și-a retras acțiunea{% else %}în registru{% endif %} la {{ c.gone.date | date_ro }} („{{ c.gone.label_ro }}”){% endif %}{% if c.ruling %} · {{ "hotărârea" if c.ruling.kind == "judgment" else "ordonanța" }} din <a href="{{ c.ruling.sources[0].url }}">{{ c.ruling.date | date_ro }}</a>{% if c.ruling.outcome_ro %}: {{ c.ruling.outcome_ro }}{% endif %}{% elif c.checked %} · nicio hotărâre sau ordonanță publicată în EUR-Lex<span data-volatil> la {{ c.checked | date_ro }}</span>{% endif %}. <a href="{{ c.docs }}">Documentele cauzei în EUR-Lex</a></p>
+            {% endfor %}
+            {% for day in k.unnumbered %}<p>Pentru sesizarea decisă la {{ day | date_ro }}, registrul nu dă numărul cauzei la Curte<span data-volatil> la {{ retrieved | date_ro }}</span>.</p>{% endfor %}
+            <p class="muted">Deciziile de mai sus sunt ale Comisiei și arată poziția ei{% if not (k.courts | selectattr("ruling") | list) %}; dacă statul și-a încălcat obligațiile stabilește Curtea{% endif %}.</p>
+            </div>
+            <section class="case-share" aria-labelledby="card-{{ r.anchor }}">
+              <h3 id="card-{{ r.anchor }}" tabindex="-1">Card de distribuit</h3>
+              <img src="{{ r.anchor }}/infografic.png" width="1200" height="630" loading="lazy" alt="Card: {{ k.card.title }}, {{ r.number }}, cu deciziile Comisiei{% if k.shown %} și cauza {{ k.shown.case }}{% endif %}; aceleași date sunt în textul din acest rând.">
+              <p class="muted">PNG, 1200 × 630 px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>. Cardul se reface odată cu datele; ziua lor e scrisă pe el.</p>
+              <a class="btn" href="{{ r.anchor }}/infografic.png" download="{{ r.anchor }}-{{ retrieved.isoformat() }}.png">Descarcă cardul (PNG)</a>
+            </section></div>
+            {{ registry_title() }}
+            {% else %}
+            {{ registry_title() }}
             <ol class="case-decisions" aria-label="Deciziile Comisiei{% if r.dg %} ({{ r.dg }}){% endif %}">
               {% for d in r.decisions %}
               <li><time datetime="{{ d.date.isoformat() }}">{{ d.date | date_short }}</time> {{ d.label_ro }}{% if d.court_case %}, cauza <a href="{{ d.court_url or 'https://curia.europa.eu/' }}">{{ d.court_case }}</a>{% endif %}{% if d.memo_url %} · <a href="{{ d.memo_url }}">comunicat</a>{% endif %}</li>
               {% endfor %}
             </ol>
+            {% endif %}
             {% if r.dg %}<p class="muted">Departamentul Comisiei: {{ r.dg }}.</p>{% endif %}
           </div>
         </details>
@@ -154,6 +186,7 @@
         <li>Stadiul este al procedurii însăși: ultima ei decizie, sau „Clasarea cauzei” când registrul o arată închisă (câteva s-au închis prin retragerea acțiunii de la Curte, fără o decizie de clasare: deciziile lor sunt sub rând). O procedură închisă nu spune dacă România a remediat problema; spune doar că procedura s-a încheiat.</li>
         <li>{{ n_on_pages }} dintre proceduri privesc o directivă sau un regulament care are pagină pe site: legătura duce acolo, cu situația celor 27 de state. O procedură are legătura când registrul numește ca temei juridic al ei un act cu pagină pe site; o legăm după numărul procedurii, niciodată după titlu. Pentru celelalte, registrul nu le încadrează la un act cu pagină pe site; arătăm titlul din registru, în limba în care l-a scris Comisia (de obicei engleza), sau, la câteva, un titlu în română, cu cel din registru în detalii.</li>
         <li>Deschide o procedură pentru sursa ei: legătura „Fișa cauzei … în registrul Comisiei”. Tot acolo sunt deciziile, cu comunicatele de presă și cauzele de la Curtea de Justiție.</li>
+        <li>Pentru a cita o procedură, deschide rândul ei și copiază adresa din „Legătură permanentă”: duce la rândul deschis și rămâne aceeași când procedura avansează sau se închide.</li>
         <li>„nou” marchează o decizie a Comisiei în ultimele {{ recent_days }} de zile.</li>
         <li>„Art. 260 alin. (3) TFUE” sub stadiu marchează o procedură de necomunicare deschisă, la punere în întârziere sau la aviz motivat, încă fără o decizie de sesizare a Curții, a cărei decizie pentru stadiul curent poartă în registru eticheta „Art. 258-260(3) TFEU”. În CSV, coloana <span class="code">marcaj_art_260_3_inainte_de_sesizare</span> spune dacă procedura este marcată, iar <span class="code">eticheta_deciziei_de_stadiu_en</span> dă eticheta deciziei care dă stadiul curent (goală când registrul nu o dă sau când o procedură închisă nu are o decizie de clasare).</li>
       </ul>

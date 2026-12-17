@@ -1,0 +1,25 @@
+# Procedurile cu card de distribuit (D-024): alese de mână, câte una, când au cel puțin două decizii cu sursă și un
+# subiect care se poate spune limpede. Deciziile, numărul cauzei și hotărârea vin din date, la fiecare rulare; aici stau
+# numai subiectul și ziua introducerii acțiunii la Curte, pe care registrul Comisiei nu o dă.
+#
+# `registry_lang`: limba titlului din registru (en sau fr), pentru cititoarele de ecran.
+# `title` (cel mult 60 de caractere) și `summary` urmează comunicatul Comisiei în română (`quote` este fragmentul lui
+# exact, iar el e prima sursă). `court` este opțional: cauza, ziua și anunțul din Jurnalul Oficial al UE; se arată numai cât timp
+# registrul dă același număr de cauză la ultima sesizare. O intrare intră numai cu acordul a cel puțin doi recenzenți.
+
+- case: "INFR(2024)4004"
+  title: "Plățile CNAS către farmacii"
+  summary: "Procedura privește termenele în care Casa Națională de Asigurări de Sănătate (CNAS) plătește farmaciile."
+  quote: "nu a asigurat plata operatorilor de farmacii de către Casa Națională de Asigurări de Sănătate (CNAS) în termenele stabilite de Directiva privind întârzierea în efectuarea plăților"
+  registry_lang: en
+  checked: 2026-12-17
+  reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
+  sources:
+    - label: "Comisia Europeană, comunicatul pachetului de proceduri din iulie 2026"
+      url: "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_1376"
+  court:
+    case: "C-1018/26"
+    filed: 2026-09-16
+    source:
+      label: "Jurnalul Oficial al UE, C/2026/5488"
+      url: "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:62026CN1018"

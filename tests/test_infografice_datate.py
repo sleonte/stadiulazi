@@ -1,6 +1,7 @@
 """D-016: pachetul lunar al Comisiei și anul într-o imagine (build.ro_decisions, group_packages, package_keys,
 package_context, year_context) și cazul cel mai rău al planșei pachetului, randat în Chromium (sărit fără el)."""
 
+import re
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -8,7 +9,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from pipeline import build
+from pipeline import build, content
 from pipeline.models import CaseKind, Stage
 
 ROOT = Path(__file__).parent.parent
@@ -1039,3 +1040,177 @@ def test_calendar_has_the_deadlines_of_the_sheet(monkeypatch):
     assert moved["UID"] == last["UID"] and moved["DTSTART;VALUE=DATE"] == "20270115"
     empty = build.render_calendar([], DAY)  # un calendar fără termene are totuși o componentă (RFC 5545, 3.6)
     assert _ics_events(empty) == [] and "BEGIN:VTIMEZONE\r\n" in empty and "VTIMEZONE" not in text
+
+
+# --- D-024: cardul unei proceduri ---------------------------------------------------------------------------------
+
+def _state_record(decisions, number="INFR(2024)4004", pages=()):
+    from pipeline.models import CASE_KIND_RO, Case, CaseKind, Source, StateCase, StateRecord
+    src = Source(label="Registrul Comisiei", url="https://ec.europa.eu/", retrieved=date(2026, 12, 17))
+    case = Case(number=number, country="RO", title="Late payments", active=True, kind=CaseKind.bad_application,
+                kind_ro=CASE_KIND_RO[CaseKind.bad_application], decisions=decisions)
+    return StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER},
+                       cases=[StateCase(case=case, opened=decisions[0].date, sources=[src], pages=list(pages))])
+
+
+def _case_card(decisions, ours=None, pages=()):
+    """Contextul paginii și al cardului; `ours`: deciziile aceleiași proceduri de pe pagina actului, la 16 decembrie."""
+    record = _state_record(decisions, pages=pages)
+    cards = content.load_case_cards(Path(build.__file__).parent.parent / "content" / "carduri_proceduri.yaml")
+    reports = [NS(retrieved=date(2026, 12, 16), statuses=[NS(country="RO", cases=[_state_record(ours).cases[0].case])])] if ours else []
+    ctx = build.state_context(record, cards, reports)
+    return ctx, ctx["rows"][0]["card"]
+
+
+def _card_ds(*items):
+    """(eticheta, cauza) -> decizii, câte una pe lună; tipul englezesc numai la retragere și la amânare."""
+    from pipeline.models import Decision
+    out = []
+    for i, x in enumerate(items):
+        label, case, type_en = (*(x if isinstance(x, tuple) else (x,)), None, None)[:3]
+        out.append(Decision(date=date(2024, 1 + i, 1), stage=Stage.referred if case else Stage.formal_notice, label_ro=label, court_case=case,
+                            type_en=type_en or "", withdraws_referral=bool(type_en)))
+    return out
+
+
+C_FN, C_RO, C_RO2 = "Punere în întârziere, art. 258 TFUE + Comunicat de presă", "Aviz motivat, art. 258 TFUE", "Aviz motivat suplimentar, art. 258 TFUE"
+C_REF = ("Sesizarea Curții, art. 258 TFUE", "C-1018/26")
+
+
+def _boards(ctx, k):
+    env = build._env()
+    strip = lambda h: " ".join(re.sub(r"<[^>]+>", "", h).split())  # noqa: E731
+    return (strip(env.get_template("infografic-card-procedura.html").render(root="../../", **k).split("</head>")[1]),
+            strip(env.get_template("proceduri.html").render(root="../", **ctx)))
+
+
+def test_case_card_steps_and_court():
+    """Cel mult patru repere; cuvintele Comisiei, sesizarea ca decizie a ei; ziua acțiunii numai la aceeași cauză; despre
+    hotărâre numai când exact acea cauză a fost căutată, cu ziua căutării."""
+    ctx, k = _case_card(_card_ds(C_FN, C_RO, C_RO2, C_REF))
+    assert [s["label"] for s in k["marks"]] == ["Punere în întârziere", "Aviz motivat", "Aviz motivat suplimentar", "Comisia a decis sesizarea Curții"]
+    board, page = _boards(ctx, k)
+    assert "Deciziile Comisiei" in board and "stadiulazi.ro/proceduri/#infr-2024-4004" in board
+    assert "Acțiune introdusă la 16 septembrie 2026" in board and "icio hotărâre" not in board and "nicio hotărâre sau ordonanță" not in page.split("Despre listă")[0]
+    assert "cnas" in ctx["rows"][0]["search"] and "farmacii" in ctx["rows"][0]["search"]
+
+    ctx, k = _case_card(_card_ds(C_FN, C_RO, C_RO2, "Aviz motivat, art. 260 TFUE", C_REF), ours=_card_ds(C_FN, C_REF))
+    assert len(k["marks"]) == 4 and len(k["steps"]) == 5 and k["marks"][0]["label"] == "Punere în întârziere"
+    assert k["marks"][2]["label"] == "Aviz motivat, art. 260 TFUE"
+    board, page = _boards(ctx, k)
+    assert "Repere din deciziile Comisiei" in board and "Nicio hotărâre sau ordonanță publicată în EUR-Lex la 16 decembrie 2026" in board
+    assert "nicio hotărâre sau ordonanță publicată în EUR-Lex la 16 decembrie 2026" in page
+
+    # pagina actului are altă cauză decât registrul: nimic despre hotărâre, iar ziua acțiunii nu trece la altă cauză
+    ctx, k = _case_card(_card_ds(C_FN, ("Sesizarea Curții, art. 258 TFUE", "C-1/27")), ours=_card_ds(C_FN, C_REF))
+    assert k["courts"][0]["case"] == "C-1/27" and k["courts"][0]["checked"] is None and k["courts"][0]["filing"] is None
+
+    ctx, k = _case_card(_card_ds(C_FN, "Sesizarea Curții, art. 258 TFUE"))
+    assert "Pentru sesizarea decisă la 1 februarie 2024, registrul nu dă numărul cauzei la Curte la 17 decembrie 2026" in _boards(ctx, k)[1]
+    # o sesizare nouă fără număr, după una numerotată: cardul nu arată cauza veche ca și cum ar fi a ei
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, "Sesizarea Curții, art. 260 TFUE"), ours=_card_ds(C_FN, C_REF))
+    board, page = _boards(ctx, k)
+    assert "C-1018/26" not in board and "Cauza C-1018/26 (sesizarea decisă la 1 februarie 2024)" in page
+    assert "Pentru sesizarea decisă la 1 martie 2024, registrul nu dă numărul" in page
+
+
+@pytest.mark.parametrize("kind,word", [("judgment", "Hotărârea"), ("order", "Ordonanța")])
+def test_case_card_ruling_and_second_referral(kind, word):
+    """O hotărâre se arată cu dispozitivul pe scurt; după o a doua sesizare rămâne lângă cauza nouă."""
+    from pipeline.models import CourtRuling, Source
+    ours = _card_ds(C_FN, C_REF, "Punere în întârziere, art. 260 TFUE", ("Sesizarea Curții, art. 260 TFUE", "C-7/29"))
+    ours[1].court_ruling = CourtRuling(celex="62026CJ1018", kind=kind, date=date(2028, 3, 2), outcome_ro="acțiune admisă",
+                                       sources=[Source(label="EUR-Lex", url="https://eur-lex.europa.eu/x", retrieved=date(2028, 3, 3))])
+    ctx, k = _case_card(_card_ds(C_FN, C_REF), ours=ours)
+    board, page = _boards(ctx, k)
+    assert f"{word} Curții din 2 martie 2028: acțiune admisă" in board and f"{word.lower()} din 2 martie 2028: acțiune admisă" in page
+    assert "stabilește Curtea" not in page
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, "Punere în întârziere, art. 260 TFUE", ("Sesizarea Curții, art. 260 TFUE", "C-7/29")), ours=ours)
+    board, page = _boards(ctx, k)
+    assert f"{word} anterioară, în C-1018/26: 2 martie 2028" in board and "C-7/29" in board
+    assert "Comisia a decis sesizarea Curții, art. 260 TFUE" in board and "Cauza C-1018/26" in page and "Cauza C-7/29" in page
+
+
+def test_case_card_withdrawal_is_not_a_deferral():
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, ("Desistare", None, "Withdrawal from the Court")))
+    assert all("retras acțiunea" in x for x in _boards(ctx, k))
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, ("Amânare", None, "Referral to Court Art. 258 TFEU Deferral")))
+    assert all("retras acțiunea" not in x and "„Amânare”" in x for x in _boards(ctx, k))
+
+
+def test_withdrawal_after_an_unnumbered_referral_is_not_the_older_case():
+    gone = ("Desistare", None, "Withdrawal from the Court")
+    for second in ("Sesizarea Curții, art. 260 TFUE", ("Saisine", None, None)):
+        ds = _card_ds(C_FN, C_REF, second, gone)
+        if second[0] == "Saisine":  # formulare netradusă: tipul englezesc o identifică
+            ds[2].type_en = "Referral to Court Art. 260 TFEU"
+        ctx, k = _case_card(ds, ours=_card_ds(C_FN, C_REF))
+        board, page = _boards(ctx, k)
+        assert k["courts"][0]["gone"] is None and k["shown"] is None and "retras acțiunea" not in board + page
+
+
+def test_deferral_without_an_earlier_referral_is_not_a_referral():
+    """Amânarea unei sesizări care nu a avut loc (INFR(2021)0089): withdraws_referral e fals, tipul englezesc o spune."""
+    for label in ("Referral to Court Art. 258-260(3) TFEU Deferral", "Sesizarea Curții, art. 258-260 alineatul (3) TFUE, amânare"):
+        ds = _card_ds(C_FN, C_RO, label)
+        ds[2].type_en = "Referral to Court Art. 258-260(3) TFEU Deferral"
+        ctx, k = _case_card(ds)
+        board, page = _boards(ctx, k)
+        assert k["unnumbered"] == [] and k["shown"] is None and "a decis sesizarea" not in board and "nu dă numărul" not in page
+
+
+def test_case_card_needs_two_decisions(capsys):
+    ctx, k = _case_card(_card_ds(C_FN))
+    assert k is None and "o singură decizie" in capsys.readouterr().out
+    page = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert 'id="infr-2024-4004"' in page and f'href="{build.SITE_URL}/proceduri/#infr-2024-4004"' in page and "Card de distribuit" not in page
+
+
+def test_case_card_page_markup_and_act():
+    from pipeline.models import PageLink
+    ctx, k = _case_card(_card_ds(C_FN, C_REF), pages=[PageLink(path="regulament/32023R1114/", number="2023/1114", name="MiCA")])
+    assert k["act"]["name"] == "Regulamentul 2023/1114"
+    page = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert 'src="infr-2024-4004/infografic.png"' in page and 'id="card-infr-2024-4004"' in page and '<span lang="en">Late payments' in page
+
+
+def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path, monkeypatch):
+    """Titlul cel mai lung îngăduit, cu formulări lungi ale registrului: cardul se micșorează și încape."""
+    from playwright.sync_api import Error, sync_playwright
+    from pipeline import images
+    long = "Aviz motivat suplimentar cu privire la neexecutarea integrală a hotărârii Curții de Justiție, art. 258-260 alineatul (3) TFUE"
+    _, k = _case_card(_card_ds(long, long, long, (f"Sesizarea Curții, {long}", "C-1018/26")), ours=_card_ds(C_FN, C_REF))
+    k["card"] = k["card"].model_copy(update={"title": "Plățile Casei Naționale de Asigurări de Sănătate la farmacii"})
+    (tmp_path / "proceduri" / "x").mkdir(parents=True)
+    shutil.copytree(Path(build.__file__).parent.parent / "static", tmp_path / "static")
+    f = tmp_path / "proceduri" / "x" / "infografic.html"
+    f.write_text(build._env().get_template("infografic-card-procedura.html").render(root="../../", **k))
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        page = browser.new_page(viewport={"width": 1200, "height": 630})
+        page.goto(f.as_uri())
+        assert page.evaluate(images.OVERFLOW_JS)
+        browser.close()
+    monkeypatch.setattr(images, "FIXED", [])
+    assert images.render(tmp_path) == 1 and f.with_suffix(".png").is_file()  # render oprește rularea la o depășire
+    assert re.search(r'data-shrink style="--shrink:0\.\d+">', f.read_text())
+
+
+def test_case_card_file_rules(tmp_path):
+    import yaml
+    entry = {"case": "INFR(2024)4004", "title": "T", "summary": "S.", "quote": "q", "checked": date(2026, 12, 17), "reviewers": ["Ana", "Bogdan"],
+             "sources": [{"label": "c", "url": "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_1376"}]}
+    f = tmp_path / "c.yaml"
+    for bad, why in (({"reviewers": ["Ana", "ana"]}, "doi recenzenți"), ({"sources": [{"label": "x", "url": "https://x/ro"}]}, "în română"),
+                     ({"title": "x" * 61}, "60"), ({"quote": " "}, "quote")):
+        f.write_text(yaml.safe_dump([entry | bad]))
+        with pytest.raises(ValueError, match=why):
+            content.load_case_cards(f)
+    f.write_text(yaml.safe_dump([entry, entry]))
+    with pytest.raises(ValueError, match="de două ori"):
+        content.load_case_cards(f)

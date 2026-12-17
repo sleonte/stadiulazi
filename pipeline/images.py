@@ -31,6 +31,7 @@ def render(site: Path) -> int:
     pages = [site / p for p in FIXED] + sorted(site.glob("infografice/*/*/plansa.html"))  # edițiile datate (D-016)
     pages += sorted(site.glob("infografice/*/*/og.html"))  # previzualizările lor 1200×630 (D-017)
     pages += sorted(site.glob("directiva/*/infografic.html")) + sorted(site.glob("regulament/*/infografic.html"))
+    pages += sorted(site.glob("proceduri/*/infografic.html"))  # cardurile procedurilor alese (D-024)
     inside = site.as_uri() + "/"
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -43,6 +44,8 @@ def render(site: Path) -> int:
         for path in pages:
             page.goto(path.resolve().as_uri())
             fit = page.evaluate(FIT_JS)
+            if shrink := page.evaluate(SHRINK_JS):  # și în pagina HTML, ca planșa și PNG-ul să fie aceleași
+                path.write_text(path.read_text().replace(" data-shrink>", f' data-shrink style="--shrink:{shrink:g}">', 1))
             if page.evaluate(OVERFLOW_JS):
                 overflowing.append(str(path.relative_to(site)))
             page.locator(".board").screenshot(path=path.with_suffix(".png"), animations="disabled")
@@ -52,6 +55,19 @@ def render(site: Path) -> int:
     if overflowing:
         raise ValueError(f"imagini de distribuit al căror text depășește planșa: {overflowing}")
     return len(pages)
+
+
+# Cardul unei proceduri (D-024) este opțional, iar deciziile lui vin din registru: dacă o formulare nouă, mai lungă, nu
+# încape, conținutul se micșorează puțin câte puțin, ca un card să nu oprească rularea zilnică.
+_SHRINK_JS = """async () => {
+  await document.fonts.ready;
+  const board = document.querySelector('.board[data-shrink]');
+  if (!board) return null;
+  const overflow = %s;
+  let pct = 100;
+  while (pct > 50 && await overflow()) board.style.setProperty('--shrink', (pct -= 5) / 100);
+  return pct < 100 ? pct / 100 : null;
+}"""
 
 
 # Cardul, cu fontul încărcat (D-009 B). Construirea scrie o mărime de pornire după o estimare a rândurilor
@@ -182,3 +198,4 @@ OVERFLOW_JS = """async () => {
 
 
 FIT_JS = _FIT_JS % (OVERFLOW_JS, list(WIDE_SIZES))
+SHRINK_JS = _SHRINK_JS % OVERFLOW_JS
