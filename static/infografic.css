@@ -296,3 +296,20 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .iv-val.is-few b { font-size: 54px; line-height: 1.1; }
 .iv-n { margin: 6px 0 0; font-size: 23px; line-height: 1.25; }
 .iv-note { margin: 12px 0 0; }
+
+/* Seria pe ani (D-025). */
+.serie-board :is(.ib-brand > span, .ib-edition > *) { font-size: 20px; }  /* adresa lungă, pe un rând */
+.serie-board .ib-edition a { white-space: nowrap; }
+.serie-board .lead { font-size: 25px; }
+.serie-unit { margin: 24px 0 0; color: var(--muted); font-size: 22px; }
+.serie-svg { display: block; width: 100%; height: auto; overflow: visible; font-variant-numeric: lining-nums tabular-nums; }
+.serie-bars { fill: var(--accent); }
+.serie-scale { fill: var(--muted); font-variant-numeric: lining-nums proportional-nums; }
+.serie-axis { stroke: var(--ink); stroke-width: 1.4; }
+.serie-guides { stroke: var(--rule); stroke-width: 1; }
+.serie-mark { fill: var(--ink); font-weight: 740; }
+.serie-dagger { margin: 8px 0 0; color: var(--muted); font-size: 22px; line-height: 1.3; }
+.serie-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin: auto 0 22px; padding: 14px 20px; border-top: 1px solid var(--accent); background: #eee4d4; }
+.serie-current h2 { margin: 0; font: 700 27px/1.2 var(--serif); letter-spacing: -.02em; }
+.serie-current p { margin: 4px 0 0; font-size: 22px; }
+.serie-current strong { font-size: 52px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }

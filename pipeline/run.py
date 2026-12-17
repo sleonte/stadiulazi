@@ -26,7 +26,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from . import build, cellar, changes, content, court, images, legislatie, mae, texts, themis
+from . import build, cellar, changes, content, court, images, legislatie, mae, serie, texts, themis
 from .countries import EU27
 from .models import (Case, CaseTitle, DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
                      Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
@@ -1533,10 +1533,14 @@ def main() -> None:
     if record:
         for number in sorted(set(case_cards) - {x.case.number for x in record.cases}):
             print(f"{number}: card în content/carduri_proceduri.yaml; procedura lipsește din registru")
+    series_check = content.load_series_check(CONTENT / "serie_comisie.yaml")
+    if record:
+        for line in serie.report_lines(serie.series(record, series_check)):
+            print(line)
     report_day_changes(day, base, since, latest, reports, reg_reports, record, bulk)
     out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record,
                            mae.counts(mae_editions), package_keys_file=PROCESSED / "infografice" / "pachete.json",
-                           cards=case_cards)
+                           cards=case_cards, series_check=series_check)
     print(f"site scris în {out}")
     if not args.no_images:
         print(f"imagini de distribuit scrise: {images.render(out)}")

@@ -2,6 +2,7 @@
 {# Fișa unui infografic (etapa 4c a redesignului „Buletin civic”): afirmația, valorile ca text, sfera, ziua și sursele,
    apoi PNG-ul publicat, cu dimensiunile și licența. Planșa din care se face PNG-ul rămâne la adresa ei. #}
 {% from "_titlu_procedura.html" import case_title %}
+{% from "_grafic_serie.html" import bars %}
 {% set section = "infografice" %}
 {# Fișele cu planșă pătrată sau lată (România pe scurt, cardul) își folosesc imaginea; planșele înalte ar fi decupate
    pe la mijloc în previzualizări, deci acolo rămâne marca (Sol, SEO 5), afară de fișele care au o previzualizare
@@ -24,10 +25,26 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri", "serie": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
-<div class="infog-layout" data-address="{{ site_url }}/infografice/{{ s.slug }}/">
+{# Panoul comun; la seria pe ani vine imediat după tabel, înaintea metodei (D-025). #}
+{% set aside %}<aside class="infog-aside" aria-labelledby="h-cita">
+  <h2 id="h-cita">Citează și distribuie</h2>
+  <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
+  <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
+  <p class="sr-only" id="copy-status" aria-live="polite"></p>
+  <h3 id="h-png">Imaginea publicată</h3>
+  <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="{{ s.get("png_alt") or "Imaginea „" ~ s.title ~ "”, cu aceleași cifre ca afirmația și valorile de pe această pagină." }}"></a>
+  <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
+  <ul class="infog-links">
+    <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
+    {% if s.get("csv") %}<li><a href="{{ root }}{{ s.csv }}">Descarcă seria (CSV)</a></li>
+    {% endif %}
+    <li><a href="{{ root }}{{ s.board }}">Planșa la mărime reală (HTML)</a></li>
+  </ul>
+</aside>{% endset %}
+<div class="infog-layout{% if s.kind == "serie" %} is-serie{% endif %}" data-address="{{ site_url }}/infografice/{{ s.slug }}/">
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
@@ -276,6 +293,57 @@
     {% endfor %}
   </dl>
   <p class="infog-note">{{ y.n_decisions | cate("decizie", "decizii") }} privind {{ "România" if y.all_cases else "actele urmărite" }}, în {{ y.packages | cate("ediție", "ediții") }} {{ "a" if y.packages == 1 else "ale" }} infograficului lunar. {% if y.final %}Anul s-a încheiat; cifrele se recalculează dacă registrul adaugă mai târziu decizii din {{ y.year }} sau dacă se schimbă {{ "lista directivelor urmărite (termenele)" if y.all_cases else "actele urmărite" }}.{% else %}Bilanț provizoriu: se reface la fiecare actualizare a datelor.{% endif %} <a href="{{ root }}infografice/pachet/">Toate edițiile lunare</a></p>
+  {% if series_path %}<p class="infog-note"><a href="{{ root }}{{ series_path }}">Proceduri deschise la fiecare 31 decembrie</a></p>{% endif %}
+
+  {% elif s.kind == "serie" %}{% set c = s.c %}{% set y = c.s %}
+  <figure class="serie-figure" aria-labelledby="h-serie">
+    <h2 class="infog-h" id="h-serie">La 31 decembrie, pe ani</h2>
+    <p class="serie-unit">Număr de proceduri deschise</p>
+    <div role="img" aria-label="{{ c.chart_alt }} Tabelul redă toate valorile.">
+    {{ bars(c.wide, "is-wide", 15) }}
+    {{ bars(c.narrow, "is-narrow", 13) }}
+    </div>
+    <figcaption><a href="{{ y.state_url }}">Registrul Comisiei Europene</a> · <span data-volatil>{{ y.retrieved | date_ro }}</span><span class="infog-screen"> · <a href="#h-tabel">Tabelul cu toate valorile</a></span>{% for p in y.diffs %}<br><a href="#diferenta-{{ p.year }}">† {{ p.year }}: {{ p.n }} din registru, {{ p.eu[0] }} în graficul Comisiei</a>{% endfor %}</figcaption>
+  </figure>
+</section>
+
+{# Anul în curs nu are un 31 decembrie: stă separat, cu ziua lui. Pe lățimi mici vine imediat după grafic. #}
+<section class="serie-now" aria-labelledby="h-curent">
+  <h2 id="h-curent">{{ y.now.year }} <span class="serie-dot">·</span> Provizoriu</h2>
+  <p>{{ s.now_claim | volatile_in(y.now.day | date_ro) }}</p>
+  <p class="serie-src infog-screen"><a href="{{ y.state_url }}">Registrul Comisiei Europene</a> · <span data-volatil>{{ y.retrieved | date_ro }}</span></p>
+</section>
+
+<section class="infog-data serie-rest" aria-labelledby="h-tabel">
+  <h2 class="infog-h" id="h-tabel" tabindex="-1">Tabelul pe ani</h2>
+  <table class="serie-table">
+    <caption>România · {{ c.span }} · <a href="{{ y.state_url }}">Registrul Comisiei Europene</a> · <span data-volatil>{{ y.retrieved | date_ro }}</span></caption>
+    <thead><tr><th scope="col">An</th><th scope="col">Proceduri deschise la 31 decembrie</th></tr></thead>
+    <tbody>
+    {% for p in y.years %}<tr><th scope="row">{{ p.year }}</th><td>{{ p.n }}{% if p in y.diffs %} <a href="#diferenta-{{ p.year }}" aria-label="Diferența din {{ p.year }}">†</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{{ aside }}
+
+<section class="infog-data serie-rest serie-method" aria-labelledby="h-metoda">
+  <h2 class="infog-h" id="h-metoda">Cum am numărat</h2>
+  <p class="infog-note">Am refăcut situația din istoricul deciziilor pentru fiecare procedură. O procedură intră în numărătoare din ziua primei decizii și iese în ziua clasării.{% if y.n_unclosed %} Pentru {{ "singura procedură" if y.n_unclosed == 1 else "cele " ~ (y.n_unclosed | cate("procedură", "proceduri")) }} pe care registrul {{ "o" if y.n_unclosed == 1 else "le" }} arată {{ "închisă" if y.n_unclosed == 1 else "închise" }} fără o decizie de clasare, am folosit {% if y.all_withdrawn %}data la care Comisia a decis să își retragă acțiunea de la Curte{% else %}data ultimei decizii{% endif %}.{% endif %} Numărăm fiecare procedură o singură dată pe zi, după numărul ei INFR.{% if y.problems %} Istoricul deciziilor este în curs de verificare, deci cifrele se pot schimba.{% endif %}</p>
+  <p class="infog-note">Cifrele arată câte proceduri erau în curs. Nu arată cât de grave sunt și nici cine răspunde pentru ele.</p>
+  {% if y.accession %}{% set a = y.accession %}<p class="infog-note">România a aderat la UE la 1 ianuarie 2007. În acel an, Comisia a inițiat {{ a.n | cate("procedură", "proceduri") }} împotriva României, dintre care {{ a.non_communication }} pentru necomunicarea măsurilor de transpunere a directivelor. Dintre cele {{ a.n }}, {{ a.closed }} s-au închis până la 31 decembrie. Date din registru, preluate la <span data-volatil>{{ y.retrieved | date_ro }}</span>.</p>{% endif %}
+  {% if state_page %}<p class="infog-note">Câte proceduri au fost inițiate în fiecare an este altă măsură: <a href="{{ root }}proceduri/#h-ani">Câte proceduri a inițiat Comisia în fiecare an</a></p>{% endif %}
+
+  {% for p in y.diffs %}
+  <h3 class="infog-h" id="diferenta-{{ p.year }}" tabindex="-1">Diferența din {{ p.year }}</h3>
+  <p class="infog-note">La 31 decembrie {{ p.year }}, numărul din istoricul registrului este {{ p.n }}. Graficul Comisiei arată {{ p.eu[0] }}, la verificarea din <span data-volatil>{{ y.check.source.retrieved | date_ro }}</span>.{% if y.diffs | length == 1 and not y.unchecked and y.years | length > 1 %} Celelalte valori la 31 decembrie din {{ c.span }} coincid.{% endif %}</p>
+  {% if p.explained %}<p class="infog-note">O posibilă explicație este <a href="{{ y.case_url(p.explained.case) }}">{{ p.explained.case }} în registrul Comisiei</a>. {{ p.explained.text }} Explicația rămâne neconfirmată de Comisie.</p>
+  {% else %}<p class="infog-note">Cauza diferenței este în curs de verificare.</p>{% endif %}
+  {% endfor %}
+  {% if c.flows %}<p class="infog-note">{{ c.flows }}</p>{% endif %}
+  {% if y.unchecked %}<p class="infog-note">Comparația cu graficul Comisiei este în curs pentru {{ y.unchecked | join(", ") }}.</p>{% endif %}
+  {% if y.check %}<p class="infog-note">Comparația, verificată la <span data-volatil>{{ y.check.source.retrieved | date_ro }}</span> cu filtrul „Romania”: <a href="{{ y.check.source.url }}">{{ y.check.source.label }}</a></p>{% endif %}
 
   {% elif s.kind == "card" %}
   <dl class="infog-facts">
@@ -304,19 +372,7 @@
   <p class="infog-note infog-verdict">Stadiul procedurilor, nu un verdict juridic.</p>
 </section>
 
-<aside class="infog-aside" aria-labelledby="h-cita">
-  <h2 id="h-cita">Citează și distribuie</h2>
-  <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
-  <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
-  <p class="sr-only" id="copy-status" aria-live="polite"></p>
-  <h3 id="h-png">Imaginea publicată</h3>
-  <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="Imaginea „{{ s.title }}”, cu aceleași cifre ca afirmația și valorile de pe această pagină."></a>
-  <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
-  <ul class="infog-links">
-    <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
-    <li><a href="{{ root }}{{ s.board }}">Planșa la mărime reală (HTML)</a></li>
-  </ul>
-</aside>
+{% if s.kind != "serie" %}{{ aside }}{% endif %}
 </div>
 {% endblock %}
 

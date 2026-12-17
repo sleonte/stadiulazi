@@ -1,0 +1,11 @@
+{# Barele procedurilor deschise la 31 decembrie (D-025), din geometria lui serie.chart. Decorativ pentru cititoarele de
+   ecran: părintele are textul alternativ, iar valorile sunt în tabel. #}
+{% macro bars(c, cls, size) %}
+<svg class="serie-svg {{ cls }}" viewBox="0 0 {{ c.w }} {{ c.h }}" aria-hidden="true" focusable="false" font-size="{{ size }}">
+  <g class="serie-guides">{% for t in c.ticks if t.n %}<path d="M{{ c.left }} {{ t.y }}H{{ c.end }}"/>{% endfor %}</g>
+  <g class="serie-bars">{% for b in c.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"/>{% endfor %}</g>
+  <path class="serie-axis" d="M{{ c.left }} {{ c.top }}V{{ c.base }}H{{ c.end }}" fill="none"/>
+  <g class="serie-scale">{% for t in c.ticks %}<text x="{{ c.left - 7 }}" y="{{ (t.y + size * 0.28) | round(2) }}" text-anchor="end">{{ t.n }}</text>{% endfor %}{% for b in c.bars if b.label %}<text x="{{ b.mid }}" y="{{ (c.base + size * 1.42) | round(2) }}" text-anchor="middle">{{ b.year }}</text>{% endfor %}</g>
+  <g class="serie-mark">{% for b in c.bars if b.text %}<text x="{{ b.mid }}" y="{{ (b.y - size * 0.38) | round(2) }}" text-anchor="middle">{{ b.text }}</text>{% endfor %}</g>
+</svg>
+{% endmacro %}

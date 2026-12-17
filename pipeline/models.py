@@ -564,6 +564,25 @@ class CaseCard(BaseModel):
     court: CaseFiling | None = None
 
 
+class SeriesNote(BaseModel):
+    """O explicație posibilă, neconfirmată, a diferenței dintre registru și graficul Comisiei într-un an."""
+
+    case: str = Field(pattern=r"^INFR\(\d{4}\)\d{4}$")
+    extra: int  # cu cât este mai mare numărul din registru; la altă diferență explicația nu se mai potrivește
+    first_stage: Stage
+    first: date  # prima decizie și clasarea pe care le descrie textul; dacă registrul le schimbă, explicația dispare
+    closed: date
+    text: str = Field(min_length=1)
+
+
+class SeriesCheck(BaseModel):
+    """Seria pe ani publicată de Comisie, transcrisă de mână (content/serie_comisie.yaml, D-025)."""
+
+    source: Source
+    years: dict[int, tuple[int, int, int]]  # deschise la 31 decembrie, inițiate, închise
+    explained: dict[int, SeriesNote] = {}
+
+
 class StateCase(BaseModel):
     """O procedură de pe pagina cu toate procedurile împotriva României (proceduri/)."""
 
