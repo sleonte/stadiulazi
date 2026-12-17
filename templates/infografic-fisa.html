@@ -139,7 +139,7 @@
   <div class="infog-repeat">
   <h3 class="infog-h">Termenele următoare</h3>
   <dl class="infog-facts infog-decisions">
-    {% for r in t.rows %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or "Textul care stabilește data" }}</a></small></dt>
+    {% for r in t.rows %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or r.source_label }}</a></small></dt>
       <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     {% endfor %}
   </dl>
@@ -148,7 +148,7 @@
   {% if t.recent %}
   <h3 class="infog-h">Termenele trecute în ultimele 30 de zile</h3>
   <dl class="infog-facts infog-decisions">
-    {% for r in t.recent %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or "Textul care stabilește data" }}</a></small></dt>
+    {% for r in t.recent %}<div><dt><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time><small>{% if not r.deadline_ref %}Articolul nu este indicat în sursă · {% endif %}<a href="{{ r.source }}">{{ r.deadline_ref or r.source_label }}</a></small></dt>
       <dd><a href="{{ root }}directiva/{{ r.celex }}/">{{ r.name }}</a><small>{{ r.official }} · <span class="stage" data-stage="{{ r.stage.value }}">{{ r.stage_label }}</span> · România: {{ r.n_ro | cate("act notificat", "acte notificate") }} · {{ r.n_states }} din {{ r.states | cate("stat", "state") }} cu măsuri notificate · <a href="{{ r.measures_url }}">Măsurile notificate, pe EUR-Lex</a></small></dd></div>
     {% endfor %}
   </dl>

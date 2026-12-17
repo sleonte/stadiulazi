@@ -3250,10 +3250,11 @@ def terms_context(reports: list[DirectiveReport], today: date) -> dict:
         if not d.main_deadline or not since <= d.main_deadline <= until:
             continue
         note = next((n for n in d.transposition_notes if n.date == d.main_deadline), None)
+        source, source_label = deadline_source(d.celex, d, d.main_deadline)
         row = {"date": d.main_deadline, "celex": d.celex, "name": d.short_name_ro, "official": official_number(d),
                "n_ro": len(distinct_acts(ro.measures)), "n_states": sum(1 for s in report.statuses if s.measures),
                "states": len(report.statuses), "stage": ro.stage, "stage_label": ro.stage_label_ro,
-               "deadline_ref": note_ref(note), "source": deadline_source(d.celex, d, d.main_deadline)[0], "measures_url": nim_url(d.celex)}
+               "deadline_ref": note_ref(note), "source": source, "source_label": source_label, "measures_url": nim_url(d.celex)}
         (rows if d.main_deadline >= today else recent).append(row)
     rows.sort(key=lambda r: (r["date"], r["celex"]))
     recent.sort(key=lambda r: (r["date"], r["celex"]))

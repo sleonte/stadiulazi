@@ -1866,7 +1866,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
   :root:has(.infog-layout) {
     color-scheme: light !important;
     --paper: #fff !important; --ink: #000 !important; --muted: #444 !important; --rule: #aaa !important; --strong-rule: #666 !important;
-    --wash: #fff !important; --soft: #fff !important; --accent: #7c2416 !important;
+    --wash: #fff !important; --soft: #fff !important; --accent: #000 !important;
     --brick: #fff !important; --brick-ink: #000 !important; --brick-rule: #666 !important;
     font-size: 10pt;
   }
@@ -1895,6 +1895,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
     /* Titlul unei liste lungi se repetă pe fiecare pagină pe care continuă lista. */
     & .infog-repeat { display: table; width: 100%; margin-top: .8rem; }
     & .infog-repeat > .infog-h { display: table-header-group; break-inside: avoid; }
+    & .infog-track > span { background: #777; }
     & .infog-ticks i:not(.is-on) { background: none; opacity: 1; box-shadow: inset 0 0 0 1px #777; }
     & .infog-h { margin-top: .8rem; break-after: avoid; }
     & .infog-note { margin-top: .6rem; }
