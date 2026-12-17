@@ -3825,6 +3825,16 @@ def _days_ro(days: list[date]) -> str:
     return f"{days[0].day}–{date_ro(days[-1])}"
 
 
+# Tipurile din bilanțul anului, unul lângă altul: denumirile registrului (ca filtrul de pe /proceduri/), ca aplicarea
+# greșită a directivelor să nu pară cuprinsă în cea a celorlalte acte.
+YEAR_KIND_RO = {
+    CaseKind.non_communication: "necomunicarea măsurilor de transpunere a directivelor",
+    CaseKind.non_conformity: "neconformitatea transpunerii directivelor",
+    CaseKind.bad_application: "aplicarea greșită a directivelor",
+    CaseKind.other_law: "aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+}
+
+
 def year_context(rows: list[dict], reports: list[DirectiveReport], regulations: list[RegulationReport], year: int,
                  retrieved: date, state: StateRecord | None = None) -> dict:
     """Bilanțul unui an (D-016 B): procedurile inițiate (prima decizie a cauzei în an) și clasate în an, directivele
@@ -3854,7 +3864,7 @@ def year_context(rows: list[dict], reports: list[DirectiveReport], regulations: 
     return {
         "w": 1080, "h": 1080, "retrieved": retrieved, "year": year, "final": final, "until": min(retrieved, date(year, 12, 31)),
         "opened": len(opened), "closed": len(closed), "deadlines": deadlines, "top": top, "months": months,
-        "kinds": [(CASE_KIND_RO[k], kinds[k]) for k in CaseKind if kinds[k]], "n_decisions": len(in_year),
+        "kinds": [(YEAR_KIND_RO[k], kinds[k]) for k in CaseKind if kinds[k]], "n_decisions": len(in_year),
         "packages": len(group_packages(in_year)), "all_cases": state is not None,
     }
 
@@ -4058,9 +4068,10 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
                  + ("împotriva României" if y["all_cases"] else "privind actele urmărite"),
          "source": "Registrul Comisiei", "tone": "dark"},
         kind="an", y=y)
-    months = "; ".join(f"{m['abbr']} {m['k'] if m['state'] != 'future' else 'fără date'}" for m in y["months"])
+    months = "; ".join(f"{m['abbr']} {m['k'] if m['state'] != 'future' else 'fără date'}"
+                       f"{' (lună în curs, parțială)' if m['state'] == 'now' else ''}" for m in y["months"])
     alt = (f"Infografic: anul {year} într-o imagine{'' if y['final'] else ', bilanț provizoriu'}: "
-           f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')} "
+           f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')}, "
            f"{'împotriva României' if y['all_cases'] else 'privind actele urmărite'}, "
            f"{cate(y['deadlines'], 'directivă urmărită', 'directive urmărite')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}.")
     return _og(sheet, alt)

@@ -126,7 +126,8 @@ def test_year_counts_every_case_against_romania():
     rows = build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY, state)
     y = build.year_context(rows, reports, regulations, 2026, DAY, state)
     assert (y["opened"], y["closed"], y["deadlines"], y["all_cases"]) == (3, 2, 2, True)
-    assert sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
+    assert dict(y["kinds"])["aplicarea greșită a regulamentelor, tratatelor și deciziilor"] == 1
+    assert set(build.YEAR_KIND_RO) == set(CaseKind) and sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
     assert "a inițiat 3 proceduri împotriva României și a clasat 2. Dintre directivele urmărite de Stadiu la zi, 2 au termenul" in sheet["claim"]
     assert sheet["plate"]["line"] == "proceduri inițiate și clasate în 2026, împotriva României"
@@ -530,7 +531,7 @@ def test_year_preview_alt_tells_a_month_without_decisions_from_a_future_month(tm
     build.write_dated_infographics(build._env(), reports, regulations, date(2026, 11, 25))
     html = (tmp_path / "infografice" / "anul" / "2026" / "index.html").read_text()
     alt = html.split('og:image:alt" content="')[1].split('"')[0]
-    assert "Decizii ale Comisiei pe lună: ian 1; feb 0;" in alt and alt.endswith("nov 2; dec fără date.")
+    assert "Decizii ale Comisiei pe lună: ian 1; feb 0;" in alt and alt.endswith("nov 2 (lună în curs, parțială); dec fără date.")
 
 
 def _measure(i: int, country: str = "RO"):

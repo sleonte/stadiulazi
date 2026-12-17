@@ -11,7 +11,7 @@
   <div><b>{{ deadlines }}</b>{{ "directivă urmărită" if deadlines == 1 else "directive urmărite" }} cu termenul principal în {{ year }}</div>
 </div>
 <h2 class="yr-h">Decizii ale Comisiei pe lună</h2>
-<div class="yr-bars" role="img" aria-label="Decizii ale Comisiei pentru România, pe lună: {% for m in months %}{{ m.abbr }} {{ m.k if m.state != 'future' else 'fără date' }}{{ ', ' if not loop.last }}{% endfor %}">
+<div class="yr-bars" role="img" aria-label="Decizii ale Comisiei pentru România, pe lună: {% for m in months %}{{ m.abbr }} {{ m.k if m.state != 'future' else 'fără date' }}{{ ' (lună în curs, parțială)' if m.state == 'now' }}{{ ', ' if not loop.last }}{% endfor %}">
   {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 4px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}</span></div>{% endfor %}
 </div>
 {% if not final %}<p class="note yr-note">{% if months | selectattr("state", "equalto", "now") | list %}Luna în curs este parțială. {% endif %}{% if months | selectattr("state", "equalto", "future") | list %}Lunile conturate nu au încă date.{% endif %}</p>{% endif %}

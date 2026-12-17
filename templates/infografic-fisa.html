@@ -248,7 +248,7 @@
 
   {% elif s.kind == "an" %}{% set y = s.y %}
   <dl class="infog-facts infog-trio">
-    <div><dt>Proceduri inițiate</dt><dd>{{ y.opened }}{% if y.kinds %} <small>dintre care {% for label, k in y.kinds %}{{ k }} {{ label }}{{ ", " if not loop.last }}{% endfor %}</small>{% endif %}</dd></div>
+    <div><dt>Proceduri inițiate</dt><dd>{{ y.opened }}{% if y.kinds %} <small>după tipul din registru: {% for label, k in y.kinds %}{{ k }} pentru {{ label }}{{ "; " if not loop.last }}{% endfor %}</small>{% endif %}</dd></div>
     <div><dt>Proceduri clasate</dt><dd>{{ y.closed }}</dd></div>
     <div><dt>Directive urmărite cu termenul principal în {{ y.year }}</dt><dd>{{ y.deadlines }}</dd></div>
   </dl>
