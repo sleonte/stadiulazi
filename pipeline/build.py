@@ -2831,7 +2831,7 @@ def _ics_line(name: str, value: str) -> str:
 
 def _ics_text(text: str) -> str:
     """O valoare TEXT (RFC 5545, 3.3.11)."""
-    return text.replace("\\", "\\\\").replace(";", r"\;").replace(",", r"\,").replace("\n", r"\n")
+    return text.replace("\r", "").replace("\\", "\\\\").replace(";", r"\;").replace(",", r"\,").replace("\n", r"\n")
 
 
 def render_calendar(reports: list[DirectiveReport], edition: date) -> str:
@@ -2852,6 +2852,10 @@ def render_calendar(reports: list[DirectiveReport], edition: date) -> str:
                 ("DTEND;VALUE=DATE", f"{r['date'] + timedelta(days=1):%Y%m%d}"),
                 ("SUMMARY", _ics_text(f"Termen de transpunere: {r['name']}")), ("DESCRIPTION", _ics_text(about)),
                 ("URL", page), ("TRANSP", "TRANSPARENT"), ("END", "VEVENT")]
+    if not t["recent"] and not t["rows"]:
+        # Un calendar are cel puțin o componentă (RFC 5545, 3.6): fără termene, definiția fusului UTC.
+        out += [("BEGIN", "VTIMEZONE"), ("TZID", "Etc/UTC"), ("BEGIN", "STANDARD"), ("DTSTART", "19700101T000000"),
+                ("TZOFFSETFROM", "+0000"), ("TZOFFSETTO", "+0000"), ("END", "STANDARD"), ("END", "VTIMEZONE")]
     return "".join(_ics_line(*x) for x in [*out, ("END", "VCALENDAR")])
 
 

@@ -1037,4 +1037,5 @@ def test_calendar_has_the_deadlines_of_the_sheet(monkeypatch):
     reports[1].directive.main_deadline = date(2027, 1, 15)
     moved = _ics_events(build.render_calendar(reports, DAY))[2]
     assert moved["UID"] == last["UID"] and moved["DTSTART;VALUE=DATE"] == "20270115"
-    assert _ics_events(build.render_calendar([], DAY)) == []
+    empty = build.render_calendar([], DAY)  # un calendar fără termene are totuși o componentă (RFC 5545, 3.6)
+    assert _ics_events(empty) == [] and "BEGIN:VTIMEZONE\r\n" in empty and "VTIMEZONE" not in text
