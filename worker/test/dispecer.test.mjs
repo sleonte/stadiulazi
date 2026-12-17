@@ -847,8 +847,19 @@ function cpuMs(fn) {
   });
 }
 
-// Orientativ: CPU-ul lui Node pe acest calculator, cu simulările incluse, nu o măsurătoare din Workers. Ține
-// regresiile departe de limita de 10 ms; încadrarea reală se vede în Workers Logs (cpuTime) după publicare.
+// Răspunsurile primite de o trecere, făcute încă o dată ca în simulare (JSON, Response) și parsate, fără dispecer: cât
+// costă pe această mașină numai datele. Etalonul testului de mai jos. Trecerea măsurată cuprinde aceeași simulare, deci
+// raportul dintre ele nu spune de câte ori costă logica dispecerului, ci cât adaugă ea peste date.
+async function replay(bodies) {
+  for (const body of bodies) await new Response(JSON.stringify(body)).json();
+}
+
+// Timpul în ms depinde de mașină (pe GitHub, aceeași trecere a luat 3,8 și 12,2 ms; 16 decembrie 2026), deci nu se
+// compară cu limita de 10 ms din Workers: încadrarea în ea se vede în Workers Logs (cpuTime) după publicare. Aici se
+// verifică ce poate strica o schimbare de cod, oricât de repede ar merge mașina: câte cereri face o trecere, câți KB
+// citește și de câte ori mai mult procesor cere decât etalonul. Pragurile raportului sunt peste cele mai mari valori
+// măsurate și pe o mașină încetinită (1,4 la paginare; 1,8 la cel mai lung; 2,1 la relansare; 2,5 la succes; 4 la
+// eroare, unde etalonul e aproape zero).
 test("CPU: drumurile de succes, eroare, paginare și cel mai lung, pe răspunsuri de mărime reală", async (t) => {
   const done = CASES.cazuri.find((x) => x.asteptat[0] === DONE);
   // Mărimea reală a răspunsurilor: o rulare ~13 KB, joburile unei încercări ~17 KB, o rulare listată ~13 KB.
@@ -872,16 +883,50 @@ test("CPU: drumurile de succes, eroare, paginare și cel mai lung, pe răspunsur
     paginare: { commits: Array.from({ length: 250 }, (_, i) => realisticCommit(i)) },
     "cel mai lung": longest,
   };
+  // Cel mult: [cereri, KB citiți, raportul față de etalon].
+  const limits = {
+    succes: [11, 100, 4],
+    eroare: [8, 1, 8],
+    relansare: [11, 850, 4],
+    paginare: [9, 800, 2.5],
+    "cel mai lung": [44, 560, 3],
+  };
+  const over = [];
   for (const [name, world] of Object.entries(paths)) {
-    const samples = [];
-    for (let i = 0; i < 15; i += 1) {
+    const fresh = () => {
       const s = setup(structuredClone({ ...world, fail: undefined, createdAt: undefined }));
       s.world.fail = world.fail;
-      samples.push(await cpuMs(() => s.run(at("12:25"))));
+      return s;
+    };
+    const first = fresh();
+    const bodies = [];
+    const answer = first.gh.fetchImpl;
+    first.gh.fetchImpl = async function (url, init) {
+      const response = await answer(url, init);
+      const text = await response.clone().text();
+      if (text) bodies.push(JSON.parse(text));
+      return response;
+    };
+    await first.run(at("12:25"));
+    const kb = bodies.reduce((n, body) => n + Buffer.byteLength(JSON.stringify(body)), 0) / 1024;
+    const own = [];
+    const base = [];
+    for (let i = 0; i < 25; i += 1) {
+      const s = fresh();
+      own.push(await cpuMs(() => s.run(at("12:25"))));
+      base.push(await cpuMs(() => replay(bodies)));
     }
-    samples.sort((a, b) => a - b);
-    const median = samples[7];
-    t.diagnostic(`${name}: CPU median ${median.toFixed(2)} ms, maxim ${samples.at(-1).toFixed(2)} ms (Node, cu simulările)`);
-    assert.ok(median < 10, `${name}: ${median} ms`);
+    const median = (xs) => xs.sort((x, y) => x - y)[12];
+    const [mine, reference] = [median(own), median(base)];
+    const count = first.gh.calls.length;
+    const ratio = mine / reference;
+    t.diagnostic(
+      `${name}: ${count} cereri, ${kb.toFixed(0)} KB, CPU median ${mine.toFixed(2)} ms, etalon ${reference.toFixed(2)} ms, raport ${ratio.toFixed(2)}`,
+    );
+    const [maxCount, maxKb, maxRatio] = limits[name];
+    if (count > maxCount) over.push(`${name}: ${count} cereri, peste ${maxCount}`);
+    if (kb > maxKb) over.push(`${name}: ${kb.toFixed(0)} KB, peste ${maxKb}`);
+    if (ratio > maxRatio) over.push(`${name}: de ${ratio.toFixed(2)} ori etalonul, peste ${maxRatio}`);
   }
+  assert.deepEqual(over, []);
 });
