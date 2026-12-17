@@ -248,10 +248,15 @@
 
   {% elif s.kind == "an" %}{% set y = s.y %}
   <dl class="infog-facts infog-trio">
-    <div><dt>Proceduri inițiate</dt><dd>{{ y.opened }}{% if y.kinds %} <small>după tipul din registru: {% for label, k in y.kinds %}{{ k }} pentru {{ label }}{{ "; " if not loop.last }}{% endfor %}</small>{% endif %}</dd></div>
+    <div><dt>Proceduri inițiate</dt><dd>{{ y.opened }}</dd></div>
     <div><dt>Proceduri clasate</dt><dd>{{ y.closed }}</dd></div>
     <div><dt>Directive urmărite cu termenul principal în {{ y.year }}</dt><dd>{{ y.deadlines }}</dd></div>
   </dl>
+  {% if y.kinds %}<h3 class="infog-h">Procedurile inițiate, după tipul din registru</h3>
+  <dl class="infog-facts">
+    {% for label, k in y.kinds %}<div><dt>{{ label }}</dt><dd>{{ k }}</dd></div>
+    {% endfor %}
+  </dl>{% endif %}
   <h3 class="infog-h">Deciziile Comisiei pe lună</h3>
   <dl class="infog-facts">
     {# Toate cele 12 luni. Zero înseamnă o lună cu date, fără decizii; o lună care n-a început nu are cifră.

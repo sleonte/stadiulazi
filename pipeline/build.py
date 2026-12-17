@@ -3828,10 +3828,10 @@ def _days_ro(days: list[date]) -> str:
 # Tipurile din bilanțul anului, unul lângă altul: denumirile registrului (ca filtrul de pe /proceduri/), ca aplicarea
 # greșită a directivelor să nu pară cuprinsă în cea a celorlalte acte.
 YEAR_KIND_RO = {
-    CaseKind.non_communication: "necomunicarea măsurilor de transpunere a directivelor",
-    CaseKind.non_conformity: "neconformitatea transpunerii directivelor",
-    CaseKind.bad_application: "aplicarea greșită a directivelor",
-    CaseKind.other_law: "aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+    CaseKind.non_communication: "Necomunicarea măsurilor de transpunere a directivelor",
+    CaseKind.non_conformity: "Neconformitatea transpunerii directivelor",
+    CaseKind.bad_application: "Aplicarea greșită a directivelor",
+    CaseKind.other_law: "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
 }
 
 

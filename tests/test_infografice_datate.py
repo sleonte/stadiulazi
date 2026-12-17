@@ -126,7 +126,7 @@ def test_year_counts_every_case_against_romania():
     rows = build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY, state)
     y = build.year_context(rows, reports, regulations, 2026, DAY, state)
     assert (y["opened"], y["closed"], y["deadlines"], y["all_cases"]) == (3, 2, 2, True)
-    assert dict(y["kinds"])["aplicarea greșită a regulamentelor, tratatelor și deciziilor"] == 1
+    assert dict(y["kinds"])["Aplicarea greșită a regulamentelor, tratatelor și deciziilor"] == 1
     assert set(build.YEAR_KIND_RO) == set(CaseKind) and sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
     assert "a inițiat 3 proceduri împotriva României și a clasat 2. Dintre directivele urmărite de Stadiu la zi, 2 au termenul" in sheet["claim"]
