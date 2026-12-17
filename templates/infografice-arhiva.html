@@ -4,7 +4,7 @@
 {% set pk = kind == "pachet" %}
 {% set og = {"path": "infografice/" ~ ("pachet/" if pk else "anul/"), "title": "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine", "description": "Toate edițiile infograficului." } %}
 {% block title %}{{ "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine" }}{% endblock %}
-{% block description %}{% if pk %}Fiecare pachet lunar de proceduri al Comisiei Europene, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}, ca imagine de distribuit și fișă cu sursele.{% else %}Bilanțul fiecărui an: procedurile Comisiei împotriva României inițiate și clasate, termenele directivelor și deciziile pe lună.{% endif %}{% endblock %}
+{% block description %}{% if pk %}Fiecare pachet lunar de proceduri al Comisiei Europene, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}, ca imagine de distribuit și fișă cu sursele.{% else %}Bilanțul fiecărui an: {{ "toate procedurile Comisiei împotriva României" if all_cases else "procedurile Comisiei împotriva României legate de actele urmărite" }}, inițiate și clasate, termenele directivelor urmărite și deciziile pe lună.{% endif %}{% endblock %}
 {% block wrap_class %}infog{% endblock %}
 
 {% block content %}
@@ -12,13 +12,13 @@
 <section class="page-intro" aria-labelledby="h-arh">
   <div>
     <h1 id="h-arh">{{ "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine" }}</h1>
-    <p class="lead">{% if pk %}Câte o imagine pentru fiecare ediție lunară a deciziilor Comisiei Europene{% if items %} din {{ items[-1].days[0].year }} încoace{% endif %}, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}.{% else %}Câte un bilanț pentru fiecare an; cel al anului în curs este provizoriu.{% endif %}</p>
+    <p class="lead">{% if pk %}Câte o imagine pentru fiecare ediție lunară a deciziilor Comisiei Europene{% if items %} din {{ items[-1].days[0].year }} încoace{% endif %}, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}.{% else %}Câte un bilanț pentru fiecare an: procedurile inițiate și clasate {{ "în toate cauzele împotriva României din registrul Comisiei" if all_cases else "în cauzele împotriva României legate de actele urmărite" }}. Bilanțul anului în curs este provizoriu.{% endif %}</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span>{% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% endif %}</p>
 </section>
 <ul class="infog-archive" role="list">
   {% for it in items %}{% set s = it.sheet %}
-  <li><a href="{{ root }}infografice/{{ s.slug }}/">{{ s.title }}</a> <span>{{ s.plate.value }}{% if not pk and not it.final %} · provizoriu{% endif %}</span></li>
+  <li><a href="{{ root }}infografice/{{ s.slug }}/">{{ s.title }}</a> <span>{{ s.plate.value if pk else (it.opened | cate("procedură inițiată", "proceduri inițiate")) ~ ", " ~ (it.closed | cate("procedură clasată", "proceduri clasate")) }}{% if not pk and not it.final %} · provizoriu{% endif %}</span></li>
   {% endfor %}
 </ul>
 {% endblock %}

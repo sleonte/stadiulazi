@@ -112,30 +112,42 @@ def test_year_context_counts_and_months():
     assert build.year_context(rows, [*reports, lonely], regulations, 2026, DAY)["opened"] == 2
 
 
-def test_state_totals_count_every_case_against_romania():
-    """Totalurile României din toate cauzele: anul primei decizii și anii clasărilor. Fără înregistrarea statului: nimic."""
-    def dec(day, stage, type_en):
-        return NS(date=date.fromisoformat(day), stage=stage, type_en=type_en, label_ro=type_en)
-    state = NS(sources=[], cases=[
-        NS(title_ro=None, case=NS(number="A", decisions=[dec("2025-12-03", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.case_closed, "Closing")])),
-        NS(title_ro=None, case=NS(number="B", decisions=[dec("2026-11-19", Stage.formal_notice, "LFN"), dec("2026-11-19", Stage.formal_notice, "LFN")])),
-        NS(title_ro=None, case=NS(number="C", decisions=[])),
-    ])
-    totals = build.state_totals(state)
-    assert totals["opened"] == {2025: 1, 2026: 1} and totals["closed"] == {2026: 1}
-    assert build.state_totals(None) is None
-    # Deciziile de după ziua planșelor nu intră.
-    early = build.state_totals(state, date(2026, 1, 1))
-    assert early["opened"] == {2025: 1} and early["closed"] == {}
+def test_year_counts_every_case_against_romania():
+    """Cu înregistrarea statului, anul numără și cauzele fără act urmărit, o dată fiecare; nimic de după ziua datelor."""
+    reports, regulations = _world()
+    tracked = {c.number: c for r in reports for s in r.statuses if s.country == "RO" for c in s.cases}
+    alone = _case("INFR(2026)2286", [_dec("2026-11-19", Stage.formal_notice, *FN), _dec("2027-01-05", Stage.case_closed, *CLOSE)], CaseKind.other_law)
+    old = _case("INFR(2019)0001", [_dec("2019-01-25", Stage.formal_notice, *FN), _dec("2026-05-07", Stage.case_closed, *CLOSE)], CaseKind.other_law)
+    empty = _case("INFR(2026)0000", [])
+    late = _case("INFR(2026)9000", [_dec("2026-12-30", Stage.formal_notice, *FN)])
+    for c in (*tracked.values(), alone, old, empty, late):
+        c.title = "x"
+    state = NS(sources=[], cases=[NS(title_ro=None, case=c, pages=[]) for c in (*tracked.values(), alone, old, empty, late)])
+    rows = build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY, state)
+    y = build.year_context(rows, reports, regulations, 2026, DAY, state)
+    assert (y["opened"], y["closed"], y["deadlines"], y["all_cases"]) == (3, 2, 2, True)
+    assert dict(y["kinds"])["Aplicarea greșită a regulamentelor, tratatelor și deciziilor"] == 1
+    assert set(build.YEAR_KIND_RO) == set(CaseKind) and sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
+    sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
+    assert "a inițiat 3 proceduri împotriva României și a clasat 2. Dintre directivele urmărite de Stadiu la zi, 2 au termenul" in sheet["claim"]
+    assert sheet["plate"]["line"] == "proceduri inițiate și clasate în 2026, împotriva României"
+    # Fără înregistrarea statului: numai actele urmărite, și fiecare text o spune.
+    y = build.year_context(build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY), reports, regulations, 2026, DAY)
+    sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
+    assert y["all_cases"] is False and "legate de actele urmărite de Stadiu la zi" in sheet["claim"]
+    assert sheet["plate"]["line"].endswith("privind actele urmărite") and "privind actele urmărite" in sheet["og"]["alt"]
+    assert "Toate cauzele" not in str(sheet) and "2 directive urmărite cu termenul" in sheet["og"]["alt"]
+    assert "legate de actele urmărite" in sheet["about"]
 
 
-def test_year_plate_with_all_cases_fits(tmp_path):
+@pytest.mark.parametrize("all_cases", [True, False])
+def test_year_plate_fits(tmp_path, all_cases):
     months = [{"abbr": a, "k": 999, "pct": 100, "state": "done", "m": i + 1}
               for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
     y = {"year": 2026, "final": False, "until": DAY, "opened": 999, "closed": 999, "deadlines": 999, "months": months,
-         "retrieved": DAY, "opened_all": 9999, "closed_all": 9999, "w": 1080, "h": 1080}
+         "retrieved": DAY, "all_cases": all_cases, "w": 1080, "h": 1080}
     html = build._env().get_template("infografic-an.html").render(root="../../../", page_path="infografice/anul/2026/", **y)
-    assert "din 9999 împotriva României" in html
+    assert ("Toate procedurile din registrul Comisiei" in html) == all_cases
     assert _render_fits(tmp_path, html)
 
 
@@ -408,9 +420,9 @@ def test_package_preview_fits(tmp_path, memo, big, extras):
 @pytest.mark.parametrize("final, big", [(False, False), (True, True)])
 def test_year_preview_fits(tmp_path, final, big):
     v = 999 if big else 1
-    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 11 else "now"}
+    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 10 else "now" if i == 10 else "future"}
               for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
-    y = {"year": 2026, "final": final, "until": DAY, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": DAY}
+    y = {"year": 2026, "final": final, "until": DAY, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": DAY, "all_cases": True}
     html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
     assert ("Bilanț provizoriu" in html) != final
     assert _render_fits(tmp_path, html)
@@ -431,7 +443,7 @@ def test_dated_sheets_point_og_image_to_their_preview(tmp_path, monkeypatch):
 
 def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     """Pachetul cuprinde toate cauzele României din registru, și cele fără act urmărit (INFR(2026)2286, 2026-12-16), cu
-    titlul din registru; anul rămâne la cauzele legate de actele urmărite."""
+    titlul din registru; anul, la fel."""
     monkeypatch.setattr(build, "SITE", tmp_path)
     reports, regulations = _world()
     link = NS(path="directiva/32024L0790/", number="2024/790", official="(UE) 2024/790", name="Piețele", english=False)  # ca în run.state_record
@@ -492,7 +504,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
         assert line.lower().count("inf_26_2491") == 1 and ("Comunicatul deciziei</a>" in sheet3) == (kind == "other")
     alone.decisions[0].memo_url = None
     own.title_ro = None
-    # O zi numai cu decizii fără act urmărit sau numai privind un act delegat este o ediție, dar anul nu o numără.
+    # O zi numai cu decizii fără act urmărit sau numai privind un act delegat este o ediție, iar anul o numără.
     for day in ("2026-08-05", "2026-09-02"):
         assert (tmp_path / "infografice/pachet" / day / "index.html").is_file()
     archive = tmp_path / "infografice/pachet/index.html"
@@ -502,7 +514,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     assert pk_presa["sheet"]["n"] == pk_presa["n"] == ed["n"]
     assert {(r["case"], r["date"], r["group"]) for r in pk_presa["rows"]} == {(r["case"], r["date"], r["group"]) for r in ed["rows"]}
     year = next(s for s in gallery if s["slug"] == "anul/2026")
-    assert year["y"]["opened"] == 2 and year["y"]["packages"] == 4
+    assert year["y"]["opened"] == 4 and year["y"]["packages"] == 6 == sum(d.year == 2026 for d in [date.fromisoformat(p.name) for p in (tmp_path / "infografice/pachet").iterdir() if p.is_dir()])
 
     # Fără înregistrarea statului: numai actele urmărite, și textul o spune.
     monkeypatch.setattr(build, "SITE", tmp_path / "fara")
@@ -519,7 +531,7 @@ def test_year_preview_alt_tells_a_month_without_decisions_from_a_future_month(tm
     build.write_dated_infographics(build._env(), reports, regulations, date(2026, 11, 25))
     html = (tmp_path / "infografice" / "anul" / "2026" / "index.html").read_text()
     alt = html.split('og:image:alt" content="')[1].split('"')[0]
-    assert "Decizii ale Comisiei pe lună: ian 1; feb 0;" in alt and alt.endswith("nov 2; dec fără date.")
+    assert "Decizii ale Comisiei pe lună: ian 1; feb 0;" in alt and alt.endswith("nov 2 (lună în curs, parțială); dec fără date.")
 
 
 def _measure(i: int, country: str = "RO"):

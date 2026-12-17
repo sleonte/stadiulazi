@@ -387,7 +387,8 @@ def _inventory() -> dict:
 
 # Proceduri (D-023, 2026-12-12): ziua preluării registrului în nota despre art. 260 alin. (3), marcată ca volatilă;
 # text nou, deci, ca la D-018, fără migrare. Înainte: Sancțiuni D-022 (9fb180010e2e7d2a), Sancțiuni R4 (a0ba634961875e06).
-INVENTORY_SHA = "9c774bb2ebc04081"  # tabelul de lipit de pe fișele pachetului (text nou), vezi nota de deasupra lui PINNED
+# Înainte: tabelul de lipit al pachetului (9c774bb2ebc04081, text nou).
+INVENTORY_SHA = "46651c9af0592082"  # lunile bilanțului anual (2026-12-17): pagina își schimbă oricum cifrele și textele, deci fără migrare
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
