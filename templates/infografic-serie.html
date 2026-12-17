@@ -1,0 +1,19 @@
+{% extends "_infografic.html" %}
+{# D-025 A: procedurile României deschise la 31 decembrie în fiecare an încheiat; anul în curs, separat, la ziua datelor. #}
+{% from "_grafic_serie.html" import bars %}
+{% block title %}{{ title }}{% endblock %}
+{% block board_class %} serie-board{% endblock %}
+{% block body %}
+<h1>Proceduri deschise<br>la sfârșitul anului</h1>
+<p class="lead">Toate procedurile Comisiei Europene împotriva României</p>
+<p class="serie-unit">Număr de proceduri deschise la 31 decembrie</p>
+<div role="img" aria-label="{{ chart_alt }} Tabelul complet este în fișa de la adresa din antet.">
+{{ bars(board, "", 18) }}
+</div>
+{% if diff_board %}<p class="serie-dagger">† {{ diff_board }}</p>{% endif %}
+<section class="serie-current" aria-labelledby="h-curent">
+  <div><h2 id="h-curent">{{ s.now.year }} · Provizoriu</h2><p>Proceduri deschise la {{ s.now.day | date_ro }}</p></div>
+  <strong>{{ s.now.n }}</strong>
+</section>
+{% endblock %}
+{% block foot %}<span class="scope">Calcul din istoricul deciziilor, de la prima decizie până la închidere.</span> {% if diff_board %}Surse: registrul Comisiei Europene, {{ s.retrieved | date_ro }}; graficul anual al Comisiei, verificat la {{ s.check.source.retrieved | date_ro }}.{% else %}Sursa: registrul Comisiei Europene, {{ s.retrieved | date_ro }}.{% endif %}{% endblock %}

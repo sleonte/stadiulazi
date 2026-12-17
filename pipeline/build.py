@@ -21,14 +21,14 @@ from urllib.parse import quote, urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import amprenta, cetateni, court, indexare, markdown, open_data, personal, romania, texts
+from . import amprenta, cetateni, court, indexare, markdown, open_data, personal, romania, serie, texts
 from .themis import BACK, KEEP, PUBLIC_CASE, PUBLIC_STATE_OPEN, classify
 from .cellar import window
 from .countries import BY_CODE
 from .ro import MONTHS_RO, date_ro
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
-from .models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseCard, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
+from .models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseCard, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, SeriesCheck, Stage, StateRecord, Summary
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -1746,6 +1746,7 @@ def _env() -> Environment:
     env.filters["volatile_in"] = volatile_in
     env.filters["volatile_count"] = volatile_count
     env.globals["text_note"] = text_note
+    env.globals["series_path"] = None  # legăturile spre seria pe ani (D-025) apar numai când build_site o scrie
     env.globals["text_source_label"] = text_source_label
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
@@ -2216,6 +2217,72 @@ def write_state_data(record: StateRecord, out: Path) -> None:
             ])
 
 
+def write_series_data(s: dict, out: Path) -> None:
+    """Seria pe ani (D-025): câte un rând pentru fiecare 31 decembrie și unul provizoriu, la ziua preluării. Coloanele
+    Comisiei sunt goale unde graficul ei nu a fost verificat."""
+    check = s["check"]
+    with (out / SERIES_CSV).open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["an", "data_reper", "stare_perioada", "deschise", "initiate_in_perioada", "inchise_in_perioada",
+                    "din_deschise_necomunicare", "sursa_registru", "preluat_la", "deschise_comisia", "initiate_comisia",
+                    "inchise_comisia", "sursa_comisia", "verificat_la"])
+        for p in [*s["years"], s["now"]]:
+            w.writerow([p["year"], p["day"].isoformat(), "provizoriu" if p is s["now"] else "an_incheiat", p["n"], p["opened"],
+                        p["closed"], p["non_communication"], s["state_url"], s["retrieved"].isoformat(),
+                        *([*p["eu"], str(check.source.url), check.source.retrieved.isoformat()] if p["eu"] else [""] * 5)])
+
+
+# --- Seria pe ani (D-025, infografice/proceduri-deschise-la-sfarsitul-anului/) ---------------------------------------
+# Câte proceduri împotriva României erau deschise la 31 decembrie în fiecare an încheiat (pipeline/serie.py). Anul în
+# curs stă separat, ca cifră provizorie, la ziua preluării; intră în serie la prima ediție de după 31 decembrie. Unde
+# graficul publicat de Comisie arată alt număr (content/serie_comisie.yaml), se spun amândouă, lângă grafic.
+SERIES_SLUG = "proceduri-deschise-la-sfarsitul-anului"
+SERIES_CSV = "proceduri-deschise-pe-ani.csv"
+
+
+def _had_open(n: int) -> str:
+    return ("nu avea deschisă nicio procedură" if n == 0 else "avea deschisă o procedură" if n == 1
+            else f"avea deschise {cate(n, 'procedură', 'proceduri')}")
+
+
+def series_claim(p: dict) -> str:
+    return f"La {date_ro(p['day'])}, Comisia Europeană {_had_open(p['n'])} împotriva României."
+
+
+def series_context(s: dict) -> dict:
+    """Ce arată planșa și fișa: graficul la trei mărimi, textul lui alternativ și rândul diferenței."""
+    years, diffs = s["years"], s["diffs"]
+    peak = max(years, key=lambda p: p["n"])  # la egalitate, primul an
+    span = f"{s['first']}–{s['last']}" if s["first"] != s["last"] else str(s["last"])
+    alt = f"Grafic cu bare pentru {span}, la 31 decembrie. În {years[-1]['year']}: {years[-1]['n']}."
+    if len(years) > 1:
+        alt = (f"Grafic cu bare pentru {span}, la 31 decembrie. Primul an: {years[0]['n']}; cel mai mare număr: {peak['n']}, în "
+               f"{peak['year']}; ultimul an: {years[-1]['n']}.")
+    one = diffs[0] if len(diffs) == 1 else None
+    board = (f"La 31 decembrie {one['year']}, din registru {'rezultă' if one['n'] != 0 else 'nu rezultă nicio procedură, adică'} "
+             f"{one['n']}. Graficul Comisiei arată {one['eu'][0]}." if one else
+             f"Graficul Comisiei arată alt număr: {_si([f'{p['eu'][0]} în {p['year']}' for p in diffs[:4]])}"
+             f"{'; toate diferențele sunt în fișă' if len(diffs) > 4 else ''}." if diffs else "")
+    return {
+        "w": 1080, "h": 1080, "retrieved": s["retrieved"], "s": s, "span": span, "title": "Proceduri deschise la sfârșitul anului",
+        "chart_alt": alt, "diff_board": board,
+        "wide": serie.chart(s, 850, 318, 38, 6, 25, 30, gap=60, fill=120),
+        "narrow": serie.chart(s, 358, 220, 27, 4, 23, 30, gap=48, fill=110),
+        "board": serie.chart(s, 984, 404, 48, 12, 27, 44, gap=44, fill=44),
+    }
+
+
+def series_sheet(ctx: dict, sources: list) -> dict:
+    s = ctx["s"]
+    return _sheet(
+        SERIES_SLUG, ctx["title"],
+        "Toate procedurile Comisiei Europene împotriva României" + (", de la aderarea la UE în 2007." if s["first"] == 2007 else f", din {s['first']}."),
+        series_claim(s["years"][-1]), "registrul Comisiei Europene", sources, f"infografice/{SERIES_SLUG}/plansa.html", ctx["w"], ctx["h"],
+        "Toate procedurile împotriva României din registrul Comisiei, de orice tip, inclusiv cele care nu privesc un act urmărit de site.",
+        {"value": ctx["span"], "line": "proceduri deschise la fiecare 31 decembrie", "source": "Registrul Comisiei", "tone": ""},
+        kind="serie", c=ctx, now_claim=series_claim(s["now"]), csv=f"date/{SERIES_CSV}")
+
+
 # --- Pagina Pentru presă (presa/) -------------------------------------------------------------------
 # Cifrele pe care le arată celelalte pagini, ca propoziții de citat. Fiecare vine din contextul din care
 # este generată o altă pagină (prima pagină, proceduri/, sancțiuni/), deci un număr de aici nu poate diferi
@@ -2350,7 +2417,7 @@ def latest_package_context(state: StateRecord | None, editions: list[dict]) -> d
 
 def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: dict,
                   state: StateRecord | None = None, regs: dict | None = None, editions: list[dict] | None = None,
-                  home: dict | None = None) -> dict:
+                  home: dict | None = None, series: dict | None = None) -> dict:
     home = home or home_context(reports, areas)
     day = home["retrieved"]
     registers = home["sources"]  # EUR-Lex (Cellar), apoi registrul Comisiei
@@ -2455,6 +2522,13 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
                          "aflată în acest stadiu." if len(at_court) == 1 else
                          f"registrul dă numărul cauzei de la Curte pentru {sum(bool(r['court']) for r in at_court)} din "
                          f"cele {cate(len(at_court), 'procedură', 'proceduri')} aflate în acest stadiu.")) if at_court else ""))
+        if series:
+            p = series["years"][-1]
+            facts.append(_fact(
+                "Toate procedurile împotriva României", series_claim(p), register, sc["sources"],
+                (f"Seria la 31 decembrie, {series['first']}–{series['last']}", f"infografice/{SERIES_SLUG}/"),
+                note=(f"Graficul Comisiei arată {p['eu'][0]}, la verificarea din {date_ro(series['check'].source.retrieved)}."
+                      if p in series["diffs"] else "")))
         facts.append(_fact(
             "Toate procedurile împotriva României",
             f"De la începutul anului {sc['retrieved'].year} până la {date_ro(sc['retrieved'])}, Comisia a inițiat "
@@ -2565,7 +2639,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         "package": latest_package_context(state, editions or []),
         "retrieved": day, "n": n, "groups": list(groups.items()), "facts": [f for items in groups.values() for f in items],
         "brief": brief, "summary_text": summary_text, "brief_sources": brief_sources, "court_note": court_note,
-        "address": address, "has_state": state is not None, "has_court": has_court, "labels": labels,
+        "address": address, "has_state": state is not None, "series_csv": SERIES_CSV if series else None, "has_court": has_court, "labels": labels,
         "sources": registers,
     }
 
@@ -2574,14 +2648,17 @@ def build_site(
     reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanctions: Sanctions,
     scanned: date | None = None, regulations: list[RegulationReport] | None = None,
     state: StateRecord | None = None, mae_editions: dict[str, int] | None = None, package_keys_file: Path | None = None,
-    cards: dict[str, CaseCard] | None = None,
+    cards: dict[str, CaseCard] | None = None, series_check: SeriesCheck | None = None,
 ) -> Path:
     """`scanned`: data ultimei verificări săptămânale complete a registrului Comisiei pentru procedurile
     deschise (arătată pe pagina Registru, ca o verificare săptămânală refolosită după un eșec să se vadă).
     `mae_editions`: câte ediții MAE ia în calcul site-ul, verificate de un om (`human`) și automat (`auto`).
     `package_keys_file`: adresele publicate ale edițiilor pachetului lunar (write_dated_infographics).
-    `cards`: procedurile cu card de distribuit (content/carduri_proceduri.yaml)."""
+    `cards`: procedurile cu card de distribuit (content/carduri_proceduri.yaml).
+    `series_check`: graficul anual al Comisiei, cu care se compară seria pe ani (content/serie_comisie.yaml)."""
     env = _env()
+    series = serie.series(state, series_check) if state else None
+    env.globals["series_path"] = f"infografice/{SERIES_SLUG}/" if series else None
     # Pentru singurul rând pe care prima pagină și pagina Registru îl dau regulamentelor (paginile lor
     # proprii, regulamente/).
     env.globals["regs"] = {
@@ -2629,7 +2706,7 @@ def build_site(
         env.get_template("sanctiuni.html").render(root="../", **sanc)))
     (SITE / "sanctiuni" / "infografic.html").write_text(
         env.get_template("infografic-sanctiuni.html").render(root="../", **infographic_context(sanc)))
-    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state, home)
+    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state, home, series)
 
     rows = home["rows"]
     retrieved = max(r.retrieved for r in reports)
@@ -2664,6 +2741,8 @@ def build_site(
                 (SITE / "proceduri" / r["anchor"] / "infografic.html").write_text(
                     env.get_template("infografic-card-procedura.html").render(root="../../", **r["card"]))
         write_state_data(state, SITE / "date")
+        if series:
+            write_series_data(series, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("metodologie.html").render(root="../", **methodology_context(
@@ -2677,7 +2756,7 @@ def build_site(
     (SITE / "presa").mkdir(parents=True, exist_ok=True)
     (SITE / "presa" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("presa.html").render(root="../", **press_context(reports, areas, sanc, state, env.globals["regs"],
-                                                                env.globals.get("package_editions", []), home))))
+                                                                env.globals.get("package_editions", []), home, series))))
     write_feed(SITE, reports, areas, home)
     write_calendar(SITE, reports)
     markdown.write_markdown(SITE, SITE_URL)
@@ -3251,7 +3330,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None,
-                       state: StateRecord | None = None, home: dict | None = None) -> None:
+                       state: StateRecord | None = None, home: dict | None = None, series: dict | None = None) -> None:
     """Imaginile de distribuit: opt pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
     listează. `home`: home_context, dacă e deja calculat."""
     today = max(r.retrieved for r in reports)
@@ -3280,9 +3359,14 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     sheets.append(direct_sheet(pages[5][2], overview["sources"]))
     sheets.append(areas_sheet(pages[6][2], overview["sources"]))
     sheets.append(intervals_sheet(pages[7][2], overview["sources"]))
+    if series:
+        sheets.append(series_sheet(ctx := series_context(series), list(state.sources)))
     fisa = env.get_template("infografic-fisa.html")
     for s in sheets:
         (out / s["slug"]).mkdir()
+        if s["kind"] == "serie":
+            (out / s["slug"] / "plansa.html").write_text(env.get_template("infografic-serie.html").render(
+                root="../../", page_path=f"infografice/{s['slug']}/", **ctx))
         (out / s["slug"] / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../", s=s, retrieved=today)))
     sheets += write_dated_infographics(env, reports, regulations or [], today, package_keys_file, state)
     (out / "index.html").write_text(env.get_template("infografice.html").render(

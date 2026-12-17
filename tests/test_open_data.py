@@ -11,7 +11,7 @@ from enum import Enum
 import pytest
 from pydantic import BaseModel
 
-from pipeline import build, open_data
+from pipeline import build, open_data, serie
 from pipeline.models import (
     Case, CaseKind, Decision, Directive, DirectiveReport, PageLink, RegulationReport, Source, Stage, StateCase, StateRecord,
 )
@@ -259,6 +259,10 @@ def _write_all(directive: DirectiveReport, regulation: RegulationReport, out):
     build.write_open_data(directive, out)
     build.write_register_data([directive], out)
     build.write_state_data(_state_record(directive), out)
+    case = _state_record(directive).cases[0]
+    first = case.case.decisions[0].model_copy(update={"date": date(directive.retrieved.year - 1, 1, 1)})
+    old = case.model_copy(update={"case": case.case.model_copy(update={"decisions": [first], "active": True})})
+    build.write_series_data(serie.series(_state_record(directive).model_copy(update={"cases": [old]})), out)
     build.write_regulation_open_data([regulation], out / "regulamente")
     return sorted(out.rglob("*.json")), sorted(out.rglob("*.csv"))
 
@@ -273,7 +277,7 @@ def test_written_files_carry_only_romanian_codes_and_da_nu(every_value_reports, 
     directive, regulation = every_value_reports[pick]
     jsons, csvs = _write_all(directive, regulation, tmp_path)
     assert len(jsons) == 2 and {p.name for p in csvs} == {
-        f"{directive.directive.celex}.csv", "toate.csv", "proceduri-romania.csv", f"{regulation.regulation.celex}.csv",
+        f"{directive.directive.celex}.csv", "toate.csv", "proceduri-romania.csv", build.SERIES_CSV, f"{regulation.regulation.celex}.csv",
         "regulamente.csv", "regulamente-termene.csv"}
     for path in jsons:
         values = _values(json.loads(path.read_text()))
@@ -406,7 +410,7 @@ def test_every_csv_writer_in_build_is_one_these_tests_run():
 
     writers = {name for name, f in inspect.getmembers(build, inspect.isfunction)
                if f.__module__ == build.__name__ and "csv.writer(" in inspect.getsource(f)}
-    assert writers == {"write_open_data", "write_register_data", "write_state_data", "write_regulation_open_data"}
+    assert writers == {"write_open_data", "write_register_data", "write_state_data", "write_series_data", "write_regulation_open_data"}
 
 
 def test_a_false_boolean_is_written_nu_in_the_regulation_csvs(full_reports, tmp_path):

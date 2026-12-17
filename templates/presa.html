@@ -57,6 +57,9 @@
   <ul class="press-data">
     <li><a href="{{ root }}date/toate.csv">Directivele și cele 27 de state (CSV)</a> <span>fiecare directivă urmărită, cu stadiul fiecărui stat și sursa lui.</span></li>
     {% if has_state %}<li><a href="{{ root }}date/proceduri-romania.csv">Toate procedurile împotriva României (CSV)</a> <span>fiecare procedură din registrul Comisiei, cu stadiul, datele și legătura către sursă.</span></li>{% endif %}
+
+    {% if series_csv %}<li><a href="{{ root }}date/{{ series_csv }}">Proceduri deschise la sfârșitul anului (CSV)</a> <span>câte proceduri împotriva României erau deschise la fiecare 31 decembrie.</span></li>{% endif %}
+
     {% if regs %}<li><a href="{{ root }}date/regulamente.csv">Regulamentele și cele 27 de state (CSV)</a> <span>și <a href="{{ root }}date/regulamente-termene.csv">termenele lor (CSV)</a>.</span></li>{% endif %}
     <li><a href="{{ root }}registru/">Fișierul fiecărei directive</a> <span>de pe pagina ei: CSV și JSON, cu sursele fiecărui stadiu.</span></li>
     <li><a href="{{ root }}flux.xml">Fluxul deciziilor și termenelor (Atom)</a> <span>Adaugă adresa într-un cititor de fluxuri pentru a urmări deciziile Comisiei în procedurile împotriva României privind directivele urmărite și termenele principale de transpunere ajunse la scadență, cel mult 50 de intrări. Procedurile care nu privesc nicio directivă urmărită (de exemplu, cele numai despre un regulament) nu sunt în flux{% if has_state %}: le găsești pe pagina <a href="{{ root }}proceduri/">Proceduri</a>{% endif %}.</span></li>

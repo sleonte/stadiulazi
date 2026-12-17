@@ -1,0 +1,36 @@
+# Seria publicată de Comisie pentru România (graficul „Trends in number of infringement cases over time”, filtrul
+# „Romania”), transcrisă de mână și comparată cu seria refăcută din registru (pipeline/serie.py, D-025).
+# Registrul rămâne sursa cifrelor de pe site; valorile de aici arată numai unde diferă cele două.
+# Câte un rând pentru fiecare an încheiat: [deschise la 31 decembrie, inițiate în an, închise în an].
+# În ianuarie: se adaugă anul încheiat, se recitesc toate rândurile și se schimbă `checked`.
+source:
+  label: Graficul Comisiei Europene cu procedurile deschise la sfârșitul anului
+  url: https://ec.europa.eu/implementing-eu-law/member-state-infringement-cases/en
+checked: 2026-12-17
+years:
+  2007: [34, 195, 161]
+  2008: [26, 37, 45]
+  2009: [32, 29, 23]
+  2010: [36, 61, 57]
+  2011: [47, 53, 42]
+  2012: [44, 30, 33]
+  2013: [47, 30, 27]
+  2014: [67, 50, 30]
+  2015: [50, 29, 46]
+  2016: [57, 36, 29]
+  2017: [58, 29, 28]
+  2018: [59, 31, 30]
+  2019: [64, 38, 33]
+  2020: [78, 40, 26]
+  2021: [84, 40, 34]
+  2022: [75, 15, 24]
+  2023: [46, 16, 45]
+  2024: [52, 22, 16]
+  2025: [54, 22, 20]
+# O explicație posibilă a unei diferențe, arătată numai cât timp diferența există (din registru 1 în plus).
+# Nu este confirmată de Comisie; textul o spune.
+explained:
+  2014:
+    case: INFR(2009)4343
+    extra: 1
+    text: Prima decizie din registru este un aviz motivat din 16 octombrie 2014, iar decizia de clasare este din 19 noiembrie 2015.

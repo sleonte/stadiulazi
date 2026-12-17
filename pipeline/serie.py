@@ -1,0 +1,154 @@
+"""Procedurile României deschise la 31 decembrie în fiecare an (D-025), refăcute din istoricul deciziilor fiecărei
+proceduri din registru, nu din stadiul ei de azi.
+
+O procedură este deschisă din ziua primei decizii (inclusiv) până în ziua clasării (exclusiv). Câteva proceduri sunt
+închise în registru fără o decizie de clasare: ele se încheie în ziua ultimei decizii, retragerea acțiunii de la Curte.
+O decizie de după clasare redeschide procedura; nu s-a întâmplat niciodată la 2026-12-17, deci ajunge și în raportul
+rulării. Anul în curs stă separat, la ziua preluării, și nu intră în serie până nu se încheie."""
+
+from dataclasses import dataclass
+from datetime import date
+
+from .models import Case, CaseKind, SeriesCheck, Stage, StateRecord
+from .themis import PUBLIC_CASE, PUBLIC_STATE
+
+WITHDRAWN = "Withdrawal from the Court"
+
+
+@dataclass(frozen=True)
+class Span:
+    """Un interval în care procedura este deschisă: [start, end)."""
+    start: date
+    end: date | None
+
+
+def is_withdrawal(case: Case) -> bool:
+    """Închisă în registru fără decizie de clasare, după o retragere de la Curte."""
+    return (not case.active and case.decisions[-1].type_en.startswith(WITHDRAWN)
+            and all(d.stage != Stage.case_closed for d in case.decisions))
+
+
+def spans(case: Case, day: date) -> tuple[list[Span], list[str]]:
+    """Intervalele unei proceduri până la `day` și ce trebuie verificat de un om în istoricul ei."""
+    # În aceeași zi, clasarea vine ultima.
+    decisions = sorted((d for d in case.decisions if d.date <= day), key=lambda d: (d.date, d.stage == Stage.case_closed))
+    out: list[Span] = []
+    problems = []
+    start = None
+    for d in decisions:
+        if d.stage == Stage.case_closed:
+            if start is not None or not out:
+                out.append(Span(start or d.date, d.date))
+            start = None
+        elif start is None:
+            if out:
+                problems.append(f"{case.number}: decizie din {d.date} după clasarea din {out[-1].end}; procedura se numără ca redeschisă")
+            start = d.date
+    if start is not None and not case.active:
+        last = decisions[-1]
+        if not last.type_en.startswith(WITHDRAWN):
+            problems.append(f"{case.number}: închisă în registru, fără clasare sau retragere; se numără ca închisă la ultima "
+                            f"decizie, {last.date}")
+        out.append(Span(start, last.date))
+    elif start is not None:
+        out.append(Span(start, None))
+    elif case.active and decisions:
+        problems.append(f"{case.number}: deschisă în registru, dar ultima decizie este o clasare; se numără ca deschisă numai la {day}")
+        out.append(Span(day, None))
+    return out, problems
+
+
+def _open(items: list[Span], day: date) -> bool:
+    return any(s.start <= day and (s.end is None or s.end > day) for s in items)
+
+
+def series(record: StateRecord, check: SeriesCheck | None = None) -> dict | None:
+    """Seria, sau None când registrul nu are nicio procedură cu prima decizie într-un an încheiat. `years`: câte un reper
+    pentru fiecare an încheiat; `now`: anul în curs, la ziua preluării. `diffs`: anii în care graficul Comisiei arată alt
+    număr; `unchecked`: anii încheiați pe care comparația nu îi are încă."""
+    day = record.retrieved
+    problems: list[str] = []
+    by_case: list[tuple[Case, list[Span]]] = []
+    for x in record.cases:
+        items, odd = spans(x.case, day)
+        problems += odd
+        if items:
+            by_case.append((x.case, items))
+    first = min((items[0].start.year for _, items in by_case), default=day.year)
+
+    def point(year: int) -> dict:
+        at = min(date(year, 12, 31), day)
+        live = [c for c, items in by_case if _open(items, at)]
+        return {
+            "year": year, "day": at, "n": len(live),
+            "opened": sum(items[0].start.year == year for _, items in by_case),
+            "closed": sum(s.end is not None and s.end.year == year for _, items in by_case for s in items),
+            "non_communication": sum(c.kind == CaseKind.non_communication for c in live),
+            "eu": check.years.get(year) if check else None,
+        }
+
+    # Preluat chiar la 31 decembrie, anul nu s-a încheiat încă: rămâne provizoriu până a doua zi.
+    years = [point(y) for y in range(first, day.year)]
+    if not years:
+        return None
+    now = point(day.year)
+    now["eu"] = None  # comparația se face numai pe ani încheiați
+    diffs = [p for p in years if p["eu"] and p["eu"][0] != p["n"]]
+    for p in diffs:
+        e = check.explained.get(p["year"])
+        p["explained"] = e if e and p["n"] - p["eu"][0] == e.extra else None
+    withdrawn = [c for c, _ in by_case if is_withdrawal(c)]
+    unclosed = [c for c, _ in by_case if not c.active and all(d.stage != Stage.case_closed for d in c.decisions)]
+    accession = None
+    if first == 2007:
+        mine = [(c, items) for c, items in by_case if items[0].start.year == 2007]
+        accession = {"n": len(mine), "non_communication": sum(c.kind == CaseKind.non_communication for c, _ in mine),
+                     "closed": sum(not _open(items, date(2007, 12, 31)) for _, items in mine)}
+    return {
+        "retrieved": day, "first": first, "last": years[-1]["year"], "years": years, "now": now, "problems": problems,
+        "diffs": diffs, "check": check, "unchecked": [p["year"] for p in years if not p["eu"]] if check else [],
+        "state_url": PUBLIC_STATE.format(code=record.country), "case_url": lambda number: PUBLIC_CASE.format(number=number),
+        "n_unclosed": len(unclosed), "all_withdrawn": len(withdrawn) == len(unclosed), "accession": accession,
+    }
+
+
+def report_lines(s: dict | None) -> list[str]:
+    """Ce spune raportul rulării despre serie: istoricul neobișnuit și diferențele neexplicate față de Comisie."""
+    if not s:
+        return []
+    out = [f"seria pe ani: {p}" for p in s["problems"]]
+    out += [f"seria pe ani: la 31 decembrie {p['year']}, {p['n']} din registru, {p['eu'][0]} în graficul Comisiei; diferență "
+            "nouă, de verificat (content/serie_comisie.yaml)" for p in s["diffs"] if not p["explained"]]
+    out += [f"seria pe ani: {y} nu este încă în content/serie_comisie.yaml" for y in s["unchecked"]]
+    return out
+
+
+# --- Graficul ---------------------------------------------------------------------------------------------------------
+
+STEPS = (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000)
+
+
+def chart(s: dict, w: int, h: int, left: int, right: int, top: int, bottom: int, gap: int, fill: int) -> dict:
+    """Geometria barelor, pentru un SVG fără script. Axa pornește de la zero. `gap`: lățimea minimă dintre două etichete
+    obligatorii (primul an, ultimul, cei cu o diferență, cel mai mare), `fill`: dintre ele și celelalte, în unitățile SVG."""
+    pts = s["years"]
+    peak = max(p["n"] for p in pts)
+    step = next((x for x in STEPS if peak <= 4 * x), STEPS[-1])
+    limit = step * max(1, -(-peak // step))
+    width, height = w - left - right, h - top - bottom
+    col = width / len(pts)
+    y = lambda n: round(h - bottom - height * n / limit, 2)
+    marked = {p["year"] for p in s["diffs"]}
+    must = [s["last"], s["first"], *sorted(marked), next(p["year"] for p in pts if p["n"] == peak)]
+    chosen: list[int] = []
+    for group, distance in ((must, gap), ([p["year"] for p in pts], fill)):
+        for year in group:
+            if year not in chosen and all(abs(year - c) * col >= distance for c in chosen):
+                chosen.append(year)
+    every = len(chosen) == len(pts)
+    bars = [{"x": round(left + col * i + col * .15, 2), "w": round(col * .7, 2), "y": y(p["n"]), "h": round(h - bottom - y(p["n"]), 2),
+             "mid": round(left + col * (i + .5), 2), "year": p["year"], "n": p["n"], "mark": p["year"] in marked,
+             "label": p["year"] in chosen, "value": p["year"] in chosen and (every or p["year"] in must[:1] + must[2:])}
+            for i, p in enumerate(pts)]
+    return {"w": w, "h": h, "left": left, "end": w - right, "top": top, "base": h - bottom, "bars": bars,
+            "ticks": [{"n": n, "y": y(n)} for n in range(0, limit + 1, step)]}

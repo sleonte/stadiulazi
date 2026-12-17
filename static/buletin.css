@@ -1562,6 +1562,54 @@ main.doc > .page-intro { margin-top: 36px; }
   .infog-table tbody tr { padding: .5rem .7rem; border-top: 1px solid var(--rule); }
   .infog-table tbody :is(th, td) { padding: .1rem 0; border-top: 0; overflow-wrap: anywhere; }
 }
+/* Seria pe ani (D-025): graficul, caseta anului în curs, apoi tabelul și metoda. Pe două coloane caseta stă în dreapta
+   graficului, iar panoul de citare imediat sub ea: rândul din mijloc preia ce rămâne din înălțimea graficului. */
+.infog .serie-figure { margin: 1.3rem 0 0; }
+.infog .infog-layout.is-serie h2.infog-h { font-size: 1.4rem; }
+.serie-figure > .infog-h { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--rule); }
+.serie-unit { margin: .3rem 0 0; color: var(--muted); font-size: .89rem; }
+.serie-svg { display: block; width: 100%; height: auto; margin: .25rem 0; overflow: visible; font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.serie-bars { fill: var(--accent); }
+.serie-scale { fill: var(--muted); }
+.serie-axis { stroke: var(--ink); stroke-width: 1.15; }
+.serie-guides { stroke: var(--rule); stroke-width: 1; }
+.serie-mark { fill: var(--ink); font-weight: 750; }
+.serie-svg.is-narrow { display: none; }
+.serie-figure figcaption, .serie-src { color: var(--muted); font-size: .86rem; }
+.serie-figure figcaption { margin-top: .35rem; }
+.is-serie :is(figcaption, .serie-src, caption, td) a { color: var(--accent); font-weight: 650; }
+.serie-now { flex: 1 1 15rem; min-width: 0; padding: .9rem 1.2rem 1rem; background: var(--wash); border-top: 1px solid var(--accent); }
+.infog .serie-now > h2 { margin: 0; font: 700 1.3rem/1.2 var(--serif); letter-spacing: -.015em; }
+.serie-dot { font-family: var(--sans); }  /* punctul median din Baskerville e lipit de cuvântul următor */
+.serie-now p { margin: .45rem 0 0; }
+.serie-table { width: 100%; margin-top: .4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.serie-table caption { padding-bottom: .4rem; color: var(--muted); font-size: .86rem; text-align: left; }
+.serie-table :is(th, td) { padding: .37rem .65rem; border-bottom: 1px solid var(--rule); text-align: right; }
+.serie-table th:first-child { text-align: left; }
+.serie-table thead th { background: var(--wash); }
+.serie-rest { container-type: inline-size; }
+.serie-rest > .infog-h:first-child { margin-top: 0; }
+@media (min-width: 821px) {
+  .infog-layout.is-serie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); grid-template-rows: auto 1fr auto; align-items: start; gap: 1.7rem 2rem; }
+  .is-serie > .infog-data { grid-column: 1; grid-row: 1 / span 2; }
+  .is-serie > .serie-now { grid-column: 2; grid-row: 1; }
+  .is-serie > .serie-rest { grid-row: 3; }
+  .is-serie > .infog-aside { grid-column: 2; grid-row: 2 / span 2; }
+}
+@media (max-width: 820px) {
+  .is-serie > * { flex: 1 1 100%; }
+  .infog .is-serie .infog-note a { display: inline; }  /* legături în mijlocul frazei */
+}
+@media (max-width: 580px) {
+  .serie-svg.is-wide { display: none; }
+  .serie-svg.is-narrow { display: block; }
+}
+@media (forced-colors: active) {
+  .serie-bars { fill: CanvasText; }
+  .serie-axis, .serie-guides { stroke: CanvasText; }
+  .serie-scale, .serie-mark { fill: CanvasText; }
+  .serie-now { border: 1px solid CanvasText; }
+}
 .infog-groups dt { flex: 1 1 9rem; }
 .infog-groups dd { flex: 1.7 1 13rem; }
 .infog-groups dd { font-weight: 400; }
@@ -1929,6 +1977,16 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
     & .infog-scope { margin-top: .7rem; padding-top: 0; border-top: 0; }
     & :is(.infog-stages li, .infog-figure) { break-inside: avoid; }
     & .infog-src li { break-inside: avoid; padding-block: .25rem; }
+    /* Seria pe ani: graficul lat, caseta și rândurile tabelului, întregi. */
+    & .serie-svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    & .serie-svg.is-wide { display: block; max-height: 56mm; }
+    & .serie-svg.is-narrow { display: none; }
+    & .serie-bars { fill: #777; }
+    & :is(.serie-figure, .serie-now, .serie-table tr) { break-inside: avoid; }
+    & .serie-now { margin-block: .6rem; padding: .4rem 0; border-block: 1px solid var(--strong-rule); }
+    & .serie-table { font-size: 8.5pt; }
+    & .serie-table :is(th, td) { padding-block: .06rem; }
+    & .serie-rest { container-type: normal; }
     & .site-footer { margin-top: .5rem; padding: 0; break-inside: avoid; break-before: avoid; }
     & .site-footer .footer-row { padding-block: .3rem 0; }
     & .site-footer .footer-ai--rind { padding-block: .2rem 0; }

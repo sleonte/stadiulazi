@@ -273,6 +273,14 @@ directivă amânată sau eșuată azi rămâne amânată sau eșuată chiar dac�
 Două execuții simultane ale scriptului în același repo nu sunt posibile: a doua iese (blocare pe
 `.git/legislatie-progres.lock`, eliberată automat la ieșire).
 
+## Seria pe ani, în ianuarie
+
+Fișa „Proceduri deschise la sfârșitul anului” adaugă singură anul încheiat, la prima rulare cu date preluate după
+31 decembrie. De mână rămâne comparația cu graficul Comisiei: pe pagina numită în `content/serie_comisie.yaml`, cu
+filtrul „Romania”, se citesc din nou toți anii (graficul arată cel mult nouă odată), se adaugă anul încheiat și se schimbă
+`checked`. Până atunci, fișa spune că pentru anul acela comparația este în curs, iar raportul rulării scrie că lipsește.
+La o diferență nouă, raportul scrie „diferență nouă, de verificat”, iar fișa arată amândouă cifrele.
+
 ## Edițiile MAE
 
 Anexa lunară a MAE nu face parte din rularea zilnică: rularea nu descarcă nimic de la MAE și citește numai

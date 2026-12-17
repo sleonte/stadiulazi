@@ -12,7 +12,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .models import Acronym, CaseCard, CaseTitle, Glossary, LabelledDate, Source, Summary
+from .models import Acronym, CaseCard, CaseTitle, Glossary, LabelledDate, SeriesCheck, Source, Summary
 
 
 def _sources(items: list[dict], checked: date) -> list[dict]:
@@ -135,6 +135,12 @@ def load_case_cards(path: Path) -> dict[str, CaseCard]:
         out[number] = CaseCard(title=c["title"].strip(), summary=c["summary"].strip(), quote=c["quote"].strip(), checked=c["checked"],
                                reviewers=reviewers, sources=_sources(c["sources"], c["checked"]), registry_lang=c.get("registry_lang"), court=court)
     return out
+
+
+def load_series_check(path: Path) -> SeriesCheck:
+    """content/serie_comisie.yaml: graficul anual al Comisiei, cu ziua în care a fost transcris (D-025)."""
+    raw = yaml.safe_load(path.read_text())
+    return SeriesCheck(source=_sources([raw["source"]], raw["checked"])[0], years=raw["years"], explained=raw.get("explained") or {})
 
 
 def load_auto_summaries(path: Path) -> dict[str, Summary]:
