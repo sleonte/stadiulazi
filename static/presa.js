@@ -75,11 +75,10 @@
                    : "Copierea automată nu a mers: textul de copiat este sub buton.");
   }
 
-  // Foaia de tipar a fișei pachetului: butonul și titlul lui apar numai cu script; regulile de tipar sunt în CSS.
+  // Foaia de tipar a fișei pachetului: butonul apare numai cu script; regulile de tipar sunt în CSS.
   var print = document.querySelector("button[data-print]");
   if (print && window.print) {
     print.hidden = false;
-    document.getElementById("h-tipar").hidden = false;
     print.addEventListener("click", function () { window.print(); });
   }
 

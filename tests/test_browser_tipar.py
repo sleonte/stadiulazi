@@ -14,7 +14,7 @@ from test_infografice_datate import DAY, _decision
 sync_api = pytest.importorskip("playwright.sync_api")
 
 STATIC = Path(__file__).parent.parent / "static"
-HIDDEN = (".primary-nav", ".theme-picker", ".infog-back", ".infog-aside", ".infog-table", ".infog-screen", ".dec-link", ".footer-nav")
+HIDDEN = (".primary-nav", ".theme-picker", ".infog-back", ".infog-aside", ".infog-print", ".infog-table", ".infog-screen", ".dec-link", ".footer-nav")
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +52,7 @@ def page():
 def test_print_button_opens_the_print_dialog(page):
     page.emulate_media(media="screen", color_scheme="dark")
     button = page.get_by_role("button", name="Tipărește sau salvează PDF")
-    assert button.is_visible() and page.locator("#h-tipar").is_visible()
+    assert button.is_visible()
     button.click()
     assert page.evaluate("window.printed") == 1
 
@@ -70,6 +70,16 @@ def test_print_sheet_keeps_only_the_content(page):
     assert "/infografice/pachet/" in style(".infog-layout", "content", "::after")
     assert "https://" in style(".infog-src a", "content", "::after")
     assert style(".infog-claim", "color") == "rgb(0, 0, 0)" and style("body", "backgroundColor") == "rgb(255, 255, 255)"
+    assert "refId=INFR(2026)2175" in page.locator(".infog-decisions dd > a").first.get_attribute("href")
+    assert "refId" in style(".infog-decisions dd > a", "content", "::after")  # fiecare decizie, cu fișa ei din registru
+    assert style(".stage[data-stage=reasoned_opinion]", "backgroundColor") == "rgb(255, 255, 255)"
+    for width in (673, 438):  # A4 și A5, fără margini: rândul rămâne în pagină
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.querySelector('.infog-decisions dd').getBoundingClientRect().right") <= width
     for theme in ("dark", "light"):  # și tema aleasă din antet
         page.evaluate("t => document.documentElement.dataset.theme = t", theme)
         assert style(".infog-claim", "color") == "rgb(0, 0, 0)"
+
+
+def test_css_string_escapes_what_could_end_the_string_or_the_style():
+    assert build.css_string('Anul „2026”: a\\b "c" </style>') == '"Anul \\201e 2026\\201d : a\\5c b \\22 c\\22  \\3c \\2f style\\3e "'

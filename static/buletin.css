@@ -1852,40 +1852,53 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
 .case-stage:has(.case-mark) { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 .method .code { overflow-wrap: anywhere; }
 
+.infog-print .btn { min-height: 44px; }
 /* Foaia de tipar a fișelor de infografic: numai afirmația, valorile, deciziile, sfera și sursele, negru pe alb oricare
-   ar fi tema. Meniul, butoanele, tabelul de lipit și imaginea nu se tipăresc; adresa paginii și ale surselor, da. */
-@page fisa { size: auto; margin: 15mm 16mm; }
+   ar fi tema. Meniul, butoanele, tabelul de lipit și imaginea nu se tipăresc; adresele se tipăresc: a paginii, ale
+   surselor și cea din dreptul fiecărei decizii sau date (afară de un comunicat scris deja la „Surse”: .infog-in-src).
+   Titlul fișei, în capul paginilor de continuare, vine din șablon (@page din infografic-fisa.html). */
+@page fisa {
+  margin: 14mm 16mm;
+  @top-left { color: #444; font: 8.5pt system-ui, sans-serif; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #444; font: 8.5pt system-ui, sans-serif; }
+}
 @media print {
   :root:has(.infog-layout) {
     color-scheme: light !important;
     --paper: #fff !important; --ink: #000 !important; --muted: #444 !important; --rule: #aaa !important; --strong-rule: #666 !important;
-    --wash: #fff !important; --accent: #7c2416 !important; --brick: #fff !important; --brick-ink: #000 !important; --brick-rule: #666 !important;
-    font-size: 10.5pt;
+    --wash: #fff !important; --soft: #fff !important; --accent: #7c2416 !important;
+    --brick: #fff !important; --brick-ink: #000 !important; --brick-rule: #666 !important;
+    font-size: 10pt;
   }
   body:has(.infog-layout) {
     page: fisa; background: #fff;
-    & :is(.skip, .primary-nav, .theme-picker, .update-status, .footer-nav, .footer-update, .footer-ai-link) { display: none !important; }
+    & :is(.skip, .primary-nav, .theme-picker, .update-status, .footer-nav, .footer-update, .footer-ai-link, .infog-back, .infog-aside,
+      .infog-print, .infog-table, .infog-screen, .dec-link, .as-of a) { display: none !important; }
     & a[target="_blank"]::after { content: none; }
-    & .infog-src a[target="_blank"]::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere; }
+    & .infog-data a[target="_blank"]:not(.infog-in-src)::after { content: " (" attr(href) ")"; font-size: 7.5pt; font-weight: 400; overflow-wrap: anywhere; }
+    /* Formele care poartă informație rămân și când browserul nu tipărește fundalurile. */
+    & :is(.infog-ticks i, .infog-track, .infog-track > span) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     & .stage::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    & .masthead-top { padding-top: 0; }
     & .masthead, & .wrap { width: auto; max-width: none; margin: 0; padding-inline: 0; }
-    & .site-footer { margin-top: 1rem; padding: 0; break-inside: avoid; }
-    & .site-footer .footer-row { padding-block: .4rem 0; }
+    & .masthead-top { padding-top: 0; }
+    & .page-intro { margin-top: 0; padding-block: .7rem .5rem; }
+    & .page-intro h1 { font-size: 20pt; }
+    & .infog-layout { display: block; margin-top: .7rem; }
+    & .infog-layout :is(p, ul) { max-width: none; }
+    & .infog-layout a { display: inline; min-height: 0; color: inherit; }
+    & .infog-layout::after { content: "Adresa paginii: " attr(data-address); display: block; margin-top: .4rem; font-size: 9pt; overflow-wrap: anywhere; }
+    & .infog-facts > div { break-inside: avoid; flex-flow: row nowrap; align-items: flex-start; padding-block: .25rem; }
+    & .infog-facts dd { font-size: .95rem; }
+    & .infog-decisions > div > dt { flex: 1 1 0; width: auto; }
+    & .infog-decisions > div > dd { flex: 2 1 0; width: auto; }
+    & .infog-decisions > div:target { background: none; box-shadow: none; }
+    & .infog-h { margin-top: .8rem; break-after: avoid; }
+    & .infog-note { margin-top: .6rem; }
+    & .infog-scope { margin-top: .7rem; padding-top: 0; border-top: 0; }
+    & :is(.infog-stages li, .infog-figure) { break-inside: avoid; }
+    & .infog-src li { break-inside: avoid; padding-block: .25rem; }
+    & .site-footer { margin-top: .5rem; padding: 0; break-inside: avoid; break-before: avoid; }
+    & .site-footer .footer-row { padding-block: .3rem 0; }
+    & .site-footer .footer-ai--rind { padding-block: .2rem 0; }
   }
-  .infog :is(.infog-back, .infog-aside, .infog-table, .infog-screen, .dec-link, .as-of a) { display: none; }
-  .infog .page-intro { margin-top: 0; padding-block: .8rem .6rem; }
-  .infog .page-intro h1 { font-size: 22pt; }
-  .infog .infog-layout { display: block; margin-top: .8rem; }
-  .infog .infog-layout :is(p, ul) { max-width: none; }
-  .infog .infog-layout a { display: inline; min-height: 0; color: inherit; }
-  .infog-layout[data-address]::after { content: "Adresa paginii: " attr(data-address); display: block; margin-top: .6rem; font-size: 9pt; overflow-wrap: anywhere; }
-  .infog-facts > div { break-inside: avoid; flex-wrap: nowrap; padding-block: .35rem; }
-  .infog-decisions dt { flex: 1 1 0; }
-  .infog-decisions dd { flex: 1.7 1 0; }
-  .infog-decisions > div[id] { flex-direction: row; }
-  .infog-decisions > div:target { background: none; box-shadow: none; }
-  .infog .infog-h { margin-top: 1rem; break-after: avoid; }
-  .infog-src li { break-inside: avoid; }
-  .infog .infog-scope { border-top: 0; padding-top: 0; margin-top: .9rem; }
 }

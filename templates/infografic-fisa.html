@@ -11,7 +11,9 @@
 {% block title %}{{ s.title }}: infografic{% endblock %}
 {% block description %}{{ s.about }} Afirmația, valorile și sursele, plus imaginea de distribuit (PNG, CC BY 4.0).{% endblock %}
 {% block wrap_class %}infog{% endblock %}
-{% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>
+{# Titlul fișei, repetat la tipărire pe paginile de continuare; restul foii de tipar e în static/buletin.css. #}
+<style>@page fisa { @top-left { content: {{ (site_name ~ " · " ~ s.title) | css_string }}; } } @page fisa:first { @top-left { content: none; } }</style>{% endblock %}
 
 
 {% block content %}
@@ -30,6 +32,8 @@
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
   <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | date_ro) }}</p>
+
+  {% if s.kind == "pachet" %}<div class="fact-actions infog-print"><button type="button" class="btn" data-print hidden>Tipărește sau salvează PDF</button></div>{% endif %}
 
   {% if s.kind == "scurt" %}
   {% set ro_open = s.ro_open %}
@@ -147,7 +151,7 @@
     {% endfor %}
   </dl>
   {% endif %}
-  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea planșa arată actele, nu stadiul.</p>
+  <p class="infog-note"><span class="infog-screen">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare.</span> Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea aici apar actele, nu stadiul.</p>
   <h3 class="infog-h infog-screen">Termenele în calendarul tău</h3>
   <p class="infog-note infog-screen"><a href="{{ calendar_webcal }}">Abonează-te la calendar</a> · <a href="{{ root }}termene.ics" download>Descarcă fișierul (.ics)</a></p>
   <p class="infog-note infog-screen">Calendarul la care te abonezi urmează termenele de aici, și pe cele din ultimele 30 de zile: cele noi apar, iar cele corectate se mută. În Google Calendar, adaugă-l „De la adresa URL”, cu <code>{{ site_url }}/termene.ics</code>. Fișierul descărcat rămâne cum era în ziua descărcării.</p>
@@ -224,7 +228,7 @@
   <h3 class="infog-h">Deciziile</h3>
   <dl class="infog-facts infog-decisions">
     {% for r in ed.rows %}<div id="{{ r.anchor }}"><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
-      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
+      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a{% if r.memo in s.sources | map(attribute="url") | map("string") | list %} class="infog-in-src"{% endif %} href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
     {% endfor %}
   </dl>
   {% set tb = s.table %}
@@ -299,8 +303,6 @@
   <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
   <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
   <p class="sr-only" id="copy-status" aria-live="polite"></p>
-  {% if s.kind == "pachet" %}<h3 class="infog-paper" id="h-tipar" hidden>Pe hârtie sau PDF</h3>
-  <div class="fact-actions"><button type="button" class="btn" data-print aria-describedby="h-tipar" hidden>Tipărește sau salvează PDF</button></div>{% endif %}
   <h3 id="h-png">Imaginea publicată</h3>
   <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="Imaginea „{{ s.title }}”, cu aceleași cifre ca afirmația și valorile de pe această pagină."></a>
   <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>

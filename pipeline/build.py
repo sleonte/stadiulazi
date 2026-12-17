@@ -191,6 +191,11 @@ def validate_links(report: DirectiveReport, glossary: Glossary) -> None:
 EXTERNAL_LINK = re.compile(r'<a (?=[^>]*href="https?://)(?![^>]*target=)')
 
 
+def css_string(text: str) -> Markup:
+    """Un șir CSS între ghilimele, sigur și într-un <style> din pagină: orice caracter special devine „\\hex ”."""
+    return Markup('"' + re.sub(r"[^\w .,:;()·–-]", lambda m: f"\\{ord(m.group()):x} ", str(text)) + '"')  # noqa: S704 (numai caractere sigure și coduri hex)
+
+
 def external_links_in_new_tab(page: str) -> str:
     """Legăturile care ies din site se deschid într-o filă nouă; cele din interiorul site-ului rămân în aceeași filă."""
     return EXTERNAL_LINK.sub('<a target="_blank" rel="noopener" ', page)
@@ -1736,6 +1741,7 @@ def _env() -> Environment:
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
     env.filters["date_short"] = date_short
+    env.filters["css_string"] = css_string
     env.filters["distinct_acts"] = distinct_acts
     env.filters["zile"] = zile
     env.filters["durata"] = durata
