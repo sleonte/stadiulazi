@@ -25,7 +25,7 @@
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
-<div class="infog-layout">
+<div class="infog-layout" data-address="{{ site_url }}/infografice/{{ s.slug }}/">
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
@@ -148,9 +148,9 @@
   </dl>
   {% endif %}
   <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte; înainte de termen, el este de regulă „Termen neîmplinit”, de aceea planșa arată actele, nu stadiul.</p>
-  <h3 class="infog-h">Termenele în calendarul tău</h3>
-  <p class="infog-note"><a href="{{ calendar_webcal }}">Abonează-te la calendar</a> · <a href="{{ root }}termene.ics" download>Descarcă fișierul (.ics)</a></p>
-  <p class="infog-note">Calendarul la care te abonezi urmează termenele de aici, și pe cele din ultimele 30 de zile: cele noi apar, iar cele corectate se mută. În Google Calendar, adaugă-l „De la adresa URL”, cu <code>{{ site_url }}/termene.ics</code>. Fișierul descărcat rămâne cum era în ziua descărcării.</p>
+  <h3 class="infog-h infog-screen">Termenele în calendarul tău</h3>
+  <p class="infog-note infog-screen"><a href="{{ calendar_webcal }}">Abonează-te la calendar</a> · <a href="{{ root }}termene.ics" download>Descarcă fișierul (.ics)</a></p>
+  <p class="infog-note infog-screen">Calendarul la care te abonezi urmează termenele de aici, și pe cele din ultimele 30 de zile: cele noi apar, iar cele corectate se mută. În Google Calendar, adaugă-l „De la adresa URL”, cu <code>{{ site_url }}/termene.ics</code>. Fișierul descărcat rămâne cum era în ziua descărcării.</p>
 
   {% elif s.kind == "direct" %}{% set t = s.t %}
   <dl class="infog-facts infog-trio">
@@ -247,7 +247,7 @@
     </table>
     </div>
   </details>
-  <p class="infog-note">Fiecare ediție are adresa ei; imaginea arată ziua sau zilele deciziilor, iar banda, ziua datelor. {% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% endif %}</p>
+  <p class="infog-note infog-screen">Fiecare ediție are adresa ei; imaginea arată ziua sau zilele deciziilor, iar banda, ziua datelor. {% if state_page %}<a href="{{ root }}proceduri/">Toate procedurile împotriva României</a>{% endif %}</p>
 
   {% elif s.kind == "an" %}{% set y = s.y %}
   <dl class="infog-facts infog-trio">
@@ -299,6 +299,8 @@
   <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
   <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
   <p class="sr-only" id="copy-status" aria-live="polite"></p>
+  {% if s.kind == "pachet" %}<h3 class="infog-paper" id="h-tipar" hidden>Pe hârtie sau PDF</h3>
+  <div class="fact-actions"><button type="button" class="btn" data-print aria-describedby="h-tipar" hidden>Tipărește sau salvează PDF</button></div>{% endif %}
   <h3 id="h-png">Imaginea publicată</h3>
   <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="Imaginea „{{ s.title }}”, cu aceleași cifre ca afirmația și valorile de pe această pagină."></a>
   <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
