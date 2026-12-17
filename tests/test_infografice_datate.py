@@ -1138,6 +1138,17 @@ def test_case_card_withdrawal_is_not_a_deferral():
     assert all("retras acțiunea" not in x and "„Amânare”" in x for x in _boards(ctx, k))
 
 
+def test_withdrawal_after_an_unnumbered_referral_is_not_the_older_case():
+    gone = ("Desistare", None, "Withdrawal from the Court")
+    for second in ("Sesizarea Curții, art. 260 TFUE", ("Saisine", None, None)):
+        ds = _card_ds(C_FN, C_REF, second, gone)
+        if second[0] == "Saisine":  # formulare netradusă: tipul englezesc o identifică
+            ds[2].type_en = "Referral to Court Art. 260 TFEU"
+        ctx, k = _case_card(ds, ours=_card_ds(C_FN, C_REF))
+        board, page = _boards(ctx, k)
+        assert k["courts"][0]["gone"] is None and k["shown"] is None and "retras acțiunea" not in board + page
+
+
 def test_case_card_needs_two_decisions(capsys):
     ctx, k = _case_card(_card_ds(C_FN))
     assert k is None and "o singură decizie" in capsys.readouterr().out

@@ -1458,7 +1458,9 @@ def main() -> None:
     reports = []
     delegated = delegated_acts(bulk, set(raws), day)
     print(f"regulamente delegate arătate sub directive: {sum(map(len, delegated.values()))}; directive: {len(delegated)}")
-    rulings = court.parse(bulk.get("cellar_court", EMPTY))
+    if "cellar_court" not in bulk:  # fără el, „nicio hotărâre publicată la <data>” ar fi o afirmație neverificată
+        raise ValueError("lipsește cellar_court.json: deciziile Curții nu au fost căutate în Cellar la această preluare")
+    rulings = court.parse(bulk["cellar_court"])
     # Raportările MAE despre procedurile României: din edițiile verificate din content/mae/, niciodată preluate aici.
     mae_editions = mae.load_editions(CONTENT / "mae")
     mae_index, mae_seen, mae_mismatched = mae.claims(mae_editions), set(), {}

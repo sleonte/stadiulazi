@@ -533,6 +533,12 @@ def case_branches(rows: list[dict], active: dict[str, bool]) -> None:
                 r["lane"] = x
 
 
+def is_referral(d: Decision) -> bool:
+    """O decizie de sesizare a Curții, și când registrul nu-i dă numărul cauzei; nu o amânare sau o retragere."""
+    return bool(d.court_case) or not d.withdraws_referral and (
+        d.label_ro.startswith("Sesizarea Curții") or d.type_en.lower().startswith("referral to"))
+
+
 def withdrawal(case, referral):
     """Decizia care retrage această sesizare de la Curte ("Desistare"), dacă una îi urmează înainte de
     sesizarea următoare. Registrul nu dă retragerii un număr al Curții; numărul cauzei rămâne pe sesizare."""
@@ -543,7 +549,7 @@ def withdrawal(case, referral):
     for d in after:
         if d.withdraws_referral:
             return d
-        if d.court_case:
+        if is_referral(d):  # și una fără număr: retragerea de după ea nu e a acestei cauze
             return None
     return None
 
@@ -2075,7 +2081,7 @@ def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: dat
         act = {"name": f"{'Regulamentul' if regulation else 'Directiva'} {act.official or act.number}", "path": act.path} if act.official or regulation else None
     few = len(steps) <= CARD_STEPS
     # Sesizările cărora registrul nu le dă numărul cauzei; dacă ultima e una dintre ele, cardul nu arată o cauză mai veche.
-    referrals = [d for d in case.decisions if d.court_case or (d.label_ro.startswith("Sesizarea Curții") and not d.withdraws_referral)]
+    referrals = [d for d in case.decisions if is_referral(d)]
     return {
         "card": card, "number": number, "anchor": row["anchor"], "act": act, "courts": list(courts.values()), "retrieved": retrieved,
         "steps": steps, "art_258": any(ART_258.search(re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro)) for d in case.decisions),
