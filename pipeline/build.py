@@ -535,7 +535,9 @@ def case_branches(rows: list[dict], active: dict[str, bool]) -> None:
 
 def is_referral(d: Decision) -> bool:
     """O decizie de sesizare a Curții, și când registrul nu-i dă numărul cauzei; nu o amânare sau o retragere."""
-    return bool(d.court_case) or not d.withdraws_referral and (
+    if d.withdraws_referral or (d.type_en and classify(d.type_en) == BACK):  # o amânare, și fără o sesizare înaintea ei
+        return False
+    return bool(d.court_case) or (
         d.label_ro.startswith("Sesizarea Curții") or d.type_en.lower().startswith("referral to"))
 
 
@@ -2058,7 +2060,7 @@ def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: dat
     def label(d: Decision) -> str:
         # Temeiul obișnuit (art. 258) se spune o dată; altul rămâne lângă decizie: deosebește procedura de sancționare.
         text = ART_258.sub("", re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro))
-        return text if d.withdraws_referral else re.sub(r"^Sesizarea Curții", "Comisia a decis sesizarea Curții", text)
+        return re.sub(r"^Sesizarea Curții", "Comisia a decis sesizarea Curții", text) if is_referral(d) else text
 
     steps = [{"date": d.date, "label": label(d), "memo_url": d.memo_url} for d in case.decisions]
     courts: dict[str, dict] = {}

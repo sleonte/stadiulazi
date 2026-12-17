@@ -1149,6 +1149,16 @@ def test_withdrawal_after_an_unnumbered_referral_is_not_the_older_case():
         assert k["courts"][0]["gone"] is None and k["shown"] is None and "retras acțiunea" not in board + page
 
 
+def test_deferral_without_an_earlier_referral_is_not_a_referral():
+    """Amânarea unei sesizări care nu a avut loc (INFR(2021)0089): withdraws_referral e fals, tipul englezesc o spune."""
+    for label in ("Referral to Court Art. 258-260(3) TFEU Deferral", "Sesizarea Curții, art. 258-260 alineatul (3) TFUE, amânare"):
+        ds = _card_ds(C_FN, C_RO, label)
+        ds[2].type_en = "Referral to Court Art. 258-260(3) TFEU Deferral"
+        ctx, k = _case_card(ds)
+        board, page = _boards(ctx, k)
+        assert k["unnumbered"] == [] and k["shown"] is None and "a decis sesizarea" not in board and "nu dă numărul" not in page
+
+
 def test_case_card_needs_two_decisions(capsys):
     ctx, k = _case_card(_card_ds(C_FN))
     assert k is None and "o singură decizie" in capsys.readouterr().out
