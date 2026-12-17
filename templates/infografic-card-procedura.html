@@ -11,7 +11,8 @@
    static/infografic.css; cifrele sunt în Inter, nu într-un font monospațiat: Linuxul rulării zilnice nu are fontul Macului. */
 :root { --side: 42px; --band: #121c28; --band-ink: #f3f5f8; --wash: #eee4d4; }
 .board { width: 1200px; height: 630px; }
-.board a { color: inherit; text-underline-offset: .17em; }
+.board a { color: inherit; text-decoration: none; }
+.ib-foot a { text-decoration: underline; text-underline-offset: .17em; }
 .board time { font-variant-numeric: lining-nums tabular-nums; }
 .masthead { min-height: 76px; padding-block: 0; background: var(--band); color: var(--band-ink); font-size: 21px; }
 .masthead::after { content: none; }
@@ -40,33 +41,35 @@ h2 { font-size: 23px; line-height: 1.3; }
 </head>
 <body>
 {% import "_logo.html" as logo %}
-<main class="board">
+<main class="board" data-shrink>
 <header class="masthead">{{ logo.band(site_name) }}<p>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></p></header>
 <div class="ib-body">
   <div>
     <h1>{{ card.title }}</h1>
-    <p class="number">{{ number }}</p>
-    <p class="scope">Comisia Europeană împotriva României{% if act and act.official %}<br>{{ "Regulamentul" if "regulament" in act.path else "Directiva" }} {{ act.official }}{% endif %}</p>
+    <p class="number"><a href="{{ source.url }}">{{ number }}</a></p>
+    <p class="scope">Comisia Europeană împotriva României{% if act %}<br><a href="{{ site_url }}/{{ act.path }}">{{ act.name }}</a>{% endif %}</p>
   </div>
   <section aria-labelledby="decizii">
     <h2 id="decizii">{{ "Deciziile Comisiei" if all_steps else "Repere din deciziile Comisiei" }}</h2>
     <ol class="case-steps">
-      {% for day, label in steps %}<li><time datetime="{{ day.isoformat() }}">{{ day | date_short }}</time><span>{{ label }}</span></li>
+      {% for s in marks %}<li><time datetime="{{ s.date.isoformat() }}">{{ s.date | date_short }}</time>{% if s.memo_url %}<a href="{{ s.memo_url }}">{{ s.label }}</a>{% else %}<span>{{ s.label }}</span>{% endif %}</li>
       {% endfor %}
     </ol>
     {% if not all_steps %}<p class="more">Istoricul complet este la adresa de jos.</p>{% endif %}
   </section>
-  {% if court %}
+  {% if courts %}{% set c = courts[-1] %}{% set before = courts[-2] if courts | length > 1 and courts[-2].ruling else none %}
   <section class="court" aria-labelledby="curtea">
-    <h2 id="curtea">Curtea de Justiție <span>{{ court.case }}</span></h2>
+    <h2 id="curtea">Curtea de Justiție <span>{% if c.url %}<a href="{{ c.url }}">{{ c.case }}</a>{% else %}{{ c.case }}{% endif %}</span></h2>
     <div>
-      {% if court.filing %}<p>Acțiune introdusă la {{ court.filing.filed | date_ro }}, după Jurnalul Oficial al UE</p>{% endif %}
-      {% if court.known %}<p>{% if court.ruling %}{{ "Hotărârea Curții" if court.ruling.kind == "judgment" else "Ordonanța Curții" }} din {{ court.ruling.date | date_ro }}{% elif court.withdrawn %}Comisia și-a retras acțiunea la {{ court.withdrawn.date | date_ro }}{% else %}Nicio hotărâre sau ordonanță publicată în EUR-Lex la {{ retrieved | date_ro }}{% endif %}</p>{% endif %}
+      {% if before %}<p>{{ "Hotărârea" if before.ruling.kind == "judgment" else "Ordonanța" }} anterioară, în {{ before.case }}: {{ before.ruling.date | date_ro }}</p>{% endif %}
+      {% if c.filing %}<p>Acțiune introdusă la {{ c.filing.filed | date_ro }}, după <a href="{{ c.filing.source.url }}">Jurnalul Oficial al UE</a></p>{% endif %}
+      {% if c.gone and not c.ruling %}<p>{% if c.withdrawn %}Comisia și-a retras acțiunea la {{ c.gone.date | date_ro }}{% else %}În registru, la {{ c.gone.date | date_ro }}: „{{ c.gone.label_ro }}”{% endif %}</p>{% endif %}
+      {% if c.ruling %}<p><a href="{{ c.ruling.sources[0].url }}">{{ "Hotărârea Curții" if c.ruling.kind == "judgment" else "Ordonanța Curții" }} din {{ c.ruling.date | date_ro }}</a>{% if c.ruling.outcome_ro %}: {{ c.ruling.outcome_ro }}{% endif %}</p>{% elif c.checked %}<p><a href="{{ c.docs }}">Nicio hotărâre sau ordonanță publicată în EUR-Lex la {{ c.checked | date_ro }}</a></p>{% endif %}
     </div>
   </section>
   {% endif %}
 </div>
-<footer class="ib-foot"><span>Surse: registrul Comisiei Europene{% if court and court.known %}, EUR-Lex{% endif %}</span><a href="{{ site_url }}/proceduri/#{{ anchor }}"><b>{{ ("proceduri/#" ~ anchor) | site_address }}</b></a></footer>
+<footer class="ib-foot"><span>Surse: registrul Comisiei Europene{% if courts and (courts[-1].checked or courts[-1].filing) %}, EUR-Lex{% endif %}</span><a href="{{ site_url }}/proceduri/#{{ anchor }}"><b>{{ ("proceduri/#" ~ anchor) | site_address }}</b></a></footer>
 </main>
 </body>
 </html>

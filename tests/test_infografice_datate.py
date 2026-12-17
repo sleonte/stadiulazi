@@ -1,6 +1,7 @@
 """D-016: pachetul lunar al Comisiei și anul într-o imagine (build.ro_decisions, group_packages, package_keys,
 package_context, year_context) și cazul cel mai rău al planșei pachetului, randat în Chromium (sărit fără el)."""
 
+import re
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -1043,61 +1044,129 @@ def test_calendar_has_the_deadlines_of_the_sheet(monkeypatch):
 
 # --- D-024: cardul unei proceduri ---------------------------------------------------------------------------------
 
-def _card_rows(decisions, ours=None, pages=()):
+def _state_record(decisions, number="INFR(2024)4004", pages=()):
     from pipeline.models import CASE_KIND_RO, Case, CaseKind, Source, StateCase, StateRecord
     src = Source(label="Registrul Comisiei", url="https://ec.europa.eu/", retrieved=date(2026, 12, 17))
-    case = Case(number="INFR(2024)4004", country="RO", title="Late payments", active=True, kind=CaseKind.bad_application,
+    case = Case(number=number, country="RO", title="Late payments", active=True, kind=CaseKind.bad_application,
                 kind_ro=CASE_KIND_RO[CaseKind.bad_application], decisions=decisions)
-    record = StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER},
-                         cases=[StateCase(case=case, opened=decisions[0].date, sources=[src], pages=list(pages))])
+    return StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER},
+                       cases=[StateCase(case=case, opened=decisions[0].date, sources=[src], pages=list(pages))])
+
+
+def _case_card(decisions, ours=None, pages=()):
+    """Contextul paginii și al cardului; `ours`: deciziile aceleiași proceduri de pe pagina actului, la 16 decembrie."""
+    record = _state_record(decisions, pages=pages)
     cards = content.load_case_cards(Path(build.__file__).parent.parent / "content" / "carduri_proceduri.yaml")
-    reports = [NS(statuses=[NS(country="RO", cases=[ours])])] if ours else []
-    return build.state_context(record, cards, reports), case
+    reports = [NS(retrieved=date(2026, 12, 16), statuses=[NS(country="RO", cases=[_state_record(ours).cases[0].case])])] if ours else []
+    ctx = build.state_context(record, cards, reports)
+    return ctx, ctx["rows"][0]["card"]
 
 
-def _steps(n):
+def _card_ds(*items):
+    """(eticheta, cauza) -> decizii, câte una pe lună; tipul englezesc numai la retragere și la amânare."""
     from pipeline.models import Decision
-    labels = ["Punere în întârziere, art. 258 TFUE + Comunicat de presă", "Aviz motivat, art. 258 TFUE", "Aviz motivat suplimentar, art. 258 TFUE",
-              "Punere în întârziere suplimentară, art. 258 TFUE", "Sesizarea Curții, art. 258 TFUE"]
-    out = [Decision(date=date(2024, 1 + i, 1), stage=Stage.formal_notice, label_ro=x) for i, x in enumerate([*labels[:n - 1], labels[-1]])]
-    out[-1].stage, out[-1].court_case = Stage.referred, "C-1018/26"
+    out = []
+    for i, x in enumerate(items):
+        label, case, type_en = (*(x if isinstance(x, tuple) else (x,)), None, None)[:3]
+        out.append(Decision(date=date(2024, 1 + i, 1), stage=Stage.referred if case else Stage.formal_notice, label_ro=label, court_case=case,
+                            type_en=type_en or "", withdraws_referral=bool(type_en)))
     return out
 
 
-def test_case_card_steps_court_and_board():
-    """Cel mult patru repere; cuvintele Comisiei fără articol, sesizarea ca decizie a ei; ziua acțiunii numai la aceeași
-    cauză; despre hotărâre numai când cauza a fost căutată în Cellar."""
-    ctx, case = _card_rows(_steps(4))
-    k = ctx["rows"][0]["card"]
-    assert [label for _, label in k["steps"]] == ["Punere în întârziere", "Aviz motivat", "Aviz motivat suplimentar", "Comisia a decis sesizarea Curții"]
-    assert k["anchor"] == "infr-2024-4004" and k["court"]["filing"].filed == date(2026, 9, 16) and not k["court"]["known"]
-    tpl = build._env().get_template("infografic-card-procedura.html")
-    board = tpl.render(root="../../", **k)
-    assert "Deciziile Comisiei" in board and "Nicio hotărâre" not in board and "stadiulazi.ro/proceduri/#infr-2024-4004" in board
-
-    ctx, _ = _card_rows(_steps(5), ours=case)
-    k = ctx["rows"][0]["card"]
-    assert len(k["steps"]) == 4 and k["steps"][0][1] == "Punere în întârziere" and not k["all_steps"] and k["court"]["known"]
-    board = tpl.render(root="../../", **k)
-    assert "Repere din deciziile Comisiei" in board and "Nicio hotărâre sau ordonanță publicată în EUR-Lex la 17 decembrie 2026" in board
-
-    other = _steps(4)
-    other[-1].court_case = "C-1/27"
-    assert _card_rows(other)[0]["rows"][0]["card"]["court"]["filing"] is None
-
-    page = build._env().get_template("proceduri.html").render(root="../", **_card_rows(_steps(4), ours=case)[0])
-    assert 'id="infr-2024-4004"' in page and 'href="./#infr-2024-4004"' in page and 'src="infr-2024-4004/infografic.png"' in page
-    plain = build._env().get_template("proceduri.html").render(root="../", **build.state_context(_record_without_cards()))
-    assert "Legătură permanentă" in plain and "Card de distribuit" not in plain
+C_FN, C_RO, C_RO2 = "Punere în întârziere, art. 258 TFUE + Comunicat de presă", "Aviz motivat, art. 258 TFUE", "Aviz motivat suplimentar, art. 258 TFUE"
+C_REF = ("Sesizarea Curții, art. 258 TFUE", "C-1018/26")
 
 
-def _record_without_cards():
-    from pipeline.models import CASE_KIND_RO, Case, CaseKind, Source, StateCase, StateRecord
-    src = Source(label="Registrul Comisiei", url="https://ec.europa.eu/", retrieved=date(2026, 12, 17))
-    ds = _steps(2)
-    return StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER}, cases=[
-        StateCase(opened=ds[0].date, sources=[src], case=Case(number="INFR(2025)0001", country="RO", title="x", active=True,
-                  kind=CaseKind.bad_application, kind_ro=CASE_KIND_RO[CaseKind.bad_application], decisions=ds))])
+def _boards(ctx, k):
+    env = build._env()
+    strip = lambda h: " ".join(re.sub(r"<[^>]+>", "", h).split())  # noqa: E731
+    return (strip(env.get_template("infografic-card-procedura.html").render(root="../../", **k).split("</head>")[1]),
+            strip(env.get_template("proceduri.html").render(root="../", **ctx)))
+
+
+def test_case_card_steps_and_court():
+    """Cel mult patru repere; cuvintele Comisiei, sesizarea ca decizie a ei; ziua acțiunii numai la aceeași cauză; despre
+    hotărâre numai când exact acea cauză a fost căutată, cu ziua căutării."""
+    ctx, k = _case_card(_card_ds(C_FN, C_RO, C_RO2, C_REF))
+    assert [s["label"] for s in k["marks"]] == ["Punere în întârziere", "Aviz motivat", "Aviz motivat suplimentar", "Comisia a decis sesizarea Curții"]
+    board, page = _boards(ctx, k)
+    assert "Deciziile Comisiei" in board and "stadiulazi.ro/proceduri/#infr-2024-4004" in board
+    assert "Acțiune introdusă la 16 septembrie 2026" in board and "icio hotărâre" not in board and "nicio hotărâre sau ordonanță" not in page.split("Despre listă")[0]
+    assert "cnas" in ctx["rows"][0]["search"] and "farmacii" in ctx["rows"][0]["search"]
+
+    ctx, k = _case_card(_card_ds(C_FN, C_RO, C_RO2, "Aviz motivat, art. 260 TFUE", C_REF), ours=_card_ds(C_FN, C_REF))
+    assert len(k["marks"]) == 4 and len(k["steps"]) == 5 and k["marks"][0]["label"] == "Punere în întârziere"
+    assert k["marks"][2]["label"] == "Aviz motivat, art. 260 TFUE"
+    board, page = _boards(ctx, k)
+    assert "Repere din deciziile Comisiei" in board and "Nicio hotărâre sau ordonanță publicată în EUR-Lex la 16 decembrie 2026" in board
+    assert "nicio hotărâre sau ordonanță publicată în EUR-Lex la 16 decembrie 2026" in page
+
+    # pagina actului are altă cauză decât registrul: nimic despre hotărâre, iar ziua acțiunii nu trece la altă cauză
+    ctx, k = _case_card(_card_ds(C_FN, ("Sesizarea Curții, art. 258 TFUE", "C-1/27")), ours=_card_ds(C_FN, C_REF))
+    assert k["courts"][0]["case"] == "C-1/27" and k["courts"][0]["checked"] is None and k["courts"][0]["filing"] is None
+
+    ctx, k = _case_card(_card_ds(C_FN, "Sesizarea Curții, art. 258 TFUE"))
+    assert "Registrul nu dă numărul cauzei la Curte la 17 decembrie 2026" in _boards(ctx, k)[1]
+
+
+@pytest.mark.parametrize("kind,word", [("judgment", "Hotărârea"), ("order", "Ordonanța")])
+def test_case_card_ruling_and_second_referral(kind, word):
+    """O hotărâre se arată cu dispozitivul pe scurt; după o a doua sesizare rămâne lângă cauza nouă."""
+    from pipeline.models import CourtRuling, Source
+    ours = _card_ds(C_FN, C_REF, "Punere în întârziere, art. 260 TFUE", ("Sesizarea Curții, art. 260 TFUE", "C-7/29"))
+    ours[1].court_ruling = CourtRuling(celex="62026CJ1018", kind=kind, date=date(2028, 3, 2), outcome_ro="acțiune admisă",
+                                       sources=[Source(label="EUR-Lex", url="https://eur-lex.europa.eu/x", retrieved=date(2028, 3, 3))])
+    ctx, k = _case_card(_card_ds(C_FN, C_REF), ours=ours)
+    board, page = _boards(ctx, k)
+    assert f"{word} Curții din 2 martie 2028: acțiune admisă" in board and f"{word.lower()} din 2 martie 2028: acțiune admisă" in page
+    assert "stabilește Curtea" not in page
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, "Punere în întârziere, art. 260 TFUE", ("Sesizarea Curții, art. 260 TFUE", "C-7/29")), ours=ours)
+    board, page = _boards(ctx, k)
+    assert f"{word} anterioară, în C-1018/26: 2 martie 2028" in board and "C-7/29" in board
+    assert "Comisia a decis sesizarea Curții, art. 260 TFUE" in board and "Cauza C-1018/26" in page and "Cauza C-7/29" in page
+
+
+def test_case_card_withdrawal_is_not_a_deferral():
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, ("Desistare", None, "Withdrawal from the Court")))
+    assert all("retras acțiunea" in x for x in _boards(ctx, k))
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, ("Amânare", None, "Referral to Court Art. 258 TFEU Deferral")))
+    assert all("retras acțiunea" not in x and "„Amânare”" in x for x in _boards(ctx, k))
+
+
+def test_case_card_needs_two_decisions(capsys):
+    ctx, k = _case_card(_card_ds(C_FN))
+    assert k is None and "o singură decizie" in capsys.readouterr().out
+    page = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert 'id="infr-2024-4004"' in page and 'href="./#infr-2024-4004"' in page and "Card de distribuit" not in page
+
+
+def test_case_card_page_markup_and_act():
+    from pipeline.models import PageLink
+    ctx, k = _case_card(_card_ds(C_FN, C_REF), pages=[PageLink(path="regulament/32023R1114/", number="2023/1114", name="MiCA")])
+    assert k["act"]["name"] == "Regulamentul 2023/1114"
+    page = build._env().get_template("proceduri.html").render(root="../", **ctx)
+    assert 'src="infr-2024-4004/infografic.png"' in page and 'id="card-infr-2024-4004"' in page and '<span lang="en">Late payments' in page
+
+
+def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path):
+    """Titlul cel mai lung îngăduit, cu formulări lungi ale registrului: cardul se micșorează și încape."""
+    from playwright.sync_api import sync_playwright
+    from pipeline import images
+    long = "Aviz motivat suplimentar cu privire la neexecutarea integrală a hotărârii Curții de Justiție, art. 258-260 alineatul (3) TFUE"
+    _, k = _case_card(_card_ds(long, long, long, (f"Sesizarea Curții, {long}", "C-1018/26")), ours=_card_ds(C_FN, C_REF))
+    k["card"] = k["card"].model_copy(update={"title": "Plățile Casei Naționale de Asigurări de Sănătate la farmacii"})
+    (tmp_path / "proceduri" / "x").mkdir(parents=True)
+    shutil.copytree(Path(build.__file__).parent.parent / "static", tmp_path / "static")
+    f = tmp_path / "proceduri" / "x" / "infografic.html"
+    f.write_text(build._env().get_template("infografic-card-procedura.html").render(root="../../", **k))
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1200, "height": 630})
+        page.goto(f.as_uri())
+        assert page.evaluate(images.OVERFLOW_JS)
+        page.evaluate(images.SHRINK_JS)
+        assert not page.evaluate(images.OVERFLOW_JS)
+        browser.close()
 
 
 def test_case_card_file_rules(tmp_path):

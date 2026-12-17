@@ -16,12 +16,12 @@ from collections.abc import Iterable
 from html import escape, unescape
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import amprenta, cetateni, indexare, markdown, open_data, personal, romania, texts
+from . import amprenta, cetateni, court, indexare, markdown, open_data, personal, romania, texts
 from .themis import BACK, KEEP, PUBLIC_CASE, PUBLIC_STATE_OPEN, classify
 from .cellar import window
 from .countries import BY_CODE
@@ -2042,23 +2042,45 @@ def case_anchor(number: str) -> str:
 CARD_STEPS = 4
 
 
-def case_card(row: dict, card: CaseCard, retrieved: date, ours: Case | None) -> dict:
-    """Cardul unei proceduri (D-024, varianta A). `ours`: aceeași procedură de pe pagina unui act de la noi, unde
-    cauzele de la Curte sunt deja căutate în Cellar; fără ea nu se spune nimic despre hotărâre."""
-    ds = row["decisions"]
-    steps = [(d.date, "Comisia a decis sesizarea Curții" if d.label_ro.startswith("Sesizarea Curții")
-              else re.sub(r", art\. .*$", "", d.label_ro)) for d in ds]
-    court = None
-    if ref := next((d for d in reversed((ours.decisions if ours else ds)) if d.court_case), None):
-        filing = card.court if card.court and card.court.case == ref.court_case else None
-        court = {"case": ref.court_case, "url": str(ref.court_url) if ref.court_url else None, "filing": filing,
-                 "known": ours is not None, "ruling": ref.court_ruling, "withdrawn": withdrawal(ours, ref) if ours else None}
+ART_258 = re.compile(r", art\. 258 TFUE$")
+
+
+def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: date, ours: tuple[Case, date] | None) -> dict:
+    """Cardul unei proceduri (D-024, varianta A), din istoricul registrului (`case`). `ours`: aceeași procedură de pe
+    pagina unui act de la noi, cu ziua ei; de acolo vine numai ce s-a găsit în Cellar pentru exact același număr de
+    cauză. Pentru o cauză care nu e acolo nu se spune nimic despre o hotărâre."""
+    def label(d: Decision) -> str:
+        # Temeiul obișnuit (art. 258) se spune o dată; altul rămâne lângă decizie: deosebește procedura de sancționare.
+        text = ART_258.sub("", re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro))
+        return re.sub(r"^Sesizarea Curții", "Comisia a decis sesizarea Curții", text)
+
+    steps = [{"date": d.date, "label": label(d), "memo_url": d.memo_url} for d in case.decisions]
+    courts: dict[str, dict] = {}
+    for ref in case.decisions:
+        if not ref.court_case:
+            continue
+        seen = [d for d in ours[0].decisions if d.court_case == ref.court_case] if ours and court.candidates(ref.court_case) else []
+        gone = withdrawal(case, ref)
+        courts[ref.court_case] = {
+            "case": ref.court_case, "url": str(ref.court_url) if ref.court_url else None,
+            "docs": f"https://eur-lex.europa.eu/search.html?text={quote(ref.court_case, safe='')}&scope=EURLEX&type=quick&lang=ro",
+            "filing": card.court if card.court and card.court.case == ref.court_case else None,
+            "checked": ours[1] if seen else None, "ruling": next((d.court_ruling for d in seen if d.court_ruling), None),
+            # O amânare nu e o retragere: numai formularea registrului hotărăște ce se spune.
+            "gone": gone, "withdrawn": bool(gone) and gone.type_en.lower().startswith("withdrawal"),
+        }
     act = row["pages"][0] if len(row["pages"]) == 1 else None
+    if act:
+        regulation = act.path.startswith("regulament/")
+        act = {"name": f"{'Regulamentul' if regulation else 'Directiva'} {act.official or act.number}", "path": act.path} if act.official or regulation else None
+    few = len(steps) <= CARD_STEPS
     return {
-        "card": card, "number": row["number"], "anchor": row["anchor"], "act": act, "court": court, "retrieved": retrieved,
-        # Cel mult patru repere: primul și ultimele trei; toate rămân în rândul procedurii.
-        "steps": steps if len(steps) <= CARD_STEPS else [steps[0], *steps[-(CARD_STEPS - 1):]], "all_steps": len(steps) <= CARD_STEPS,
-        "path": f"proceduri/{row['anchor']}/infografic", "source": row["source"],
+        "card": card, "number": number, "anchor": row["anchor"], "act": act, "courts": list(courts.values()), "retrieved": retrieved,
+        "steps": steps, "art_258": any(ART_258.search(re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro)) for d in case.decisions),
+        # Cel mult patru repere pe card: primul și ultimele trei; toate rămân în rândul procedurii.
+        "marks": steps if few else [steps[0], *steps[-(CARD_STEPS - 1):]], "all_steps": few,
+        "unnumbered": not courts and any(d.label_ro.startswith("Sesizarea Curții") for d in case.decisions),
+        "source": row["source"],
     }
 
 
@@ -2108,11 +2130,16 @@ def state_context(record: StateRecord, cards: dict[str, CaseCard] | None = None,
     rows = state_rows(record)
     if len({r["anchor"] for r in rows}) != len(rows):
         raise ValueError("două proceduri din registru au aceeași ancoră pe proceduri/")
+    cases = {x.case.number: x.case for x in record.cases}
     for r in rows:
-        if cards and r["number"] in cards:
-            ours = next((c for report in reports for s in report.statuses if s.country == record.country
+        if card := (cards or {}).get(r["number"]):
+            if len(r["decisions"]) < 2:
+                print(f"{r['number']}: fără card de distribuit, registrul dă o singură decizie")
+                continue
+            ours = next(((c, report.retrieved) for report in reports for s in report.statuses if s.country == record.country
                          for c in s.cases if c.number == r["number"]), None)
-            r["card"] = case_card(r, cards[r["number"]], record.retrieved, ours)
+            r["card"] = case_card(r["number"], r, card, cases[r["number"]], record.retrieved, ours)
+            r["search"] += " " + _fold(f"{card.title} {card.summary}")
     by_year: dict[int, list[dict]] = {}
     for r in rows:
         by_year.setdefault(r["year"], []).append(r)

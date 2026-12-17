@@ -133,7 +133,7 @@ def load_case_cards(path: Path) -> dict[str, CaseCard]:
         if court:
             court = {**court, "source": _sources([court["source"]], c["checked"])[0]}
         out[number] = CaseCard(title=c["title"].strip(), summary=c["summary"].strip(), quote=c["quote"].strip(), checked=c["checked"],
-                               reviewers=reviewers, sources=_sources(c["sources"], c["checked"]), court=court)
+                               reviewers=reviewers, sources=_sources(c["sources"], c["checked"]), registry_lang=c.get("registry_lang"), court=court)
     return out
 
 

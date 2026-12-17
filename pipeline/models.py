@@ -560,6 +560,7 @@ class CaseCard(BaseModel):
     checked: date
     reviewers: list[str] = Field(min_length=2)
     sources: Sources
+    registry_lang: Literal["en", "fr"] | None = None  # limba titlului din registru, când a fost citită
     court: CaseFiling | None = None
 
 

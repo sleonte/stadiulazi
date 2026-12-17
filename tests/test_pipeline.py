@@ -3653,7 +3653,7 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
         assert f'id="{anchor}"' in html
     assert '<details open>\n      <summary id="h-state">' in html  # legătura „Cifrele fiecărui stat” ajunge la tabel deschis
     assert html.count("data-year-link=") == 2 and 'href="../proceduri/#an-2016"' in html and '<section class="case-year" data-year="2016"' in html
-    assert f'<a href="{escape(str(treaty.sources[0].url))}">Fișa cauzei INFR(2015)2001 în registrul Comisiei</a>' in html
+    assert f'<a class="ext-nw" href="{escape(str(treaty.sources[0].url))}">Fișa cauzei INFR(2015)2001 în registrul <span class="nw">Comisiei</span></a>' in html
     assert '<a class="case-action" href="../directiva/32023L2225/"><span>Deschide directiva <span>(UE) 2023/2225</span></span></a>' in html
     # căutarea găsește procedura și după numărul vechi, și după forma oficială
     from pipeline.models import PageLink

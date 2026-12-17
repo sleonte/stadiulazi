@@ -163,8 +163,11 @@ def test_permanent_link_clears_filters_that_hide_the_row(page):
     page.goto("/proceduri/?stadiu=reasoned_opinion#infr-2016-0004")
     page.wait_for_function("document.getElementById('infr-2016-0004').open")
     assert page.url.endswith("/proceduri/#infr-2016-0004")
+    page.wait_for_function("document.querySelector('[data-case-note]').textContent")
     assert page.locator("[data-case-note]").inner_text() == "Filtrele au fost șterse pentru a afișa procedura din legătură."
     assert page.locator("[data-count]").inner_text() == str(len(CASES))
+    page.fill("input[name=q]", "State")  # filtrul nou ia și nota
+    page.wait_for_function("document.querySelector('[data-case-note]').hidden")
 
 
 def test_permanent_link_followed_from_a_filtered_view_and_back(page):
@@ -185,5 +188,13 @@ def test_permanent_link_to_a_case_missing_from_the_edition(page):
     page.goto("/proceduri/#infr-2031-0001")
     note = page.locator("[data-case-note]")
     note.wait_for(state="visible")
+    page.wait_for_function("document.activeElement === document.querySelector('[data-case-note]')")
     assert "Procedura INFR(2031)0001 nu figurează în această ediție." in note.inner_text()
     assert note.locator("a").get_attribute("href").endswith("refId=INFR(2031)0001")
+
+
+def test_link_to_a_card_opens_its_row(page):
+    """#card-infr-… (saltul de pe telefon) deschide rândul și când un filtru îl ascunde; fără card, focusul ia rândul."""
+    page.goto("/proceduri/?stadiu=reasoned_opinion#card-infr-2016-0004")
+    page.wait_for_function("document.getElementById('infr-2016-0004').open && document.activeElement.tagName === 'SUMMARY'")
+    assert page.url.endswith("/proceduri/#card-infr-2016-0004") and _row(page, "infr-2016-0004")["hidden"] is False

@@ -18,7 +18,7 @@
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyMark = empty.querySelector("[data-empty-art260]");
   var markOff = empty.querySelector("[data-art260-off]");
-  var CASE = /^#infr-(\d{4})-(\d{4})$/;
+  var CASE = /^#(card-)?infr-(\d{4})-(\d{4})$/;
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice (ș, ş și s se potrivesc toate).
@@ -104,6 +104,7 @@
     emptyPlain.hidden = !!v.art260_3;
     emptyMark.hidden = markOff.hidden = !v.art260_3;
     if (updateUrl) {
+      clearNote();
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată.
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
@@ -113,39 +114,39 @@
     }
   }
 
-  // Legătura permanentă a unei proceduri (D-024), de ex. #infr-2024-4004: deschide rândul ei. Filtrele se păstrează dacă
-  // rândul trece de ele; altfel se golesc, cu o notă în rând. O procedură care nu e în ediție primește o notă deasupra listei.
+  // Legătura permanentă a unei proceduri (D-024), de ex. #infr-2024-4004, sau a cardului ei, #card-infr-2024-4004:
+  // deschide rândul. Filtrele se păstrează dacă rândul trece de ele; altfel se golesc, cu o notă deasupra rândului. O
+  // procedură care nu e în ediție primește o notă deasupra listei.
   var note = document.querySelector("[data-case-note]"), list = document.querySelector(".cases-list");
+  function clearNote() { note.hidden = true; note.textContent = ""; }
   function openCase() {
-    note.hidden = true;
-    note.textContent = "";
+    clearNote();
     var m = CASE.exec(location.hash);
     if (!m) return;
-    var row = document.getElementById(location.hash.slice(1));
+    var row = document.getElementById("infr-" + m[2] + "-" + m[3]), target = note, message;
     if (!row) {
-      var number = "INFR(" + m[1] + ")" + m[2], a = document.createElement("a");
+      var number = "INFR(" + m[2] + ")" + m[3], a = document.createElement("a");
       a.href = "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=" + number;
       a.textContent = "Caută în registrul Comisiei";
       list.before(note);
-      note.hidden = false;
-      note.append("Procedura " + number + " nu figurează în această ediție. ", a);
-      note.scrollIntoView({ block: "center" });
-      return;
+      message = ["Procedura " + number + " nu figurează în această ediție. ", a];
+    } else {
+      if (row.closest("li").hidden) {
+        fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
+        history.replaceState(null, "", location.pathname + location.hash);
+        apply(false);
+        row.before(note);
+        message = ["Filtrele au fost șterse pentru a afișa procedura din legătură."];
+      }
+      row.open = true;
+      target = m[1] && document.getElementById(location.hash.slice(1)) || row.querySelector("summary");
     }
-    if (row.closest("li").hidden) {
-      fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
-      history.replaceState(null, "", location.pathname + location.hash);
-      apply(false);
-      row.querySelector(".case-body").prepend(note);
-      note.hidden = false;
-      note.textContent = "Filtrele au fost șterse pentru a afișa procedura din legătură.";
-    }
-    row.open = true;
-    var s = row.querySelector("summary");
-    // După saltul browserului la fragment, care altfel ar lua focusul înapoi.
+    // Zona de anunț se arată întâi goală, iar focusul vine după saltul browserului la fragment, care altfel l-ar lua înapoi.
+    if (message) note.hidden = false;
     setTimeout(function () {
-      s.scrollIntoView({ block: "start" });
-      s.focus({ preventScroll: true });
+      if (message) note.append.apply(note, message);
+      (message ? note : target).scrollIntoView({ block: "start" });
+      target.focus({ preventScroll: true });
     }, 0);
   }
 

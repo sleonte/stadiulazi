@@ -44,6 +44,7 @@ def render(site: Path) -> int:
         for path in pages:
             page.goto(path.resolve().as_uri())
             fit = page.evaluate(FIT_JS)
+            page.evaluate(SHRINK_JS)
             if page.evaluate(OVERFLOW_JS):
                 overflowing.append(str(path.relative_to(site)))
             page.locator(".board").screenshot(path=path.with_suffix(".png"), animations="disabled")
@@ -53,6 +54,17 @@ def render(site: Path) -> int:
     if overflowing:
         raise ValueError(f"imagini de distribuit al căror text depășește planșa: {overflowing}")
     return len(pages)
+
+
+# Cardul unei proceduri (D-024) este opțional, iar deciziile lui vin din registru: dacă o formulare nouă, mai lungă, nu
+# încape, conținutul se micșorează puțin câte puțin, ca un card să nu oprească rularea zilnică.
+_SHRINK_JS = """async () => {
+  await document.fonts.ready;
+  const body = document.querySelector('.board[data-shrink] .ib-body');
+  if (!body) return;
+  const overflow = %s;
+  for (let z = 1; z >= 0.5 && await overflow(); z -= 0.05) for (const part of body.children) part.style.zoom = z;
+}"""
 
 
 # Cardul, cu fontul încărcat (D-009 B). Construirea scrie o mărime de pornire după o estimare a rândurilor
@@ -183,3 +195,4 @@ OVERFLOW_JS = """async () => {
 
 
 FIT_JS = _FIT_JS % (OVERFLOW_JS, list(WIDE_SIZES))
+SHRINK_JS = _SHRINK_JS % OVERFLOW_JS

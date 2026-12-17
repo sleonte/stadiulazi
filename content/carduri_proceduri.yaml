@@ -2,6 +2,7 @@
 # subiect care se poate spune limpede. Deciziile, numărul cauzei și hotărârea vin din date, la fiecare rulare; aici stau
 # numai subiectul și ziua introducerii acțiunii la Curte, pe care registrul Comisiei nu o dă.
 #
+# `registry_lang`: limba titlului din registru (en sau fr), pentru cititoarele de ecran.
 # `title` (cel mult 60 de caractere) și `summary` urmează comunicatul Comisiei în română (`quote` este fragmentul lui
 # exact, iar el e prima sursă). `court` este opțional: cauza, ziua și anunțul din Jurnalul Oficial al UE; se arată numai cât timp
 # registrul dă același număr de cauză la ultima sesizare. O intrare intră numai cu acordul a cel puțin doi recenzenți.
@@ -10,6 +11,7 @@
   title: "Plățile CNAS către farmacii"
   summary: "Procedura privește termenele în care Casa Națională de Asigurări de Sănătate (CNAS) plătește farmaciile."
   quote: "nu a asigurat plata operatorilor de farmacii de către Casa Națională de Asigurări de Sănătate (CNAS) în termenele stabilite de Directiva privind întârzierea în efectuarea plăților"
+  registry_lang: en
   checked: 2026-12-17
   reviewers: ["Opus 5.5", "GPT-6.3 Astra"]
   sources:
