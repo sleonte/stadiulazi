@@ -4,7 +4,7 @@
 {% set pk = kind == "pachet" %}
 {% set og = {"path": "infografice/" ~ ("pachet/" if pk else "anul/"), "title": "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine", "description": "Toate edițiile infograficului." } %}
 {% block title %}{{ "Deciziile lunare ale Comisiei pentru România" if pk else "Anii într-o imagine" }}{% endblock %}
-{% block description %}{% if pk %}Fiecare pachet lunar de proceduri al Comisiei Europene, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}, ca imagine de distribuit și fișă cu sursele.{% else %}Bilanțul fiecărui an: {{ "toate " if all_cases }}procedurile Comisiei împotriva României inițiate și clasate, termenele directivelor și deciziile pe lună.{% endif %}{% endblock %}
+{% block description %}{% if pk %}Fiecare pachet lunar de proceduri al Comisiei Europene, cu {{ "toate deciziile privind România din registrul Comisiei" if all_cases else "deciziile privind România pe directivele și regulamentele urmărite" }}, ca imagine de distribuit și fișă cu sursele.{% else %}Bilanțul fiecărui an: {{ "toate procedurile Comisiei împotriva României" if all_cases else "procedurile Comisiei împotriva României legate de actele urmărite" }}, inițiate și clasate, termenele directivelor urmărite și deciziile pe lună.{% endif %}{% endblock %}
 {% block wrap_class %}infog{% endblock %}
 
 {% block content %}

@@ -3848,8 +3848,8 @@ def year_context(rows: list[dict], reports: list[DirectiveReport], regulations: 
     top = max(per_month.values(), default=0)
     months = []
     for m in range(1, 13):
-        state = "done" if final or (year, m) < (retrieved.year, retrieved.month) else "now" if (year, m) == (retrieved.year, retrieved.month) else "future"
-        months.append({"m": m, "abbr": MONTHS_ABBR_RO[m - 1], "k": per_month[m], "state": state,
+        phase = "done" if final or (year, m) < (retrieved.year, retrieved.month) else "now" if (year, m) == (retrieved.year, retrieved.month) else "future"
+        months.append({"m": m, "abbr": MONTHS_ABBR_RO[m - 1], "k": per_month[m], "state": phase,
                        "pct": round(100 * per_month[m] / top, 2) if top else 0})
     return {
         "w": 1080, "h": 1080, "retrieved": retrieved, "year": year, "final": final, "until": min(retrieved, date(year, 12, 31)),
@@ -4043,7 +4043,8 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
              + f". Dintre directivele urmărite{f' de {SITE_NAME}' if y['all_cases'] else ''}, {y['deadlines']} {'are' if y['deadlines'] == 1 else 'au'} termenul principal în {year}.")
     sheet = _sheet(
         f"anul/{year}", f"Anul {year} într-o imagine",
-        f"Procedurile Comisiei împotriva României inițiate și clasate în {year}, termenele directivelor și deciziile pe lună.",
+        f"{'Toate procedurile Comisiei împotriva României' if y['all_cases'] else 'Procedurile Comisiei împotriva României legate de actele urmărite'}, "
+        f"inițiate și clasate în {year}, termenele directivelor urmărite și deciziile pe lună.",
         claim, "registrul Comisiei Europene și EUR-Lex", [*registers, *y.get("all_sources", [])], f"infografice/anul/{year}/plansa.html", y["w"], y["h"],
         ("Toate cauzele împotriva României din registrul Comisiei, și cele care nu sunt legate de un act urmărit. "
          if y["all_cases"] else "Cauzele împotriva României legate de directivele și regulamentele urmărite azi. ")
@@ -4061,7 +4062,7 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
     alt = (f"Infografic: anul {year} într-o imagine{'' if y['final'] else ', bilanț provizoriu'}: "
            f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')} "
            f"{'împotriva României' if y['all_cases'] else 'privind actele urmărite'}, "
-           f"{cate(y['deadlines'], 'directivă', 'directive')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}.")
+           f"{cate(y['deadlines'], 'directivă urmărită', 'directive urmărite')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}.")
     return _og(sheet, alt)
 
 

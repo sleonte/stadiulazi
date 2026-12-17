@@ -130,6 +130,13 @@ def test_year_counts_every_case_against_romania():
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
     assert "a inițiat 3 proceduri împotriva României și a clasat 2. Dintre directivele urmărite de Stadiu la zi, 2 au termenul" in sheet["claim"]
     assert sheet["plate"]["line"] == "proceduri inițiate și clasate în 2026, împotriva României"
+    # Fără înregistrarea statului: numai actele urmărite, și fiecare text o spune.
+    y = build.year_context(build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY), reports, regulations, 2026, DAY)
+    sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
+    assert y["all_cases"] is False and "legate de actele urmărite de Stadiu la zi" in sheet["claim"]
+    assert sheet["plate"]["line"].endswith("privind actele urmărite") and "privind actele urmărite" in sheet["og"]["alt"]
+    assert "Toate cauzele" not in str(sheet) and "2 directive urmărite cu termenul" in sheet["og"]["alt"]
+    assert "legate de actele urmărite" in sheet["about"]
 
 
 @pytest.mark.parametrize("all_cases", [True, False])
@@ -412,7 +419,7 @@ def test_package_preview_fits(tmp_path, memo, big, extras):
 @pytest.mark.parametrize("final, big", [(False, False), (True, True)])
 def test_year_preview_fits(tmp_path, final, big):
     v = 999 if big else 1
-    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 11 else "now"}
+    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 10 else "now" if i == 10 else "future"}
               for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
     y = {"year": 2026, "final": final, "until": DAY, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": DAY, "all_cases": True}
     html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
