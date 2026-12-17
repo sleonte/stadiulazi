@@ -4117,6 +4117,9 @@ def test_every_page_carries_the_site_name(raw, statuses, tmp_path, monkeypatch):
     band = f"<b>{name}</b><span>{descriptor}</span>"
     feed = (site / "flux.xml").read_text()
     assert f"<title>{name}: decizii și termene</title>" in feed and "Stadiu la zi" not in feed  # fluxul: tot din SITE_NAME
+    ics = (site / "termene.ics").read_bytes().decode()
+    assert f"X-WR-CALNAME:{name}: termene de transpunere\r\n" in ics and "Stadiu la zi" not in ics
+    assert 'href="webcal://stadiulazi.ro/termene.ics"' in (site / "presa" / "index.html").read_text()
     pages = sorted(site.rglob("*.html"))
     boards = [p for p in pages if band in p.read_text()]
     assert len(pages) >= 15 and len(boards) >= 7, (len(pages), len(boards))  # paginile și planșele: cardurile, cele șase infografice

@@ -1257,6 +1257,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .press-data li { padding: .55rem 0; border-bottom: 1px solid var(--rule); }
 .press-data li > a:first-child { display: block; font-weight: 690; }
 .press-data span { color: var(--muted); }
+.press-data .press-data-more { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; margin-top: .25rem; }
 .press-aside .src-line { font-size: .78rem; }
 /* Fără clipboard: textul de copiat apare selectat, într-un câmp de sub buton. */
 .copy-fallback { flex-basis: 100%; }
