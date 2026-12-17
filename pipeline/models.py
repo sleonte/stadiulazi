@@ -569,6 +569,8 @@ class SeriesNote(BaseModel):
 
     case: str = Field(pattern=r"^INFR\(\d{4}\)\d{4}$")
     extra: int  # cu cât este mai mare numărul din registru; la altă diferență explicația nu se mai potrivește
+    first: date  # prima decizie și clasarea pe care le descrie textul; dacă registrul le schimbă, explicația dispare
+    closed: date
     text: str = Field(min_length=1)
 
 

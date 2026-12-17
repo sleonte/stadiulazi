@@ -2249,11 +2249,15 @@ def series_claim(p: dict) -> str:
     return f"La {date_ro(p['day'])}, Comisia Europeană {_had_open(p['n'])} împotriva României."
 
 
+def _series_span(s: dict) -> str:
+    return f"{s['first']}–{s['last']}" if s["first"] != s["last"] else str(s["last"])
+
+
 def series_context(s: dict) -> dict:
     """Ce arată planșa și fișa: graficul la trei mărimi, textul lui alternativ și rândul diferenței."""
     years, diffs = s["years"], s["diffs"]
     peak = max(years, key=lambda p: p["n"])  # la egalitate, primul an
-    span = f"{s['first']}–{s['last']}" if s["first"] != s["last"] else str(s["last"])
+    span = _series_span(s)
     alt = f"Grafic cu bare pentru {span}, la 31 decembrie. În {years[-1]['year']}: {years[-1]['n']}."
     if len(years) > 1:
         alt = (f"Grafic cu bare pentru {span}, la 31 decembrie. Primul an: {years[0]['n']}; cel mai mare număr: {peak['n']}, în "
@@ -2263,12 +2267,13 @@ def series_context(s: dict) -> dict:
              f"{one['n']}. Graficul Comisiei arată {one['eu'][0]}." if one else
              f"Graficul Comisiei arată alt număr: {_si([f'{p['eu'][0]} în {p['year']}' for p in diffs[:4]])}"
              f"{'; toate diferențele sunt în fișă' if len(diffs) > 4 else ''}." if diffs else "")
+    flows = [f"{'inițiate' if f['kind'] == 'opened' else 'închise'} în {f['year']}, {f['n']} în registru și {f['eu']} în grafic" for f in s["flows"]]
     return {
-        "w": 1080, "h": 1080, "retrieved": s["retrieved"], "s": s, "span": span, "title": "Proceduri deschise la sfârșitul anului",
+        "w": 1080, "h": 1080, "retrieved": s["retrieved"], "s": s, "flows": f"{'La fel diferă și' if diffs else 'Diferă'} procedurile {'; '.join(flows)}." if flows else "", "span": span, "title": "Proceduri deschise la sfârșitul anului",
         "chart_alt": alt, "diff_board": board,
         "wide": serie.chart(s, 850, 318, 38, 6, 25, 30, gap=60, fill=120),
         "narrow": serie.chart(s, 358, 220, 27, 4, 23, 30, gap=48, fill=110),
-        "board": serie.chart(s, 984, 404, 48, 12, 27, 44, gap=44, fill=44),
+        "board": serie.chart(s, 984, 404, 48, 12, 27, 44, gap=44, fill=44, values=True),
     }
 
 
@@ -2280,7 +2285,8 @@ def series_sheet(ctx: dict, sources: list) -> dict:
         series_claim(s["years"][-1]), "registrul Comisiei Europene", sources, f"infografice/{SERIES_SLUG}/plansa.html", ctx["w"], ctx["h"],
         "Toate procedurile împotriva României din registrul Comisiei, de orice tip, inclusiv cele care nu privesc un act urmărit de site.",
         {"value": ctx["span"], "line": "proceduri deschise la fiecare 31 decembrie", "source": "Registrul Comisiei", "tone": ""},
-        kind="serie", c=ctx, now_claim=series_claim(s["now"]), csv=f"date/{SERIES_CSV}")
+        kind="serie", c=ctx, now_claim=series_claim(s["now"]),
+        png_alt=f"{ctx['chart_alt']} {series_claim(s['now'])} Valorile sunt în Tabelul pe ani, pe această pagină.", csv=f"date/{SERIES_CSV}")
 
 
 # --- Pagina Pentru presă (presa/) -------------------------------------------------------------------
@@ -2526,7 +2532,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
             p = series["years"][-1]
             facts.append(_fact(
                 "Toate procedurile împotriva României", series_claim(p), register, sc["sources"],
-                (f"Seria la 31 decembrie, {series['first']}–{series['last']}", f"infografice/{SERIES_SLUG}/"),
+                (f"Seria la 31 decembrie, {_series_span(series)}", f"infografice/{SERIES_SLUG}/"),
                 note=(f"Graficul Comisiei arată {p['eu'][0]}, la verificarea din {date_ro(series['check'].source.retrieved)}."
                       if p in series["diffs"] else "")))
         facts.append(_fact(
