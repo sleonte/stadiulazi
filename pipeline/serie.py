@@ -9,7 +9,7 @@ rulării. Anul în curs stă separat, la ziua preluării, și nu intră în seri
 from dataclasses import dataclass
 from datetime import date
 
-from .models import Case, CaseKind, SeriesCheck, Stage, StateRecord
+from .models import Case, CaseKind, SeriesCheck, SeriesNote, Stage, StateRecord
 from .themis import PUBLIC_CASE, PUBLIC_STATE
 
 WITHDRAWN = "Withdrawal from the Court"
@@ -36,20 +36,19 @@ def spans(case: Case, day: date) -> tuple[list[Span], list[str]]:
     out: list[Span] = []
     problems = []
     start = None
-
-    def same_day() -> bool:
-        return any(d.date == out[-1].end and d.stage != Stage.case_closed for d in decisions)
-
     for d in decisions:
         if d.date > day:  # intervalul rămâne deschis la zilele de dinaintea ei, deci și la cea a preluării
             problems.append(f"{case.number}: decizie cu o dată de după preluare, {d.date}")
         if d.stage == Stage.case_closed:
             if start is None and out:
                 problems.append(f"{case.number}: încă o clasare, din {d.date}, după cea din {out[-1].end}")
-                start = out[-1].end if same_day() else None
-            if start is not None or not out:
-                out.append(Span(start or d.date, d.date))
+                continue
+            out.append(Span(start or d.date, d.date))
             start = None
+            goes_on = case.active or any(x.date > d.date for x in decisions)
+            if goes_on and any(x.date == d.date and x.stage != Stage.case_closed for x in decisions):
+                problems.append(f"{case.number}: clasare și altă decizie în aceeași zi, {d.date}; procedura se numără ca redeschisă atunci")
+                start = d.date
         elif start is None:
             if out:
                 problems.append(f"{case.number}: decizie din {d.date} după clasarea din {out[-1].end}; procedura se numără ca redeschisă")
@@ -63,14 +62,20 @@ def spans(case: Case, day: date) -> tuple[list[Span], list[str]]:
     elif start is not None:
         out.append(Span(start, None))
     elif case.active and decisions:
-        start = out[-1].end if same_day() else day
-        problems.append(f"{case.number}: deschisă în registru, dar ultima decizie este o clasare; se numără ca deschisă din {start}")
-        out.append(Span(start, None))
+        problems.append(f"{case.number}: deschisă în registru, dar ultima decizie este o clasare; se numără ca deschisă numai la {day}")
+        out.append(Span(day, None))
     return out, problems
 
 
 def _open(items: list[Span], day: date) -> bool:
     return any(s.start <= day and (s.end is None or s.end > day) for s in items)
+
+
+def _as_described(note: SeriesNote, case: Case, items: list[Span]) -> bool:
+    """Explicația ține numai cât timp istoricul procedurii numite este cel pe care îl descrie: zilele și felul deciziilor."""
+    return (items == [Span(note.first, note.closed)]
+            and {d.stage for d in case.decisions if d.date == note.first} == {note.first_stage}
+            and any(d.date == note.closed and d.stage == Stage.case_closed for d in case.decisions))
 
 
 def series(record: StateRecord, check: SeriesCheck | None = None) -> dict | None:
@@ -86,7 +91,7 @@ def series(record: StateRecord, check: SeriesCheck | None = None) -> dict | None
         if items:
             by_case.append((x.case, items))
     first = min((items[0].start.year for _, items in by_case), default=day.year)
-    histories = {c.number: items for c, items in by_case}
+    histories = {c.number: (c, items) for c, items in by_case}
 
     def point(year: int) -> dict:
         at = min(date(year, 12, 31), day)
@@ -109,8 +114,7 @@ def series(record: StateRecord, check: SeriesCheck | None = None) -> dict | None
     notes = []
     for p in diffs:
         e = check.explained.get(p["year"])
-        # Explicația ține numai cât timp istoricul procedurii numite este cel pe care îl descrie.
-        holds = e and p["n"] - p["eu"][0] == e.extra and histories.get(e.case) == [Span(e.first, e.closed)]
+        holds = e and p["n"] - p["eu"][0] == e.extra and e.case in histories and _as_described(e, *histories[e.case])
         p["explained"] = e if holds else None
         notes += [e] if holds else []
     # Inițiate și închise în an, acolo unde graficul Comisiei are alt număr.

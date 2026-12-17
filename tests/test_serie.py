@@ -66,7 +66,9 @@ def test_reopened_case_counts_once_a_day_and_is_reported():
     # Dar când istoricul continuă după ea, ziua aceea a fost o redeschidere, nu o clasare definitivă.
     again = _case("INFR(2020)0003", ("2020-01-01", FN), ("2021-12-31", END), ("2021-12-31", FN), ("2024-01-01", END))
     s = serie.series(_record(again))
-    assert _n(s) == {2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 0, 2025: 0} and "încă o clasare" in s["problems"][0]
+    assert _n(s) == {2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 0, 2025: 0} and "în aceeași zi" in s["problems"][0]
+    more = _case("INFR(2020)0003", ("2020-01-01", FN), ("2021-12-31", END), ("2021-12-31", FN), ("2023-01-01", RO), ("2024-01-01", END))
+    assert _n(serie.series(_record(more))) == _n(s)
     live = _case("INFR(2020)0004", ("2020-01-01", FN), ("2021-12-31", END), ("2021-12-31", RO), active=True)
     s = serie.series(_record(live))
     assert s["now"]["n"] == 1 and _n(s)[2023] == 1 and s["problems"]
@@ -89,7 +91,7 @@ def test_the_year_enters_the_series_only_after_it_ends():
 
 def test_difference_from_the_commission_chart():
     case = _case("INFR(2009)4343", ("2024-10-16", RO), ("2025-11-19", END))
-    note = {2024: SeriesNote(case="INFR(2009)4343", extra=1, first=date(2024, 10, 16), closed=date(2025, 11, 19), text="De ce.")}
+    note = {2024: SeriesNote(case="INFR(2009)4343", extra=1, first_stage=RO, first=date(2024, 10, 16), closed=date(2025, 11, 19), text="De ce.")}
     s = serie.series(_record(case), _check({2024: 0}, note))
     assert s["flows"] == [{"year": 2024, "kind": "opened", "n": 1, "eu": 0, "explained": True}]
     assert [p["year"] for p in s["diffs"]] == [2024] and s["diffs"][0]["explained"].text == "De ce." and s["unchecked"] == [2025]
@@ -100,6 +102,10 @@ def test_difference_from_the_commission_chart():
     # Nici dacă registrul corectează istoricul procedurii numite.
     moved = serie.series(_record(_case("INFR(2009)4343", ("2024-10-17", RO), ("2025-11-19", END))), _check({2024: 0}, note))
     assert moved["diffs"][0]["explained"] is None
+    for first, last in ((FN, (END,)), (RO, (RO, "Withdrawal from the Court"))):
+        other_kind = _case("INFR(2009)4343", ("2024-10-16", first), ("2025-11-19", *last))
+        changed = serie.series(_record(other_kind), _check({2024: 0}, note))
+        assert changed["diffs"][0]["explained"] is None and len(serie.report_lines(changed)) == 3
     assert serie.series(_record(case), _check({2024: 1, 2025: 0}, note))["diffs"] == []
     # O procedură inițiată și închisă în același an nu schimbă totalul de la 31 decembrie, dar diferența se vede.
     quick = _case("INFR(2024)0002", ("2024-02-01", FN), ("2024-05-01", END))
@@ -162,7 +168,7 @@ def _page(s):
 def test_sheet_board_and_csv_agree(tmp_path):
     cases = [_case(f"INFR(2023)000{i}", (f"{2022 + i}-02-01", FN), active=True) for i in (1, 3, 4)]
     cases += [_case("INFR(2009)4343", ("2024-10-16", RO), ("2025-11-19", END)), _case("INFR(2025)0009", ("2025-02-01", FN), active=True)]
-    note = {2024: SeriesNote(case="INFR(2009)4343", extra=1, first=date(2024, 10, 16), closed=date(2025, 11, 19), text="De ce.")}
+    note = {2024: SeriesNote(case="INFR(2009)4343", extra=1, first_stage=RO, first=date(2024, 10, 16), closed=date(2025, 11, 19), text="De ce.")}
     s = serie.series(_record(*cases), _check({2023: 1, 2024: 1, 2025: 3}, note))
     sheet, html, board = _page(s)
     table = dict(re.findall(r'<th scope="row">(\d{4})</th><td>(\d+)', html))
