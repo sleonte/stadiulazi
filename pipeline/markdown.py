@@ -65,8 +65,9 @@ def to_markdown(html: str, url: str) -> str:
     for tag in soup.find_all(DROP):
         tag.decompose()
     # .ro-quick: reperul de pe telefon, care repetă panoul României; .press-as-of-narrow: „Date la …” de pe /presa/,
-    # repetat sub pachet pentru telefon
-    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .press-as-of-narrow'):
+    # repetat sub pachet pentru telefon; .dec-link: legătura unei decizii la ea însăși;
+    # .infog-table: tabelul de lipit, care repetă lista deciziilor
+    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .press-as-of-narrow, .dec-link, .infog-table'):
         tag.decompose()
     for a in soup.find_all("a"):
         href = (a.get("href") or "").strip()

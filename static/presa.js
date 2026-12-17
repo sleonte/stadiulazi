@@ -7,6 +7,8 @@
   var status = document.getElementById("copy-status"), hint = document.getElementById("copy-hint");
   var timer = null, last = null, speak = null, n = 0, turn = 0;
   if (hint) hint.hidden = false;
+  // O copiere de mână (Ctrl+C) încheie și ea o copiere a unui buton aflată încă în așteptare.
+  document.addEventListener("copy", function () { turn++; });
 
   function announce(text) {
     // Rândul citit cu voce tare se golește și se umple puțin după, ca același răspuns de două ori la rând
@@ -15,6 +17,33 @@
     clearTimeout(speak);
     status.textContent = "";
     speak = setTimeout(function () { status.textContent = text; }, 50);
+  }
+
+  function write(button, current) {
+    // Un tabel (data-table) se copiază și ca HTML, ca editorul de text să primească un tabel; data-text este același
+    // tabel cu tabulatori. Fără ClipboardItem sau dacă HTML-ul e refuzat, rămâne textul.
+    var table = document.getElementById(button.dataset.table || "");
+    if (!table || typeof ClipboardItem === "undefined" || !navigator.clipboard.write) {
+      return navigator.clipboard.writeText(button.dataset.text);
+    }
+    var copy = table.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.removeAttribute("role");
+    Array.prototype.forEach.call(copy.querySelectorAll("*"), function (el) {
+      var href = el.tagName === "A" ? el.href : null;
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        if (["colspan", "scope", "lang"].indexOf(a.name) < 0) el.removeAttribute(a.name);
+      });
+      if (href) el.setAttribute("href", href);
+    });
+    return navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([copy.outerHTML], { type: "text/html" }),
+      "text/plain": new Blob([button.dataset.text], { type: "text/plain" }),
+    })]).catch(function (e) {
+      // Un refuz întârziat nu scrie peste ce a copiat cititorul între timp cu alt buton.
+      if (!current()) throw e;
+      return navigator.clipboard.writeText(button.dataset.text);
+    });
   }
 
   function fallback(button, focus) {
@@ -68,7 +97,7 @@
       // deci se compară cu elementul activ de la clic, nu cu butonul).
       var mine = ++turn, then = document.activeElement;
       if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(button, true); return; }
-      navigator.clipboard.writeText(button.dataset.text).then(
+      write(button, function () { return mine === turn; }).then(
         function () { if (mine === turn) say("Copiat"); },
         function () { if (mine === turn) fallback(button, document.activeElement === then); });
     });

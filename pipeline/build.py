@@ -2247,17 +2247,19 @@ def latest_package_context(state: StateRecord | None, editions: list[dict]) -> d
                              "retrieved": state.retrieved} for m in memos)]
     check_facts([_fact("Ultimul pachet", text, "registrul Comisiei Europene", sources, ("", "presa/"))])
     edition = next((ed for ed in reversed(editions) if set(ed["days"]) & set(days)), None)
+    sheet = f"infografice/pachet/{edition['key']}/" if edition else None
     return {
         "title": "Ultimul pachet" if memos else "Ultimele decizii", "when": when, "days": days, "text": text,
         "register": register, "memos": memos, "rows": rows, "n": len(rows),
-        "sheet": {"page": f"infografice/pachet/{edition['key']}/", "n": edition["n"]} if edition else None,
-        # Citarea trimite la /presa/ și la registru.
+        "sheet": {"page": sheet, "n": edition["n"]} if edition else None,
+        # Citarea trimite la fișa datată a ediției, care arată aceleași decizii și rămâne la adresa ei; la /presa/
+        # numai când ediția nu are fișă.
         # Lista deciziilor merge cu citatul: după ce secțiunea trece la pachetul următor, fiecare număr se verifică în
         # registru (căutarea după număr e o adresă publică verificată; cea după dată nu este).
         "to_copy": "\n".join([text, "Deciziile: " + "; ".join(
             f"{r['case']} ({r['short'][:1].lower() + r['short'][1:]}{', ' + date_short(r['date']) if len(days) > 1 else ''})"
             for r in rows) + ".", f"Sursa: registrul Comisiei Europene, date preluate la {retrieved_days(sources)} "
-                               f"({SITE_NAME}, {page_address('presa/')}).", _links(_public(sources))]),
+                               f"({SITE_NAME}, {page_address(sheet or 'presa/')}).", _links(_public(sources))]),
     }
 
 
@@ -3724,12 +3726,65 @@ def package_height(rows_h: int) -> int:
     return 1080 if rows_h <= 3 else 1350 if rows_h <= 10 else 1620
 
 
+# Ancora unei decizii pe fișa ediției ei vine din cauză și din felul deciziei, nu din locul ei în listă: o decizie mai
+# veche apărută mai târziu în registru nu mută o legătură deja distribuită.
+ANCHOR_KIND = {Stage.formal_notice: "punere", Stage.reasoned_opinion: "aviz", Stage.referred: "sesizare",
+               Stage.fines: "sanctiune", Stage.case_closed: "clasare", "other": "alta"}
+
+
+def decision_anchor(r: dict) -> str:
+    """„infr-2026-2286-punere”, „infr-2015-2180-aviz-suplimentar”."""
+    case = re.sub(r"[^a-z0-9]+", "-", r["case"].lower()).strip("-")
+    return f"{case}-{ANCHOR_KIND[r['group']]}" + (("-suplimentara" if r["group"] == Stage.formal_notice else "-suplimentar") if r["extra"] else "")
+
+
+def decision_subject(r: dict) -> tuple[str, str, str]:
+    """Subiectul unei decizii în tabelul de lipit: textul, de unde vine titlul (gol la actele urmărite) și adresa
+    comunicatului, când titlul îl urmează."""
+    if r["acts"]:
+        return "; ".join(f"{a['name']} ({a['official']})" for a in r["acts"]), "", ""
+    if r["title_ro"]:
+        if r["title_ro"].basis == "comunicat":
+            return r["title_ro"].text, "titlu după comunicatul Comisiei", str(_get(r["title_ro"].sources[0], "url"))
+        return r["title_ro"].text, "traducerea noastră", ""
+    return r["title"], "titlul din registru, netradus", ""
+
+
+def package_table(ed: dict) -> dict:
+    """Tabelul de lipit al unei ediții: aceleași rânduri ca lista deciziilor, cu data numai când ediția are mai multe
+    zile. `text`: același tabel cu tabulatori, pentru foi de calcul și pentru browserele care nu copiază HTML."""
+    head = ["Procedura", "Decizia", *(["Data"] if ed["multi_day"] else []), "Subiectul"]
+    rows, lines = [], []
+    for r in ed["rows"]:
+        subject, origin, url = decision_subject(r)
+        cells = [r["label"], *([date_short(r["date"])] if ed["multi_day"] else [])]
+        rows.append({"url": r["case_url"], "case": r["case"], "cells": cells, "subject": subject, "origin": origin,
+                     "origin_url": url, "raw": not r["acts"] and not r["title_ro"]})
+        note = f" ({origin}{': ' + url if url else ''})" if origin else ""
+        lines.append("\t".join([r["case"], *cells, subject + note]))
+    caption = (f"Deciziile Comisiei Europene privind România, {ed['when']}"
+               + (" (toate cauzele din registru)" if ed["all_cases"] else " (actele urmărite)"))
+    total = f"Total: {cate(ed['n'], 'decizie', 'decizii')} ({_si(ed['parts'])})"
+    source = ("Surse: registrul Comisiei Europene (deciziile) și EUR-Lex (actele)" if any(r["acts"] for r in ed["rows"])
+              else "Sursa: registrul Comisiei Europene") + ", date preluate la"
+    where = f"({SITE_NAME}, {page_address('infografice/pachet/' + ed['key'] + '/')})"
+    return {"head": head, "rows": rows, "caption": caption, "total": total, "source": source, "where": where,
+            "text": "\n".join([caption, "\t".join(head), *lines, total, f"{source} {date_ro(ed['retrieved'])} {where}"])}
+
+
 def package_context(rows: list[dict], retrieved: date, key: str | None = None, all_cases: bool = False) -> dict:
     """O ediție: totalurile pe casete, rândurile planșei (cele mai multe pe care le încape formatul ales după numărul
     lor) și toate rândurile pentru fișă. `all_cases`: rândurile cuprind toate cauzele României din registru, nu numai
     cele legate de actele urmărite."""
     rows = sorted(rows, key=_package_order)
     days = sorted({r["date"] for r in rows})
+    rows = [{**r, "anchor": decision_anchor(r)} for r in rows]
+    taken: set[str] = set()
+    for r in rows:  # același fel de decizie de două ori în aceeași cauză și ediție: a doua primește un număr
+        base, i = r["anchor"], 2
+        while r["anchor"] in taken:
+            r["anchor"], i = f"{base}-{i}", i + 1
+        taken.add(r["anchor"])
     counts = Counter(r["group"] for r in rows)
     boxes = [(st, PACKAGE_LABEL[st], counts[st]) for st in PACKAGE_BOXES]
     if counts[Stage.fines]:  # „altă decizie” rămâne numai în rânduri și în afirmație: cel mult cinci casete
@@ -4002,7 +4057,7 @@ def package_sheet(ed: dict, registers: list[dict]) -> dict:
          "line": f"{'pachetul' if ed['memos'] else 'deciziile'} Comisiei din {ed['when']}, "
                  + ("privind România" if ed["all_cases"] else "privind actele urmărite"),
          "source": "Registrul Comisiei", "tone": ""},
-        kind="pachet", ed=ed)
+        kind="pachet", ed=ed, table=package_table(ed))
     alt = (f"Infografic: {named} pentru România, {ed['when']}: " + (_si(ed["parts"]) if n else "nicio decizie")
            + ("" if ed["all_cases"] else ", privind actele urmărite") + ".")
     return _og(sheet, alt)
