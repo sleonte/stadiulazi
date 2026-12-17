@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import unicodedata
+from collections.abc import Sequence
 from collections import Counter
 from collections.abc import Iterable
 from html import escape, unescape
@@ -27,7 +28,7 @@ from .countries import BY_CODE
 from .ro import MONTHS_RO, date_ro
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
-from .models import CASE_KIND_RO, STAGE_LABEL_RO, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
+from .models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseCard, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, Stage, StateRecord, Summary
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -2032,6 +2033,35 @@ def marked_260_3(c) -> bool:
     return bool(MARK_260_3.search(stage_decision_label(c) or ""))
 
 
+def case_anchor(number: str) -> str:
+    """Ancora rândului unei proceduri pe proceduri/: INFR(2024)4004 -> infr-2024-4004 (D-024). Vine numai din numărul
+    oficial, deci nu se schimbă când se schimbă titlul, stadiul sau anul sub care e grupată procedura."""
+    return re.sub(r"[^a-z0-9]+", "-", number.lower()).strip("-")
+
+
+CARD_STEPS = 4
+
+
+def case_card(row: dict, card: CaseCard, retrieved: date, ours: Case | None) -> dict:
+    """Cardul unei proceduri (D-024, varianta A). `ours`: aceeași procedură de pe pagina unui act de la noi, unde
+    cauzele de la Curte sunt deja căutate în Cellar; fără ea nu se spune nimic despre hotărâre."""
+    ds = row["decisions"]
+    steps = [(d.date, "Comisia a decis sesizarea Curții" if d.label_ro.startswith("Sesizarea Curții")
+              else re.sub(r", art\. .*$", "", d.label_ro)) for d in ds]
+    court = None
+    if ref := next((d for d in reversed((ours.decisions if ours else ds)) if d.court_case), None):
+        filing = card.court if card.court and card.court.case == ref.court_case else None
+        court = {"case": ref.court_case, "url": str(ref.court_url) if ref.court_url else None, "filing": filing,
+                 "known": ours is not None, "ruling": ref.court_ruling, "withdrawn": withdrawal(ours, ref) if ours else None}
+    act = row["pages"][0] if len(row["pages"]) == 1 else None
+    return {
+        "card": card, "number": row["number"], "anchor": row["anchor"], "act": act, "court": court, "retrieved": retrieved,
+        # Cel mult patru repere: primul și ultimele trei; toate rămân în rândul procedurii.
+        "steps": steps if len(steps) <= CARD_STEPS else [steps[0], *steps[-(CARD_STEPS - 1):]], "all_steps": len(steps) <= CARD_STEPS,
+        "path": f"proceduri/{row['anchor']}/infografic", "source": row["source"],
+    }
+
+
 def state_rows(record: StateRecord) -> list[dict]:
     rows = []
     for x in record.cases:
@@ -2042,7 +2072,7 @@ def state_rows(record: StateRecord) -> list[dict]:
             if d.court_case and all(d.court_case != k for k, _ in court):
                 court.append((d.court_case, str(d.court_url) if d.court_url else None))
         rows.append({
-            "number": c.number, "opened": x.opened, "year": x.opened.year, "active": c.active,
+            "number": c.number, "anchor": case_anchor(c.number), "card": None, "opened": x.opened, "year": x.opened.year, "active": c.active,
             "kind": c.kind, "kind_ro": c.kind_ro, "stage": c.stage, "stage_label": STAGE_LABEL_RO[c.stage],
             "last": last, "recent": (record.retrieved - last).days <= RECENT_DAYS, "court": court,
             "dg": c.lead_dg_ro or "", "title": c.title, "title_ro": x.title_ro, "pages": x.pages, "decisions": c.decisions,
@@ -2073,8 +2103,16 @@ def year_bars(rows: list[dict]) -> list[dict]:
     return bars
 
 
-def state_context(record: StateRecord) -> dict:
+def state_context(record: StateRecord, cards: dict[str, CaseCard] | None = None,
+                  reports: Sequence[DirectiveReport | RegulationReport] = ()) -> dict:
     rows = state_rows(record)
+    if len({r["anchor"] for r in rows}) != len(rows):
+        raise ValueError("două proceduri din registru au aceeași ancoră pe proceduri/")
+    for r in rows:
+        if cards and r["number"] in cards:
+            ours = next((c for report in reports for s in report.statuses if s.country == record.country
+                         for c in s.cases if c.number == r["number"]), None)
+            r["card"] = case_card(r, cards[r["number"]], record.retrieved, ours)
     by_year: dict[int, list[dict]] = {}
     for r in rows:
         by_year.setdefault(r["year"], []).append(r)
@@ -2498,11 +2536,13 @@ def build_site(
     reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanctions: Sanctions,
     scanned: date | None = None, regulations: list[RegulationReport] | None = None,
     state: StateRecord | None = None, mae_editions: dict[str, int] | None = None, package_keys_file: Path | None = None,
+    cards: dict[str, CaseCard] | None = None,
 ) -> Path:
     """`scanned`: data ultimei verificări săptămânale complete a registrului Comisiei pentru procedurile
     deschise (arătată pe pagina Registru, ca o verificare săptămânală refolosită după un eșec să se vadă).
     `mae_editions`: câte ediții MAE ia în calcul site-ul, verificate de un om (`human`) și automat (`auto`).
-    `package_keys_file`: adresele publicate ale edițiilor pachetului lunar (write_dated_infographics)."""
+    `package_keys_file`: adresele publicate ale edițiilor pachetului lunar (write_dated_infographics).
+    `cards`: procedurile cu card de distribuit (content/carduri_proceduri.yaml)."""
     env = _env()
     # Pentru singurul rând pe care prima pagină și pagina Registru îl dau regulamentelor (paginile lor
     # proprii, regulamente/).
@@ -2579,7 +2619,12 @@ def build_site(
     if state:
         (SITE / "proceduri").mkdir(parents=True, exist_ok=True)
         (SITE / "proceduri" / "index.html").write_text(external_links_in_new_tab(
-            env.get_template("proceduri.html").render(root="../", ld=state_ld(), **state_context(state))))
+            env.get_template("proceduri.html").render(root="../", ld=state_ld(), **(sc := state_context(state, cards, [*reports, *(regulations or [])])))))
+        for r in sc["rows"]:
+            if r["card"]:
+                (SITE / "proceduri" / r["anchor"]).mkdir()
+                (SITE / "proceduri" / r["anchor"] / "infografic.html").write_text(
+                    env.get_template("infografic-card-procedura.html").render(root="../../", **r["card"]))
         write_state_data(state, SITE / "date")
     (SITE / "metodologie").mkdir(parents=True, exist_ok=True)
     (SITE / "metodologie" / "index.html").write_text(external_links_in_new_tab(

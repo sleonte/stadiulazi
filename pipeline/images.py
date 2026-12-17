@@ -31,6 +31,7 @@ def render(site: Path) -> int:
     pages = [site / p for p in FIXED] + sorted(site.glob("infografice/*/*/plansa.html"))  # edițiile datate (D-016)
     pages += sorted(site.glob("infografice/*/*/og.html"))  # previzualizările lor 1200×630 (D-017)
     pages += sorted(site.glob("directiva/*/infografic.html")) + sorted(site.glob("regulament/*/infografic.html"))
+    pages += sorted(site.glob("proceduri/*/infografic.html"))  # cardurile procedurilor alese (D-024)
     inside = site.as_uri() + "/"
     with sync_playwright() as pw:
         browser = pw.chromium.launch()

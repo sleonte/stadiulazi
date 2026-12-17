@@ -18,6 +18,7 @@
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyMark = empty.querySelector("[data-empty-art260]");
   var markOff = empty.querySelector("[data-art260-off]");
+  var CASE = /^#infr-(\d{4})-(\d{4})$/;
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice (ș, ş și s se potrivesc toate).
@@ -107,8 +108,45 @@
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
       var qs = p.toString();
-      history.replaceState(null, "", qs ? "?" + qs : location.pathname + location.hash);
+      // Legătura permanentă a unei proceduri nu se păstrează lângă filtre noi: ele hotărăsc ce se vede.
+      history.replaceState(null, "", qs ? "?" + qs : location.pathname + (CASE.test(location.hash) ? "" : location.hash));
     }
+  }
+
+  // Legătura permanentă a unei proceduri (D-024), de ex. #infr-2024-4004: deschide rândul ei. Filtrele se păstrează dacă
+  // rândul trece de ele; altfel se golesc, cu o notă în rând. O procedură care nu e în ediție primește o notă deasupra listei.
+  var note = document.querySelector("[data-case-note]"), list = document.querySelector(".cases-list");
+  function openCase() {
+    note.hidden = true;
+    note.textContent = "";
+    var m = CASE.exec(location.hash);
+    if (!m) return;
+    var row = document.getElementById(location.hash.slice(1));
+    if (!row) {
+      var number = "INFR(" + m[1] + ")" + m[2], a = document.createElement("a");
+      a.href = "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=" + number;
+      a.textContent = "Caută în registrul Comisiei";
+      list.before(note);
+      note.hidden = false;
+      note.append("Procedura " + number + " nu figurează în această ediție. ", a);
+      note.scrollIntoView({ block: "center" });
+      return;
+    }
+    if (row.closest("li").hidden) {
+      fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
+      history.replaceState(null, "", location.pathname + location.hash);
+      apply(false);
+      row.querySelector(".case-body").prepend(note);
+      note.hidden = false;
+      note.textContent = "Filtrele au fost șterse pentru a afișa procedura din legătură.";
+    }
+    row.open = true;
+    var s = row.querySelector("summary");
+    // După saltul browserului la fragment, care altfel ar lua focusul înapoi.
+    setTimeout(function () {
+      s.scrollIntoView({ block: "start" });
+      s.focus({ preventScroll: true });
+    }, 0);
   }
 
   function clear() {
@@ -169,10 +207,12 @@
       h.focus({ preventScroll: true });
     });
   });
-  window.addEventListener("popstate", function () { restore(); apply(false); });
+  // Și saltul la altă procedură din pagină trece pe aici: navigarea la un fragment dă popstate.
+  window.addEventListener("popstate", function () { restore(); apply(false); openCase(); });
 
   restore();
   form.hidden = false;
   top.hidden = false;
   apply(false);
+  if (document.readyState === "complete") openCase(); else window.addEventListener("load", openCase);
 })();

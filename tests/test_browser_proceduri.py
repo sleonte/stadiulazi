@@ -139,3 +139,51 @@ def test_shared_address_with_an_empty_stage_shows_zero(page):
     assert numbers(page, "stadiu")["fines"] == 0
     page.goto("/proceduri/?stadiu=necunoscut")
     assert page.input_value('select[name="stadiu"]') == "" and total(page) == 5
+
+
+# --- Legătura permanentă a unei proceduri (D-024) ---
+
+def _row(page, anchor):
+    return page.evaluate("""(id) => { const e = document.getElementById(id); return {open: e.open, hidden: e.closest("li").hidden,
+        focus: document.activeElement === e.querySelector("summary")}; }""", anchor)
+
+
+def test_permanent_link_opens_the_row_and_keeps_compatible_filters(page):
+    page.goto("/proceduri/?stadiu=reasoned_opinion#infr-2025-0002")
+    page.wait_for_function("document.getElementById('infr-2025-0002').open && document.activeElement.tagName === 'SUMMARY'")
+    assert _row(page, "infr-2025-0002") == {"open": True, "hidden": False, "focus": True}
+    assert page.url.endswith("?stadiu=reasoned_opinion#infr-2025-0002")
+    assert page.locator("[data-count]").inner_text() == "2" and not page.locator("[data-case-note]").is_visible()
+    # un filtru nou scoate procedura din adresă: filtrele hotărăsc ce se vede
+    page.select_option("select[name=stadiu]", "")
+    assert page.url.endswith("/proceduri/")
+
+
+def test_permanent_link_clears_filters_that_hide_the_row(page):
+    page.goto("/proceduri/?stadiu=reasoned_opinion#infr-2016-0004")
+    page.wait_for_function("document.getElementById('infr-2016-0004').open")
+    assert page.url.endswith("/proceduri/#infr-2016-0004")
+    assert page.locator("[data-case-note]").inner_text() == "Filtrele au fost șterse pentru a afișa procedura din legătură."
+    assert page.locator("[data-count]").inner_text() == str(len(CASES))
+
+
+def test_permanent_link_followed_from_a_filtered_view_and_back(page):
+    page.goto("/proceduri/?stadiu=reasoned_opinion")
+    page.locator("#infr-2025-0003 > summary").click()
+    link = page.locator("#infr-2025-0003 .case-perma")
+    assert link.evaluate("a => a.href").endswith("/proceduri/#infr-2025-0003")  # fără filtre: adresa de copiat
+    link.click()
+    page.wait_for_url("**/proceduri/#infr-2025-0003")
+    page.wait_for_function("document.getElementById('infr-2025-0003').open")
+    assert page.locator("[data-count]").inner_text() == str(len(CASES))
+    page.go_back()
+    page.wait_for_function("document.querySelector('[data-count]').textContent === '2'")
+    assert page.url.endswith("?stadiu=reasoned_opinion")
+
+
+def test_permanent_link_to_a_case_missing_from_the_edition(page):
+    page.goto("/proceduri/#infr-2031-0001")
+    note = page.locator("[data-case-note]")
+    note.wait_for(state="visible")
+    assert "Procedura INFR(2031)0001 nu figurează în această ediție." in note.inner_text()
+    assert note.locator("a").get_attribute("href").endswith("refId=INFR(2031)0001")

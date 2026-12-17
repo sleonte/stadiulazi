@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from pipeline import build
+from pipeline import build, content
 from pipeline.models import CaseKind, Stage
 
 ROOT = Path(__file__).parent.parent
@@ -1039,3 +1039,77 @@ def test_calendar_has_the_deadlines_of_the_sheet(monkeypatch):
     assert moved["UID"] == last["UID"] and moved["DTSTART;VALUE=DATE"] == "20270115"
     empty = build.render_calendar([], DAY)  # un calendar fără termene are totuși o componentă (RFC 5545, 3.6)
     assert _ics_events(empty) == [] and "BEGIN:VTIMEZONE\r\n" in empty and "VTIMEZONE" not in text
+
+
+# --- D-024: cardul unei proceduri ---------------------------------------------------------------------------------
+
+def _card_rows(decisions, ours=None, pages=()):
+    from pipeline.models import CASE_KIND_RO, Case, CaseKind, Source, StateCase, StateRecord
+    src = Source(label="Registrul Comisiei", url="https://ec.europa.eu/", retrieved=date(2026, 12, 17))
+    case = Case(number="INFR(2024)4004", country="RO", title="Late payments", active=True, kind=CaseKind.bad_application,
+                kind_ro=CASE_KIND_RO[CaseKind.bad_application], decisions=decisions)
+    record = StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER},
+                         cases=[StateCase(case=case, opened=decisions[0].date, sources=[src], pages=list(pages))])
+    cards = content.load_case_cards(Path(build.__file__).parent.parent / "content" / "carduri_proceduri.yaml")
+    reports = [NS(statuses=[NS(country="RO", cases=[ours])])] if ours else []
+    return build.state_context(record, cards, reports), case
+
+
+def _steps(n):
+    from pipeline.models import Decision
+    labels = ["Punere în întârziere, art. 258 TFUE + Comunicat de presă", "Aviz motivat, art. 258 TFUE", "Aviz motivat suplimentar, art. 258 TFUE",
+              "Punere în întârziere suplimentară, art. 258 TFUE", "Sesizarea Curții, art. 258 TFUE"]
+    out = [Decision(date=date(2024, 1 + i, 1), stage=Stage.formal_notice, label_ro=x) for i, x in enumerate([*labels[:n - 1], labels[-1]])]
+    out[-1].stage, out[-1].court_case = Stage.referred, "C-1018/26"
+    return out
+
+
+def test_case_card_steps_court_and_board():
+    """Cel mult patru repere; cuvintele Comisiei fără articol, sesizarea ca decizie a ei; ziua acțiunii numai la aceeași
+    cauză; despre hotărâre numai când cauza a fost căutată în Cellar."""
+    ctx, case = _card_rows(_steps(4))
+    k = ctx["rows"][0]["card"]
+    assert [label for _, label in k["steps"]] == ["Punere în întârziere", "Aviz motivat", "Aviz motivat suplimentar", "Comisia a decis sesizarea Curții"]
+    assert k["anchor"] == "infr-2024-4004" and k["court"]["filing"].filed == date(2026, 9, 16) and not k["court"]["known"]
+    tpl = build._env().get_template("infografic-card-procedura.html")
+    board = tpl.render(root="../../", **k)
+    assert "Deciziile Comisiei" in board and "Nicio hotărâre" not in board and "stadiulazi.ro/proceduri/#infr-2024-4004" in board
+
+    ctx, _ = _card_rows(_steps(5), ours=case)
+    k = ctx["rows"][0]["card"]
+    assert len(k["steps"]) == 4 and k["steps"][0][1] == "Punere în întârziere" and not k["all_steps"] and k["court"]["known"]
+    board = tpl.render(root="../../", **k)
+    assert "Repere din deciziile Comisiei" in board and "Nicio hotărâre sau ordonanță publicată în EUR-Lex la 17 decembrie 2026" in board
+
+    other = _steps(4)
+    other[-1].court_case = "C-1/27"
+    assert _card_rows(other)[0]["rows"][0]["card"]["court"]["filing"] is None
+
+    page = build._env().get_template("proceduri.html").render(root="../", **_card_rows(_steps(4), ours=case)[0])
+    assert 'id="infr-2024-4004"' in page and 'href="./#infr-2024-4004"' in page and 'src="infr-2024-4004/infografic.png"' in page
+    plain = build._env().get_template("proceduri.html").render(root="../", **build.state_context(_record_without_cards()))
+    assert "Legătură permanentă" in plain and "Card de distribuit" not in plain
+
+
+def _record_without_cards():
+    from pipeline.models import CASE_KIND_RO, Case, CaseKind, Source, StateCase, StateRecord
+    src = Source(label="Registrul Comisiei", url="https://ec.europa.eu/", retrieved=date(2026, 12, 17))
+    ds = _steps(2)
+    return StateRecord(country="RO", retrieved=date(2026, 12, 17), sources=[src], open_by_state={c: 1 for c in build.PROTOCOL_ORDER}, cases=[
+        StateCase(opened=ds[0].date, sources=[src], case=Case(number="INFR(2025)0001", country="RO", title="x", active=True,
+                  kind=CaseKind.bad_application, kind_ro=CASE_KIND_RO[CaseKind.bad_application], decisions=ds))])
+
+
+def test_case_card_file_rules(tmp_path):
+    import yaml
+    entry = {"case": "INFR(2024)4004", "title": "T", "summary": "S.", "quote": "q", "checked": date(2026, 12, 17), "reviewers": ["Ana", "Bogdan"],
+             "sources": [{"label": "c", "url": "https://ec.europa.eu/commission/presscorner/detail/ro/inf_26_1376"}]}
+    f = tmp_path / "c.yaml"
+    for bad, why in (({"reviewers": ["Ana", "ana"]}, "doi recenzenți"), ({"sources": [{"label": "x", "url": "https://x/ro"}]}, "în română"),
+                     ({"title": "x" * 61}, "60"), ({"quote": " "}, "quote")):
+        f.write_text(yaml.safe_dump([entry | bad]))
+        with pytest.raises(ValueError, match=why):
+            content.load_case_cards(f)
+    f.write_text(yaml.safe_dump([entry, entry]))
+    with pytest.raises(ValueError, match="de două ori"):
+        content.load_case_cards(f)

@@ -1527,9 +1527,14 @@ def main() -> None:
         print(f"proceduri împotriva statului {STATE} în registru: {len(record.cases)}, deschise: "
               f"{sum(x.case.active for x in record.cases)}, arătate pe paginile noastre de directivă sau de regulament: "
               f"{sum(bool(x.pages) for x in record.cases)}")
+    case_cards = content.load_case_cards(CONTENT / "carduri_proceduri.yaml")
+    if record:
+        for number in sorted(set(case_cards) - {x.case.number for x in record.cases}):
+            print(f"{number}: card în content/carduri_proceduri.yaml; procedura lipsește din registru")
     report_day_changes(day, base, since, latest, reports, reg_reports, record, bulk)
     out = build.build_site(reports, glossary, areas, sanctions, scanned, reg_reports, record,
-                           mae.counts(mae_editions), package_keys_file=PROCESSED / "infografice" / "pachete.json")
+                           mae.counts(mae_editions), package_keys_file=PROCESSED / "infografice" / "pachete.json",
+                           cards=case_cards)
     print(f"site scris în {out}")
     if not args.no_images:
         print(f"imagini de distribuit scrise: {images.render(out)}")

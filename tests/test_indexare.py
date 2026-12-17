@@ -388,7 +388,8 @@ def _inventory() -> dict:
 # Proceduri (D-023, 2026-12-12): ziua preluării registrului în nota despre art. 260 alin. (3), marcată ca volatilă;
 # text nou, deci, ca la D-018, fără migrare. Înainte: Sancțiuni D-022 (9fb180010e2e7d2a), Sancțiuni R4 (a0ba634961875e06).
 # Înainte: tabelul de lipit al pachetului (9c774bb2ebc04081, text nou).
-INVENTORY_SHA = "46651c9af0592082"  # lunile bilanțului anual (2026-12-17): pagina își schimbă oricum cifrele și textele, deci fără migrare
+# Înainte: lunile bilanțului anual (46651c9af0592082, 2026-12-17): pagina își schimbă oricum cifrele și textele, deci fără migrare.
+INVENTORY_SHA = "88e12c9a56176326"  # cardul unei proceduri (D-024, 2026-12-17): text nou pe proceduri/, deci fără migrare
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -401,6 +402,7 @@ def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
 EXCEPTIONS = {
     # Cheia: fișierul și textul care se termină chiar cu expresia scutită; scutește numai acea apariție, nu
     # rândul întreg. Fiecare excepție trebuie să fie folosită (testul de mai jos pică la una rămasă fără obiect).
+    ("proceduri.html", 'download="{{ r.anchor }}-{{ retrieved.isoformat() }}'): "numele fișierului descărcat, nu intră în amprentă",
     ("base.html", 'data-edition="{{ edition.isoformat() }}'): "atribut data-*, nu intră în amprentă",
     ("directive.html", '{% endif %}azi {{ r.retrieved | date_short }}'):
         "eticheta „azi” din banda de valabilitate, marcată întreagă pe rândul ei de deschidere",

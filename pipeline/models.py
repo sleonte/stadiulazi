@@ -543,6 +543,26 @@ class CaseTitle(BaseModel):
     sources: Sources
 
 
+class CaseFiling(BaseModel):
+    """Introducerea acțiunii la Curte într-o procedură cu card: ziua o dă anunțul din Jurnalul Oficial, nu registrul."""
+
+    case: str = Field(pattern=r"^C-\d+/\d{2}$")
+    filed: date
+    source: Source
+
+
+class CaseCard(BaseModel):
+    """Subiectul unei proceduri cu card de distribuit (content/carduri_proceduri.yaml, D-024)."""
+
+    title: str = Field(min_length=1, max_length=60)
+    summary: str = Field(min_length=1)
+    quote: str = Field(min_length=1)
+    checked: date
+    reviewers: list[str] = Field(min_length=2)
+    sources: Sources
+    court: CaseFiling | None = None
+
+
 class StateCase(BaseModel):
     """O procedură de pe pagina cu toate procedurile împotriva României (proceduri/)."""
 
