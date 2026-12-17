@@ -17,6 +17,7 @@
    "07"
   ],
   "tracked": [
+   "open_case",
    "deadline"
   ],
   "text_unavailable": null,
@@ -56,7 +57,7 @@
      {
       "label": "EUR-Lex, informații despre document 32013R0305",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013R0305",
-      "retrieved": "2026-12-16"
+      "retrieved": "2026-12-17"
      }
     ]
    }
@@ -65,18 +66,18 @@
    {
     "label": "EUR-Lex, informații despre document 32013R0305",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32013R0305",
-    "retrieved": "2026-12-16"
+    "retrieved": "2026-12-17"
    },
    {
     "label": "EUR-Lex, textul regulamentului 32013R0305",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32013R0305",
-    "retrieved": "2026-12-16"
+    "retrieved": "2026-12-17"
    }
   ]
  },
- "retrieved": "2026-12-16",
- "scanned": "2026-12-10",
- "cases_fetched": false,
+ "retrieved": "2026-12-17",
+ "scanned": "2026-12-17",
+ "cases_fetched": true,
  "statuses": [
   {
    "country": "AT",
@@ -91,7 +92,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -108,24 +109,54 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
   {
    "country": "BG",
    "name_ro": "Bulgaria",
-   "stage": "due_no_action",
-   "stage_label_ro": "Fără procedură CE deschisă",
-   "stage_date": null,
-   "stage_kind": null,
+   "stage": "formal_notice",
+   "stage_label_ro": "Punere în întârziere",
+   "stage_date": "2026-12-16",
+   "stage_kind": "other_law",
    "measures": [],
-   "cases": [],
+   "cases": [
+    {
+     "number": "INFR(2026)2277",
+     "country": "BG",
+     "title": "Failure by Bulgaria to comply with its obligations under Decision No 585/2014/EU in conjunction with Delegated Regulation (EU) No 305/2013, amended by Delegated Regulation (EU) 2024/1084",
+     "active": true,
+     "kind": "other_law",
+     "kind_ro": "Aplicarea greșită a regulamentelor, tratatelor și deciziilor",
+     "lead_dg_ro": "Mobilitate și Transporturi",
+     "decisions": [
+      {
+       "date": "2026-12-16",
+       "stage": "formal_notice",
+       "label_ro": "Punere în întârziere, art. 258 TFUE",
+       "type_en": "Formal notice Art. 258 TFEU",
+       "memo_url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+       "court_case": null,
+       "court_url": null,
+       "court_ruling": null,
+       "withdraws_referral": false
+      }
+     ],
+     "filed_under": null,
+     "mae": null
+    }
+   ],
    "sources": [
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
+    },
+    {
+     "label": "Comunicat CE, INFR(2026)2277, 16.12.2026",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/RO/inf_26_2491",
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -142,7 +173,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -159,7 +190,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -176,7 +207,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -193,7 +224,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -210,7 +241,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -227,7 +258,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -244,7 +275,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -261,7 +292,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -278,7 +309,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -295,7 +326,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -312,7 +343,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -329,7 +360,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -346,7 +377,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -363,7 +394,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -380,7 +411,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -397,7 +428,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -414,7 +445,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -431,7 +462,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -448,7 +479,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -465,7 +496,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -482,7 +513,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -499,7 +530,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -516,7 +547,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   },
@@ -533,7 +564,7 @@
     {
      "label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (32013R0305)",
      "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32013R0305",
-     "retrieved": "2026-12-10"
+     "retrieved": "2026-12-17"
     }
    ]
   }

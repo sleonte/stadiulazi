@@ -1,5 +1,5 @@
 {
- "scanned": "2026-12-10",
+ "scanned": "2026-12-17",
  "rule": "open-case-any-type",
  "asked": [
   "31958R0001",
@@ -20910,14 +20910,12 @@
   "32026R2529",
   "32026R2530",
   "32026R2532",
+  "32026R2534",
   "32026R2537",
   "32026R2538",
   "32026R2547",
   "32026R2550",
   "32026R2558",
-  "32026R2560",
-  "32026R2562",
-  "32026R2563",
   "32026R2565",
   "32026R2568",
   "32026R2569",
@@ -20943,8 +20941,6 @@
   "32026R2657",
   "32026R2658",
   "32026R2665",
-  "32026R2684",
-  "32026R2707",
   "32026R2730",
   "32026R2733",
   "32026R2736",
@@ -20953,11 +20949,13 @@
   "32026R2748",
   "32026R2765",
   "32026R2766",
+  "32026R2769",
   "32026R2779",
   "32026R2784",
   "32026R2790",
   "32026R2791",
   "32026R2796",
+  "32026R2802",
   "32026R2807"
  ],
  "cases": {
@@ -21013,6 +21011,11 @@
    {
     "number": "INFR(2025)2183",
     "state": "Germany",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2251",
+    "state": "Poland",
     "type": "Non-conformity of transposition for directives"
    }
   ],
@@ -21177,13 +21180,6 @@
    {
     "number": "INFR(2026)2171",
     "state": "Croatia",
-    "type": "Bad application of directives"
-   }
-  ],
-  "31991L0628": [
-   {
-    "number": "INFR(2003)2243",
-    "state": "Greece",
     "type": "Bad application of directives"
    }
   ],
@@ -21558,11 +21554,6 @@
     "number": "INFR(2026)2051",
     "state": "Ireland",
     "type": "Bad application of directives"
-   },
-   {
-    "number": "INFR(2026)6000",
-    "state": "France",
-    "type": "Bad application of directives"
    }
   ],
   "31992L0085": [
@@ -21584,12 +21575,10 @@
     "number": "INFR(2021)4052",
     "state": "Spain",
     "type": "Bad application of directives"
-   }
-  ],
-  "31993L0119": [
+   },
    {
-    "number": "INFR(2003)2243",
-    "state": "Greece",
+    "number": "INFR(2026)4030",
+    "state": "Portugal",
     "type": "Bad application of directives"
    }
   ],
@@ -21806,6 +21795,16 @@
     "number": "INFR(2025)2131",
     "state": "Malta",
     "type": "Bad application of directives"
+   },
+   {
+    "number": "INFR(2026)2091",
+    "state": "Finland",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2092",
+    "state": "Sweden",
+    "type": "Non-conformity of transposition for directives"
    }
   ],
   "31999L0062": [
@@ -21876,11 +21875,6 @@
    {
     "number": "INFR(2023)2189",
     "state": "Croatia",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
-    "number": "INFR(2024)2001",
-    "state": "Hungary",
     "type": "Non-conformity of transposition for directives"
    }
   ],
@@ -22173,11 +22167,6 @@
     "type": "Non-conformity of transposition for directives"
    },
    {
-    "number": "INFR(2014)4131",
-    "state": "Ireland",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
     "number": "INFR(2016)4081",
     "state": "Italy",
     "type": "Non-conformity of transposition for directives"
@@ -22311,11 +22300,6 @@
    {
     "number": "INFR(2018)2162",
     "state": "Belgium",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
-    "number": "INFR(2018)2164",
-    "state": "Croatia",
     "type": "Non-conformity of transposition for directives"
    },
    {
@@ -22477,6 +22461,11 @@
     "number": "INFR(2024)4019",
     "state": "Cyprus",
     "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2248",
+    "state": "Denmark",
+    "type": "Non-conformity of transposition for directives"
    }
   ],
   "32005L0065": [
@@ -22551,17 +22540,17 @@
   ],
   "32006L0112": [
    {
+    "number": "INFR(2026)2136",
+    "state": "Poland",
+    "type": "Bad application of directives"
+   },
+   {
     "number": "INFR(2026)4020",
     "state": "Germany",
     "type": "Bad application of directives"
    }
   ],
   "32006L0123": [
-   {
-    "number": "INFR(2018)2164",
-    "state": "Croatia",
-    "type": "Non-conformity of transposition for directives"
-   },
    {
     "number": "INFR(2018)2283",
     "state": "Belgium",
@@ -22605,11 +22594,6 @@
    {
     "number": "INFR(2023)2189",
     "state": "Croatia",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
-    "number": "INFR(2024)2001",
-    "state": "Hungary",
     "type": "Non-conformity of transposition for directives"
    },
    {
@@ -22723,6 +22707,41 @@
     "type": "Non-conformity of transposition for directives"
    },
    {
+    "number": "INFR(2026)2244",
+    "state": "Austria",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2246",
+    "state": "Greece",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2247",
+    "state": "Portugal",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2248",
+    "state": "Denmark",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2249",
+    "state": "Finland",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2250",
+    "state": "Ireland",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2266",
+    "state": "Belgium",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
     "number": "INFR(2026)4008",
     "state": "Hungary",
     "type": "Bad application of directives"
@@ -22815,11 +22834,6 @@
    {
     "number": "INFR(2015)2045",
     "state": "Portugal",
-    "type": "Bad application of directives"
-   },
-   {
-    "number": "INFR(2015)2053",
-    "state": "Spain",
     "type": "Bad application of directives"
    },
    {
@@ -22995,11 +23009,6 @@
     "number": "INFR(2023)2065",
     "state": "Slovakia",
     "type": "Bad application of directives"
-   },
-   {
-    "number": "INFR(2023)2142",
-    "state": "Austria",
-    "type": "Non-conformity of transposition for directives"
    },
    {
     "number": "INFR(2023)2143",
@@ -23498,11 +23507,6 @@
     "type": "Non-conformity of transposition for directives"
    },
    {
-    "number": "INFR(2021)2029",
-    "state": "Czechia",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
     "number": "INFR(2023)2173",
     "state": "Poland",
     "type": "Non-conformity of transposition for directives"
@@ -23718,11 +23722,6 @@
    {
     "number": "INFR(2026)2263",
     "state": "Poland",
-    "type": "Bad application of directives"
-   },
-   {
-    "number": "INFR(2026)6000",
-    "state": "France",
     "type": "Bad application of directives"
    }
   ],
@@ -24100,11 +24099,6 @@
    {
     "number": "INFR(2018)2162",
     "state": "Belgium",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
-    "number": "INFR(2018)2164",
-    "state": "Croatia",
     "type": "Non-conformity of transposition for directives"
    },
    {
@@ -24539,11 +24533,6 @@
     "number": "INFR(2021)2226",
     "state": "Greece",
     "type": "Bad application of directives"
-   },
-   {
-    "number": "INFR(2026)6000",
-    "state": "France",
-    "type": "Bad application of directives"
    }
   ],
   "32015L1535": [
@@ -24811,11 +24800,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2023)2109",
-    "state": "Hungary",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2023)2110",
     "state": "Sweden",
     "type": "Non-communication of transposition measures for directives"
@@ -24920,6 +24904,11 @@
     "number": "INFR(2026)2253",
     "state": "Germany",
     "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2254",
+    "state": "Finland",
+    "type": "Non-conformity of transposition for directives"
    }
   ],
   "32016L2284": [
@@ -25014,9 +25003,9 @@
     "type": "Bad application of directives"
    },
    {
-    "number": "INFR(2026)2006",
-    "state": "Greece",
-    "type": "Bad application of directives"
+    "number": "INFR(2026)2267",
+    "state": "Sweden",
+    "type": "Non-conformity of transposition for directives"
    }
   ],
   "32016L2341": [
@@ -25170,14 +25159,24 @@
     "number": "INFR(2025)2183",
     "state": "Germany",
     "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2091",
+    "state": "Finland",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2092",
+    "state": "Sweden",
+    "type": "Non-conformity of transposition for directives"
+   },
+   {
+    "number": "INFR(2026)2251",
+    "state": "Poland",
+    "type": "Non-conformity of transposition for directives"
    }
   ],
   "32018L0851": [
-   {
-    "number": "INFR(2023)2142",
-    "state": "Austria",
-    "type": "Non-conformity of transposition for directives"
-   },
    {
     "number": "INFR(2023)2143",
     "state": "Bulgaria",
@@ -25344,11 +25343,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2021)0169",
-    "state": "Cyprus",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2021)0181",
     "state": "Czechia",
     "type": "Non-communication of transposition measures for directives"
@@ -25379,11 +25373,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2021)0317",
-    "state": "Poland",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2021)0326",
     "state": "Portugal",
     "type": "Non-communication of transposition measures for directives"
@@ -25391,13 +25380,6 @@
    {
     "number": "INFR(2021)0344",
     "state": "Sweden",
-    "type": "Non-communication of transposition measures for directives"
-   }
-  ],
-  "32018L2002": [
-   {
-    "number": "INFR(2020)0529",
-    "state": "Croatia",
     "type": "Non-communication of transposition measures for directives"
    }
   ],
@@ -25515,11 +25497,6 @@
    {
     "number": "INFR(2022)0287",
     "state": "Belgium",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
-    "number": "INFR(2022)0290",
-    "state": "Bulgaria",
     "type": "Non-communication of transposition measures for directives"
    },
    {
@@ -25662,11 +25639,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2022)2103",
-    "state": "France",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2024)2194",
     "state": "Romania",
     "type": "Bad application of regulations, Treaties and decisions"
@@ -25684,16 +25656,6 @@
   ],
   "32019L0997": [
    {
-    "number": "INFR(2025)0003",
-    "state": "Belgium",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
-    "number": "INFR(2025)0016",
-    "state": "Cyprus",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2025)0072",
     "state": "Latvia",
     "type": "Non-communication of transposition measures for directives"
@@ -25701,11 +25663,6 @@
    {
     "number": "INFR(2025)0078",
     "state": "Netherlands",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
-    "number": "INFR(2025)0103",
-    "state": "Slovenia",
     "type": "Non-communication of transposition measures for directives"
    },
    {
@@ -25768,11 +25725,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2022)0055",
-    "state": "Estonia",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2022)0143",
     "state": "Netherlands",
     "type": "Non-communication of transposition measures for directives"
@@ -25787,11 +25739,6 @@
    {
     "number": "INFR(2025)2154",
     "state": "Portugal",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
-    "number": "INFR(2025)2197",
-    "state": "Latvia",
     "type": "Non-conformity of transposition for directives"
    },
    {
@@ -25829,11 +25776,6 @@
    }
   ],
   "32021L0514": [
-   {
-    "number": "INFR(2023)0003",
-    "state": "Belgium",
-    "type": "Non-communication of transposition measures for directives"
-   },
    {
     "number": "INFR(2023)0016",
     "state": "Spain",
@@ -26013,11 +25955,6 @@
     "number": "INFR(2024)0097",
     "state": "Malta",
     "type": "Non-communication of transposition measures for directives"
-   },
-   {
-    "number": "INFR(2024)2074",
-    "state": "Ireland",
-    "type": "Non-communication of transposition measures for directives"
    }
   ],
   "32021L2167": [
@@ -26126,11 +26063,6 @@
     "type": "Non-communication of transposition measures for directives"
    },
    {
-    "number": "INFR(2024)0100",
-    "state": "Malta",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
     "number": "INFR(2024)0114",
     "state": "Poland",
     "type": "Non-communication of transposition measures for directives"
@@ -26143,11 +26075,6 @@
    {
     "number": "INFR(2024)0126",
     "state": "Romania",
-    "type": "Non-communication of transposition measures for directives"
-   },
-   {
-    "number": "INFR(2024)0134",
-    "state": "Slovenia",
     "type": "Non-communication of transposition measures for directives"
    }
   ],
@@ -26555,6 +26482,13 @@
     "type": "Bad application of directives"
    }
   ],
+  "32013R0305": [
+   {
+    "number": "INFR(2026)2277",
+    "state": "Bulgaria",
+    "type": "Bad application of regulations, Treaties and decisions"
+   }
+  ],
   "32013R0575": [
    {
     "number": "INFR(2025)2121",
@@ -26671,6 +26605,21 @@
    {
     "number": "INFR(2026)2168",
     "state": "Poland",
+    "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2274",
+    "state": "Belgium",
+    "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2275",
+    "state": "Hungary",
+    "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2276",
+    "state": "Netherlands",
     "type": "Bad application of regulations, Treaties and decisions"
    }
   ],
@@ -26799,11 +26748,6 @@
     "type": "Bad application of regulations, Treaties and decisions"
    },
    {
-    "number": "INFR(2024)2001",
-    "state": "Hungary",
-    "type": "Non-conformity of transposition for directives"
-   },
-   {
     "number": "INFR(2026)4013",
     "state": "Bulgaria",
     "type": "Non-conformity of transposition for directives"
@@ -26914,11 +26858,6 @@
    {
     "number": "INFR(2022)2089",
     "state": "Poland",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2022)2164",
-    "state": "Croatia",
     "type": "Bad application of regulations, Treaties and decisions"
    },
    {
@@ -27083,6 +27022,16 @@
     "number": "INFR(2023)2060",
     "state": "Sweden",
     "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2279",
+    "state": "Germany",
+    "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2280",
+    "state": "Poland",
+    "type": "Bad application of regulations, Treaties and decisions"
    }
   ],
   "32021R0784": [
@@ -27185,11 +27134,6 @@
     "number": "INFR(2025)2082",
     "state": "Portugal",
     "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2025)2174",
-    "state": "Hungary",
-    "type": "Bad application of regulations, Treaties and decisions"
    }
   ],
   "32023R1114": [
@@ -27206,11 +27150,6 @@
    {
     "number": "INFR(2025)2040",
     "state": "Romania",
-    "type": "Bad application of regulations, Treaties and decisions"
-   },
-   {
-    "number": "INFR(2025)2174",
-    "state": "Hungary",
     "type": "Bad application of regulations, Treaties and decisions"
    },
    {
@@ -27364,6 +27303,18 @@
     "type": "Bad application of regulations, Treaties and decisions"
    }
   ],
+  "32024R2803": [
+   {
+    "number": "INFR(2026)2279",
+    "state": "Germany",
+    "type": "Bad application of regulations, Treaties and decisions"
+   },
+   {
+    "number": "INFR(2026)2280",
+    "state": "Poland",
+    "type": "Bad application of regulations, Treaties and decisions"
+   }
+  ],
   "32025R0512": [
    {
     "number": "INFR(2026)2161",
@@ -27413,33 +27364,5 @@
     "type": "Bad application of regulations, Treaties and decisions"
    }
   ]
- },
- "asked_on": {
-  "32026R2657": "2026-12-11",
-  "32026R2736": "2026-12-11",
-  "32026R2560": "2026-12-14",
-  "32026R2562": "2026-12-14",
-  "32026R2563": "2026-12-14",
-  "32026R2578": "2026-12-14",
-  "32026R2594": "2026-12-14",
-  "32026R2684": "2026-12-14",
-  "32026R2707": "2026-12-14",
-  "32026R2730": "2026-12-14",
-  "32026R2739": "2026-12-14",
-  "32026R2740": "2026-12-14",
-  "32026R2779": "2026-12-14",
-  "32026R2628": "2026-12-15",
-  "32026R2748": "2026-12-15",
-  "32026R2765": "2026-12-15",
-  "32026R2766": "2026-12-15",
-  "32026R2791": "2026-12-15",
-  "32026R2807": "2026-12-15",
-  "32026R2593": "2026-12-16",
-  "32026R2626": "2026-12-16",
-  "32026R2636": "2026-12-16",
-  "32026R2733": "2026-12-16",
-  "32026R2784": "2026-12-16",
-  "32026R2790": "2026-12-16",
-  "32026R2796": "2026-12-16"
  }
 }
