@@ -44,7 +44,8 @@ def render(site: Path) -> int:
         for path in pages:
             page.goto(path.resolve().as_uri())
             fit = page.evaluate(FIT_JS)
-            page.evaluate(SHRINK_JS)
+            if shrink := page.evaluate(SHRINK_JS):  # și în pagina HTML, ca planșa și PNG-ul să fie aceleași
+                path.write_text(path.read_text().replace(" data-shrink>", f' data-shrink style="--shrink:{shrink:g}">', 1))
             if page.evaluate(OVERFLOW_JS):
                 overflowing.append(str(path.relative_to(site)))
             page.locator(".board").screenshot(path=path.with_suffix(".png"), animations="disabled")
@@ -60,10 +61,12 @@ def render(site: Path) -> int:
 # încape, conținutul se micșorează puțin câte puțin, ca un card să nu oprească rularea zilnică.
 _SHRINK_JS = """async () => {
   await document.fonts.ready;
-  const body = document.querySelector('.board[data-shrink] .ib-body');
-  if (!body) return;
+  const board = document.querySelector('.board[data-shrink]');
+  if (!board) return null;
   const overflow = %s;
-  for (let z = 1; z >= 0.5 && await overflow(); z -= 0.05) for (const part of body.children) part.style.zoom = z;
+  let pct = 100;
+  while (pct > 50 && await overflow()) board.style.setProperty('--shrink', (pct -= 5) / 100);
+  return pct < 100 ? pct / 100 : null;
 }"""
 
 

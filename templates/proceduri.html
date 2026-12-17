@@ -115,7 +115,7 @@
             <p class="case-links">
               {% for p in r.pages %}<a class="case-action" href="{{ root }}{{ p.path }}"><span>Deschide {% if "regulament" in p.path %}regulamentul{% else %}directiva{% endif %} {% if p.official %}<span>{{ p.official }}</span>{% else %}<span{% if p.english %} lang="en"{% endif %}>{{ p.number }}</span>{% endif %}</span></a>{% endfor %}
               <a class="ext-nw" href="{{ r.source.url }}">Fișa cauzei {{ r.number }} în registrul <span class="nw">Comisiei</span></a>
-              <a class="case-perma" href="./#{{ r.anchor }}">Legătură permanentă</a>{% if r.card %}
+              <a class="case-perma" target="_self" href="{{ site_url }}/proceduri/#{{ r.anchor }}">Legătură permanentă</a>{% if r.card %}
               <a class="case-jump" href="#card-{{ r.anchor }}">Mergi la cardul de distribuit</a>{% endif %}
             </p>
             {% macro registry_title() %}<p class="reg-title">{% if r.pages or r.title_ro %}În registru: {% endif %}<span lang="{{ r.card.card.registry_lang or '' if r.card else '' }}">{{ r.title }}</span>{% if r.title_ro %} <span class="muted">(titlul în română: {{ title_basis(r.title_ro) }})</span>{% elif r.card or not r.pages %} <span class="muted">(titlul din registru, netradus)</span>{% endif %}</p>{% endmacro %}
@@ -132,14 +132,14 @@
             </ol>
             {% if k.courts or k.unnumbered %}<h3>La Curtea de Justiție</h3>{% endif %}
             {% for c in k.courts %}
-            <p>Cauza {% if c.url %}<a href="{{ c.url }}">{{ c.case }}</a>{% else %}{{ c.case }}{% endif %}{% if c.filing %} · acțiune introdusă la <time datetime="{{ c.filing.filed.isoformat() }}">{{ c.filing.filed | date_ro }}</time> (<a href="{{ c.filing.source.url }}">{{ c.filing.source.label }}</a>){% endif %}{% if c.gone and not c.ruling %} · {% if c.withdrawn %}Comisia și-a retras acțiunea{% else %}în registru{% endif %} la {{ c.gone.date | date_ro }} („{{ c.gone.label_ro }}”){% endif %}{% if c.ruling %} · {{ "hotărârea" if c.ruling.kind == "judgment" else "ordonanța" }} din <a href="{{ c.ruling.sources[0].url }}">{{ c.ruling.date | date_ro }}</a>{% if c.ruling.outcome_ro %}: {{ c.ruling.outcome_ro }}{% endif %}{% elif c.checked %} · nicio hotărâre sau ordonanță publicată în EUR-Lex<span data-volatil> la {{ c.checked | date_ro }}</span>{% endif %}. <a href="{{ c.docs }}">Documentele cauzei în EUR-Lex</a></p>
+            <p>Cauza {% if c.url %}<a href="{{ c.url }}">{{ c.case }}</a>{% else %}{{ c.case }}{% endif %}{% if k.courts | length > 1 or k.unnumbered %} (sesizarea decisă la {{ c.referred | date_ro }}){% endif %}{% if c.filing %} · acțiune introdusă la <time datetime="{{ c.filing.filed.isoformat() }}">{{ c.filing.filed | date_ro }}</time> (<a href="{{ c.filing.source.url }}">{{ c.filing.source.label }}</a>){% endif %}{% if c.gone and not c.ruling %} · {% if c.withdrawn %}Comisia și-a retras acțiunea{% else %}în registru{% endif %} la {{ c.gone.date | date_ro }} („{{ c.gone.label_ro }}”){% endif %}{% if c.ruling %} · {{ "hotărârea" if c.ruling.kind == "judgment" else "ordonanța" }} din <a href="{{ c.ruling.sources[0].url }}">{{ c.ruling.date | date_ro }}</a>{% if c.ruling.outcome_ro %}: {{ c.ruling.outcome_ro }}{% endif %}{% elif c.checked %} · nicio hotărâre sau ordonanță publicată în EUR-Lex<span data-volatil> la {{ c.checked | date_ro }}</span>{% endif %}. <a href="{{ c.docs }}">Documentele cauzei în EUR-Lex</a></p>
             {% endfor %}
-            {% if k.unnumbered %}<p>Registrul nu dă numărul cauzei la Curte<span data-volatil> la {{ retrieved | date_ro }}</span>.</p>{% endif %}
+            {% for day in k.unnumbered %}<p>Pentru sesizarea decisă la {{ day | date_ro }}, registrul nu dă numărul cauzei la Curte<span data-volatil> la {{ retrieved | date_ro }}</span>.</p>{% endfor %}
             <p class="muted">Deciziile de mai sus sunt ale Comisiei și arată poziția ei{% if not (k.courts | selectattr("ruling") | list) %}; dacă statul și-a încălcat obligațiile stabilește Curtea{% endif %}.</p>
             </div>
             <section class="case-share" aria-labelledby="card-{{ r.anchor }}">
               <h3 id="card-{{ r.anchor }}" tabindex="-1">Card de distribuit</h3>
-              <img src="{{ r.anchor }}/infografic.png" width="1200" height="630" loading="lazy" alt="Card: {{ k.card.title }}, {{ r.number }}, cu deciziile Comisiei{% if k.courts %} și cauza {{ k.courts[-1].case }}{% endif %}; aceleași date sunt în textul din acest rând.">
+              <img src="{{ r.anchor }}/infografic.png" width="1200" height="630" loading="lazy" alt="Card: {{ k.card.title }}, {{ r.number }}, cu deciziile Comisiei{% if k.shown %} și cauza {{ k.shown.case }}{% endif %}; aceleași date sunt în textul din acest rând.">
               <p class="muted">PNG, 1200 × 630 px · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>. Cardul se reface odată cu datele; ziua lor e scrisă pe el.</p>
               <a class="btn" href="{{ r.anchor }}/infografic.png" download="{{ r.anchor }}-{{ retrieved.isoformat() }}.png">Descarcă cardul (PNG)</a>
             </section></div>

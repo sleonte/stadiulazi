@@ -2052,7 +2052,7 @@ def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: dat
     def label(d: Decision) -> str:
         # Temeiul obișnuit (art. 258) se spune o dată; altul rămâne lângă decizie: deosebește procedura de sancționare.
         text = ART_258.sub("", re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro))
-        return re.sub(r"^Sesizarea Curții", "Comisia a decis sesizarea Curții", text)
+        return text if d.withdraws_referral else re.sub(r"^Sesizarea Curții", "Comisia a decis sesizarea Curții", text)
 
     steps = [{"date": d.date, "label": label(d), "memo_url": d.memo_url} for d in case.decisions]
     courts: dict[str, dict] = {}
@@ -2062,7 +2062,7 @@ def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: dat
         seen = [d for d in ours[0].decisions if d.court_case == ref.court_case] if ours and court.candidates(ref.court_case) else []
         gone = withdrawal(case, ref)
         courts[ref.court_case] = {
-            "case": ref.court_case, "url": str(ref.court_url) if ref.court_url else None,
+            "case": ref.court_case, "referred": ref.date, "url": str(ref.court_url) if ref.court_url else None,
             "docs": f"https://eur-lex.europa.eu/search.html?text={quote(ref.court_case, safe='')}&scope=EURLEX&type=quick&lang=ro",
             "filing": card.court if card.court and card.court.case == ref.court_case else None,
             "checked": ours[1] if seen else None, "ruling": next((d.court_ruling for d in seen if d.court_ruling), None),
@@ -2074,12 +2074,15 @@ def case_card(number: str, row: dict, card: CaseCard, case: Case, retrieved: dat
         regulation = act.path.startswith("regulament/")
         act = {"name": f"{'Regulamentul' if regulation else 'Directiva'} {act.official or act.number}", "path": act.path} if act.official or regulation else None
     few = len(steps) <= CARD_STEPS
+    # Sesizările cărora registrul nu le dă numărul cauzei; dacă ultima e una dintre ele, cardul nu arată o cauză mai veche.
+    referrals = [d for d in case.decisions if d.court_case or (d.label_ro.startswith("Sesizarea Curții") and not d.withdraws_referral)]
     return {
         "card": card, "number": number, "anchor": row["anchor"], "act": act, "courts": list(courts.values()), "retrieved": retrieved,
         "steps": steps, "art_258": any(ART_258.search(re.sub(r"\s*\+ Comunicat de presă$", "", d.label_ro)) for d in case.decisions),
         # Cel mult patru repere pe card: primul și ultimele trei; toate rămân în rândul procedurii.
         "marks": steps if few else [steps[0], *steps[-(CARD_STEPS - 1):]], "all_steps": few,
-        "unnumbered": not courts and any(d.label_ro.startswith("Sesizarea Curții") for d in case.decisions),
+        "unnumbered": [d.date for d in referrals if not d.court_case],
+        "shown": courts[referrals[-1].court_case] if referrals and referrals[-1].court_case else None,
         "source": row["source"],
     }
 

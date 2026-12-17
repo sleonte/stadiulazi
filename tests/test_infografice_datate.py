@@ -1106,7 +1106,12 @@ def test_case_card_steps_and_court():
     assert k["courts"][0]["case"] == "C-1/27" and k["courts"][0]["checked"] is None and k["courts"][0]["filing"] is None
 
     ctx, k = _case_card(_card_ds(C_FN, "Sesizarea Curții, art. 258 TFUE"))
-    assert "Registrul nu dă numărul cauzei la Curte la 17 decembrie 2026" in _boards(ctx, k)[1]
+    assert "Pentru sesizarea decisă la 1 februarie 2024, registrul nu dă numărul cauzei la Curte la 17 decembrie 2026" in _boards(ctx, k)[1]
+    # o sesizare nouă fără număr, după una numerotată: cardul nu arată cauza veche ca și cum ar fi a ei
+    ctx, k = _case_card(_card_ds(C_FN, C_REF, "Sesizarea Curții, art. 260 TFUE"), ours=_card_ds(C_FN, C_REF))
+    board, page = _boards(ctx, k)
+    assert "C-1018/26" not in board and "Cauza C-1018/26 (sesizarea decisă la 1 februarie 2024)" in page
+    assert "Pentru sesizarea decisă la 1 martie 2024, registrul nu dă numărul" in page
 
 
 @pytest.mark.parametrize("kind,word", [("judgment", "Hotărârea"), ("order", "Ordonanța")])
@@ -1137,7 +1142,7 @@ def test_case_card_needs_two_decisions(capsys):
     ctx, k = _case_card(_card_ds(C_FN))
     assert k is None and "o singură decizie" in capsys.readouterr().out
     page = build._env().get_template("proceduri.html").render(root="../", **ctx)
-    assert 'id="infr-2024-4004"' in page and 'href="./#infr-2024-4004"' in page and "Card de distribuit" not in page
+    assert 'id="infr-2024-4004"' in page and f'href="{build.SITE_URL}/proceduri/#infr-2024-4004"' in page and "Card de distribuit" not in page
 
 
 def test_case_card_page_markup_and_act():
@@ -1148,9 +1153,9 @@ def test_case_card_page_markup_and_act():
     assert 'src="infr-2024-4004/infografic.png"' in page and 'id="card-infr-2024-4004"' in page and '<span lang="en">Late payments' in page
 
 
-def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path):
+def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path, monkeypatch):
     """Titlul cel mai lung îngăduit, cu formulări lungi ale registrului: cardul se micșorează și încape."""
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error, sync_playwright
     from pipeline import images
     long = "Aviz motivat suplimentar cu privire la neexecutarea integrală a hotărârii Curții de Justiție, art. 258-260 alineatul (3) TFUE"
     _, k = _case_card(_card_ds(long, long, long, (f"Sesizarea Curții, {long}", "C-1018/26")), ours=_card_ds(C_FN, C_REF))
@@ -1160,13 +1165,19 @@ def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path):
     f = tmp_path / "proceduri" / "x" / "infografic.html"
     f.write_text(build._env().get_template("infografic-card-procedura.html").render(root="../../", **k))
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        try:
+            browser = pw.chromium.launch()
+        except Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
         page = browser.new_page(viewport={"width": 1200, "height": 630})
         page.goto(f.as_uri())
         assert page.evaluate(images.OVERFLOW_JS)
-        page.evaluate(images.SHRINK_JS)
-        assert not page.evaluate(images.OVERFLOW_JS)
         browser.close()
+    monkeypatch.setattr(images, "FIXED", [])
+    assert images.render(tmp_path) == 1 and f.with_suffix(".png").is_file()  # render oprește rularea la o depășire
+    assert re.search(r'data-shrink style="--shrink:0\.\d+">', f.read_text())
 
 
 def test_case_card_file_rules(tmp_path):

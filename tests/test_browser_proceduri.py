@@ -173,9 +173,10 @@ def test_permanent_link_clears_filters_that_hide_the_row(page):
 def test_permanent_link_followed_from_a_filtered_view_and_back(page):
     page.goto("/proceduri/?stadiu=reasoned_opinion")
     page.locator("#infr-2025-0003 > summary").click()
-    link = page.locator("#infr-2025-0003 .case-perma")
-    assert link.evaluate("a => a.href").endswith("/proceduri/#infr-2025-0003")  # fără filtre: adresa de copiat
-    link.click()
+    # adresa de copiat: canonică și fără filtre, de oriunde se citește pagina; aici se deschide pe serverul testului
+    href = page.locator("#infr-2025-0003 .case-perma").get_attribute("href")
+    assert href == build.SITE_URL + "/proceduri/#infr-2025-0003"
+    page.goto("/proceduri/#infr-2025-0003")
     page.wait_for_url("**/proceduri/#infr-2025-0003")
     page.wait_for_function("document.getElementById('infr-2025-0003').open")
     assert page.locator("[data-count]").inner_text() == str(len(CASES))

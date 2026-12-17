@@ -389,7 +389,7 @@ def _inventory() -> dict:
 # text nou, deci, ca la D-018, fără migrare. Înainte: Sancțiuni D-022 (9fb180010e2e7d2a), Sancțiuni R4 (a0ba634961875e06).
 # Înainte: tabelul de lipit al pachetului (9c774bb2ebc04081, text nou).
 # Înainte: lunile bilanțului anual (46651c9af0592082, 2026-12-17): pagina își schimbă oricum cifrele și textele, deci fără migrare.
-INVENTORY_SHA = "391c55828204d817"  # cardul unei proceduri (D-024, 2026-12-17): text nou pe proceduri/, deci fără migrare
+INVENTORY_SHA = "14d5829b901132b0"  # cardul unei proceduri (D-024, 2026-12-17): text nou pe proceduri/, deci fără migrare
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

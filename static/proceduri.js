@@ -145,7 +145,7 @@
     if (message) note.hidden = false;
     setTimeout(function () {
       if (message) note.append.apply(note, message);
-      (message ? note : target).scrollIntoView({ block: "start" });
+      (message && !m[1] ? note : target).scrollIntoView({ block: "start" });
       target.focus({ preventScroll: true });
     }, 0);
   }
@@ -195,6 +195,7 @@
       var y = a.dataset.yearLink, sec = document.querySelector('.case-year[data-year="' + y + '"]');
       if (!sec) return;
       e.preventDefault();
+      clearNote();
       if (sec.hidden) {
         history.pushState(null, "", location.pathname + "#an-" + y);
         fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
