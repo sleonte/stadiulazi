@@ -6707,6 +6707,16 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32024R2803
+  te_priveste: false
+  motiv: Regulamentul stabilește reguli pentru statele membre, autoritățile naționale, furnizorii de servicii de navigație
+    aeriană, aeroporturi și companiile aeriene privind organizarea și gestionarea spațiului aerian european, fără a acorda
+    drepturi sau protecții directe cetățenilor sau călătorilor.
+  checked: '2026-12-18'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32024R2806
   te_priveste: false
   motiv: Nu reînnoiește aprobarea unei substanțe active agricole, adresându-se autorităților și operatorilor din domeniul
@@ -9598,6 +9608,16 @@
     și se stabilesc termenele de retragere de pe piață și de utilizare a stocurilor existente, fără a acorda drepturi, protecții
     sau informații cetățenilor.
   checked: '2026-12-16'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
+- celex: 32026R2793
+  te_priveste: false
+  motiv: Regulamentul se adresează autorităților vamale și privește o procedură administrativă de înregistrare a importurilor
+    de combustibil de aviație din China și Singapore în cadrul unei investigații antidumping, fără să stabilească drepturi,
+    protecții sau obligații directe pentru cetățeni.
+  checked: '2026-12-18'
   writer: Gemini 4 Neon
   reviewers:
   - Opus 5.5
