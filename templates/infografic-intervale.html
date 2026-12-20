@@ -5,7 +5,7 @@
 {% block board_class %} iv{% endblock %}
 {% block body %}
 <h1>Cât trece între etape</h1>
-<p class="lead iv-lead">Procedurile Comisiei împotriva României, la actele urmărite: intervalul median dintre două etape{% if not all_median %} sau, sub {{ min_cases }} proceduri, cel mai scurt și cel mai lung{% endif %}.</p>
+<p class="lead iv-lead">Intervalul median dintre două etape ale procedurilor Comisiei împotriva României privind directivele și regulamentele urmărite{% if not all_median %} sau, sub {{ min_cases }} proceduri, cel mai scurt și cel mai lung{% endif %}.</p>
 <ol class="iv-rows" role="list">
   {% for r in rows %}<li>
     <h2 class="iv-h">{{ r.label }}</h2>
@@ -15,6 +15,6 @@
   </li>
   {% endfor %}
 </ol>
-<p class="note iv-note">Mediana: valoarea din mijloc; la un număr par de proceduri, media celor două din mijloc. Intră doar procedurile ajunse la capătul intervalului; o sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără.</p>
+<p class="note iv-note">Mediana este valoarea din mijloc sau, la un număr par de proceduri, media celor două valori din mijloc, rotunjită la zi. Intră doar procedurile ajunse la capătul intervalului. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără.</p>
 {% endblock %}
 {% block foot %}Surse: registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție).{% endblock %}

@@ -5,14 +5,14 @@
 {% block board_class %} serie-board{% endblock %}
 {% block body %}
 <h1>Proceduri deschise<br>la sfârșitul anului</h1>
-<p class="lead">Toate procedurile Comisiei Europene împotriva României</p>
+<p class="lead">Toate procedurile din registrul Comisiei Europene împotriva României, inclusiv cele fără un act urmărit.</p>
 <p class="serie-unit">Număr de proceduri deschise la 31 decembrie</p>
 <div role="img" aria-label="{{ chart_alt }} Tabelul complet este în fișa de la adresa din antet.">
 {{ bars(board, "", 18) }}
 </div>
 {% if diff_board %}<p class="serie-dagger">† {{ diff_board }}</p>{% endif %}
 <section class="serie-current" aria-labelledby="h-curent">
-  <div><h2 id="h-curent">{{ s.now.year }} · Provizoriu</h2><p>Proceduri deschise la {{ s.now.day | date_ro }}</p></div>
+  <div><h2 id="h-curent">{{ s.now.year }} · Provizoriu</h2><p>Proceduri deschise în tot registrul, pentru România, la {{ s.now.day | date_ro }}</p></div>
   <strong>{{ s.now.n }}</strong>
 </section>
 {% endblock %}

@@ -1,20 +1,23 @@
 {% extends "_infografic.html" %}
 {% block title %}Infografic 4: legile României față de termen{% endblock %}
+{% block board_class %} legi{% endblock %}
 {% block body %}
-<h1>Când a apărut primul act românesc, față de termen</h1>
-<p class="lead" style="font-size:24px">Cele {{ total | cate("directivă", "directive") }} cu termenul trecut, din {{ first_year }} încoace. Fiecare pătrat e o directivă, așezată după data la care a apărut în Monitorul Oficial primul act românesc de la adoptarea ei. Culoarea arată stadiul României azi.</p>
+<h1>Când a fost publicat primul act notificat, față de termen</h1>
+{% if total %}
+<p class="lead">{{ "Singura" if total == 1 else "Cele" }} <b>{{ "directivă urmărită" if total == 1 else total | cate("directivă urmărită", "directive urmărite") }}</b> cu termenul principal trecut, din {{ first_year }} încoace. Pentru fiecare căutăm în EUR-Lex primul act românesc notificat, după data publicării.</p>
 <div class="buckets">
   {% for b in buckets %}
   <div class="bucket{% if b.key == 'late3' %} is-deadline{% endif %}">
-    <p class="lbl" style="margin:0">{{ b.label }}<small>{{ b.sub }}</small></p>
+    <p class="lbl" style="margin:0">{{ b.label }}{% if b.sub %}<small>{{ b.sub }}</small>{% endif %}</p>
     <p class="cnt" style="margin:0">{{ b.rows | length }}</p>
-    <div class="squares">{% for r in b.rows %}<i class="sq st-{{ r.ro.stage.value }}" title="{{ r.name }}"></i>{% endfor %}</div>
+    <div class="squares">{% if b.by_stage %}<span class="ib-sr">{% for label, k in b.by_stage %}{{ k }} la „{{ label }}”{{ ", " if not loop.last }}{% endfor %}</span>{% endif %}{% for r in b.rows %}<i class="sq st-{{ r.ro.stage.value }}" title="{{ r.name }}"></i>{% endfor %}</div>
   </div>
   {% endfor %}
 </div>
 <ul class="legend" style="margin-top:28px">
   {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
 </ul>
-<p class="note" style="margin-top:auto;padding:18px 0 16px">Un act comunicat nu arată că directiva este aplicată complet: statele comunică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.</p>
+<p class="note" style="margin-top:auto;padding:18px 0 16px">Un pătrat reprezintă o directivă. Culoarea arată stadiul României din registrul Comisiei. Numărul actelor notificate nu arată stadiul.</p>
+{% else %}<p class="tm-empty">Nicio directivă în sfera ediției.</p>{% endif %}
 {% endblock %}
-{% block foot %}<span class="scope">Pentru fiecare directivă se ia primul act, dintre cele comunicate Comisiei, publicat începând cu data adoptării directivei (semnarea sau, în lipsa ei, intrarea în vigoare); actele fără dată de publicare în EUR-Lex nu se iau în calcul, pentru că data comunicării nu arată când a fost adoptat actul, și nici o dată a publicării de după ziua preluării, imposibilă.</span> Surse: EUR-Lex, măsuri naționale de transpunere; registrul Comisiei Europene.{% endblock %}
+{% block foot %}<span class="scope">Intervalul de publicare începe la semnarea directivei sau, dacă data lipsește, la intrarea ei în vigoare și se încheie la data ediției. Sunt luate în calcul doar datele de publicare din EUR-Lex.{% if no_floor %} {{ no_floor_ro }}{% endif %}</span> Surse: EUR-Lex (măsurile naționale notificate) și registrul Comisiei Europene.{% endblock %}

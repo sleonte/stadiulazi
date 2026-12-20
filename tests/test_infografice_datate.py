@@ -3,6 +3,7 @@ package_context, year_context) și cazul cel mai rău al planșei pachetului, ra
 
 import re
 import shutil
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -113,6 +114,41 @@ def test_year_context_counts_and_months():
     assert build.year_context(rows, [*reports, lonely], regulations, 2026, DAY)["opened"] == 2
 
 
+def test_year_plate_marks_the_current_and_the_future_months():
+    """D-026: luna în curs are asterisc chiar cu zero decizii; lunile viitoare nu au cifră; anul încheiat, niciuna."""
+    reports, regulations = _world()
+    plate = build._env().get_template("infografic-an.html").render
+    def at(day, year=2026):
+        y = build.year_context(build.ro_decisions(reports, regulations, date(2025, 1, 1), day), reports, regulations, year, day)
+        return y, plate(root="../", page_path="infografice/anul/2026/", **y)
+    y, html = at(date(2026, 11, 5))
+    assert y["period"] == "1 ianuarie – 5 noiembrie 2026" and y["months"][10] | {"k": 0, "state": "now"} == y["months"][10]
+    assert "nov*</span>" in html and "* Noiembrie este în curs. Valoarea este parțială." in html
+    assert "Luna cu contur întrerupt nu are încă date." in html and html.count("yr-k") == 11
+    assert "decembrie (lună viitoare, fără date)" in html
+    y, html = at(date(2026, 1, 1))
+    assert y["period"] == "1 ianuarie 2026" and "Lunile cu contur întrerupt nu au încă date." in html
+    y, html = at(DAY, 2025)
+    assert y["period"] == "1 ianuarie – 31 decembrie 2025" and "*" not in html.split("<body", 1)[1] and "contur întrerupt" not in html
+
+
+def test_board_addresses_lead_to_their_sheets():
+    """D-026: adresa din antet este a fișei, ruptă numai înaintea ultimului segment; licența stă pe rândul ei."""
+    html = build._env().get_template("infografic-direct.html").render(
+        root="../", page_path=_address("te-privesc"), **build.direct_context([], [], DAY, set()))
+    assert f'href="{build.SITE_URL}/infografice/te-privesc-direct/"' in html
+    assert '/infografice/<wbr><span class="ib-last">te-privesc-direct</span>' in html
+    assert html.count('class="image-license"') == 1 and html.count("CC BY 4.0") == 1
+
+
+def test_open_total_keeps_the_accent_whatever_its_place():
+    """D-026: cărămiziul însoțește totalul cu proceduri deschise, după clasă, nu după locul cifrei."""
+    css = (ROOT / "static" / "infografic.css").read_text()
+    assert ".tm-band p.is-open" in css and ".figs .is-open" in css
+    for old in (".tm-band p:first-child", ".yr-figs div:first-child", ".iv-rows li:first-child"):
+        assert old not in css
+
+
 def test_year_counts_every_case_against_romania():
     """Cu înregistrarea statului, anul numără și cauzele fără act urmărit, o dată fiecare; nimic de după ziua datelor."""
     reports, regulations = _world()
@@ -143,12 +179,13 @@ def test_year_counts_every_case_against_romania():
 
 @pytest.mark.parametrize("all_cases", [True, False])
 def test_year_plate_fits(tmp_path, all_cases):
-    months = [{"abbr": a, "k": 999, "pct": 100, "state": "done", "m": i + 1}
-              for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
+    # Septembrie este cel mai lung nume din notă; cu mai multe luni viitoare, nota are și fraza la plural.
+    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": 999, "pct": 100, "state": "done" if i < 8 else "now" if i == 8 else "future", "m": i + 1}
+              for i, a in enumerate(build.MONTHS_ABBR_RO)]
     y = {"year": 2026, "final": False, "until": DAY, "opened": 999, "closed": 999, "deadlines": 999, "months": months,
-         "retrieved": DAY, "all_cases": all_cases, "w": 1080, "h": 1080}
+         "retrieved": DAY, "all_cases": all_cases, "w": 1080, "h": 1080, "n_decisions": 8991, "period": "1 ianuarie – 30 septembrie 2026"}
     html = build._env().get_template("infografic-an.html").render(root="../../../", page_path="infografice/anul/2026/", **y)
-    assert ("Toate procedurile din registrul Comisiei" in html) == all_cases
+    assert ("Toate cauzele din registrul Comisiei" in html) == all_cases
     assert _render_fits(tmp_path, html)
 
 
@@ -273,7 +310,7 @@ def test_package_keys_file_is_kept_between_runs(tmp_path, monkeypatch):
     assert "Pachetul Comisiei din 19 noiembrie 2026" in page and "transpus" not in page
     assert "Una dintre decizii este suplimentară" in page
     year = (tmp_path / "site/infografice/anul/2026/index.html").read_text()
-    assert "Bilanț provizoriu" in year and "lună în curs, parțială" in year
+    assert "Bilanț provizoriu" in year and "lună în curs, valoare parțială" in year
 
 
 # --- Cazul cel mai rău al planșei, în Chromium -------------------------------------------------------------------
@@ -379,6 +416,11 @@ def test_a_day_bringing_a_new_press_release_starts_a_new_package():
     assert [[r["case"] for r in p] for p in build.group_packages(rows)] == [["A"], ["B", "C", "D"]]
 
 
+def _address(board: str) -> str:
+    """Adresa adevărată din antet: cea lungă ocupă două rânduri, deci intră în bugetul de înălțime al planșei."""
+    return f"infografice/{build.BOARD_SLUGS[board]}/"
+
+
 def _render_fits(tmp_path, html: str) -> bool:
     """True când planșa scrisă în tmp_path/infografice/x/y/og.html nu depășește în Chromium (sare fără Chromium)."""
     from pipeline import images
@@ -397,7 +439,10 @@ def _render_fits(tmp_path, html: str) -> bool:
         p.goto(page.as_uri())
         # Astra (PR 2): planșa se măsoară numai cu CSS-ul real încărcat (root="../../../" față de infografice/x/y/).
         assert p.evaluate("getComputedStyle(document.querySelector('.board')).display") == "flex"
-        bad = p.evaluate(images.OVERFLOW_JS)
+        p.evaluate(images.SHRINK_JS)  # numai planșele cu data-shrink; images.render scrie micșorarea și în HTML
+        bad = p.evaluate(images.OVERFLOW_JS)  # pagina HTML, apoi starea din care se face PNG-ul
+        p.evaluate("document.documentElement.dataset.export = 'png'")
+        bad = p.evaluate(images.OVERFLOW_JS) or bad
         browser.close()
     return not bad
 
@@ -421,11 +466,14 @@ def test_package_preview_fits(tmp_path, memo, big, extras):
 @pytest.mark.parametrize("final, big", [(False, False), (True, True)])
 def test_year_preview_fits(tmp_path, final, big):
     v = 999 if big else 1
-    months = [{"abbr": a, "k": v, "pct": 100, "state": "done" if final or i < 10 else "now" if i == 10 else "future"}
-              for i, a in enumerate(("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"))]
-    y = {"year": 2026, "final": final, "until": DAY, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": DAY, "all_cases": True}
+    # Septembrie, luna în curs cu cel mai lung nume; un an încheiat are toate lunile și perioada întreagă.
+    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": v, "pct": 100, "state": "done" if final or i < 8 else "now" if i == 8 else "future"}
+              for i, a in enumerate(build.MONTHS_ABBR_RO)]
+    until = date(2027, 1, 1) if final else date(2026, 9, 30)
+    period = f"1 ianuarie – {'31 decembrie' if final else '30 septembrie'} 2026"
+    y = {"year": 2026, "final": final, "until": until, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": until, "all_cases": True, "n_decisions": 12 * v if final else 9 * v, "period": period}
     html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
-    assert ("Bilanț provizoriu" in html) != final
+    assert ("Bilanț provizoriu" in html) != final and period in html
     assert _render_fits(tmp_path, html)
 
 
@@ -532,7 +580,7 @@ def test_year_preview_alt_tells_a_month_without_decisions_from_a_future_month(tm
     build.write_dated_infographics(build._env(), reports, regulations, date(2026, 11, 25))
     html = (tmp_path / "infografice" / "anul" / "2026" / "index.html").read_text()
     alt = html.split('og:image:alt" content="')[1].split('"')[0]
-    assert "Decizii ale Comisiei pe lună: ian 1; feb 0;" in alt and alt.endswith("nov 2 (lună în curs, parțială); dec fără date.")
+    assert "Decizii ale Comisiei pe lună: ianuarie 1; februarie 0;" in alt and alt.endswith("noiembrie 2 (lună în curs, valoare parțială); decembrie (lună viitoare, fără date).")
 
 
 def _measure(i: int, country: str = "RO"):
@@ -547,6 +595,30 @@ def _term_report(celex: str, deadline: date, name: str, n_ro: int = 0, n_states:
     d = NS(celex=celex, short_name_ro=name, main_deadline=deadline, transposition_notes=[], number="2026/1",
            official_number="", signed=None, in_force=None)
     return NS(directive=d, statuses=statuses)
+
+
+def test_name_width_never_underestimates(tmp_path, monkeypatch):
+    """Lățimea socotită a unui nume nu e sub cea din Chromium, caracter cu caracter (fără kerning) și pe nume întregi:
+    altfel un nume ar trece pe al doilea rând fără loc în buget, iar planșa termenelor ar depăși."""
+    monkeypatch.setattr(build, "official_number", lambda d: "Directiva (UE) 2026/1")
+    html = build._env().get_template("infografic-termene.html").render(
+        root="../../../", page_path=_address("termene"), **build.terms_context([_term_report("A", DAY, "Nume")], DAY))
+    names = [*build.NAME_PX, "I/II/III " * 7 + "I/II", "Bunuri hohoho bududu Bunuri hohoho bududu nunu"]
+    assert _render_fits(tmp_path, html)  # scrie pagina cu CSS-ul și fonturile reale (sare fără Chromium)
+    f = tmp_path / "infografice/x/y/og.html"
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        p = browser.new_page()
+        p.goto(f.as_uri())
+        real = p.evaluate("""async names => {
+          await document.fonts.ready;
+          const s = document.querySelector('.tm-name');
+          s.style.cssText = 'display:block;width:max-content;white-space:pre;font-kerning:none';
+          return names.map(n => { s.textContent = n; return s.getBoundingClientRect().width; });
+        }""", names)
+        browser.close()
+    low = {n: (build._name_width(n), w) for n, w in zip(names, real, strict=True) if build._name_width(n) < w - .05}
+    assert not low
 
 
 def test_terms_window_months_recent_and_formats(monkeypatch):
@@ -564,14 +636,18 @@ def test_terms_window_months_recent_and_formats(monkeypatch):
     # Astra r1: un act înregistrat pentru două termene (Ordonanța 1/2026 la DAC9) se numără o dată
     dup = build.terms_context([_term_report("H", date(2027, 1, 1), "Dublură", 2, dup=True)], DAY)
     assert dup["rows"][0]["n_ro"] == 2
-    many = [_term_report(f"X{i:02}", date(2026, 12, 6) + timedelta(days=13 * i), "x") for i in range(14)]
+    many = [_term_report(f"X{i:02}", date(2026, 12, 6) + timedelta(days=13 * i), "Un nume destul de lung ca să treacă sigur pe al doilea rând") for i in range(14)]
     t = build.terms_context(many, DAY)
     shown = sum(len(m["rows"]) for m in t["months"])
     assert t["h"] == 1620 and shown <= build.TERMS_ROWS - 1 and shown + t["more"] == 14
     assert build.terms_context(many[:8], DAY)["h"] == 1350 and build.terms_context(many[:9], DAY)["h"] == 1620
     assert build.terms_context([], DAY)["months"] == []
+    # D-026: un nume scurt ocupă un singur rând, deci lasă loc mai multor termene.
+    short = [_term_report(f"X{i:02}", date(2026, 12, 6) + timedelta(days=13 * i), "Nume scurt") for i in range(14)]
+    assert sum(len(m["rows"]) for m in build.terms_context(short, DAY)["months"]) >= shown
 
 
+@pytest.mark.parametrize("short", [False, True])
 @pytest.mark.parametrize("n, spread, recent, day", [
     (0, 1, 0, date(2026, 12, 30)), (4, 4, 30, date(2026, 12, 30)), (5, 1, 0, date(2026, 12, 30)),
     (7, 7, 0, date(2026, 12, 30)), (8, 7, 8, date(2026, 12, 30)), (9, 7, 1, date(2026, 12, 30)),
@@ -579,24 +655,28 @@ def test_terms_window_months_recent_and_formats(monkeypatch):
     (20, 1, 30, date(2026, 12, 30)), (20, 7, 30, date(2026, 12, 30)),
     # Astra (PR 2): în ianuarie zilele recente trec peste capătul anului și fiecare are anul alături
     (4, 4, 30, date(2027, 1, 15)), (8, 7, 30, date(2027, 1, 15)), (20, 7, 30, date(2027, 1, 15))])
-def test_terms_worst_case_fits(tmp_path, monkeypatch, n, spread, recent, day):
+def test_terms_worst_case_fits(tmp_path, monkeypatch, n, spread, recent, day, short):
     """Fable r1: nume pe două rânduri, câte o lună nouă la fiecare rând (șapte luni în fereastră), sute de acte și
     până la 30 de zile recente, peste capătul anului: formatul și rândurile ies din buget, planșa nu depășește."""
     monkeypatch.setattr(build, "official_number", lambda d: "Directiva (UE) 2026/1")
     long = "Modificarea Directivei 2009/138/CE în ceea ce privește proporționalitatea, calitatea supravegherii " * 2
+    if short:  # exact pragul sub care bugetul socotește un singur rând, numai cu litere late
+        long = "Bunuri "
+        while build._name_width(long + "o") <= build.TERMS_PX["short_width"]:
+            long += "hohoho bududu nunu "[len(long) % 19]
     months = [day, *(build._months_later(day.replace(day=1), m) for m in range(1, 7))]
     reports = [_term_report(f"X{i:02}", months[i % spread], long, 288 if i % 2 else 0) for i in range(n)]
     reports += [_term_report(f"R{i:02}", day - timedelta(days=30 - i), long) for i in range(recent)]
     t = build.terms_context(reports, day)
     assert sum(len(m["rows"]) for m in t["months"]) + t["more"] == n
-    html = build._env().get_template("infografic-termene.html").render(root="../../../", page_path="", recent_n=30, **t)
+    html = build._env().get_template("infografic-termene.html").render(root="../../../", page_path=_address("termene"), recent_n=30, **t)
     assert _render_fits(tmp_path, html)
 
 
-def _direct_reg(celex: str, name: str, stage=Stage.due_no_action, scanned=True):
+def _direct_reg(celex: str, name: str, stage=Stage.due_no_action, scanned=True, fetched=False):
     ro = NS(country="RO", stage=stage)
     return NS(regulation=NS(celex=celex, short_name_ro=name), statuses=[ro], scanned=DAY if scanned else None,
-              cases_fetched=False)
+              cases_fetched=fetched)
 
 
 def _direct_dir(celex: str, name: str, stage: Stage, deadline: date):
@@ -627,6 +707,53 @@ def test_direct_counts_stages_regulations_and_examples():
     assert build.direct_context([], [], DAY, set())["n"] == 0
 
 
+def test_direct_tells_when_the_register_was_asked():
+    """Regulamentele fără procedură deschisă au ziua verificării săptămânale, când nu este ziua ediției."""
+    reg = _direct_reg("32020R0001", "R")
+    later = DAY + timedelta(days=3)
+    t = build.direct_context([], [reg], later, {"32020R0001"})
+    assert t["reg_asked"] == "verificare din 6 decembrie 2026"
+    assert "1 fără procedură deschisă (verificare din 6 decembrie 2026)." in build._env().get_template(
+        "infografic-direct.html").render(root="../", page_path="", **t)
+    sheet = build.direct_sheet(t, [{"label": "Registrul", "url": "https://x/r", "retrieved": later}])
+    assert "Niciun act nu avea vreo procedură deschisă" in sheet["claim"]
+    assert t["reg_asked"] in sheet["claim"]
+    assert build.direct_context([], [reg], DAY, {"32020R0001"})["reg_asked"] == ""
+    # Cele cu procedurile preluate au ziua ediției, nu ziua verificării săptămânale: fiecare zi cu numărul ei.
+    fetched, opened = _direct_reg("32020R0002", "P", fetched=True), _direct_reg("32020R0003", "D", Stage.formal_notice, fetched=True)
+    both = build.direct_context([], [reg, fetched, opened], later, {"32020R0001", "32020R0002", "32020R0003"})
+    assert both["reg_asked"] == "verificate: 1 la 6 dec., 1 la 9 dec. 2026" and both["reg_none"] == 2
+    days = Counter({date(2026, 12, 28): 1, date(2027, 1, 2): 1, date(2027, 1, 4): 1})
+    assert build.direct_asked_ro(days, date(2027, 1, 4)) == "verificate între 28 dec 2026 și 4 ian 2027"
+
+
+def test_new_year_has_no_edition_before_its_first_decision(tmp_path, monkeypatch):
+    """La 31 decembrie anul e provizoriu; la 1 ianuarie, fără decizii, rămâne ultimul an, acum încheiat."""
+    reports, regulations = _world()
+    for day, final in ((date(2026, 12, 31), False), (date(2027, 1, 1), True)):
+        monkeypatch.setattr(build, "SITE", tmp_path / day.isoformat())
+        year = build.write_dated_infographics(build._env(), reports, regulations, day)[-1]
+        assert year["slug"] == "anul/2026" and year["y"]["final"] is final
+        assert not (build.SITE / "infografice/anul/2027").exists()
+
+
+def test_direct_total_counts_directives_and_regulations():
+    """D-026: totalul cu procedură deschisă adună directivele și regulamentele; cele neverificate se spun separat."""
+    reports = [_direct_dir("32020L0001", "A", Stage.formal_notice, date(2022, 1, 1)),
+               _direct_dir("32021L0001", "B", Stage.case_closed, date(2023, 1, 1))]
+    regs = [_direct_reg("32024R0886", "Plățile instant", Stage.formal_notice), _direct_reg("32021R0001", "Neverificat", scanned=False)]
+    render = build._env().get_template("infografic-direct.html").render
+    t = build.direct_context(reports, regs, DAY, {"32020L0001", "32021L0001", "32024R0886", "32021R0001"})
+    assert (t["dir_open"], t["reg_open"], t["open_total"]) == (1, 1, 2)
+    html = render(root="../", page_path="", **t)
+    assert '<p class="is-open"><b>2</b>acte cu cel puțin o procedură deschisă identificată în registru pentru România' in html
+    assert "1 directivă și 1 regulament" in html
+    assert "Pentru un regulament, situația nu a fost verificată în registru." in html
+    t = build.direct_context(reports, regs[:1], DAY, {"32020L0001", "32021L0001", "32024R0886"})
+    html = render(root="../", page_path="", **t)
+    assert "cel puțin o procedură deschisă împotriva României" in html and "nu a fost verificată" not in html
+
+
 @pytest.mark.parametrize("empty", [False, True])
 def test_direct_worst_case_fits(tmp_path, empty):
     long = "Instituirea cardului european pentru dizabilitate și a cardului european de parcare pentru persoanele " * 2
@@ -637,8 +764,13 @@ def test_direct_worst_case_fits(tmp_path, empty):
     chosen = {r.directive.celex for r in reports} | {r.regulation.celex for r in regs}
     t = build.direct_context(reports, regs, DAY, chosen)
     t["stages"] = [(st, label, 888) for st, label, _ in t["stages"]]
-    html = build._env().get_template("infografic-direct.html").render(root="../../../", page_path="", **t)
+    if not empty:
+        t |= {"n": 1776, "n_dir": 888, "n_reg": 888, "open_total": 1600, "dir_open": 800, "reg_open": 800, "reg_none": 800,
+              "reg_unchecked": 88, "unchecked_ro": build.direct_unchecked_ro(88),
+              "reg_asked": "verificate între 28 sept 2026 și 30 nov 2026"}
+    html = build._env().get_template("infografic-direct.html").render(root="../../../", page_path=_address("te-privesc"), **t)
     assert ("Niciun act urmărit" in html) == empty
+    assert empty or ("1\u00a0776 de acte" in html and "1\u00a0600" in html and "1600" not in html)
     assert _render_fits(tmp_path, html)
 
 
@@ -665,7 +797,7 @@ def test_areas_counts_each_area_and_no_area_last():
                               [{"url": "https://eur-lex.europa.eu/", "label": "EUR-Lex", "retrieved": DAY}])
     assert "în 2 domenii" in sheet["claim"] and build.NO_AREA not in sheet["claim"]
     assert "urmărea 4 directive: una se încadra în 2 domenii EUR-Lex, iar 3 nu aveau domeniu înregistrat" in sheet["claim"]
-    assert "la una dintre toate directivele urmărite, Comisia avea o procedură" in sheet["claim"]
+    assert "la una dintre toate directivele urmărite, Comisia avea cel puțin o procedură" in sheet["claim"]
 
 
 def _areas_claim(reports) -> str:
@@ -685,7 +817,7 @@ def test_areas_claim_edge_cases():
     assert "urmărea 1 directivă, fără domeniu EUR-Lex înregistrat; Comisia nu avea nicio procedură" in claim
     assert "pentru această directivă" in claim and "dintre" not in claim
     claim = _areas_claim([env])
-    assert "1 directivă urmărită de" in claim and "se încadra în 1 domeniu" in claim and "Comisia avea o procedură" in claim
+    assert "1 directivă urmărită de" in claim and "se încadra în 1 domeniu" in claim and "Comisia avea cel puțin o procedură" in claim
     claim = _areas_claim([env, env, none])
     assert "urmărea 3 directive: 2 se încadrau în 1 domeniu EUR-Lex, iar una nu avea domeniu înregistrat" in claim
     full = _areas_claim([env] * 3)
@@ -724,7 +856,7 @@ def test_areas_worst_case_fits(tmp_path, n):
         r["short"] = "Libertate, securitate și justiție, varianta lungă"
         r["total"] = 888
     t["n"], t["n_open"] = 8888, 888
-    html = build._env().get_template("infografic-domenii.html").render(root="../../../", page_path="", **t)
+    html = build._env().get_template("infografic-domenii.html").render(root="../../../", page_path=_address("domenii"), **t)
     assert len(t["rows"]) == n
     assert ("Nicio directivă urmărită" in html) == (n == 0)
     assert _render_fits(tmp_path, html)
@@ -891,7 +1023,7 @@ def test_intervals_worst_case_fits(tmp_path, few):
     for r in t["rows"]:
         r.update(n=8888, n_start=88888, median=None if few else 8888, range="Între 8888 și 8888 de zile")
     t["all_median"] = not few
-    html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path="", **t)
+    html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path=_address("intervale"), **t)
     assert ("Între 8888 și 8888 de zile" in html) == few and ("sau, sub 10 proceduri" in html) == few
     assert "Prea puține" not in html
     # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără

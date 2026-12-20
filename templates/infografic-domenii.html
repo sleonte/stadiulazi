@@ -8,14 +8,14 @@
 <p class="lead ar-lead">Stadiul României la directivele urmărite, pe {{ n_areas | cate("domeniu EUR-Lex", "domenii EUR-Lex") }}.</p>
 <div class="tm-band ar-band">
   <p><b>{{ n }}</b>{{ "directivă distinctă" if n == 1 else "directive distincte" }}</p>
-  <p><b>{{ n_open }}</b>cu procedură deschisă împotriva României</p>
+  <p class="is-open"><b>{{ n_open }}</b>{{ n_open | unitate("directivă", "directive") }} cu cel puțin o procedură deschisă împotriva României</p>
 </div>
 <ul class="ar-legend" role="list">
   {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
 </ul>
 {% if rows %}
 <ol class="ar-rows" role="list">
-  {% for r in rows %}<li><span class="ar-name">{{ r.short }}</span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
+  {% for r in rows %}<li><span class="ar-name">{{ r.short }}</span><span class="ib-sr">: {% for st, k, pct in r.segs %}{{ k }} la „{{ short[st] }}”{{ ", " if not loop.last }}{% endfor %}; total </span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
   {% endfor %}
 </ol>
 <p class="note ar-note">Numărăm fiecare directivă în toate domeniile ei. Totalurile pe domenii se pot suprapune.</p>

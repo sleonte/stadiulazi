@@ -44,6 +44,9 @@ def render(site: Path) -> int:
         overflowing = []
         for path in pages:
             page.goto(path.resolve().as_uri())
+            # Numai pentru PNG: CSS-ul scoate sublinierea legăturilor, care într-o imagine nu duc nicăieri. Se pune înaintea
+            # măsurării, ca ce se măsoară să fie ce se salvează; atributul nu ajunge în pagina HTML.
+            page.evaluate("document.documentElement.dataset.export = 'png'")
             fit = page.evaluate(FIT_JS)
             if shrink := page.evaluate(SHRINK_JS):  # și în pagina HTML, ca planșa și PNG-ul să fie aceleași
                 path.write_text(path.read_text().replace(" data-shrink>", f' data-shrink style="--shrink:{shrink:g}">', 1))

@@ -1,0 +1,5 @@
+{# Antetul de ziar al planșelor (D-026), cu ziua datelor și adresa fișei (`page_path`). O adresă care nu încape se rupe
+   întâi înaintea ultimului ei segment. #}
+{% import "_logo.html" as logo %}
+{% set address = (page_path | site_address).rsplit("/", 1) %}
+<header class="masthead"><div class="ib-brand">{{ logo.band(site_name) }}<span>{{ site_descriptor }}</span></div><div class="ib-edition"><time datetime="{{ retrieved.isoformat() }}">Date la {{ retrieved | date_ro }}.</time><a href="{{ site_url }}/{{ page_path }}">{% if address | length > 1 %}{{ address[0] }}/<wbr><span class="ib-last">{{ address[1] }}</span>{% else %}{{ address[0] }}{% endif %}</a></div></header>

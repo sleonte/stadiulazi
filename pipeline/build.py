@@ -132,6 +132,16 @@ def cate(n: int, singular: str, plural: str) -> str:
 FEMININE_NUMBERS_RO = {2: "două", 3: "trei", 4: "patru", 5: "cinci"}
 
 
+def cate_nr(n: int, singular: str, plural: str) -> str:
+    """cate() cu miile despărțite: '1 776 de acte'."""
+    return cate(n, singular, plural).replace(str(n), nr(n), 1)
+
+
+def unitate(n: int, singular: str, plural: str) -> str:
+    """Ce urmează după număr în cate(), când cifra stă singură, mai mare: 61 „de directive”, 5 „directive”, 1 „directivă”."""
+    return cate(n, singular, plural).split(" ", 1)[1]
+
+
 def number_word_f(n: int) -> str:
     """Un număr mic în litere, la feminin („două modele”, „trei modele”); altfel cifra."""
     return FEMININE_NUMBERS_RO.get(n, str(n))
@@ -1135,6 +1145,10 @@ def sanctions_summary(ctx: dict) -> dict:
     }
 
 
+def _ruling_points(points: list[int]) -> str:
+    return f"pct. {_si([str(n) for n in points])}" if points else ""
+
+
 def infographic_context(ctx: dict) -> dict:
     """Planșa de distribuit (F6): câte un pătrat pentru fiecare 100 000 € de sumă forfetară, penalitatea separat,
     cu perioada ei din dispozitiv, și reperele fiecărei cauze ca rânduri datate, fără axă proporțională."""
@@ -1158,24 +1172,43 @@ def infographic_context(ctx: dict) -> dict:
                 label = f"{nth.capitalize()} hotărâre" if n_rulings > 1 else "Hotărârea Curții"
                 events.append((row["date"], label + (f" · {row['short_ro']}" if row.get("short_ro") else "")))
             elif row["kind"] == "fact" and row.get("short_ro") and row["date"] < sh["ruling"].date:
-                which = f"{ORDINAL_RULING_RO.get(n_rulings, 'ultima')} hotărâre" if n_rulings > 1 else "hotărâre"
-                history.append(f"Înainte de {which}, la {date_short(row['date'])}, {row['short_ro']}.")
+                history.append(f"La {date_ro(row['date'])}, {row['short_ro']}.")
         boards.append({"heading": " și ".join([*(cc for cc, _ in sh["earlier"]), sh["court_case"]]),
                        "events": events, "history": history})
-    return {**ctx, "boards": boards, "squares": squares}
+    # Sursele din subsol: hotărârile, apoi registrul. Când toate au aceeași zi a preluării, ea se scrie o singură dată.
+    refs = []
+    for sh in ctx["sheets"]:
+        for cc, cr, points in [*((cc, cr, []) for cc, cr in sh["earlier"]), (sh["court_case"], sh["ruling"], sh["points"])]:
+            refs.append({"url": str(cr.sources[0].url), "label": f"EUR-Lex, {cc}", "detail": _ruling_points(points),
+                         "retrieved": cr.sources[0].retrieved, "taken": "preluată"})
+    refs.append({"url": str(ctx["register"].url), "label": "Registrul Comisiei Europene", "detail": "sesizare și clasare",
+                 "retrieved": ctx["retrieved"], "taken": "preluat"})
+    days = {x["retrieved"] for x in refs}
+    return {**ctx, "boards": boards, "squares": squares, "refs": refs, "refs_day": days.pop() if len(days) == 1 else None,
+            # Fișa infograficului există numai când există o hotărâre cu sume (infographic_sheets).
+            "page_path": f"infografice/{BOARD_SLUGS['sanctiuni']}/" if ctx["sheets"] else "sanctiuni/"}
 
 
 # --- Imagini de distribuit (infograficele 1-5; 6 este mai sus): pagini de mărime fixă exportate ca PNG,
 # completate din aceleași date ca paginile, ca cifrele lor să nu se depărteze niciodată de cele ale site-ului.
+
+# Fișa fiecărei planșe fără dată: adresa din antetul imaginii duce la ea (D-026).
+BOARD_SLUGS = {
+    "scurt": "romania-pe-scurt", "stadii": "cele-sapte-stadii", "intarziere": "legile-fata-de-termen",
+    "proceduri": "durata-procedurilor", "sanctiuni": "sanctiunile-curtii", "termene": "termenele-din-lunile-urmatoare",
+    "te-privesc": "te-privesc-direct", "domenii": "romania-pe-domenii", "intervale": "intervalele-dintre-etape",
+}
+
 
 # Titlul cardului: numele întreg al actului, deci mărimea urmează lungimea lui. Aici se alege numai mărimea de
 # pornire, după rânduri estimate; randarea măsoară, alege așezarea și, dacă nu încape în niciuna, taie la un
 # cuvânt (pipeline/images.py, FIT_JS). Construirea eșuează dacă vreo planșă tot depășește marginile.
 CARD_TITLE_SIZES = (54, 46, 40, 36, 32, 28, 24, 20, 18, 16)
 CARD_TITLE_WIDTH = 430  # px: coloana din stânga (D-009 B)
-# Înălțimea coloanei: 630 px minus antetul (100), marginile corpului (28) și subsolul, pe un rând (60) sau pe
-# două (91; subsolul cardului unei directive și al unui regulament cu tabel pe state).
-CARD_COLUMN = {1: 442, 2: 411}
+# Înălțimea coloanei: 630 px minus antetul (100), marginile corpului (28) și subsolul, cu sursele pe un rând (60) sau
+# pe două (91; cardul unei directive și al unui regulament cu tabel pe state). Licența stă pe ultimul rând al surselor
+# când încape, altfel pe al ei (35): e doar o estimare de pornire, așezarea se măsoară la randare.
+CARD_COLUMN = {1: 407, 2: 376}
 CARD_TITLE_SLACK = 6  # px lăsați liberi sub estimare
 
 
@@ -1266,16 +1299,20 @@ def card_context(report: DirectiveReport) -> dict:
     }
 
 
-# Infograficul 4: primul act românesc de la adoptarea directivei încoace, față de termen. (cheie, etichetă, notă,
-# limita de sus în zile după termen; None = fără limită.)
+# Infograficul 4: primul act românesc notificat, publicat de la adoptarea directivei până la ziua datelor, față de
+# termen. (cheie, etichetă, notă, limita de sus în zile după termen; None = fără limită.)
 TIMING_BUCKETS = [
     ("ontime", "Până la termen", "înainte sau chiar în ziua termenului", 0),
-    ("late3", "În primele 3 luni după termen", "", 91),
-    ("late6", "La 3–6 luni după termen", "", 182),
-    ("late12", "La 6–12 luni după termen", "", 365),
-    ("late24", "La 1–2 ani după termen", "", 730),
-    ("later", "La peste 2 ani după termen", "", None),
+    ("late3", "1–91 de zile după termen", "", 91),
+    ("late6", "92–182 de zile după termen", "", 182),
+    ("late12", "183–365 de zile după termen", "", 365),
+    ("late24", "366–730 de zile după termen", "", 730),
+    ("later", "Peste 730 de zile după termen", "", None),
 ]
+
+
+# Când lipsesc și data semnării, și cea a intrării în vigoare, niciun act nu e lăsat deoparte ca prea vechi.
+NO_FLOOR_RO = "Când lipsesc ambele date ale directivei, folosim numai limita dată de ediție."
 
 
 def timing_context(reports: list[DirectiveReport], today: date) -> dict:
@@ -1286,8 +1323,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
     Primul, nu cel mai recent: o modificare ulterioară nu trebuie să facă o lege la timp să pară
     întârziată. Arată numai momentul: culoarea este stadiul Comisiei, niciodată dedusă din acte."""
     buckets = {k: {"key": k, "label": lb, "sub": sub, "rows": []} for k, lb, sub, _ in TIMING_BUCKETS}
-    buckets["none"] = {"key": "none", "label": "Niciun act publicat de la adoptare",
-                       "sub": "EUR-Lex nu arată niciun act românesc publicat începând cu data adoptării directivei", "rows": []}
+    buckets["none"] = {"key": "none", "label": "Fără act notificat cu dată de publicare în interval", "sub": "", "rows": []}
     latest_late, example = 0, None
     chosen = [r for r in reports if r.directive.tracked_reason == "deadline" and r.directive.main_deadline < today]
     for report in chosen:
@@ -1321,10 +1357,13 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
         buckets["later"]["sub"] = f"cel mai târziu: la {zile(latest_late)} după termen"  # noqa: E501
     for b in buckets.values():
         b["rows"].sort(key=lambda r: WAFFLE_ORDER.index(r["ro"].stage))
+        by = Counter(r["ro"].stage for r in b["rows"])
+        b["by_stage"] = [(STAGE_LABEL_RO[st], by[st]) for st in WAFFLE_ORDER if by[st]]  # pătratele, ca text
     present = {r["ro"].stage for b in buckets.values() for r in b["rows"]}
     return {
-        "w": 1080, "h": 1440, "retrieved": today, "total": len(chosen), "example": example,
+        "w": 1080, "h": 1440, "retrieved": today, "total": len(chosen), "example": example, "no_floor_ro": NO_FLOOR_RO,
         "first_year": min((r.directive.main_deadline.year for r in chosen), default=today.year),
+        "no_floor": any(not (r.directive.signed or r.directive.in_force) for r in chosen),
         "buckets": list(buckets.values()),
         "legend": [(st, STAGE_LABEL_RO[st]) for st in WAFFLE_ORDER if st in present],
     }
@@ -1361,6 +1400,9 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
                           "number": c.number, "celex": d.celex}
         cases.append({"stage": stage, "x0": x(first), "w": max(round(x(last) - x(first), 2), 0.3), "y": round(100 * i / n, 3)})
     closed_days.sort()
+    # Planșele care numără directive dau altă cifră la același stadiu: o directivă are un singur stadiu, al procedurii
+    # celei mai avansate. Exemplul din subsol apare numai când cele două numărători diferă.
+    referred = (sum(1 for r in reports if _ro(r).stage == Stage.referred), open_stages[Stage.referred])
     return {
         "w": 1080, "h": 2700, "retrieved": today, "n": len(reports), "cases": cases, "row_h": round(100 / n * 0.8, 3),
         "years": [(y, x(date(y, 1, 1))) for y in range(start.year, end.year)], "today_x": x(today),
@@ -1368,6 +1410,12 @@ def procedures_context(reports: list[DirectiveReport], today: date) -> dict:
         "median_closed": closed_days[len(closed_days) // 2] if closed_days else 0,
         "open_parts": [f"{open_stages[st]} la „{STAGE_LABEL_RO[st]}”" for st in LADDER if open_stages[st]],
         "longest": longest or {"days": 0, "name": "", "number": ""},
+        "unit_note": ("O directivă poate avea mai multe proceduri. O procedură poate privi mai multe directive și se numără o "
+                      "singură dată. În planșele care numără directive, fiecare directivă cu proceduri deschise preia stadiul "
+                      "celei mai avansate." + (
+                          f" În această ediție, stadiul „{STAGE_LABEL_RO[Stage.referred]}” apare la "
+                          f"{cate(referred[0], 'directivă', 'directive')} și la {cate(referred[1], 'procedură', 'proceduri')}."
+                          if all(referred) and referred[0] != referred[1] else "")),
         "recent_closed": recent,
         "legend": [(Stage.case_closed, "închisă (Clasarea cauzei)")]
                   + [(st, f"deschisă, la „{STAGE_LABEL_RO[st]}”") for st in LADDER if open_stages[st]],
@@ -1380,9 +1428,10 @@ def overview_context(reports: list[DirectiveReport], areas: dict[str, str], glos
     ctx = home or home_context(reports, areas)
     return {
         **ctx, "g": glossary.stages,
-        "zones": [("future", "termen în viitor", ctx["ro_counts"]["not_due"]),
-                  ("none", "fără procedură deschisă", ctx["ro_none"]),
-                  ("open", "cu procedură deschisă", ctx["ro_open"])],
+        # (cheie, ce urmează după numele „directivă”/„directive”, numărul)
+        "zones": [("future", "cu termen neîmplinit", ctx["ro_counts"]["not_due"]),
+                  ("none", "fără procedură deschisă, cu termen trecut sau fără termen principal", ctx["ro_none"]),
+                  ("open", "cu cel puțin o procedură deschisă", ctx["ro_open"])],
     }
 
 
@@ -1758,13 +1807,16 @@ def _env() -> Environment:
     env.filters["pages"] = pages
     env.filters["case_deadline"] = case_deadline
     env.filters["cate"] = cate
+    env.filters["unitate"] = unitate
     env.filters["in_litere"] = number_word_f
     env.filters["country_name"] = lambda code: BY_CODE[code].name_ro
     env.filters["act_number"] = act_number
     env.filters["article_ro"] = texts.article_ro
     env.filters["eur"] = eur
+    env.filters["nr"] = nr
     env.globals["withdrawal"] = withdrawal
     env.filters["zile_nr"] = zile_nr
+    env.filters["cate_nr"] = cate_nr
     env.filters["date_abbr"] = date_abbr
     env.filters["day_month_abbr"] = day_month_abbr
     env.filters["penalty_per"] = penalty_per
@@ -1775,6 +1827,7 @@ def _env() -> Environment:
     env.globals["v"] = hashlib.sha256(b"".join(f.read_bytes() for f in sorted((ROOT / "static").iterdir()))).hexdigest()[:10]
     env.globals["tema_js"] = Markup(TEMA_JS)  # noqa: S704 — textul fix din templates/_tema.js, al cărui hash e în CSP
     env.globals["recent_days"] = RECENT_DAYS
+    env.globals["months_text"] = months_text
     env.globals["site_url"] = SITE_URL
     env.globals["calendar_webcal"] = re.sub(r"^https?://", "webcal://", f"{SITE_URL}/{CALENDAR_PATH}")
     env.globals["site_name"] = SITE_NAME
@@ -3344,9 +3397,9 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     out.mkdir(parents=True, exist_ok=True)
     overview = overview_context(reports, areas, glossary, home)
     pages = [
-        # Un pătrat pentru fiecare directivă, cel mult 9 rânduri (la al zecelea, grila de 36 depășește planșa):
-        # 36 de coloane cât încap, apoi mai multe, mai mici. Verificarea de depășire de la randare rămâne plasa.
-        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, "square_cols": max(36, -(-len(reports) // 9))}),
+        # Un pătrat pentru fiecare directivă, cel mult 8 rânduri (D-026): 39 de coloane cât încap, apoi mai multe, mai
+        # mici. Verificarea de depășire de la randare rămâne plasa.
+        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, "square_cols": max(39, -(-len(reports) // 8))}),
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
@@ -3356,7 +3409,8 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("intervale", "infografic-intervale.html", intervals_context(reports, regulations or [], today)),
     ]
     for name, template, ctx in pages:
-        (out / f"{name}.html").write_text(env.get_template(template).render(root="../", page_path="", **ctx))
+        (out / f"{name}.html").write_text(env.get_template(template).render(
+            root="../", page_path=f"infografice/{BOARD_SLUGS[name]}/", **ctx))
     card = env.get_template("infografic-card.html")
     for report in reports:
         (SITE / "directiva" / report.directive.celex / "infografic.html").write_text(card.render(root="../../", **card_context(report)))
@@ -3388,16 +3442,27 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
 TERMS_MONTHS = 6
 TERMS_RECENT = 30
 TERMS_ROWS = 12
-# Înălțimea planșei, măsurată în Chromium pe cazul cel mai rău (fiecare nume pe două rânduri): partea fixă (antet,
-# titlu, bandă, legendă, subsol), un rând, un antet de lună, caseta termenelor recente (un rând de zile, apoi câte
+# Înălțimea planșei, măsurată în Chromium pe cazul cel mai rău (fiecare nume pe două rânduri): partea fixă (antetul cu
+# adresa pe două rânduri, titlu, bandă, legendă, subsolul cu licența), un rând (mai scund când numele încape sigur pe un singur rând, din cei 654 px ai coloanei), un antet de lună, caseta termenelor recente (un rând de zile, apoi câte
 # un rând la fiecare 7 zile), rândul „Și încă N”. Formatul și rândurile arătate ies din acest buget, cu rezervă.
-TERMS_PX = {"base": 495, "row": 76, "month": 45, "recent": 90, "recent_line": 30, "recent_per_line": 7, "more": 44}
+TERMS_PX = {"base": 525, "row": 76, "row_short": 48, "short_width": 650, "month": 45, "recent": 90, "recent_line": 30, "recent_per_line": 7, "more": 44}
+
+
+# Lățimea cea mai mare a unui caracter din fiecare grupă, în px, în titlul unui rând de pe planșa termenelor (Libre
+# Baskerville 700, 24 px), măsurată în Chromium. Diacriticele au lățimea literei de bază; alt caracter, 30.
+NAME_PX = {c: w for chars, w in ((" ,.;:’", 7), ("ijltîțIÎJ'()", 10), ("frsș1„”-/", 12), ("aăâcez", 14), ("gvxykqb0234568970–", 18),
+                                 ("dhnopu", 17.5), ("w", 24), ("ABCDEFGHKLNOPQRSTUVXYZĂÂȘȚ", 23)) for c in chars}
+
+
+def _name_width(name: str) -> float:
+    """Lățimea unui nume pe planșa termenelor, socotită în plus: un nume care „încape” aici încape sigur pe un rând."""
+    return sum(NAME_PX.get(c, 30) for c in name)
 
 
 def _terms_px(rows: list[dict], recent: int, more: bool) -> int:
     px = TERMS_PX
     months = len({(r["date"].year, r["date"].month) for r in rows})
-    need = px["base"] + px["row"] * len(rows) + px["month"] * months + (px["more"] if more else 0)
+    need = px["base"] + sum(px["row_short"] if _name_width(r["name"]) <= px["short_width"] else px["row"] for r in rows) + px["month"] * months + (px["more"] if more else 0)
     if recent:
         need += px["recent"] + px["recent_line"] * ((recent - 1) // px["recent_per_line"])
     return need
@@ -3460,7 +3525,7 @@ def terms_sheet(t: dict, registers: list[dict]) -> dict:
                 "; România nu notificase încă acte pentru ea." if n == 1 else
                 f"; România notificase deja acte pentru {with_acts} dintre ele."))
     return _sheet(
-        "termenele-din-lunile-urmatoare", "Termenele din lunile următoare",
+        BOARD_SLUGS["termene"], "Termenele din lunile următoare",
         "Directivele urmărite al căror termen principal vine în următoarele șase luni și actele notificate deja de România.",
         claim, "EUR-Lex (termenele și măsurile naționale notificate)", registers, "infografice/termene.html", t["w"], t["h"],
         "Directivele urmărite cu termenul principal între ziua datelor și aceeași zi peste șase luni; termenele trecute "
@@ -3484,6 +3549,25 @@ DIRECT_SHORT = {**{st: STAGE_LABEL_RO[st] for st in DIRECT_STAGES}, Stage.fines:
 DIRECT_EXAMPLES = ("32024L2853", "32023L2225", "32024R0886")  # produsele cu defecte, creditele de consum, plățile instant
 
 
+def direct_unchecked_ro(n: int) -> str:
+    """Regulamentele despre care registrul nu a fost încă întrebat: nu intră nici la „cu”, nici la „fără” procedură."""
+    return f"Pentru {'un regulament' if n == 1 else cate(n, 'regulament', 'regulamente')}, situația nu a fost verificată în registru."
+
+
+def direct_asked_ro(asked: Counter, today: date) -> str:
+    """Când a fost întrebat registrul despre regulamentele fără procedură deschisă, cu câte sunt din fiecare zi; gol
+    când toate au ziua ediției."""
+    days = sorted(asked)
+    if not days or days == [today]:
+        return ""
+    if len(days) == 1:
+        return f"verificare din {date_ro(days[0])}"
+    if len(days) == 2:
+        first = day_month_abbr(days[0]) if days[0].year == days[1].year else date_abbr(days[0])
+        return f"verificate: {nr(asked[days[0]])} la {first}, {nr(asked[days[1]])} la {day_month_abbr(days[1])} {days[1].year}"
+    return f"verificate între {date_abbr(days[0])} și {date_abbr(days[-1])}"
+
+
 def direct_context(reports: list[DirectiveReport], regulations: list[RegulationReport], today: date,
                    chosen: set[str] | None = None) -> dict:
     chosen = direct_acts([*reports, *regulations]) if chosen is None else chosen
@@ -3494,6 +3578,10 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
     unseen = {r.regulation.celex for r, _ in reg_ro if r.scanned is None and not r.cases_fetched}
     unchecked = len(unseen)
     # Deschisă = un stadiu din scara Comisiei; un regulament neverificat nu intră în celelalte două numărători.
+    # Cele fără procedură deschisă au ziua în care a fost întrebat registrul despre fiecare: ziua ediției, când
+    # procedurile lui au fost preluate, altfel ziua verificării săptămânale (ca în date/regulamente.csv).
+    asked = Counter(today if r.cases_fetched else r.scanned for r, ro in reg_ro
+                    if ro.stage not in LADDER and r.regulation.celex not in unseen)
     reg_open = sum(1 for r, ro in reg_ro if ro.stage in LADDER and r.regulation.celex not in unseen)
     acts = {r.directive.celex: {"celex": r.directive.celex, "name": r.directive.short_name_ro, "kind": "Directivă",
                                 "path": f"directiva/{r.directive.celex}/", "stage": _ro(r).stage,
@@ -3505,25 +3593,33 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
         acts[r.regulation.celex] = {"celex": r.regulation.celex, "name": r.regulation.short_name_ro, "kind": "Regulament",
                                     "path": f"regulament/{r.regulation.celex}/", "stage": ro.stage, "stage_label": label,
                                     "deadline": None}
+    dir_open = sum(stages[st] for st in LADDER)
     examples = [acts[c] for c in DIRECT_EXAMPLES if c in acts]
     rest = sorted((a for a in acts.values() if a not in examples),
                   key=lambda a: (a["kind"] != "Directivă", -(a["deadline"] or date.min).toordinal(), a["celex"]))
     examples += rest[:3 - len(examples)]
     return {"w": 1080, "h": 1350, "retrieved": today, "n": len(acts), "n_dir": len(dirs), "n_reg": len(regs),
             "stages": [(st, STAGE_LABEL_RO[st], stages[st]) for st in DIRECT_STAGES], "reg_open": reg_open,
+            "dir_open": dir_open, "open_total": dir_open + reg_open,
             "short": DIRECT_SHORT,
-            "reg_none": len(regs) - reg_open - unchecked, "reg_unchecked": unchecked, "examples": examples}
+            "reg_none": len(regs) - reg_open - unchecked, "reg_unchecked": unchecked, "examples": examples,
+            "reg_asked": direct_asked_ro(asked, today),
+            # În afirmația de citat ziua se scrie mereu: așa rămâne aceeași frază, cu paranteza volatilă, în fiecare zi.
+            "asked_claim": direct_asked_ro(asked, today) or f"verificare din {date_ro(today)}",
+            "unchecked_ro": direct_unchecked_ro(unchecked) if unchecked else ""}
 
 
 def direct_sheet(t: dict, registers: list[dict]) -> dict:
     day = t["retrieved"]
-    open_dirs = sum(k for st, _, k in t["stages"] if st in LADDER)
-    claim = (f"La {date_ro(day)}, {cate(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'care nu ieșise din vigoare privea' if t['n'] == 1 else 'care nu ieșiseră din vigoare priveau'} "
-             f"direct oamenii, schimbându-le drepturile, obligațiile, produsele sau serviciile folosite: {cate(t['n_dir'], 'directivă', 'directive')} și "
-             f"{cate(t['n_reg'], 'regulament', 'regulamente')}. România avea o procedură deschisă a Comisiei la "
-             f"{open_dirs} dintre aceste directive și la {t['reg_open']} dintre regulamente.")
+    claim = (f"La {date_ro(day)}, {cate_nr(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'care nu ieșise din vigoare privea' if t['n'] == 1 else 'care nu ieșiseră din vigoare priveau'} "
+             f"direct oamenii, schimbându-le drepturile, obligațiile, produsele sau serviciile folosite: {cate_nr(t['n_dir'], 'directivă', 'directive')} și "
+             f"{cate_nr(t['n_reg'], 'regulament', 'regulamente')}. {cate_nr(t['open_total'], 'act avea', 'acte aveau') if t['open_total'] else 'Niciun act nu avea'} "
+             f"{'cel puțin o' if t['open_total'] else 'vreo'} procedură deschisă{' identificată în registru pentru România' if t['reg_unchecked'] else ' împotriva României'}"
+             + (f": {cate_nr(t['dir_open'], 'directivă', 'directive')} și {cate_nr(t['reg_open'], 'regulament', 'regulamente')}" if t["open_total"] else "") + "."
+             + (f" Regulamente fără procedură deschisă: {nr(t['reg_none'])} ({t['asked_claim']})." if t["reg_none"] else "")
+             + (f" {direct_unchecked_ro(t['reg_unchecked'])}" if t["reg_unchecked"] else ""))
     return _sheet(
-        "te-privesc-direct", "Te privesc direct",
+        BOARD_SLUGS["te-privesc"], "Te privesc direct",
         "Directivele și regulamentele urmărite care îți schimbă drepturile, obligațiile, produsele sau serviciile, cu "
         "stadiul României.",
         claim, f"registrul Comisiei Europene, EUR-Lex și selecția „Te privesc direct” a {SITE_NAME}", registers,
@@ -3532,7 +3628,7 @@ def direct_sheet(t: dict, registers: list[dict]) -> dict:
         "și serviciile pe care le folosești (încadrarea fiecărui act a fost verificată de doi recenzenți). "
         "La directive, stadiul României; regulamentele se aplică direct, deci contează numai dacă registrul Comisiei "
         "arată o procedură deschisă. Exemplele sunt o selecție.",
-        {"value": cate(t["n"], "act", "acte"), "line": "care îți schimbă drepturile sau serviciile",
+        {"value": cate_nr(t["n"], "act", "acte"), "line": "care îți schimbă drepturile sau serviciile",
          "source": "Selecția „Te privesc direct”", "tone": ""},
         kind="direct", t=t)
 
@@ -3590,12 +3686,12 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
         return "una" if k == 1 else str(k)
 
     if n == 1:  # o singură directivă: procedura la singular
-        procedure = (f"Comisia {'avea o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României "
+        procedure = (f"Comisia {'avea cel puțin o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României "
                      f"pentru această directivă.")
     else:
         procedure = (f"la {una(n_open) if n_open else 'niciuna'} dintre "
                      f"{'toate directivele urmărite' if n_none else 'aceste directive'}, "
-                     f"Comisia {'avea o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României.")
+                     f"Comisia {'avea cel puțin o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României.")
     if not n:
         claim = f"La {date_ro(day)}, {SITE_NAME} nu urmărea nicio directivă."
     elif not n_none:
@@ -3614,7 +3710,7 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
         claim += (f" Cele mai multe directive urmărite sunt în domeniul {names[0]}: {top}." if len(names) == 1 else
                   f" Cele mai multe directive urmărite, câte {top}, sunt în domeniile {_si(names)}.")
     return _sheet(
-        "romania-pe-domenii", "România pe domenii",
+        BOARD_SLUGS["domenii"], "România pe domenii",
         "Directivele urmărite pe domeniile Repertoriului legislației UE, cu stadiul României în fiecare.",
         claim, "EUR-Lex (Repertoriul legislației UE) și registrul Comisiei Europene", registers,
         "infografice/domenii.html", t["w"], t["h"],
@@ -3759,11 +3855,11 @@ def intervals_sheet(t: dict, registers: list[dict]) -> dict:
         else:
             value = r["range"][0].lower() + r["range"][1:]
         parts.append(f"{head}, {value}" + (f" ({r['n']} din {cate(r['n_start'], 'procedură', 'proceduri')})" if r["n"] else ""))
-    claim = (f"La {date_ro(day)}, în procedurile Comisiei împotriva României legate de actele urmărite de {SITE_NAME}, "
+    claim = (f"La {date_ro(day)}, în procedurile Comisiei împotriva României privind directivele și regulamentele urmărite de {SITE_NAME}, "
              f"{'intervalul median' if t['all_median'] else 'intervalul'} a fost: {'; '.join(parts)}.")
     first = t["rows"][0]
     return _sheet(
-        "intervalele-dintre-etape", "Intervalele dintre etapele procedurii",
+        BOARD_SLUGS["intervale"], "Intervalele dintre etapele procedurii",
         "Cât trece, în procedurile Comisiei împotriva României, de la o etapă la următoarea"
         + (": mediana zilelor." if t["all_median"] else "."),
         claim, "registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție)", registers,
@@ -4031,8 +4127,8 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None, a
     if counts[Stage.fines]:  # „altă decizie” rămâne numai în rânduri și în afirmație: cel mult cinci casete
         boxes.append((Stage.fines, PACKAGE_LABEL[Stage.fines], counts[Stage.fines]))
     n = len(rows)
-    # Pragurile, din cazul cel mai rău (tests/test_infografice_datate.py): 3 rânduri încap în 1080 cu ~99 px rezervă; 6
-    # rânduri obișnuite în 1350 au numai ~22 px (o mărire de corp sau de spațiere cere alt prag); 11 dense nu mai
+    # Pragurile, din cazul cel mai rău (tests/test_infografice_datate.py): 3 rânduri încap în 1080 cu ~75 px rezervă; 6
+    # rânduri obișnuite în 1350 au numai ~13 px (o mărire de corp sau de spațiere cere alt prag); 11 dense nu mai
     # încap în 1350.
     # Nota „și încă N alte decizii, fără casetă” ocupă cât un rând.
     rows_h = n + (1 if counts["other"] else 0)
@@ -4100,10 +4196,12 @@ def year_context(rows: list[dict], reports: list[DirectiveReport], regulations: 
     months = []
     for m in range(1, 13):
         phase = "done" if final or (year, m) < (retrieved.year, retrieved.month) else "now" if (year, m) == (retrieved.year, retrieved.month) else "future"
-        months.append({"m": m, "abbr": MONTHS_ABBR_RO[m - 1], "k": per_month[m], "state": phase,
+        months.append({"m": m, "abbr": MONTHS_ABBR_RO[m - 1], "name": MONTHS_RO[m - 1], "k": per_month[m], "state": phase,
                        "pct": round(100 * per_month[m] / top, 2) if top else 0})
+    until, first_day = min(retrieved, date(year, 12, 31)), date(year, 1, 1)
     return {
-        "w": 1080, "h": 1080, "retrieved": retrieved, "year": year, "final": final, "until": min(retrieved, date(year, 12, 31)),
+        "w": 1080, "h": 1080, "retrieved": retrieved, "year": year, "final": final, "until": until,
+        "period": date_ro(until) if until == first_day else f"1 ianuarie – {date_ro(until)}",
         "opened": len(opened), "closed": len(closed), "deadlines": deadlines, "top": top, "months": months,
         "kinds": [(YEAR_KIND_RO[k], kinds[k]) for k in CaseKind if kinds[k]], "n_decisions": len(in_year),
         "packages": len(group_packages(in_year)), "all_cases": state is not None,
@@ -4242,6 +4340,12 @@ def og_package(ed: dict) -> dict:
             "n_fines": counts.get(Stage.fines, 0)}
 
 
+def months_text(months: list[dict]) -> str:
+    """Barele lunare ca text, pentru cititoarele de ecran: planșa, previzualizarea și og:image:alt."""
+    note = {"now": " (lună în curs, valoare parțială)", "future": " (lună viitoare, fără date)"}
+    return "; ".join(m["name"] + (f" {m['k']}" if m["state"] != "future" else "") + note.get(m["state"], "") for m in months)
+
+
 def og_year(y: dict) -> dict:
     return {**y, "w": OG_W, "h": OG_H, "og_kind": "an", "og_title": f"Anul {y['year']} într-o imagine"}
 
@@ -4309,8 +4413,7 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
                  + ("împotriva României" if y["all_cases"] else "privind actele urmărite"),
          "source": "Registrul Comisiei", "tone": "dark"},
         kind="an", y=y)
-    months = "; ".join(f"{m['abbr']} {m['k'] if m['state'] != 'future' else 'fără date'}"
-                       f"{' (lună în curs, parțială)' if m['state'] == 'now' else ''}" for m in y["months"])
+    months = months_text(y["months"])
     alt = (f"Infografic: anul {year} într-o imagine{'' if y['final'] else ', bilanț provizoriu'}: "
            f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')}, "
            f"{'împotriva României' if y['all_cases'] else 'privind actele urmărite'}, "
@@ -4356,20 +4459,21 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
 
     ro_open = overview["ro_open"]
     sheets.append(_sheet(
-        "romania-pe-scurt", "România pe scurt",
-        "Câte dintre directivele urmărite au o procedură deschisă a Comisiei împotriva României.",
-        f"La {date_ro(day)}, Comisia Europeană avea o procedură deschisă împotriva României pentru {ro_open} din {tracked}.",
+        BOARD_SLUGS["scurt"], "România pe scurt",
+        "Câte dintre directivele urmărite au cel puțin o procedură deschisă a Comisiei împotriva României.",
+        f"La {date_ro(day)}, {ro_open} din {cate(n, 'directivă urmărită', 'directive urmărite')} "
+        f"{'are' if ro_open == 1 else 'au'} cel puțin o procedură deschisă împotriva României.",
         both, registers, "infografice/scurt.html", 1080, 1080,
         f"Directivele cu termen de transpunere din {w0.year} până în {w1.year} și cele mai vechi pentru care Comisia "
         "are încă o procedură deschisă împotriva cel puțin unui stat.",
-        {"value": f"{ro_open} din {n}", "line": "directive urmărite cu o procedură deschisă pentru România",
+        {"value": f"{ro_open} din {n}", "line": "directive urmărite cu cel puțin o procedură deschisă împotriva României",
          "source": "Registrul Comisiei", "tone": "edge"},
         kind="scurt", n=n, ro_open=ro_open, zones=overview["zones"], band=overview["band"], open_stages=OPEN_STAGES,
         ro_state=overview["ro_state"], n_past=overview["n_past"], undated_note=overview["undated_note"]))
 
     at_stage = [f"„{label}” la {k}" for _, label, k in overview["band"] if k]
     sheets.append(_sheet(
-        "cele-sapte-stadii", "Cele șapte stadii",
+        BOARD_SLUGS["stadii"], "Cele șapte stadii",
         "Ce înseamnă fiecare stadiu și la câte directive se află România.",
         f"La {date_ro(day)}, la {tracked}, stadiul României era: {_si(at_stage)}.",
         # Definițiile stadiilor vin din glosar, cu sursele lui (Comisia Europeană, glosarul EUR-Lex).
@@ -4384,16 +4488,21 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     by_key = {b["key"]: b for b in timing["buckets"]}
     total, ontime, none = timing["total"], len(by_key["ontime"]["rows"]), len(by_key["none"]["rows"])
     sheets.append(_sheet(
-        "legile-fata-de-termen", "Legile față de termen",
-        "Când a apărut primul act românesc de la adoptarea fiecărei directive, față de termenul ei.",
+        BOARD_SLUGS["intarziere"], "Legile față de termen",
+        "Când a fost publicat primul act românesc notificat pentru fiecare directivă, față de termenul ei.",
         f"La {date_ro(day)}, {cate(total, 'directivă urmărită avea', 'directive urmărite aveau')} termenul trecut, cu termen din "
-        f"{timing['first_year']} încoace. La {ontime} dintre ele, primul act românesc notificat Comisiei și publicat de la "
-        f"adoptarea directivei a apărut până la termen; la {none}, EUR-Lex nu arată niciun act românesc publicat de la adoptare.",
+        f"{timing['first_year']} încoace. La {ontime} dintre ele, primul act românesc notificat Comisiei "
+        + ("cu dată de publicare în intervalul analizat" if timing["no_floor"] else "și publicat de la adoptarea directivei")
+        + " a apărut până la termen"
+        + (f"; pentru {cate(none, 'directivă', 'directive')}, EUR-Lex nu indică niciun act românesc notificat cu dată de "
+           "publicare în " + ("acest interval" if timing["no_floor"] else "intervalul dintre adoptarea directivei și data ediției")
+           if none else "") + "." + (f" {NO_FLOOR_RO}" if timing["no_floor"] else ""),
         "EUR-Lex (măsurile naționale notificate) și registrul Comisiei Europene", registers, "infografice/intarziere.html", 1080, 1440,
         f"Directivele urmărite printr-un termen din {timing['first_year']} încoace, al căror termen principal a trecut. "
-        "Se ia primul act notificat, publicat de la adoptarea directivei (semnarea sau, în lipsa ei, intrarea în vigoare); "
-        "actele fără dată de publicare în EUR-Lex nu se iau în calcul.",
-        {"value": "Termen și publicare", "line": "primul act românesc, față de termenul directivei",
+        "Se ia primul act notificat, după data publicării. Intervalul de publicare începe la semnarea directivei sau, dacă "
+        "data lipsește, la intrarea ei în vigoare și se încheie la data ediției. Sunt luate în calcul doar datele de "
+        "publicare din EUR-Lex." + (f" {NO_FLOOR_RO}" if timing["no_floor"] else ""),
+        {"value": "Termen și publicare", "line": "primul act notificat, față de termenul directivei",
          "source": "EUR-Lex · măsuri naționale", "tone": "dark"},
         kind="intarziere", buckets=[(b["label"], b["sub"], len(b["rows"])) for b in timing["buckets"]], total=total,
         example=timing["example"]))
@@ -4401,7 +4510,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     longest = procs["longest"]
     n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]
     sheets.append(_sheet(
-        "durata-procedurilor", "Cât durează procedurile",
+        BOARD_SLUGS["proceduri"], "Cât durează procedurile",
         "De la prima decizie a Comisiei la închiderea procedurii sau la data ediției.",
         f"La {date_ro(day)}, pentru directivele urmărite, registrul Comisiei Europene arată "
         f"{cate(n_cases, 'procedură', 'proceduri')} împotriva României cu prima decizie din {procs['years'][0][0]} încoace: "
@@ -4410,8 +4519,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         + f", și {n_open} {'deschisă' if n_open == 1 else 'deschise'}"
         + (f" ({_si(procs['open_parts'])})" if procs["open_parts"] else "") + ".",
         "registrul Comisiei Europene", registers[1:], "infografice/proceduri.html", 1080, 2700,
-        f"Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru {tracked}; o procedură "
-        "care privește mai multe directive se numără o singură dată.",
+        f"Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru {tracked}. {procs['unit_note']}",
         {"value": "De la decizie la închidere", "line": "cum se măsoară durata unei proceduri",
          "source": "Registrul Comisiei", "tone": ""},
         kind="proceduri", n_cases=n_cases, n_closed=n_closed, n_open=n_open, median_closed=procs["median_closed"],
@@ -4421,7 +4529,8 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         longest_url=PUBLIC_CASE.format(number=longest["number"]) if longest["number"] else None))
 
     if sanc["sheets"]:
-        rulings = [s for sh in sanc["sheets"] for s in sh["ruling"].sources[:1]]
+        # Aceleași surse ca în subsolul planșei (infographic_context): și hotărârile anterioare ale cauzei, și registrul.
+        rulings = [s for sh in sanc["sheets"] for cr in [*(cr for _, cr in sh["earlier"]), sh["ruling"]] for s in cr.sources[:1]]
         pens = sanc["penalties"]
         # Toate penalitățile fișelor, și cele din proceduri închise între timp (planșa le păstrează și ea).
         all_pens = [{"rate": x, "per_ro": penalty_per(x), "from": x.from_date or sh["ruling"].date}
@@ -4432,11 +4541,11 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         claim = (f"Pentru directivele urmărite, până la {date_ro(day)}, Curtea de Justiție a Uniunii Europene a obligat România "
                  f"să plătească Comisiei Europene {sanc['n_cases_ro']}: {sanc['lead']}.")
         sheets.append(_sheet(
-            "sanctiunile-curtii", "Sancțiunile Curții",
+            BOARD_SLUGS["sanctiuni"], "Sancțiunile Curții",
             # Descrierea din galerie și de la distribuire (D-022, F6): ambele sume, rata cu unitatea ei, totalul negăsit.
             sanctions_about(sanc),
-            claim, "hotărârile Curții de Justiție a UE, pe EUR-Lex" + (" și registrul Comisiei Europene" if pens else ""),
-            [*rulings, *(registers[1:] if pens else [])], "sanctiuni/infografic.html", 1080, 1440,
+            claim, "hotărârile Curții de Justiție a UE, pe EUR-Lex, și registrul Comisiei Europene",
+            [*rulings, *registers[1:]], "sanctiuni/infografic.html", 1080, 1440,
             "Hotărârile Curții de Justiție în cauzele privind directivele urmărite. Sumele sunt cele din dispozitivul "
             "hotărârilor; nu calculăm sume pe care Curtea sau Comisia nu le-au stabilit.",
             {**lead_fig, "source": "Curtea de Justiție a UE", "tone": "edge"},

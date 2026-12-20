@@ -1,22 +1,23 @@
 {% extends "_infografic.html" %}
 {% block title %}Infografic 1: România pe scurt{% endblock %}
+{% block board_class %} scurt{% endblock %}
 {% block body %}
 <h1>Unde este România cu legile europene</h1>
-<p class="lead">Din {{ n | cate("directivă urmărită", "directive urmărite") }}, Comisia Europeană are o procedură deschisă împotriva României pentru <b>{{ ro_open | cate("directivă", "directive") }}</b>.</p>
+<p class="lead">La {{ retrieved | date_ro }}, <b>{{ ro_open }} din {{ n | cate("directivă urmărită", "directive urmărite") }}</b> {{ "are" if ro_open == 1 else "au" }} cel puțin o procedură deschisă împotriva României.</p>
 
 <div class="zones">
   {% for key, label, count in zones %}
-  <div class="zone{% if key == 'open' %} is-open{% endif %}" style="flex:1 1 0"><b>{{ count }}</b>{{ label }}</div>
+  <div class="zone{% if key == 'open' %} is-open{% endif %}"><b>{{ count }}</b>{{ count | unitate("directivă", "directive") }}{% if key == "open" %} {{ "urmărită" if count == 1 else "urmărite" }}{% endif %} {{ label }}</div>
   {% endfor %}
 </div>
 
-<div class="squares" style="grid-template-columns:repeat({{ square_cols | default(36) }}, minmax(0, 1fr))" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
+<div class="squares" style="grid-template-columns:repeat({{ square_cols | default(39) }}, minmax(0, 1fr))" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
   {% for st, label, count in band %}{% for i in range(count) %}<i class="sq st-{{ st.value }}"></i>{% endfor %}{% endfor %}
 </div>
 
-<ul class="legend legend-2" style="margin-top:16px">
+<ul class="legend legend-2">
   {% for st, label, count in band %}<li><i class="sw st-{{ st.value }}"></i><span><b>{{ count }}</b> {{ label }}</span></li>{% endfor %}
 </ul>
-<p class="note" style="margin-top:auto;padding:16px 0 13px">Un pătrat = o directivă. „Fără procedură CE deschisă” nu înseamnă că legea e aplicată corect.</p>
+<p class="note">Un pătrat = o directivă. „Fără procedură CE deschisă” nu înseamnă că legea e aplicată corect.</p>
 {% endblock %}
 {% block foot %}<span class="scope">Directivele cu termen de transpunere din {{ window[0].year }} până în {{ window[1].year }} și cele mai vechi cu proceduri ale Comisiei încă deschise.</span> Surse: EUR-Lex; registrul Comisiei Europene privind încălcarea dreptului UE.{% endblock %}

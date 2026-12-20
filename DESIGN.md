@@ -182,7 +182,7 @@ Aceeași coloană de lectură (inclusiv, fără rezumat, titlul oficial sau men�
 - **Proceduri:** procedurile României, câte una pentru fiecare cauză INFR, filtrate după stadiu și tip, cu marcajul art. 260 alin. (3) TFUE (D-023).
 - **Sancțiuni** (D-022): legătura „Citează” în primul ecran, câte o fișă pentru fiecare hotărâre, cu dispozitivul înaintea cronologiei, și secțiunea de citare după fișe. În sinteză, totalul sumelor forfetare și, dacă există o penalitate în curs, rata ei apar pe rânduri distincte, cu aceeași structură. Suma forfetară se plătește o singură dată. Rata penalității are unitatea și perioada de aplicare și trimite la dispozitivul hotărârii. Pentru procedurile închise, rata rămâne în fișa hotărârii. Formula Comisiei și valorile anuale folosite la calcul sunt într-o secțiune separată, cu sursele lor. Plățile și cererile de plată documentate apar în fișa hotărârii, cu suma, data și dovada publicată.
 - **Proză:** Metodologie, Pentru presă (începe cu „Ultimul pachet”), Cum se actualizează (D-010: cuprins, tabele care devin perechi rubrică–valoare când coloana se îngustează, cu praguri de container la 37 și 46 rem), Confidențialitate, 404.
-- **Infografice:** galeria, fișele planșelor, cardurile de distribuit (D-009, D-016, D-017).
+- **Infografice:** galeria, fișele planșelor, cardurile de distribuit (D-009, D-016, D-017, D-026).
 
 ### Reguli cu nume
 **The One Picker, One Panel Rule.** Pe o suprafață interactivă există un singur control care alege un stat și o singură suprafață care răspunde. Cele 27 de state nu se repetă într-un al doilea selector pe aceeași pagină.
@@ -233,8 +233,10 @@ Pe Pentru presă, Sancțiuni și fișele infograficelor: „Copiază” cu sursa
 ### Subsolul (D-019)
 Pe paginile interioare: numele, ediția, „Cum se actualizează”, apoi Metodologie, Pentru presă, Date deschise · CSV și Confidențialitate. Acasă are subsolul ei, cu sursele datelor, descărcarea CSV, „Cum se actualizează” și Confidențialitate. Pe toate, dedesubt, nota despre AI pe toată lățimea: unele texte sunt scrise cu ajutorul AI, iar ele și datele preluate automat pot avea erori; legătura duce la `metodologie/#ai`.
 
-### Planșele PNG și cardurile de distribuit (D-009 B, D-016, D-017)
+### Planșele PNG și cardurile de distribuit (D-009 B, D-016, D-017, D-026)
 O singură temă, luminoasă: hârtie, cerneală, titluri „Stadiu Titluri”, antet de ziar cu filet de 3 px. Seria D-017: termenele din lunile următoare, „Te privesc direct”, România pe domenii, intervalele dintre etapele procedurii și previzualizările pachetului lunar și ale anului (D-016). Cardurile actelor și previzualizările au 1200 × 630; planșele au mai multe formate. Titlurile cardurilor se potrivesc la randare: încercările pe toată lățimea se opresc la 24 px, în coloană titlul poate rămâne la 20, 18 sau 16 px, iar elipsa intervine numai când nicio așezare încercată nu încape. Fișa HTML a unei planșe dă afirmația, populația, ediția, valorile și dovada; imaginea le poartă pe cele necesare când circulă singură. Pe pachet și an, cifra spune întotdeauna sfera ei, iar totalul României din registru apare alături când e disponibil și mai mare.
+
+Convenții comune (D-026): adresa din antet duce la fișa planșei și se rupe întâi înaintea ultimului segment; licența imaginii („Imagine de Stadiu la zi · CC BY 4.0”) stă pe un rând al ei, după surse. Pe carduri, unde rândurile se iau din titlu, stă la dreapta, pe ultimul rând al surselor când încape. Cărămiziul însoțește totalul cu proceduri deschise, oriunde ar sta, iar filetele celorlalte cifre rămân neutre. Fiecare cifră spune ce numără: directive, proceduri sau acte. În barele lunare, o lună încheiată sau în curs este plină, cea în curs are asterisc și o notă, iar una viitoare are numai contur întrerupt, fără cifră. În PNG, legăturile din subsol nu sunt subliniate.
 
 ### Focusul
 Conturul de focus de 2 px (culoarea curentă; accent pe controalele care îl cer) marchează controalele și destinațiile de salt tratate explicit, ca comparația de pe Acasă și titlurile din „Cum se actualizează”. După un clic sau o atingere, ținta nu primește contur. Saltul la conținut are ca destinație `#main`, al cărui contur e suprimat.
