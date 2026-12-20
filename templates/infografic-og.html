@@ -13,15 +13,15 @@
 {% if n_fines or n_other %}<p class="note og-extra">{% if n_fines %}Procedura de sancționare · {{ n_fines }}{% endif %}{% if n_fines and n_other %} · {% endif %}{% if n_other %}{{ "Altă decizie" if n_other == 1 else "Alte decizii" }} · {{ n_other }}{% endif %}</p>{% endif %}
 {% else %}
 <h1>{{ og_title }}</h1>
-<p class="og-sub">România · {{ "Toate procedurile" if all_cases else "Actele urmărite" }}{% if not final %} · <span class="yr-prov">Bilanț provizoriu</span>{% endif %}</p>
+<p class="og-sub">România · {{ "Toate cauzele" if all_cases else "Actele urmărite" }}{% if not final %} · <span class="yr-prov">Bilanț provizoriu</span>{% endif %}</p>
 <div class="yr-figs og-figs">
   <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}</div>
   <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}</div>
   <div><b>{{ deadlines }}</b>{{ "directivă urmărită" if deadlines == 1 else "directive urmărite" }} cu termen principal în {{ year }}</div>
 </div>
-<div class="yr-bars og-bars" role="img" aria-label="Decizii ale Comisiei pentru România, pe lună: {% for m in months %}{{ m.abbr }} {{ m.k if m.state != 'future' else 'fără date' }}{{ ' (lună în curs, parțială)' if m.state == 'now' }}{{ ', ' if not loop.last }}{% endfor %}">
-  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 3px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}</span></div>{% endfor %}
+<div class="yr-bars og-bars" role="img" aria-label="Decizii ale Comisiei {{ "pentru România" if all_cases else "în cauzele privind actele urmărite" }}, pe lună: {{ months_text(months) }}">
+  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 3px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}{{ "*" if m.state == "now" }}</span></div>{% endfor %}
 </div>
 {% endif %}
 {% endblock %}
-{% block foot %}{% if og_kind == "pachet" %}Sursă: registrul Comisiei Europene.{% else %}{% set now = months | selectattr("state", "equalto", "now") | list %}{% set future = months | selectattr("state", "equalto", "future") | list %}<span class="scope">Decizii ale Comisiei pe lună.{% if now %} Luna în curs ({{ now[0].abbr }}) este parțială.{% endif %}{% if future %} {{ "Luna conturată nu are" if future | length == 1 else "Lunile conturate nu au" }} încă date.{% endif %}</span> Surse: registrul Comisiei Europene (proceduri, decizii); EUR-Lex (termene).{% endif %}{% endblock %}
+{% block foot %}{% if og_kind == "pachet" %}Sursa: registrul Comisiei Europene.{% else %}{% set now = months | selectattr("state", "equalto", "now") | list %}{% set future = months | selectattr("state", "equalto", "future") | list %}<span class="scope">Decizii ale Comisiei pe lună · {{ n_decisions | nr }} în total · {{ period }}.{% if now %} * Luna în curs: valoare parțială.{% endif %}{% if future %} {{ "Luna cu contur întrerupt nu are" if future | length == 1 else "Lunile cu contur întrerupt nu au" }} încă date.{% endif %}</span> Surse: registrul Comisiei Europene (proceduri, decizii); EUR-Lex (termene).{% endif %}{% endblock %}

@@ -8,61 +8,64 @@
 <style>
 /* Imaginea de distribuit (1080×1440), exportată din această pagină (D-022, F6). Antetul, fonturile, culorile și
    stadiile vin din static/infografic.css (Buletin civic, D-009 B); aici, numai așezarea acestei planșe. */
-.board { display: flex; flex-direction: column; width: 1080px; height: 1440px; padding: 0 var(--side); color: var(--ink); font: 23px/1.4 var(--sans); }
-.board > .masthead { margin: 0 calc(-1 * var(--side)) 25px; }
-.board h1 { font-size: 55px; max-width: 950px; letter-spacing: -.032em; text-wrap: initial; }
-.sub { margin: 12px 0 0; color: var(--muted); font-size: 24px; }
+.board { display: flex; flex-direction: column; width: 1080px; height: 1440px; padding: 0 var(--side); color: var(--ink); font: 22px/1.4 var(--sans); }
+/* Dacă o cauză sau o sursă în plus nu mai încape, conținutul se micșorează la randare (images.SHRINK_JS), în loc să
+   oprească rularea zilnică. */
+.board > :not(.masthead) { zoom: var(--shrink, 1); }
+.board > .masthead { margin: 0 calc(-1 * var(--side)) 12px; }
+.board h1 { font-size: 61px; max-width: 950px; letter-spacing: -.032em; }
+.sub { margin: 8px 0 0; color: var(--muted); font-size: 24px; }
 .board h2 { margin: 0; font-size: 22px; font-weight: 720; line-height: 1.25; }
-.fixed-sums { margin-top: 20px; border-top: 2px solid var(--ink); }
+.fixed-sums { margin-top: 12px; border-top: 2px solid var(--ink); }
 .board-sum { padding-top: 14px; }
 .board-sum .value { margin: 3px 0 5px; font-size: 56px; line-height: 1; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.board-sum .note { margin: 0; font-size: 21px; }
-.fixed-sums .legend { display: flex; align-items: center; gap: 9px; margin: 11px 0 5px; font-size: 19px; color: var(--muted); }
-.fixed-sums .legend i, .square-grid i { display: block; aspect-ratio: 1; background: var(--ink); }
-.fixed-sums .legend i { width: 15px; }
-.fixed-case { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: 24px; padding-block: 13px 15px; border-top: 1px solid var(--rule); }
+.board-sum .note { margin: 0 0 6px; font-size: 22px; }
+.square-grid i { display: block; aspect-ratio: 1; background: var(--ink); }
+.fixed-case { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: 24px; padding-block: 8px 9px; border-top: 1px solid var(--rule); }
 .fixed-case h3 { margin: 0; font-size: 27px; line-height: 1.16; font-variant-numeric: tabular-nums; }
-.fixed-case p { margin: 2px 0 0; font-size: 19px; line-height: 1.34; }
+.fixed-case p { margin: 2px 0 0; font-size: 22px; line-height: 1.34; }
 .fixed-case .why { color: var(--muted); }
-.fixed-case .state { margin-top: 5px; font-size: 17px; color: var(--muted); }
-.board-pen h2 .state { font-size: 17px; font-weight: 500; color: var(--muted); }
-.board .pill { padding: 2px 7px; font-size: 17px; font-weight: 650; line-height: 1.3; }
+.fixed-case .state { margin-top: 5px; font-size: 22px; color: var(--muted); }
+.board-pen h2 .state { font-size: 22px; font-weight: 500; color: var(--muted); }
+.board .pill { padding: 2px 7px; font-size: 22px; font-weight: 650; line-height: 1.3; }
 .square-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 7px; align-content: start; padding-top: 3px; }
-.board-pen { padding: 13px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.board-pen { padding: 8px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
 .board-pen .rate { margin: 3px 0 0; font-size: 27px; font-weight: 650; }
 .board-pen .rate strong { margin-right: 4px; font-size: 38px; font-variant-numeric: tabular-nums; }
 .board-pen .unknown { margin: 0 0 4px; font-size: 22px; font-weight: 710; }
-.board-pen .note, .board-history { margin: 0; font-size: 19px; line-height: 1.34; color: var(--muted); }
-.board-roads { padding-top: 12px; }
-.board-road { margin-top: 7px; }
-.board-road h3 { margin: 0 0 4px; font-size: 19px; }
+.board-pen .note, .board-history { margin: 0; font-size: 22px; line-height: 1.34; color: var(--muted); }
+.board-roads { padding-top: 6px; }
+.board-road { margin-top: 5px; }
+.board-road h3 { margin: 0 0 4px; font-size: 22px; }
 .board-road ol { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.board-road li { flex: 1; padding-top: 4px; border-top: 1px solid var(--strong-rule); font-size: 18px; line-height: 1.32; }
+.board-road li { flex: 1 1 auto; min-width: 0; padding-top: 4px; border-top: 1px solid var(--strong-rule); font-size: 22px; line-height: 1.32; }
 .board-road li b { display: block; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 .board-history { margin-top: 10px; }
-.board-foot { flex: none; margin: auto 0 0; padding: 10px 0 15px; border-top: 2px solid var(--rule); font-size: 18px; line-height: 1.34; color: var(--muted); }
+.board-foot { flex: none; margin: auto 0 0; padding: 10px 0 15px; border-top: 2px solid var(--rule); font-size: 22px; line-height: 1.34; color: var(--muted); }
 .board-foot p { margin: 3px 0 10px; }
+.board-foot .source-date { margin-bottom: 4px; }
+.board-foot .image-license { margin-top: 6px; }
 .board-foot a { color: inherit; text-underline-offset: .15em; }
 .board-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin: 0; padding: 0; list-style: none; }
+.board-sources.by-day { grid-template-columns: minmax(0, 1fr); gap: 0; }
 </style>
 </head>
 <body>
-<main class="board">
-{% import "_logo.html" as logo %}
-<header class="masthead"><div class="ib-brand">{{ logo.band(site_name) }}<span>{{ site_descriptor }}</span></div><div class="ib-edition"><time datetime="{{ retrieved.isoformat() }}">Date la {{ retrieved | date_ro }}</time><a href="{{ site_url }}/sanctiuni/">{{ "sanctiuni/" | site_address }}</a></div></header>
+<main class="board" data-shrink>
+{% include "_infografic-antet.html" %}
 <h1>Sancțiunile Curții de Justiție pentru România</h1>
 <p class="sub">Hotărârile privind directivele urmărite de {{ site_name }}.</p>
 
 {% set lumps = squares | selectattr("0.lumps") | list %}
 {% if lumps %}
+{% set grid = lumps | selectattr("1") | list %}
 {% set n_lumps = sheets | map(attribute="lumps") | map("length") | sum %}
 <section class="fixed-sums" aria-labelledby="sume">
   <div class="board-sum">
     <h2 id="sume">{{ "Sume forfetare stabilite de Curte" if n_lumps > 1 else "Sumă forfetară stabilită de Curte" }}</h2>
     <p class="value">{{ lump_total | eur }}</p>
-    <p class="note">{{ "Fiecare sumă se plătește o singură dată." if n_lumps > 1 else "Se plătește o singură dată." }}{% if sheets | selectattr("penalties") | list %} Penalitatea se adaugă separat.{% endif %}</p>
+    <p class="note">{{ "Fiecare sumă se plătește o singură dată." if n_lumps > 1 else "Se plătește o singură dată." }}{% if sheets | selectattr("penalties") | list %} Penalitatea se adaugă separat.{% endif %}{% if grid %} <span class="square-key">Un pătrat reprezintă {{ 100000 | eur }}.</span>{% endif %}</p>
   </div>
-  {% if lumps | selectattr("1") | list %}<p class="legend"><i aria-hidden="true"></i> Un pătrat reprezintă 100 000 € din sumele forfetare.</p>{% endif %}
   {% for sh, n in lumps %}
   <div class="fixed-case">
     <div>
@@ -92,18 +95,20 @@
   {% for b in boards %}
   <div class="board-road">
     <h3>{{ b.heading }}</h3>
-    <ol>{% for d, label in b.events %}<li><b>{{ d | date_short }}</b>{{ label }}</li>{% endfor %}</ol>
+    <ol>{% for d, label in b.events %}<li><b>{{ d | date_ro }}</b>{{ label }}</li>{% endfor %}</ol>
     {% for line in b.history %}<p class="board-history">{{ line }}</p>{% endfor %}
   </div>
   {% endfor %}
 </section>
 
 <footer class="board-foot ib-foot">
-  {% for sh in sheets %}{% if not sh.paid %}<p>Pentru {{ sh.court_case }}, nu am găsit o sursă oficială publicată care să ateste o plată. Verificare consemnată la {{ sh.checked | date_short }}.</p>{% endif %}{% endfor %}
-  <ul class="board-sources">
-    {% for sh in sheets %}{% for cc, r in sh.earlier %}<li><a href="{{ r.sources[0].url }}">EUR-Lex, {{ cc }}</a> · Preluată la {{ r.sources[0].retrieved | date_short }}.</li>{% endfor %}<li><a href="{{ sh.ruling.sources[0].url }}">EUR-Lex, {{ sh.court_case }}</a> · Preluată la {{ sh.ruling.sources[0].retrieved | date_short }}.<br>Dispozitivul, {{ sh.where | replace("dispozitivul, ", "") }}.</li>{% endfor %}
-    <li><a href="{{ register.url }}">Registrul Comisiei Europene</a> · Preluat la {{ retrieved | date_short }}.<br>Deciziile de sesizare și de clasare.</li>
+  {% for sh in sheets %}{% if not sh.paid %}<p>Pentru {{ sh.court_case }}, nu am găsit o plată atestată oficial. Verificare la {{ sh.checked | date_ro }}.</p>{% endif %}{% endfor %}
+  {% if refs_day %}<p class="source-date">Surse preluate la {{ refs_day | date_ro }}.</p>{% endif %}
+  <ul class="board-sources{% if not refs_day %} by-day{% endif %}">
+    {% for x in refs %}<li><a href="{{ x.url }}">{{ x.label }}</a>{% if x.detail %} · {{ x.detail }}{% endif %}{% if not refs_day %} · {{ x.taken }} la {{ x.retrieved | date_ro }}{% endif %}</li>
+    {% endfor %}
   </ul>
+  {% include "_infografic-licenta.html" %}
 </footer>
 </main>
 </body>

@@ -4,16 +4,17 @@
 {% block board_class %} yr-board{% endblock %}
 {% block body %}
 <h1>Anul {{ year }} într-o imagine</h1>
-<p class="lead yr-scope">România · {{ "Toate procedurile din registrul Comisiei" if all_cases else "Directivele și regulamentele urmărite" }}{% if not final %}<span class="yr-prov">Bilanț provizoriu, până la {{ until | date_ro }}</span>{% endif %}</p>
+<p class="lead yr-scope">România · {{ "Toate cauzele din registrul Comisiei" if all_cases else "Cauze privind directivele și regulamentele urmărite" }}{% if not final %}<span class="yr-prov">Bilanț provizoriu la {{ until | date_ro }}</span>{% endif %}</p>
 <div class="yr-figs">
   <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}</div>
   <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}</div>
   <div><b>{{ deadlines }}</b>{{ "directivă urmărită" if deadlines == 1 else "directive urmărite" }} cu termenul principal în {{ year }}</div>
 </div>
-<h2 class="yr-h">Decizii ale Comisiei pe lună</h2>
-<div class="yr-bars" role="img" aria-label="Decizii ale Comisiei pentru România, pe lună: {% for m in months %}{{ m.abbr }} {{ m.k if m.state != 'future' else 'fără date' }}{{ ' (lună în curs, parțială)' if m.state == 'now' }}{{ ', ' if not loop.last }}{% endfor %}">
-  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 4px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}</span></div>{% endfor %}
+<h2 class="yr-h">Decizii ale Comisiei pe lună · {{ n_decisions | nr }} în total</h2>
+<p class="yr-period">{{ period }}</p>
+<div class="yr-bars" role="img" aria-label="Decizii ale Comisiei {{ "pentru România" if all_cases else "în cauzele privind directivele și regulamentele urmărite" }}, pe lună: {{ months_text(months) }}">
+  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 4px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}{{ "*" if m.state == "now" }}</span></div>{% endfor %}
 </div>
-{% if not final %}<p class="note yr-note">{% for m in months if m.state == "now" %}Luna în curs ({{ m.abbr }}) este parțială. {% endfor %}{% if months | selectattr("state", "equalto", "future") | list %}Lunile conturate nu au încă date.{% endif %}</p>{% endif %}
+{% if not final %}{% set future = months | selectattr("state", "equalto", "future") | list | length %}<p class="note yr-note">{% for m in months if m.state == "now" %}* {{ m.name | capitalize }} este în curs. Valoarea este parțială.{% endfor %}{% if future %} {{ "Luna cu contur întrerupt nu are" if future == 1 else "Lunile cu contur întrerupt nu au" }} încă date.{% endif %}</p>{% endif %}
 {% endblock %}
 {% block foot %}<span class="scope">Inițiată: prima decizie a cauzei în {{ year }}; clasată: decizia de clasare în {{ year }}.</span> Surse: registrul Comisiei Europene (proceduri); EUR-Lex (termenele principale ale directivelor urmărite).{% endblock %}

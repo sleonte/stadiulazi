@@ -1466,7 +1466,7 @@ def _sanctions(case):
     })
 
 
-def test_sanctions_page(raw, statuses):
+def test_sanctions_page(raw, statuses, tmp_path):
     import html as htmllib
     report, case = _sanctions_report(raw, statuses)
     sanctions = _sanctions(case)
@@ -1554,9 +1554,24 @@ def test_sanctions_page(raw, statuses):
     assert [r["title"] for r in filed if r["kind"] == "action"] == ["Acțiunea a fost introdusă la Curte · C-1/26"]
     info = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(ctx))
     assert info.split('class="square-grid"', 1)[1].split("</div>", 1)[0].count("<i></i>") == 30 and "amendă" not in info
-    assert "Un pătrat reprezintă 100 000 €" in info and "Penalitate" not in info
+    assert f"Un pătrat reprezintă {build.eur(100_000)}." in info and "Penalitate" not in info
     # Subsolul planșei este cel pe care îl măsoară garda de depășire (images.OVERFLOW_JS).
     assert 'class="board-foot ib-foot"' in info
+    # D-026: adresa duce la fișă numai când fișa există; ziua preluării, o singură dată când sursele au aceeași zi.
+    board = build.infographic_context(ctx)
+    assert board["page_path"] == "infografice/sanctiunile-curtii/"
+    assert build.infographic_context({**ctx, "sheets": []})["page_path"] == "sanctiuni/"
+    assert board["refs"][-1]["detail"] == "sesizare și clasare" and board["refs_day"] == DAY
+    assert info.count("Surse preluate la") == 1 and "preluată la" not in info
+    later = build.infographic_context({**ctx, "retrieved": date(2027, 1, 5)})
+    html2 = build._env().get_template("infografic-sanctiuni.html").render(root="../", **later)
+    assert later["refs_day"] is None and "Surse preluate la" not in html2
+    assert f"preluată la {build.date_ro(DAY)}" in html2 and "preluat la 5 ianuarie 2027" in html2
+    # Încape cu surse din zile diferite, iar când cauzele se înmulțesc, conținutul se micșorează în loc să depășească.
+    from test_infografice_datate import _render_fits
+    for sheets in ([sheet], [sheet] * 3):
+        many = build.infographic_context({**ctx, "retrieved": date(2027, 1, 5), "sheets": sheets})
+        assert _render_fits(tmp_path, build._env().get_template("infografic-sanctiuni.html").render(root="../../../", **many))
     # Recenzie D-022: o cerere de plată nu atestă o plată; reperele scrise de mână au hotărârea și punctul lor,
     # iar hotărârea nu poate fi mai veche decât reperul; procedura închisă fără decizie de clasare nu e „deschisă”.
     asked = sanctions.model_copy(deep=True)
@@ -1567,7 +1582,7 @@ def test_sanctions_page(raw, statuses):
     page = build._env().get_template("sanctiuni.html").render(root="../", **actx)
     assert "Comisia a cerut plata sumei forfetare" in page and "Nu am găsit o sursă oficială publicată care să ateste o plată" in page
     plansa = build._env().get_template("infografic-sanctiuni.html").render(root="../", **build.infographic_context(actx))
-    assert "nu am găsit o sursă oficială publicată care să ateste o plată" in plansa
+    assert "nu am găsit o plată atestată oficial" in plansa
     for bad, msg in (({"date": date(2026, 2, 1), "title": "Un reper"}, "trebuie ruling și points"),
                      ({"date": date(2026, 9, 2), "title": "Un reper", "ruling": "C-1/26", "points": "punctul 1"}, "mai veche decât reperul")):
         wrong = sanctions.model_copy(deep=True)
@@ -1600,11 +1615,19 @@ def test_infographics_render_from_the_data(raw, statuses):
     timing = build.timing_context([report], DAY)
     assert sum(len(b["rows"]) for b in timing["buckets"]) == timing["total"]
     assert [b["key"] for b in timing["buckets"]][-1] == "none"
-    env.get_template("infografic-intarziere.html").render(root="../", **timing)
+    late = env.get_template("infografic-intarziere.html").render(root="../", **timing)
+    assert "Singura <b>directivă urmărită</b>" in late and (build.NO_FLOOR_RO in late) == timing["no_floor"]
+    assert build.NO_FLOOR_RO in env.get_template("infografic-intarziere.html").render(root="../", **{**timing, "no_floor": True})
+    none = env.get_template("infografic-intarziere.html").render(root="../", **build.timing_context([], DAY))
+    assert "Nicio directivă în sfera ediției." in none and 'class="bucket"' not in none
     procs = build.procedures_context([report], DAY)
     assert len(procs["cases"]) == 1 and procs["n_closed"] + procs["n_open"] == 1
     assert procs["years"][0][0] == case.decisions[0].date.year
-    env.get_template("infografic-proceduri.html").render(root="../", **procs)
+    lines = env.get_template("infografic-proceduri.html").render(root="../", **procs)
+    assert "<b>1 procedură</b> împotriva României" in lines and "privind singura directivă urmărită" in lines
+    assert "În această ediție, stadiul" not in procs["unit_note"]  # aceeași cifră pe ambele numărători: niciun exemplu
+    none = env.get_template("infografic-proceduri.html").render(root="../", **build.procedures_context([], DAY))
+    assert "Nicio procedură în sfera ediției." in none and "Cea mai lungă" not in none
     glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
     overview = build.overview_context([report], {}, glossary)
     assert [z[2] for z in overview["zones"]] and sum(z[2] for z in overview["zones"]) == overview["n"]
@@ -1645,7 +1668,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
         html = (site / "infografice" / slug / "index.html").read_text()
         assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei
         assert f'href="../../{boards[slug]}.png" download' in html and f'src="../../{boards[slug]}.png"' in html, slug
-        assert re.search(r"PNG · \d+ × \d+ px · <a [^>]*>CC BY 4.0</a>", html), slug
+        assert re.search(r"PNG · \d+ × \d+ px · Imagine de Stadiu la zi · <a [^>]*>CC BY 4.0</a>", html), slug
         assert 'id="afirmatia"' in html and "<b>Sfera.</b>" in html and 'class="infog-src"' in html, slug
         assert 'aria-current="true"' in html and 'href="../">Înapoi la infografice</a>' in html, slug
         assert 'src="../../static/presa.js' in html and 'id="copy-status"' in html, slug
