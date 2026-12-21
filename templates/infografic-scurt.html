@@ -1,4 +1,5 @@
 {% extends "_infografic.html" %}
+{% from "_stadii-legenda.html" import stage_keys %}
 {% block title %}Infografic 1: România pe scurt{% endblock %}
 {% block board_class %} scurt{% endblock %}
 {% block body %}
@@ -7,17 +8,15 @@
 
 <div class="zones">
   {% for key, label, count in zones %}
-  <div class="zone{% if key == 'open' %} is-open{% endif %}"><b>{{ count }}</b>{{ count | unitate("directivă", "directive") }}{% if key == "open" %} {{ "urmărită" if count == 1 else "urmărite" }}{% endif %} {{ label }}</div>
+  <div class="zone{% if key == 'open' %} is-open{% endif %}"><b>{{ count }}</b>{{ count | unitate("directivă", "directive") }} {{ "fără procedură deschisă¹" if key == "none" else label }}</div>
   {% endfor %}
 </div>
 
-<div class="squares" style="grid-template-columns:repeat({{ square_cols | default(39) }}, minmax(0, 1fr))" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
+{% if show_squares %}<div class="squares" style="grid-template-columns:repeat({{ square_cols }}, minmax(0, 1fr));gap:{{ square_gap }}px" role="img" aria-label="{{ n | cate("pătrat", "pătrate") }}, câte unul pentru fiecare directivă, în ordinea stadiilor: {% for st, label, count in band if count %}{{ label }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}">
   {% for st, label, count in band %}{% for i in range(count) %}<i class="sq st-{{ st.value }}"></i>{% endfor %}{% endfor %}
-</div>
+</div>{% endif %}
 
-<ul class="legend legend-2">
-  {% for st, label, count in band %}<li><i class="sw st-{{ st.value }}"></i><span><b>{{ count }}</b> {{ label }}</span></li>{% endfor %}
-</ul>
-<p class="note">Un pătrat = o directivă. „Fără procedură CE deschisă” nu înseamnă că legea e aplicată corect.</p>
+{{ stage_keys(board_band) }}
+<p class="note">{{ "Un pătrat = o directivă." if show_squares else "Grila directivelor este în fișă." }} ¹ Cu termenul trecut sau fără termen principal. „Fără procedură CE deschisă” și „Clasarea cauzei” nu confirmă că directiva se aplică corect.</p>
 {% endblock %}
-{% block foot %}<span class="scope">Directivele cu termen de transpunere din {{ window[0].year }} până în {{ window[1].year }} și cele mai vechi cu proceduri ale Comisiei încă deschise.</span> Surse: EUR-Lex; registrul Comisiei Europene privind încălcarea dreptului UE.{% endblock %}
+{% block foot %}<span class="scope">Directive cu termen în {{ window[0].year }}–{{ window[1].year }} sau cu procedură deschisă în cel puțin un stat.</span> Surse: EUR-Lex; registrul Comisiei Europene privind încălcarea dreptului UE.{% endblock %}

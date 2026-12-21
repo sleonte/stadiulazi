@@ -9,6 +9,10 @@
   --accent: #a13622; --brick-ink: #fff3e2;
   --st-not_due: #f7f2e8; --st-due_no_action: #e4d9c8; --st-case_closed: #d3cdbf; --st-formal_notice: #ecc9b5;
   --st-reasoned_opinion: #d28b70; --st-referred: #9d3222; --st-fines: #5c1c13;
+  /* Semnele stadiilor (D-027): cerneală pe umplerile deschise, hârtie pe cele închise, cel puțin 3:1. */
+  --mark-ink: #594238; --mark-light: #fff3e2;
+  /* Corpurile planșelor, în px la export; o planșă de 1080 px se citește pe telefon la 360 (a treia parte). */
+  --claim: 32px; --unit: 30px; --small: 27px; --source: 25px;
   --side: 48px;
   --serif: "Stadiu Titluri", Georgia, serif; --sans: "Inter", sans-serif;
 }
@@ -40,6 +44,7 @@ body { color: var(--ink); font: 400 22px/1.4 var(--sans); font-variant-numeric: 
 .ib-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ib-edition { text-align: right; }
 .ib-edition time { font-weight: 690; }
+.board:not(.card, .og) .ib-edition time { font-size: var(--source); }
 .ib-edition a { color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 /* Logotipul își păstrează lățimea; adresa ia restul și se rupe întâi înaintea ultimului ei segment. */
 .masthead .ib-brand { flex: none; }
@@ -58,72 +63,87 @@ body { color: var(--ink); font: 400 22px/1.4 var(--sans); font-variant-numeric: 
    Cardul unei proceduri (D-024) își păstrează adresa subliniată. */
 [data-export="png"] :is(.image-license, .board-sources) a { text-decoration: none; }
 
-.ib-body { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 28px var(--side) 0; }
-.ib-foot { flex: none; margin: 0 var(--side); padding: 12px 0 19px; border-top: 2px solid var(--rule); font-size: 22px; line-height: 1.34; color: var(--muted); }
+.ib-body { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 21px var(--side) 0; }
+.ib-foot { flex: none; margin: 0 var(--side); padding: 12px 0 19px; border-top: 2px solid var(--rule); font-size: var(--source); line-height: 1.22; overflow-wrap: anywhere; color: var(--muted); }
 .ib-foot .scope { display: block; margin-bottom: 3px; }
 .card .ib-foot { font-size: 24px; line-height: 1.32; padding-block: 11px 15px; }
 
 h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-width: 980px; text-wrap: balance; }
-.lead { margin: 12px 0 0; font-size: 28px; line-height: 1.34; }
+.lead { margin: 12px 0 0; font-size: var(--claim); line-height: 1.24; }
 .lead b { font-weight: 760; }
-.note { margin: 0; font-size: 22px; line-height: 1.34; color: var(--muted); }
+.note { margin: 0; font-size: var(--small); line-height: 1.22; color: var(--muted); }
 
-/* Stadiul: nuanță plus formă. Plin = o procedură deschisă, pal = niciuna, întrerupt = termenul nu a trecut încă. */
-.st-not_due { --tone: var(--st-not_due); --keyline: 2px dashed var(--muted); }
-.st-due_no_action { --tone: var(--st-due_no_action); --keyline: 1px solid var(--strong-rule); }
-.st-case_closed { --tone: var(--st-case_closed); --keyline: 1px solid var(--strong-rule); }
-.st-formal_notice { --tone: var(--st-formal_notice); --keyline: 1px solid var(--strong-rule); }
-.st-reasoned_opinion { --tone: var(--st-reasoned_opinion); --keyline: 1px solid var(--strong-rule); }
-.st-referred { --tone: var(--st-referred); --stage-ink: var(--brick-ink); }
-.st-fines { --tone: var(--st-fines); --stage-ink: var(--brick-ink); }
+/* Stadiul: nuanță plus semn (D-027). Fără procedură deschisă: contur întrerupt (termen neîmplinit), umplere uniformă
+   (nicio procedură), hașură (clasarea). Procedură deschisă: un filet care coboară odată cu etapa (sus, la mijloc, jos),
+   apoi două. --sign este numai desenul; îl pun pe ele pătratele, legendele, barele și codurile de țară. */
+.st-not_due { --tone: var(--st-not_due); --keyline: 2px dashed var(--mark-ink); }
+.st-due_no_action { --tone: var(--st-due_no_action); --keyline: 1px solid var(--mark-ink); }
+.st-case_closed { --tone: var(--st-case_closed); --keyline: 1px solid var(--mark-ink);
+  --sign: repeating-linear-gradient(135deg, transparent 0 5px, var(--mark-ink) 5px 8px, transparent 8px 11px); }
+.st-formal_notice { --tone: var(--st-formal_notice); --keyline: 1px solid var(--strong-rule);
+  --sign: linear-gradient(var(--mark-ink) 0 0) top / 100% var(--mark, 4px) no-repeat; }
+.st-reasoned_opinion { --tone: var(--st-reasoned_opinion); --keyline: 1px solid var(--strong-rule);
+  --sign: linear-gradient(var(--mark-ink) 0 0) center / 100% var(--mark, 4px) no-repeat; }
+.st-referred { --tone: var(--st-referred); --stage-ink: var(--brick-ink);
+  --sign: linear-gradient(var(--mark-light) 0 0) bottom / 100% var(--mark, 4px) no-repeat; }
+.st-fines { --tone: var(--st-fines); --stage-ink: var(--brick-ink);
+  --sign: linear-gradient(var(--mark-light) 0 0) top / 100% var(--mark, 4px) no-repeat, linear-gradient(var(--mark-light) 0 0) bottom / 100% var(--mark, 4px) no-repeat; }
 :is(.st-not_due, .st-due_no_action, .st-case_closed, .st-formal_notice, .st-reasoned_opinion, .st-referred, .st-fines) { color: var(--stage-ink, var(--ink)); background: var(--tone); border: var(--keyline, 1px solid transparent); }
-.sw { display: inline-block; width: 20px; height: 20px; flex: none; align-self: start; margin-top: 4px; }
+.sw { display: inline-block; width: 23px; height: 23px; flex: none; align-self: start; margin-top: 4px; }
+:is(.sq, .sw, .step .n, .ar-bar i)[class*="st-"] { background: var(--sign, none), var(--tone); }
 .pill { display: inline-block; padding: 4px 8px; max-width: 100%; font-size: 28px; font-weight: 700; line-height: 1.16; }
 
 /* Zonele (I1): trei totaluri, cel al procedurilor deschise mai mare, în cărămiziu */
-.zones { display: grid; grid-template-columns: .73fr 1.15fr 1.12fr; gap: 12px; margin: 12px 0 9px; }
-.zone { display: flex; flex-direction: column; justify-content: flex-start; min-height: 103px; padding: 6px 8px 8px; border-top: 2px solid var(--rule); font-size: 24px; line-height: 1.2; color: var(--muted); }
-.zone b { display: block; order: -1; margin-bottom: 5px; font-size: 54px; line-height: 1; font-weight: 740; letter-spacing: -.035em; color: var(--ink); }
+.zones { display: grid; grid-template-columns: .82fr 1fr 1.24fr; gap: 12px; margin: 8px 0 9px; }
+.zone { display: flex; flex-direction: column; justify-content: flex-start; padding: 4px 8px 5px; border-top: 2px solid var(--rule); font-size: var(--unit); line-height: 1.12; color: var(--muted); }
+.zone b { display: block; order: -1; margin-bottom: 5px; font-size: 51px; line-height: 1; font-weight: 740; letter-spacing: -.035em; color: var(--ink); }
 .zone.is-open { border-top-color: var(--accent); color: var(--ink); font-weight: 630; }
-.zone.is-open b { font-size: 68px; color: var(--accent); }
+.zone.is-open b { font-size: 62px; color: var(--accent); }
 
-.scurt .legend { margin-top: 10px; }
-.scurt .ib-body > .note { margin-top: auto; padding: 7px 0 6px; }
+.scurt h1 { font-size: 56px; }
+.scurt .ib-body > .note { margin-top: auto; padding: 4px 0; }
+
+/* Legenda celor șapte stadii, în două grupe (_stadii-legenda.html): fără procedură deschisă, apoi etapele uneia. */
+.stage-keys { display: grid; grid-template-columns: .93fr 1.07fr; gap: 12px; margin-top: 9px; }
+.stage-keys h2 { margin: 0 0 4px; font-size: 25px; line-height: 1.1; font-weight: 720; }
+.stage-keys .legend { display: grid; gap: 2px; font-size: 26px; line-height: 1.13; }
+.stage-keys .sw { margin-top: 3px; }
 
 /* Pătrate, câte unul pe directivă (I1, I4) */
 .squares { display: grid; gap: 4px; }
 .sq { display: block; aspect-ratio: 1; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: 23px; line-height: 1.3; }
-.legend li { display: flex; align-items: baseline; gap: 9px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: var(--small); line-height: 1.22; }
+.legend li { display: flex; gap: 9px; }
 .legend b { font-weight: 760; }
-.legend-2 { display: grid; grid-template-columns: .92fr 1.08fr; }
-.legend-2 li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-/* Scara (I3) */
-.steps { margin: 14px 0 0; padding: 0; list-style: none; display: grid; }
-.step { display: grid; grid-template-columns: 46px minmax(0, 1fr) 98px; gap: 0 14px; align-items: start; padding: 3px 0; border-top: 1px solid var(--rule); }
-.step .n { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; font-size: 24px; font-weight: 720; }
-.step h2 { margin: 0; font: 700 27px/1.2 var(--serif); letter-spacing: -.02em; }
-.step p { margin: 2px 0 0; font-size: 20px; line-height: 1.32; color: var(--muted); }
-.step .ro { text-align: right; font-size: 18px; line-height: 1.25; color: var(--muted); }
-.step .ro b { display: block; font-size: 40px; line-height: 1.05; font-weight: 740; color: var(--ink); }
+/* Scara (I3): cele două grupe de stadii, fără numere (D-027) */
+.stadii .lead { margin: 8px 0; }
+.step-group h2 { margin: 6px 0 4px; padding-top: 6px; border-top: 2px solid var(--ink); font-size: 32px; line-height: 1.16; }
+.steps { margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr) max-content; gap: 0 14px; align-items: start; padding: 5px 0; border-top: 1px solid var(--rule); }
+.step .n { width: 32px; height: 32px; margin-top: 4px; }
+.step h3 { margin: 0; font: 700 33px/1.14 var(--serif); letter-spacing: -.015em; }
+.step p { margin: 2px 0 0; font-size: var(--unit); line-height: 1.19; color: var(--muted); }
+.step .ro { min-width: 142px; text-align: right; font-size: var(--small); color: var(--ink); }
+.step .ro b { display: block; font-size: 45px; line-height: 1.05; font-weight: 740; }
 .step .ro b.zero { color: var(--muted); }
-.steps .gap { margin: 10px 0 0; padding: 0 0 6px; border-top: 2px solid var(--ink); padding-top: 8px; font-size: 19px; font-weight: 650; }
-.steps .gap + .step { border-top: 0; }
 
 /* Grupe de pătrate (I4) */
-.buckets { margin-top: 24px; display: grid; gap: 16px; }
-.legi .lead, .durata .lead { font-size: 24px; }
-.bucket { display: grid; grid-template-columns: 308px 48px minmax(0, 1fr); gap: 0 16px; align-items: start; border-top: 1px solid var(--rule); padding-top: 10px; }
-.bucket .lbl { font-size: 23px; line-height: 1.25; font-weight: 650; }
-.bucket .lbl small { display: block; font-size: 20px; font-weight: 400; color: var(--muted); }
+.buckets { margin-top: 12px; display: grid; gap: 6px; }
+.legi .legend { margin-top: 9px; gap: 4px 12px; }
+.legi .ib-body > .note { margin-block: 10px 8px; }
+.bucket { display: grid; grid-template-columns: 333px 66px minmax(0, 1fr); gap: 0 10px; align-items: start; border-top: 1px solid var(--rule); padding-top: 6px; }
+.bucket .lbl { font-size: 28px; line-height: 1.15; font-weight: 650; }
+.bucket .lbl small { display: block; font-size: 26px; font-weight: 400; color: var(--muted); }
 .bucket .cnt { font-size: 36px; line-height: 1; font-weight: 740; text-align: right; }
-.bucket .squares { grid-template-columns: repeat(15, 33px); gap: 4px; }
+.bucket .squares { grid-template-columns: repeat(15, 31px); gap: 3px; }
+/* Mai multe rânduri de pătrate decât are loc planșa: 20 pe rând, tot peste 18 px (build.timing_context). */
+.buckets.is-dense .squares { grid-template-columns: repeat(20, 22px); }
 .bucket.is-deadline { border-top: 3px solid var(--ink); }
 
 /* Liniile procedurilor (I5) */
 .figs { display: grid; grid-template-columns: .88fr 1.16fr .96fr; gap: 22px; margin-top: 26px; }
-.figs div { font-size: 22px; line-height: 1.3; color: var(--muted); border-top: 2px solid var(--rule); padding-top: 8px; }
+.figs div { font-size: var(--unit); line-height: 1.2; color: var(--muted); border-top: 2px solid var(--rule); padding-top: 8px; }
 .figs b { display: block; font-size: 50px; line-height: 1.05; font-weight: 740; color: var(--ink); letter-spacing: -.035em; }
 .figs .is-open { border-top-color: var(--accent); }
 .figs .is-open b { color: var(--accent); }
@@ -159,8 +179,13 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .groups p b { font-size: 28px; font-weight: 750; }
 .groups li.has-ro p { font-weight: 680; }
 .groups li > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 5px 5px 5px 5px; }
-.tile { display: grid; place-items: center; width: 40px; height: 34px; font-size: 24px; font-weight: 670; line-height: 1; }
+/* Pe codurile de țară, semnul stă într-un chenar mic, jos, ca să lase codul liber; ca pe harta directivei. */
+.tile { --mark: 2px; position: relative; display: grid; place-items: start center; padding-top: 3px; width: 40px; height: 34px; font-size: 24px; font-weight: 670; line-height: .75; }
+.tile:is(.st-not_due, .st-due_no_action) { place-items: center; padding-top: 0; }
 .tile.is-ro { font-weight: 800; outline: 3px solid var(--accent); outline-offset: 2px; }
+.tile:not(.st-not_due, .st-due_no_action)::after { content: ""; position: absolute; inset: auto 4px 1px; height: 8px; box-sizing: border-box; border: 1px solid var(--mark-ink); background: var(--sign); }
+.tile:is(.st-referred, .st-fines)::after { border-color: var(--mark-light); }
+.tile.st-case_closed { --sign: repeating-linear-gradient(135deg, transparent 0 3px, var(--mark-ink) 3px 5px, transparent 5px 7px); }
 /* Cardul unui regulament fără tabel pe state îi listează termenele: o coloană cu data, apoi articolul. */
 .dl-list li { grid-template-columns: minmax(0, 1fr); }
 .dl-list p { grid-template-columns: 150px minmax(0, 1fr); }
@@ -171,10 +196,12 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .card.dense .groups li { padding: 4px 0; }
 .card.dense .groups li > div { padding-block: 3px; }
 .card.dense .tile { height: 32px; }
+.card.dense .tile:not(.st-not_due, .st-due_no_action) { padding-top: 2px; }
 .card.denser .groups li { grid-template-columns: 200px minmax(0, 1fr); padding: 3px 0; }
 .card.denser .groups p { grid-template-columns: 36px minmax(0, 1fr); font-size: 20px; line-height: 1.12; }
 .card.denser .groups p b { font-size: 24px; }
 .card.denser .groups li > div { gap: 6px; padding: 4px 5px; }
+.card.denser .tile::after { height: 7px; }
 .card.denser .tile { width: 36px; height: 28px; font-size: 20px; }
 /* Titlul pe toată lățimea (.wide, ales la randare când în coloană ar coborî sub 36 px): titlul deasupra, apoi
    coloana stadiului României și grupele alăturate. */
@@ -184,58 +211,48 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .card.wide .card-grid > :first-child > :not(h1) { grid-column: 1; }
 .card.wide .card-grid > :last-child { grid-column: 2; grid-row: 2 / span 3; margin-top: 13px; }
 
-/* D-016 A: pachetul lunar al Comisiei. Patru casete pe stadii (clasarea la fel de vizibilă), apoi registrul deciziilor:
-   stadiul, actul cu numărul cauzei, tipul procedurii. Ediția densă (peste 6 rânduri) strânge rândurile la un rând de nume. */
-.pk h1 { max-width: 900px; }
-.pk-when { margin: 10px 0 0; font: 700 32px/1.2 var(--serif); letter-spacing: -.015em; }
-.pk-lead { margin-top: 6px; }
-.pk-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 20px 0 18px; padding: 0; list-style: none; }
-.pk-boxes li { display: flex; flex-direction: column; justify-content: flex-start; min-height: 108px; padding: 8px 10px; font-size: 22px; line-height: 1.2; }
-.pk-boxes li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.pk-boxes li b { font-size: 44px; line-height: 1.05; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+/* D-016 A, D-027: pachetul lunar al Comisiei. Patru casete pe stadii (clasarea la fel de vizibilă), apoi registrul
+   deciziilor: actul cu numărul cauzei în stânga, decizia cu tipul procedurii în dreapta. Câte rânduri se arată și câte
+   linii ia fiecare nume (--lines) alege randarea, după măsurare (images.ROWS_JS). */
+.pk h1 { max-width: 900px; font-size: 56px; }
+.pk-when { margin: 6px 0 0; font: 700 32px/1.2 var(--serif); letter-spacing: -.015em; }
+.pk-lead { margin-top: 5px; }
+.pk-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.pk-boxes li { display: flex; flex-direction: column; justify-content: flex-start; min-height: 85px; padding: 5px 8px; font-size: var(--small); line-height: 1.11; }
+.pk-boxes li b { font-size: 48px; line-height: 1.05; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
 .pk-boxes li.is-zero { border: 1px solid var(--rule); color: var(--muted); }
 .pk-boxes li.is-zero b { color: var(--muted); }
 .sw.is-zero { border: 1px solid var(--strong-rule); background: var(--paper); }
 .pk-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.pk-rows li { display: grid; grid-template-columns: 236px 520px 204px; gap: 0 12px; align-items: start; padding: 8px 0 7px; border-top: 1px solid var(--rule); }
+.pk-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 0 12px; align-items: start; padding: 5px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 .pk-rows p { margin: 0; min-width: 0; }
-.pk-stage { display: flex; gap: 9px; font-size: 22px; line-height: 1.22; font-weight: 640; }
-/* Fiecare coloană a rândului are cel mult două linii (numele, una în ediția densă), ca înălțimea planșei să fie
-   garantată (build.PACKAGE_ROWS); textul întreg este în fișă. */
-.pk-stage span, .pk-kind { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.pk-stage .sw { width: 14px; height: 14px; margin-top: 6px; }
-.pk-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.015em; }
-.pk-id { display: block; margin-top: 3px; font-size: 23px; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
-.pk-id.is-long { font-size: 21px; }  /* „14 iul · INFR(2025)0000 · fără act urmărit · netradus” încape întreg */
-.pk-kind { font-size: 23px; line-height: 1.22; color: var(--muted); }
-.pk-other { margin: -6px 0 10px; font-size: 21px; line-height: 1.2; }
-.pk-more { margin: 8px 0 0; font-size: 26px; line-height: 1.2; font-weight: 640; }
-.pk-dense .pk-rows li { padding: 4px 0 3px; min-height: 60px; }
-.pk-dense .pk-name { -webkit-line-clamp: 1; font-size: 24px; line-height: 1.15; }
-.pk-dense .pk-id { margin-top: 1px; font-size: 21px; line-height: 1.2; }
-.pk-dense :is(.pk-kind, .pk-stage) { font-size: 21px; line-height: 1.2; }
-.pk-dense .pk-stage .sw { margin-top: 5px; }
-.pk-dense .pk-boxes { margin: 16px 0 14px; }
-.pk-dense .pk-boxes li { min-height: 90px; padding-block: 6px; }
+.fit-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 1); overflow: hidden; }
+.pk-name { font: 690 32px/1.12 var(--sans); }
+.pk-id { display: block; margin-top: 2px; font-size: 25px; line-height: 1.12; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.pk-stage { display: flex; gap: 7px; font-size: 26px; line-height: 1.1; font-weight: 640; }
+.pk-stage .sw { width: 22px; height: 22px; margin-top: 2px; }
+.pk-kind { margin-top: 2px; padding-inline-start: 29px; font-size: 24px; line-height: 1.1; color: var(--muted); }
+.pk-other { margin: 0 0 6px; }
+.pk-more { margin: 6px 0 0; font-size: var(--small); line-height: 1.2; font-weight: 640; }
+.board [hidden] { display: none; }
 
 /* D-016 B: anul într-o imagine. Trei cifre pe un rând, apoi deciziile pe lună (scara de la zero), toate în cerneală:
    cărămiziul rămâne pentru totalul procedurilor deschise. Luna în curs are asterisc și eticheta subliniată; lunile fără
    date, numai contur întrerupt. */
 .square-key { display: block; }
-.yr-scope { font-size: 28px; }
-.yr-prov { display: block; margin-top: 2px; color: var(--muted); font-weight: 650; font-size: 25px; }
+.yr-prov { display: block; margin-top: 2px; color: var(--muted); font-weight: 650; font-size: var(--small); }
 .yr-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 26px 0 0; }
-.yr-figs div { border-top: 3px solid var(--rule); padding-top: 8px; font-size: 29px; line-height: 1.2; }
+.yr-figs div { border-top: 3px solid var(--rule); padding-top: 8px; font-size: var(--unit); line-height: 1.2; }
 .yr-figs b { display: block; font-size: 91px; line-height: 1; font-weight: 740; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
-.yr-h { margin: 23px 0 0; font: 700 36px/1.15 var(--serif); letter-spacing: -.02em; }
-.yr-period { margin: 4px 0 0; font-size: 25px; line-height: 1.25; color: var(--muted); }
+.yr-h { margin: 16px 0 0; font: 700 36px/1.15 var(--serif); letter-spacing: -.02em; }
+.yr-period { margin: 4px 0 0; font-size: var(--small); line-height: 1.16; color: var(--muted); }
 .yr-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; margin: 14px 0 41px; padding-top: 34px; }
 .yr-m { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; border-bottom: 2px solid var(--ink); }
 .yr-m i { display: block; background: var(--ink); min-height: 0; }
 .yr-m.is-future i { background: none; border: 2px dashed var(--muted); border-bottom: 0; }
 /* Eticheta stă deasupra barei, în afara fluxului: toate barele se măsoară pe aceeași înălțime (padding-top-ul lui .yr-bars îi face loc celei mai înalte). */
-.yr-k { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.1; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-.yr-lbl { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; text-align: center; font-size: 22px; color: var(--muted); }
+.yr-k { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.1; font-size: 29px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.yr-lbl { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; text-align: center; font-size: var(--small); color: var(--muted); }
 .yr-m.is-now .yr-lbl { color: var(--ink); font-weight: 750; text-decoration: underline; text-underline-offset: .18em; }
 .yr-note { margin: 0 0 9px; }
 
@@ -246,13 +263,14 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .og .ib-foot { font-size: 22px; padding-block: 10px 14px; }
 .og h1 { padding-bottom: .14em; margin-bottom: -.14em; font-size: 52px; line-height: 1.05; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .og-sub { margin: 8px 0 0; font-size: 28px; line-height: 1.25; }
+.og .note { font-size: 22px; line-height: 1.34; }
 .og-sub b { font-weight: 720; }
 .og-pk-sub { font-size: 36px; }
 .og-sub .yr-prov { display: inline; font-size: inherit; }
 .og-boxes { flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 26px 0 26px; }
 .og-boxes li { min-height: 0; justify-content: space-between; padding: 14px 16px 14px; font-size: 30px; line-height: 1.15; }
 .og-boxes li b { font-size: 92px; line-height: 1; margin-bottom: 10px; }
-.og-extra { margin: -12px 0 14px; font-size: 24px; }
+.og .og-extra { margin: -12px 0 14px; font-size: 24px; }
 .og-figs { margin-top: 16px; gap: 20px; }
 .og-figs div { font-size: 24px; line-height: 1.15; padding-top: 4px; }
 .og-figs b { font-size: 64px; }
@@ -262,80 +280,83 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 
 /* D-017 (1) A: termenele din lunile următoare. Banda cu cele două totaluri, apoi lunile; pe rând ziua, numele scurt
    (cel mult două rânduri) și actele notificate de România. */
-.tm-lead { font-size: 26px; color: var(--muted); }
-.tm-band { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 16px 0 2px; }
-.tm-band p { margin: 0; border-top: 3px solid var(--rule); padding-top: 6px; font-size: 24px; line-height: 1.2; }
+.tm-lead { margin-top: 7px; color: var(--muted); }
+.tm-band { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 10px 0 2px; }
+.tm-band p { margin: 0; border-top: 3px solid var(--rule); padding-top: 6px; font-size: var(--unit); line-height: 1.2; }
 /* Totalul cu proceduri deschise (D-026): clasa se pune după ce numără cifra, nu după locul ei. */
 .tm-band p.is-open { border-top-color: var(--accent); }
 .tm-band p.is-open b { color: var(--accent); }
-.tm-band b { display: block; font-size: 56px; line-height: 1; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
-.tm-month { margin: 12px 0 2px; font: 700 25px/1.15 var(--serif); letter-spacing: -.01em; color: var(--muted); }
+.tm-band b { display: block; font-size: 51px; line-height: 1; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+.tm-month { margin: 8px 0 2px; font: 700 28px/1.15 var(--serif); letter-spacing: -.01em; color: var(--muted); }
 .tm-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.tm-rows li { display: grid; grid-template-columns: 62px minmax(0, 1fr) 236px; gap: 0 16px; align-items: baseline; padding: 6px 0 5px; border-top: 1px solid var(--rule); }
-.tm-day { font-size: 30px; line-height: 1.1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
-.tm-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 24px/1.2 var(--serif); letter-spacing: -.012em; }
-.tm-acts { text-align: right; font-size: 22px; line-height: 1.2; font-weight: 640; }
-.tm-acts.is-zero { font-weight: 400; color: var(--muted); }
+.tm-rows li { display: grid; grid-template-columns: 50px minmax(0, 1fr) 252px; gap: 0 12px; align-items: start; padding: 3px 0; border-top: 1px solid var(--rule); }
+.tm-day { font-size: 32px; line-height: 1.1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+.tm-name { font: 620 29px/1.14 var(--sans); }
+/* Aceeași greutate la 0, 1 sau 22 de acte: numărul lor nu este un semnal (D-027). */
+.tm-acts { text-align: right; font-size: var(--small); line-height: 1.2; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .tm-empty { margin: 28px 0 0; font: 700 34px/1.25 var(--serif); }
-.tm-legend { margin: 8px 0 0; font-size: 21px; }
-.tm-recent { margin: auto 0 12px; padding: 8px 14px; border: 1px solid var(--rule); font-size: 22px; line-height: 1.3; }
+.tm-legend { margin: 8px 0; }
+.tm-recent { margin: auto 0 8px; padding: 8px 14px; border: 1px solid var(--rule); font-size: 26px; line-height: 1.2; }
 .tm-recent b { display: block; font-weight: 700; }
 
 /* D-017 (2) A: „Te privesc direct”. Banda pe tipuri de acte, stadiile directivelor pe două coloane, nota despre
    regulamente și exemplele. */
-.dr-lead { font-size: 27px; }
 .dr-band { grid-template-columns: minmax(0, .85fr) minmax(0, .85fr) minmax(0, 1.65fr); }
-.dr-split { display: block; font-size: 22px; color: var(--muted); }
+.dr-split { display: block; font-size: 26px; color: var(--muted); }
 .dr-h { margin: 18px 0 6px; font: 700 30px/1.15 var(--serif); letter-spacing: -.015em; }
 .dr-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0; padding: 0; list-style: none; }
-.dr-stages li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 54px; padding: 4px 0; border-top: 1px solid var(--rule); font-size: 23px; line-height: 1.18; }
+.dr-stages li { display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 54px; padding: 4px 0; border-top: 1px solid var(--rule); font-size: 28px; line-height: 1.18; }
 .dr-stages li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.dr-stages .sw { width: 18px; height: 18px; margin-top: 0; align-self: center; }
+.dr-stages .sw { margin-top: 0; align-self: center; }
 .dr-stages b { font-size: 36px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
 .dr-stages li.is-zero { color: var(--muted); }
-.dr-reg { margin: 12px 0 0; text-wrap: pretty; font-size: 23px; color: var(--ink); }
+.dr-reg { margin: 12px 0 0; text-wrap: pretty; color: var(--ink); }
 .dr-ex { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
 .dr-ex li { padding: 7px 0 6px; border-top: 1px solid var(--rule); }
 .dr-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 27px/1.2 var(--serif); letter-spacing: -.012em; }
-.dr-meta { display: block; margin-top: 3px; font-size: 22px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-meta { display: block; margin-top: 3px; font-size: 26px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* D-017 (3) A: România pe domenii. Legenda celor șapte stadii, apoi câte un rând pe domeniu: numele scurt, bara
    stivuită (aceeași scară pentru toate) și totalul. */
-.ar-lead { font-size: 27px; }
-.ar-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 10px; padding: 0; list-style: none; font-size: 20px; line-height: 1.2; color: var(--muted); }
-.ar-legend li { display: flex; align-items: center; gap: 7px; }
-.ar-legend .sw { width: 16px; height: 16px; margin-top: 0; align-self: center; }
+.ar h1 { font-size: 57px; }
+.ar-band { margin-top: 8px; }
+.ar .stage-keys { grid-template-columns: 1.03fr 1fr; margin-bottom: 8px; }
 .ar-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.ar-rows li { display: grid; grid-template-columns: 372px minmax(0, 1fr) 58px; gap: 0 14px; align-items: center; min-height: 44px; padding: 4px 0; border-top: 1px solid var(--rule); }
-.ar-name { font-size: 22px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ar-bar { display: flex; height: 26px; min-width: 0; }
-.ar-bar i { display: block; height: 100%; min-width: 2px; box-sizing: border-box; }
-.ar-total { text-align: right; font-size: 26px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
-.ar-note { margin: 10px 0 0; }
+.ar-rows li { display: grid; grid-template-columns: 410px minmax(0, 1fr) 53px; gap: 0 12px; align-items: center; min-height: 36px; padding: 2px 0; border-top: 1px solid var(--rule); }
+.ar-name { font-size: 26px; line-height: 1.08; }
+.ar-bar { display: flex; height: 27px; min-width: 0; }
+.ar-bar i { display: block; flex: none; height: 100%; min-width: 0; box-sizing: border-box; }
+.ar-bar i.st-formal_notice { border-inline: 0; }
+/* Sub 12 px (build.AREA_NARROW_PX), hașura diagonală și conturul întrerupt nu se mai văd: trăsături orizontale. */
+.ar-bar i.is-narrow.st-case_closed { --sign: repeating-linear-gradient(0deg, var(--mark-ink) 0 3px, transparent 3px 8px); border-inline: 0; }
+.ar-bar i.is-narrow.st-not_due { --sign: repeating-linear-gradient(0deg, transparent 0 4px, var(--mark-ink) 4px 6px, transparent 6px 9px) center / 1px 100% no-repeat; border-inline-width: 1px; }
+.ar-total { text-align: right; font-size: var(--unit); line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+.ar-note { margin: 6px 0 4px; }
+
+.board[data-shrink]:not(.card, .og) .ib-body > * { zoom: var(--shrink, 1); }
 
 /* D-017 (4): intervalele dintre etapele procedurii */
-.iv-lead { font-size: 27px; }
-.iv-rows { margin: 18px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.iv-rows li { padding: 14px 0 16px; border-top: 3px solid var(--rule); }
-.iv-h { margin: 0; font: 700 29px/1.15 var(--serif); letter-spacing: -.015em; }
+.iv-rows { margin: 12px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.iv-rows li { padding: 10px 0; border-top: 3px solid var(--rule); }
+.iv-h { margin: 0; font: 700 33px/1.15 var(--serif); letter-spacing: -.015em; }
 .iv-val { display: flex; align-items: baseline; gap: 18px; margin: 6px 0 0; }
 .iv-val b { font-size: 68px; line-height: 1; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
-.iv-val span { font-size: 26px; color: var(--muted); }
+.iv-val span { font-size: var(--unit); color: var(--muted); }
 .iv-val.is-few b { font-size: 54px; line-height: 1.1; }
-.iv-n { margin: 6px 0 0; font-size: 23px; line-height: 1.25; }
+.iv-n { margin: 6px 0 0; font-size: var(--unit); line-height: 1.2; }
 .iv-note { margin: 12px 0 0; }
 
 /* Seria pe ani (D-025). */
-.serie-board .lead { font-size: 25px; }
-.serie-unit { margin: 12px 0 0; color: var(--muted); font-size: 22px; }
-.serie-svg { display: block; width: 96%; margin-inline: auto; height: auto; overflow: visible; font-variant-numeric: lining-nums tabular-nums; }
+.serie-board h1 { font-size: 56px; }
+.serie-unit { margin: 6px 0 0; font-size: var(--unit); line-height: 1.16; }
+.serie-svg { display: block; width: 100%; height: auto; overflow: visible; font-variant-numeric: lining-nums tabular-nums; }
 .serie-bars { fill: var(--accent); }
 .serie-scale { fill: var(--muted); font-variant-numeric: lining-nums proportional-nums; }
 .serie-axis { stroke: var(--ink); stroke-width: 1.4; }
 .serie-guides { stroke: var(--rule); stroke-width: 1; }
 .serie-mark { fill: var(--ink); font-weight: 740; }
-.serie-dagger { margin: 8px 0 0; color: var(--muted); font-size: 22px; line-height: 1.3; }
-.serie-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin: auto 0 9px; padding: 9px 20px; border-top: 1px solid var(--accent); background: #eee4d4; }
-.serie-current h2 { margin: 0; font: 700 27px/1.2 var(--serif); letter-spacing: -.02em; }
-.serie-current p { margin: 4px 0 0; font-size: 22px; }
+.serie-dagger { margin: 6px 0 7px; color: var(--muted); font-size: var(--small); line-height: 1.2; }
+.serie-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin: auto 0 9px; padding: 7px 20px; border-top: 1px solid var(--accent); background: #eee4d4; }
+.serie-current h2 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: -.02em; }
+.serie-current p { margin: 4px 0 0; font-size: 28px; }
 .serie-current strong { color: var(--accent); font-size: 52px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }

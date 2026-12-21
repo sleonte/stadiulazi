@@ -1,0 +1,11 @@
+{# Legenda celor șapte stadii în două grupe (D-027). `items`: (stadiu, etichetă) sau (stadiu, etichetă, număr). #}
+{% macro stage_keys(items) %}
+<div class="stage-keys">
+  {% for heading, group in stage_groups(items) %}
+  <section><h2>{{ heading }}</h2>
+  <ul class="legend" role="list">
+    {% for it in group %}<li><i class="sw st-{{ it[0].value }}" aria-hidden="true"></i><span>{% if it | length > 2 %}<b>{{ it[2] }}</b> {% endif %}{{ it[1] }}</span></li>{% endfor %}
+  </ul></section>
+  {% endfor %}
+</div>
+{% endmacro %}

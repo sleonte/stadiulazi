@@ -48,10 +48,19 @@ def render(site: Path) -> int:
             # măsurării, ca ce se măsoară să fie ce se salvează; atributul nu ajunge în pagina HTML.
             page.evaluate("document.documentElement.dataset.export = 'png'")
             fit = page.evaluate(FIT_JS)
-            if shrink := page.evaluate(SHRINK_JS):  # și în pagina HTML, ca planșa și PNG-ul să fie aceleași
-                path.write_text(path.read_text().replace(" data-shrink>", f' data-shrink style="--shrink:{shrink:g}">', 1))
-            if page.evaluate(OVERFLOW_JS):
+            rows = page.evaluate(ROWS_JS)
+            shrink = page.evaluate(SHRINK_JS)
+            if page.evaluate(OVERFLOW_JS):  # nu se scrie nimic: pagina își păstrează atributele de așezare
                 overflowing.append(str(path.relative_to(site)))
+                continue
+            # Ce s-a ales la randare ajunge și în pagina HTML, ca planșa și PNG-ul să fie aceleași.
+            if rows:
+                _keep_board(path, rows["html"])
+                if rows["sheet"]:
+                    _keep_height(site / rows["sheet"] / "index.html", path.with_suffix(".png").name, rows["height"])
+            if shrink:
+                path.write_text(_keep_shrink(path.read_text(), shrink))
+                print(f"imagine micșorată la {shrink:.0%}, ca textul să încapă: {path.relative_to(site)}")
             page.locator(".board").screenshot(path=path.with_suffix(".png"), animations="disabled")
             if fit:
                 _keep_fit(path, fit)
@@ -61,15 +70,99 @@ def render(site: Path) -> int:
     return len(pages)
 
 
+# Planșele al căror conținut crește cu datele (termenele, pachetul lunar, domeniile; D-027), cu fontul încărcat. Întâi se
+# alege înălțimea: cea mai mică din data-heights în care încape tot, cu numele pe cel mult două linii. Dacă nu încape nici
+# în cea mai mare, se află acolo câte rânduri încap cu numele pe câte o linie, în ordinea data-rank; restul se scot, iar
+# „Și încă N … în fișă” le numără. Apoi fiecare nume tăiat primește, în ordinea rândurilor, a doua linie și, după ce trec
+# toate, a treia (data-max), cât timp planșa nu depășește. Se întoarce planșa așa cum a rămas, fără rândurile scoase și
+# fără atributele de așezare: pagina HTML și PNG-ul sunt aceleași, iar o a doua randare nu mai schimbă nimic.
+_ROWS_JS = """async () => {
+  await document.fonts.ready;
+  const board = document.querySelector('.board[data-heights]');
+  if (!board) return null;
+  const overflow = %s;
+  const heights = board.dataset.heights.split(' ');
+  const total = Number(board.dataset.rows || 0);
+  const rows = [...board.querySelectorAll('[data-rank]')];
+  const names = rows.map((r) => r.querySelector('.fit-name'));
+  const more = board.querySelector('[data-more]');
+  const visible = () => rows.filter((r) => !r.hidden);
+  // Ca filtrul „cate” din build.py: 1 decizie, 3 decizii, 20 de decizii, 101 decizii.
+  const count = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${n %% 100 > 0 && n %% 100 < 20 ? '' : 'de '}${many}`;
+  const show = (k) => {
+    for (const r of rows) r.hidden = Number(r.dataset.rank) >= k;
+    for (const g of board.querySelectorAll('[data-group]')) g.hidden = !g.querySelector('[data-rank]:not([hidden])');
+    if (more) {
+      more.hidden = k >= total;
+      more.textContent = `Și încă ${count(total - k, ...more.dataset.more.split('|'))} în fișă.`;
+    }
+    // Nota despre titluri privește numai rândurile rămase.
+    const titles = ['ro', 'raw'].filter((t) => visible().some((r) => r.dataset.title === t)).join('');
+    for (const s of board.querySelectorAll('[data-titles]')) s.hidden = s.dataset.titles !== titles;
+  };
+  const lines = (n) => { for (const x of names) x.style.setProperty('--lines', n); };
+  show(rows.length);
+  lines(2);
+  for (const h of heights) {
+    board.style.height = `${h}px`;
+    if (!await overflow()) break;
+  }
+  lines(1);
+  let k = rows.length;
+  for (show(k); k > 1 && await overflow(); show(k)) k -= 1;
+  for (const n of [2, 3]) {
+    for (const r of visible()) {
+      const name = r.querySelector('.fit-name');
+      if (n > Number(name.dataset.max) || name.scrollHeight <= name.clientHeight + 1) continue;
+      const before = name.style.getPropertyValue('--lines');  // o linie, dacă a doua nu a încăput
+      name.style.setProperty('--lines', n);
+      if (await overflow()) name.style.setProperty('--lines', before);
+    }
+  }
+  for (const e of board.querySelectorAll('[hidden]')) e.remove();
+  const out = { sheet: board.dataset.sheet, height: parseInt(board.style.height) };
+  for (const x of ['heights', 'rows', 'sheet']) delete board.dataset[x];
+  return { ...out, html: board.outerHTML };
+}"""
+
+
+def _keep_board(path: Path, board: str) -> None:
+    """Scrie în pagina HTML planșa așezată la randare, în locul celei scrise de șablon."""
+    html, n = re.subn(r'<div class="board.*(?=\n</body>)', lambda _: board, path.read_text(), count=1, flags=re.S)
+    if n != 1:
+        raise ValueError(f"planșa nu are forma scrisă de șablon: {path}")
+    path.write_text(html)
+
+
+def _keep_height(page: Path, png: str, height: int) -> None:
+    """Înălțimea aleasă la randare, în atributele imaginii din fișă, ca browserul să-i păstreze locul. Textul paginii
+    nu spune înălțimea (build._sheet, `fitted`), deci amprenta ei rămâne cea scrisă la construire."""
+    if page.is_file():
+        html = re.sub(rf'({re.escape(png)}" style="aspect-ratio:\d+/)\d+', rf"\g<1>{height}", page.read_text())
+        page.write_text(re.sub(rf'({re.escape(png)}" width="\d+" height=")\d+', rf"\g<1>{height}", html))
+
+
+def _keep_shrink(html: str, shrink: float) -> str:
+    """Micșorarea, în stilul planșei (o etichetă are un singur atribut style)."""
+    def style(m: re.Match) -> str:
+        old = re.sub(r";?--shrink:[^;]*", "", m[1] or "")
+        return f' style="{old + ";" if old else ""}--shrink:{shrink:g}" data-shrink'
+
+    return re.sub(r'(?: style="([^"]*)")? data-shrink(?:="")?(?=[ >])', style, html, count=1)
+
+
 # Cardul unei proceduri (D-024) este opțional, iar deciziile lui vin din registru: dacă o formulare nouă, mai lungă, nu
-# încape, conținutul se micșorează puțin câte puțin, ca un card să nu oprească rularea zilnică.
+# încape, conținutul se micșorează puțin câte puțin, ca un card să nu oprească rularea zilnică. La fel planșa
+# sancțiunilor. Pentru planșele din _infografic.html e numai ultima plasă, fiindcă pe Linux un rând se poate rupe altfel
+# decât pe Mac: cel mult cu a zecea parte, ca textul să rămână lizibil pe telefon; peste atât, depășirea oprește rularea.
 _SHRINK_JS = """async () => {
   await document.fonts.ready;
   const board = document.querySelector('.board[data-shrink]');
   if (!board) return null;
   const overflow = %s;
+  const least = Number(board.dataset.least || 50);
   let pct = 100;
-  while (pct > 50 && await overflow()) board.style.setProperty('--shrink', (pct -= 5) / 100);
+  while (pct > least && await overflow()) board.style.setProperty('--shrink', (pct -= 2) / 100);
   return pct < 100 ? pct / 100 : null;
 }"""
 
@@ -203,3 +296,4 @@ OVERFLOW_JS = """async () => {
 
 FIT_JS = _FIT_JS % (OVERFLOW_JS, list(WIDE_SIZES))
 SHRINK_JS = _SHRINK_JS % OVERFLOW_JS
+ROWS_JS = _ROWS_JS % OVERFLOW_JS

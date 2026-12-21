@@ -482,7 +482,7 @@ _CUT_AMENDING = re.compile(r"(?:,| și)?(?: precum și)? de (?:abrogare|înlocui
 # ("… și a anexei III la Directiva 2002/56/CE", 2026/2250) ori care și rectifică, clarifică sau simplifică
 # unul ("și de rectificare", 2025/145; "și de clarificare și simplificare a anumitor dispoziții", 2026/2610)
 # își păstrează tot obiectul: un "în ceea ce privește" ar numi numai prima schimbare.
-_SECOND_CHANGE = re.compile(r" și (?:a (?:anexei|anexelor|Directivei|Directivelor|Regulamentului|Deciziei)"
+SECOND_CHANGE = re.compile(r" și (?:a (?:anexei|anexelor|Directivei|Directivelor|Regulamentului|Deciziei)"
                             r"|de (?:rectificare|modificare|clarificare|simplificare))\b")
 _ABOUT = "în ceea ce privește "
 
@@ -511,7 +511,7 @@ def short_name(title: str) -> str:
     m = _DATE_CLAUSE.search(title)
     subject = title[m.end():] if m else title
     amending = subject.startswith("de modificare")
-    if amending and _ABOUT in subject and not _SECOND_CHANGE.search(subject.split(_ABOUT, 1)[1]):
+    if amending and _ABOUT in subject and not SECOND_CHANGE.search(subject.split(_ABOUT, 1)[1]):
         # Un act de modificare se numește după ce schimbă; în rest, "în ceea ce privește" face parte din
         # obiect (2024/1499) sau dintr-o propoziție pe care tăietura o scoate oricum (2020/1057).
         subject = subject.split(_ABOUT, 1)[1]

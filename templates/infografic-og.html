@@ -3,6 +3,7 @@
    valori ca planșa înaltă, într-un singur rând: cele patru casete, respectiv cele trei cifre și barele lunare. #}
 {% block title %}{{ og_title }}{% endblock %}
 {% block board_class %} og {{ "og-pk" if og_kind == "pachet" else "og-yr" }}{% endblock %}
+{% block board_attrs %}{% endblock %}
 {% block body %}
 {% if og_kind == "pachet" %}
 <h1>{{ og_title }}</h1>

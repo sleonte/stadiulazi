@@ -1,5 +1,6 @@
 {% extends "_infografic.html" %}
 {% block board_class %} card{% if dense %} dense{% endif %}{% endblock %}
+{% block board_attrs %}{% endblock %}
 {% block title %}{{ d.short_name_ro }}: unde este România{% endblock %}
 {% block body %}
 <div class="card-grid">
@@ -19,4 +20,4 @@
   </ol>
 </div>
 {% endblock %}
-{% block foot %}Stadiul fiecărui stat după registrul Comisiei Europene privind încălcarea dreptului UE; directiva pe EUR-Lex. Nu spunem că o directivă este „transpusă”.{% endblock %}
+{% block foot %}Stadiul fiecărui stat după registrul Comisiei Europene privind încălcarea dreptului UE; directiva pe EUR-Lex.{% endblock %}

@@ -12,16 +12,16 @@
 /* Dacă o cauză sau o sursă în plus nu mai încape, conținutul se micșorează la randare (images.SHRINK_JS), în loc să
    oprească rularea zilnică. */
 .board > :not(.masthead) { zoom: var(--shrink, 1); }
-.board > .masthead { margin: 0 calc(-1 * var(--side)) 12px; }
+.board > .masthead { margin: 0 calc(-1 * var(--side)) 5px; }
 .board h1 { font-size: 61px; max-width: 950px; letter-spacing: -.032em; }
-.sub { margin: 8px 0 0; color: var(--muted); font-size: 24px; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: var(--claim); line-height: 1.24; }
 .board h2 { margin: 0; font-size: 22px; font-weight: 720; line-height: 1.25; }
 .fixed-sums { margin-top: 12px; border-top: 2px solid var(--ink); }
 .board-sum { padding-top: 14px; }
 .board-sum .value { margin: 3px 0 5px; font-size: 56px; line-height: 1; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.board-sum .note { margin: 0 0 6px; font-size: 22px; }
+.board-sum .note { margin: 0 0 6px; font-size: 25px; }
 .square-grid i { display: block; aspect-ratio: 1; background: var(--ink); }
-.fixed-case { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: 24px; padding-block: 8px 9px; border-top: 1px solid var(--rule); }
+.fixed-case { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: 24px; padding-block: 5px; border-top: 1px solid var(--rule); }
 .fixed-case h3 { margin: 0; font-size: 27px; line-height: 1.16; font-variant-numeric: tabular-nums; }
 .fixed-case p { margin: 2px 0 0; font-size: 22px; line-height: 1.34; }
 .fixed-case .why { color: var(--muted); }
@@ -38,15 +38,15 @@
 .board-road { margin-top: 5px; }
 .board-road h3 { margin: 0 0 4px; font-size: 22px; }
 .board-road ol { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.board-road li { flex: 1 1 auto; min-width: 0; padding-top: 4px; border-top: 1px solid var(--strong-rule); font-size: 22px; line-height: 1.32; }
+.board-road li { flex: 1 1 auto; min-width: 0; padding-top: 4px; border-top: 1px solid var(--strong-rule); font-size: 22px; line-height: 1.2; }
 .board-road li b { display: block; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
-.board-history { margin-top: 10px; }
-.board-foot { flex: none; margin: auto 0 0; padding: 10px 0 15px; border-top: 2px solid var(--rule); font-size: 22px; line-height: 1.34; color: var(--muted); }
-.board-foot p { margin: 3px 0 10px; }
+.board-history { margin-top: 6px; }
+.board-foot { flex: none; margin: auto 0 0; padding: 10px 0 15px; border-top: 2px solid var(--rule); font-size: var(--source); line-height: 1.16; color: var(--muted); }
+.board-foot p { margin: 2px 0 6px; }
 .board-foot .source-date { margin-bottom: 4px; }
 .board-foot .image-license { margin-top: 6px; }
 .board-foot a { color: inherit; text-underline-offset: .15em; }
-.board-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin: 0; padding: 0; list-style: none; }
+.board-sources { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 3px 16px; margin: 0; padding: 0; list-style: none; }
 .board-sources.by-day { grid-template-columns: minmax(0, 1fr); gap: 0; }
 </style>
 </head>

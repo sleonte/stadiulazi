@@ -116,7 +116,17 @@ strong, b { font-weight: 650; }
 a.pill { text-decoration: none; }
 a.pill:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .cell { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--strong-rule); }
-.cell.st-not_due { box-shadow: none; border: 1px dashed var(--strong-rule); }
+.cell.st-due_no_action, .cell.st-case_closed { box-shadow: inset 0 0 0 1px var(--muted); }
+.cell.st-not_due { box-shadow: none; border: 1px dashed var(--st-ink); }
+/* Semnele stadiilor (D-027), aceleași ca pe planșe (static/infografic.css): hașură la clasare; la o procedură deschisă,
+   un filet care coboară odată cu etapa (sus, la mijloc, jos), apoi două. În cerneala textului de pe umplerea
+   respectivă, deci cu contrastul lui în ambele teme. --sign este numai desenul; îl pun legenda și harta. */
+.st-case_closed { --sign: repeating-linear-gradient(135deg, transparent 0 2px, var(--st-ink) 2px 3.5px, transparent 3.5px 5px); }
+.st-formal_notice { --sign: linear-gradient(var(--st-ink-warm) 0 0) top / 100% var(--mark, 3px) no-repeat; }
+.st-reasoned_opinion { --sign: linear-gradient(var(--st-ink-warm) 0 0) center / 100% var(--mark, 3px) no-repeat; }
+.st-referred { --sign: linear-gradient(var(--st-ink-light) 0 0) bottom / 100% var(--mark, 3px) no-repeat; }
+.st-fines { --sign: linear-gradient(var(--st-ink-light) 0 0) top / 100% var(--mark, 3px) no-repeat, linear-gradient(var(--st-ink-light) 0 0) bottom / 100% var(--mark, 3px) no-repeat; }
+.cell[class*="st-"] { background: var(--sign, none), var(--st); }
 .kind { color: var(--muted); font-size: 0.85rem; }
 
 /* ---- Controale ---- */
@@ -1176,6 +1186,14 @@ main section[aria-labelledby] > h2 { font-family: var(--serif); font-weight: 700
 a.stage:hover { text-decoration: underline; }
 
 .atlas .tile { border-radius: 0; }
+/* Semnul stadiului, într-un chenar mic, ca în legendă, sub codul statului; lipsește de pe statele din afara stadiului ales în legendă. */
+.atlas .tile:is(.st-case_closed, .st-formal_notice, .st-reasoned_opinion, .st-referred, .st-fines):not(.dim)::after {
+  --mark: 2px; content: ""; position: absolute; left: 50%; bottom: 4px; translate: -50%; width: 16px; height: 10px; box-sizing: border-box;
+  border: 1px solid; background: var(--sign); pointer-events: none; }
+.atlas .tile { padding-bottom: 7px; }
+/* Fără semn, conturul e singurul reper al situației: cel puțin 3:1 față de umplere. */
+.atlas .tile.st-not_due { border-color: var(--muted); }
+.atlas .tile.st-due_no_action:not(.is-ro):not([aria-current="true"]) { box-shadow: inset 0 0 0 1px var(--muted); }
 .spanel { border-radius: 0; background: var(--paper); }
 .spanel.is-ro { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
 .spanel .sp-head h3 { font-family: var(--serif); font-size: 1.5rem; }
@@ -1618,11 +1636,12 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-stages { list-style: none; margin: 1rem 0 0; padding: 0; border-bottom: 1px solid var(--rule); }
 .infog-stages li { padding: .75rem 0; border-top: 1px solid var(--rule); }
 .infog-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .8rem; }
-.infog .infog-stages h3 { margin: 0; font: inherit; font-size: 1rem; }
+.infog .infog-stages h4 { margin: 0; font: inherit; font-size: 1rem; font-weight: 690; }
+.infog-stages .cell { width: 16px; height: 16px; margin-right: .35rem; vertical-align: -2px; }
 .infog-count { font: 650 .84rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
 .infog-track { display: block; height: .5rem; margin: .45rem 0; background: var(--rule); }
 .infog-track > span { display: block; height: 100%; background: var(--muted); }
-.infog-stages li:has(.stage:is([data-stage="formal_notice"], [data-stage="reasoned_opinion"], [data-stage="referred"], [data-stage="fines"])) .infog-track > span { background: var(--accent); }
+.infog-stages li:has(.cell:is(.st-formal_notice, .st-reasoned_opinion, .st-referred, .st-fines)) .infog-track > span { background: var(--accent); }
 .infog-stages p { margin: 0; max-width: 70ch; color: var(--muted); font-size: .88rem; }
 .infog-note { margin: .9rem 0 0; max-width: 70ch; font-size: .9rem; }
 .infog-note a, .infog-links a, .infog-meta a { color: var(--accent); font-weight: 690; }
