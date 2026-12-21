@@ -19,7 +19,8 @@
   <div><dt>{{ n_open }}</dt><dd>{% if n_open == 1 %}deschisă{% else %}deschise{% endif %}</dd></div>
   <div><dt>{{ total - n_open }}</dt><dd>{% if total - n_open == 1 %}închisă{% else %}închise{% endif %}</dd></div>
 </dl>
-<p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
+{% if matrix_path %}<p class="ledger-note"><a href="{{ root }}{{ matrix_path }}">Vezi procedurile deschise după tip și stadiu</a></p>
+{% endif %}<p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
 
 <div id="filtre-proceduri" class="finder-wrap" tabindex="-1">
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>

@@ -1629,6 +1629,57 @@ main.doc > .page-intro { margin-top: 36px; }
   .infog-table tbody tr { padding: .5rem .7rem; border-top: 1px solid var(--rule); }
   .infog-table tbody :is(th, td) { padding: .1rem 0; border-top: 0; overflow-wrap: anywhere; }
 }
+.infog-layout.is-table > .infog-aside { flex: 0 1 19rem; }
+/* Fișele D-029: tabelul celor 27 de state și matricea tip × stadiu, care într-o coloană îngustă (și cu textul
+   mărit) devine o listă pe tipuri. */
+.infog-states, .infog-matrix { width: 100%; margin-top: .7rem; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.infog-states caption { padding-bottom: .4rem; color: var(--muted); font-size: .86rem; text-align: left; }
+.infog-states :is(th, td) { padding: .4rem .5rem; border-bottom: 1px solid var(--rule); text-align: left; }
+.infog-states :is(td, thead th:last-child) { text-align: right; }
+.infog-states thead th { background: var(--wash); vertical-align: bottom; }
+.infog-states tbody th { font-weight: 400; white-space: nowrap; }
+.infog-states .is-ro :is(th, td) { font-weight: 750; }
+.infog-states .is-ro th { box-shadow: inset 3px 0 0 var(--accent); }
+.infog-matrix { table-layout: fixed; }
+.infog-matrix :is(th, td) { padding: .45rem .3rem; text-align: center; }
+.infog-matrix thead th { width: 21%; vertical-align: bottom; border-top: 1px solid var(--strong-rule); font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.infog-matrix thead th:last-child { width: 16%; }
+.infog-matrix .cell { display: block; width: 16px; height: 16px; margin: 0 auto .35rem; }
+.infog-matrix .type th { padding-bottom: 0; border-top: 1px solid var(--rule); text-align: left; font-weight: 650; }
+.infog-matrix .zero { color: var(--muted); }
+.infog-matrix tfoot { border-block: 1px solid var(--strong-rule); }
+.infog-matrix :is(.total, tfoot td) { font-weight: 750; }
+.infog-matrix-list { display: none; font-size: .95rem; }
+.infog .infog-matrix-list h4 { margin: .9rem 0 0; padding-top: .55rem; border-top: 1px solid var(--rule); font: 690 1rem/1.3 var(--sans); }
+.infog-matrix-list dl { margin: .25rem 0 0; }
+.infog-matrix-list dl > div { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: .6rem; padding: .24rem 0; }
+.infog-matrix-list dt { display: flex; gap: .45rem; }
+.infog-matrix-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+.infog-matrix-list .total { font-weight: 700; }
+.infog-matrix-list .cell { flex: none; width: 16px; height: 16px; margin-top: .25em; }
+.infog-glossary { margin: .3rem 0 0; max-width: 70ch; font-size: .92rem; }
+.infog-glossary dt { margin-top: .6rem; font-weight: 690; }
+.infog-glossary dd { margin: .1rem 0 0; }
+.infog-refs { max-width: 70ch; margin: .5rem 0 0; padding-left: 1.15rem; font-size: .9rem; }
+.infog-refs li + li { margin-top: .35rem; }
+.infog-refs a { color: var(--accent); font-weight: 690; }
+.infog-quote { margin-top: .8rem; }
+.infog-quote summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; width: fit-content; max-width: 100%; cursor: pointer; color: var(--accent); font-size: .9rem; font-weight: 690; }
+.infog-quote summary::-webkit-details-marker { display: none; }
+.infog-quote summary::before { content: "▸"; font-size: .8em; }
+.infog-quote[open] summary::before { content: "▾"; }
+.infog-quote p { margin: 0 0 .8rem; font-size: .86rem; white-space: pre-line; overflow-wrap: anywhere; }
+.infog-matrix-box { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .infog-matrix { display: none; }
+  .infog-matrix-list { display: block; }
+}
+@media print {
+  .infog-matrix { display: table; }
+  .infog-matrix-list { display: none; }
+}
+@media (max-width: 640px), (pointer: coarse) { .infog-refs a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (forced-colors: active) { .infog-states .is-ro th { border-left: 3px solid CanvasText; } }
 /* Seria pe ani (D-025): graficul, caseta anului în curs, apoi tabelul și metoda. Pe două coloane caseta stă în dreapta
    graficului, iar panoul de citare imediat sub ea: rândul din mijloc preia ce rămâne din înălțimea graficului. */
 .infog .serie-figure { margin: 1.3rem 0 0; }

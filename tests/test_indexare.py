@@ -394,7 +394,9 @@ def _inventory() -> dict:
 # Înainte: D-026 (dec18133c826d33f, 2026-12-20): ziua verificării regulamentelor și textele lunilor; fișele își schimbau oricum textul.
 # D-028 (2026-12-21): cronologia procedurilor, text nou (data ediției, axa ei și zilele celor deschise); banda coperților din galerie
 # a ieșit cu tot cu textul ei. Marcajele rămase sunt neschimbate, deci fără migrare.
-INVENTORY_SHA = "59c22b02c69b370f"
+# D-029 (2026-12-21, înainte 59c22b02c69b370f): marcaje numai în ramurile celor două fișe noi și, în galerie, ziua unei coperți
+# cu altă zi decât ediția. Paginile existente își păstrează marcajele.
+INVENTORY_SHA = "1d464121904ab17a"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

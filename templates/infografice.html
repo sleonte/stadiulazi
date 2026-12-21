@@ -5,7 +5,7 @@
 {% set og = {"path": "infografice/", "title": "Infografice despre România și directivele UE", "description": "Infografice despre directivele UE și România, cu valori, surse oficiale și imagini PNG de descărcat și distribuit."} %}
 {% if card %}{% set og = dict(og, image=card.png, w=card.w, h=card.h, alt="Infografic: " ~ card.title) %}{% endif %}
 {% block title %}Infografice{% endblock %}
-{% block description %}Imagini de distribuit, refăcute la fiecare actualizare a datelor, fiecare cu fișa ei: afirmația, valorile, sursele și PNG-ul. România pe scurt, cele șapte stadii, legile față de termen, durata procedurilor, termenele din lunile următoare, actele care te privesc direct, România pe domenii, intervalele dintre etapele procedurii, procedurile deschise la sfârșitul anului, sancțiunile Curții și cardul fiecărei directive.{% endblock %}
+{% block description %}Imagini de distribuit, refăcute la fiecare actualizare a datelor, fiecare cu fișa ei: afirmația, valorile, sursele și PNG-ul. România pe scurt, comparația celor 27 de state, cele șapte stadii, legile față de termen, {% if matrix_path %}procedurile deschise după tip și stadiu, {% endif %}durata procedurilor, termenele din lunile următoare, actele care te privesc direct, România pe domenii, intervalele dintre etapele procedurii, procedurile deschise la sfârșitul anului, sancțiunile Curții și cardul fiecărei directive.{% endblock %}
 {% block wrap_class %}infog{% endblock %}
 
 {% block content %}
@@ -40,7 +40,7 @@
     <div class="infog-caption">
       <p>{{ s.get("gallery_about") or s.about }}</p>
       <p class="sr-only">{% if c.get("said") %}{{ c.said }}{% else %}{{ c.value }}: {{ c.line }}.{% if c.get("text") %} {{ c.text }}{% endif %}{% endif %}</p>
-      <p class="infog-meta">{{ c.source }}</p>
+      <p class="infog-meta">{{ c.source }}{% if c.get("day") %} · <span data-volatil>date la {{ c.day | date_ro }}</span>{% endif %}</p>
       <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %}</p>
     </div>
   </li>

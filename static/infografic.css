@@ -394,3 +394,47 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .serie-current h2 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: -.02em; }
 .serie-current p { margin: 4px 0 0; font-size: 28px; }
 .serie-current strong { color: var(--accent); font-size: 52px; line-height: 1; font-weight: 740; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Comparația UE27 (D-029, E1): numele, bara și valoarea, pe aceeași scară. Coloana valorii are loc de patru cifre. */
+:is(.ue, .mx) h1 { font-size: 54px; }
+:is(.ue, .mx) .ib-foot .note { display: block; margin-bottom: 8px; }
+:is(.ue, .mx) .board-sources { display: block; }
+:is(.ue, .mx) .board-sources a { color: inherit; }
+.ue { --country: 220px; --value: 94px; }
+.ue .ib-body { gap: 7px; }
+.ue .lead { margin: 0; }
+.ue-ref { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin: 0; padding: 9px 0; border-top: 2px solid var(--ink); font-size: var(--small); line-height: 1.15; }
+.ue-rows { margin: -7px 0 0; padding: 0; }
+.ue-rows > div, .ue-scale { display: grid; grid-template-columns: var(--country) minmax(0, 1fr) var(--value); column-gap: 12px; align-items: center; }
+.ue-rows > div { min-height: 35px; padding-block: 1px; border-top: 1px solid var(--rule); font-size: var(--unit); line-height: 1.04; }
+.ue-rows dt { min-width: 0; padding-left: 13px; overflow-wrap: anywhere; }
+.ue-rows dd { display: grid; grid-column: 2 / 4; grid-template-columns: subgrid; align-items: center; margin: 0; }
+.ue-rows .is-ro dt { padding-left: 8px; border-left: 5px solid var(--accent); font-weight: 760; }
+.ue-rows b { text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.ue-track { position: relative; height: 13px; background: color-mix(in srgb, var(--rule) 38%, var(--paper)); }
+.ue-track::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--strong-rule); }
+.ue-track i { display: block; height: 100%; background: var(--muted); }
+.ue-scale { min-height: 29px; color: var(--muted); font-size: var(--small); line-height: 1.05; }
+.ue-ticks { position: relative; grid-column: 2; height: 1em; font-variant-numeric: lining-nums tabular-nums; }
+.ue-ticks > span { position: absolute; width: 0; }
+.ue-ticks > span > span { display: block; width: max-content; transform: translateX(-50%); }
+.ue-ticks > span:first-child > span { transform: none; }
+.ue-ticks > span:last-child > span { transform: translateX(-100%); }
+
+/* Procedurile deschise după tip și stadiu (D-029, E2): numele tipului pe toată lățimea, valorile sub el. */
+.mx .lead { margin: 20px 0 24px; }
+.mx .lead strong { font-size: 48px; line-height: 1; font-weight: 760; }
+.mx-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mx-table thead { border-top: 2px solid var(--ink); }
+.mx-table thead th { width: 21%; padding: 12px 7px 17px; vertical-align: bottom; font-size: var(--unit); line-height: 1.13; font-weight: 650; overflow-wrap: anywhere; }
+.mx-table thead th:last-child { width: 16%; }
+.mx-table .sw { display: block; width: 29px; height: 29px; margin: 0 auto 8px; }
+.mx-table .type th { padding: 11px 0 0; border-top: 2px solid var(--rule); text-align: left; font-size: var(--unit); line-height: 1.16; font-weight: 690; }
+.mx-table td { padding: 5px 4px 11px; text-align: center; font-size: 36px; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.mx-table .zero { color: var(--muted); }
+.mx-table :is(.total, tfoot td) { font-weight: 760; }
+.mx-table .total { border-left: 1px solid var(--rule); }
+.mx-table tfoot .type th { border-color: var(--ink); }
+.mx-outside { margin-top: 6px; padding-top: 10px; border-top: 2px solid var(--rule); font-size: var(--unit); line-height: 1.2; }
+.mx-outside p { margin: 0; }
+.mx-outside p + p { margin-top: 5px; }
