@@ -25,7 +25,7 @@
 html, body { margin: 0; background: var(--paper); }
 body { color: var(--ink); font: 400 22px/1.4 var(--sans); font-variant-numeric: lining-nums; }
 /* Cifrele tabulare numai la totaluri: în Inter, tnum lățește și cratima din text („i-a”, „site-ul”). */
-:is(.zone, .figs, .legend, .groups p, .step .ro, .bucket .cnt, .ib-edition) b, .bucket .cnt, .ib-edition time { font-variant-numeric: lining-nums tabular-nums; }
+:is(.zone, .legend, .groups p, .step .ro, .bucket .cnt, .ib-edition) b, .bucket .cnt, .ib-edition time { font-variant-numeric: lining-nums tabular-nums; }
 
 .board { display: flex; flex-direction: column; overflow: hidden; background: var(--paper); }
 
@@ -141,28 +141,33 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .buckets.is-dense .squares { grid-template-columns: repeat(20, 22px); }
 .bucket.is-deadline { border-top: 3px solid var(--ink); }
 
-/* Liniile procedurilor (I5) */
-.figs { display: grid; grid-template-columns: .88fr 1.16fr .96fr; gap: 22px; margin-top: 26px; }
-.figs div { font-size: var(--unit); line-height: 1.2; color: var(--muted); border-top: 2px solid var(--rule); padding-top: 8px; }
-.figs b { display: block; font-size: 50px; line-height: 1.05; font-weight: 740; color: var(--ink); letter-spacing: -.035em; }
-.figs .is-open { border-top-color: var(--accent); }
-.figs .is-open b { color: var(--accent); }
-.lines { position: relative; flex: 1; margin: 76px 0 48px; min-height: 0; }
-.lines .yr { position: absolute; top: 0; bottom: 30px; border-left: 1px solid var(--rule); }
-.lines .yr span { position: absolute; bottom: -30px; left: 0; transform: translateX(-50%); font-size: 22px; line-height: 1.1; color: var(--muted); }
-.lines .yr span.top { bottom: auto; top: -28px; }
-/* Anii pe două rânduri decalate, ca la 22 px să nu se atingă. */
-.lines .yr.alt span { bottom: -54px; }
-.lines .yr.alt span.top { bottom: auto; top: -52px; }
-.lines .yr:first-child span { transform: none; }
-.lines .run { position: absolute; left: 0; right: 0; top: 0; bottom: 30px; }
-.lines .run i { position: absolute; display: block; min-width: 3px; border: 0; }
-/* Nuanțele deschise au pe hârtie sub 3:1: un contur de 1px le arată capetele, ca pe pătratele legendei. */
-.lines .run i:is(.st-due_no_action, .st-case_closed, .st-formal_notice, .st-reasoned_opinion) { box-shadow: inset 0 0 0 1px var(--strong-rule); }
-.lines .run i.st-not_due { border: 1px dashed var(--muted); }
-.lines .now { position: absolute; top: 0; bottom: 30px; border-left: 2px solid var(--ink); }
-/* Data ediției, pe un rând, deasupra anilor, cu capătul la linie: la marginea planșei nu s-ar încadra centrată. */
-.lines .now span { position: absolute; top: -76px; right: 0; white-space: nowrap; font-size: 20px; line-height: 1.1; font-weight: 650; }
+/* Duratele (D-028): închisele pe tranșe, în tonuri de cerneală; deschisele, cu stadiile lor, sub filetul cărămiziu;
+   jos, cea mai veche deschisă. */
+.du-panels { display: grid; grid-template-columns: 1.15fr 1fr; gap: 42px; margin-top: 28px; }
+.du-panels section { min-width: 0; border-top: 3px solid var(--rule); padding-top: 14px; }
+.du-panels .is-open { border-top-color: var(--accent); }
+.du-head { min-height: 128px; padding-bottom: 10px; box-sizing: border-box; }
+.du-head h2, .du-oldest h2 { margin: 0; font: 700 34px/1.16 var(--serif); letter-spacing: -.015em; }
+.du-head b { font: 740 58px/1.1 var(--sans); letter-spacing: -.035em; font-variant-numeric: lining-nums tabular-nums; }
+.du-panels .is-open .du-head b { color: var(--accent); }
+.du-panels p, .du-oldest p { margin: 0; }
+.du-head p { margin-top: 6px; font-size: var(--claim); line-height: 1.2; }
+.du-panels .du-label { margin-bottom: 12px; font-size: var(--small); line-height: 1.2; color: var(--muted); }
+.du-bins, .du-stages { margin: 0; padding: 0; list-style: none; font-variant-numeric: lining-nums tabular-nums; }
+.du-bins { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 25px 14px; }
+.du-bins li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; font-size: var(--unit); line-height: 1.2; }
+.du-bins li > i { display: block; height: 26px; border-left: 2px solid var(--strong-rule); background: color-mix(in srgb, var(--rule) 26%, var(--paper)); }
+.du-bins li > i > i { display: block; height: 100%; background: var(--muted); }
+.du-bins strong, .du-stages strong { text-align: right; }
+.du-panels .du-tail { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--rule); font-size: var(--unit); line-height: 1.2; }
+.du-stages li { display: grid; grid-template-columns: 28px minmax(0, 1fr) max-content; gap: 13px; align-items: start; padding: 18px 0; border-top: 1px solid var(--rule); font-size: var(--unit); line-height: 1.18; }
+.du-stages .sw { width: 28px; height: 26px; }
+.du-panels .du-empty { font-size: var(--claim); line-height: 1.24; }
+.du-oldest { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 26px; align-items: center; margin-top: 36px; padding: 24px 26px 26px; border-top: 3px solid var(--rule); background: color-mix(in srgb, var(--rule) 22%, var(--paper)); }
+.du-oldest h2 { grid-column: 1 / -1; }
+.du-oldest p { font-size: var(--unit); line-height: 1.25; }
+.du-oldest .du-age { font-size: 34px; }
+.du-age b { font-size: 58px; line-height: 1.1; font-weight: 740; letter-spacing: -.035em; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Infograficul 2: cele 27 grupate după stadiu, câte un rând pe fiecare stadiu prezent, România prima în grupa ei. */
 .card .ib-body { padding: 14px var(--side); }
@@ -335,15 +340,44 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 
 .board[data-shrink]:not(.card, .og) .ib-body > * { zoom: var(--shrink, 1); }
 
-/* D-017 (4): intervalele dintre etapele procedurii */
-.iv-rows { margin: 12px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.iv-rows li { padding: 10px 0; border-top: 3px solid var(--rule); }
-.iv-h { margin: 0; font: 700 33px/1.15 var(--serif); letter-spacing: -.015em; }
-.iv-val { display: flex; align-items: baseline; gap: 18px; margin: 6px 0 0; }
-.iv-val b { font-size: 68px; line-height: 1; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
-.iv-val span { font-size: var(--unit); color: var(--muted); }
-.iv-val.is-few b { font-size: 54px; line-height: 1.1; }
-.iv-n { margin: 6px 0 0; font-size: var(--unit); line-height: 1.2; }
+.du .ib-foot .scope { font-size: var(--small); }
+
+/* D-017 (4), D-028: intervalele dintre etapele procedurii, pe o singură scară. Semnele diferă și prin formă: linie cu
+   punct plin la mediană, linie întreruptă cu pătrate goale la extreme, romb gol la un singur interval. */
+.iv { --edge: 10px; }
+.iv-key, .iv-axis { flex: none; }
+.iv-key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 10px 0 8px; padding: 8px 0; border-block: 2px solid var(--rule); list-style: none; font-size: var(--small); line-height: 1.2; }
+.iv-key li { display: inline-flex; gap: 11px; align-items: center; }
+.iv-k { flex: none; box-sizing: border-box; }
+.iv-k.is-mid { width: 38px; height: 20px; border: solid var(--muted); border-width: 0 4px; background: linear-gradient(var(--muted) 0 0) center / 100% 8px no-repeat; }
+.iv-k.is-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); }
+.iv-k.is-range { width: 38px; border-top: 4px dashed var(--ink); }
+.iv-k.is-box { width: 18px; height: 18px; border: 3px solid var(--ink); }
+.iv-k.is-one { width: 16px; height: 16px; margin-inline: 4px; border: 3px solid var(--ink); transform: rotate(45deg); }
+.iv-axis { position: relative; height: 32px; margin-inline: var(--edge); font-size: var(--small); line-height: 1.15; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.iv-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.iv-axis span:first-child { transform: translateX(calc(-1 * var(--edge))); }
+.iv-axis span:last-child { transform: translateX(calc(var(--edge) - 100%)); }
+.iv-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.iv-rows li { padding: 9px 0 10px; border-top: 2px solid var(--rule); }
+.iv-h { margin: 0; font: 700 32px/1.15 var(--serif); letter-spacing: -.015em; }
+.iv-text { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 5px 0 8px; }
+.iv-text p { margin: 0; font-size: var(--unit); line-height: 1.2; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.iv-text b { font-size: 36px; font-weight: 740; letter-spacing: -.02em; color: var(--ink); }
+.iv-text .iv-n { white-space: nowrap; }
+.iv-track { position: relative; height: 32px; margin-inline: var(--edge); }
+.iv-track i { position: absolute; }
+.iv-tick { inset-block: 0; width: 2px; margin-left: -1px; background: var(--rule); }
+.iv-line { top: 50%; transform: translateY(-50%); }
+.iv-line.is-median { height: 8px; background: var(--muted); }
+.iv-line.is-range { border-top: 4px dashed var(--ink); }
+.iv-mark { top: 50%; box-sizing: border-box; transform: translate(-50%, -50%); }
+.iv-mark.is-end { width: 4px; height: 20px; background: var(--muted); }
+/* Q1 = Q3: un singur filet, mai înalt decât punctul care stă peste el. */
+.iv-mark.is-end.is-both { height: 32px; }
+.iv-mark.is-dot { width: 24px; height: 24px; border: 2px solid var(--paper); border-radius: 50%; background: var(--ink); }
+.iv-mark.is-box, .iv-mark.is-one { width: 18px; height: 18px; border: 3px solid var(--ink); background: var(--paper); }
+.iv-mark.is-one { transform: translate(-50%, -50%) rotate(45deg); }
 .iv-note { margin: 12px 0 0; }
 
 /* Seria pe ani (D-025). */
