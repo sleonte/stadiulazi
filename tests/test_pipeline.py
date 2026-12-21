@@ -749,6 +749,23 @@ def test_cases_filed_under_the_wrong_directive_move():
         refile_cases(raw, {"31999L0031": {"cases_from": {"31991L0031": ["Z"]}}})
 
 
+def test_cases_filed_under_one_wrong_directive_move_to_two():
+    from pipeline.run import refile_cases
+    rec = lambda n: {"infringementNumber": n}  # noqa: E731
+    raw = {
+        celex: {lang: {"totalRows": len(ns), "records": [rec(n) for n in ns]} for lang in ("themis_ro", "themis_en")}
+        for celex, ns in {"31991L0031": ["A", "B"], "31999L0031": ["C"], "32015L2193": ["D"]}.items()
+    }
+    entries = {"31999L0031": {"cases_from": {"31991L0031": ["A"]}}, "32015L2193": {"cases_from": {"31991L0031": ["B"]}}}
+    assert refile_cases(raw, entries) == {"31999L0031": {"A": "31991L0031"}, "32015L2193": {"B": "31991L0031"}}
+    for lang in ("themis_ro", "themis_en"):
+        assert raw["31991L0031"][lang] == {"totalRows": 0, "records": []}
+        assert [r["infringementNumber"] for r in raw["32015L2193"][lang]["records"]] == ["D", "B"]
+    del raw["32015L2193"]
+    with pytest.raises(ValueError, match="nu mai este urmărită"):
+        refile_cases(raw, entries)
+
+
 def test_quote_follows_the_cited_paragraph_to_the_named_article():
     # 2023/1791: art. 36 alin. (1) trimite la „datele menționate la” art. 12 alin. (1); 15 mai 2024 e scris acolo.
     import xml.etree.ElementTree as ET
