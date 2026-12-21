@@ -66,9 +66,17 @@ def to_markdown(html: str, url: str) -> str:
         tag.decompose()
     # .ro-quick: reperul de pe telefon, care repetă panoul României; .press-as-of-narrow: „Date la …” de pe /presa/,
     # repetat sub pachet pentru telefon; .dec-link: legătura unei decizii la ea însăși;
-    # .infog-table: tabelul de lipit, care repetă lista deciziilor
-    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .press-as-of-narrow, .dec-link, .infog-table'):
+    # .infog-table: tabelul de lipit, care repetă lista deciziilor (.infog-cases, datele cronologiei, rămâne);
+    # .infog-tl*, .infog-to-timeline: graficul cronologiei, legenda lui și saltul la el, fără rost într-un text
+    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .press-as-of-narrow, .dec-link, .infog-table:not(.infog-cases), '
+                           '.infog-tl-legend, .infog-tl, .infog-to-timeline'):
         tag.decompose()
+    # O lămurire (<small>) lipită de textul dinaintea ei stă în pagină pe rândul ei; în text i-ar continua cifra („62” și
+    # „36 la …” ar da „6236 la …”). După scoaterea celor ascunse, iar una care își aduce punctul nu mai primește altul.
+    for tag in soup.find_all("small"):
+        prev = tag.previous_sibling
+        if isinstance(prev, NavigableString) and prev.strip() and not prev[-1].isspace():
+            tag.insert_before(NavigableString(" " if tag.get_text(strip=True)[:1] in ("·", "") else " · "))
     for a in soup.find_all("a"):
         href = (a.get("href") or "").strip()
         if not href or href.startswith("#"):

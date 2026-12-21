@@ -1,20 +1,35 @@
 {% extends "_infografic.html" %}
-{# D-017 (4) A: intervalele dintre etapele procedurii. Trei rânduri, câte o mediană, cu numărul procedurilor din care
-   vine; sub pragul minim, cel mai scurt și cel mai lung interval. #}
+{# D-017 (4), D-028: intervalele dintre etapele procedurii, pe o singură scară în zile. De la pragul minim în sus, mediana
+   și jumătatea din mijloc; sub el, cel mai scurt și cel mai lung interval, cu alte semne. #}
 {% block title %}Intervalele dintre etapele procedurii{% endblock %}
 {% block board_class %} iv{% endblock %}
+{% block board_attrs %} data-shrink data-least="90" data-heights="1080 1350" data-sheet="{{ page_path }}"{% endblock %}
 {% block body %}
 <h1>Cât trece între etape</h1>
-<p class="lead">Intervalul median dintre două etape ale procedurilor Comisiei împotriva României privind directivele și regulamentele urmărite{% if not all_median %} sau, sub {{ min_cases }} proceduri, cel mai scurt și cel mai lung{% endif %}.</p>
+<p class="lead">Intervale în procedurile Comisiei împotriva României privind directivele și regulamentele urmărite.</p>
+{% if axis %}
+<ul class="iv-key" role="list">
+  {% if "median" in signs %}<li><i class="iv-k is-mid" aria-hidden="true"></i>Jumătatea din mijloc (Q1–Q3)</li>
+  <li><i class="iv-k is-dot" aria-hidden="true"></i>Mediană</li>{% endif %}
+  {% if "range" in signs %}<li><i class="iv-k is-range" aria-hidden="true"></i>Minim–maxim</li>{% endif %}
+  {% if "same" in signs %}<li><i class="iv-k is-box" aria-hidden="true"></i>Aceeași durată</li>{% endif %}
+  {% if "one" in signs %}<li><i class="iv-k is-one" aria-hidden="true"></i>Un singur interval</li>{% endif %}
+</ul>
+<div class="iv-axis" role="img" aria-label="Scară comună, de la 0 la {{ axis.ticks[-1].label }}">{% for k in axis.ticks %}<span style="left:{{ k.x }}%">{{ k.label }}</span>{% endfor %}</div>
+{% endif %}
 <ol class="iv-rows" role="list">
   {% for r in rows %}<li>
     <h2 class="iv-h">{{ r.label }}</h2>
-    {% if r.median is not none %}<p class="iv-val"><b>{{ r.median | zile }}</b>{% if r.median >= 60 %}<span>circa {{ r.median | durata }}</span>{% endif %}</p>
-    {% else %}<p class="iv-val is-few"><b>{{ r.range }}</b></p>{% endif %}
-    <p class="iv-n">În {{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }} cu {{ r.start_ro }}, {{ r.reached }}.</p>
+    <div class="iv-text"><p><b>{{ r.value }}</b>{% if r.note %} · {{ r.note }}{% endif %}</p>{% if r.n_start %}<p class="iv-n">{{ r.n | nr }} din {{ r.n_start | cate_nr("procedură", "proceduri") }}</p>{% endif %}</div>
+    {% if axis %}<div class="iv-track" aria-hidden="true">{% for k in axis.ticks %}<i class="iv-tick" style="left:{{ k.x }}%"></i>{% endfor %}
+      {% if r.sign in ("median", "range") %}<i class="iv-line is-{{ r.sign }}" style="left:{{ r.lo }}%;width:{{ (r.hi - r.lo) | round(3) }}%"></i>{% endif %}
+      {% if r.sign == "median" %}{% if r.lo == r.hi %}<i class="iv-mark is-end is-both" style="left:{{ r.lo }}%"></i>{% else %}<i class="iv-mark is-end" style="left:{{ r.lo }}%"></i><i class="iv-mark is-end" style="left:{{ r.hi }}%"></i>{% endif %}<i class="iv-mark is-dot" style="left:{{ r.mid }}%"></i>
+      {% elif r.sign == "range" %}<i class="iv-mark is-box" style="left:{{ r.lo }}%"></i><i class="iv-mark is-box" style="left:{{ r.hi }}%"></i>
+      {% elif r.sign == "same" %}<i class="iv-mark is-box" style="left:{{ r.lo }}%"></i>
+      {% elif r.sign == "one" %}<i class="iv-mark is-one" style="left:{{ r.lo }}%"></i>{% endif %}</div>{% endif %}
   </li>
   {% endfor %}
 </ol>
-<p class="note iv-note">Mediana folosește doar procedurile ajunse la finalul intervalului. La un număr par, media celor două valori centrale se rotunjește la zi.</p>
+<p class="note iv-note">Sunt numărate procedurile ajunse la capătul fiecărui interval.{% if "median" in signs %} Maximul observat al rândurilor cu mediană este în fișă.{% endif %}</p>
 {% endblock %}
 {% block foot %}Surse: registrul Comisiei Europene și Cellar (hotărârile Curții de Justiție).{% endblock %}

@@ -1485,8 +1485,8 @@ main.doc > .page-intro { margin-top: 36px; }
 }
 .sanc .pend .k a { color: var(--accent); font-weight: 650; }
 
-/* Infografice (etapa 4c): galeria, cu o plăcuță de text pentru fiecare imagine (banda închisă cu logotipul monocrom și
-   ediția, valoarea, sursa) și legătura spre fișă; fișa, cu afirmația, valorile ca text, sfera și sursele în coloana
+/* Infografice (etapa 4c, D-028): galeria, în trei grupe, cu o copertă de text pentru fiecare imagine (valoarea și ce
+   numără; la durate și la intervale, și un desen mic din aceleași date) și legătura spre fișă; fișa, cu afirmația, valorile ca text, sfera și sursele în coloana
    principală, iar citarea și PNG-ul publicat într-un panou alături. */
 .infog > .page-intro:first-child, .infog-back { margin-top: 36px; }
 .infog-back { margin-bottom: 0; font-size: .85rem; }
@@ -1498,34 +1498,82 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-archive a { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.1rem/1.2 var(--serif); color: var(--ink); }
 .infog-archive a:hover { color: var(--accent); }
 .infog-archive span { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.infog-stamp { margin-top: .7rem; }
-.infog-gallery { container-type: inline-size; list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.6rem 1.2rem; }
-.infog-gallery li { min-width: 0; padding-bottom: .9rem; border-bottom: 1px solid var(--rule); }
-.infog-gallery h2 { margin: .7rem 0 .25rem; font: 700 1.45rem/1.12 var(--serif); letter-spacing: -.02em; }
-.infog-gallery h2 a { color: var(--ink); }
-.infog-gallery h2 a:hover { color: var(--accent); }
+.infog-stamp { padding-block: .7rem; border-bottom: 1px solid var(--rule); }
+.infog-stamp > * + *::before { content: none; }
+.infog-group { margin-top: 2rem; }
+.infog .infog-group > h2 { margin: 0; padding-bottom: .5rem; border-bottom: 1px solid var(--rule); font: 700 clamp(1.45rem, 3vw, 1.9rem)/1.15 var(--serif); letter-spacing: -.02em; }
+.infog-gallery { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.6rem 1.2rem; }
+@media (min-width: 1060px) { .infog-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.infog-gallery li { min-width: 0; }
+/* Legătura titlului acoperă și coperta: o singură destinație pentru tastatură, cu ținta cât cardul. */
+.infog-card { position: relative; }
+.infog-gallery h3 { margin: .6rem 0 .3rem; font: 700 1.2rem/1.24 var(--serif); letter-spacing: -.01em; }
+.infog-gallery h3 a { color: var(--ink); text-underline-offset: .21em; }
+.infog-gallery h3 a::after { content: ""; position: absolute; inset: 0 0 .3rem; }
+.infog-gallery h3 a:hover { color: var(--accent); }
+.infog-card:hover .infog-cover { box-shadow: inset 0 0 0 1px var(--accent); }
+.infog-gallery h3 a:focus-visible { outline: none; }
+.infog-gallery h3 a:focus-visible::after { outline: 2px solid currentColor; outline-offset: 2px; }
 .infog-caption > p { margin: 0; color: var(--muted); font-size: .88rem; }
 .infog-meta { color: var(--muted); font: 500 .78rem/1.45 var(--mono); font-variant-numeric: tabular-nums; }
-.infog-gallery .infog-meta { margin-top: .35rem; }
-.infog-art { display: flex; flex-direction: column; gap: .45rem; min-height: 140px; padding: clamp(.75rem, 2.4cqi, 1.35rem); background: var(--wash); color: var(--ink); border-block: 1px solid var(--strong-rule); }
-.infog-art > p { margin: 0; }
-.infog-art-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .7rem; padding: .5rem .65rem; background: #121c28; color: #f3f5f8; font: 550 .69rem/1.35 var(--mono); }
-.infog-art-band .logo-compact { display: block; width: 160px; min-width: 0; max-width: 100%; height: auto; }
-.infog-art-band .logo .logo-dot { fill: currentColor; }
-.infog-art-value strong { display: block; font: 700 clamp(1.7rem, 3vw, 2.5rem)/.98 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.infog-art-value small { display: block; margin-top: .4rem; font-size: .8rem; line-height: 1.35; }
-.infog-art > .infog-art-source { margin: auto 0 0; padding-top: .45rem; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: .74rem; }
-.infog-art.is-edge { background: var(--brick); color: var(--brick-ink); border-color: var(--brick-rule); }
-.infog-art.is-dark { background: #2b221e; color: #fff3e2; border-color: #705544; }
-@container (max-width: 410px) { .infog-art { min-height: 115px; } }
-/* Pe două sau trei coloane, plăcuțele unui rând și titlurile lor pornesc de la aceeași linie (subgrid). */
+.infog-caption > .infog-meta { margin-top: .35rem; font-size: .78rem; }
+.infog-cover { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: .55rem; min-height: 132px; padding: .8rem 1rem; background: var(--wash); color: var(--ink); border-top: 1px solid var(--strong-rule); }
+.infog-cover > p { margin: 0; font-size: .9rem; line-height: 1.28; }
+.infog-cover > .infog-cover-value { font: 700 clamp(1.5rem, 11cqi, 2.1rem)/1.06 var(--serif); letter-spacing: -.03em; overflow-wrap: break-word; }
+/* Punctul din Baskerville nu stă la mijlocul spațiului lui. */
+.infog-dot { font-family: var(--sans); }
+/* Cărămiziul, numai pe cifra directivelor cu proceduri deschise. */
+.infog-cover-value.is-open { color: var(--accent); }
+.infog-cover .cell { width: 1em; height: 1em; margin-right: .2em; vertical-align: -.14em; }
+.infog-cover-bars { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 6px; height: 46px; border-bottom: 1px solid var(--strong-rule); }
+.infog-cover-bars i { background: var(--muted); }
+.infog-cover-iv { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .15rem .9rem; align-items: center; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.infog-cover-iv strong { text-align: right; }
+.infog-cover-iv span { position: relative; height: 10px; background: color-mix(in srgb, var(--rule) 35%, transparent); }
+.infog-cover-iv i { position: absolute; top: 3px; height: 4px; background: var(--muted); }
+.infog-cover-iv b { position: absolute; top: 1px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ink); }
+/* Pe mai multe coloane, coperțile, titlurile și descrierile unui rând pornesc de la aceeași linie (subgrid). */
 @media (min-width: 646px) {
   @supports (grid-template-rows: subgrid) {
     .infog-gallery { row-gap: 0; }
-    .infog-gallery > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin-block-end: 1.6rem; }
+    .infog-gallery > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin-block-end: 1.6rem; }
+    .infog-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
   }
 }
-.infog-after { margin-top: 1.4rem; color: var(--muted); }
+.infog-after { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; }
+.infog-after a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Cronologia procedurilor (D-028): câte o linie pe procedură, pe toată lățimea fișei. Umplerile deschise au sub 3:1 pe
+   hârtie, deci linia are jos un fir de filet; capătul de la data ediției arată ce e încă deschis. */
+.infog-timeline { --bar: 4px; margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.infog .infog-timeline > h2 { margin: 0; font: 700 clamp(1.45rem, 3vw, 1.9rem)/1.15 var(--serif); letter-spacing: -.02em; }
+.infog-tl-plain { display: none; }
+.infog-tl-legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin: .9rem 0; padding: 0; list-style: none; color: var(--muted); font-size: .86rem; }
+.infog-tl-legend li { display: flex; gap: .45rem; align-items: baseline; }
+.infog-tl-legend .cell { width: 16px; height: 16px; align-self: center; }
+.infog-tl-axis { position: relative; height: 1.9rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.infog-tl-axis span { position: absolute; bottom: .3rem; transform: translateX(-50%); white-space: nowrap; }
+.infog-tl-axis span:first-child { transform: none; }
+.infog-tl-axis .is-end { right: 0; transform: none; color: var(--ink); font-weight: 690; }
+.infog-tl-plot { position: relative; display: grid; row-gap: 2px; padding-block: 3px; border-block: 1px solid var(--rule); }
+.infog-tl-plot u { position: absolute; inset-block: 0; width: 1px; background: var(--rule); }
+.infog-tl-plot .is-end { right: 0; background: var(--ink); }
+.infog-tl-plot i { position: relative; box-sizing: border-box; height: var(--bar); width: max(var(--w), 3px); margin-left: min(var(--x), 100% - var(--bar)); }
+.infog-tl-plot i:is(.st-case_closed, .st-formal_notice, .st-reasoned_opinion) { border-bottom: 1px solid var(--strong-rule); }
+.infog-tl-plot .is-point { width: var(--bar); border-radius: 50%; }
+@media (max-width: 645px) {
+  .infog-timeline { --bar: 3px; }
+  .infog-tl-plot { row-gap: 1px; }
+  .infog-timeline .is-wide { display: none; }
+}
+.infog-cases td:last-child, .infog-cases thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.infog-cases tbody th small { display: block; margin-top: .15rem; font-weight: 400; white-space: normal; }
+.infog-cases a { color: var(--accent); }
+@container (max-width: 35.9rem) {
+  .infog-cases td:last-child { text-align: left; }
+  .infog-cases tbody :is(th, td) { padding: .15rem 0; border: 0; }
+  .infog-cases td::before { content: attr(data-label) ": "; color: var(--muted); }
+}
 
 .infog-layout { display: flex; flex-wrap: wrap; gap: 2rem 2.4rem; align-items: flex-start; margin-top: 1.6rem; }
 /* Se rupe după loc, nu după un prag: cu textul mărit, panoul trece sub fișă înainte să o strângă. */
@@ -1553,6 +1601,7 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-facts dd { margin: 0; font-size: 1rem; font-weight: 680; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .infog-facts small { display: block; margin-top: .15rem; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
 .infog-facts small a { color: var(--accent); font-weight: 650; }
+@media (max-width: 645px) { .infog-facts > .is-full dd { flex-basis: 100%; } }
 .infog-facts .nw { white-space: nowrap; }
 .infog-facts dd > a { color: var(--accent); }
 .infog-decisions > div[id] { scroll-margin-top: 1rem; }
@@ -1663,12 +1712,17 @@ main.doc > .page-intro { margin-top: 36px; }
 .infog-links { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .9rem; }
 .infog-links li { padding: .2rem 0; }
 @media (max-width: 640px), (pointer: coarse) {
-  .infog-back a, .infog-note a, .infog-links a, .infog-facts a, .infog-gallery h2 a, .infog .as-of a, .infog-src a, .infog-meta a,
+  .infog-back a, .infog-note a, .infog-links a, .infog-facts a, .infog .as-of a, .infog-src a, .infog-meta a,
   .infog-figure figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
   .infog button[data-text] { min-height: 44px; }
 }
 @media (forced-colors: active) {
-  .infog-art, .infog-figure, .infog-aside { border: 1px solid CanvasText; }
+  .infog-cover, .infog-figure, .infog-aside { border: 1px solid CanvasText; }
+  /* Liniile nu mai poartă culoarea stadiului: legenda n-ar mai avea ce identifica. */
+  .infog-tl-legend { display: none; }
+  .infog-tl-plain { display: block; }
+  .infog-tl-plot i[class] { border: 0; border-bottom: 2px solid CanvasText; }
+  .infog-tl-plot u, .infog-cover-bars i, .infog-cover-iv :is(i, b) { background: CanvasText; }
   .infog-ticks i, .infog-track > span { background: CanvasText; }
 }
 
@@ -1968,7 +2022,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
   body:has(.infog-layout) {
     page: fisa; background: #fff;
     & :is(.skip, .primary-nav, .theme-picker, .update-status, .footer-nav, .footer-update, .footer-ai-link, .infog-back, .infog-aside,
-      .infog-print, .infog-table, .infog-screen, .dec-link, .as-of a) { display: none !important; }
+      .infog-print, .infog-table, .infog-timeline, .infog-screen, .dec-link, .as-of a) { display: none !important; }
     & a[target="_blank"]::after { content: none; }
     & .infog-src a[target="_blank"]::after { content: " (" attr(href) ")"; font-size: 7.5pt; font-weight: 400; overflow-wrap: anywhere; }
     /* Formele care poartă informație rămân și când browserul nu tipărește fundalurile. */

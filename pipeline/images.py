@@ -70,7 +70,7 @@ def render(site: Path) -> int:
     return len(pages)
 
 
-# Planșele al căror conținut crește cu datele (termenele, pachetul lunar, domeniile; D-027), cu fontul încărcat. Întâi se
+# Planșele al căror conținut crește cu datele (termenele, pachetul lunar, domeniile, intervalele; D-027), cu fontul încărcat. Întâi se
 # alege înălțimea: cea mai mică din data-heights în care încape tot, cu numele pe cel mult două linii. Dacă nu încape nici
 # în cea mai mare, se află acolo câte rânduri încap cu numele pe câte o linie, în ordinea data-rank; restul se scot, iar
 # „Și încă N … în fișă” le numără. Apoi fiecare nume tăiat primește, în ordinea rândurilor, a doua linie și, după ce trec
@@ -139,7 +139,10 @@ def _keep_height(page: Path, png: str, height: int) -> None:
     nu spune înălțimea (build._sheet, `fitted`), deci amprenta ei rămâne cea scrisă la construire."""
     if page.is_file():
         html = re.sub(rf'({re.escape(png)}" style="aspect-ratio:\d+/)\d+', rf"\g<1>{height}", page.read_text())
-        page.write_text(re.sub(rf'({re.escape(png)}" width="\d+" height=")\d+', rf"\g<1>{height}", html))
+        html = re.sub(rf'({re.escape(png)}" width="\d+" height=")\d+', rf"\g<1>{height}", html)
+        if re.search(rf'property="og:image" content="[^"]*/{re.escape(png)}"', html):
+            html = re.sub(r'(property="og:image:height" content=")\d+', rf"\g<1>{height}", html)
+        page.write_text(html)
 
 
 def _keep_shrink(html: str, shrink: float) -> str:

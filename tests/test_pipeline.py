@@ -1622,12 +1622,14 @@ def test_infographics_render_from_the_data(raw, statuses):
     assert "Nicio directivă în sfera ediției." in none and 'class="bucket"' not in none
     procs = build.procedures_context([report], DAY)
     assert len(procs["cases"]) == 1 and procs["n_closed"] + procs["n_open"] == 1
-    assert procs["years"][0][0] == case.decisions[0].date.year
+    assert procs["first_year"] == case.decisions[0].date.year
     lines = env.get_template("infografic-proceduri.html").render(root="../", **procs)
-    assert "<b>1 procedură</b> împotriva României" in lines and "privind singura directivă urmărită" in lines
+    assert "1 procedură a Comisiei împotriva României, privind singura directivă urmărită." in lines
+    assert "Nicio procedură închisă până la data ediției." in lines and "<h2>Procedura deschisă</h2>" in lines and "du-bins" not in lines
     assert "În această ediție, stadiul" not in procs["unit_note"]  # aceeași cifră pe ambele numărători: niciun exemplu
     none = env.get_template("infografic-proceduri.html").render(root="../", **build.procedures_context([], DAY))
-    assert "Nicio procedură în sfera ediției." in none and "Cea mai lungă" not in none
+    assert "nu arată proceduri împotriva României pentru directivele urmărite la data ediției." in none
+    assert "du-panels" not in none and "du-oldest" not in none and "prima decizie" not in none
     glossary = content.load_glossary(Path(__file__).resolve().parent.parent / "content" / "glossary.yaml")
     overview = build.overview_context([report], {}, glossary)
     assert [z[2] for z in overview["zones"]] and sum(z[2] for z in overview["zones"]) == overview["n"]
@@ -1655,8 +1657,22 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
              "cardul-directivei", "termenele-din-lunile-urmatoare", "te-privesc-direct", "romania-pe-domenii",
              "intervalele-dintre-etape"]
-    links = re.findall(r'<h2><a href="([^"]+)/">', gallery)
-    assert links[:10] == slugs  # apoi edițiile datate (D-016), cele mai noi: pachetul și anul
+    links = re.findall(r'<h3><a href="([^"]+)/">', gallery)
+    # Galeria pe grupe (D-028), în ordine fixă; edițiile datate (D-016), cele mai noi, la sfârșit: pachetul și anul.
+    assert re.findall(r'<h2 id="h-grupa-\d">([^<]+)</h2>', gallery) == ["Situația la zi", "Proceduri și sancțiuni", "Ediții periodice"]
+    assert links[:10] == ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "termenele-din-lunile-urmatoare",
+                          "te-privesc-direct", "romania-pe-domenii", "cardul-directivei", "durata-procedurilor",
+                          "intervalele-dintre-etape", "sanctiunile-curtii"] and sorted(links[:10]) == sorted(slugs)
+    assert gallery.count('class="infog-cover" aria-hidden="true"') == 12 and gallery.count("is-open") == 1  # accentul, numai pe „pe scurt”
+    durata = (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
+    assert durata.count('href="#cronologia"') == 1 and durata.count('id="cronologia"') == 1 and "Cronologia procedurii" in durata
+    assert "Nu este nicio procedură închisă. La data ediției este 1 procedură deschisă." in durata and "Procedura deschisă este la „" in durata
+    assert "Nu confirmă aplicarea corectă a directivei." in durata and "Datele cronologiei" in durata
+    # Markdown-ul păstrează lista cronologiei, nu și tabelul de lipit al pachetului.
+    from pipeline.markdown import to_markdown
+    text = to_markdown(durata, "https://x/")
+    assert f"[{case.number}](" in text.split("Datele cronologiei", 1)[1]
+    assert re.search(r"\b1 · 1 la „", text) and "11 la „" not in text  # cifra și lămurirea ei nu se lipesc
     assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[10]) and re.fullmatch(r"anul/\d{4}", links[11]) and len(links) == 12
     assert "<iframe" not in gallery and 'aria-current="page"' in gallery
     boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
@@ -1699,6 +1715,108 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     assert build.eur(lump) in sanc
     card = (site / "infografice" / "cardul-directivei" / "index.html").read_text()
     assert card.count("<b>România</b>") == 1 and build.official_number(report.directive) in card
+
+
+def test_procedure_duration_bins():
+    """D-028: tranșe de 365 de zile întregi, capetele lor, coada separată și scara până la cea mai plină tranșă."""
+    b = build.duration_bins([0, 364, 365, 729, 730, 1094, 1459, 1460, 1824, 1825, 6239])
+    assert [r["n"] for r in b["rows"]] == [2, 2, 2, 1, 2] and b["tail"] == 2 and b["tail_from"] == 1825
+    assert [(r["from"], r["to"]) for r in b["rows"]][-1] == (1460, 1824) and [r["pct"] for r in b["rows"]] == [100, 100, 100, 50, 100]
+    assert all(r["pct"] == 0 for r in build.duration_bins([5000])["rows"])  # numai coadă: nicio bară, nicio împărțire la zero
+
+
+def test_timeline_axis_keeps_labels_apart():
+    axis = build.timeline_axis(date(2007, 1, 1), date(2026, 12, 20))
+    assert [m["year"] for m in axis] == [2007, 2010, 2015, 2020] and [m["year"] for m in axis if m["narrow"]] == [2007, 2015]
+    assert build.timeline_axis(date(2026, 1, 1), date(2026, 1, 1)) == [{"year": 2026, "x": 0, "narrow": True}]
+    for start in range(1995, 2027):  # niciun reper sub eticheta primului an sau sub data ediției
+        for end in range(start, 2050):
+            marks = build.timeline_axis(date(start, 1, 1), date(end, 6, 30))[1:]
+            assert sum(m["narrow"] for m in marks) <= 1
+
+
+def test_timeline_labels_do_not_touch_in_the_browser(tmp_path):
+    """Etichetele axei, măsurate în Chromium la 320 px (telefon) și la 646 px, imediat peste prag, pentru orice an de sfârșit."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    axes = []
+    for start in (2007, 2009, 2024):
+        for end in range(max(start, 2026), 2048):
+            day = date(end, 11, 30)
+            spans = "".join(f'<span class="{"" if m["narrow"] else "is-wide"}" style="left:{m["x"]}%">{m["year"]}</span>'
+                            for m in build.timeline_axis(date(start, 1, 1), day))
+            axes.append(f'<div class="infog-timeline"><div class="infog-tl-axis">{spans}<span class="is-end">{build.day_month_abbr(day)} {end}</span></div></div>')
+    css = (Path(__file__).resolve().parent.parent / "static" / "buletin.css").read_text()
+    page = tmp_path / "axe.html"
+    page.write_text(f'<meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>{css}</style><body style="margin:0 16px">{"".join(axes)}')
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        for width in (320, 646, 1280):
+            p = browser.new_page(viewport={"width": width, "height": 600})
+            p.goto(page.as_uri())
+            gap = p.evaluate("""() => Math.min(...[...document.querySelectorAll('.infog-tl-axis')].map((a) => {
+              const r = [...a.children].map((s) => s.getBoundingClientRect()).filter((x) => x.width);
+              return Math.min(...r.slice(1).map((x, i) => x.left - r[i].right));
+            }))""")
+            assert gap >= 4, (width, gap)
+        browser.close()
+
+
+def test_timeline_lines_and_oldest_case(raw, statuses):
+    """Linia unei proceduri: de la prima decizie la ultima sau la data ediției; cea mai veche deschisă, prima ca număr
+    la aceeași zi."""
+    report, case = _sanctions_report(raw, statuses)
+    ro = next(s for s in report.statuses if s.country == "RO")
+    cases = [case.model_copy(update={"number": f"INFR(2025)000{i}", "active": i != 3}) for i in (2, 1, 3)]
+    rep = report.model_copy(update={"statuses": [ro.model_copy(update={"cases": cases}) if s.country == "RO" else s for s in report.statuses]})
+    p = build.procedures_context([rep], DAY)
+    assert [c["number"][-1] for c in p["cases"]] == ["1", "2", "3"] and p["longest"]["number"] == "INFR(2025)0001"
+    assert all(abs(c["x"] + c["w"] - 100) < .01 for c in p["cases"][:2]) and p["cases"][2]["last"] == case.decisions[-1].date
+    assert (p["n_open"], p["n_closed"], p["median_closed"]) == (2, 1, p["cases"][2]["days"])
+    html = build._env().get_template("infografic-proceduri.html").render(root="../", **p)
+    assert "Durată observată" in html and "Mediană" not in html and "Cea mai veche procedură deschisă" in html
+
+
+def test_procedure_durations_do_not_depend_on_directive_order(raw, statuses):
+    """Aceeași procedură la două directive, cu istorice parțiale: prima și ultima decizie sunt ale tuturor copiilor."""
+    report, case = _sanctions_report(raw, statuses)
+    first, last = case.decisions[0], case.decisions[-1]
+    early = first.model_copy(update={"date": first.date - timedelta(days=400)})
+    late = last.model_copy(update={"date": last.date + timedelta(days=30)})
+
+    def rep(celex, decisions):
+        ro = next(s for s in report.statuses if s.country == "RO")
+        ro = ro.model_copy(update={"cases": [case.model_copy(update={"decisions": decisions, "active": False})]})
+        return report.model_copy(update={"directive": report.directive.model_copy(update={"celex": celex}),
+                                         "statuses": [ro if s.country == "RO" else s for s in report.statuses]})
+
+    a, b = rep("32001L0001", [early, first]), rep("32001L0002", [first, late])
+    one, two = build.procedures_context([a, b], DAY), build.procedures_context([b, a], DAY)
+    assert one == two and one["cases"][0]["days"] == (late.date - early.date).days and one["cases"][0]["celex"] == "32001L0002"
+
+
+def test_gallery_refuses_a_sheet_without_a_place():
+    assert build.gallery_groups([{"kind": "an"}, {"kind": "scurt"}]) == [
+        ("Situația la zi", [{"kind": "scurt"}]), ("Proceduri și sancțiuni", []), ("Ediții periodice", [{"kind": "an"}])]
+    with pytest.raises(ValueError, match="fără loc în galerie"):
+        build.gallery_groups([{"kind": "alta"}])
+
+
+def test_sanctions_gallery_text():
+    lump, pen, only_pen = {"lumps": [1], "penalties": []}, {"lumps": [1], "penalties": [1]}, {"lumps": [], "penalties": [1]}
+    # Coperta, descrierea și fișa numără aceleași hotărâri, fără cele numai cu penalități.
+    assert build.lump_line({"sheets": [lump, pen, only_pen]}) == "sume forfetare stabilite în două hotărâri"
+    assert build.lump_line({"sheets": [lump, only_pen]}) == "sumă forfetară stabilită într-o hotărâre"
+    two = {"sheets": [{"lumps": [1, 2], "penalties": []}, only_pen]}  # o hotărâre cu două sume
+    assert build.lump_line(two) == "sume forfetare stabilite într-o hotărâre" and build.lump_counts(two) == (2, 1)
+    assert build.sanctions_short({**two, "sheets": two["sheets"][:1]}) == "O hotărâre stabilește două sume forfetare."
+    assert build.sanctions_short({"sheets": [lump], "judgments_ro": "o hotărâre"}) == "O hotărâre stabilește o sumă forfetară."
+    assert build.sanctions_short({"sheets": [lump, pen], "judgments_ro": "două hotărâri"}) == (
+        "Două hotărâri stabilesc sume forfetare. Penalitatea se adaugă separat. Totalul penalității nu apare în sursele consultate.")
 
 
 def test_infographic_sheet_examples(raw, statuses, tmp_path, monkeypatch):

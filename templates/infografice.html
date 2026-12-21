@@ -12,31 +12,49 @@
 <section class="page-intro" aria-labelledby="h-inf">
   <div>
     <h1 id="h-inf">Infografice</h1>
-    <p class="lead">Imagini de distribuit, refăcute din aceleași date ca site-ul la fiecare actualizare. Fiecare are o fișă care se citește și fără imagine: afirmația, valorile, sfera, ziua și sursele, apoi PNG-ul publicat.</p>
+    <p class="lead">Imagini de distribuit, refăcute la fiecare actualizare a datelor. Fișele adună valorile, ce acoperă, data și sursele. De acolo poți descărca imaginea.</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
 </section>
 <p class="stamp infog-stamp"><span>EUR-Lex, registrul Comisiei Europene{% if sheets | selectattr("kind", "equalto", "sanctiuni") | list %} și Curtea de Justiție a UE{% endif %}</span><span>PNG · CC BY 4.0</span></p>
 
+{# Coperta și titlul sunt o singură legătură: titlul, întins prin CSS peste copertă. Coperta repetă valori din planșă;
+   cititorul de ecran le primește ca text, sub titlu. #}
+{% for title, group in groups %}
+<section class="infog-group" aria-labelledby="h-grupa-{{ loop.index }}">
+<h2 id="h-grupa-{{ loop.index }}">{{ title }}</h2>
+{% if group %}
 <ul class="infog-gallery" role="list">
-  {% for s in sheets %}
+  {% for s in group %}{% set c = s.plate %}
   <li>
-    <div class="infog-art{% if s.plate.tone %} is-{{ s.plate.tone }}{% endif %}" aria-hidden="true">
-      <p class="infog-art-band">{% if site_name == logo_name %}{% include "_logo-compact.svg" %}{% else %}<b>{{ site_name }}</b>{% endif %}<span data-volatil>{{ retrieved | date_ro }}</span></p>
-      <p class="infog-art-value"><strong>{{ s.plate.value }}</strong><small>{{ s.plate.line }}</small></p>
-      <p class="infog-art-source">{{ s.plate.source }}</p>
+    <div class="infog-card">
+      <div class="infog-cover" aria-hidden="true">
+        <p class="infog-cover-value{% if c.get("open") %} is-open{% endif %}">{% for x in c.value.split(" · ") %}{% if not loop.first %} <span class="infog-dot">·</span> {% endif %}{{ x }}{% endfor %}</p>
+        {% if c.get("intervals") %}<div class="infog-cover-iv">{% for r in c.intervals %}<span><i style="left:{{ r.lo }}%;width:{{ (r.hi - r.lo) | round(3) }}%"></i><b style="left:{{ r.mid }}%"></b></span><strong>{{ r.median | nr }}</strong>{% endfor %}</div>{% endif %}
+        <p>{% if c.get("stage") %}<i class="cell st-{{ c.stage.value }}"></i> {% endif %}{{ c.line }}</p>
+        {% if c.get("bars") %}<div class="infog-cover-bars">{% for b in c.bars %}<i style="height:{{ b.pct }}%"></i>{% endfor %}</div>
+        <p>{{ c.bars_line }}</p>{% endif %}
+      </div>
+      <h3><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h3>
     </div>
     <div class="infog-caption">
-      <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
-      <p>{{ s.about }}</p>
-      <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
+      <p>{{ s.get("gallery_about") or s.about }}</p>
+      <p class="sr-only">{% if c.get("said") %}{{ c.said }}{% else %}{{ c.value }}: {{ c.line }}.{% if c.get("text") %} {{ c.text }}{% endif %}{% endif %}</p>
+      <p class="infog-meta">{{ c.source }}</p>
       <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %}</p>
     </div>
   </li>
   {% endfor %}
 </ul>
-<p class="infog-note infog-after"><a href="pachet/">Toate edițiile lunare ale deciziilor Comisiei</a> · <a href="anul/">Toți anii</a></p>
-<p class="infog-note">Fiecare dintre cele {{ n | cate("pagină", "pagini") }} de directivă are cardul ei de distribuit, arătat pe pagina directivei, lângă legăturile de distribuire; fiecare regulament, la fel.</p>
+{% endif %}
+{% if loop.last %}
+{% if not group %}<p class="infog-note">Edițiile periodice apar aici după publicare.</p>
+{% elif not group | selectattr("kind", "equalto", "pachet") | list %}<p class="infog-note">Nicio ediție lunară disponibilă.</p>{% endif %}
+<p class="infog-note infog-after"><a href="pachet/">Toate edițiile lunare ale deciziilor Comisiei</a> <a href="anul/">Toți anii</a></p>
+{% endif %}
+</section>
+{% endfor %}
+<p class="infog-note">Cardurile de distribuit se află pe paginile directivelor și regulamentelor.</p>
 {% endblock %}
 
 {% block footer_extra %}

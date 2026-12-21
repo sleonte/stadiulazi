@@ -1,25 +1,46 @@
 {% extends "_infografic.html" %}
-{% block title %}Infografic 5: cât durează procedurile{% endblock %}
-{% block board_class %} durata{% endblock %}
+{# D-028: duratele procedurilor închise, pe tranșe de 365 de zile, și stadiile celor deschise. Cronologia completă,
+   linie cu linie, este în fișă. #}
+{% block title %}Cât durează procedurile{% endblock %}
+{% block board_class %} du{% endblock %}
 {% block body %}
-<h1>Cât durează procedurile Comisiei împotriva României</h1>
+{% set tracked = "singura directivă urmărită" if n == 1 else "cele " ~ (n | cate_nr("directivă urmărită", "directive urmărite")) %}
+<h1>Cât durează procedurile</h1>
 {% if cases %}
-<p class="lead"><b>{{ cases | length | cate("procedură", "proceduri") }}</b> împotriva României, privind directivele urmărite, cu prima decizie din {{ years[0][0] }} până la data ediției. Fiecare linie merge de la prima decizie a Comisiei la ultima decizie a procedurii închise sau, pentru o procedură deschisă, la data ediției.</p>
-<div class="figs">
-  <div><b>{{ n_closed }}</b>{{ n_closed | unitate("procedură închisă", "proceduri închise") }}.{% if n_closed > 1 %} Jumătate au durat {{ median_closed | zile_nr }} sau mai mult.{% endif %}</div>
-  <div class="is-open"><b>{{ n_open }}</b>{{ n_open | unitate("procedură deschisă", "proceduri deschise") }} privind directivele urmărite{% if open_parts %}: {{ open_parts | join(", ") }}{% endif %}.</div>
-  {% if longest.number %}<div><b>{{ longest.days | zile_nr }}</b>Cea mai lungă procedură deschisă: {{ longest.name }}, {{ longest.number }}.</div>{% endif %}
+<p class="lead">{{ cases | length | cate_nr("procedură", "proceduri") }} {{ "a" if cases | length == 1 else "ale" }} Comisiei împotriva României, privind {{ tracked }}. Prima decizie din {{ first_year }} până la data ediției.</p>
+<div class="du-panels">
+  <section>
+    {% if n_closed %}
+    <div class="du-head">
+      <h2><b>{{ n_closed | nr }}</b> {{ n_closed | unitate("procedură închisă", "proceduri închise") }}</h2>
+      <p>{% if n_closed == 1 %}Durată observată · {% else %}Mediană {% endif %}<strong>{{ median_closed | zile_nr }}</strong></p>
+    </div>
+    <p class="du-label">Tranșe de zile / Număr de proceduri</p>
+    <ul class="du-bins" role="list">
+      {% for b in bins.rows %}<li><span>{{ b.from | nr }}–{{ b.to | nr }}</span><i aria-hidden="true"><i style="width:{{ b.pct }}%"></i></i><strong>{{ b.n | nr }}</strong></li>
+      {% endfor %}
+    </ul>
+    <p class="du-tail"><strong>{{ bins.tail | nr }}</strong> {{ bins.tail | unitate("procedură", "proceduri") }} de cel puțin <strong>{{ bins.tail_from | zile_nr }}</strong></p>
+    {% else %}<p class="du-empty">Nicio procedură închisă până la data ediției.</p>{% endif %}
+  </section>
+  <section{% if n_open %} class="is-open"{% endif %}>
+    {% if n_open %}
+    <div class="du-head"><h2><b>{{ n_open | nr }}</b> {{ n_open | unitate("procedură deschisă", "proceduri deschise") }}</h2></div>
+    <p class="du-label">Stadiul la data ediției</p>
+    <ul class="du-stages" role="list">
+      {% for st, label, k in open_rows %}<li><i class="sw st-{{ st.value }}" aria-hidden="true"></i><span>{{ label }}</span><strong>{{ k | nr }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="du-empty">Nicio procedură deschisă la data ediției.</p>{% endif %}
+  </section>
 </div>
-<div class="lines" role="img" aria-label="{{ cases | length | cate("linie", "linii") }}, câte una pentru fiecare procedură, de la prima decizie până la ultima decizie sau până la data ediției">
-  {% for y, x in years %}<span class="yr{% if loop.index is even %} alt{% endif %}" style="left:{{ x }}%"><span>{{ y }}</span><span class="top">{{ y }}</span></span>{% endfor %}
-  <div class="run">
-    {% for c in cases %}<i class="st-{{ c.stage.value }}" style="left:{{ c.x0 }}%;width:{{ c.w }}%;top:{{ c.y }}%;height:{{ row_h }}%"></i>{% endfor %}
-  </div>
-  <span class="now" style="left:{{ today_x }}%"><span>{{ retrieved | day_month_abbr }}</span></span>
+{% if longest %}
+<div class="du-oldest">
+  <h2>{{ "Procedura deschisă" if n_open == 1 else "Cea mai veche procedură deschisă" }}</h2>
+  <p class="du-age"><b>{{ longest.days | nr }}</b> {{ longest.days | unitate("zi", "zile") }}</p>
+  <p><strong>{{ longest.number }}</strong><br>Prima decizie la {{ longest.first | date_ro }}.</p>
 </div>
-<ul class="legend" style="margin:22px 0 8px">
-  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}" aria-hidden="true"></i>{{ label }}</li>{% endfor %}
-</ul>
-{% else %}<p class="tm-empty">Nicio procedură în sfera ediției.</p>{% endif %}
+{% endif %}
+{% else %}<p class="lead">Registrul Comisiei Europene nu arată proceduri împotriva României pentru directivele urmărite la data ediției.</p>{% endif %}
 {% endblock %}
-{% block foot %}<span class="scope">Sunt cuprinse toate tipurile de proceduri privind {{ "singura directivă urmărită" if n == 1 else "cele " ~ (n | cate("directivă urmărită", "directive urmărite")) }}. {{ unit_note }}</span> Sursa: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}
+{% block foot %}{% if cases %}<span class="scope">De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la data ediției. Fiecare procedură se numără o singură dată.</span> {% endif %}Sursa: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}

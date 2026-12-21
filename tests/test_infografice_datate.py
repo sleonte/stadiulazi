@@ -144,7 +144,7 @@ def test_board_addresses_lead_to_their_sheets():
 def test_open_total_keeps_the_accent_whatever_its_place():
     """D-026: cărămiziul însoțește totalul cu proceduri deschise, după clasă, nu după locul cifrei."""
     css = (ROOT / "static" / "infografic.css").read_text()
-    assert ".tm-band p.is-open" in css and ".figs .is-open" in css
+    assert ".tm-band p.is-open" in css and ".du-panels .is-open .du-head b" in css
     for old in (".tm-band p:first-child", ".yr-figs div:first-child", ".iv-rows li:first-child"):
         assert old not in css
 
@@ -167,12 +167,12 @@ def test_year_counts_every_case_against_romania():
     assert set(build.YEAR_KIND_RO) == set(CaseKind) and sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
     assert "a inițiat 3 proceduri împotriva României și a clasat 2. Dintre directivele urmărite de Stadiu la zi, 2 au termenul" in sheet["claim"]
-    assert sheet["plate"]["line"] == "proceduri inițiate și clasate în 2026, împotriva României"
+    assert sheet["plate"]["line"] == "proceduri inițiate și clasate în 2026" and "împotriva României" in sheet["about"]
     # Fără înregistrarea statului: numai actele urmărite, și fiecare text o spune.
     y = build.year_context(build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY), reports, regulations, 2026, DAY)
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
     assert y["all_cases"] is False and "legate de actele urmărite de Stadiu la zi" in sheet["claim"]
-    assert sheet["plate"]["line"].endswith("privind actele urmărite") and "privind actele urmărite" in sheet["og"]["alt"]
+    assert "privind actele urmărite" in sheet["og"]["alt"]
     assert "Toate cauzele" not in str(sheet) and "2 directive urmărite cu termenul" in sheet["og"]["alt"]
     assert "legate de actele urmărite" in sheet["about"]
 
@@ -541,7 +541,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
     pk = next(s for s in gallery if s["slug"].startswith("pachet/"))
     assert pk["claim"] == ("La 19 noiembrie 2026, Comisia Europeană a luat 4 decizii privind România în procedurile de constatare "
                            "a neîndeplinirii obligațiilor: 3 puneri în întârziere și 1 aviz motivat.")
-    assert "https://x/ro" in pk["to_copy"] and pk["plate"]["line"].endswith("privind România")
+    assert "https://x/ro" in pk["to_copy"] and "privind România" in pk["about"]
     board, sheet = ((tmp_path / "infografice/pachet/2026-11-19" / f).read_text() for f in ("plansa.html", "index.html"))
     assert "Breach of general principles of EU law by Romania" in board and "INFR(2026)2286 · Niciun act asociat în seria Stadiu la zi · netradus" in board
     assert '<span class="muted">(titlul din registru, netradus)</span> · Niciun act asociat în seria Stadiu la zi' in sheet
@@ -879,11 +879,9 @@ def test_intervals_first_dates_supplementary_and_court_end():
     assert (ro_ref["n_start"], ro_ref["rows"][0]["days"]) == (1, (date(2021, 1, 1) - date(2020, 10, 1)).days)
     assert ref_end["rows"][0]["end"] == date(2022, 1, 1) and ref_end["rows"][0]["end_label"] == "hotărârea Curții"
     assert all(r["median"] is None for r in t["rows"]) and not t["all_median"]
-    assert fn_ro["range"] == "274 de zile"
-    assert build._interval_range([]) == "Niciun caz până acum" and build._interval_range([5, 5]) == "5 zile"
-    assert build._interval_range([133, 208, 776]) == "Între 133 și 776 de zile"
+    assert (fn_ro["sign"], fn_ro["value"], fn_ro["note"]) == ("one", "Singurul interval observat", "274 de zile")
     claim = build.intervals_sheet(t, [{"label": "Registrul", "url": "https://example.org", "retrieved": DAY}])["claim"]
-    assert "intervalul a fost: de la punerea în întârziere la avizul motivat, 274 de zile (1 din 2 proceduri);" in claim
+    assert "De la punerea în întârziere la avizul motivat, singurul interval observat a fost de 274 de zile, pentru 1 din 2 proceduri." in claim
 
 
 def test_intervals_threshold_and_mixed_claim():
@@ -898,12 +896,28 @@ def test_intervals_threshold_and_mixed_claim():
         return build.intervals_sheet(t, [{"label": "Registrul", "url": "https://example.org", "retrieved": DAY}])
 
     nine, ten = ctx(9), ctx(10)
-    assert nine["rows"][0]["median"] is None and nine["rows"][0]["range"] == "Între 100 și 108 zile"
+    assert nine["rows"][0]["median"] is None and nine["rows"][0]["value"] == "100–108 zile"
     assert ten["rows"][0]["median"] == 105 and ten["rows"][1]["n"] == 0
-    assert "avizul motivat, între 100 și 108 zile (9 din 9 proceduri);" in sheet(nine)["claim"]
+    assert "avizul motivat, cel mai scurt interval a fost de 100 de zile, iar cel mai lung, de 108 zile, pentru 9 din 9 proceduri." in sheet(nine)["claim"]
     claim = sheet(ten)["claim"]
-    assert "avizul motivat, mediana 105 zile (10 din 10 proceduri);" in claim and "sesizarea Curții, niciun caz până acum;" in claim
-    assert sheet(ctx(1))["plate"]["line"] == "ajunsă la aviz motivat"
+    assert "avizul motivat, mediana a fost de 105 zile pentru 10 din 10 proceduri." in claim
+    assert "sesizarea Curții, nicio procedură nu a ajuns la capătul intervalului (0 din 10 proceduri)." in claim
+    assert (ten["rows"][0]["q1"], ten["rows"][0]["q3"], ten["rows"][0]["note"]) == (102, 107, "102–107 zile la mijloc")
+    assert ten["axis"]["end"] == 200 and nine["signs"] == {"range"} and ten["signs"] == {"median"}
+    assert sheet(ctx(1))["plate"]["value"] == "1 interval observat"
+    assert sheet(ctx(0))["plate"]["value"] == "Niciun interval observat" and ctx(0)["axis"] is None
+
+
+def test_intervals_common_axis_and_row_texts():
+    """D-028: scara cuprinde cea mai mare valoare desenată, în patru pași 1/2/5; fiecare stare a unui rând are textul ei."""
+    ends = {0: 4, 1: 4, 4: 4, 5: 8, 9: 20, 723: 800, 800: 800, 801: 2000, 2750: 4000}
+    assert {v: build.nice_axis(v)["end"] for v in ends} == ends
+    assert [t["label"] for t in build.nice_axis(723)["ticks"]] == ["0", "200", "400", "600", "800 de zile"]
+    row = {"n": 12, "n_start": 14, "q1": 5, "q3": 5, "median": 5, "min": 0, "max": 9}
+    assert build.interval_text({**row, "sign": "median"}) == ("5 zile", "5 zile la mijloc")
+    assert build.interval_text({**row, "sign": "same"}) == ("Aceeași durată", "0 zile")
+    assert build.interval_text({**row, "sign": "none"})[0] == "Nicio procedură ajunsă la capătul intervalului"
+    assert build.interval_text({**row, "sign": "none", "n_start": 0})[0] == "Nicio procedură la etapa de plecare"
 
 
 def test_intervals_deferred_referral_order_closure_art260_and_regulations():
@@ -1009,16 +1023,52 @@ def test_intervals_unify_untyped_copy_with_typed_decision():
 
 @pytest.mark.parametrize("few", [False, True])
 def test_intervals_worst_case_fits(tmp_path, few):
-    t = build.intervals_context([], [], DAY)
-    for r in t["rows"]:
-        r.update(n=8888, n_start=88888, median=None if few else 8888, range="Între 8888 și 8888 de zile")
-    t["all_median"] = not few
+    rows = build.intervals_context([], [], DAY)["rows"]
+    for i, r in enumerate(rows):
+        n = 5 if few else 8888
+        r.update(n=n, n_start=88888, sign="range" if few else "median", min=7777, max=8888, median=None if few else 8888,
+                 q1=None if few else 7777, q3=None if few else 8888)
+        if few and i == 1:
+            r.update(n=1, sign="one", min=8888)
+        r["value"], r["note"] = build.interval_text(r)
+    t = {"w": 1080, "h": 1080, "retrieved": DAY, **build.interval_marks(rows)}
     html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path=_address("intervale"), **t)
-    assert ("Între 8888 și 8888 de zile" in html) == few and ("sau, sub 10 proceduri" in html) == few
-    assert "Prea puține" not in html
-    # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md); că sesizările amânate sau retrase nu se numără o spune fișa
-    assert "Comisia a decis sesizarea Curții" in html and "media celor două valori centrale se rotunjește la zi" in html
+    assert ("7\u202f777–8\u202f888 de zile</b> · cel mai scurt" in html.replace("\xa0", "\u202f")) == few
+    assert ("Un singur interval" in html) == few and ("Jumătatea din mijloc" in html) != few
+    fisa = (ROOT / "templates" / "infografic-fisa.html").read_text()
+    assert "a decis sesizarea Curții" in fisa and "rotunjită la zi" in fisa  # CONTRIBUTING.md; metoda stă în fișă
     assert _render_fits(tmp_path, html)
+
+
+def test_intervals_mixed_board_grows_instead_of_shrinking(tmp_path):
+    """Toate semnele deodată, cu mii de proceduri: planșa trece la 1350, fără micșorare. La Q1 = Q3, filetul se vede în
+    spatele punctului; un numitor zero nu are raport."""
+    rows = build.intervals_context([], [], DAY)["rows"]
+    rows[0].update(n=1250, n_start=1274, sign="median", min=100, max=4567, median=2345, q1=1234, q3=3456)
+    rows[1].update(n=3, n_start=1198, sign="range", min=1119, max=2750)
+    rows[2].update(n=1, n_start=1018, sign="one", min=2741, max=2741)
+
+    def html():
+        for r in rows:
+            r["value"], r["note"] = build.interval_text(r)
+        t = {"w": 1080, "h": 1080, "retrieved": DAY, **build.interval_marks(rows)}
+        return build._env().get_template("infografic-intervale.html").render(root="../../../", page_path=_address("intervale"), **t)
+
+    assert _render_fits(tmp_path, html(), real=True, height=1350)
+    rows[0].update(q1=2345, q3=2345)
+    rows[1].update(n=0, n_start=0, sign="none")
+    rows[2].update(n=4, sign="same")
+    out = html()
+    assert out.count("is-end is-both") == 1 and "Aceeași durată</li>" in out and "Minim–maxim" not in out and "0 din 0" not in out
+    assert _render_fits(tmp_path, out)
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        p = browser.new_page(viewport={"width": 1200, "height": 630})
+        p.goto((tmp_path / "infografice" / "x" / "y" / "og.html").as_uri())
+        line, dot = (p.locator(f".iv-mark.{c}").bounding_box() for c in ("is-both", "is-dot"))
+        browser.close()
+    assert line["y"] < dot["y"] and line["y"] + line["height"] > dot["y"] + dot["height"]
+    assert abs((line["x"] + line["width"] / 2) - (dot["x"] + dot["width"] / 2)) < 1
 
 
 def test_press_latest_package_lists_every_decision_against_romania():

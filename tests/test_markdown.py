@@ -53,6 +53,13 @@ def test_to_markdown_keeps_site_footer_sources_and_spaces():
     assert "Copiază" not in body
 
 
+def test_to_markdown_separates_small_notes_from_the_value_before_them():
+    page = PAGE.replace("<ul>", "<dl><dd>62<small>36 la aviz</small></dd></dl><p>Spania<small hidden>3 state</small></p>"
+                                "<p>Bulgaria<small aria-hidden='true'>x</small><small>· statul ales</small></p><ul>", 1)
+    md = markdown.to_markdown(page, "https://stadiulazi.ro/registru/")
+    assert "62 · 36 la aviz" in md and "Spania\n" in md and "Bulgaria · statul ales" in md
+
+
 def test_to_markdown_requires_site_footer():
     with pytest.raises(ValueError, match="site-footer"):
         markdown.to_markdown(PAGE.replace('class="site-footer"', ""), "https://stadiulazi.ro/")

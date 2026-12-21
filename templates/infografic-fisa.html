@@ -109,33 +109,44 @@
   <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.{% if s.total and s.show_squares %}<span class="infog-screen"> Pe planșă, semnul fiecărui pătrat arată stadiul României la data ediției.</span>{% endif %}</p>
 
   {% elif s.kind == "proceduri" %}
+  <p class="infog-note infog-screen infog-to-timeline"><a href="#cronologia">Vezi cronologia completă</a></p>
+  {% if s.n_cases %}
   <dl class="infog-facts infog-trio">
     <div><dt>Proceduri</dt><dd>{{ s.n_cases }}</dd></div>
-    <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>jumătate au durat {{ s.median_closed | zile_nr }} sau mai mult</small>{% endif %}</dd></div>
-    <div><dt>Deschise la data ediției</dt><dd>{{ s.n_open }}{% if s.open_parts %}<small>{{ s.open_parts | join(", ") }}</small>{% endif %}</dd></div>
+    <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>Durată mediană de {{ s.p.median_closed | zile_nr }}</small>{% elif s.n_closed %}<small>Durată observată de {{ s.p.median_closed | zile_nr }}</small>{% endif %}</dd></div>
+    <div><dt>Deschise la data ediției</dt><dd>{{ s.n_open }}{% if s.open_text %}<small>{{ s.open_text }}</small>{% endif %}</dd></div>
   </dl>
+  {% endif %}
+  {% if s.n_closed %}
+  <h3 class="infog-h">Durata procedurilor închise</h3>
+  <dl class="infog-facts">
+    {% for b in s.p.bins.rows %}<div><dt>{{ b.from | nr }}–{{ b.to | zile_nr }}</dt><dd>{{ b.n }}</dd></div>
+    {% endfor %}
+    <div><dt>Cel puțin {{ s.p.bins.tail_from | zile_nr }}</dt><dd>{{ s.p.bins.tail }}</dd></div>
+  </dl>
+  {% endif %}
   {% if s.longest %}
   <figure class="infog-figure">
     <p class="infog-value" data-volatil>{{ s.longest.days | zile_nr }}</p>
-    <figcaption>Cea mai lungă procedură deschisă: {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
+    <figcaption>{{ "Procedura deschisă" if s.n_open == 1 else "Cea mai veche procedură deschisă" }} · {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
   </figure>
   {% endif %}
   {% if s.recent_closed %}{% set c = s.recent_closed %}
   <h3 class="infog-h">Un exemplu: procedura închisă cel mai recent</h3>
   <dl class="infog-facts">
-    <div><dt>Procedura</dt><dd><a href="{{ s.recent_url }}">{{ c.number }}</a><small><a href="{{ root }}directiva/{{ c.celex }}/">{{ c.name }}</a></small></dd></div>
+    <div class="is-full"><dt>Procedura</dt><dd><a href="{{ s.recent_url }}">{{ c.number }}</a><small><a href="{{ root }}directiva/{{ c.celex }}/">{{ c.name }}</a></small></dd></div>
     <div><dt>Prima decizie</dt><dd><time datetime="{{ c.first.isoformat() }}">{{ c.first | date_ro }}</time></dd></div>
     <div><dt>Ultima decizie</dt><dd><time datetime="{{ c.last.isoformat() }}">{{ c.last | date_ro }}</time></dd></div>
     <div><dt>Durata</dt><dd>{{ c.days | zile_nr }}</dd></div>
   </dl>
   {% endif %}
-  <p class="infog-note"><b>Cum se măsoară.</b> Fiecare durată începe la prima decizie a Comisiei din procedură. O procedură închisă se termină la ultima ei decizie; una deschisă, la data ediției.</p>
+  <p class="infog-note"><b>Cum se măsoară.</b> De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la data ediției.</p>
   {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Toate procedurile împotriva României</a></p>{% endif %}
 
   {% elif s.kind == "sanctiuni" %}
   <figure class="infog-figure is-edge">
     {% if s.lump_total or not s.penalties %}<p class="infog-value">{{ s.lump_total | eur }}</p>
-    <figcaption>Sume forfetare stabilite în {{ s.judgments_ro }}; fiecare se plătește o singură dată.</figcaption>
+    {% if s.lump_line %}<figcaption>{{ s.lump_line[:1] | upper }}{{ s.lump_line[1:] }}; {{ "se" if s.n_lumps == 1 else "fiecare se" }} plătește o singură dată.</figcaption>{% endif %}
     {% else %}<p class="infog-value">{{ s.penalties[0].rate.amount_eur | eur }}</p>
     <figcaption>Penalitate cu titlu cominatoriu, {{ s.penalties[0].per_ro }}.</figcaption>{% endif %}
   </figure>
@@ -228,19 +239,21 @@
 
   {% elif s.kind == "intervale" %}{% set t = s.t %}
   <dl class="infog-facts infog-trio">
-    {% for r in t.rows %}<div><dt>{{ r.label }}</dt><dd>{% if r.median is not none %}{{ r.median | zile }}{% else %}{{ r.range }}{% endif %} <small>{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }}</small></dd></div>
+    {% for r in t.rows %}<div><dt>{{ r.label }}</dt><dd>{{ r.value }}<small>{{ r.note }}{% if r.n_start %}{% if r.note %} · {% endif %}{{ r.n }} din {{ r.n_start | cate("procedură", "proceduri") }}{% endif %}</small></dd></div>
     {% endfor %}
   </dl>
   {% for r in t.rows %}
   <h3 class="infog-h">{{ r.label }}</h3>
-  {% if r.n %}<p class="infog-note">{% if r.median is not none %}Mediana {{ r.median | zile }}; prima cuartilă {{ r.q1 | zile }}, a treia cuartilă {{ r.q3 | zile }}. {% endif %}{% if r.n == 1 %}Singurul interval observat: {{ r.min | zile }}.{% else %}Cel mai scurt interval: {{ r.min | zile }}; cel mai lung: {{ r.max | zile }}.{% endif %}</p>
+  {% if r.n %}<p class="infog-note">{% if r.sign == "median" %}Mediană {{ r.median | zile_nr }}. Jumătatea din mijloc (Q1–Q3) {% if r.q1 == r.q3 %}la {{ r.q1 | zile_nr }}{% else %}între {{ r.q1 | nr }} și {{ r.q3 | zile_nr }}{% endif %}. {% endif %}{% if r.sign == "one" %}Singurul interval observat, {{ r.min | zile_nr }}.{% elif r.min == r.max %}Aceeași durată, {{ r.min | zile_nr }}.{% else %}Cel mai scurt interval, {{ r.min | zile_nr }}. Cel mai lung, {{ r.max | zile_nr }}.{% endif %}</p>
   <dl class="infog-facts infog-decisions">
-    {% for x in r.rows %}<div><dt>{{ x.days | zile }}<small><time datetime="{{ x.start.isoformat() }}">{{ x.start | date_ro }}</time> – <time datetime="{{ x.end.isoformat() }}">{{ x.end | date_ro }}</time>{% if x.end_label %} · {{ x.end_label }}{% endif %}</small></dt><dd><a href="{{ x.case_url }}">{{ x.case }}</a></dd></div>
+    {% for x in r.rows %}<div><dt>{{ x.days | zile_nr }}<small><time datetime="{{ x.start.isoformat() }}">{{ x.start | date_ro }}</time> – <time datetime="{{ x.end.isoformat() }}">{{ x.end | date_ro }}</time>{% if x.end_label %} · {{ x.end_label }}{% endif %}</small></dt><dd><a href="{{ x.case_url }}">{{ x.case }}</a></dd></div>
     {% endfor %}
   </dl>
-  {% else %}<p class="infog-note">Nicio procedură nu a ajuns la capătul intervalului.</p>{% endif %}
+  {% else %}<p class="infog-note">{{ r.value }}.</p>{% endif %}
   {% endfor %}
-  <p class="infog-note">Mediana este valoarea din mijloc sau, la un număr par de proceduri, media celor două valori din mijloc, rotunjită la zi. Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără. <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă a fiecăreia.</p>
+  <p class="infog-note">Q1 și Q3 arată limitele jumătății din mijloc, după ordonarea duratelor. Mediana este durata din mijloc sau, la un număr par de proceduri, media celor două durate din mijloc, rotunjită la zi. De la {{ t.min_cases | cate("procedură", "proceduri") }} ajunse la capătul unui interval, afișăm mediana și jumătatea din mijloc. Pentru 2–{{ t.min_cases - 1 }}, afișăm cel mai scurt și cel mai lung interval.</p>
+  <p class="infog-note"><b>Cum se aleg Q1 și Q3.</b> În șirul ordonat al celor n durate, numărat de la zero, Q1 este pe poziția n/4, iar Q3 pe poziția 3n/4, rotunjite în jos.</p>
+  <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. „Sesizarea Curții” este ziua în care Comisia a decis sesizarea Curții, nu cea în care cauza a ajuns la Curte. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără. Pentru procedurile privind directivele urmărite, <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă sau vechimea la data ediției.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">
@@ -374,9 +387,39 @@
     {% endfor %}
   </ul>
   </div>
-  <p class="infog-note infog-verdict">Stadiul procedurilor, nu un verdict juridic.</p>
+  <p class="infog-note infog-verdict">{% if s.kind == "proceduri" %}Clasarea arată că procedura s-a închis. Nu confirmă aplicarea corectă a directivei.{% else %}Stadiul procedurilor, nu un verdict juridic.{% endif %}</p>
 </section>
 
 {% if s.kind != "serie" %}{{ aside }}{% endif %}
 </div>
+{% if s.kind == "proceduri" %}{% set p = s.p %}
+{# D-028: câte o linie pe procedură, pe toată lățimea. Culoarea este a stadiului; semnele stadiilor stau în legendă, unde
+   se văd (la 3-4 px, filetul ar acoperi culoarea). Aceleași date, ca text, în tabelul de dedesubt. #}
+<section class="infog-timeline" id="cronologia" aria-labelledby="h-cronologia">
+  <h2 id="h-cronologia">{% if p.cases %}Cronologia {{ "procedurii" if s.n_cases == 1 else "celor " ~ (s.n_cases | cate("procedură", "proceduri")) }}{% else %}Cronologia{% endif %}</h2>
+  {% if p.cases %}
+  <p class="infog-note">Fiecare linie pornește la prima decizie a Comisiei. Se oprește la ultima decizie pentru o procedură închisă ori la <span data-volatil>{{ retrieved | date_ro }}</span> pentru una încă deschisă. Liniile sunt în ordinea primei decizii.</p>
+  <p class="infog-note infog-tl-plain">Stadiul fiecărei proceduri apare în „Datele cronologiei”.</p>
+  <ul class="infog-tl-legend" role="list">{% for st, label in p.legend %}<li><i class="cell st-{{ st.value }}" aria-hidden="true"></i>{{ label }}</li>{% endfor %}</ul>
+  <div class="infog-tl" role="img" aria-label="Câte o linie pentru fiecare procedură, din {{ p.first_year }} până la data ediției. Datele fiecăreia sunt în tabelul Datele cronologiei.">
+    <div class="infog-tl-axis" aria-hidden="true" data-volatil>{# anii axei se aleg după data ediției #}{% for m in p.axis %}<span{% if not m.narrow %} class="is-wide"{% endif %} style="left:{{ m.x }}%">{{ m.year }}</span>{% endfor %}<span class="is-end">{{ retrieved | day_month_abbr }} {{ retrieved.year }}</span></div>
+    <div class="infog-tl-plot" aria-hidden="true">{% for m in p.axis %}<u{% if not m.narrow %} class="is-wide"{% endif %} style="left:{{ m.x }}%"></u>{% endfor %}<u class="is-end"></u>
+      {% for c in p.cases %}<i class="st-{{ c.stage.value }}{% if not c.days %} is-point{% endif %}" style="--x:{{ c.x }}%;--w:{{ c.w }}%"></i>{% endfor %}
+    </div>
+  </div>
+  <details class="infog-table infog-cases">
+    <summary>Datele cronologiei</summary>
+    <table role="table">
+      <caption class="sr-only">Procedurile din cronologie, în ordinea primei decizii</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Procedura</th><th scope="col" role="columnheader">Prima decizie</th><th scope="col" role="columnheader">Ultima decizie / Data ediției</th><th scope="col" role="columnheader">Stadiul</th><th scope="col" role="columnheader">Zile</th></tr></thead>
+      <tbody role="rowgroup">
+      {% for c in p.cases %}<tr role="row"><th scope="row" role="rowheader"><a href="{{ c.url }}">{{ c.number }}</a><small><a href="{{ root }}directiva/{{ c.celex }}/">{{ c.name }}</a></small></th><td role="cell" data-label="Prima decizie">{{ c.first | date_short }}</td>{% if c.active %}<td role="cell" data-label="Data ediției"><span data-volatil>{{ c.last | date_short }}</span></td>{% else %}<td role="cell" data-label="Ultima decizie">{{ c.last | date_short }}</td>{% endif %}<td role="cell" data-label="Stadiul">{{ c.label }}</td><td role="cell" data-label="Zile">{% if c.active %}<span data-volatil>{{ c.days | nr }}</span>{% else %}{{ c.days | nr }}{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% else %}<p class="infog-note">Cronologia va apărea când registrul arată cel puțin o procedură pentru directivele urmărite.</p>{% endif %}
+  {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Vezi procedurile și deciziile din registru</a></p>{% endif %}
+</section>
+{% endif %}
 {% endblock %}
