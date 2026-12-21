@@ -3,6 +3,7 @@
    apoi PNG-ul publicat, cu dimensiunile și licența. Planșa din care se face PNG-ul rămâne la adresa ei. #}
 {% from "_titlu_procedura.html" import case_title %}
 {% from "_grafic_serie.html" import bars %}
+{% from "_matrice.html" import matrix %}
 {% set section = "infografice" %}
 {# Fișele cu planșă pătrată sau lată (România pe scurt, cardul) își folosesc imaginea; planșele înalte ar fi decupate
    pe la mijloc în previzualizări, deci acolo rămâne marca (Sol, SEO 5), afară de fișele care au o previzualizare
@@ -25,7 +26,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri", "serie": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri", "serie": "#proceduri", "ue27": "#comparatie", "matrice": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 {# Panoul comun; la seria pe ani vine imediat după tabel, înaintea metodei (D-025). #}
@@ -34,17 +35,19 @@
   <p class="infog-hint" id="copy-hint" hidden>Butonul copiază afirmația împreună cu sursa, ziua preluării și adresele surselor.</p>
   <div class="fact-actions"><button type="button" class="btn" data-text="{{ s.to_copy }}" aria-describedby="afirmatia" hidden>Copiază cu sursa</button></div>
   <p class="sr-only" id="copy-status" aria-live="polite"></p>
+  {% if s.kind in ("ue27", "matrice") %}<details class="infog-quote"><summary>Text de copiat</summary><p data-volatil>{# repetă afirmația și sursele, deja în amprentă #}{{ s.to_copy }}</p></details>
+  {% endif %}
   <h3 id="h-png">Imaginea publicată</h3>
   <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="{{ s.get("png_alt") or "Imaginea „" ~ s.title ~ "”, cu aceleași cifre ca afirmația și valorile de pe această pagină." }}"></a>
   <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %} · Imagine de {{ site_name }} · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
   <ul class="infog-links">
     <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
-    {% if s.get("csv") %}<li><a href="{{ root }}{{ s.csv }}">Descarcă seria (CSV)</a></li>
+    {% if s.get("csv") %}<li><a href="{{ root }}{{ s.csv }}">{{ s.get("csv_label") or "Descarcă seria (CSV)" }}</a></li>
     {% endif %}
     <li><a href="{{ root }}{{ s.board }}">Planșa la mărime reală (HTML)</a></li>
   </ul>
 </aside>{% endset %}
-<div class="infog-layout{% if s.kind == "serie" %} is-serie{% endif %}" data-address="{{ site_url }}/infografice/{{ s.slug }}/">
+<div class="infog-layout{% if s.kind == "serie" %} is-serie{% elif s.kind in ("ue27", "matrice") %} is-table{% endif %}" data-address="{{ site_url }}/infografice/{{ s.slug }}/">
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
@@ -362,6 +365,58 @@
   {% if c.flows %}<p class="infog-note">{{ c.flows }}</p>{% endif %}
   {% if y.unchecked %}<p class="infog-note">Comparația cu graficul Comisiei este în curs pentru {{ y.unchecked | join(", ") }}.</p>{% endif %}
   {% if y.check %}<p class="infog-note">Comparația, verificată la <span data-volatil>{{ y.check.source.retrieved | date_ro }}</span> cu filtrul „Romania”: <a href="{{ y.check.source.url }}">{{ y.check.source.label }}</a></p>{% endif %}
+
+  {% elif s.kind == "ue27" %}{% set t = s.t %}
+  <h3 class="infog-h">Valorile</h3>
+  <p class="infog-note"><b>Mediana celor 27 de state · {{ t.median | cate("directivă", "directive") }}.</b> Este valoarea din mijlocul celor 27 de numere, a 14-a când le așezăm de la mic la mare. Include România.</p>
+  <table class="infog-states">
+    <caption>România prima, apoi ordinea protocolară a UE. <span data-volatil>Date la {{ t.retrieved | date_ro }}.</span></caption>
+    <thead><tr><th scope="col">Stat</th><th scope="col">Directive cu cel puțin o procedură deschisă</th></tr></thead>
+    <tbody>
+    {% for x in t.states %}<tr{% if x.code == "RO" %} class="is-ro"{% endif %}><th scope="row">{{ x.name }}</th><td>{{ x.open }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="infog-note"><b>Unitatea de numărare.</b> Aici numărăm directive eligibile. {% if state_page %}<a href="{{ root }}proceduri/">Pagina Proceduri</a> numără cauze INFR de orice tip din registrul Comisiei.{% endif %}</p>
+  <h3 class="infog-h">Pe site</h3>
+  <ul class="infog-refs">
+    <li><a href="{{ root }}index.html#h-eu">Comparația celor 27 de state de pe Acasă</a></li>
+    <li><a href="{{ root }}metodologie/#comparatie">Cum comparăm statele</a></li>
+    {% if matrix_path %}<li><a href="{{ root }}{{ matrix_path }}">Procedurile deschise împotriva României, după tip și stadiu</a></li>{% endif %}
+  </ul>
+
+  {% elif s.kind == "matrice" %}{% set m = s.m %}
+  <h3 class="infog-h">Valorile</h3>
+  <div class="infog-matrix-box">
+  {{ matrix(m, "infog-matrix", "cell", caption="Numărul procedurilor deschise, după tip și stadiu") }}
+  {# Într-o coloană îngustă, aceleași date pe tipuri, cu etichetele repetate; CSS arată mereu numai una dintre cele două forme. #}
+  <div class="infog-matrix-list">
+    {% for label, cells, total in m.blocks %}<h4>{{ label }}</h4>
+    <dl>{% for st, name in m.stages %}<div><dt><i class="cell st-{{ st.value }}" aria-hidden="true"></i>{{ name }}</dt><dd>{{ cells[loop.index0] | nr }}</dd></div>{% endfor %}<div class="total"><dt>{{ "Subtotal" if m.outside else "Total" }}</dt><dd>{{ total | nr }}</dd></div></dl>
+    {% endfor %}
+  </div>
+  </div>
+  {% if m.outside %}<p class="infog-note">{{ m.outside }}</p>
+  <p class="infog-note"><b>Total general · {{ m.n | nr }}</b></p>{% endif %}
+  <h3 class="infog-h">Ce înseamnă tipurile din registru</h3>
+  <dl class="infog-glossary">
+    {% for r in m.rows %}<dt>{{ r.label }}</dt><dd>{{ r.explain }}</dd>
+    {% endfor %}
+  </dl>
+  <p class="infog-note">La „Sesizarea Curții de Justiție”, Comisia a decis sesizarea Curții. Cifra de la „Procedură de sancționare” numără cauze la acel stadiu.</p>
+  <h3 class="infog-h">Ce numără celelalte planșe</h3>
+  {% set o = s.others %}
+  <ul class="infog-refs">
+    <li><a href="../directive-in-ue27/">Directive cu proceduri deschise în UE27</a><br>{% if o %}{{ o.ue27 | cate("directivă eligibilă", "directive eligibile") }} cu cel puțin o procedură deschisă împotriva României.{% else %}Directive eligibile cu cel puțin o procedură deschisă.{% endif %}</li>
+    <li><a href="../durata-procedurilor/">Cât durează procedurile</a><br>{% if o %}{{ o.proceduri | cate("procedură deschisă", "proceduri deschise") }} împotriva României privind directivele urmărite.{% else %}Proceduri împotriva României privind directivele urmărite.{% endif %}</li>
+  </ul>
+  {% if o %}<p class="infog-note">Valorile sunt pentru ediția din <span data-volatil>{{ m.retrieved | date_ro }}</span>. Aici {{ "este" if m.n == 1 else "sunt" }} {{ m.n | cate_nr("cauză INFR deschisă", "cauze INFR deschise") }} din întregul registru al României.</p>{% endif %}
+  <h3 class="infog-h">Pe site</h3>
+  <ul class="infog-refs">
+    <li><a href="{{ root }}proceduri/">Procedurile Comisiei împotriva României</a></li>
+    {% if m.series and series_path %}<li><a href="{{ root }}{{ series_path }}#h-curent">Proceduri deschise la sfârșitul anului</a></li>{% endif %}
+    <li><a href="{{ root }}metodologie/#proceduri">Cum stabilim stadiul unei proceduri</a></li>
+  </ul>
 
   {% elif s.kind == "card" %}
   <dl class="infog-facts">

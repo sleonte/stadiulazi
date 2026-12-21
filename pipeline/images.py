@@ -1,5 +1,5 @@
 """Imaginile de distribuit, ca PNG: fiecare pagină de infografic scrisă de construire (site/**/infografic.html,
-cele opt din site/infografice/, planșele edițiilor datate, site/infografice/*/*/plansa.html, a seriei pe ani, site/infografice/*/plansa.html, și previzualizările
+cele din site/infografice/, planșele edițiilor datate, site/infografice/*/*/plansa.html, a seriei pe ani, site/infografice/*/plansa.html, și previzualizările
 lor, og.html) se deschide în Chromium headless, iar planșa ei se salvează alături, cu același
 nume, .png. Paginile directivelor și ale regulamentelor îndreaptă og:image spre cardul lor, ca o legătură
 distribuită pe o rețea socială să-l arate.
@@ -15,7 +15,10 @@ from playwright.sync_api import sync_playwright
 
 FIXED = ["infografice/scurt.html", "infografice/stadii.html", "infografice/intarziere.html",
          "infografice/proceduri.html", "infografice/termene.html",
-         "infografice/te-privesc.html", "infografice/domenii.html", "infografice/intervale.html", "sanctiuni/infografic.html"]
+         "infografice/te-privesc.html", "infografice/domenii.html", "infografice/intervale.html",
+         "infografice/ue27.html", "sanctiuni/infografic.html"]
+# Planșe care se fac numai când există datele lor: așteptate atunci când există fișa (D-029, registrul României).
+WITH_SHEET = {"infografice/matrice.html": "infografice/proceduri-deschise-pe-tip-si-stadiu"}
 
 
 def render(site: Path) -> int:
@@ -23,12 +26,13 @@ def render(site: Path) -> int:
     sau nu are planșă oprește rularea: site-ul are legături spre fiecare PNG (galeria și og:image al
     fiecărei pagini de directivă și de regulament)."""
     site = site.resolve()
-    missing = [p for p in FIXED if not (site / p).is_file()]
+    fixed = FIXED + [p for p, sheet in WITH_SHEET.items() if (site / sheet).is_dir()]
+    missing = [p for p in fixed if not (site / p).is_file()]
     missing += [str(d.relative_to(site)) for d in sorted([*site.glob("directiva/*/"), *site.glob("regulament/*/")])
                 if not (d / "infografic.html").is_file()]
     if missing:
         raise ValueError(f"lipsesc pagini ale imaginilor de distribuit: {missing}")
-    pages = [site / p for p in FIXED] + sorted(site.glob("infografice/*/*/plansa.html"))  # edițiile datate (D-016)
+    pages = [site / p for p in fixed] + sorted(site.glob("infografice/*/*/plansa.html"))  # edițiile datate (D-016)
     pages += sorted(site.glob("infografice/*/plansa.html"))  # seria pe ani (D-025)
     pages += sorted(site.glob("infografice/*/*/og.html"))  # previzualizările lor 1200×630 (D-017)
     pages += sorted(site.glob("directiva/*/infografic.html")) + sorted(site.glob("regulament/*/infografic.html"))
@@ -48,6 +52,8 @@ def render(site: Path) -> int:
             # măsurării, ca ce se măsoară să fie ce se salvează; atributul nu ajunge în pagina HTML.
             page.evaluate("document.documentElement.dataset.export = 'png'")
             fit = page.evaluate(FIT_JS)
+            if lost := page.evaluate(FONTS_JS):
+                raise ValueError(f"imaginea {path.relative_to(site)}: fonturi care nu s-au încărcat: {lost}")
             rows = page.evaluate(ROWS_JS)
             shrink = page.evaluate(SHRINK_JS)
             if page.evaluate(OVERFLOW_JS):  # nu se scrie nimic: pagina își păstrează atributele de așezare
@@ -293,7 +299,23 @@ OVERFLOW_JS = """async () => {
       for (const r of range.getClientRects()) if (r.width && r.right > right) return true;
     }
   }
+  // Planșele cu tabele (data-strict, D-029): textul fiecărei celule, nu numai caseta ei, rămâne în lățimea celulei.
+  for (const cell of document.querySelectorAll('.board[data-strict] :is(td, th, dt, dd, h1, .lead)')) {
+    const box = cell.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    for (const r of range.getClientRects()) if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) return true;
+  }
   return false;
+}"""
+
+
+# Fonturile planșei (static/infografic.css) care nu s-au încărcat ori nu mai sunt declarate: fără ele, măsurătorile și
+# PNG-ul ar fi ale altui font.
+FONTS_JS = """async () => {
+  await document.fonts.ready;
+  const have = [...document.fonts].map((f) => [f.family.replace(/["']/g, ''), f.status]);
+  return ['Stadiu Titluri', 'Inter'].filter((n) => !have.some(([f, s]) => f === n && s === 'loaded'));
 }"""
 
 

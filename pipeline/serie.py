@@ -111,6 +111,7 @@ def series(record: StateRecord, check: SeriesCheck | None = None) -> dict | None
         return None
     now = point(day.year)
     now["eu"] = None  # comparația se face numai pe ani încheiați
+    now["numbers"] = {c.number for c, items in by_case if _open(items, day)}  # pentru reconcilierea planșei D-029
     diffs = [p for p in years if p["eu"] and p["eu"][0] != p["n"]]
     notes = []
     for p in diffs:

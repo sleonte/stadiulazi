@@ -1,0 +1,13 @@
+{% extends "_infografic.html" %}
+{% from "_matrice.html" import matrix %}
+{# D-029 (E2): procedurile deschise împotriva României, din tot registrul, după tip și stadiu. #}
+{% block title %}Procedurile deschise împotriva României, după tip și stadiu{% endblock %}
+{% block board_class %} mx{% endblock %}
+{% block board_attrs %} data-strict data-heights="1350 1620" data-sheet="{{ page_path }}"{% endblock %}
+{% block body %}
+<h1>Procedurile deschise împotriva României, după tip și stadiu</h1>
+<p class="lead">{% if n %}<strong>{{ n | cate_nr("procedură deschisă", "proceduri deschise") }}</strong>{% else %}<strong>Nicio procedură deschisă</strong>{% endif %} în registrul Comisiei Europene.</p>
+{{ matrix({"stages": stages, "rows": rows, "totals": totals, "inside": inside, "by_kind": by_kind, "by_stage": by_stage}, "mx-table", "sw", short=True) }}
+{% if outside %}<div class="mx-outside"><p>{{ outside }}</p><p><strong>Total general · {{ n | nr }}</strong></p></div>{% endif %}
+{% endblock %}
+{% block foot %}<span class="note">{{ unit }}</span><span class="board-sources">* Art. 260 alin. (2) TFUE.</span><span class="board-sources">Sursa: <a href="{{ sources[0].url }}">registrul Comisiei Europene pentru România</a>.</span>{% endblock %}

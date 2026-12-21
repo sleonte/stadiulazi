@@ -1673,14 +1673,14 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     assert (site / "_headers").read_text().endswith(build.markdown_headers(build.SITE_URL))  # canonicalul pe index.md
     slugs = ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "durata-procedurilor", "sanctiunile-curtii",
              "cardul-directivei", "termenele-din-lunile-urmatoare", "te-privesc-direct", "romania-pe-domenii",
-             "intervalele-dintre-etape"]
+             "intervalele-dintre-etape", "directive-in-ue27"]
     links = re.findall(r'<h3><a href="([^"]+)/">', gallery)
     # Galeria pe grupe (D-028), în ordine fixă; edițiile datate (D-016), cele mai noi, la sfârșit: pachetul și anul.
     assert re.findall(r'<h2 id="h-grupa-\d">([^<]+)</h2>', gallery) == ["Situația la zi", "Proceduri și sancțiuni", "Ediții periodice"]
-    assert links[:10] == ["romania-pe-scurt", "cele-sapte-stadii", "legile-fata-de-termen", "termenele-din-lunile-urmatoare",
+    assert links[:11] == ["romania-pe-scurt", "directive-in-ue27", "cele-sapte-stadii", "legile-fata-de-termen", "termenele-din-lunile-urmatoare",
                           "te-privesc-direct", "romania-pe-domenii", "cardul-directivei", "durata-procedurilor",
-                          "intervalele-dintre-etape", "sanctiunile-curtii"] and sorted(links[:10]) == sorted(slugs)
-    assert gallery.count('class="infog-cover" aria-hidden="true"') == 12 and gallery.count("is-open") == 1  # accentul, numai pe „pe scurt”
+                          "intervalele-dintre-etape", "sanctiunile-curtii"] and sorted(links[:11]) == sorted(slugs)
+    assert gallery.count('class="infog-cover" aria-hidden="true"') == 13 and gallery.count("is-open") == 1  # accentul, numai pe „pe scurt”
     durata = (site / "infografice" / "durata-procedurilor" / "index.html").read_text()
     assert durata.count('href="#cronologia"') == 1 and durata.count('id="cronologia"') == 1 and "Cronologia procedurii" in durata
     assert "Nu este nicio procedură închisă. La data ediției este 1 procedură deschisă." in durata and "Procedura deschisă este la „" in durata
@@ -1690,14 +1690,15 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     text = to_markdown(durata, "https://x/")
     assert f"[{case.number}](" in text.split("Datele cronologiei", 1)[1]
     assert re.search(r"\b1 · 1 la „", text) and "11 la „" not in text  # cifra și lămurirea ei nu se lipesc
-    assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[10]) and re.fullmatch(r"anul/\d{4}", links[11]) and len(links) == 12
+    assert re.fullmatch(r"pachet/\d{4}-\d\d-\d\d", links[11]) and re.fullmatch(r"anul/\d{4}", links[12]) and len(links) == 13
     assert "<iframe" not in gallery and 'aria-current="page"' in gallery
     boards = {"romania-pe-scurt": "infografice/scurt", "cele-sapte-stadii": "infografice/stadii",
               "legile-fata-de-termen": "infografice/intarziere", "durata-procedurilor": "infografice/proceduri",
               "sanctiunile-curtii": "sanctiuni/infografic", "cardul-directivei": f"directiva/{report.directive.celex}/infografic",
               "termenele-din-lunile-urmatoare": "infografice/termene", "te-privesc-direct": "infografice/te-privesc",
               "romania-pe-domenii": "infografice/domenii",
-              "intervalele-dintre-etape": "infografice/intervale"}
+              "intervalele-dintre-etape": "infografice/intervale", "directive-in-ue27": "infografice/ue27"}
+    assert not (site / "infografice/matrice.html").exists() and "pe-tip-si-stadiu" not in (site / "infografice/directive-in-ue27/index.html").read_text()
     for slug in slugs:
         html = (site / "infografice" / slug / "index.html").read_text()
         assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei
@@ -4227,6 +4228,17 @@ def test_not_found_page_is_built_and_every_link_starts_at_the_sites_root(raw, st
 
     # Tot site-ul, cum îl construiește rularea zilnică: paginile directivelor și ale regulamentelor și pagina procedurilor României.
     site = build.build_site([report], glossary, {}, _sanctions(case), regulations=regulations, state=record)
+    from pipeline import images
+    # D-029: matricea procedurilor există numai cu registrul României; planșa nu poartă numele unei fișe, altfel Pages ar
+    # servi planșa la adresa fișei scrisă fără „/” la sfârșit (cea tipărită pe imagine).
+    slug = "proceduri-deschise-pe-tip-si-stadiu"
+    assert (site / "infografice" / slug / "index.html").is_file() and (site / "infografice/matrice.html").is_file()
+    assert set(images.WITH_SHEET) == {"infografice/matrice.html"} and (site / images.WITH_SHEET["infografice/matrice.html"]).is_dir()
+    groups = (site / "infografice/index.html").read_text().split("Proceduri și sancțiuni</h2>")
+    assert groups[1].index(f'href="{slug}/"') < groups[1].index('href="durata-procedurilor/"') and f'"{slug}/"' not in groups[0]
+    assert f'href="../infografice/{slug}/"' in (site / "proceduri/index.html").read_text()
+    assert f'infografice/{slug}/' in (site / "infografice/directive-in-ue27/index.html").read_text()
+    assert not [p for p in site.rglob("*.html") if p.name != "index.html" and p.with_suffix("").is_dir()]
     v = build._env().globals["v"]
     html = check(site, {f"/static/buletin.css?v={v}", f"/static/js.js?v={v}", "/index.html", "/registru/", "/regulamente/",
                         "/proceduri/", "/presa/", "/metodologie/#directive", "/metodologie/#regulamente"})

@@ -687,11 +687,15 @@ PEER_DEFAULT = "BG"
 CHART_STEP = 25
 
 
+def axis_end(top: int) -> int:
+    """Capătul axei: primul multiplu de CHART_STEP care cuprinde cea mai mare valoare (cel puțin CHART_STEP)."""
+    return max(CHART_STEP, -(-top // CHART_STEP) * CHART_STEP)
+
+
 def compare_chart(states: list[dict]) -> dict:
     """Barele celor 27 de state (directive cu procedură deschisă, aceeași măsură ca tabelul), descrescător, la
     egalitate în ordinea tabelului; axa merge până la primul multiplu de CHART_STEP care cuprinde cea mai mare valoare."""
-    top = max(s["open"] for s in states)
-    axis = max(CHART_STEP, -(-top // CHART_STEP) * CHART_STEP)
+    axis = axis_end(max(s["open"] for s in states))
     order = {s["code"]: i for i, s in enumerate(states)}
     bars = sorted(states, key=lambda s: (-s["open"], order[s["code"]]))
     return {
@@ -1232,6 +1236,7 @@ BOARD_SLUGS = {
     "scurt": "romania-pe-scurt", "stadii": "cele-sapte-stadii", "intarziere": "legile-fata-de-termen",
     "proceduri": "durata-procedurilor", "sanctiuni": "sanctiunile-curtii", "termene": "termenele-din-lunile-urmatoare",
     "te-privesc": "te-privesc-direct", "domenii": "romania-pe-domenii", "intervale": "intervalele-dintre-etape",
+    "ue27": "directive-in-ue27", "matrice": "proceduri-deschise-pe-tip-si-stadiu",
 }
 
 
@@ -1871,6 +1876,7 @@ def _env() -> Environment:
     env.filters["volatile_count"] = volatile_count
     env.globals["text_note"] = text_note
     env.globals["series_path"] = None  # legăturile spre seria pe ani (D-025) apar numai când build_site o scrie
+    env.globals["matrix_path"] = None  # la fel, spre procedurile deschise după tip și stadiu (D-029)
     env.globals["text_source_label"] = text_source_label
     env.globals["mae_auto_text"] = MAE_AUTO_TEXT
     env.globals["mae_absence_auto_text"] = MAE_ABSENCE_AUTO_TEXT
@@ -2807,6 +2813,10 @@ def build_site(
     # Prima pagină, infograficele, /presa/, Registrul și fluxul Atom pornesc de la aceleași rânduri și decizii:
     # calculate o singură dată.
     home = home_context(reports, areas)
+    # Rândurile din registrul României, o singură dată: pagina Proceduri și planșa după tip și stadiu (D-029).
+    procs = state_context(state, cards, [*reports, *(regulations or [])]) if state else None
+    matrix = matrix_context(procs, series) if procs else None
+    env.globals["matrix_path"] = f"infografice/{BOARD_SLUGS['matrice']}/" if matrix else None
     if SITE.exists():
         shutil.rmtree(SITE)
     (SITE / "static").mkdir(parents=True)
@@ -2841,7 +2851,7 @@ def build_site(
         env.get_template("sanctiuni.html").render(root="../", **sanc)))
     (SITE / "sanctiuni" / "infografic.html").write_text(
         env.get_template("infografic-sanctiuni.html").render(root="../", **infographic_context(sanc)))
-    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state, home, series)
+    write_infographics(env, reports, glossary, areas, sanc, regulations, package_keys_file, state, home, series, matrix)
 
     rows = home["rows"]
     retrieved = max(r.retrieved for r in reports)
@@ -2869,8 +2879,8 @@ def build_site(
     if state:
         (SITE / "proceduri").mkdir(parents=True, exist_ok=True)
         (SITE / "proceduri" / "index.html").write_text(external_links_in_new_tab(
-            env.get_template("proceduri.html").render(root="../", ld=state_ld(), **(sc := state_context(state, cards, [*reports, *(regulations or [])])))))
-        for r in sc["rows"]:
+            env.get_template("proceduri.html").render(root="../", ld=state_ld(), **procs)))
+        for r in procs["rows"]:
             if r["card"]:
                 (SITE / "proceduri" / r["anchor"]).mkdir()
                 (SITE / "proceduri" / r["anchor"] / "infografic.html").write_text(
@@ -3473,9 +3483,10 @@ def squares_grid(n: int) -> dict:
 
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None,
-                       state: StateRecord | None = None, home: dict | None = None, series: dict | None = None) -> None:
-    """Imaginile de distribuit: opt pentru site, câte un card pe directivă, edițiile datate și pagina de index care le
-    listează. `home`: home_context, dacă e deja calculat."""
+                       state: StateRecord | None = None, home: dict | None = None, series: dict | None = None,
+                       matrix: dict | None = None) -> None:
+    """Imaginile de distribuit: cele ale site-ului, câte un card pe directivă, edițiile datate și pagina de index care le
+    listează. `home`: home_context, dacă e deja calculat; `matrix`: matrix_context, când există registrul României."""
     today = max(r.retrieved for r in reports)
     out = SITE / "infografice"
     out.mkdir(parents=True, exist_ok=True)
@@ -3490,6 +3501,8 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         ("te-privesc", "infografic-direct.html", direct_context(reports, regulations or [], today)),
         ("domenii", "infografic-domenii.html", areas_context(reports, areas, today)),
         ("intervale", "infografic-intervale.html", intervals_context(reports, regulations or [], today)),
+        ("ue27", "infografic-ue27.html", ue27_context(overview)),
+        *([("matrice", "infografic-matrice.html", matrix)] if matrix else []),
     ]
     for name, template, ctx in pages:
         (out / f"{name}.html").write_text(env.get_template(template).render(
@@ -3502,6 +3515,9 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     sheets.append(direct_sheet(pages[5][2], overview["sources"]))
     sheets.append(areas_sheet(pages[6][2], overview["sources"]))
     sheets.append(intervals_sheet(pages[7][2], overview["sources"]))
+    sheets.append(ue27_sheet(ue27 := pages[8][2], overview["sources"]))
+    if matrix:
+        sheets.append(matrix_sheet(matrix, ue27, pages[3][2], today))
     if series:
         sheets.append(series_sheet(ctx := series_context(series), list(state.sources)))
     fisa = env.get_template("infografic-fisa.html")
@@ -3510,7 +3526,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
         if s["kind"] == "serie":
             (out / s["slug"] / "plansa.html").write_text(env.get_template("infografic-serie.html").render(
                 root="../../", page_path=f"infografice/{s['slug']}/", **ctx))
-        (out / s["slug"] / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../", s=s, retrieved=today)))
+        (out / s["slug"] / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../", s=s, retrieved=s.get("day", today))))
     sheets += write_dated_infographics(env, reports, regulations or [], today, package_keys_file, state)
     (out / "index.html").write_text(env.get_template("infografice.html").render(
         root="../", retrieved=today, sheets=sheets, groups=gallery_groups(sheets)))
@@ -3518,8 +3534,8 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
 
 # Galeria (D-028): fișele, grupate după întrebarea cu care vine cititorul; ordinea este fixă, nu după valorile zilei.
 GALLERY = (
-    ("Situația la zi", ("scurt", "stadii", "intarziere", "termene", "direct", "domenii", "card")),
-    ("Proceduri și sancțiuni", ("proceduri", "intervale", "serie", "sanctiuni")),
+    ("Situația la zi", ("scurt", "ue27", "stadii", "intarziere", "termene", "direct", "domenii", "card")),
+    ("Proceduri și sancțiuni", ("matrice", "proceduri", "intervale", "serie", "sanctiuni")),
     ("Ediții periodice", ("pachet", "an")),
 )
 
@@ -3988,6 +4004,174 @@ def intervals_sheet(t: dict, registers: list[dict]) -> dict:
         "care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise.",
         {**plate, "source": "Registrul Comisiei și Cellar"},
         kind="intervale", t=t)
+
+
+# --- D-029: comparația UE27 și procedurile deschise după tip și stadiu -------------------------------------------
+
+def ue27_context(home: dict) -> dict:
+    """Planșa „Directive cu proceduri deschise în UE27”: rândurile tabelului de pe Acasă (state_bars), în ordinea lui.
+    Cifrele se refac din perechile (stat, directivă); o nepotrivire oprește construirea."""
+    states, n, day = home["states"], home["n_past"], home["retrieved"]
+    past = [r for r in home["rows"] if r["due"] != "future"]
+
+    def check(what: str, want, got) -> None:
+        if want != got:
+            raise ValueError(f"planșa {BOARD_SLUGS['ue27']}, {day}: {what}: așteptat {want}, găsit {got}")
+
+    check("statele", MATRIX_ORDER, [s["code"] for s in states])
+    # Eligibilitatea, refăcută din termen: cel din ziua ediției nu a trecut încă.
+    for r in home["rows"]:
+        check(f"termenul {r['celex']}", "none" if not r["deadline"] else "past" if r["deadline"] < day else "future", r["due"])
+    check("numărul directivelor eligibile", n, len(past))
+    check("directivele distincte", n, len({r["celex"] for r in past}))
+    check("directivele fără termen principal", home["n_undated"], sum(r["due"] == "none" for r in past))
+    excluded = False
+    for i, s in enumerate(states):
+        check(f"{s['code']}, ordinea celulelor", [s["code"]] * n, [r["cells"][i].country for r in past])
+        check(f"{s['code']}, suma stadiilor", n, sum(k for _, k in s["stages"]))
+        # O procedură activă a cărei ultimă decizie este o clasare nu dă un stadiu deschis nici pe Acasă: fișa o spune.
+        for r in past:
+            live = [c for c in r["cells"][i].cases if c.active]
+            if live and not any(c.stage in OPEN_STAGES for c in live):
+                excluded = True
+                print(f"avertisment: planșa {BOARD_SLUGS['ue27']}, {day}: {r['celex']}, {s['code']}: nu se numără, toate cauzele active "
+                      f"au ca ultimă decizie o clasare: {', '.join(c.number for c in live)}")
+        check(f"{s['code']}, directivele cu o procedură deschisă", s["open"],
+              sum(any(c.active and c.stage in OPEN_STAGES for c in r["cells"][i].cases) for r in past))
+    axis = axis_end(max(s["open"] for s in states))
+    # Peste 100, etichetele din 25 în 25 s-ar atinge: rămân capetele.
+    ticks = range(0, axis + 1, CHART_STEP if axis <= 100 else axis)
+    undated = home["n_undated"]
+    return {
+        "w": 1080, "h": 1620, "retrieved": day, "n_past": n, "n_undated": undated, "axis": axis,
+        "ticks": [{"n": k, "x": round(100 * k / axis, 4)} for k in ticks],
+        "states": [{"code": s["code"], "name": s["name"], "open": s["open"], "x": round(100 * s["open"] / axis, 4)} for s in states],
+        "median": sorted(s["open"] for s in states)[len(states) // 2],
+        "covers": f"Comparația acoperă {'o directivă urmărită' if n == 1 else cate(n, 'directivă urmărită', 'directive urmărite')} "
+                  f"cu termenul trecut{f' sau fără termen principal ({undated} fără termen principal)' if undated else ''}."
+                  if n else "Setul comparației are 0 directive eligibile.",
+        "unit": "O directivă se numără o singură dată pe stat dacă are cel puțin o procedură deschisă.",
+        "closed_note": UE27_CLOSED if excluded else "",  # pe planșă și în citat numai când schimbă o cifră
+        "sources": home["sources"],
+    }
+
+
+UE27_CLOSED = ("Dacă toate cauzele active ale unei directive într-un stat au ca ultimă decizie o clasare, directiva rămâne în afara "
+               "numărătorii pentru statul respectiv.")
+
+
+def ue27_sheet(t: dict, registers: list[dict]) -> dict:
+    n, ro, undated = t["n_past"], t["states"][0]["open"], t["n_undated"]
+    if n == 0:
+        claim = "comparația UE27 nu are nicio directivă eligibilă."
+    elif n == 1:
+        claim = f"singura directivă eligibilă {'are cel puțin o' if ro else 'nu are nicio'} procedură deschisă a Comisiei Europene împotriva României."
+    else:
+        claim = f"în România, {ro} din {cate(n, 'directivă', 'directive')} eligibile {'are' if ro == 1 else 'au'} cel puțin o procedură deschisă a Comisiei Europene."
+    past = "termenul trecut sau fără termen principal" if undated else "termenul trecut"
+    return _sheet(
+        BOARD_SLUGS["ue27"], "Directive cu proceduri deschise în UE27",
+        f"În fiecare dintre cele 27 de state, câte directive urmărite cu {past} au cel puțin o procedură deschisă a Comisiei.",
+        f"La {date_ro(t['retrieved'])}, {claim}",
+        "registrul Comisiei Europene și EUR-Lex (Cellar)", [*registers[1:], registers[0]],
+        "infografice/ue27.html", t["w"], t["h"],
+        " ".join([t["covers"],
+                  *([f"{'Aceasta este o directivă' if undated == 1 else f'Cele {undated} sunt directive'} pentru care EUR-Lex nu "
+                     "înregistrează nicio dată de transpunere."] if undated else []),
+                  "O directivă al cărei termen principal cade în ziua ediției intră în comparație din ziua următoare.", t["unit"],
+                  UE27_CLOSED,
+                  "O procedură deschisă nu dovedește o încălcare. Clasarea unei cauze nu confirmă aplicarea corectă."]),
+        {"value": "27 de state", "line": "România prima, apoi ordinea protocolară a UE.",
+         "said": "Comparație între 27 de state. România prima, apoi ordinea protocolară a UE.",
+         "source": "EUR-Lex și registrul Comisiei"},
+        kind="ue27", t=t, copy_extra=" ".join(filter(None, [t["covers"], t["closed_note"]])), gallery_about=f"Din directivele urmărite cu {past}.",
+        csv="date/toate.csv", csv_label="Descarcă datele directivelor (CSV)")
+
+
+# Ce înseamnă tipurile din registru, în fișa D-029 (numele: YEAR_KIND_RO, și pentru un tip fără nicio procedură deschisă). Un
+# tip fără text aici lasă planșa deoparte, cu un avertisment.
+KIND_EXPLAIN = {
+    CaseKind.non_communication: "Comisia a deschis cauza în legătură cu necomunicarea măsurilor naționale pentru o directivă.",
+    CaseKind.non_conformity: "Comisia contestă dacă măsurile naționale corespund cerințelor unei directive.",
+    CaseKind.bad_application: "Comisia contestă modul în care este aplicată o directivă.",
+    CaseKind.other_law: "Comisia contestă modul în care este aplicat un regulament, un tratat sau o decizie.",
+}
+
+
+def matrix_context(procs: dict, series: dict | None = None) -> dict | None:
+    """Procedurile deschise ale României după tip și stadiu, din rândurile paginii Proceduri (state_context). Matricea are
+    cele patru stadii ale unei proceduri deschise; o procedură deschisă cu alt stadiu (ultima decizie este o clasare) se
+    numără separat, intră în totalul general și ajunge în raport. Totalurile care nu se leagă opresc construirea."""
+    day, live = procs["retrieved"], [r for r in procs["rows"] if r["active"]]
+    slug = BOARD_SLUGS["matrice"]
+    if any(not r["number"].strip() for r in live):
+        raise ValueError(f"planșa {slug}, {day}: procedură deschisă fără număr INFR în registru")
+    if twice := [k for k, n in Counter(r["number"] for r in live).items() if n > 1]:
+        raise ValueError(f"planșa {slug}, {day}: proceduri de două ori în registru: {twice}")
+    known = {k for k in KIND_ORDER if k in KIND_EXPLAIN and k in YEAR_KIND_RO}
+    if new := ({r["kind"] for r in live} | set(KIND_ORDER)) - known:
+        print(f"avertisment: planșa {slug} nu se face: tip de procedură fără text, {sorted(YEAR_KIND_RO.get(k, str(k)) for k in new)}")
+        return None
+    outside = [r for r in live if r["stage"] not in LADDER]
+    for r in outside:
+        print(f"avertisment: planșa {slug}, {day}: {r['number']} ({r['kind_ro']}) este deschisă, dar ultima ei decizie o pune la "
+              f"„{r['stage_label']}”; intră numai în totalul general")
+    cells = Counter((r["kind"], r["stage"]) for r in live)
+    rows = [{"kind": k, "label": YEAR_KIND_RO[k], "explain": KIND_EXPLAIN[k], "cells": (c := [cells[k, st] for st in LADDER]), "total": sum(c)}
+            for k in KIND_ORDER]
+    totals = [sum(cells[k, st] for k in KIND_ORDER) for st in LADDER]
+    n = sum(totals) + len(outside)
+    for what, got in (("procedurile deschise de pe pagina Proceduri", procs["n_open"]), ("numărul României din registru", procs["compare"]["me"]),
+                      ("suma pe tipuri", sum(r["total"] for r in rows) + len(outside))):
+        if got != n:
+            raise ValueError(f"planșa {slug}, {day}: {what}: așteptat {n}, găsit {got}")
+    same_day = bool(series) and series["now"]["day"] == day
+    if not same_day:
+        print(f"planșa {slug}, {day}: fără comparație cu seria pe ani ({'altă zi' if series else 'seria lipsește'})")
+    elif series["now"]["n"] != len(series["now"]["numbers"]):
+        raise ValueError(f"planșa {slug}, {day}: seria pe ani: așteptat {len(series['now']['numbers'])}, câte cauze numără, găsit {series['now']['n']}")
+    elif differ := series["now"]["numbers"] ^ {r["number"] for r in live}:
+        # Se compară cauzele, nu numai totalul. Seria urmează zilele deciziilor, deci numai o decizie datată după preluare
+        # poate despărți cele două mulțimi: atunci fișa nu mai trimite la serie. Orice altă diferență oprește construirea.
+        later = {r["number"] for r in procs["rows"] if any(d.date > day for d in r["decisions"])}
+        if differ - later:
+            raise ValueError(f"planșa {slug}, {day}: seria pe ani: așteptat aceleași {n} proceduri deschise, diferă {sorted(differ - later)}")
+        print(f"avertisment: planșa {slug}, {day}: fără legătura spre seria pe ani, care numără altfel procedurile cu o decizie datată "
+              f"după preluare: {', '.join(sorted(differ))}")
+        same_day = False
+    k = len(outside)
+    return {
+        "w": 1080, "h": 1350, "retrieved": day, "n": n, "rows": rows, "totals": totals, "inside": sum(totals),
+        "stages": [(st, STAGE_LABEL_RO[st]) for st in LADDER],
+        "blocks": [*((r["label"], r["cells"], r["total"]) for r in rows), ("Subtotal pentru cele patru stadii" if k else "Total pe stadii", totals, sum(totals))],
+        "outside": f"{cate_nr(k, 'procedură deschisă are', 'proceduri deschise au')} ultima decizie în afara acestor stadii." if k else "",
+        "by_kind": "Subtotal pe tip" if k else "Total pe tip",
+        "by_stage": "Subtotal pentru cele patru stadii" if k else "Total pe stadii",
+        "unit": "O cauză INFR se numără o singură dată" + (" în totalul general." if k else ", la tipul și stadiul curent din registru."),
+        "sources": list(procs["sources"]), "series": same_day,
+    }
+
+
+def matrix_sheet(m: dict, ue27: dict, durations: dict, today: date) -> dict:
+    n, day = m["n"], m["retrieved"]
+    at_stage = [f"{nr(k)} la „{label}”" for (_, label), k in zip(m["stages"], m["totals"]) if k]
+    parts = ([f"Procedura este la {at_stage[0].removeprefix('1 la ')}."] if at_stage else []) if n == 1 else [f"Din total, {'; '.join(at_stage)}."] if at_stage else []
+    opened = cate_nr(n, "procedură deschisă împotriva României", "proceduri deschise împotriva României")
+    return _sheet(
+        BOARD_SLUGS["matrice"], "Procedurile deschise împotriva României, după tip și stadiu",
+        "Toate procedurile deschise împotriva României din registrul Comisiei Europene, grupate după tipul și stadiul lor curent.",
+        f"La {date_ro(day)}, registrul Comisiei Europene " + (f"arată {opened}." if n else "nu arată nicio procedură deschisă împotriva României."),
+        "registrul Comisiei Europene pentru România", m["sources"], "infografice/matrice.html", m["w"], m["h"],
+        f"{m['unit']} Sunt cuprinse toate procedurile deschise afișate pentru România, indiferent de act, de anul primei decizii "
+        f"sau de existența unei fișe de act pe {SITE_NAME}. O procedură deschisă nu dovedește o încălcare. Clasarea unei cauze "
+        "nu confirmă aplicarea corectă.",
+        {"value": nr(n), "line": opened.split(" ", 1)[1], "said": f"{opened}.", "source": "Registrul Comisiei",
+         "day": day if day != today else None},
+        kind="matrice", m=m, day=day, copy_extra=" ".join([*parts, *([m["outside"]] if m["outside"] else [])]),
+        gallery_about="Câte proceduri deschise sunt în fiecare combinație de tip și stadiu.",
+        # Cifrele celorlalte planșe numai când toate au aceeași zi a datelor.
+        others={"ue27": ue27["states"][0]["open"], "proceduri": durations["n_open"]} if day == today == ue27["retrieved"] else None,
+        csv="date/proceduri-romania.csv", csv_label="Descarcă procedurile României (CSV)")
 
 
 # --- D-016: pachetul lunar al Comisiei și anul într-o imagine ---------------------------------------------------
@@ -4553,7 +4737,7 @@ def _sheet(slug: str, title: str, about: str, claim: str, cite: str, sources: li
         "slug": slug, "title": title, "about": about, "claim": claim, "cite": cite, "sources": sources,
         "board": board, "png": board.removesuffix(".html") + ".png", "w": w, "h": h, "scope": scope, "plate": plate,
         # Înălțimea aleasă la randare (images.ROWS_JS), după ce se scriu amprentele: pagina spune numai lățimea.
-        "fitted": kind.get("kind") in ("termene", "domenii", "pachet", "intervale"),
+        "fitted": kind.get("kind") in ("termene", "domenii", "pachet", "intervale", "ue27", "matrice"),
         "to_copy": "\n".join([f"{claim}{' ' + kind['copy_extra'] if kind.get('copy_extra') else ''}\nSursa: {cite}, date preluate la {retrieved_days(sources)} ({SITE_NAME}, {address}).",
                                *([_links(public)] if (public := _public(sources)) else [])]),
         **kind,

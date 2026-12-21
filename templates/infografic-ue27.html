@@ -1,0 +1,17 @@
+{% extends "_infografic.html" %}
+{# D-029 (E1): directivele cu proceduri deschise în cele 27 de state, câte o bară pe stat, pe aceeași scară de la zero.
+   Toate rândurile sunt obligatorii: planșa trece pe formatul înalt, dar nu micșorează și nu taie nimic. #}
+{% block title %}Directive cu proceduri deschise în UE27{% endblock %}
+{% block board_class %} ue{% endblock %}
+{% block board_attrs %} data-strict data-heights="1620 2700" data-sheet="{{ page_path }}"{% endblock %}
+{% block body %}
+<h1>Directive cu proceduri deschise în UE27</h1>
+<p class="lead">Directive cu cel puțin o procedură deschisă a Comisiei, pe stat. {{ covers }}</p>
+<p class="ue-ref"><strong>Mediana celor 27 de state · {{ median }}</strong><span>România prima, apoi ordinea protocolară a UE.</span></p>
+<div class="ue-scale" aria-hidden="true"><span>Stat</span><span class="ue-ticks">{% for k in ticks %}<span style="left:{{ k.x }}%"><span>{{ k.n }}</span></span>{% endfor %}</span></div>
+<dl class="ue-rows">
+  {% for s in states %}<div{% if s.code == "RO" %} class="is-ro"{% endif %}><dt>{{ s.name }}</dt><dd><span class="ue-track" aria-hidden="true"><i style="width:{{ s.x }}%"></i></span><b>{{ s.open }}</b></dd></div>
+  {% endfor %}
+</dl>
+{% endblock %}
+{% block foot %}<span class="note">{{ unit }}{% if closed_note %} {{ closed_note }}{% endif %}</span><span class="board-sources">Surse: <a href="{{ sources[1].url }}">registrul Comisiei Europene</a> și <a href="{{ sources[0].url }}">EUR-Lex (Cellar)</a>.</span>{% endblock %}

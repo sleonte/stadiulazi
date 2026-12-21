@@ -1,0 +1,14 @@
+{# D-029 (E2): matricea procedurilor deschise, tip × stadiu, pe planșă și în fișă. `mark`: clasa semnului stadiului;
+   `short`: pe planșă, articolul procedurii de sancționare stă în subsol, după asterisc. #}
+{% macro matrix(m, cls, mark, short=False, caption="") %}
+{% macro row(id, cells, total) %}<tr>{% for k in cells %}<td headers="{{ id }} etapa-{{ loop.index0 }}"{% if not k %} class="zero"{% endif %}>{{ k | nr }}</td>{% endfor %}<td headers="{{ id }} etapa-{{ cells | length }}" class="total">{{ total | nr }}</td></tr>{% endmacro %}
+<table class="{{ cls }}">
+  {% if caption %}<caption class="sr-only">{{ caption }}</caption>{% endif %}
+  <thead><tr>{% for st, label in m.stages %}<th id="etapa-{{ loop.index0 }}" scope="col"><i class="{{ mark }} st-{{ st.value }}" aria-hidden="true"></i>{{ "Procedură de sancționare *" if short and st.value == "fines" else label }}</th>{% endfor %}<th id="etapa-{{ m.stages | length }}" scope="col">{{ m.by_kind }}</th></tr></thead>
+  {% for r in m.rows %}<tbody><tr class="type"><th id="tip-{{ loop.index0 }}" scope="rowgroup" colspan="{{ m.stages | length + 1 }}">{{ r.label }}</th></tr>
+  {{ row("tip-" ~ loop.index0, r.cells, r.total) }}</tbody>
+  {% endfor %}
+  <tfoot><tr class="type"><th id="tip-{{ m.rows | length }}" scope="rowgroup" colspan="{{ m.stages | length + 1 }}">{{ m.by_stage }}</th></tr>
+  {{ row("tip-" ~ (m.rows | length), m.totals, m.inside) }}</tfoot>
+</table>
+{% endmacro %}
