@@ -124,6 +124,15 @@
   cases_from:
     31991L0031: ["INFR(2020)2355", "INFR(2025)2183", "INFR(2025)2065"]
 
+# Tot la 91/31/EEC încadrează registrul o procedură a Poloniei privind instalațiile medii de ardere. Titlul ei numește
+# "Directive (EU) 2015/2193", iar comunicatul de presă al Comisiei INF/26/2491 (punerea în întârziere a Poloniei, decisă
+# la 16.12.2026) numește "the Medium Combustion Plant Directive (Directive (EU) 2015/2193)". Verificat la 2026-12-21.
+# La acea dată, 2015/2193 mai avea o singură procedură deschisă, a Estoniei: dacă se închide cât timp registrul o ține
+# pe a Poloniei la 91/31, 2015/2193 nu mai este urmărită, iar rularea se oprește (refile_cases).
+- celex: 32015L2193
+  cases_from:
+    31991L0031: ["INFR(2026)2251"]
+
 # Termen general, nu o dată mai târzie sau mai timpurie pentru o parte a directivei (decizia proprietarului din 2026-11-01).
 # O directivă al cărei termen general este înainte de 2024 rămâne urmărită prin data ei parțială ulterioară
 # (tracked_reason "partial"); other_dates spune ce acoperă fiecare dată parțială.
