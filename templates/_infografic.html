@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{{ root }}static/infografic.css?v={{ v }}">
 </head>
 <body>
-<div class="board{% block board_class %}{% endblock %}" style="width:{{ w }}px;height:{{ h }}px">
+<div class="board{% block board_class %}{% endblock %}" style="width:{{ w }}px;height:{{ h }}px"{% block board_attrs %} data-shrink data-least="90"{% endblock %}>
 {% set page_path = page_path | default("") %}
 {% include "_infografic-antet.html" %}
 <div class="ib-body">

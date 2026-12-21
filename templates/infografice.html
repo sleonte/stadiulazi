@@ -30,7 +30,7 @@
       <h2><a href="{{ s.slug }}/">{{ s.title }}<span class="sr-only">: fișa infograficului</span></a></h2>
       <p>{{ s.about }}</p>
       <p class="sr-only">{{ s.plate.value }}: {{ s.plate.line }} ({{ s.plate.source }}).</p>
-      <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px</p>
+      <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %}</p>
     </div>
   </li>
   {% endfor %}

@@ -36,7 +36,7 @@
   <p class="sr-only" id="copy-status" aria-live="polite"></p>
   <h3 id="h-png">Imaginea publicată</h3>
   <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="{{ s.get("png_alt") or "Imaginea „" ~ s.title ~ "”, cu aceleași cifre ca afirmația și valorile de pe această pagină." }}"></a>
-  <p class="infog-meta">PNG · {{ s.w }} × {{ s.h }} px · Imagine de {{ site_name }} · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
+  <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %} · Imagine de {{ site_name }} · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
   <ul class="infog-links">
     <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
     {% if s.get("csv") %}<li><a href="{{ root }}{{ s.csv }}">Descarcă seria (CSV)</a></li>
@@ -73,15 +73,18 @@
   <p class="infog-note">În comparația celor 27 de state, România are cel puțin o procedură deschisă la {{ s.ro_state.open }} din {{ s.n_past | cate("directivă urmărită", "directive urmărite") }} cu termenul trecut{{ s.undated_note }}. <a href="{{ root }}index.html#h-eu">Vezi comparația celor 27 de state</a></p>
 
   {% elif s.kind == "stadii" %}
-  <ol class="infog-stages" role="list">
-    {% for st, label, k, pct, explain in s.stages %}
+  {% for heading, group in stage_groups(s.stages) %}
+  <h3 class="infog-h">{{ heading }}</h3>
+  <ul class="infog-stages" role="list">
+    {% for st, label, k, pct, explain in group %}
     <li>
-      <div class="infog-stage-head"><h3><span class="stage" data-stage="{{ st.value }}">{{ label }}</span></h3><span class="infog-count">{{ k }} din {{ s.n }}</span></div>
+      <div class="infog-stage-head"><h4><i class="cell st-{{ st.value }}" aria-hidden="true"></i> {{ label }}</h4><span class="infog-count">{{ k }} din {{ s.n }}</span></div>
       <span class="infog-track" aria-hidden="true"><span style="width:{{ pct }}%"></span></span>
       <p>{{ explain }}</p>
     </li>
     {% endfor %}
-  </ol>
+  </ul>
+  {% endfor %}
   <p class="infog-note"><a href="{{ root }}metodologie/#stadiu">Cum stabilim stadiul unui stat</a></p>
 
   {% elif s.kind == "intarziere" %}
@@ -103,7 +106,7 @@
     <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
   </dl>
   {% endif %}
-  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.<span class="infog-screen"> Pe planșă, culoarea fiecărui pătrat este stadiul României la data ediției.</span></p>
+  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.{% if s.total and s.show_squares %}<span class="infog-screen"> Pe planșă, semnul fiecărui pătrat arată stadiul României la data ediției.</span>{% endif %}</p>
 
   {% elif s.kind == "proceduri" %}
   <dl class="infog-facts infog-trio">
@@ -237,7 +240,7 @@
   </dl>
   {% else %}<p class="infog-note">Nicio procedură nu a ajuns la capătul intervalului.</p>{% endif %}
   {% endfor %}
-  <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă a fiecăreia.</p>
+  <p class="infog-note">Mediana este valoarea din mijloc sau, la un număr par de proceduri, media celor două valori din mijloc, rotunjită la zi. Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără. <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă a fiecăreia.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">
@@ -250,7 +253,7 @@
   <h3 class="infog-h">Deciziile</h3>
   <dl class="infog-facts infog-decisions">
     {% for r in ed.rows %}<div id="{{ r.anchor }}"><dt>{% if r.group != "other" %}<span class="stage" data-stage="{{ r.group.value }}">{{ r.label }}</span>{% else %}{{ r.label }}{% endif %}<small><time datetime="{{ r.date.isoformat() }}">{{ r.date | date_ro }}</time> · {{ r.kind_full }}</small></dt>
-      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · fără act urmărit{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
+      <dd><a href="{{ r.case_url }}">{{ r.case }}</a><small>{% if not r.acts %}{{ case_title(r) }} · {{ no_act }}{% endif %}{% for a in r.acts %}<a href="{{ root }}{{ a.path }}">{{ a.name }}</a> ({{ a.official }}){{ "; " if not loop.last }}{% endfor %}{% if r.memo and r.title_memo != "same" %} · <a href="{{ r.memo }}">{{ "Comunicatul deciziei" if r.title_memo else "Comunicatul Comisiei" }}</a>{% endif %}<span class="dec-link"> · <a href="#{{ r.anchor }}" aria-label="Legătură la decizie: {{ r.case }}, {{ r.label }}">Legătură la decizie</a></span></small></dd></div>
     {% endfor %}
   </dl>
   </div>

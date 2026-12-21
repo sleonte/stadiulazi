@@ -1632,7 +1632,8 @@ def test_infographics_render_from_the_data(raw, statuses):
     overview = build.overview_context([report], {}, glossary)
     assert [z[2] for z in overview["zones"]] and sum(z[2] for z in overview["zones"]) == overview["n"]
     for name, h in (("infografic-scurt.html", 1080), ("infografic-stadii.html", 1440)):
-        html = env.get_template(name).render(root="../", w=1080, h=h, **overview)
+        html = env.get_template(name).render(root="../", w=1080, h=h, **build.squares_grid(1),
+                                            board_band=[(st, build.DIRECT_SHORT[st], k) for st, _, k in overview["band"]], **overview)
         assert "transpus" not in html
     assert html.count('class="step"') == 7
 
@@ -1668,7 +1669,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
         html = (site / "infografice" / slug / "index.html").read_text()
         assert (site / f"{boards[slug]}.html").is_file(), slug  # planșa rămâne la adresa ei
         assert f'href="../../{boards[slug]}.png" download' in html and f'src="../../{boards[slug]}.png"' in html, slug
-        assert re.search(r"PNG · \d+ × \d+ px · Imagine de Stadiu la zi · <a [^>]*>CC BY 4.0</a>", html), slug
+        assert re.search(r"PNG · (?:\d+ × \d+ px|lățime \d+ px) · Imagine de Stadiu la zi · <a [^>]*>CC BY 4.0</a>", html), slug
         assert 'id="afirmatia"' in html and "<b>Sfera.</b>" in html and 'class="infog-src"' in html, slug
         assert 'aria-current="true"' in html and 'href="../">Înapoi la infografice</a>' in html, slug
         assert 'src="../../static/presa.js' in html and 'id="copy-status"' in html, slug
@@ -5501,20 +5502,20 @@ def test_packages_group_by_month_week_and_press_release():
 
 
 def test_package_context_boxes_format_and_overflow():
-    """D-016 A: patru casete mereu (clasarea la fel ca celelalte), formatul după numărul deciziilor și, peste 15, câte
-    un rând din fiecare casetă prezentă, plus rândul „Și încă N”. „Altă decizie” nu are casetă."""
+    """D-016 A: patru casete mereu (clasarea la fel ca celelalte), și, peste 15, câte
+    un rând din fiecare casetă prezentă întâi, plus rândul „Și încă N” (câte încap alege randarea, images.ROWS_JS). „Altă decizie” nu are casetă."""
     day = date(2026, 11, 19)
     rows = [_decision_row("2026-11-19", "B", extra=True), _decision_row("2026-11-19", "A", Stage.case_closed)]
     ed = build.package_context(rows, day)
     assert [(st, k) for st, _, k in ed["boxes"]] == [(Stage.formal_notice, 1), (Stage.reasoned_opinion, 0),
                                                     (Stage.referred, 0), (Stage.case_closed, 1)]
-    assert ed["h"] == 1080 and [r["case"] for r in ed["shown"]] == ["B", "A"] and ed["n_extra"] == 1
+    assert [r["case"] for r in ed["shown"]] == ["B", "A"] and ed["n_extra"] == 1
     assert ed["when"] == "19 noiembrie 2026" and ed["key"] == "2026-11-19"
     many = [_decision_row("2026-07-08", f"F{i:02}") for i in range(20)] + [_decision_row("2026-07-14", "Z", Stage.referred)]
     ed = build.package_context(many, day)
-    assert ed["h"] == 1620 and len(ed["shown"]) == build.PACKAGE_ROWS - 1 and ed["more"] == 21 - len(ed["shown"])
+    assert len(ed["shown"]) == build.PACKAGE_ROWS and ed["more"] == 21 - len(ed["shown"])
+    assert next(r["rank"] for r in ed["shown"] if r["case"] == "Z") == 1  # un rând din fiecare casetă, înaintea celorlalte
     assert "Z" in [r["case"] for r in ed["shown"]] and ed["when"] == "8–14 iulie 2026" and ed["multi_day"]
-    assert build.package_context(many[:11], day)["h"] == 1620 and build.package_context(many[:10], day)["h"] == 1350
 
 
 def test_every_page_has_the_same_main_menu(raw, statuses, tmp_path, monkeypatch):

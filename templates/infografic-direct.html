@@ -6,7 +6,7 @@
 {% block body %}
 <h1>Te privesc direct</h1>
 {% if n %}
-<p class="lead dr-lead">Selecția cuprinde <b>{{ n | cate_nr("act urmărit", "acte urmărite") }}</b> care îți schimbă drepturile, obligațiile, produsele sau serviciile pe care le folosești.</p>
+<p class="lead">Selecția cuprinde <b>{{ n | cate_nr("act urmărit", "acte urmărite") }}</b> care îți schimbă drepturile, obligațiile, produsele sau serviciile pe care le folosești.</p>
 <div class="tm-band dr-band">
   <p><b>{{ n_dir | nr }}</b>{{ "directivă" if n_dir == 1 else "directive" }}</p>
   <p><b>{{ n_reg | nr }}</b>{{ "regulament" if n_reg == 1 else "regulamente" }}</p>
@@ -14,7 +14,7 @@
 </div>
 <h2 class="dr-h">Directive · Stadiul României</h2>
 <ul class="dr-stages" role="list">
-  {% for st, label, k in stages %}<li class="{{ 'is-zero' if not k }}"><i class="sw st-{{ st.value }}"></i><span>{{ short[st] }}</span><b>{{ k | nr }}</b></li>{% endfor %}
+  {% for st, label, k in stages %}<li class="{{ 'is-zero' if not k }}"><i class="sw st-{{ st.value }}" aria-hidden="true"></i><span>{{ short[st] }}</span><b>{{ k | nr }}</b></li>{% endfor %}
 </ul>
 <p class="note dr-reg">Regulamentele se aplică direct. Pentru România, registrul arată {{ reg_open | cate_nr("regulament", "regulamente") }} cu cel puțin o procedură deschisă și {{ reg_none | nr }} fără procedură deschisă{% if reg_asked %} ({{ reg_asked }}){% endif %}.{% if reg_unchecked %} {{ unchecked_ro }}{% endif %}</p>
 {% if examples %}

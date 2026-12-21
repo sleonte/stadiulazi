@@ -21,7 +21,7 @@ from urllib.parse import quote, urlsplit
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from . import amprenta, cetateni, court, indexare, markdown, open_data, personal, romania, serie, texts
+from . import amprenta, cellar, cetateni, court, indexare, markdown, open_data, personal, romania, serie, texts
 from .themis import BACK, KEEP, PUBLIC_CASE, PUBLIC_STATE_OPEN, classify
 from .cellar import window
 from .countries import BY_CODE
@@ -108,6 +108,12 @@ EURLEX_URL = re.compile(
 
 # Pașii procedurii Comisiei, în ordine, pentru scara „unde este procedura”.
 LADDER = [Stage.formal_notice, Stage.reasoned_opinion, Stage.referred, Stage.fines]
+
+
+def stage_groups(items: list) -> list[tuple[str, list]]:
+    """Stadiile (primul element al fiecărui rând) în cele două grupe ale legendelor și ale scării (D-027)."""
+    return [("Situații fără procedură deschisă", [x for x in items if x[0] not in LADDER]),
+            ("Stadii ale unei proceduri deschise", [x for x in items if x[0] in LADDER])]
 
 
 def minute_ro(n: int) -> str:
@@ -1315,6 +1321,12 @@ TIMING_BUCKETS = [
 NO_FLOOR_RO = "Când lipsesc ambele date ale directivei, folosim numai limita dată de ediție."
 
 
+def timing_grid(sizes: list[int]) -> dict:
+    """Pătratele planșei 3: câte 15 pe rând cât au loc, apoi 20, mai mici; apoi numai totalurile intervalelor (D-027)."""
+    rows = {k: sum(max(1, -(-n // k)) for n in sizes) for k in (15, 20)}
+    return {"dense": rows[15] > 12, "show_squares": rows[20] <= 15}
+
+
 def timing_context(reports: list[DirectiveReport], today: date) -> dict:
     """Directivele urmărite după termen al căror termen a trecut (nu cele cu termenul general înainte de
     2024, urmărite printr-o dată parțială sau printr-o procedură deschisă), după momentul în care primul act
@@ -1365,6 +1377,7 @@ def timing_context(reports: list[DirectiveReport], today: date) -> dict:
         "first_year": min((r.directive.main_deadline.year for r in chosen), default=today.year),
         "no_floor": any(not (r.directive.signed or r.directive.in_force) for r in chosen),
         "buckets": list(buckets.values()),
+        **timing_grid([len(b["rows"]) for b in buckets.values()]),
         "legend": [(st, STAGE_LABEL_RO[st]) for st in WAFFLE_ORDER if st in present],
     }
 
@@ -1821,6 +1834,9 @@ def _env() -> Environment:
     env.filters["day_month_abbr"] = day_month_abbr
     env.filters["penalty_per"] = penalty_per
     env.globals["kinds"] = CASE_KIND_RO
+    env.globals["stage_groups"] = stage_groups
+    env.globals["no_act"] = NO_ACT
+    env.filters["board_title"] = board_title
     env.globals["tile_map"] = TILE_MAP
     # Adresele resurselor poartă un hash al fișierelor statice, ca o foaie de stiluri sau un script nou să nu
     # fie servit niciodată în varianta învechită.
@@ -2316,8 +2332,7 @@ def series_context(s: dict) -> dict:
         alt = (f"Grafic cu bare pentru {span}, la 31 decembrie. Primul an: {years[0]['n']}; cel mai mare număr: {peak['n']}, în "
                f"{peak['year']}; ultimul an: {years[-1]['n']}.")
     one = diffs[0] if len(diffs) == 1 else None
-    board = (f"La 31 decembrie {one['year']}, din registru {'rezultă' if one['n'] != 0 else 'nu rezultă nicio procedură, adică'} "
-             f"{one['n']}. Graficul Comisiei arată {one['eu'][0]}." if one else
+    board = (f"{one['year']}: {one['n']} din registru, {one['eu'][0]} în graficul Comisiei." if one else
              f"Graficul Comisiei arată alt număr: {_si([f'{p['eu'][0]} în {p['year']}' for p in diffs[:4]])}"
              f"{'; toate diferențele sunt în fișă' if len(diffs) > 4 else ''}." if diffs else "")
     flows = [f"{'inițiate' if f['kind'] == 'opened' else 'închise'} în {f['year']}, {f['n']} în registru și {f['eu']} în grafic" for f in s["flows"]]
@@ -2326,7 +2341,7 @@ def series_context(s: dict) -> dict:
         "chart_alt": alt, "diff_board": board,
         "wide": serie.chart(s, 850, 318, 38, 6, 25, 30, gap=60, fill=120),
         "narrow": serie.chart(s, 358, 220, 27, 4, 23, 30, gap=48, fill=110),
-        "board": serie.chart(s, 984, 404, 48, 12, 27, 44, gap=44, fill=44, values=True),
+        "board": serie.board_charts(s, 984, 350, 48, 12, 29, 45),
     }
 
 
@@ -3387,6 +3402,14 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
     }
 
 
+def squares_grid(n: int) -> dict:
+    """Grila planșei 1, un pătrat pentru fiecare directivă, cel mult 7 rânduri: 45 de coloane cât încap, apoi mai multe.
+    Când pătratele ar coborî sub 18 px, planșa arată numai totalurile, iar grila rămâne în fișă (D-027)."""
+    cols = max(45, -(-n // 7))
+    gap = 3 if cols <= 46 else 2
+    return {"square_cols": cols, "square_gap": gap, "show_squares": (984 - (cols - 1) * gap) / cols >= 18}
+
+
 def write_infographics(env: Environment, reports: list[DirectiveReport], glossary: Glossary, areas: dict[str, str], sanc: dict,
                        regulations: list[RegulationReport] | None = None, package_keys_file: Path | None = None,
                        state: StateRecord | None = None, home: dict | None = None, series: dict | None = None) -> None:
@@ -3397,9 +3420,8 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
     out.mkdir(parents=True, exist_ok=True)
     overview = overview_context(reports, areas, glossary, home)
     pages = [
-        # Un pătrat pentru fiecare directivă, cel mult 8 rânduri (D-026): 39 de coloane cât încap, apoi mai multe, mai
-        # mici. Verificarea de depășire de la randare rămâne plasa.
-        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, "square_cols": max(39, -(-len(reports) // 8))}),
+        ("scurt", "infografic-scurt.html", {"w": 1080, "h": 1080, **overview, **squares_grid(len(reports)),
+                                             "board_band": [(st, DIRECT_SHORT[st], k) for st, _, k in overview["band"]]}),
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
         ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
@@ -3437,37 +3459,11 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
 # Directivele urmărite cu termenul principal între ziua datelor și aceeași zi peste șase luni, pe luni, cu actele pe
 # care România le-a notificat deja (nu stadiul: înainte de termen el este, de regulă, „Termen neîmplinit”); jos,
 # zilele termenelor trecute în ultimele 30 de zile. Câte state au notificat măsuri și stadiul de după termen sunt
-# numai în fișă. Planșa: 1080×1080, 1350 sau 1620, cea mai mică în care încap rândurile (TERMS_PX); cel mult 12 rânduri,
+# numai în fișă. Planșa: 1080×1080, 1350 sau 1620, cea mai mică în care încap rândurile (images.ROWS_JS); cel mult 12 rânduri,
 # iar când nu încap toate, „Și încă N în fișă”.
 TERMS_MONTHS = 6
 TERMS_RECENT = 30
 TERMS_ROWS = 12
-# Înălțimea planșei, măsurată în Chromium pe cazul cel mai rău (fiecare nume pe două rânduri): partea fixă (antetul cu
-# adresa pe două rânduri, titlu, bandă, legendă, subsolul cu licența), un rând (mai scund când numele încape sigur pe un singur rând, din cei 654 px ai coloanei), un antet de lună, caseta termenelor recente (un rând de zile, apoi câte
-# un rând la fiecare 7 zile), rândul „Și încă N”. Formatul și rândurile arătate ies din acest buget, cu rezervă.
-TERMS_PX = {"base": 525, "row": 76, "row_short": 48, "short_width": 650, "month": 45, "recent": 90, "recent_line": 30, "recent_per_line": 7, "more": 44}
-
-
-# Lățimea cea mai mare a unui caracter din fiecare grupă, în px, în titlul unui rând de pe planșa termenelor (Libre
-# Baskerville 700, 24 px), măsurată în Chromium. Diacriticele au lățimea literei de bază; alt caracter, 30.
-NAME_PX = {c: w for chars, w in ((" ,.;:’", 7), ("ijltîțIÎJ'()", 10), ("frsș1„”-/", 12), ("aăâcez", 14), ("gvxykqb0234568970–", 18),
-                                 ("dhnopu", 17.5), ("w", 24), ("ABCDEFGHKLNOPQRSTUVXYZĂÂȘȚ", 23)) for c in chars}
-
-
-def _name_width(name: str) -> float:
-    """Lățimea unui nume pe planșa termenelor, socotită în plus: un nume care „încape” aici încape sigur pe un rând."""
-    return sum(NAME_PX.get(c, 30) for c in name)
-
-
-def _terms_px(rows: list[dict], recent: int, more: bool) -> int:
-    px = TERMS_PX
-    months = len({(r["date"].year, r["date"].month) for r in rows})
-    need = px["base"] + sum(px["row_short"] if _name_width(r["name"]) <= px["short_width"] else px["row"] for r in rows) + px["month"] * months + (px["more"] if more else 0)
-    if recent:
-        need += px["recent"] + px["recent_line"] * ((recent - 1) // px["recent_per_line"])
-    return need
-
-
 def _months_later(d: date, n: int) -> date:
     y, m = divmod(d.month - 1 + n, 12)
     y, m = d.year + y, m + 1
@@ -3497,21 +3493,14 @@ def terms_context(reports: list[DirectiveReport], today: date) -> dict:
     rows.sort(key=lambda r: (r["date"], r["celex"]))
     recent.sort(key=lambda r: (r["date"], r["celex"]))
     n = len(rows)
-    k = len({r["date"] for r in recent})
     shown = rows[:TERMS_ROWS]
-    if len(shown) < n:
-        shown = rows[:TERMS_ROWS - 1]
-    while shown and _terms_px(shown, k, len(shown) < n) > 1620:
-        shown = shown[:-1]
-    need = _terms_px(shown, k, len(shown) < n)
     months: list[dict] = []
     for r in shown:
         if not months or (months[-1]["y"], months[-1]["m"]) != (r["date"].year, r["date"].month):
             months.append({"y": r["date"].year, "m": r["date"].month,
                            "label": f"{MONTHS_RO[r['date'].month - 1].capitalize()} {r['date'].year}", "rows": []})
         months[-1]["rows"].append(r)
-    h = next(h for h in (1080, 1350, 1620) if need <= h or h == 1620)
-    return {"w": 1080, "h": h, "retrieved": today, "until": until, "since": since, "rows": rows, "recent": recent,
+    return {"w": 1080, "h": BOARD_H, "retrieved": today, "until": until, "since": since, "rows": rows, "recent": recent,
             "months": months, "n": n, "more": n - len(shown), "recent_days": [r["date"] for r in recent]}
 
 
@@ -3648,6 +3637,12 @@ AREA_SHORT = {
 }
 
 
+# Lățimea coloanei barelor pe planșă (static/infografic.css, .ar-rows) și segmentul sub care semnul stadiului trece la
+# varianta îngustă (.is-narrow).
+AREA_BAR_PX = 497
+AREA_NARROW_PX = 12
+
+
 def areas_context(reports: list[DirectiveReport], areas: dict[str, str], today: date) -> dict:
     by: dict[str, Counter] = {}
     for r in reports:
@@ -3666,10 +3661,10 @@ def areas_context(reports: list[DirectiveReport], areas: dict[str, str], today: 
     for r in rows:
         r["segs"] = [(st, k, round(100 * k / top, 3)) for st, k in r["parts"] if k] if top else []
     stages = Counter(_ro(r).stage for r in reports)
-    return {"w": 1080, "h": 1350 if len(rows) <= 17 else 1440 if len(rows) <= 19 else 1620, "retrieved": today, "rows": rows, "n": len(reports),
+    return {"w": 1080, "h": BOARD_H, "retrieved": today, "rows": rows, "n": len(reports),
             "n_open": sum(stages[st] for st in LADDER), "n_links": sum(r["total"] for r in rows if r["code"]),
             "n_none": sum(1 for r in reports if not r.directive.areas),
-            "legend": [(st, DIRECT_SHORT[st]) for st in DIRECT_STAGES],
+            "legend": [(st, DIRECT_SHORT[st]) for st in DIRECT_STAGES], "narrow": 100 * AREA_NARROW_PX / AREA_BAR_PX,
             "n_areas": sum(1 for r in rows if r["code"]), "short": DIRECT_SHORT, "totals": [(st, STAGE_LABEL_RO[st], stages[st]) for st in DIRECT_STAGES]}
 
 
@@ -4053,14 +4048,11 @@ def _package_order(r: dict) -> tuple:
     return (PACKAGE_ORDER.index(r["group"]), r["date"], r["case"])
 
 
-# Cel mult atâtea rânduri pe planșa cea mai înaltă (ultimul spune câte rămân); restul, numai în fișă. Fiecare rând are
-# cel mult două linii pe coloană (static/infografic.css), deci planșa de 1620 px are rezervă și în cazul cel mai rău
-# (testul test_package_worst_case_fits).
+# Înălțimea scrisă la construire pentru planșele care și-o aleg la randare (images.ROWS_JS), care o corectează și în fișă.
+BOARD_H = 1350
+# Cel mult atâtea rânduri ajung la randare, care le păstrează pe cele care încap (images.ROWS_JS) și scrie câte rămân în
+# fișă. Întâi câte unul din fiecare casetă prezentă, apoi în ordinea listei (`rank`).
 PACKAGE_ROWS = 15
-
-
-def package_height(rows_h: int) -> int:
-    return 1080 if rows_h <= 3 else 1350 if rows_h <= 10 else 1620
 
 
 # Ancora unei decizii pe fișa ediției ei vine din cauză și din felul deciziei, nu din locul ei în listă: o decizie mai
@@ -4073,6 +4065,21 @@ def decision_anchor(r: dict) -> str:
     """„infr-2026-2286-punere”, „infr-2015-2180-aviz-suplimentar”."""
     case = re.sub(r"[^a-z0-9]+", "-", r["case"].lower()).strip("-")
     return f"{case}-{ANCHOR_KIND[r['group']]}" + (("-suplimentara" if r["group"] == Stage.formal_notice else "-suplimentar") if r["extra"] else "")
+
+
+# O cauză pe care registrul nu o încadrează la un act de pe site: lipsa ține de seria noastră, nu de temeiul ei juridic.
+NO_ACT = "Niciun act asociat în seria Stadiu la zi"
+_AMENDS_ABOUT = re.compile(r"Modificarea Directivei (?:\([A-Z]+\) )?(?:nr\. )?\d+/\d+(?:/[A-Za-z]+)? privind (.+)")
+
+
+def board_title(name: str) -> str:
+    """Numele unui act pe planșa pachetului, cu subiectul în față: „Modificarea Directivei 2009/103/CE privind asigurarea
+    de răspundere civilă auto …” -> „Asigurarea de răspundere civilă auto …”. Numai pe planșă, unde numărul actului stă
+    dedesubt, iar elipsa taie sfârșitul; un act care mai schimbă ceva și fișa păstrează numele întreg."""
+    m = _AMENDS_ABOUT.fullmatch(" ".join(name.split()))
+    if not m or cellar.SECOND_CHANGE.search(m[1]):
+        return name
+    return m[1][:1].upper() + m[1][1:]
 
 
 def decision_subject(r: dict) -> tuple[str, str, str]:
@@ -4110,8 +4117,7 @@ def package_table(ed: dict) -> dict:
 
 
 def package_context(rows: list[dict], retrieved: date, key: str | None = None, all_cases: bool = False) -> dict:
-    """O ediție: totalurile pe casete, rândurile planșei (cele mai multe pe care le încape formatul ales după numărul
-    lor) și toate rândurile pentru fișă. `all_cases`: rândurile cuprind toate cauzele României din registru, nu numai
+    """O ediție: totalurile pe casete, rândurile planșei (din care randarea păstrează câte încap) și toate rândurile pentru fișă. `all_cases`: rândurile cuprind toate cauzele României din registru, nu numai
     cele legate de actele urmărite."""
     rows = sorted(rows, key=_package_order)
     days = sorted({r["date"] for r in rows})
@@ -4127,25 +4133,15 @@ def package_context(rows: list[dict], retrieved: date, key: str | None = None, a
     if counts[Stage.fines]:  # „altă decizie” rămâne numai în rânduri și în afirmație: cel mult cinci casete
         boxes.append((Stage.fines, PACKAGE_LABEL[Stage.fines], counts[Stage.fines]))
     n = len(rows)
-    # Pragurile, din cazul cel mai rău (tests/test_infografice_datate.py): 3 rânduri încap în 1080 cu ~75 px rezervă; 6
-    # rânduri obișnuite în 1350 au numai ~13 px (o mărire de corp sau de spațiere cere alt prag); 11 dense nu mai
-    # încap în 1350.
-    # Nota „și încă N alte decizii, fără casetă” ocupă cât un rând.
-    rows_h = n + (1 if counts["other"] else 0)
-    h = package_height(rows_h)
-    shown = rows
-    if n > PACKAGE_ROWS:
-        # câte un rând din fiecare casetă prezentă, apoi în ordinea listei, până la PACKAGE_ROWS - 1 (ultimul rând
-        # spune câte rămân)
-        first = [next(r for r in rows if r["group"] == g) for g in PACKAGE_ORDER if counts[g]]
-        rest = [r for r in rows if r not in first]
-        shown = sorted(first + rest[:PACKAGE_ROWS - 1 - len(first)], key=_package_order)
+    first = [next(r for r in rows if r["group"] == g) for g in PACKAGE_ORDER if counts[g]]
+    ranked = [*first, *(r for r in rows if r not in first)][:PACKAGE_ROWS]
+    shown = sorted(({**r, "rank": i} for i, r in enumerate(ranked)), key=_package_order)
     parts = [cate(counts[g], *PACKAGE_COUNT[g]) for g in PACKAGE_ORDER if counts[g]]
     extra = [r for r in rows if r["extra"]]
     return {
-        "w": 1080, "h": h, "retrieved": retrieved, "key": key or days[0].isoformat(), "days": days,
+        "w": 1080, "h": BOARD_H, "retrieved": retrieved, "key": key or days[0].isoformat(), "days": days,
         "when": _days_ro(days), "n": n, "boxes": boxes, "rows": rows, "shown": shown, "more": n - len(shown),
-        "dense": len(shown) + (1 if counts["other"] else 0) > 6, "parts": parts, "n_extra": len(extra), "multi_day": len(days) > 1, "n_other": counts["other"],
+        "parts": parts, "n_extra": len(extra), "multi_day": len(days) > 1, "n_other": counts["other"],
         # Un comunicat o singură dată (/RO/ și /EN/ sunt același), în ordinea zilelor.
         "memos": list({romania.press_key(r["memo"]): r["memo"] for r in sorted(rows, key=lambda r: r["date"]) if r["memo"]}.values()),
         # Fără comunicat al Comisiei, ediția nu se numește „pachet lunar”: poate fi o zi cu una-două decizii.
@@ -4441,6 +4437,8 @@ def _sheet(slug: str, title: str, about: str, claim: str, cite: str, sources: li
     return {
         "slug": slug, "title": title, "about": about, "claim": claim, "cite": cite, "sources": sources,
         "board": board, "png": board.removesuffix(".html") + ".png", "w": w, "h": h, "scope": scope, "plate": plate,
+        # Înălțimea aleasă la randare (images.ROWS_JS), după ce se scriu amprentele: pagina spune numai lățimea.
+        "fitted": kind.get("kind") in ("termene", "domenii", "pachet"),
         "to_copy": "\n".join([f"{claim}\nSursa: {cite}, date preluate la {retrieved_days(sources)} ({SITE_NAME}, {address}).",
                                *([_links(public)] if (public := _public(sources)) else [])]),
         **kind,
@@ -4505,7 +4503,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         {"value": "Termen și publicare", "line": "primul act notificat, față de termenul directivei",
          "source": "EUR-Lex · măsuri naționale", "tone": "dark"},
         kind="intarziere", buckets=[(b["label"], b["sub"], len(b["rows"])) for b in timing["buckets"]], total=total,
-        example=timing["example"]))
+        example=timing["example"], show_squares=timing["show_squares"]))
 
     longest = procs["longest"]
     n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]

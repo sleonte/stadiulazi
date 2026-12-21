@@ -366,12 +366,14 @@ def test_package_worst_case_fits(tmp_path, n, start, other):
             pytest.skip("Chromium pentru Playwright nu este instalat")
         p = browser.new_page(viewport={"width": 1200, "height": 630})
         p.goto(page.as_uri())
+        p.evaluate("document.documentElement.dataset.export = 'png'")
+        assert p.evaluate(images.ROWS_JS)
         assert not p.evaluate(images.OVERFLOW_JS)
-        spill = p.evaluate("""() => [...document.querySelectorAll('.pk-rows li > p')].some(col => {
+        spill = p.evaluate("""() => [...document.querySelectorAll('.pk-rows li > *')].some(col => {
           const r = col.getBoundingClientRect();
           return [...col.querySelectorAll('*')].some(e => e.getBoundingClientRect().right > r.right + 1);
         })""")
-        # „fără act urmărit · netradus” nu se taie cu puncte de suspensie, nici cu ziua înainte.
+        # „Niciun act asociat … · netradus” nu se taie cu puncte de suspensie, nici cu ziua înainte.
         cut = p.evaluate("""() => [...document.querySelectorAll('.pk-id')].some(
           e => e.textContent.includes('netradus') && e.scrollWidth > e.clientWidth)""")
         browser.close()
@@ -380,16 +382,14 @@ def test_package_worst_case_fits(tmp_path, n, start, other):
 
 @pytest.mark.parametrize("titled", [(), (0,), (0, 1, 2, 3, 4, 5)])
 def test_package_foot_fits_with_six_full_rows(tmp_path, titled):
-    """Șase rânduri pline în 1350 px, cu cea mai mică rezervă, și patru casete: nota despre titluri (toate din registru,
+    """Șase rânduri pline și patru casete: randarea urcă la 1620 px în loc să scoată un rând: nota despre titluri (toate din registru,
     amestecate, toate în română) nu scoate planșa din format. O planșă care depășește ar opri construirea."""
     from pipeline import images
     rows = [{**r, "date": date(2026, 11, 19), "acts": [], "group": Stage.formal_notice, "short": "Punere în întârziere suplimentară",
              "title_ro": NS(text="Respectarea competenței exclusive a Uniunii în raport cu tratatul " * 3) if i in titled else None}
             for i, r in enumerate(_worst(6))]
     ed = build.package_context(rows, DAY, all_cases=True)
-    assert ed["h"] == 1350 and not ed["dense"]
     html = build._env().get_template("infografic-pachet.html").render(root="../../../", page_path="infografice/pachet/x/", **ed)
-    assert ("traduse de noi" in html, "netradus" in html) == (bool(titled), len(titled) < 6)
     shutil.copytree(ROOT / "static", tmp_path / "static")
     page = tmp_path / "infografice/pachet/x/plansa.html"
     page.parent.mkdir(parents=True)
@@ -403,7 +403,12 @@ def test_package_foot_fits_with_six_full_rows(tmp_path, titled):
             pytest.skip("Chromium pentru Playwright nu este instalat")
         p = browser.new_page(viewport={"width": 1200, "height": 630})
         p.goto(page.as_uri())
-        assert not p.evaluate(images.OVERFLOW_JS)
+        p.evaluate("document.documentElement.dataset.export = 'png'")
+        got = p.evaluate(images.ROWS_JS)
+        assert not p.evaluate(images.OVERFLOW_JS) and got["height"] == 1620
+        assert p.locator("[data-rank]").count() == 6 and not p.locator("[data-more]").count()
+        foot = p.locator(".ib-foot").inner_text()
+        assert ("traduse de noi" in foot, "netradus" in foot) == (bool(titled), len(titled) < 6)
         browser.close()
 
 
@@ -421,8 +426,10 @@ def _address(board: str) -> str:
     return f"infografice/{build.BOARD_SLUGS[board]}/"
 
 
-def _render_fits(tmp_path, html: str) -> bool:
-    """True când planșa scrisă în tmp_path/infografice/x/y/og.html nu depășește în Chromium (sare fără Chromium)."""
+def _render_fits(tmp_path, html: str, real: bool = False, rows: int | None = None, height: int | None = None) -> bool:
+    """True când planșa scrisă în tmp_path/infografice/x/y/og.html nu depășește în Chromium (sare fără Chromium).
+    `real`: cifre de mărimea celor de azi, deci planșa are și o rezervă și nu se micșorează. `rows`, `height`: câte rânduri
+    trebuie să rămână și pe ce înălțime. Un rând se scoate numai pe planșa cea mai înaltă."""
     from pipeline import images
     shutil.copytree(ROOT / "static", tmp_path / "static", dirs_exist_ok=True)
     page = tmp_path / "infografice" / "x" / "y" / "og.html"
@@ -439,7 +446,18 @@ def _render_fits(tmp_path, html: str) -> bool:
         p.goto(page.as_uri())
         # Astra (PR 2): planșa se măsoară numai cu CSS-ul real încărcat (root="../../../" față de infografice/x/y/).
         assert p.evaluate("getComputedStyle(document.querySelector('.board')).display") == "flex"
-        p.evaluate(images.SHRINK_JS)  # numai planșele cu data-shrink; images.render scrie micșorarea și în HTML
+        total = p.locator("[data-rank]").count()
+        got = p.evaluate(images.ROWS_JS)  # numai planșele cu data-heights; images.render scrie și în HTML ce a rămas
+        kept = p.locator("[data-rank]").count()
+        assert kept == total or got["height"] == 1620
+        assert not p.locator("section[data-group]:not(:has([data-rank]))").count()
+        assert (rows is None or kept == rows) and (height is None or got["height"] == height)
+        if real:  # 12 px mai puțin: loc pentru un text așezat puțin altfel pe Linux
+            p.evaluate("() => { const b = document.querySelector('.board'); b.dataset.h = b.style.height; b.style.height = `${parseInt(b.style.height) - 12}px`; }")
+            assert not p.evaluate(images.OVERFLOW_JS)
+            p.evaluate("() => { const b = document.querySelector('.board'); b.style.height = b.dataset.h; }")
+        shrink = p.evaluate(images.SHRINK_JS)  # ultima plasă; images.render scrie micșorarea și în HTML
+        assert shrink is None or not real
         bad = p.evaluate(images.OVERFLOW_JS)  # pagina HTML, apoi starea din care se face PNG-ul
         p.evaluate("document.documentElement.dataset.export = 'png'")
         bad = p.evaluate(images.OVERFLOW_JS) or bad
@@ -525,9 +543,9 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
                            "a neîndeplinirii obligațiilor: 3 puneri în întârziere și 1 aviz motivat.")
     assert "https://x/ro" in pk["to_copy"] and pk["plate"]["line"].endswith("privind România")
     board, sheet = ((tmp_path / "infografice/pachet/2026-11-19" / f).read_text() for f in ("plansa.html", "index.html"))
-    assert "Breach of general principles of EU law by Romania" in board and "INFR(2026)2286 · fără act urmărit · netradus" in board
-    assert '<span class="muted">(titlul din registru, netradus)</span> · fără act urmărit' in sheet
-    assert "Titlurile marcate „netradus”" in board and "traduse de noi" not in board
+    assert "Breach of general principles of EU law by Romania" in board and "INFR(2026)2286 · Niciun act asociat în seria Stadiu la zi · netradus" in board
+    assert '<span class="muted">(titlul din registru, netradus)</span> · Niciun act asociat în seria Stadiu la zi' in sheet
+    assert '<span data-titles="raw">Titlurile marcate „netradus”' in board and '<span data-titles="ro" hidden>' in board
     # Cu titlul românesc verificat: pe planșă fără „netradus”, în fișă cu felul titlului și cu originalul.
     own = next(x for x in state.cases if x.case is alone)
     for basis, said in (("comunicat", 'titlu după <a target="_blank" rel="noopener" href="https://x/ro/inf">comunicatul Comisiei</a>'), ("traducere", "traducerea noastră")):
@@ -535,10 +553,11 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
         shutil.rmtree(tmp_path / "infografice")
         build.write_dated_infographics(build._env(), reports, regulations, DAY, None, state)
         board2, sheet2 = ((tmp_path / "infografice/pachet/2026-11-19" / f).read_text() for f in ("plansa.html", "index.html"))
-        assert '<span class="pk-name">Respectarea principiilor generale</span>' in board2
-        assert "INFR(2026)2286 · fără act urmărit</span>" in board2 and "netradus" not in board2 and "traduse de noi" in board2
+        assert '<span class="pk-name fit-name" data-max="3">Respectarea principiilor generale</span>' in board2
+        assert "INFR(2026)2286 · Niciun act asociat în seria Stadiu la zi</span>" in board2 and "· netradus" not in board2
+        assert '<span data-titles="ro">' in board2 and '<span data-titles="raw" hidden>' in board2
         assert (f'Respectarea principiilor generale <span class="muted">({said}; în registru: <span lang="">Breach of general '
-                'principles of EU law by Romania</span>)</span> · fără act urmărit') in sheet2
+                'principles of EU law by Romania</span>)</span> · Niciun act asociat în seria Stadiu la zi') in sheet2
     # Comunicatul din care vine titlul nu apare a doua oară în rând; unul diferit se numește „Comunicatul deciziei”.
     press = "https://ec.europa.eu/commission/presscorner/detail/{}"
     own.title_ro = NS(text="Respectarea principiilor generale", basis="comunicat", sources=[NS(url=press.format("ro/inf_26_2491"))])
@@ -549,7 +568,7 @@ def test_package_has_every_decision_against_romania(tmp_path, monkeypatch):
         shutil.rmtree(tmp_path / "infografice")
         build.write_dated_infographics(build._env(), reports, regulations, DAY, None, state)
         sheet3 = (tmp_path / "infografice/pachet/2026-11-19/index.html").read_text()
-        line = next(x for x in sheet3.split("<dt>") if "INFR(2026)2286" in x and "fără act urmărit" in x)
+        line = next(x for x in sheet3.split("<dt>") if "INFR(2026)2286" in x and "Niciun act asociat" in x)
         assert line.lower().count("inf_26_2491") == 1 and ("Comunicatul deciziei</a>" in sheet3) == (kind == "other")
     alone.decisions[0].memo_url = None
     own.title_ro = None
@@ -597,30 +616,6 @@ def _term_report(celex: str, deadline: date, name: str, n_ro: int = 0, n_states:
     return NS(directive=d, statuses=statuses)
 
 
-def test_name_width_never_underestimates(tmp_path, monkeypatch):
-    """Lățimea socotită a unui nume nu e sub cea din Chromium, caracter cu caracter (fără kerning) și pe nume întregi:
-    altfel un nume ar trece pe al doilea rând fără loc în buget, iar planșa termenelor ar depăși."""
-    monkeypatch.setattr(build, "official_number", lambda d: "Directiva (UE) 2026/1")
-    html = build._env().get_template("infografic-termene.html").render(
-        root="../../../", page_path=_address("termene"), **build.terms_context([_term_report("A", DAY, "Nume")], DAY))
-    names = [*build.NAME_PX, "I/II/III " * 7 + "I/II", "Bunuri hohoho bududu Bunuri hohoho bududu nunu"]
-    assert _render_fits(tmp_path, html)  # scrie pagina cu CSS-ul și fonturile reale (sare fără Chromium)
-    f = tmp_path / "infografice/x/y/og.html"
-    with sync_api.sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        p = browser.new_page()
-        p.goto(f.as_uri())
-        real = p.evaluate("""async names => {
-          await document.fonts.ready;
-          const s = document.querySelector('.tm-name');
-          s.style.cssText = 'display:block;width:max-content;white-space:pre;font-kerning:none';
-          return names.map(n => { s.textContent = n; return s.getBoundingClientRect().width; });
-        }""", names)
-        browser.close()
-    low = {n: (build._name_width(n), w) for n, w in zip(names, real, strict=True) if build._name_width(n) < w - .05}
-    assert not low
-
-
 def test_terms_window_months_recent_and_formats(monkeypatch):
     """D-017 (1): fereastra de șase luni (inclusiv ziua datelor și aceeași zi peste șase luni), lunile, termenele din
     ultimele 30 de zile separat, actele României și formatul planșei."""
@@ -631,7 +626,7 @@ def test_terms_window_months_recent_and_formats(monkeypatch):
                _term_report("G", date(2026, 12, 6), "Tot azi")]
     t = build.terms_context(reports, DAY)
     assert [r["celex"] for r in t["rows"]] == ["A", "G", "B"] and [r["celex"] for r in t["recent"]] == ["D", "F"]
-    assert [m["label"] for m in t["months"]] == ["Decembrie 2026", "Iunie 2027"] and t["h"] == 1080
+    assert [m["label"] for m in t["months"]] == ["Decembrie 2026", "Iunie 2027"]
     assert t["rows"][0]["n_ro"] == 1 and t["rows"][0]["n_states"] == 4 and t["rows"][0]["states"] == 27
     # Astra r1: un act înregistrat pentru două termene (Ordonanța 1/2026 la DAC9) se numără o dată
     dup = build.terms_context([_term_report("H", date(2027, 1, 1), "Dublură", 2, dup=True)], DAY)
@@ -639,12 +634,8 @@ def test_terms_window_months_recent_and_formats(monkeypatch):
     many = [_term_report(f"X{i:02}", date(2026, 12, 6) + timedelta(days=13 * i), "Un nume destul de lung ca să treacă sigur pe al doilea rând") for i in range(14)]
     t = build.terms_context(many, DAY)
     shown = sum(len(m["rows"]) for m in t["months"])
-    assert t["h"] == 1620 and shown <= build.TERMS_ROWS - 1 and shown + t["more"] == 14
-    assert build.terms_context(many[:8], DAY)["h"] == 1350 and build.terms_context(many[:9], DAY)["h"] == 1620
+    assert shown == build.TERMS_ROWS and shown + t["more"] == 14
     assert build.terms_context([], DAY)["months"] == []
-    # D-026: un nume scurt ocupă un singur rând, deci lasă loc mai multor termene.
-    short = [_term_report(f"X{i:02}", date(2026, 12, 6) + timedelta(days=13 * i), "Nume scurt") for i in range(14)]
-    assert sum(len(m["rows"]) for m in build.terms_context(short, DAY)["months"]) >= shown
 
 
 @pytest.mark.parametrize("short", [False, True])
@@ -660,17 +651,15 @@ def test_terms_worst_case_fits(tmp_path, monkeypatch, n, spread, recent, day, sh
     până la 30 de zile recente, peste capătul anului: formatul și rândurile ies din buget, planșa nu depășește."""
     monkeypatch.setattr(build, "official_number", lambda d: "Directiva (UE) 2026/1")
     long = "Modificarea Directivei 2009/138/CE în ceea ce privește proporționalitatea, calitatea supravegherii " * 2
-    if short:  # exact pragul sub care bugetul socotește un singur rând, numai cu litere late
-        long = "Bunuri "
-        while build._name_width(long + "o") <= build.TERMS_PX["short_width"]:
-            long += "hohoho bududu nunu "[len(long) % 19]
+    if short:
+        long = "Creditele de consum"
     months = [day, *(build._months_later(day.replace(day=1), m) for m in range(1, 7))]
     reports = [_term_report(f"X{i:02}", months[i % spread], long, 288 if i % 2 else 0) for i in range(n)]
     reports += [_term_report(f"R{i:02}", day - timedelta(days=30 - i), long) for i in range(recent)]
     t = build.terms_context(reports, day)
     assert sum(len(m["rows"]) for m in t["months"]) + t["more"] == n
     html = build._env().get_template("infografic-termene.html").render(root="../../../", page_path=_address("termene"), recent_n=30, **t)
-    assert _render_fits(tmp_path, html)
+    assert _render_fits(tmp_path, html, rows=n if short and n <= 12 and recent <= 8 else None)
 
 
 def _direct_reg(celex: str, name: str, stage=Stage.due_no_action, scanned=True, fetched=False):
@@ -852,12 +841,13 @@ def test_areas_worst_case_fits(tmp_path, n):
     if n > 20:
         reports.append(_area_dir("32029L0001", [], Stage.not_due))
     t = build.areas_context(reports, {}, DAY)
-    for r in t["rows"]:
-        r["short"] = "Libertate, securitate și justiție, varianta lungă"
+    for i, r in enumerate(t["rows"]):
+        r["short"] = "Politica externă și de securitate, varianta lungă" if i < 6 else "Chestiuni generale și instituționale"
         r["total"] = 888
     t["n"], t["n_open"] = 8888, 888
     html = build._env().get_template("infografic-domenii.html").render(root="../../../", page_path=_address("domenii"), **t)
     assert len(t["rows"]) == n
+    assert "8888 de directive distincte" in re.sub(r"<[^>]+>", " ", html).replace("  ", " ")
     assert ("Nicio directivă urmărită" in html) == (n == 0)
     assert _render_fits(tmp_path, html)
 
@@ -1026,8 +1016,8 @@ def test_intervals_worst_case_fits(tmp_path, few):
     html = build._env().get_template("infografic-intervale.html").render(root="../../../", page_path=_address("intervale"), **t)
     assert ("Între 8888 și 8888 de zile" in html) == few and ("sau, sub 10 proceduri" in html) == few
     assert "Prea puține" not in html
-    # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md), cu precizarea că sesizările amânate sau retrase nu se numără
-    assert "Comisia a decis sesizarea Curții" in html and "amânată sau retrasă fără hotărâre ori ordonanță nu se numără" in html
+    # „Comisia a decis sesizarea Curții” (CONTRIBUTING.md); că sesizările amânate sau retrase nu se numără o spune fișa
+    assert "Comisia a decis sesizarea Curții" in html and "media celor două valori centrale se rotunjește la zi" in html
     assert _render_fits(tmp_path, html)
 
 
@@ -1330,7 +1320,7 @@ def test_case_card_shrinks_instead_of_stopping_the_run(tmp_path, monkeypatch):
         browser.close()
     monkeypatch.setattr(images, "FIXED", [])
     assert images.render(tmp_path) == 1 and f.with_suffix(".png").is_file()  # render oprește rularea la o depășire
-    assert re.search(r'data-shrink style="--shrink:0\.\d+">', f.read_text())
+    assert re.search(r' style="--shrink:0\.\d+" data-shrink>', f.read_text())
 
 
 def test_case_card_file_rules(tmp_path):
@@ -1346,3 +1336,244 @@ def test_case_card_file_rules(tmp_path):
     f.write_text(yaml.safe_dump([entry, entry]))
     with pytest.raises(ValueError, match="de două ori"):
         content.load_case_cards(f)
+
+
+# --- D-027: citirea pe telefon ----------------------------------------------------------------------------------
+def test_board_title_puts_the_subject_first_only_for_a_single_amendment():
+    assert build.board_title("Modificarea Directivei 2009/103/CE privind asigurarea de răspundere civilă auto") == "Asigurarea de răspundere civilă auto"
+    assert build.board_title("Modificarea Directivei (UE) 2015/849 privind prevenirea spălării banilor") == "Prevenirea spălării banilor"
+    for name in ("Modificarea Directivei 2003/87/CE de stabilire a unui sistem", "Creditele de consum",
+                 "Modificarea Directivei 2009/138/CE în ceea ce privește proporționalitatea",
+                 "Modificarea Directivelor 2009/102/CE și 2013/34/UE privind raportarea",
+                 "Modificarea Directivei 2009/65/CE privind OPCVM și de modificare a Directivei 2011/61/UE"):
+        assert build.board_title(name) == name
+
+
+def test_stage_groups_split_open_procedures_from_the_rest():
+    groups = build.stage_groups([(st, st.value) for st in build.DIRECT_STAGES])
+    assert [name for name, _ in groups] == ["Situații fără procedură deschisă", "Stadii ale unei proceduri deschise"]
+    assert [[x[0] for x in g] for _, g in groups] == [[Stage.not_due, Stage.due_no_action, Stage.case_closed], build.LADDER]
+
+
+def _lum(hex_: str) -> float:
+    c = [int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def test_stage_signs_contrast_with_their_fill():
+    """Fiecare stadiu în afara celor fără desen (contur, umplere uniformă) are semnul lui, la cel puțin 3:1 de umplere."""
+    css = (ROOT / "static" / "infografic.css").read_text()
+    color = dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", css))
+    signs = {}
+    for st in build.DIRECT_STAGES:
+        block = re.search(rf"^\.st-{st.value} \{{([^}}]*)\}}", css, re.M)[1]
+        sign = re.search(r"--sign: ([^;]+);", block)
+        signs[st] = sign and sign[1]
+        ink = "mark-light" if sign and "--mark-light" in sign[1] else "mark-ink"
+        a, b = sorted((_lum(color[ink]), _lum(color[f"st-{st.value}"])), reverse=True)
+        assert (a + .05) / (b + .05) >= 3, st
+    drawn = [s for s in signs.values() if s]
+    assert [st for st, s in signs.items() if not s] == [Stage.not_due, Stage.due_no_action] and len(set(drawn)) == 5
+
+
+def test_rows_board_keeps_what_fits_and_counts_the_rest(tmp_path):
+    """Rândurile care nu încap se scot, cel mai târziu după rang; „Și încă N” le numără cu pluralul din build.cate; pagina
+    HTML primește aceeași planșă ca PNG-ul."""
+    from pipeline import images
+    rows = [r for r in _worst(40) if r["group"] != "other"]
+    ed = build.package_context(rows, DAY, all_cases=True)
+    shutil.copytree(ROOT / "static", tmp_path / "static")
+    page = tmp_path / "infografice/pachet/x/plansa.html"
+    page.parent.mkdir(parents=True)
+    page.write_text(build._env().get_template("infografic-pachet.html").render(root="../../../", page_path="infografice/pachet/x/", **ed))
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        p = browser.new_page(viewport={"width": 1200, "height": 630})
+        for total in (len(rows), 101 + len(rows)):  # 101 + n: și un rest care trece de o sută
+            p.goto(page.as_uri())
+            p.evaluate("n => { document.querySelector('.board').dataset.rows = n; }", total)
+            board = p.evaluate(images.ROWS_JS)
+            ranks = p.evaluate("[...document.querySelectorAll('[data-rank]')].map(r => Number(r.dataset.rank))")
+            board = board["html"]
+            assert 3 < len(ranks) < build.PACKAGE_ROWS and sorted(ranks) == list(range(len(ranks)))
+            assert f"Și încă {build.cate(total - len(ranks), 'decizie', 'decizii')} în fișă." in board and " hidden" not in board
+        browser.close()
+    images._keep_board(page, board)
+    html = page.read_text()
+    assert "data-heights" not in html  # o a doua randare nu o mai așază
+    assert html.count("data-rank=") == len(ranks) and html.rstrip().endswith("</body>\n</html>")
+
+
+def test_shrink_is_written_in_the_only_style_attribute():
+    from pipeline import images
+    assert images._keep_shrink('<div class="board" style="width:1px" data-shrink>', .95) == '<div class="board" style="width:1px;--shrink:0.95" data-shrink>'
+    assert images._keep_shrink('<main class="board" data-shrink>', .9) == '<main class="board" style="--shrink:0.9" data-shrink>'
+    assert images._keep_shrink('<div style="width:1px;--shrink:0.95" data-shrink="">', .9) == '<div style="width:1px;--shrink:0.9" data-shrink>'
+
+
+@pytest.mark.parametrize("bare, unit", [(0, ("domeniu", "domenii")), (1, ("rând", "rânduri"))])  # 1: și rândul fără domeniu
+def test_areas_beyond_the_tallest_board_continue_in_the_sheet(tmp_path, bare, unit):
+    """Mai multe domenii decât are Repertoriul azi: planșa cea mai înaltă, un prefix al listei și „Și încă N domenii în fișă.”."""
+    from pipeline import images
+    t = build.areas_context([_area_dir(f"32024L{i:04d}", [f"{i % 20 + 1:02d}"], Stage.not_due) for i in range(20)], {}, DAY)
+    t["n_areas"] = 40 - bare
+    t["rows"] = [{**t["rows"][0], "short": "Politica externă și de securitate, varianta lungă"} for _ in range(40)]
+    page = tmp_path / "infografice/x/y/og.html"
+    page.parent.mkdir(parents=True)
+    shutil.copytree(ROOT / "static", tmp_path / "static")
+    page.write_text(build._env().get_template("infografic-domenii.html").render(root="../../../", page_path=_address("domenii"), **t))
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        p = browser.new_page()
+        p.goto(page.as_uri())
+        got = p.evaluate(images.ROWS_JS)
+        kept = p.locator("[data-rank]").count()
+        assert got["height"] == 1620 and 20 < kept < 40 and not p.evaluate(images.OVERFLOW_JS)
+        assert f"Și încă {build.cate(40 - kept, *unit)} în fișă." in p.locator(".ib-body").inner_text()
+        browser.close()
+
+
+@pytest.mark.parametrize("sizes, squares", [((90, 15, 15, 15, 15, 15, 15), True), ((180, 20, 20, 20, 20, 20, 20), True), ((181, 20, 20, 20, 20, 20, 20), False)])
+def test_timing_board_falls_back_to_totals(tmp_path, sizes, squares):
+    """Planșa 3: 15 pătrate pe rând, apoi 20, apoi numai totalurile; niciodată pătrate sub 18 px."""
+    t = build.timing_context([], DAY)
+    row = NS(ro=NS(stage=Stage.reasoned_opinion))
+    row = {"ro": row.ro, "name": "Directiva"}
+    for b, k in zip(t["buckets"], sizes, strict=True):
+        b["rows"], b["by_stage"] = [row] * k, []
+    n = [len(b["rows"]) for b in t["buckets"]]
+    t |= {"total": sum(n), **build.timing_grid(n), "legend": [(st, build.STAGE_LABEL_RO[st]) for st in build.WAFFLE_ORDER]}
+    assert t["show_squares"] == squares
+    html = build._env().get_template("infografic-intarziere.html").render(root="../../../", page_path=_address("intarziere"), **t)
+    assert ("stadiulazi.ro/registru" in html) != squares
+    assert _render_fits(tmp_path, html, real=True)
+
+
+@pytest.mark.parametrize("values, first, marked", [
+    ([99, 98] * 9 + [99], 2012, 1), ([99, 98] * 11, 2012, 2), ([99, 98] * 15, 2012, 4), ([188, 187] * 15, 2012, 2),
+    ([188, 187] * 18, 2012, 4), ([188, 40] * 16, 2010, 3), ([99, 98] * 12, 2022, 2),
+    ([80] * 9 + [130, 100, 130] + [80] * 10, 2017, 1), ([174, 121, 158] + [80] * 19, 2008, 1), ([0, 99] * 11, 2007, 2),
+    ([80] * 12, 2012, 2), ([80] * 12, 2012, 3), ([0] * 72, 2012, 2),
+    ([60] * 24 + [101, 102], 2031, 2)])
+def test_series_board_labels_never_touch(tmp_path, values, first, marked):
+    """Planșa seriei pe ani: nicio etichetă nu atinge alta sau o bară, nici cu † pe ani vecini, trei cifre, valori
+    alternante ori două grafice."""
+    page = tmp_path / "infografice/x/y/og.html"
+    page.parent.mkdir(parents=True)
+    shutil.copytree(ROOT / "static", tmp_path / "static")
+    years = [{"year": 2007 + i, "n": n, "day": date(2007 + i, 12, 31)} for i, n in enumerate(values)]
+    s = {"years": years, "diffs": [{"year": first + i} for i in range(marked)]}
+    charts = build.serie.board_charts(s, 984, 350, 48, 12, 29, 45)
+    assert len({(c["h"], c["base"], c["top"], c["ticks"][-1]["n"]) for c in charts}) == 1  # aceeași scară, și în pixeli
+    if len(values) <= 40:  # fiecare an la care trimite nota este scris pe axă
+        assert {p["year"] for p in s["diffs"]} <= {b["year"] for c in charts for b in c["bars"] if b["label"]}
+    if len(values) <= 26:  # și fiecare valoare, pe bara ei (până în 2032)
+        assert all(b["text"] == f"{b['n']}{'†' if b['mark'] else ''}" for c in charts for b in c["bars"])
+    ctx = {"title": "Serie", "chart_alt": "Grafic.", "span": "2007–2042", "board": charts, "diff_board": "Graficul Comisiei arată alt număr: 53 în 2012, 54 în 2013, 55 în 2014 și 56 în 2015.",
+           "s": {"now": {"year": 2043, "day": DAY, "n": 188}, "retrieved": DAY, "check": NS(source=NS(retrieved=DAY))}, "retrieved": DAY, "w": 1080, "h": 1080}
+    page.write_text(build._env().get_template("infografic-serie.html").render(root="../../../", page_path="infografice/serie/", **ctx))
+    from pipeline import images
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
+        p = browser.new_page(viewport={"width": 1200, "height": 1100})
+        p.goto(page.as_uri())
+        assert not p.evaluate(images.OVERFLOW_JS)
+        touching = p.evaluate("""() => {
+          const t = [...document.querySelectorAll('.serie-svg text')].map((e) => [e.textContent, e.getBoundingClientRect(), parseFloat(getComputedStyle(e).fontSize)]);
+          const bad = [];
+          // Caseta textului are și spațiul de deasupra și de dedesubt: pe înălțime se compară corpul cifrelor (0,73 din mărime).
+          for (let i = 0; i < t.length; i++) for (let j = 0; j < i; j++) {
+            const [a, r, f] = t[i], [b, q] = t[j];
+            const dy = Math.abs((r.top + r.bottom) / 2 - (q.top + q.bottom) / 2);
+            if (r.left < q.right && q.left < r.right && dy < f * .73) bad.push([a, b]);
+          }
+          for (const [a, r, f] of t) for (const e of document.querySelectorAll('.serie-bars rect')) {
+            const q = e.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
+            if (q.height && r.left < q.right - 1 && q.left + 1 < r.right && mid + f * .36 > q.top + 1 && mid - f * .36 < q.bottom - 1) bad.push([a, 'bară']);
+          }
+          return bad;
+        }""")
+        browser.close()
+    assert not touching
+
+
+def test_squares_grid_gives_way_below_18_px():
+    assert build.squares_grid(307) == {"square_cols": 45, "square_gap": 3, "show_squares": True}
+    assert build.squares_grid(343)["show_squares"] and not build.squares_grid(344)["show_squares"]
+
+
+@pytest.mark.parametrize("n", [307, 344])
+def test_overview_and_stages_boards_have_room(tmp_path, n):
+    """Planșele cu înălțime fixă, cu cifre de mărimea celor de azi, încap cu o rezervă, nemicșorate."""
+    from pipeline import content
+    glossary = content.load_glossary(ROOT / "content" / "glossary.yaml")
+    counts = dict(zip(build.DIRECT_STAGES, (50, 92, 104, 34, 22, 4, n - 306), strict=True))
+    band = [(st, build.STAGE_LABEL_RO[st], k) for st, k in counts.items()]
+    ctx = {"retrieved": date(2026, 12, 20), "window": (date(2024, 1, 1), date(2031, 12, 31)), "n": n, "ro_open": n - 246, "band": band,
+           "g": glossary.stages, "zones": [("future", "cu termen neîmplinit", 50), ("none", "", 196), ("open", "cu cel puțin o procedură deschisă", n - 246)]}
+    board_band = [(st, build.DIRECT_SHORT[st], k) for st, k in counts.items()]
+    for board, template, h in (("scurt", "infografic-scurt.html", 1080), ("stadii", "infografic-stadii.html", 1440)):
+        html = build._env().get_template(template).render(root="../../../", page_path=_address(board), w=1080, h=h, board_band=board_band,
+                                                          **build.squares_grid(n), **ctx)
+        assert ("Grila directivelor este în fișă" in html) == (board == "scurt" and n == 344)
+        assert _render_fits(tmp_path, html, real=True)
+
+
+def test_render_picks_the_smallest_height_and_tells_the_sheet(tmp_path, monkeypatch):
+    """images.render: înălțimea aleasă ajunge în atributele imaginii din fișă, iar o a doua randare a aceluiași folder nu schimbă nimic."""
+    from pipeline import images
+    ed = build.package_context([{**r, "acts": r["acts"][:1]} for r in _worst(2)], DAY, all_cases=True)
+    folder = tmp_path / "infografice/pachet/x"
+    folder.mkdir(parents=True)
+    shutil.copytree(ROOT / "static", tmp_path / "static")
+    (folder / "plansa.html").write_text(build._env().get_template("infografic-pachet.html").render(
+        root="../../../", page_path="infografice/pachet/x/", **ed))
+    sheet = folder / "index.html"
+    sheet.write_text('<a href="plansa.png" style="aspect-ratio:1080/1350"><img src="plansa.png" width="1080" height="1350"></a>PNG · lățime 1080 px')
+    monkeypatch.setattr(images, "FIXED", [])
+    try:
+        images.render(tmp_path)
+    except sync_api.Error as e:
+        if "Executable doesn't exist" not in str(e):
+            raise
+        pytest.skip("Chromium pentru Playwright nu este instalat")
+    assert sheet.read_text() == '<a href="plansa.png" style="aspect-ratio:1080/1080"><img src="plansa.png" width="1080" height="1080"></a>PNG · lățime 1080 px'
+    before = {f: f.read_bytes() for f in (folder / "plansa.html", folder / "plansa.png", sheet)}
+    images.render(tmp_path)
+    assert before == {f: f.read_bytes() for f in before}
+
+
+def test_only_the_width_is_printed_where_the_height_is_chosen_at_render():
+    """Înălțimea aleasă la randare nu intră în text: amprenta paginii, scrisă înainte, rămâne a paginii publicate."""
+    from pipeline import amprenta
+    src = [{"label": "EUR-Lex", "url": "https://x", "retrieved": DAY}]
+    s = build.areas_sheet(build.areas_context([_area_dir("32024L0001", ["01"], Stage.not_due)], {}, DAY), src)
+    html = build._env().get_template("infografic-fisa.html").render(root="../../", s=s, retrieved=DAY)
+    assert "PNG · lățime 1080 px" in html
+    other = html.replace("1080/1350", "1080/1620").replace('height="1350"', 'height="1620"')
+    assert other != html and amprenta.fingerprint(other, ROOT, "https://x/") == amprenta.fingerprint(html, ROOT, "https://x/")
+
+
+def test_timing_sheet_mentions_squares_only_when_the_board_has_them():
+    src = [{"label": "EUR-Lex", "url": "https://x", "retrieved": DAY}]
+    for total, show in ((1, True), (300, False), (0, True)):
+        s = {**build._sheet("x", "T", "", "Afirmație.", "EUR-Lex", src, "infografice/intarziere.html", 1080, 1440, "", {}, kind="intarziere"),
+             "buckets": [("Până la termen", "", 1)], "total": total, "example": None, "show_squares": show}
+        html = build._env().get_template("infografic-fisa.html").render(root="../../", s=s, retrieved=DAY)
+        assert ("semnul fiecărui pătrat" in html) == (total == 1)

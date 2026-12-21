@@ -296,6 +296,7 @@ class LabelledDate(BaseModel):
 class GlossaryStage(BaseModel):
     headline: str = Field(min_length=1)
     explain: str = Field(min_length=1)
+    board: str = Field(min_length=1, max_length=100)  # explicația scurtă de pe planșa „Cele șapte stadii” (D-027)
     sources: Sources
 
 

@@ -1,7 +1,8 @@
 {% extends "_infografic.html" %}
 {# D-016 A: o ediție a pachetului lunar al Comisiei pentru România. Totalurile pe casete, apoi registrul deciziilor. #}
 {% block title %}{{ title }}, {{ when }}{% endblock %}
-{% block board_class %} pk{% if dense %} pk-dense{% endif %}{% endblock %}
+{% block board_class %} pk{% endblock %}
+{% block board_attrs %} data-shrink data-least="90" data-heights="1080 1350 1620" data-sheet="{{ page_path }}" data-rows="{{ n }}"{% endblock %}
 {% block body %}
 <h1>{{ title }}</h1>
 <p class="pk-when">{{ when }}</p>
@@ -12,13 +13,14 @@
 {% if n_other %}<p class="note pk-other">{{ n_other | cate("altă decizie", "alte decizii") | capitalize }}, fără casetă: retragerea sau amânarea unei sesizări ori adaptarea unei sancțiuni.</p>{% endif %}
 <ol class="pk-rows" role="list">
   {% for r in shown %}{% set a = r.acts[0] if r.acts else none %}
-  <li>
-    <p class="pk-stage"><i class="sw {{ 'st-' ~ r.group.value if r.group != 'other' else 'is-zero' }}"></i><span>{{ r.short }}</span></p>
-    <p class="pk-act"><span class="pk-name"{% if not a and not r.title_ro %} lang=""{% endif %}>{{ a.name if a else r.title_ro.text if r.title_ro else r.title }}</span><span class="pk-id{% if multi_day and not a and not r.title_ro %} is-long{% endif %}">{% if multi_day %}{{ (r.date | date_abbr).rsplit(" ", 1)[0] }} · {% endif %}{{ r.case }} · {{ a.short if a else "fără act urmărit" if r.title_ro else "fără act urmărit · netradus" }}</span></p>
-    <p class="pk-kind">{{ r.kind_ro[:1] | upper }}{{ r.kind_ro[1:] }}{% if r.acts | length > 1 %} · +{{ (r.acts | length - 1) | cate("act", "acte") }}{% endif %}</p>
+  <li data-rank="{{ r.rank }}"{% if not a %} data-title="{{ "ro" if r.title_ro else "raw" }}"{% endif %}>
+    <p class="pk-act"><span class="pk-name fit-name" data-max="3"{% if not a and not r.title_ro %} lang=""{% endif %}>{{ a.name | board_title if a else r.title_ro.text if r.title_ro else r.title }}</span><span class="pk-id">{% if multi_day %}{{ (r.date | date_abbr).rsplit(" ", 1)[0] }} · {% endif %}{{ r.case }} · {{ a.short if a else no_act if r.title_ro else no_act ~ " · netradus" }}</span></p>
+    <div><p class="pk-stage"><i class="sw {{ 'st-' ~ r.group.value if r.group != 'other' else 'is-zero' }}" aria-hidden="true"></i><span>{{ r.short }}</span></p>
+    <p class="pk-kind">{{ r.kind_ro[:1] | upper }}{{ r.kind_ro[1:] }}{% if r.acts | length > 1 %} · +{{ (r.acts | length - 1) | cate("act", "acte") }}{% endif %}</p></div>
   </li>
   {% endfor %}
 </ol>
-{% if more %}<p class="pk-more">Și încă {{ more | cate("decizie", "decizii") }} în fișă.</p>{% endif %}
+<p class="pk-more" data-more="decizie|decizii"{% if not more %} hidden{% endif %}>Și încă {{ more | cate("decizie", "decizii") }} în fișă.</p>
 {% endblock %}
-{% block foot %}<span class="scope">{% if translated_shown and untranslated_shown %}Fără act urmărit: titluri adaptate sau traduse de noi ori, cu „netradus”, luate din registru.{% elif translated_shown %}Titlurile în română ale cauzelor fără act urmărit: adaptate sau traduse de noi; originalele, în fișă.{% elif untranslated_shown %}Titlurile marcate „netradus” sunt preluate din registru.{% elif not all_cases %}Cauzele împotriva României legate de directivele și regulamentele urmărite.{% endif %} Fiecare decizie se numără o singură dată, inclusiv când cauza privește mai multe acte.</span> Surse: registrul Comisiei Europene (decizii) și EUR-Lex (acte).{% endblock %}
+{# Nota despre titluri, după felul rândurilor fără act care rămân pe planșă: randarea păstrează numai varianta potrivită. #}
+{% block foot %}{% set titles = ("ro" if translated_shown else "") ~ ("raw" if untranslated_shown else "") %}<span class="scope">{% if titles %}{% for key, text in [("ro", "La cauzele fără act asociat, titlurile în română sunt adaptate sau traduse de noi, iar originalele sunt în fișă."), ("raw", "Titlurile marcate „netradus” provin din registru."), ("roraw", "La cauzele fără act asociat, titlurile în română sunt adaptate sau traduse de noi, iar cele marcate „netradus” provin din registru.")] %}<span data-titles="{{ key }}"{% if key != titles %} hidden{% endif %}>{{ text }} </span>{% endfor %}{% elif not all_cases %}Cauzele împotriva României legate de directivele și regulamentele urmărite. {% endif %}Fiecare decizie se numără o singură dată, inclusiv când cauza privește mai multe acte.</span> Surse: registrul Comisiei Europene (decizii) și EUR-Lex (acte).{% endblock %}

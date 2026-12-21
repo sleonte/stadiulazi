@@ -6,6 +6,7 @@
 #             în interiorul propoziției, ca complement (referred). Verbele și acordurile presupun România (feminin,
 #             singular), deci nu se refolosesc ca atare pentru alte state.
 #   explain:  2-3 propoziții, fără jargon
+#   board:    explicația scurtă de pe planșa „Cele șapte stadii”; cea completă rămâne în fișă
 # terms: alte cuvinte pe care le folosește pagina.
 
 checked: 2026-10-04
@@ -27,6 +28,7 @@ sources:
 stages:
   not_due:
     headline: "Pentru {stat}, termenul nu a trecut încă."
+    board: "Termenul principal nu a trecut. Comisia nu are o procedură deschisă."
     explain: >-
       Statele mai au timp să adopte legile prin care aplică directiva. Termenul principal nu a
       trecut, iar Comisia nu are deschisă nicio procedură împotriva statului pentru această directivă.
@@ -34,6 +36,7 @@ stages:
 
   due_no_action:
     headline: "{stat} nu are nicio procedură deschisă de Comisia Europeană pentru această directivă."
+    board: "Termenul a trecut sau directiva nu are termen principal. Comisia nu are o procedură deschisă."
     explain: >-
       Termenul a trecut (sau directiva nu are un termen principal), iar Comisia nu are deschisă nicio
       procedură împotriva statului pentru această directivă: nici pentru legi necomunicate, nici pentru legi neconforme sau aplicate
@@ -42,6 +45,7 @@ stages:
 
   formal_notice:
     headline: "{stat} a primit de la Comisia Europeană o scrisoare de punere în întârziere."
+    board: "Comisia trimite o scrisoare oficială. Statul poate răspunde."
     explain: >-
       Comisia a trimis o scrisoare oficială pentru că statul nu i-a comunicat la timp legile prin care
       aplică directiva sau pentru că, după Comisie, legile lui nu o transpun corect ori nu sunt
@@ -51,6 +55,7 @@ stages:
 
   reasoned_opinion:
     headline: "{stat} a primit de la Comisia Europeană un aviz motivat."
+    board: "Comisia cere oficial statului să își îndeplinească obligația."
     explain: >-
       După punerea în întârziere, Comisia consideră că statul tot nu și-a îndeplinit obligația și îi
       cere oficial să o facă, de obicei în 2 luni. Dacă statul nu o face, Comisia poate duce cazul
@@ -59,6 +64,7 @@ stages:
 
   referred:
     headline: "Comisia Europeană a decis să dea {stat} în judecată la Curtea de Justiție a UE."
+    board: "Comisia a decis să trimită cauza la Curtea de Justiție a UE."
     explain: >-
       Comisia consideră că statul nu și-a îndeplinit obligația nici după punerea în întârziere și
       avizul motivat și a decis să sesizeze Curtea de Justiție a UE. Când legile nu au fost comunicate, Comisia
@@ -67,6 +73,7 @@ stages:
 
   fines:
     headline: "{stat} este în etapa care poate duce la amenzi."
+    board: "Comisia poate cere Curții sancțiuni pentru nerespectarea unei hotărâri."
     explain: >-
       Curtea de Justiție a constatat deja încălcarea, iar Comisia consideră că statul nu s-a
       conformat hotărârii. Comisia poate cere Curții amenzi: o sumă fixă, o penalitate pe zi
@@ -75,6 +82,7 @@ stages:
 
   case_closed:
     headline: "{stat} nu mai are o procedură deschisă: Comisia Europeană a închis cazul."
+    board: "Comisia a închis procedura. Registrul nu precizează motivul clasării."
     explain: >-
       Comisia a închis procedura („clasarea cauzei”). Registrul Comisiei nu are o rubrică pentru motivul clasării,
       iar site-ul nu o tratează ca pe o confirmare că legile statului aplică directiva complet și corect.

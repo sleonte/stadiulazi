@@ -4,7 +4,7 @@
 {% block board_class %} yr-board{% endblock %}
 {% block body %}
 <h1>Anul {{ year }} într-o imagine</h1>
-<p class="lead yr-scope">România · {{ "Toate cauzele din registrul Comisiei" if all_cases else "Cauze privind directivele și regulamentele urmărite" }}{% if not final %}<span class="yr-prov">Bilanț provizoriu la {{ until | date_ro }}</span>{% endif %}</p>
+<p class="lead">România · {{ "Toate cauzele din registrul Comisiei" if all_cases else "Cauze privind directivele și regulamentele urmărite" }}{% if not final %}<span class="yr-prov">Bilanț provizoriu la {{ until | date_ro }}</span>{% endif %}</p>
 <div class="yr-figs">
   <div><b>{{ opened }}</b>{{ "procedură inițiată" if opened == 1 else "proceduri inițiate" }}</div>
   <div><b>{{ closed }}</b>{{ "procedură clasată" if closed == 1 else "proceduri clasate" }}</div>

@@ -17,8 +17,8 @@
   </div>
   <span class="now" style="left:{{ today_x }}%"><span>{{ retrieved | day_month_abbr }}</span></span>
 </div>
-<ul class="legend" style="margin:22px 0 16px">
-  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
+<ul class="legend" style="margin:22px 0 8px">
+  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}" aria-hidden="true"></i>{{ label }}</li>{% endfor %}
 </ul>
 {% else %}<p class="tm-empty">Nicio procedură în sfera ediției.</p>{% endif %}
 {% endblock %}

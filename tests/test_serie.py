@@ -113,21 +113,40 @@ def test_difference_from_the_commission_chart():
     assert not flows["diffs"] and len(serie.report_lines(flows)) == 2 and "inițiate în 2024" in serie.report_lines(flows)[0]
     assert build.series_context(flows)["flows"] == ("Diferă procedurile inițiate în 2024, 1 în registru și 0 în grafic; "
                                                     "închise în 2024, 1 în registru și 0 în grafic.")
-    assert build.series_context(other)["diff_board"] == "La 31 decembrie 2024, din registru rezultă 1. Graficul Comisiei arată 3."
+    assert build.series_context(other)["diff_board"] == "2024: 1 din registru, 3 în graficul Comisiei."
 
 
 def test_chart_starts_at_zero_and_labels_do_not_collide():
     cases = [_case(f"INFR(2007){i:04}", (f"{2007 + i % 19}-02-01", FN), active=True) for i in range(1, 60)]
     ctx = build.series_context(serie.series(_record(*cases)))
-    for name, distance in (("wide", 42), ("narrow", 34), ("board", 44)):
-        c = ctx[name]
+    for name, distance in (("wide", 42), ("narrow", 34), ("board", 74)):
+        c = ctx[name][0] if name == "board" else ctx[name]
         assert c["ticks"][0] == {"n": 0, "y": c["base"]} and c["ticks"][-1]["n"] >= max(b["n"] for b in c["bars"])
         ratios = [b["h"] / b["n"] for b in c["bars"]]
         assert max(ratios) - min(ratios) < .02
         mids = [b["mid"] for b in c["bars"] if b["label"]]
         assert all(b - a >= distance for a, b in zip(mids, mids[1:], strict=False))
-        assert c["bars"][0]["label"] and c["bars"][-1]["label"] and c["bars"][-1]["text"]
-    assert all(b["text"] for b in ctx["board"]["bars"])
+        if name != "board":
+            assert c["bars"][0]["label"] and c["bars"][-1]["label"] and c["bars"][-1]["text"]
+    # Planșa (D-027): valoarea pe fiecare bară, anii pari sub ea.
+    assert all(b["text"] for b in ctx["board"][0]["bars"])
+    assert [b["year"] for b in ctx["board"][0]["bars"] if b["label"]] == [b["year"] for b in ctx["board"][0]["bars"] if b["year"] % 2 == 0]
+
+
+def test_board_keeps_every_value_and_splits_a_long_series():
+    """Un an impar cu o diferență are eticheta lui; când barele nu mai au loc de cifre, seria trece pe două rânduri cu
+    aceeași scară. Nicio valoare nu dispare."""
+    def charts(n_years, value, diffs=()):
+        pts = [{"year": 2007 + i, "n": value - (i < 5)} for i in range(n_years)]
+        return serie.board_charts({"years": pts, "diffs": [{"year": y} for y in diffs]}, 984, 350, 48, 12, 29, 45)
+
+    (c,) = charts(19, 60, [2013])
+    labels = [b["year"] for b in c["bars"] if b["label"]]
+    assert 2013 in labels and 2012 not in labels and 2014 not in labels
+    for n_years, value, parts in ((24, 99, 1), (25, 99, 2), (19, 120, 2), (30, 120, 2)):
+        got = charts(n_years, value)
+        assert len(got) == parts and [b["year"] for c in got for b in c["bars"]] == list(range(2007, 2007 + n_years))
+        assert all(b["text"] for c in got for b in c["bars"]) and len({c["ticks"][-1]["n"] for c in got}) == 1
 
 
 def test_chart_keeps_marks_and_zeros_that_have_no_room_for_a_label():
@@ -136,7 +155,7 @@ def test_chart_keeps_marks_and_zeros_that_have_no_room_for_a_label():
     assert len(s["diffs"]) == 2
     ctx = build.series_context(s)
     for name in ("wide", "narrow", "board"):
-        texts = {b["year"]: b["text"] for b in ctx[name]["bars"]}
+        texts = {b["year"]: b["text"] for b in (ctx[name][0] if name == "board" else ctx[name])["bars"]}
         assert texts[2014] == texts[2015] == "0†" and texts[2011] == "0"
 
 

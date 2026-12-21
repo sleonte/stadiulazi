@@ -8,6 +8,7 @@ rulării. Anul în curs stă separat, la ziua preluării, și nu intră în seri
 
 from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 
 from .models import Case, CaseKind, SeriesCheck, SeriesNote, Stage, StateRecord
 from .themis import PUBLIC_CASE, PUBLIC_STATE
@@ -156,32 +157,80 @@ def report_lines(s: dict | None) -> list[str]:
 STEPS = (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000)
 
 
-def chart(s: dict, w: int, h: int, left: int, right: int, top: int, bottom: int, gap: int, fill: int, values: bool = False) -> dict:
+def chart(s: dict, w: int, h: int, left: int, right: int, top: int, bottom: int, gap: int, fill: int) -> dict:
     """Geometria barelor, pentru un SVG fără script. Axa pornește de la zero. `gap`: lățimea minimă dintre două etichete
-    obligatorii (primul an, ultimul, cei cu o diferență, cel mai mare), `fill`: dintre ele și celelalte, în unitățile SVG. `values`: și celelalte etichete au valoarea
-    (planșa). O bară fără etichetă își păstrează semnul diferenței, iar un an cu zero, cifra, fiindcă nu are bară."""
+    obligatorii (primul an, ultimul, cei cu o diferență, cel mai mare), `fill`: dintre ele și celelalte, în unitățile SVG.
+    O bară fără etichetă își păstrează semnul diferenței, iar un an cu zero, cifra, fiindcă
+    nu are bară."""
     pts = s["years"]
-    peak = max(p["n"] for p in pts)
+    marked = {p["year"] for p in s["diffs"]}
+    must = [s["last"], s["first"], *sorted(marked), max(pts, key=lambda p: p["n"])["year"]]
+    chosen: list[int] = []
+    for group, distance in ((must, gap), ([p["year"] for p in pts], fill)):
+        for year in group:
+            if year not in chosen and all(abs(year - c) * (w - left - right) / len(pts) >= distance for c in chosen):
+                chosen.append(year)
+    every = len(chosen) == len(pts)
+    valued = {y for y in chosen if every or y in must[:1] + must[2:]}
+    texts = {p["year"]: (str(p["n"]) if p["year"] in valued or p["n"] == 0 else "") + ("†" if p["year"] in marked else "") for p in pts}
+    return _geometry(pts, marked, dict.fromkeys(chosen, 0), texts, max(p["n"] for p in pts), w, h, left, right, top, bottom)
+
+
+def board_charts(s: dict, w: int, h: int, left: int, right: int, top: int, bottom: int) -> list[dict]:
+    """Graficul planșei (D-027): valoarea pe fiecare bară, sub ele anii pari și cei cu o diferență, cât au loc unul lângă
+    altul. Când barele nu mai au loc de cifre, seria se împarte în două, una sub alta, cu aceeași scară."""
+    years, peak = s["years"], max(p["n"] for p in s["years"])
+    marked = {p["year"] for p in s["diffs"]}
+
+    def wide(p: dict) -> int:  # lățimea textului de pe bară la 28 px: 18,1 px o cifră, 16,6 px †
+        return 18 * len(str(p["n"])) + 17 * (p["year"] in marked)
+
+    def fits(pts: list[dict], some: list[dict]) -> bool:
+        """Unul lângă altul, fiecare text cât mai îngust decât locul lui: nu atinge alt text și nici barele vecine."""
+        col = (w - left - right) / len(pts)
+        return all(wide(p) / 2 <= col * .65 for p in some) and all(
+            (b["year"] - a["year"]) * col >= (wide(a) + wide(b)) / 2 + 1.5 for a, b in pairwise(some))
+
+    # Împărțirea cea mai apropiată de mijloc în care încap toate cifrele; dacă nu este niciuna, mijlocul.
+    half = -(-len(years) // 2)
+    cuts = sorted(range(1, len(years)), key=lambda k: abs(k - half))
+    cut = next((k for k in cuts if fits(years[:k], years[:k]) and fits(years[k:], years[k:])), half)
+    parts = [years] if fits(years, years) else [years[:cut], years[cut:]]
+    tall = h // len(parts)
+    out = []
+    for pts in parts:
+        # Întâi anii cu o diferență, la care trimite nota: doi vecini care nu au loc pe același rând trec pe două rânduri.
+        rows: dict[int, int] = {}
+        col = (w - left - right) / len(pts)
+        for year in [*(p["year"] for p in pts if p["year"] in marked), *(p["year"] for p in pts if p["year"] % 2 == 0)]:
+            for row in (0, 1) if year in marked else (0,):
+                if year not in rows and all(abs(year - c) * col >= 74 + 9 * ((year in marked) + (c in marked)) for c, at in rows.items() if at == row):
+                    rows[year] = row
+        # Când nici pe două rânduri nu au loc toate cifrele: cele din ani cu o diferență, apoi de la ultimul an înapoi.
+        valued: list[dict] = []
+        for p in sorted(pts, key=lambda p: (p["year"] not in marked, -p["year"])):
+            if fits(pts, tried := sorted([*valued, p], key=lambda p: p["year"])):
+                valued = tried
+        texts = {p["year"]: f"{p['n']}{'†' if p['year'] in marked else ''}" for p in valued}
+        out.append((pts, rows, texts))
+    bottom += 30 * max((at for _, rows, _ in out for at in rows.values()), default=0)  # același la ambele: barele se compară între ele
+    return [_geometry(pts, marked, rows, texts, peak, w, tall, left, right, top, bottom) for pts, rows, texts in out]
+
+
+def _geometry(pts: list[dict], marked: set[int], labels: dict[int, int], texts: dict[int, str], peak: int,
+              w: int, h: int, left: int, right: int, top: int, bottom: int) -> dict:
+    """Barele și axa, cu scara până la `peak`; `labels`: anii scriși sub bare și rândul lor, `texts`: ce scrie pe bare."""
     step = next((x for x in STEPS if peak <= 4 * x), STEPS[-1])
     limit = step * max(1, -(-peak // step))
     width, height = w - left - right, h - top - bottom
     col = width / len(pts)
     y = lambda n: round(h - bottom - height * n / limit, 2)
-    marked = {p["year"] for p in s["diffs"]}
-    must = [s["last"], s["first"], *sorted(marked), next(p["year"] for p in pts if p["n"] == peak)]
-    chosen: list[int] = []
-    for group, distance in ((must, gap), ([p["year"] for p in pts], fill)):
-        for year in group:
-            if year not in chosen and all(abs(year - c) * col >= distance for c in chosen):
-                chosen.append(year)
-    every = values or len(chosen) == len(pts)
-
-    def text(p: dict) -> str:
-        shown = p["year"] in chosen and (every or p["year"] in must[:1] + must[2:])
-        return (str(p["n"]) if shown or p["n"] == 0 else "") + ("†" if p["year"] in marked else "")
+    marks = range(0, limit + 1, step)
+    if height * step / limit < 34:  # un grafic scund: numai zero, capătul și mijlocul, dacă este o gradație
+        marks = range(0, limit + 1, limit if len(marks) % 2 == 0 else limit // 2)
 
     bars = [{"x": round(left + col * i + col * .15, 2), "w": round(col * .7, 2), "y": y(p["n"]), "h": round(h - bottom - y(p["n"]), 2),
              "mid": round(left + col * (i + .5), 2), "year": p["year"], "n": p["n"], "mark": p["year"] in marked,
-             "label": p["year"] in chosen, "text": text(p)} for i, p in enumerate(pts)]
+             "label": p["year"] in labels, "row": labels.get(p["year"], 0), "text": texts.get(p["year"], "")} for i, p in enumerate(pts)]
     return {"w": w, "h": h, "left": left, "end": w - right, "top": top, "base": h - bottom, "bars": bars,
-            "ticks": [{"n": n, "y": y(n)} for n in range(0, limit + 1, step)]}
+            "ticks": [{"n": n, "y": y(n)} for n in marks]}

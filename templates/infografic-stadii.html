@@ -1,17 +1,22 @@
 {% extends "_infografic.html" %}
 {% block title %}Infografic 3: cele șapte stadii{% endblock %}
+{% block board_class %} stadii{% endblock %}
 {% block body %}
 <h1>Cele șapte stadii ale unei directive</h1>
-<p class="lead" style="font-size:24px">Ce înseamnă fiecare stadiu și la câte dintre cele {{ n | cate("directivă urmărită", "directive urmărite") }} se află România.</p>
-<ol class="steps">
-  {% for st, label, count in band %}
-  {% if st.value == "formal_notice" %}<li class="gap">Procedura Comisiei, de la primul pas la Curte</li>{% endif %}
-  <li class="step">
-    <span class="n st-{{ st.value }}">{{ loop.index }}</span>
-    <div><h2>{{ label }}</h2><p>{{ g[st].explain }}</p></div>
-    <p class="ro"><b{% if not count %} class="zero"{% endif %}>{{ count }}</b>{{ (count | cate("directivă", "directive")).split(" ", 1)[1] }}</p>
-  </li>
-  {% endfor %}
-</ol>
+<p class="lead">Stadiul României la {{ "singura directivă urmărită" if n == 1 else "cele " ~ (n | cate("directivă urmărită", "directive urmărite")) }}.</p>
+{% for heading, group in stage_groups(band) %}
+<section class="step-group">
+  <h2>{{ heading }}</h2>
+  <ul class="steps" role="list">
+    {% for st, label, count in group %}
+    <li class="step">
+      <span class="n st-{{ st.value }}" aria-hidden="true"></span>
+      <div><h3>{{ label }}</h3><p>{{ g[st].board }}</p></div>
+      <p class="ro"><b{% if not count %} class="zero"{% endif %}>{{ count }}</b>{{ count | unitate("directivă", "directive") }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
 {% endblock %}
-{% block foot %}<span class="scope">Cifrele din dreapta: în ce stadiu este România la fiecare directivă urmărită.</span> Surse: Comisia Europeană, procedura de constatare a neîndeplinirii obligațiilor; EUR-Lex; registrul Comisiei.{% endblock %}
+{% block foot %}<span class="scope">„Fără procedură CE deschisă” și „Clasarea cauzei” nu confirmă că directiva se aplică corect. Explicațiile complete sunt în fișă.</span> Surse: EUR-Lex; registrul Comisiei; Comisia Europeană, procedura de constatare a neîndeplinirii obligațiilor.{% endblock %}

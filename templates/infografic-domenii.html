@@ -1,24 +1,25 @@
 {% extends "_infografic.html" %}
+{% from "_stadii-legenda.html" import stage_keys %}
 {# D-017 (3) A: România pe domenii. Câte o bară stivuită pe domeniu, pe aceeași scară de la zero, cu stadiile în
    ordinea celor șapte și totalul la dreapta. #}
 {% block title %}România pe domenii{% endblock %}
 {% block board_class %} ar{% endblock %}
+{% block board_attrs %} data-shrink data-least="90" data-heights="1350 1440 1620" data-sheet="{{ page_path }}" data-rows="{{ rows | length }}"{% endblock %}
 {% block body %}
 <h1>România pe domenii</h1>
-<p class="lead ar-lead">Stadiul României la directivele urmărite, pe {{ n_areas | cate("domeniu EUR-Lex", "domenii EUR-Lex") }}.</p>
+<p class="lead">Stadiul României la directivele urmărite, pe {{ n_areas | cate("domeniu EUR-Lex", "domenii EUR-Lex") }}.</p>
 <div class="tm-band ar-band">
-  <p><b>{{ n }}</b>{{ "directivă distinctă" if n == 1 else "directive distincte" }}</p>
+  <p><b>{{ n }}</b>{{ n | unitate("directivă distinctă", "directive distincte") }}</p>
   <p class="is-open"><b>{{ n_open }}</b>{{ n_open | unitate("directivă", "directive") }} cu cel puțin o procedură deschisă împotriva României</p>
 </div>
-<ul class="ar-legend" role="list">
-  {% for st, label in legend %}<li><i class="sw st-{{ st.value }}"></i>{{ label }}</li>{% endfor %}
-</ul>
+{{ stage_keys(legend) }}
 {% if rows %}
 <ol class="ar-rows" role="list">
-  {% for r in rows %}<li><span class="ar-name">{{ r.short }}</span><span class="ib-sr">: {% for st, k, pct in r.segs %}{{ k }} la „{{ short[st] }}”{{ ", " if not loop.last }}{% endfor %}; total </span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
+  {% for r in rows %}<li data-rank="{{ loop.index0 }}"><span class="ar-name fit-name" data-max="2">{{ r.short }}</span><span class="ib-sr">: {% for st, k, pct in r.segs %}{{ k }} la „{{ short[st] }}”{{ ", " if not loop.last }}{% endfor %}; total </span><span class="ar-bar" aria-hidden="true">{% for st, k, pct in r.segs %}<i class="st-{{ st.value }}{% if pct < narrow %} is-narrow{% endif %}" style="width:{{ pct }}%"></i>{% endfor %}</span><b class="ar-total">{{ r.total }}</b></li>
   {% endfor %}
 </ol>
-<p class="note ar-note">Numărăm fiecare directivă în toate domeniile ei. Totalurile pe domenii se pot suprapune.</p>
+<p class="pk-more" data-more="{{ "domeniu|domenii" if n_areas == rows | length else "rând|rânduri" }}" hidden></p>
+<p class="note ar-note">O directivă poate apărea în mai multe domenii.</p>
 {% else %}
 <p class="tm-empty">Nicio directivă urmărită în această ediție.</p>
 {% endif %}
