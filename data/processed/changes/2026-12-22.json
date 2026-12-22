@@ -1,0 +1,117 @@
+{
+ "day": "2026-12-22",
+ "since": "2026-12-21",
+ "compared_with": "instantaneul din 2026-12-21",
+ "changes": [
+  {
+   "kind": "tracked_added",
+   "act": "32026L2824",
+   "act_kind": "directive",
+   "reason": "deadline",
+   "open_cases": [],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2824"
+  },
+  {
+   "kind": "tracked_removed",
+   "act": "31991L0031",
+   "act_kind": "directive",
+   "open_cases": [
+    "PL INFR(2026)2251 formal_notice"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31991L0031"
+  },
+  {
+   "kind": "stage",
+   "act": "32015L2193",
+   "country": "PL",
+   "before": "due_no_action",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&legalBasis=32015L2193"
+  },
+  {
+   "kind": "case_listed",
+   "act": "32015L2193",
+   "country": "PL",
+   "case": "INFR(2026)2251",
+   "after": "formal_notice",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&refId=INFR(2026)2251"
+  },
+  {
+   "kind": "link_new",
+   "act": "32014L0065",
+   "relation": "amends",
+   "by": "32026L2824",
+   "date": "2026-12-16",
+   "title": "Directiva (UE) 2026/2824 a Parlamentului European și a Consiliului din 16 decembrie 2026 de modificare a Directivelor 2014/65/UE și (UE) 2022/2557 în ceea ce privește extinderea la întreprinderile mici cu capitalizare medie a anumitor măsuri de atenuare disponibile pentru întreprinderile mici și mijlocii în vederea simplificării (Text cu relevanță pentru SEE)",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2824"
+  },
+  {
+   "kind": "link_new",
+   "act": "32022L2557",
+   "relation": "amends",
+   "by": "32026L2824",
+   "date": "2026-12-16",
+   "title": "Directiva (UE) 2026/2824 a Parlamentului European și a Consiliului din 16 decembrie 2026 de modificare a Directivelor 2014/65/UE și (UE) 2022/2557 în ceea ce privește extinderea la întreprinderile mici cu capitalizare medie a anumitor măsuri de atenuare disponibile pentru întreprinderile mici și mijlocii în vederea simplificării (Text cu relevanță pentru SEE)",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026L2824"
+  },
+  {
+   "kind": "link_new",
+   "act": "32023R0366",
+   "relation": "amends",
+   "by": "32026R2666",
+   "date": "2026-12-08",
+   "title": "[EN] Commission Implementing Regulation (EU) 2026/2666 of 8 December 2026 amending Implementing Regulations (EU) 2023/366 and (EU) 2024/3166 as regards the terms of the authorisation of a preparation of Bacillus velezensis ATCC PTA-6737 as a feed additive for poultry (except poultry for laying or reproduction), ornamental birds and porcine species (holder of authorisation: Kemin Europa N.V.)",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2666"
+  },
+  {
+   "kind": "link_new",
+   "act": "32023R0915",
+   "relation": "amends",
+   "by": "32026R2695",
+   "date": "2026-12-08",
+   "title": "[EN] Commission Regulation (EU) 2026/2695 of 8 December 2026 amending Regulation (EU) 2023/915 as regards maximum levels of mineral oil aromatic hydrocarbons in food",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2695"
+  },
+  {
+   "kind": "link_new",
+   "act": "32024L3017",
+   "relation": "corrects",
+   "by": "32024L3017R(01)",
+   "date": "2026-12-21",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024L3017R(01)"
+  },
+  {
+   "kind": "proposal_new",
+   "proposal": "52026PC0665",
+   "procedures": {
+    "2026/0383/COD": [
+     "pending"
+    ]
+   },
+   "date": "2026-12-16",
+   "targets": [
+    "32019R1022"
+   ],
+   "title": "Propunere de REGULAMENT AL PARLAMENTULUI EUROPEAN ȘI AL CONSILIULUI de modificare a Regulamentului (UE) 2019/1022 în ceea ce privește anumite norme privind stabilirea posibilităților de pescuit în vestul Mediteranei",
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0383(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC1185",
+   "before": {
+    "2026/0387/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32018R0858"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC1185"
+  }
+ ]
+}
