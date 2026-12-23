@@ -80,7 +80,12 @@ jobs:
         with:
           enable-cache: false
       - run: uv export --frozen --all-groups --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
-      - run: uvx pip-audit@2.10.0 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip --progress-spinner off
+      # Excepție temporară, numai pentru CVE-2026-137940 (Pillow <= 13.0.0, ImageMath): nu există încă o versiune
+      # corectată, iar Pillow vine numai prin pdfplumber (dependență de dezvoltare); nici codul nostru, nici
+      # pdfplumber nu folosesc ImageMath. De scos când uv.lock trece la Pillow 13.1.0.
+      - run: >-
+          uvx pip-audit@2.10.0 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip
+          --progress-spinner off --ignore-vuln CVE-2026-137940
 
   # Secrete (chei, tokenuri) în tot istoricul ramurii, nu numai în ultimul commit: un secret șters rămâne în
   # istoric. Binarul gitleaks este fixat pe versiune și verificat după sha256.
