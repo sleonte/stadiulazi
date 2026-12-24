@@ -3438,20 +3438,36 @@ def test_all_directives_query_is_restricted_by_resource_type():
 
 
 def test_directive_list_guard(capsys):
-    from pipeline.run import check_directive_list
+    from pipeline.run import MAX_MISSING_FROM_LIST, check_directive_list, directives_to_scan
     row = lambda c, d: {"celex": {"type": "literal", "value": c}, "d": {"type": "literal", "value": d}}  # noqa: E731
     registry = {"results": {"bindings": [row("32011L0007", "2013-03-16"), row("32019L0997", "1001-01-01")]}}
     listed = [f"3{2000 + i:04d}L{i:04d}" for i in range(1, 91)] + ["32011L0007", "32019L0997"]
     asked = [f"3{2000 + i:04d}L{i:04d}" for i in range(1, 101)] + ["32023R1114"]  # regulamentele nu se numără
-    check_directive_list(registry, listed, {"asked": asked})  # 92 față de 100: o scădere mică trece
+    # 92 față de 100: o scădere mică trece
+    assert check_directive_list(registry, listed, {"asked": asked}) == sorted(listed)
     assert capsys.readouterr().out == ("directive întrebate de verificarea săptămânală anterioară care lipsesc din lista "
                                        "din Cellar: 10 (32091L0091, 32092L0092, 32093L0093, 32094L0094, 32095L0095, "
                                        "32096L0096, 32097L0097, 32098L0098, 32099L0099, 32100L0100)\n")
     check_directive_list(registry, listed[2:], {"asked": asked})  # exact 90 față de 100 (plus un regulament) trece
     check_directive_list(registry, listed, {})  # fără o verificare săptămânală arhivată
-    # Fiecare directivă din interogarea datelor de transpunere (inclusiv cu data fictivă 1001-01-01) trebuie să fie în listă.
-    with pytest.raises(ValueError, match="lipsesc din lista tuturor directivelor din Cellar: 1 \\(32019L0997\\)"):
-        check_directive_list(registry, listed[:-1], {"asked": asked})
+    # Câteva directive din interogarea datelor de transpunere (inclusiv cu data fictivă 1001-01-01) pot lipsi din listă:
+    # se adaugă și se tipăresc (32026L2824, la 2026-12-24).
+    capsys.readouterr()
+    assert check_directive_list(registry, listed[:-1], {}) == sorted(listed)
+    assert capsys.readouterr().out == ("directive cu date de transpunere care lipsesc din lista tuturor directivelor din "
+                                       "Cellar, adăugate în ea: 1 (32019L0997)\n")
+    # Numai prin lista completată ajunge la verificarea săptămânală o directivă care are doar data fictivă.
+    assert "32019L0997" not in directives_to_scan(registry, listed[:-1], set())
+    assert "32019L0997" in directives_to_scan(registry, check_directive_list(registry, listed[:-1], {}), set())
+    # Exact pragul trece; una peste el oprește rularea.
+    extra = [f"32018L{i:04d}" for i in range(1, MAX_MISSING_FROM_LIST + 2)]
+    wide = {"results": {"bindings": [row(c, "2020-01-01") for c in extra]}}
+    assert check_directive_list(wide, listed + extra[:1], {}) == sorted(listed + extra)
+    with pytest.raises(ValueError, match="lipsesc din lista tuturor directivelor din Cellar: 4 \\(32018L0001, "):
+        check_directive_list(wide, listed, {})
+    # Completarea nu ascunde o scădere de peste 10%: se compară lista primită, nu cea completată.
+    with pytest.raises(ValueError, match="directive în lista din Cellar: 90; "):
+        check_directive_list(wide, listed[3:] + extra[:1], {"asked": asked + extra[:1]})
     # O scădere de peste 10% față de directivele despre care a întrebat verificarea săptămânală anterioară oprește rularea,
     # oricât de mică ar fi verificarea.
     with pytest.raises(ValueError, match="directive în lista din Cellar: 89; verificarea săptămânală anterioară a întrebat despre 100"):

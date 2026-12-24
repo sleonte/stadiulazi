@@ -47,6 +47,9 @@ COURT_TEXTS = RAW / "court_texts"  # textul românesc al deciziilor Curții în 
 COURT_TEXT_STATES = {"Romania"}  # ale cui decizii ale Curții se citează; ale oricărui stat primesc data și legătura spre rezultat
 THEMIS_WORKERS = 4  # politicos: API-ul nu este documentat și îl folosesc și alții
 MIN_SHARE_OF_PREVIOUS = 0.9  # oprește rularea dacă lista de directive scade cu peste 10% de la o rulare la alta
+# Câte directive cu dată de transpunere pot lipsi din lista tuturor directivelor (check_directive_list); peste atât,
+# lista pare incompletă și rularea se oprește. Același prag ca MAX_WITHOUT_METADATA.
+MAX_MISSING_FROM_LIST = 3
 SCAN_MAX_AGE_DAYS = 7  # verificarea săptămânală (themis.scan_open_cases) se reface săptămânal; între timp se refolosește
 SCAN_FALLBACK_MAX_DAYS = 28  # când verificarea săptămânală nu se poate face, se refolosește una mai veche, cel mult de această vechime
 SCAN_RULE = "open-case-any-type"  # verificările săptămânale după regula din 2026-10-06 (numai necomunicare) nu se refolosesc
@@ -172,7 +175,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         # pentru care Cellar nu înregistrează nicio dată este și ea urmărită printr-o procedură deschisă, fără termen).
         with phase("Cellar: toate directivele (directives_query)"):
             everything = cellar.celexes(cellar.run_query(client, cellar.directives_query()))
-        check_directive_list(registry, everything, _previous_scan())
+        everything = check_directive_list(registry, everything, _previous_scan())
         to_scan = directives_to_scan(registry, everything, by_deadline)
         # Și toate regulamentele delegate: apar pe pagina directivei pe care se întemeiază (2026-11-15).
         with phase("Cellar: regulamentele delegate (delegated_query)"):
@@ -425,17 +428,24 @@ def _previous_scan() -> dict:
     return json.loads((days[-1] / REGISTRY / "themis_open_scan.json").read_text()) if days else {}
 
 
-def check_directive_list(registry: dict, everything: list[str], previous_scan: dict) -> None:
+def check_directive_list(registry: dict, everything: list[str], previous_scan: dict) -> list[str]:
     """Oprește rularea dacă lista tuturor directivelor (cellar.directives_query) pare incompletă, fără o stare
-    nouă: (1) fiecare directivă din interogarea datelor de transpunere (cellar.registry_query, care nu depinde de
-    tipul de resursă) trebuie să fie în listă; (2) lista nu poate fi mai mică decât MIN_SHARE_OF_PREVIOUS din
-    directivele despre care a întrebat ultima verificare săptămânală arhivată (o margine de jos: verificarea
-    nu întreabă despre cele urmărite după termen). Fără o verificare arhivată, (2) nu se aplică. O pierdere mai
-    mică, între directivele fără dată de transpunere, nu oprește rularea: directivele întrebate atunci care
-    lipsesc acum din listă se tipăresc în jurnal."""
+    nouă: (1) cel mult MAX_MISSING_FROM_LIST directive din interogarea datelor de transpunere
+    (cellar.registry_query, care nu depinde de tipul de resursă) pot lipsi din listă; (2) lista primită, înainte
+    de completare, nu poate fi mai mică decât MIN_SHARE_OF_PREVIOUS din directivele despre care a întrebat ultima
+    verificare săptămânală arhivată (o margine de jos: verificarea nu întreabă despre cele urmărite după termen).
+    Fără o verificare arhivată, (2) nu se aplică. O pierdere mai mică, între directivele fără dată de transpunere,
+    nu oprește rularea: directivele întrebate atunci care lipsesc acum din listă se tipăresc în jurnal.
+
+    Întoarce lista completată cu directivele lipsă de la (1), tipărite și ele în jurnal. Lista hotărăște
+    numai despre ce directive întreabă verificarea săptămânală, iar cele urmărite după termen vin din interogarea
+    datelor de transpunere (select). Completarea schimbă ceva numai pentru o directivă care are exclusiv date
+    fictive, precum 1001-01-01: despre cele cu o dată reală verificarea întreabă oricum, dacă nu sunt urmărite după
+    termen (directives_to_scan). Completarea nu recuperează o directivă care lipsește din amândouă interogările.
+    La 2026-12-24, lipsa lui 32026L2824 din listă a oprit două rulări."""
     listed = set(everything)
     missing = sorted(set(cellar.celexes(registry)) - listed)
-    if missing:
+    if len(missing) > MAX_MISSING_FROM_LIST:
         shown = ", ".join(missing[:20]) + (" …" if len(missing) > 20 else "")
         raise ValueError(f"directive cu date de transpunere care lipsesc din lista tuturor directivelor din Cellar: "
                          f"{len(missing)} ({shown}); probabil interogarea pe tipul de resursă le ratează sau răspunsul "
@@ -447,6 +457,10 @@ def check_directive_list(registry: dict, everything: list[str], previous_scan: d
     if gone := sorted(asked - listed):
         shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
         print(f"directive întrebate de verificarea săptămânală anterioară care lipsesc din lista din Cellar: {len(gone)} ({shown})")
+    if missing:
+        print(f"directive cu date de transpunere care lipsesc din lista tuturor directivelor din Cellar, adăugate în ea: "
+              f"{len(missing)} ({', '.join(missing)})")
+    return sorted(listed | set(missing))
 
 
 def directives_to_scan(registry: dict, everything: list[str], by_deadline: set[str]) -> list[str]:
