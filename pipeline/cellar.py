@@ -160,10 +160,12 @@ def directives_query() -> str:
     și tipul actului (resource_legal_id_sector "3", resource_legal_type "L"): Cellar le scrie uneori ca
     literali fără tip de date, nu ca xsd:string, iar o potrivire exactă le ratează (la regulamente,
     32011R0582, 32017R0654 și 32019R0816). Riscul rămas, o directivă fără unul dintre aceste tipuri, îl verifică
-    run.check_directive_list numai în parte: completează lista cu cel mult run.MAX_MISSING_FROM_LIST directive cu
-    date de transpunere care lipsesc din ea și oprește rularea dacă lipsesc mai multe sau dacă lista are sub 90%
-    din directivele despre care a întrebat ultima verificare săptămânală arhivată; o directivă
-    fără dată care lipsește este numai tipărită în jurnal, și numai dacă ultima verificare săptămânală arhivată a întrebat despre ea (una nouă, neîntrebată încă, poate lipsi fără semn)."""
+    run.check_directive_list numai în parte: completează lista cu cel mult run.MAX_MISSING_FROM_LIST directive care
+    lipsesc din ea (cu date de transpunere sau cu o procedură deschisă, în afara Regatului Unit, la ultima
+    verificare săptămânală arhivată, dacă aceasta urmează regula de acum, run.SCAN_RULE) și
+    oprește rularea dacă lipsesc mai multe sau dacă lista are sub 90% din directivele despre care a întrebat acea
+    verificare; lipsa unei directive fără dată și fără o asemenea procedură este numai tipărită în jurnal, și numai
+    dacă verificarea a întrebat despre ea (una nouă, neîntrebată încă, poate lipsi fără semn)."""
     types = " ".join(f"<{RESOURCE_TYPE}{t}>" for t in DIRECTIVE_TYPES)
     return PREFIX + f"""SELECT DISTINCT ?celex WHERE {{
   VALUES ?t {{ {types} }}

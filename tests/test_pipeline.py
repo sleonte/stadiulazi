@@ -3476,6 +3476,67 @@ def test_directive_list_guard(capsys):
         check_directive_list({"results": {"bindings": []}}, [], {"asked": ["32011L0007"]})
 
 
+def test_directive_with_an_open_case_missing_from_the_list_stays_tracked(monkeypatch, tmp_path, capsys):
+    """O directivă fără dată de transpunere, urmărită numai printr-o procedură deschisă, nu iese de pe site pentru că
+    lipsește din lista tuturor directivelor din Cellar; iese când registrul nu-i mai arată nicio procedură deschisă."""
+    import httpx
+    from pipeline import run
+    row = lambda c: {"celex": {"type": "literal", "value": c}, "d": {"type": "literal", "value": "2013-03-16"}}  # noqa: E731
+    registry = {"results": {"bindings": [row("32011L0007")]}}
+    case = [{"number": "INFR(2024)4004", "state": "Romania", "type": "Bad application of directives"}]
+    uk = [{"number": "INFR(2015)0001", "state": "United Kingdom", "type": "Bad application of directives"}]
+    listed = ["32011L0007", "32003L0088"]
+    previous = {"scanned": "2026-12-20", "rule": run.SCAN_RULE,
+                "asked": ["32003L0088", "32009L0147", "32011L0007", "32023R1114"],
+                "cases": {"32009L0147": case, "32023R1114": case}}
+    monkeypatch.setattr(run, "RAW", tmp_path)
+    _archive_scan(tmp_path, "2026-12-23", previous)
+    # Pragul de 90% privește lista primită; aici lista întrebată anterior are numai trei directive.
+    monkeypatch.setattr(run, "MIN_SHARE_OF_PREVIOUS", 0.5)
+
+    def scan(day):
+        everything = run.check_directive_list(registry, listed, run._previous_scan())
+        return run._open_case_scan(None, run.directives_to_scan(registry, everything, set()), day)
+
+    def tracked(open_scan):
+        return run.select({"cellar_registry": registry, "themis_open_scan": open_scan}, date(2026, 12, 24))
+
+    # Verificarea refolosită: registrul nu este întrebat din nou, procedura rămâne.
+    asked = []
+    monkeypatch.setattr(themis, "scan_open_cases", lambda client, celexes: asked.extend(celexes) or {})
+    out = scan(date(2026, 12, 24))
+    assert asked == [] and out["cases"] == {"32009L0147": case} and tracked(out) == {"32009L0147": "open_case"}
+    assert ("directive fără date de transpunere în răspunsul de azi, dar cu o procedură deschisă la verificarea săptămânală "
+            "anterioară, care lipsesc din lista tuturor directivelor din Cellar, adăugate în ea: 1 (32009L0147)\n") in capsys.readouterr().out
+
+    # Verificarea nouă întreabă și despre ea: procedura încă deschisă o ține, una închisă o lasă să iasă.
+    monkeypatch.setattr(themis, "scan_open_cases", lambda client, celexes: {c: case for c in celexes if c == "32009L0147"})
+    assert tracked(scan(date(2026, 12, 27))) == {"32009L0147": "open_case"}
+    monkeypatch.setattr(themis, "scan_open_cases", lambda client, celexes: asked.extend(celexes) or {})
+    closed = scan(date(2026, 12, 27))
+    assert "32009L0147" in asked and tracked(closed) == {}
+    assert run.check_directive_list(registry, listed, closed) == sorted(listed)  # nu mai este adăugată
+
+    # Registrul nu răspunde: verificarea de rezervă păstrează procedura.
+    def down(client, celexes):
+        raise httpx.ReadTimeout("The read operation timed out")
+    monkeypatch.setattr(themis, "scan_open_cases", down)
+    fallback = scan(date(2026, 12, 28))
+    assert "fallback" in fallback and tracked(fallback) == {"32009L0147": "open_case"}
+
+    # Nu se adaugă: numai o procedură a Regatului Unit; o verificare după altă regulă; un regulament.
+    assert run.check_directive_list(registry, listed, {**previous, "cases": {"32009L0147": uk}}) == sorted(listed)
+    assert run.check_directive_list(registry, listed, {**previous, "rule": "alta"}) == sorted(listed)
+    # Cele două feluri de lipsă se numără împreună, fiecare directivă o singură dată.
+    cases = {f"32001L{i:04d}": case for i in range(1, run.MAX_MISSING_FROM_LIST + 1)}
+    full = {"rule": run.SCAN_RULE, "cases": cases}
+    assert run.check_directive_list(registry, listed, full) == sorted([*listed, *cases])
+    both = {"rule": run.SCAN_RULE, "cases": {**dict(list(cases.items())[1:]), "32011L0007": case}}
+    assert run.check_directive_list(registry, listed[1:], both) == sorted([*listed, *list(cases)[1:]])
+    with pytest.raises(ValueError, match="lipsesc din lista tuturor directivelor din Cellar: 4 \\(32001L0001, "):
+        run.check_directive_list(registry, listed[1:], full)
+
+
 def test_phase_durations(tmp_path, capsys):
     from pipeline import run
     assert [run.format_duration(s) for s in (0.04, 4.84, 59.94, 59.96, 135.1, 3600)] == [
@@ -5295,6 +5356,46 @@ def test_main_keeps_the_previous_data_of_acts_lost_in_cellar_before_building_the
     # Actele ieșite din listă numai din cauza Cellar se hotărăsc înaintea selecției, care le cuprinde apoi.
     fetch = inspect.getsource(run.fetch_raw)
     assert fetch.index('bulk["cellar_kept"] = kept_in_listing(bulk, day)') < fetch.index("celexes = list(select(bulk, day))")
+
+
+def test_a_directive_with_an_open_case_unknown_to_cellar_stops_the_run(tmp_path, monkeypatch):
+    """Fără legătura CELEX–act, și interogarea măsurilor întoarce zero rânduri: pagina păstrată ar spune fals că niciun
+    stat nu a comunicat vreo măsură."""
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path)
+    nothing = {"tracked_reason": "open_case", "cellar_directive": _sparql([]), "cellar_title": _sparql([]),
+               "cellar_title_en": _sparql([]), "cellar_measures": _sparql([])}
+    # Fără o pagină anterioară lipsește din rulare, ca înainte.
+    raws = {"32009L0147": dict(nothing)}
+    assert run.drop_without_cellar_metadata(raws) == ["32009L0147"] and raws == {}
+    (tmp_path / "32009L0147.json").write_text("{}")
+    raws = {"32009L0147": dict(nothing)}
+    with pytest.raises(ValueError, match="nu întoarce azi nimic .*: 32009L0147; "):
+        run.drop_without_cellar_metadata(raws)
+    assert "32009L0147" in raws  # nicio stare schimbată înainte de oprire
+    # Un titlu sau o măsură dovedește legătura: directiva rămâne, iar datele ei vin de pe pagina anterioară
+    # (keep_previous_pages, testată separat).
+    title = {"title": "Directiva 2009/147/CE"}
+    measure = {"m": "http://publications.europa.eu/resource/cellar/1", "celex7": "72009L0147ROU_1", "title": "Legea nr. 1",
+               "country": "http://publications.europa.eu/resource/authority/country/ROU"}
+    for key, row in (("cellar_title", title), ("cellar_title_en", title), ("cellar_measures", measure)):
+        raws = {"32009L0147": {**nothing, key: _sparql([row])}}
+        assert run.drop_without_cellar_metadata(raws) == ["32009L0147"] and "32009L0147" in raws
+
+
+def test_a_directive_with_an_open_case_leaves_when_todays_registry_answer_has_none(capsys):
+    """Verificarea săptămânală refolosită o mai are, dar registrul, întrebat azi, nu mai arată nicio procedură deschisă."""
+    from pipeline import run
+    case = [{"number": "INFR(2024)4004", "state": "Romania", "type": "Bad application of directives"}]
+    bulk = {"cellar_registry": _sparql([]), "themis_open_scan": {"rule": run.SCAN_RULE, "cases": {"32009L0147": case}}}
+
+    def answer(active):
+        records = [{"activeInfringementCase": active, "memberState": "Romania"}]
+        return {"32009L0147": {"themis_ro": {"records": records}, "themis_en": {"records": records}}}
+
+    assert list(run.per_directive_raw(bulk, answer("Da"), date(2026, 12, 24))) == ["32009L0147"]
+    assert run.per_directive_raw(bulk, answer("Nu"), date(2026, 12, 24)) == {}
+    assert "s-a închis după verificarea săptămânală" in capsys.readouterr().out
 
 
 def test_a_directive_needed_by_the_sanctions_page_without_cellar_metadata_stops_the_run(tmp_path, monkeypatch):
