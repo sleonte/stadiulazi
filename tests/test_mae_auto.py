@@ -268,13 +268,21 @@ def test_a_needs_the_published_state_to_be_no_older_than_the_edition(tmp_path):
     (tmp_path / "processed").mkdir()
     e = edition(checked=None)
     reg, lines, _ = mae_auto.check_a(e, _state(tmp_path, date(2026, 9, 29)))
-    assert not reg.passed and "neîncheiată: starea publicată e din 2026-09-29" in lines[0]
+    assert not reg.passed and "neîncheiată: starea publicată are procedurile din 2026-09-29" in lines[0]
     reg, lines, _ = mae_auto.check_a(e, _state(tmp_path))
     assert not reg.passed and "nu este printre procedurile" in lines[0]  # registrul gol: cauza nu e găsită
-    (tmp_path / "processed" / "32023L2225.json").write_text(json.dumps({"statuses": [{"cases": [
-        {"number": "INFR(2026)0001", "country": "RO", "decisions": [{"date": "2026-07-14", "stage": "formal_notice"}]}]}]}))
+    report = {"retrieved": "2026-12-02", "statuses": [{"cases": [
+        {"number": "INFR(2026)0001", "country": "RO", "decisions": [{"date": "2026-07-14", "stage": "formal_notice"}]}]}]}
+    page = tmp_path / "processed" / "32023L2225.json"
+    page.write_text(json.dumps(report))
     reg, lines, _ = mae_auto.check_a(e, _state(tmp_path))
     assert reg.passed and lines == [] and reg.data_commit == "c" * 40 and reg.archive == "a" * 64
+    # Registrul nu a răspuns la acea rulare: contează ziua procedurilor, nu cea a stării.
+    page.write_text(json.dumps(report | {"register_retrieved": "2026-10-02"}))
+    assert mae_auto.check_a(e, _state(tmp_path))[0].register_day == date(2026, 10, 2)
+    page.write_text(json.dumps(report | {"register_retrieved": "2026-09-29"}))
+    reg, lines, _ = mae_auto.check_a(e, _state(tmp_path))
+    assert not reg.passed and "procedurile din 2026-09-29" in lines[0]
 
 
 def test_import_refuses_a_changed_pdf_and_an_existing_file(tmp_path, monkeypatch):

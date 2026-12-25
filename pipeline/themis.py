@@ -10,6 +10,7 @@ Capcane cunoscute:
 import hashlib
 import json
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
@@ -43,6 +44,61 @@ MAX_CASES_PER_DIRECTIVE = 2000
 
 
 RETRIES = 4  # serverul închide uneori o conexiune în mijlocul verificării săptămânale (văzut la 2026-10-07)
+# Secunde pe cerere (120 până la 2026-12-25): verificarea săptămânală face circa 1.100 de cereri în 5 minute, câte 4
+# odată, deci un răspuns obișnuit vine în una-două secunde.
+TIMEOUT = 60
+# Cât poate dura, de la prima cerere a rulării, tot ce ține de registru: un registru care răspunde foarte încet ar
+# duce altfel rularea peste limita jobului (60 de minute, daily.yml). O rulare obișnuită, cu verificarea săptămânală,
+# termină cu registrul în circa 15 minute, cu interogările Cellar dintre cereri cu tot.
+BUDGET_SECONDS = 25 * 60
+
+
+class RegisterDown(httpx.HTTPError):
+    """Registrul nu răspunde: o cerere a eșuat cu o eroare de conexiune sau HTTP și după reîncercări, sau s-a depășit
+    BUDGET_SECONDS. Un răspuns primit, dar neașteptat, nu este niciodată această eroare: oprește rularea (ValueError)."""
+
+
+# Întrerupătorul: după prima cerere eșuată definitiv, celelalte cereri, și cele în curs pe alte fire, nu își mai
+# reiau șirul de reîncercări (la 2026-12-25, două asemenea șiruri au ținut 17 minute numai verificarea săptămânală).
+_DOWN = threading.Event()
+_DEADLINE: list[float] = []
+_INVALID: list[Exception] = []  # răspunsurile neașteptate: opresc rularea și când registrul cade după ele (checked)
+_REASON: list[str] = []  # de ce a fost socotit căzut: prima eroare, spusă și de cererile de după ea
+
+
+def start() -> None:
+    """La începutul unei rulări: registrul e socotit în picioare, iar bugetul de timp pornește la prima cerere."""
+    _DOWN.clear()
+    _DEADLINE.clear()
+    _INVALID.clear()
+    _REASON.clear()
+
+
+def responds(client: httpx.Client) -> bool:
+    """O singură cerere mică, după ce verificarea săptămânală a eșuat: mai răspunde registrul? Dacă da, întrerupătorul
+    se ridică (verificarea poate cădea singură, la cererile ei mari). Un răspuns neașteptat oprește rularea."""
+    _DOWN.clear()
+    _REASON.clear()
+    try:
+        count_open(client, "RO", retries=1)
+    except RegisterDown:
+        return False
+    return True
+
+
+def checked(check, *args):
+    """Verifică un răspuns îndată ce a venit și ține minte eșecul: o cerere de pe alt fir, rămasă fără răspuns, ar putea
+    ajunge prima la run.fetch_raw, iar trecerea pe răspunsurile anterioare ar ascunde schimbarea registrului."""
+    try:
+        return check(*args)
+    except (ValueError, KeyError, TypeError) as error:
+        _INVALID.append(error)
+        raise
+
+
+def invalid() -> Exception | None:
+    """Primul răspuns neașteptat al registrului din această rulare."""
+    return _INVALID[0] if _INVALID else None
 
 
 PRESS = "https://ec.europa.eu/commission/presscorner/detail/RO/"
@@ -58,22 +114,37 @@ def press_url(url: str | None) -> str | None:
     return url or None
 
 
-def _post(client: httpx.Client, body: dict) -> dict:
-    for attempt in range(RETRIES):
+def _give_up(reason: str) -> RegisterDown:
+    if not _REASON:
+        _REASON.append(reason)
+    _DOWN.set()
+    return RegisterDown(reason)
+
+
+def _post(client: httpx.Client, body: dict, retries: int = RETRIES) -> dict:
+    if not _DEADLINE:
+        _DEADLINE.append(time.monotonic() + BUDGET_SECONDS)
+    for attempt in range(retries):
+        if _DOWN.is_set():
+            raise RegisterDown(_REASON[0] if _REASON else "registrul nu a răspuns la o altă cerere a acestei rulări")
+        if time.monotonic() > _DEADLINE[0]:
+            raise _give_up(f"cererile către registru au depășit {BUDGET_SECONDS // 60} de minute")
         try:
-            r = client.post(ENDPOINT, json=body, headers={"Accept": "application/json"}, timeout=120)
+            r = client.post(ENDPOINT, json=body, headers={"Accept": "application/json"}, timeout=TIMEOUT)
             r.raise_for_status()
-            return r.json()
-        except (httpx.TransportError, httpx.HTTPStatusError):
-            if attempt == RETRIES - 1:
-                raise
-            time.sleep(5 * 2**attempt)
+            return checked(r.json)
+        except (httpx.TransportError, httpx.HTTPStatusError) as error:
+            if attempt == retries - 1:
+                raise _give_up(f"{type(error).__name__}: {error}") from error
+            _DOWN.wait(5 * 2**attempt)  # pauza se întrerupe când altă cerere a constatat că registrul nu răspunde
     raise AssertionError("punct de execuție inaccesibil")
 
 
 def fetch(client: httpx.Client, celex: str, lang: str, **filters) -> dict:
     """Toate procedurile pentru o directivă, cu toate paginile reunite într-un singur răspuns."""
-    return _fetch_all(client, {"legalBasis": celex, "langCode": lang, **filters}, MAX_CASES_PER_DIRECTIVE)
+    raw = checked(_fetch_all, client, {"legalBasis": celex, "langCode": lang, **filters}, MAX_CASES_PER_DIRECTIVE)
+    checked(check_response, raw, celex)
+    return raw
 
 
 # Toate procedurile împotriva unui stat, oricare le-ar fi temeiul juridic (pagina cu toate procedurile, de la
@@ -86,13 +157,15 @@ MAX_OPEN_PER_STATE = 500  # proceduri deschise pe stat: între 33 și 122 la 202
 def fetch_state(client: httpx.Client, code: str, lang: str) -> dict:
     """Toate procedurile împotriva unui stat membru (cod ISO-2, "RO"), cu toate paginile reunite într-un
     singur răspuns."""
-    return _fetch_all(client, {"memberState": code, "langCode": lang}, MAX_CASES_PER_STATE)
+    raw = checked(_fetch_all, client, {"memberState": code, "langCode": lang}, MAX_CASES_PER_STATE)
+    checked(check_one_state, raw, code, lang)
+    return raw
 
 
-def count_open(client: httpx.Client, code: str) -> dict:
+def count_open(client: httpx.Client, code: str, retries: int = RETRIES) -> dict:
     """Numărul de proceduri deschise împotriva unui stat, cu o înregistrare care arată că filtrul a
     fost respectat."""
-    raw = _post(client, {"memberState": code, "activeCase": True, "langCode": "RO", "page": 0, "size": 1})
+    raw = _post(client, {"memberState": code, "activeCase": True, "langCode": "RO", "page": 0, "size": 1}, retries)
     if set(raw) != {"pageNumber", "pageSize", "totalRows", "records"}:
         raise ValueError(f"chei neașteptate în răspunsul Themis: {sorted(raw)}")
     total = raw["totalRows"]
@@ -106,21 +179,28 @@ def count_open(client: httpx.Client, code: str) -> dict:
     return {"open": total}
 
 
+def check_one_state(raw: dict, code: str, lang: str) -> None:
+    """Un singur răspuns, îndată ce a venit: întreg și, în română (numele statelor din countries.py), numai cu
+    procedurile lui `code`."""
+    if set(raw) != {"pageNumber", "pageSize", "totalRows", "records"}:
+        raise ValueError(f"chei neașteptate în răspunsul Themis: {sorted(raw)}")
+    total, records = raw["totalRows"], raw["records"]
+    if total > MAX_CASES_PER_STATE:
+        raise ValueError(f"proceduri pentru {code}: {total}; filtrul memberState a fost probabil ignorat")
+    if len(records) != total:
+        raise ValueError(f"paginare pentru {code}: înregistrări primite: {len(records)} din {total}")
+    if lang == "RO":
+        others = {r["memberState"] for r in records if r["memberState"] not in BY_THEMIS_RO
+                  or BY_THEMIS_RO[r["memberState"]].code != code}
+        if others:
+            raise ValueError(f"proceduri pentru {code}: registrul a întors și proceduri ale altor state: {sorted(others)}")
+
+
 def check_state_response(raw_ro: dict, raw_en: dict, code: str) -> None:
     """Eșuează vizibil dacă cele două răspunsuri nu sunt, amândouă, toate procedurile împotriva lui `code`
     și aceleași proceduri."""
-    for raw in (raw_ro, raw_en):
-        if set(raw) != {"pageNumber", "pageSize", "totalRows", "records"}:
-            raise ValueError(f"chei neașteptate în răspunsul Themis: {sorted(raw)}")
-        total, records = raw["totalRows"], raw["records"]
-        if total > MAX_CASES_PER_STATE:
-            raise ValueError(f"proceduri pentru {code}: {total}; filtrul memberState a fost probabil ignorat")
-        if len(records) != total:
-            raise ValueError(f"paginare pentru {code}: înregistrări primite: {len(records)} din {total}")
-    others = {r["memberState"] for r in raw_ro["records"] if r["memberState"] not in BY_THEMIS_RO
-              or BY_THEMIS_RO[r["memberState"]].code != code}
-    if others:
-        raise ValueError(f"proceduri pentru {code}: registrul a întors și proceduri ale altor state: {sorted(others)}")
+    check_one_state(raw_ro, code, "RO")
+    check_one_state(raw_en, code, "EN")
     numbers = [r["infringementNumber"] for r in raw_ro["records"]]
     numbers_en = [r["infringementNumber"] for r in raw_en["records"]]
     if len(set(numbers)) != len(numbers) or len(set(numbers_en)) != len(numbers_en):
@@ -161,7 +241,7 @@ def _count_open(client: httpx.Client, celexes: list[str]) -> int:
     # legalBasis primește o listă separată prin virgule (fără spații: după un spațiu, contează numai primul
     # CELEX) și întoarce reuniunea procedurilor; verificat la 2026-10-07 pe 2011/7 + 2019/1158 (22 + 20 = 42).
     body = {"legalBasis": ",".join(celexes), "activeCase": True, "langCode": "EN", "page": 0, "size": 1}
-    return _post(client, body)["totalRows"]
+    return checked(lambda: _post(client, body)["totalRows"])
 
 
 def scan_open_cases(client: httpx.Client, celexes: list[str]) -> dict[str, list[dict]]:
@@ -173,12 +253,11 @@ def scan_open_cases(client: httpx.Client, celexes: list[str]) -> dict[str, list[
     arhivată la 2026-11-21 a întrebat despre 20.889 de acte, dintre care 4.269 de directive)."""
     def open_cases(celex: str) -> list[dict]:
         raw = fetch(client, celex, "EN", activeCase=True)
-        check_response(raw, celex)
-        return [
+        return checked(lambda: [
             {"number": rec["infringementNumber"], "state": rec["memberState"], "type": rec["caseType"]}
             for rec in raw["records"]
             if rec["activeInfringementCase"] == "Yes"
-        ]
+        ])
 
     level = [celexes[i : i + SCAN_BATCH] for i in range(0, len(celexes), SCAN_BATCH)]
     found: list[str] = []
@@ -253,6 +332,13 @@ def case_kind(case_type_en: str) -> CaseKind:
 
 def _date(s: str) -> date:
     return datetime.strptime(s, "%d/%m/%Y").date()
+
+
+def check_cases(raw_ro: dict, raw_en: dict, celex: str) -> None:
+    """Tot ce verifică și construirea la procedurile unui act, îndată după preluare."""
+    check_response(raw_ro, celex)
+    check_response(raw_en, celex)
+    parse_cases(raw_ro, raw_en)
 
 
 def parse_cases(raw_ro: dict, raw_en: dict) -> list[Case]:

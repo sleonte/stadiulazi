@@ -18,10 +18,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, pass_environment
 from markupsafe import Markup
 
-from . import amprenta, cellar, cetateni, court, indexare, markdown, open_data, personal, romania, serie, texts
+from . import amprenta, cellar, cetateni, court, indexare, markdown, open_data, personal, registru_anterior, romania, serie, texts
 from .themis import BACK, KEEP, PUBLIC_CASE, PUBLIC_STATE_OPEN, classify
 from .cellar import window
 from .countries import BY_CODE
@@ -594,7 +594,7 @@ def write_open_data(report: DirectiveReport, out: Path) -> None:
             "celex", "stat", "stadiu", "stadiu_ro", "tip_procedura", "data_deciziei", "cauze", "cauze_deschise",
             "zile_fata_de_termen", "masuri_notificate", "data_reper", "masuri_publicate_de_la_data_reper",
             "masuri_fara_data_publicarii", "decizii_curte", "surse",
-            "preluat_la",
+            "preluat_la", "registru_preluat_la",
         ])
         for s in report.statuses:
             w.writerow([
@@ -605,7 +605,7 @@ def write_open_data(report: DirectiveReport, out: Path) -> None:
                 len(s.measures),
                 (report.directive.signed or report.directive.in_force or "") if s.measures_after_directive is not None else "",
                 "" if s.measures_after_directive is None else s.measures_after_directive, s.measures_undated, court_cell(s),
-                " ".join(str(x.url) for x in s.sources), report.retrieved.isoformat(),
+                " ".join(str(x.url) for x in s.sources), report.retrieved.isoformat(), report.register_day.isoformat(),
             ])
 
 
@@ -1071,7 +1071,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
             if day not in {d.date for d in case.decisions} | {r.date for r in rulings.values()}:
                 raise ValueError(f"content/sanctiuni.yaml: {entry.court_case}, road: {day} nu este ziua unei decizii sau a unei hotărâri")
         # Registrul așa cum l-a citit rularea pentru această directivă (R8): ziua instantaneului, nu a paginii.
-        register = _proof(f"Registrul Comisiei, {case.number}", register_url, report.retrieved, feminine=False)
+        register = _proof(f"Registrul Comisiei, {case.number}", register_url, report.register_day, feminine=False)
         anchor = entry.court_case.lower().replace("/", "-")
         payments = [{**pay.model_dump(), "proof": payment_proof(pay),
                      "text": f"{pay.what_ro} de {eur(pay.amount_eur)} la {date_ro(pay.date)}"
@@ -1148,6 +1148,7 @@ def sanctions_context(reports: list[DirectiveReport], areas: dict[str, str], san
     parts = [e.lead_ro for e in sanctions.cases]
     return {
         "retrieved": today,
+        "register_day": register_day(reports),  # stadiile și sesizările; hotărârile au ziua lor, a Cellar
         "checked": sanctions.checked,
         "sheets": sheets,
         "n_cases_ro": "într-o cauză" if len(sheets) == 1 else f"în {NUMBER_WORDS_RO[len(sheets)] if len(sheets) <= 10 else len(sheets)} cauze",
@@ -1221,7 +1222,7 @@ def infographic_context(ctx: dict) -> dict:
             refs.append({"url": str(cr.sources[0].url), "label": f"EUR-Lex, {cc}", "detail": _ruling_points(points),
                          "retrieved": cr.sources[0].retrieved, "taken": "preluată"})
     refs.append({"url": str(ctx["register"].url), "label": "Registrul Comisiei Europene", "detail": "sesizare și clasare",
-                 "retrieved": ctx["retrieved"], "taken": "preluat"})
+                 "retrieved": ctx["register_day"], "taken": "preluat"})
     days = {x["retrieved"] for x in refs}
     return {**ctx, "boards": boards, "squares": squares, "refs": refs, "refs_day": days.pop() if len(days) == 1 else None,
             # Fișa infograficului există numai când există o hotărâre cu sume (infographic_sheets).
@@ -1720,7 +1721,7 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "n_fewer": sum(s["open"] < ro_state["open"] for s in states),
         "n_same": sum(s["open"] == ro_state["open"] for s in states) - 1,
         "chart": compare_chart(states),
-        "sources": _register_sources(retrieved),
+        "sources": _register_sources(retrieved, register_day(reports)),
     }
 
 
@@ -1813,7 +1814,7 @@ def write_register_data(reports: list[DirectiveReport], out: Path) -> None:
         w = csv.writer(f)
         w.writerow([
             "celex", "numar", "nume_scurt", "termen", "stat", "stadiu", "stadiu_ro", "tip_procedura",
-            "data_deciziei", "cauze", "cauze_deschise", "masuri_notificate", "surse", "preluat_la",
+            "data_deciziei", "cauze", "cauze_deschise", "masuri_notificate", "surse", "preluat_la", "registru_preluat_la",
         ])
         for r in reports:
             d = r.directive
@@ -1825,7 +1826,7 @@ def write_register_data(reports: list[DirectiveReport], out: Path) -> None:
                     s.stage_date.isoformat() if s.stage_date else "",
                     " ".join(c.number for c in s.cases), " ".join(c.number for c in s.cases if c.active),
                     len(s.measures),
-                    " ".join(str(x.url) for x in s.sources), r.retrieved.isoformat(),
+                    " ".join(str(x.url) for x in s.sources), r.retrieved.isoformat(), r.register_day.isoformat(),
                 ])
 
 
@@ -1847,6 +1848,56 @@ def volatile_in(text: str, *values: str) -> Markup:
         if v:  # numai o dată întreagă: „5 decembrie” nu se potrivește în „15 decembrie”
             out = re.sub(rf"(?<!\d){re.escape(v)}(?!\d)", lambda m: f"<span data-volatil>{m.group(0)}</span>", out, count=1)
     return Markup(out)  # noqa: S704
+
+
+def register_day(reports: Sequence[DirectiveReport | RegulationReport]) -> date:
+    """Ziua din care sunt procedurile: cea a rulării, sau a ultimei preluări reușite când registrul nu a răspuns
+    (pipeline/registru_anterior.py). Toate paginile unei ediții au aceeași zi a registrului."""
+    return min(r.register_day for r in reports)
+
+
+# Ediția cu registrul Comisiei întârziat (decizia de design din 2026-12-25): antetul păstrează ziua ediției, iar oriunde
+# apar date din ambele surse, fiecare sursă își poartă propria zi. Filtrele de mai jos o scriu; `late_register` (None într-o
+# ediție obișnuită) este setat de build_site. Cu o zi egală cu a registrului (o pagină numai din registru) rămâne o dată.
+@pass_environment
+def date_la(env: Environment, day: date) -> Markup:
+    """„Date la <zi>” sau, când registrul este mai vechi, câte o propoziție pentru fiecare sursă."""
+    def tag(d: date) -> str:
+        return f'<time datetime="{d.isoformat()}">{date_ro(d)}</time>'
+    late = env.globals["late_register"]
+    if late is None or day == late:
+        return Markup(f"Date la {tag(day)}")  # noqa: S704 — numai date formatate de noi
+    return Markup(f"<span>Datele EUR-Lex sunt din {tag(day)}.</span> <span>Datele din registrul Comisiei sunt din {tag(late)}.</span>")  # noqa: S704
+
+
+@pass_environment
+def date_alt(env: Environment, day: date, register: date | None = None) -> str:
+    """Aceleași două propoziții ca text, după descrierea unei imagini; gol când imaginea are o singură zi. `register`:
+    ziua registrului pentru actul din imagine, când e alta decât a ediției (verificarea săptămânală)."""
+    late = env.globals["late_register"]
+    return "" if late is None or day == late else " " + dates_said(day, register or late)
+
+
+@pass_environment
+def zile_date(env: Environment, day: date) -> str:
+    """Ziua ediției într-o frază, cu a registrului alături când diferă (day_said)."""
+    return day_said(day, env.globals["late_register"] or day)
+
+
+@pass_environment
+def cu_registrul(env: Environment, text: str, short: bool = True) -> str:
+    """„preluate la <text>”, unde sursele sunt și din registru: ziua lui se adaugă când diferă."""
+    late = env.globals["late_register"]
+    return text if late is None else f"{text}; registrul Comisiei, la {(date_short if short else date_ro)(late)}"
+
+
+def dates_said(day: date, register: date) -> str:
+    return f"Datele EUR-Lex sunt din {date_ro(day)}. Datele din registrul Comisiei sunt din {date_ro(register)}."
+
+
+def day_said(day: date, register: date) -> str:
+    """'25 decembrie 2026', sau '25 decembrie 2026 (registrul Comisiei: 23 decembrie 2026)' când registrul e mai vechi."""
+    return date_ro(day) if register == day else f"{date_ro(day)} (registrul Comisiei: {date_ro(register)})"
 
 
 def volatile_count(text: str) -> Markup:
@@ -1874,6 +1925,11 @@ def _env() -> Environment:
     env.filters["date_ro"] = date_ro
     env.filters["volatile_in"] = volatile_in
     env.filters["volatile_count"] = volatile_count
+    env.filters["date_la"] = date_la
+    env.filters["date_alt"] = date_alt
+    env.filters["zile_date"] = zile_date
+    env.filters["cu_registrul"] = cu_registrul
+    env.globals["late_register"] = None  # ziua registrului, numai când e mai veche decât ediția; build_site o setează
     env.globals["text_note"] = text_note
     env.globals["series_path"] = None  # legăturile spre seria pe ani (D-025) apar numai când build_site o scrie
     env.globals["matrix_path"] = None  # la fel, spre procedurile deschise după tip și stadiu (D-029)
@@ -1920,6 +1976,7 @@ def _env() -> Environment:
     env.globals["regs"] = None  # build_site îl setează când există pagini de regulament
     env.globals["state_page"] = False
     env.globals["edition"] = None  # ziua datelor, în antet; build_site o setează
+    env.globals["register_until"] = "data ediției"  # până când merg procedurile, pe planșa și în fișa numai din registru
     env.globals["checks"] = check_schedule()
     env.filters["site_address"] = site_address
     env.filters["directive_title"] = directive_title
@@ -2446,7 +2503,12 @@ def _get(source, key: str):
 
 
 def retrieved_days(sources: list) -> str:
-    """Zilele în care au fost preluate sursele, fiecare o dată: un rând copiat le numește pe ele, nu ziua rulării."""
+    """Zilele în care au fost preluate sursele, fiecare o dată: un rând copiat le numește pe ele, nu ziua rulării. Când
+    registrul Comisiei este mai vechi decât EUR-Lex (nu a răspuns la rulare), ziua lui este numită ca a lui."""
+    days = {url: {_get(s, "retrieved") for s in sources if str(_get(s, "url")).startswith(url)} for url in (CELLAR_URL, REGISTER_URL)}
+    if all(len(d) == 1 for d in days.values()) and (register := min(days[REGISTER_URL])) < min(days[CELLAR_URL]):
+        rest = sorted({_get(s, "retrieved") for s in sources if not str(_get(s, "url")).startswith(REGISTER_URL)})
+        return f"{_si([date_ro(d) for d in rest])}; registrul Comisiei, la {date_ro(register)}"
     return _si([date_ro(d) for d in sorted({_get(s, "retrieved") for s in sources})])
 
 
@@ -2770,7 +2832,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
     named = ["registrul Comisiei Europene", "EUR-Lex"] + (
         ["hotărârile Curții de Justiție a UE"] if any(f["from_court"] for f in brief) else [])
     summary_text = "\n".join([
-        f"România și legile Uniunii Europene, la {date_ro(day)}",
+        f"România și legile Uniunii Europene, la {day_said(day, _register_day_of(registers, day))}",
         *(f"• {f['text']}" for f in brief),
         f"Surse: {_si(named)}. Date preluate la {retrieved_days(brief_sources)} ({SITE_NAME}, {address}). "
         "Stadiul procedurilor, nu un verdict juridic.",
@@ -2809,6 +2871,9 @@ def build_site(
     } if regulations else None
     env.globals["state_page"] = state is not None  # meniul are legătura spre proceduri/ numai când pagina e construită
     env.globals["edition"] = max(r.retrieved for r in reports)
+    if (from_register := register_day(reports)) < env.globals["edition"]:
+        env.globals["late_register"] = from_register
+        env.globals["register_until"] = "data preluării registrului"
     sanc = sanctions_context(reports, areas, sanctions)
     # Prima pagină, infograficele, /presa/, Registrul și fluxul Atom pornesc de la aceleași rânduri și decizii:
     # calculate o singură dată.
@@ -2871,7 +2936,7 @@ def build_site(
         # rămân vizibile (dezactivate), pentru că „nicio procedură la Curte” este în sine un fapt care merită văzut.
         ro_stages=[(st, STAGE_LABEL_RO[st], sum(r["ro"].stage == st for r in rows)) for st in STAGE_ORDER],
         ro_open=sum(r["ro"].stage in OPEN_STAGES for r in rows),
-        sources=_register_sources(retrieved),
+        sources=_register_sources(retrieved, register_day(reports)),
     )
     (SITE / "registru").mkdir(parents=True, exist_ok=True)
     (SITE / "registru" / "index.html").write_text(external_links_in_new_tab(register))
@@ -2894,7 +2959,7 @@ def build_site(
             reports, glossary, scanned, regulations or [], mae_editions, state))))
     (SITE / "cum-se-actualizeaza").mkdir(parents=True, exist_ok=True)
     (SITE / "cum-se-actualizeaza" / "index.html").write_text(external_links_in_new_tab(
-        env.get_template("cum-se-actualizeaza.html").render(root="../")))
+        env.get_template("cum-se-actualizeaza.html").render(root="../", register_max_days=registru_anterior.MAX_DAYS)))
     (SITE / "confidentialitate").mkdir(parents=True, exist_ok=True)
     (SITE / "confidentialitate" / "index.html").write_text(external_links_in_new_tab(
         env.get_template("confidentialitate.html").render(root="../")))
@@ -3085,8 +3150,10 @@ def feed_entries(reports: list[DirectiveReport], areas: dict[str, str], home: di
     return out[:FEED_ENTRIES]
 
 
-def render_feed(entries: list[dict], edition: date) -> str:
-    """Documentul Atom: adresele vin din SITE_URL, id-urile nu."""
+def render_feed(entries: list[dict], edition: date, register: date | None = None) -> str:
+    """Documentul Atom: adresele vin din SITE_URL, id-urile nu. `register`: ziua registrului, când e înaintea ediției."""
+    until = (f"până la data ediției inclusiv. Registrul Comisiei nu a răspuns la actualizare: deciziile merg până la "
+             f"{date_ro(register)}" if register and register < edition else "până la data ediției inclusiv")
     x = lambda text: escape(text, quote=True)
     feed_url = f"{SITE_URL}/{FEED_PATH}"
     items = "".join(
@@ -3103,7 +3170,7 @@ def render_feed(entries: list[dict], edition: date) -> str:
             f"  <id>{FEED_TAG}:flux</id>\n"
             f"  <title>{x(SITE_NAME)}: {FEED_TITLE}</title>\n"
             "  <subtitle>Pentru directivele urmărite, fluxul cuprinde deciziile Comisiei Europene în procedurile împotriva "
-            "României și termenele principale de transpunere, până la data ediției inclusiv. Fluxul afișează cel mult "
+            f"României și termenele principale de transpunere, {until}. Fluxul afișează cel mult "
             f"{FEED_ENTRIES} de intrări, începând cu cele mai recente.</subtitle>\n"
             f"  <updated>{_feed_time(edition)}</updated>\n"
             f"  <author><name>{x(SITE_NAME)}</name><uri>{x(SITE_URL)}/</uri></author>\n"
@@ -3116,7 +3183,7 @@ def render_feed(entries: list[dict], edition: date) -> str:
 
 def write_feed(site: Path, reports: list[DirectiveReport], areas: dict[str, str], home: dict | None = None) -> None:
     edition = max(r.retrieved for r in reports)
-    (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas, home), edition), encoding="utf-8")
+    (site / FEED_PATH).write_text(render_feed(feed_entries(reports, areas, home), edition, register_day(reports)), encoding="utf-8")
 
 
 # --- Calendarul termenelor (termene.ics) -----------------------------------------------------------------
@@ -3400,7 +3467,7 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
     from .run import MIN_REGULATIONS_SHARE, MIN_SHARE_OF_PREVIOUS, REG_TEXTS_PER_RUN  # run importă build
     day = max(r.retrieved for r in reports)
     summaries = Counter(r.directive.summary.reviewed for r in reports if r.directive.summary)
-    registers = _register_sources(day)
+    registers = _register_sources(day, register_day(reports))
     seen: dict = {}  # sursele explicațiilor stadiilor, fiecare o dată
     for st in WAFFLE_ORDER:
         for s in glossary.stages[st].sources:
@@ -3496,7 +3563,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
                                              "board_band": [(st, DIRECT_SHORT[st], k) for st, _, k in overview["band"]]}),
         ("stadii", "infografic-stadii.html", {"w": 1080, "h": 1440, **overview}),
         ("intarziere", "infografic-intarziere.html", timing_context(reports, today)),
-        ("proceduri", "infografic-proceduri.html", procedures_context(reports, today)),
+        ("proceduri", "infografic-proceduri.html", procedures_context(reports, register_day(reports))),
         ("termene", "infografic-termene.html", {**terms_context(reports, today), "recent_n": TERMS_RECENT}),
         ("te-privesc", "infografic-direct.html", direct_context(reports, regulations or [], today)),
         ("domenii", "infografic-domenii.html", areas_context(reports, areas, today)),
@@ -3527,7 +3594,7 @@ def write_infographics(env: Environment, reports: list[DirectiveReport], glossar
             (out / s["slug"] / "plansa.html").write_text(env.get_template("infografic-serie.html").render(
                 root="../../", page_path=f"infografice/{s['slug']}/", **ctx))
         (out / s["slug"] / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../", s=s, retrieved=s.get("day", today))))
-    sheets += write_dated_infographics(env, reports, regulations or [], today, package_keys_file, state)
+    sheets += write_dated_infographics(env, reports, regulations or [], register_day(reports), package_keys_file, state, today)
     (out / "index.html").write_text(env.get_template("infografice.html").render(
         root="../", retrieved=today, sheets=sheets, groups=gallery_groups(sheets)))
 
@@ -3661,7 +3728,7 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
     # Deschisă = un stadiu din scara Comisiei; un regulament neverificat nu intră în celelalte două numărători.
     # Cele fără procedură deschisă au ziua în care a fost întrebat registrul despre fiecare: ziua ediției, când
     # procedurile lui au fost preluate, altfel ziua verificării săptămânale (ca în date/regulamente.csv).
-    asked = Counter(today if r.cases_fetched else r.scanned for r, ro in reg_ro
+    asked = Counter(r.register_day if r.cases_fetched else r.scanned for r, ro in reg_ro
                     if ro.stage not in LADDER and r.regulation.celex not in unseen)
     reg_open = sum(1 for r, ro in reg_ro if ro.stage in LADDER and r.regulation.celex not in unseen)
     acts = {r.directive.celex: {"celex": r.directive.celex, "name": r.directive.short_name_ro, "kind": "Directivă",
@@ -3686,13 +3753,13 @@ def direct_context(reports: list[DirectiveReport], regulations: list[RegulationR
             "reg_none": len(regs) - reg_open - unchecked, "reg_unchecked": unchecked, "examples": examples,
             "reg_asked": direct_asked_ro(asked, today),
             # În afirmația de citat ziua se scrie mereu: așa rămâne aceeași frază, cu paranteza volatilă, în fiecare zi.
-            "asked_claim": direct_asked_ro(asked, today) or f"verificare din {date_ro(today)}",
+            "asked_claim": direct_asked_ro(asked, today) or f"verificare din {date_ro(register_day(regs) if regs else today)}",
             "unchecked_ro": direct_unchecked_ro(unchecked) if unchecked else ""}
 
 
 def direct_sheet(t: dict, registers: list[dict]) -> dict:
     day = t["retrieved"]
-    claim = (f"La {date_ro(day)}, {cate_nr(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'care nu ieșise din vigoare privea' if t['n'] == 1 else 'care nu ieșiseră din vigoare priveau'} "
+    claim = (f"La {day_said(day, _register_day_of(registers, day))}, {cate_nr(t['n'], 'act urmărit', 'acte urmărite')} de {SITE_NAME} {'care nu ieșise din vigoare privea' if t['n'] == 1 else 'care nu ieșiseră din vigoare priveau'} "
              f"direct oamenii, schimbându-le drepturile, obligațiile, produsele sau serviciile folosite: {cate_nr(t['n_dir'], 'directivă', 'directive')} și "
              f"{cate_nr(t['n_reg'], 'regulament', 'regulamente')}. {cate_nr(t['open_total'], 'act avea', 'acte aveau') if t['open_total'] else 'Niciun act nu avea'} "
              f"{'cel puțin o' if t['open_total'] else 'vreo'} procedură deschisă{' identificată în registru pentru România' if t['reg_unchecked'] else ' împotriva României'}"
@@ -3765,7 +3832,7 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
     named = [r for r in t["rows"] if r["code"]]
     top = max((r["total"] for r in named), default=0)
     big = sorted((r["official"] or r["short"] for r in named if r["total"] == top), key=_fold)  # la egalitate, toate
-    domains = cate(len(named), "domeniu", "domenii")
+    domains, said = cate(len(named), "domeniu", "domenii"), day_said(day, _register_day_of(registers, day))
     n, n_none, n_open = t["n"], t["n_none"], t["n_open"]
     n_in = n - n_none
 
@@ -3780,16 +3847,16 @@ def areas_sheet(t: dict, registers: list[dict]) -> dict:
                      f"{'toate directivele urmărite' if n_none else 'aceste directive'}, "
                      f"Comisia {'avea cel puțin o' if n_open else 'nu avea nicio'} procedură deschisă împotriva României.")
     if not n:
-        claim = f"La {date_ro(day)}, {SITE_NAME} nu urmărea nicio directivă."
+        claim = f"La {said}, {SITE_NAME} nu urmărea nicio directivă."
     elif not n_none:
-        claim = (f"La {date_ro(day)}, {cate(n, 'directivă urmărită', 'directive urmărite')} de {SITE_NAME} "
+        claim = (f"La {said}, {cate(n, 'directivă urmărită', 'directive urmărite')} de {SITE_NAME} "
                  f"{'se încadra' if n == 1 else 'se încadrau'} în {domains} EUR-Lex; {procedure}")
     elif not n_in:  # nicio directivă cu domeniu
-        claim = (f"La {date_ro(day)}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}, "
+        claim = (f"La {said}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}, "
                  f"{'fără domeniu EUR-Lex înregistrat' if n == 1 else 'niciuna cu domeniu EUR-Lex înregistrat'}; "
                  f"{procedure}")
     else:  # totalul, câte au cel puțin un domeniu și câte n-au niciunul, separat
-        claim = (f"La {date_ro(day)}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}: "
+        claim = (f"La {said}, {SITE_NAME} urmărea {cate(n, 'directivă', 'directive')}: "
                  f"{una(n_in)} {'se încadra' if n_in == 1 else 'se încadrau'} în {domains} EUR-Lex, iar {una(n_none)} "
                  f"{'nu avea' if n_none == 1 else 'nu aveau'} domeniu înregistrat; {procedure}")
     if top > 1:  # cu cel mult o directivă pe domeniu, „cele mai multe” n-are sens
@@ -3980,7 +4047,7 @@ def interval_marks(rows: list[dict]) -> dict:
 
 
 def intervals_sheet(t: dict, registers: list[dict]) -> dict:
-    claim = (f"La {date_ro(t['retrieved'])}, registrul Comisiei Europene și Cellar arată următoarele intervale în procedurile "
+    claim = (f"La {day_said(t['retrieved'], _register_day_of(registers, t['retrieved']))}, registrul Comisiei Europene și Cellar arată următoarele intervale în procedurile "
              "împotriva României privind directivele și regulamentele urmărite. " + " ".join(map(interval_sentence, t["rows"])))
     seen = [r for r in t["rows"] if r["n"]]
     if t["all_median"]:
@@ -4072,7 +4139,7 @@ def ue27_sheet(t: dict, registers: list[dict]) -> dict:
     return _sheet(
         BOARD_SLUGS["ue27"], "Directive cu proceduri deschise în UE27",
         f"În fiecare dintre cele 27 de state, câte directive urmărite cu {past} au cel puțin o procedură deschisă a Comisiei.",
-        f"La {date_ro(t['retrieved'])}, {claim}",
+        f"La {day_said(t['retrieved'], _register_day_of(registers, t['retrieved']))}, {claim}",
         "registrul Comisiei Europene și EUR-Lex (Cellar)", [*registers[1:], registers[0]],
         "infografice/ue27.html", t["w"], t["h"],
         " ".join([t["covers"],
@@ -4557,14 +4624,17 @@ def package_all_decisions(state: StateRecord, since: date, until: date) -> list[
 
 
 def write_dated_infographics(env: Environment, reports: list[DirectiveReport], regulations: list[RegulationReport],
-                             retrieved: date, keys_file: Path | None = None, state: StateRecord | None = None) -> list[dict]:
+                             retrieved: date, keys_file: Path | None = None, state: StateRecord | None = None,
+                             edition: date | None = None) -> list[dict]:
     """Edițiile pachetului și bilanțurile anuale, cu paginile lor de arhivă; întoarce fișele celor mai noi două,
     pentru galerie. `keys_file` (data/processed/infografice/pachete.json, starea rulării zilnice): cheile publicate, cu zilele
-    lor, ca adresele edițiilor să rămână aceleași de la o rulare la alta."""
+    lor, ca adresele edițiilor să rămână aceleași de la o rulare la alta. `retrieved`: ziua registrului, din care vin deciziile;
+    `edition`: ziua datelor din EUR-Lex (termenele din bilanțul anului), când diferă."""
+    edition = edition or retrieved
     out = SITE / "infografice"
     since = date(YEARS_FROM, 1, 1)
     rows = ro_decisions(reports, regulations, since, retrieved, state)  # toate cauzele, când avem înregistrarea statului
-    registers = _register_sources(retrieved)
+    registers = _register_sources(edition, retrieved)
     fisa, og, gallery = env.get_template("infografic-fisa.html"), env.get_template("infografic-og.html"), []
     packages = group_packages([r for r in rows if r["date"] >= PACKAGE_FROM])
     known = json.loads(keys_file.read_text()) if keys_file and keys_file.is_file() else {}
@@ -4603,10 +4673,10 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
         page = out / "anul" / str(year)
         page.mkdir(parents=True)
         (page / "plansa.html").write_text(env.get_template("infografic-an.html").render(
-            root="../../../", page_path=f"infografice/anul/{year}/", **y))
+            root="../../../", page_path=f"infografice/anul/{year}/", **{**y, "retrieved": edition}))
         (page / "og.html").write_text(og.render(root="../../../", page_path=f"infografice/anul/{year}/",
-                                                **og_year(y)))
-        (page / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../../", s=s, retrieved=retrieved)))
+                                                **og_year({**y, "retrieved": edition})))
+        (page / "index.html").write_text(external_links_in_new_tab(fisa.render(root="../../../", s=s, retrieved=edition)))
         y["sheet"] = s
         years.append(y)
     if years:
@@ -4617,7 +4687,7 @@ def write_dated_infographics(env: Environment, reports: list[DirectiveReport], r
     (out / "pachet" / "index.html").write_text(archive.render(
         root="../../", retrieved=retrieved, kind="pachet", all_cases=state is not None, items=list(reversed(editions))))
     (out / "anul" / "index.html").write_text(archive.render(
-        root="../../", retrieved=retrieved, kind="an", all_cases=state is not None, items=list(reversed(years))))
+        root="../../", retrieved=edition, kind="an", all_cases=state is not None, items=list(reversed(years))))
     return gallery
 
 
@@ -4712,7 +4782,8 @@ def year_sheet(y: dict, registers: list[dict]) -> dict:
     alt = (f"Infografic: anul {year} într-o imagine{'' if y['final'] else ', bilanț provizoriu'}: "
            f"{cate(y['opened'], 'procedură inițiată', 'proceduri inițiate')}, {cate(y['closed'], 'procedură clasată', 'proceduri clasate')}, "
            f"{'împotriva României' if y['all_cases'] else 'privind actele urmărite'}, "
-           f"{cate(y['deadlines'], 'directivă urmărită', 'directive urmărite')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}.")
+           f"{cate(y['deadlines'], 'directivă urmărită', 'directive urmărite')} cu termenul principal în {year}. Decizii ale Comisiei pe lună: {months}."
+           + (f" {dates_said(day, late)}" if (late := _register_day_of(registers, y["retrieved"])) < (day := max([y["retrieved"], *(s["retrieved"] for s in registers)])) else ""))
     return _og(sheet, alt)
 
 
@@ -4749,6 +4820,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     sancțiunile Curții (când există o hotărâre) și cardul unei directive (exemplul galeriei)."""
     day, n = overview["retrieved"], overview["n"]
     registers = overview["sources"]  # EUR-Lex (Cellar), apoi registrul Comisiei
+    said = day_said(day, _register_day_of(registers, day))
     both = "registrul Comisiei Europene și EUR-Lex"
     w0, w1 = overview["window"]
     tracked = _cele(n, "directivă urmărită", "directive urmărite")
@@ -4758,7 +4830,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     sheets.append(_sheet(
         BOARD_SLUGS["scurt"], "România pe scurt",
         "Câte dintre directivele urmărite au cel puțin o procedură deschisă a Comisiei împotriva României.",
-        f"La {date_ro(day)}, {ro_open} din {cate(n, 'directivă urmărită', 'directive urmărite')} "
+        f"La {said}, {ro_open} din {cate(n, 'directivă urmărită', 'directive urmărite')} "
         f"{'are' if ro_open == 1 else 'au'} cel puțin o procedură deschisă împotriva României.",
         both, registers, "infografice/scurt.html", 1080, 1080,
         f"Directivele cu termen de transpunere din {w0.year} până în {w1.year} și cele mai vechi pentru care Comisia "
@@ -4772,7 +4844,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     sheets.append(_sheet(
         BOARD_SLUGS["stadii"], "Cele șapte stadii",
         "Ce înseamnă fiecare stadiu și la câte directive se află România.",
-        f"La {date_ro(day)}, la {tracked}, stadiul României era: {_si(at_stage)}.",
+        f"La {said}, la {tracked}, stadiul României era: {_si(at_stage)}.",
         # Definițiile stadiilor vin din glosar, cu sursele lui (Comisia Europeană, glosarul EUR-Lex).
         both, [*registers, *(s for st, _, _ in overview["band"] for s in overview["g"][st].sources)],
         "infografice/stadii.html", 1080, 1440,
@@ -4805,6 +4877,9 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         example=timing["example"], show_squares=timing["show_squares"]))
 
     longest, recent = procs["longest"], procs["recent_closed"]
+    # Numai din registru: ziua lui, care poate fi mai veche decât ediția.
+    from_register = procs["retrieved"]
+    until = "data ediției" if from_register == day else "data preluării registrului"
     n_cases, n_closed, n_open = len(procs["cases"]), procs["n_closed"], procs["n_open"]
     if n_closed > 1:
         cover = {"value": zile_nr(procs["median_closed"]), "line": f"mediana pentru {cate(n_closed, 'procedură închisă', 'proceduri închise')}",
@@ -4813,21 +4888,21 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     elif n_closed:
         cover = {"value": zile_nr(procs["median_closed"]), "line": "durata observată a singurei proceduri închise"}
     else:
-        cover = {"value": "Nicio procedură închisă", "line": "până la data ediției"}
+        cover = {"value": "Nicio procedură închisă", "line": f"până la {until}"}
     sheets.append(_sheet(
         BOARD_SLUGS["proceduri"], "Cât durează procedurile",
         "Duratele procedurilor închise și stadiile celor încă deschise, pentru directivele urmărite.",
-        (f"La {date_ro(day)}, registrul Comisiei Europene arată {cate(n_cases, 'procedură', 'proceduri')} împotriva României "
-         f"privind {tracked}, cu prima decizie din {procs['first_year']} până la data ediției. "
+        (f"La {date_ro(from_register)}, registrul Comisiei Europene arată {cate(n_cases, 'procedură', 'proceduri')} împotriva României "
+         f"privind {tracked}, cu prima decizie din {procs['first_year']} până la {until}. "
          + (f"Sunt {cate(n_closed, 'procedură închisă', 'proceduri închise')}, cu o durată mediană de {zile_nr(procs['median_closed'])}, " if n_closed > 1
             else f"Este o procedură închisă, cu o durată de {zile_nr(procs['median_closed'])}, " if n_closed else "Nu este nicio procedură închisă. ")
-         + (f"și {cate(n_open, 'procedură deschisă', 'proceduri deschise') if n_open else 'nicio procedură deschisă'} la data ediției." if n_closed
-            else f"La data ediției {'este' if n_open == 1 else 'sunt'} {cate(n_open, 'procedură deschisă', 'proceduri deschise')}."))
-        if n_cases else f"La {date_ro(day)}, registrul Comisiei Europene nu arată proceduri împotriva României pentru directivele urmărite.",
+         + (f"și {cate(n_open, 'procedură deschisă', 'proceduri deschise') if n_open else 'nicio procedură deschisă'} la {until}." if n_closed
+            else f"La {until} {'este' if n_open == 1 else 'sunt'} {cate(n_open, 'procedură deschisă', 'proceduri deschise')}."))
+        if n_cases else f"La {date_ro(from_register)}, registrul Comisiei Europene nu arată proceduri împotriva României pentru directivele urmărite.",
         "registrul Comisiei Europene", registers[1:], "infografice/proceduri.html", procs["w"], procs["h"],
         f"Procedurile de toate tipurile (necomunicare, neconformitate, aplicare greșită) pentru {tracked}. {procs['unit_note']}",
-        {**cover, "source": "Registrul Comisiei"},
-        kind="proceduri", p=procs, n_cases=n_cases, n_closed=n_closed, n_open=n_open, open_text=_si(procs["open_parts"]) if procs["open_parts"] else "",
+        {**cover, "source": "Registrul Comisiei", "day": from_register if from_register != day else None},
+        kind="proceduri", p=procs, day=from_register, n_cases=n_cases, n_closed=n_closed, n_open=n_open, open_text=_si(procs["open_parts"]) if procs["open_parts"] else "",
         copy_extra=(f"Dintre cele deschise, {_si(procs['open_parts'])}." if n_open > 1 else
                     f"Procedura deschisă este {procs['open_parts'][0].removeprefix('1 ')}.") if procs["open_parts"] else "",
         recent_closed=recent, recent_url=PUBLIC_CASE.format(number=recent["number"]) if recent else None,
@@ -4843,7 +4918,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         lead_fig = ({"value": eur(sanc["lump_total"]), "line": lump_line(sanc)}
                     if sanc["lump_total"] or not all_pens else
                     {"value": eur(all_pens[0]["rate"].amount_eur), "line": f"penalitate {all_pens[0]['per_ro']}"})
-        claim = (f"Pentru directivele urmărite, până la {date_ro(day)}, Curtea de Justiție a Uniunii Europene a obligat România "
+        claim = (f"Pentru directivele urmărite, până la {said}, Curtea de Justiție a Uniunii Europene a obligat România "
                  f"să plătească Comisiei Europene {sanc['n_cases_ro']}: {sanc['lead']}.")
         sheets.append(_sheet(
             BOARD_SLUGS["sanctiuni"], "Sancțiunile Curții",
@@ -4867,7 +4942,7 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
     sheets.append(_sheet(
         "cardul-directivei", "Cardul unei directive",
         "Un exemplu: stadiul României și al celorlalte 26 de state pentru o directivă.",
-        f"La {date_ro(day)}, stadiul României pentru {official_number(d)} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
+        f"La {said}, stadiul României pentru {official_number(d)} ({d.short_name_ro}) era „{ro.stage_label_ro}”; "
         + (f"încă {cate(peers, 'stat era', 'state erau')} în aceeași situație." if peers > 0
            else "niciun alt stat nu era în această situație.")
         + f" {cate(with_open, 'stat', 'state')} din {n_states} {'avea' if with_open == 1 else 'aveau'} o procedură deschisă a Comisiei.",
@@ -4887,14 +4962,24 @@ def _example_card(reports: list[DirectiveReport]) -> dict:
     return {"celex": report.directive.celex, "name": report.directive.short_name_ro}
 
 
-def _register_sources(day: date) -> list[dict]:
+CELLAR_URL = "https://publications.europa.eu/webapi/rdf/sparql"
+REGISTER_URL = "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/"
+
+
+def _register_sources(day: date, register: date | None = None) -> list[dict]:
+    """EUR-Lex, apoi registrul Comisiei, fiecare cu ziua lui (`register`: când registrul este mai vechi)."""
     return [
         {"label": "EUR-Lex (Cellar): directive, termene, titluri, domenii, măsuri naționale notificate",
-         "url": "https://publications.europa.eu/webapi/rdf/sparql", "retrieved": day},
+         "url": CELLAR_URL, "retrieved": day},
         {"label": "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE",
-         "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO",
-         "retrieved": day},
+         "url": f"{REGISTER_URL}index.html?langCode=RO",
+         "retrieved": register or day},
     ]
+
+
+def _register_day_of(sources: list, day: date) -> date:
+    """Ziua registrului Comisiei dintre sursele unei fișe; `day` când registrul nu este printre ele."""
+    return min((_get(s, "retrieved") for s in sources if str(_get(s, "url")).startswith(REGISTER_URL)), default=day)
 
 
 NEAR_POINTS = 6  # D-008: pragul, în puncte procentuale ale axei, sub care termenul și azi se despart pe verticală
@@ -5151,6 +5236,9 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
     """Cardul de distribuit: stadiul României și cele 27 grupate pe stadii când vreun stat are o procedură
     sau măsuri, ca pe cardul unei directive; altfel, termenele regulamentului, întâi cele următoare."""
     ctx = regulation_context(report, areas)
+    # Măsuri apărute cât registrul nu a răspuns: stadiile ar fi din verificarea săptămânală, iar antetul cardului ar da
+    # altă zi. Cardul rămâne cel cu termenele, care scrie ziua verificării.
+    ctx["any_status"] = ctx["any_status"] and report.cases_fetched
     g, ro = report.regulation, ctx["ro"]
     by_stage: dict[Stage, list] = {}
     for s in sorted(report.statuses, key=lambda s: (s.country != "RO", PROTOCOL_ORDER.index(s.country))):
@@ -5184,9 +5272,9 @@ def write_regulation_open_data(regulations: list[RegulationReport], out: Path) -
             "preluat_la"]
 
     def rows(r: RegulationReport):
-        # Când a fost întrebat registrul: azi, când procedurile sunt preluate, altfel la verificarea săptămânală
+        # Când a fost întrebat registrul: ziua preluării procedurilor, când sunt preluate, altfel cea a verificării săptămânale
         # (gol: niciodată).
-        checked = r.retrieved if r.cases_fetched else r.scanned
+        checked = r.register_day if r.cases_fetched else r.scanned
         g = r.regulation
         for s in r.statuses:
             yield [g.celex, g.number, open_data.field_code(g, "kind"), s.country, open_data.field_code(s, "stage"),

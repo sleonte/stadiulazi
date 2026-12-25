@@ -91,7 +91,18 @@
     return { kind: "band", head: "Datele afișate au " + days(age) + ".", next: next };
   }
 
-  root.stadiuStare = { state: state, nextCheck: nextCheck, days: days };
+  // Banda unei ediții cu registrul Comisiei întârziat (scrisă la construire): fraza care ține locul programului static.
+  // Gol = rămâne programul (datele EUR-Lex sunt de azi sau starea nu se poate calcula).
+  function lateText(now, edition, s) {
+    var r = state(now, edition, s);
+    if (r.kind === "band") {
+      var p = edition.split("-");
+      return "Cea mai recentă ediție publicată este din " + dateRo(utcDay(Date.UTC(+p[0], +p[1] - 1, +p[2]))) + ". " + r.next;
+    }
+    return r.kind === "note" && utcDay(now) * DAY > Date.parse(edition + "T00:00:00Z") ? r.head : "";
+  }
+
+  root.stadiuStare = { state: state, lateText: lateText, nextCheck: nextCheck, days: days };
 
   if (typeof document === "undefined") return;
 
@@ -102,6 +113,15 @@
     function num(name) { var v = band.getAttribute(name); return v ? Number(v) : NaN; }
     var s = { first: num("data-first"), last: num("data-last"), step: num("data-step"), grace: num("data-grace") };
     var r;
+    var late = band.querySelector("[data-update-next]");
+    if (band.hasAttribute("data-register-late")) {
+      band.setAttribute("data-done", "");
+      try {
+        var text = s.step > 0 && s.first <= s.last && s.grace >= 0 ? lateText(Date.now(), band.getAttribute("data-edition"), s) : "";
+        if (late && text) late.textContent = text;
+      } catch (e) { /* fără ora României: rămâne programul static */ }
+      return;
+    }
     try {
       if (!(s.step > 0) || !(s.first <= s.last) || !(isFinite(s.grace) && s.grace >= 0)) throw new Error("program");
       r = state(Date.now(), band.getAttribute("data-edition"), s);

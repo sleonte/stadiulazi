@@ -39,7 +39,7 @@
   <section class="mobile-briefing" aria-label="Decizia recentă și următorul termen">
     <ul role="list">
       <li><div class="briefing-meta"><span>Ultima decizie</span> {% if decisions %}{{ day(decisions[0].date, True) }}{% endif %}</div>
-        {%- if not decisions %}<p class="briefing-empty">Nicio decizie disponibilă până la data ediției</p>
+        {%- if not decisions %}<p class="briefing-empty">Nicio decizie disponibilă până la {{ register_until }}</p>
         {%- elif lead_kind in ("decision-today", "decision") and lead == decisions[0] %}<p class="briefing-empty">În articolul principal</p>
         {%- else %}<a href="{{ root }}directiva/{{ decisions[0].celex }}/">{{ decisions[0].name }}</a>{% endif %}</li>
       <li><div class="briefing-meta"><span>Următorul termen</span> {% if deadlines %}{{ day(deadlines[0].date, True) }}{% endif %}</div>
@@ -54,7 +54,7 @@
   <aside class="snapshot" aria-labelledby="situatia-romaniei">
     <div class="snapshot-top">
       <h2 id="situatia-romaniei" class="kicker">Situația României</h2>
-      {% if edition %}<time data-volatil datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time>{% endif %}
+      {% if late_register %}<p class="snapshot-dates" data-volatil>{{ edition | date_la }}</p>{% elif edition %}<time data-volatil datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time>{% endif %}
     </div>
     <p class="snapshot-statement">
       <strong class="snapshot-number">{{ ro_state.open }}</strong>
@@ -157,7 +157,7 @@
         <p class="is-ro"><span>România</span> <strong>{{ ro_state.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
         <p data-peer-box aria-live="polite"><span data-peer-name>{{ c.peer.name }}</span> <strong data-peer-count>{{ c.peer.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
       </div>
-      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele.{% if edition %} <span data-volatil>Date la {{ edition | date_ro }}.</span>{% endif %} <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
+      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %} <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
       <p><a href="{{ root }}registru/?ro=open">Directivele României cu procedură deschisă, în registru</a></p>
     </div>
     <figure class="eu-chart">
@@ -174,7 +174,7 @@
       </ul>
     </figure>
   </div>
-  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}.{% if edition %} <span data-volatil>Date la {{ edition | date_ro }}.</span>{% endif %}{% endset %}
+  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %}{% endset %}
   {# D-002 (varianta B): peste 820 px tabelul, până la 820 px lista; una singură este afișată, deci nici cititorul de ecran nu le vede pe amândouă.
      role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
   <table class="eu-table">
@@ -220,7 +220,7 @@
 {% block footer %}
 <div class="footer-row footer-row--cu-nota-ai">
   <div>
-    <p><strong>{{ site_name }}</strong>{% if edition %} <span data-volatil>· Date la <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time></span>{% endif %}</p>
+    <p><strong>{{ site_name }}</strong>{% if edition %} <span data-volatil>· {{ edition | date_la }}</span>{% endif %}</p>
     {% include "_legatura-actualizare.html" %}
     <p><a href="{{ root }}confidentialitate/">Confidențialitate</a></p>
     <p>Date din {% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} și din {% endif %}{% endfor %}.</p>

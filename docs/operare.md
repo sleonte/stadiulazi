@@ -67,6 +67,36 @@ Alte două opriri lasă publicat site-ul de la rularea anterioară:
   Rularea se reia după ce Cellar își revine; dacă lipsa ține mai multe zile, deși actele există, e nevoie de o
   schimbare în cod (interogarea sau pragul).
 
+### Registrul Comisiei nu răspunde
+
+Când o cerere către registru rămâne fără răspuns după toate reîncercările (eroare de conexiune, timeout sau cod
+HTTP de eroare), ori când cererile către el trec împreună de 25 de minute (`themis.BUDGET_SECONDS`), registrul e
+socotit căzut pentru toată rularea: nicio altă cerere nu mai pleacă spre el. Preluarea se reia de la început fără el
+(`run.fetch_raw`), cu datele noi din Cellar și cu toate răspunsurile lui (procedurile pe act, cele ale României,
+numărul lor pe stat, verificarea săptămânală) din aceeași zi, cea a ultimei preluări reușite. Un răspuns neașteptat
+(altă formă, alt stat, o pagină scurtă) oprește în continuare rularea.
+
+O excepție: când numai cererile mari ale verificării săptămânale eșuează, iar registrul răspunde la o cerere mică, se
+refolosește verificarea săptămânală anterioară (cel mult 28 de zile), iar procedurile pe act se preiau ca de obicei.
+
+- **De unde vin procedurile vechi.** Jobul `anterior` aduce arhiva brută a ultimei stări salvate pe ramura `data`
+  (artefactul `raw` al rulării ei) și o pune în `data/raw-anterior/`; local contează și `data/raw/`. Un eșec al lui dă
+  numai un avertisment. Artefactul se păstrează 7 zile, deci după o săptămână fără nicio stare salvată rezerva lipsește.
+  Fără arhivă, cu răspunsuri mai vechi de 14 zile (`registru_anterior.MAX_DAYS`), cu o verificare
+  săptămânală peste vechimea ei maximă sau cu răspunsuri mai vechi decât cele de pe pagini, rularea se oprește și
+  site-ul rămâne cel de dinainte.
+- **Zilele.** `_registry/themis_previous.json` din arhiva brută spune ziua răspunsurilor și eroarea. La mai multe
+  rulări la rând fără registru, ziua rămâne cea a ultimului răspuns adevărat. Paginile, imaginile și exporturile
+  (`registru_preluat_la`) o arată lângă datele registrului, iar antetul are o bandă.
+- **Acte noi.** Un act despre care registrul nu a fost întrebat niciodată nu apare în ediție (jurnalul îl numește),
+  ca să nu pară fără proceduri; apare la prima rulare cu registrul. La fel un regulament nou, urmărit prin termen,
+  când numai verificarea săptămânală a eșuat. Un regulament urmărit prin termen care capătă acum măsuri apare cu ele și
+  cu ziua verificării săptămânale.
+- **Unde se vede.** Un avertisment în rularea din Actions, raportul rulării și primul rând din issue-ul „Schimbări
+  <zi>”. Procedurile nu dau schimbări în acea zi; ce s-a schimbat între timp apare la prima rulare cu registrul.
+- **Revenirea.** Rularea încheie ziua ca oricare alta. Verificările registrului cerute de dispecer (de la 11:25 UTC)
+  pornesc însă o actualizare de îndată ce registrul răspunde la toate întrebările lor, în limita celor 2 pe zi.
+
 ## Publicarea fără preluare
 
 `.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,
@@ -113,7 +143,7 @@ nimic din `daily.yml` nu rulează; verificările nu țin de pragul și de pauza 
 (`scripts/registru_schimbat.py`, cu un termen de 200 de secunde) compară registrul de acum cu ce a văzut ultima
 rulare, scris în instantaneu (`registry` din `data/processed/changes/snapshot.json`, al zilei): numărul
 procedurilor deschise ale fiecărui stat și amprenta tuturor procedurilor României, cu deciziile lor. Rularea
-continuă numai dacă diferă și numai de cel mult 2 ori pe zi (rulările `actualizare` care au trecut de `due`,
+continuă numai dacă diferă (sau dacă ultima rulare nu a primit răspuns de la registru, iar acum el răspunde) și numai de cel mult 2 ori pe zi (rulările `actualizare` care au trecut de `due`,
 oricum s-ar fi încheiat); altfel se oprește după `due`, în circa un minut, iar o stare care nu se poate citi dă
 un avertisment în rularea respectivă, nu un issue. Limita semnalului: o decizie care doar mută stadiul unei
 proceduri a altui stat (un aviz motivat, o sesizare a Curții), fără nicio procedură nouă sau închisă în aceeași

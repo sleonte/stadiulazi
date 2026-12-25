@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import traceback
@@ -26,7 +27,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from . import build, cellar, changes, content, court, images, legislatie, mae, serie, texts, themis
+from . import build, cellar, changes, content, court, images, legislatie, mae, registru_anterior, serie, texts, themis
 from .countries import EU27
 from .models import (Case, CaseTitle, DelegatedAct, Directive, DirectiveReport, LabelledDate, Milestone, PageLink, UndatedReference, RegulationDeadline,
                      Regulation, RegulationReport, Source, StateCase, StateRecord, Summary, TranspositionDate)
@@ -162,8 +163,29 @@ def phase_summary(phases: list[tuple[str, float, str]], path: str | None = None)
 
 
 def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
-    """Preia și arhivează tot ce îi trebuie unei rulări. Întoarce (răspunsurile Cellar în bloc, Themis pe CELEX)."""
+    """Preia și arhivează tot ce îi trebuie unei rulări. Întoarce (răspunsurile Cellar în bloc, Themis pe CELEX).
+
+    Când registrul Comisiei nu răspunde (themis.RegisterDown: o eroare de conexiune sau HTTP și după reîncercări),
+    preluarea se reia de la început fără nicio cerere către el, cu toate răspunsurile lui dintr-o singură arhivă
+    anterioară (pipeline/registru_anterior.py). De la început, ca procedurile să fie toate din aceeași zi, chiar dacă
+    registrul a căzut la jumătatea rulării. Un răspuns neașteptat al registrului (ValueError) oprește rularea."""
     start_phases()
+    themis.start()
+    try:
+        return _fetch(day)
+    except themis.RegisterDown as error:
+        _close(STOPPED)
+        if unexpected := themis.invalid():  # a și răspuns, dar altfel decât știm să citim
+            raise unexpected from error
+        previous = registru_anterior.load(RAW, PROCESSED, day, error, SCAN_RULE, SCAN_FALLBACK_MAX_DAYS)
+        print(f"REGISTRUL COMISIEI NU RĂSPUNDE ({error}): preluarea se reia fără el, cu procedurile preluate la "
+              f"{previous.retrieved}")
+        return _fetch(day, previous)
+
+
+def _fetch(day: date, previous: registru_anterior.Previous | None = None) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
+    """Preluarea propriu-zisă. `previous`: răspunsurile anterioare ale registrului, când el nu răspunde azi; atunci
+    nu i se face nicio cerere."""
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
         with phase("Cellar: lista directivelor cu date de transpunere (registry_query)"):
             registry = cellar.run_query(client, cellar.registry_query())
@@ -191,9 +213,13 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         with phase("Cellar: regulamentele cu măsuri (regulations_with_measures_query)"):
             reg_measures = cellar.run_query(client, cellar.regulations_with_measures_query())
         with phase("Themis: verificarea săptămânală"):
-            open_scan = _open_case_scan(client, to_scan, day)
+            open_scan = previous.open_scan(to_scan) if previous else _open_case_scan(client, to_scan, day)
             if "fallback" in open_scan:  # verificarea a eșuat azi; s-a refolosit una mai veche
                 handled()
+                if unexpected := themis.invalid():  # pe alt fir: registrul a și răspuns, altfel decât știm să citim
+                    raise unexpected
+                if not themis.responds(client):  # nu numai verificarea: registrul întreg
+                    raise themis.RegisterDown(open_scan["fallback"]["error"])
         step("Cellar: directivele urmărite (note, metadate, titluri, măsuri)")
         bulk = {
             "cellar_registry": registry,
@@ -215,7 +241,11 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         # pierdut de Cellar și-ar pierde procedurile deschise. Registrul este întrebat despre el la fiecare rulare.
         kept_regs = [c for c in bulk["cellar_kept"] if c[5] != "L"]
         with phase("Themis: regulamentele pierdute de Cellar (themis_kept_scan)"):
-            bulk["themis_kept_scan"] = themis.scan_open_cases(client, kept_regs) if kept_regs else {}
+            if previous:
+                bulk["themis_kept_scan"], kept_asked = previous.kept(kept_regs)
+                bulk[registru_anterior.MARK] = previous.mark(day, kept_asked, to_scan)
+            else:
+                bulk["themis_kept_scan"] = themis.scan_open_cases(client, kept_regs) if kept_regs else {}
         celexes = list(select(bulk, day))
         # Directivele urmărite printr-o procedură deschisă pot avea termenul cu mult înaintea perioadei urmărite:
         # și notele datelor lor.
@@ -245,10 +275,11 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         step("regulamentele delegate arătate (titluri Cellar, Themis)")
 
         def cases(celex: str) -> tuple[str, dict]:
-            return celex, {
-                "themis_ro": themis.fetch(client, celex, "RO"),
-                "themis_en": themis.fetch(client, celex, "EN"),
-            }
+            if previous:
+                return celex, previous.answers.get(celex)
+            raw = {"themis_ro": themis.fetch(client, celex, "RO"), "themis_en": themis.fetch(client, celex, "EN")}
+            themis.checked(themis.check_cases, raw["themis_ro"], raw["themis_en"], celex)
+            return celex, raw
 
         # Regulamentele delegate de arătat: cele întemeiate pe o directivă urmărită și cele cu o procedură deschisă.
         acts = cellar.parse_delegated(delegated)
@@ -261,7 +292,7 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled
         ) if untitled else EMPTY
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
-            bulk["themis_delegated"] = dict(pool.map(cases, with_case))
+            bulk["themis_delegated"] = answered(pool.map(cases, with_case))
         step("regulamentele cu pagina lor (Cellar, Themis)")
 
         # Regulamentele cu pagina lor: metadate, titluri, notele termenelor pentru toate; măsurile și toate
@@ -281,8 +312,10 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             client, lambda cs: cellar.bulk_title_query(cs, "ENG"), untitled) if untitled else EMPTY
         bulk["reg_deadline_notes"] = cellar.run_chunked(client, cellar.bulk_deadline_notes_query, reg_list) if reg_list else EMPTY
         bulk["reg_measures"] = cellar.run_chunked(client, cellar.bulk_measures_query, detailed) if detailed else EMPTY
+        # Fără registru: toate răspunsurile arhivate, și ale unui regulament care azi nu mai e în lista celor cu măsuri,
+        # ca procedurile lui să nu dispară.
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
-            bulk["themis_regulations"] = dict(pool.map(cases, detailed))
+            bulk["themis_regulations"] = answered(pool.map(cases, reg_list if previous else detailed))
         step("Cellar: monitorizarea (acte legate, propuneri)")
         # Monitorizarea (pipeline/changes.py): actele ulterioare pe care Cellar le leagă de fiecare act urmărit,
         # propunerile de modificare a unuia dintre ele și titlurile actelor recente și ale propunerilor în curs
@@ -318,18 +351,22 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
         step("Themis: procedurile pe act și pe stat")
 
         with ThreadPoolExecutor(THEMIS_WORKERS) as pool:
+            # (Fără registru: aceleași răspunsuri, din arhiva anterioară.)
             # Toate procedurile împotriva României, oricare ar fi actul la care sunt încadrate, și procedurile
             # deschise ale fiecărui stat, înaintea procedurilor pe act: din ele se scrie ce a văzut rularea în
             # registru (registry_counts), cu care scripts/registru_schimbat.py compară registrul de mai târziu. O
             # decizie intrată în registru în timpul rulării schimbă atunci registrul față de ce s-a scris, deci o
             # verificare a dispecerului reface ziua, chiar dacă rularea a văzut-o numai la o parte dintre acte.
-            bulk["themis_state"] = {
-                "code": STATE,
-                "themis_ro": themis.fetch_state(client, STATE, "RO"),
-                "themis_en": themis.fetch_state(client, STATE, "EN"),
-                "open_by_state": dict(pool.map(lambda c: (c.code, themis.count_open(client, c.code)["open"]), EU27)),
-            }
-            per_celex = dict(pool.map(cases, celexes))
+            if previous:
+                bulk["themis_state"] = previous.state
+            else:
+                state = {"code": STATE, "themis_ro": themis.fetch_state(client, STATE, "RO"),
+                         "themis_en": themis.fetch_state(client, STATE, "EN")}
+                themis.checked(themis.check_state_response, state["themis_ro"], state["themis_en"], STATE)
+                themis.checked(themis.parse_cases, state["themis_ro"], state["themis_en"])
+                counts = pool.map(lambda c: (c.code, themis.checked(themis.count_open, client, c.code)["open"]), EU27)
+                bulk["themis_state"] = state | {"open_by_state": dict(counts)}
+            per_celex = answered(pool.map(cases, celexes))
         step("Curtea: deciziile (Cellar)")
 
         # Deciziile Curții în procedurile cu sesizarea Curții: metadatele pentru toate statele, textul pentru
@@ -367,11 +404,36 @@ def fetch_raw(day: date) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
             handled()
 
     step("arhivarea datelor brute")
-    _write(RAW / day.isoformat() / REGISTRY, bulk)
-    for celex, data in per_celex.items():
-        _write(RAW / day.isoformat() / celex, data)
+    if previous:  # răspunsurile de care rularea de azi nu are nevoie, pentru următoarea (un act pierdut azi de Cellar)
+        used = {*bulk["themis_regulations"], *bulk["themis_delegated"], *per_celex}
+        bulk[registru_anterior.CARRIED] = {c: a for c, a in previous.answers.items() if c not in used}
+        bulk[registru_anterior.CARRIED_SCAN] = previous.scan
+    archive(day, bulk, per_celex)
     end_phases(failed=False)
     return bulk, per_celex
+
+
+def archive(day: date, bulk: dict[str, dict], per_celex: dict[str, dict]) -> None:
+    folder = RAW / day.isoformat()
+    mark = folder / REGISTRY / f"{registru_anterior.MARK}.json"
+    if mark.exists():
+        # O rulare anterioară din aceeași zi, fără registru: răspunsurile copiate de ea sunt dintr-o zi mai veche. Cele
+        # ale actelor care nu mai sunt în rularea de acum ar trece altfel drept ale zilei.
+        for old in folder.iterdir():
+            if old.is_dir() and old.name != REGISTRY and old.name not in per_celex:
+                shutil.rmtree(old)
+        mark.unlink()
+        for name in (registru_anterior.CARRIED, registru_anterior.CARRIED_SCAN):
+            (folder / REGISTRY / f"{name}.json").unlink(missing_ok=True)
+    _write(folder / REGISTRY, bulk)
+    for celex, data in per_celex.items():
+        _write(folder / celex, data)
+
+
+def answered(answers) -> dict[str, dict]:
+    """{celex: răspunsurile registrului}, fără actele pentru care arhiva anterioară nu are niciunul (o rulare fără
+    registru; per_directive_raw, regulation_reports și delegated_acts spun ce se întâmplă cu ele)."""
+    return {celex: data for celex, data in answers if data is not None}
 
 
 def _previous_legislatie() -> dict | None:
@@ -558,7 +620,7 @@ def _open_case_scan(client: httpx.Client, celexes: list[str], day: date) -> dict
             "asked": sorted(c for c in previous["asked"] if c in wanted),
             "cases": {c: v for c, v in previous["cases"].items() if c in wanted},
             "asked_on": {c: d for c, d in previous.get("asked_on", {}).items() if c in wanted},
-            "fallback": {"on": day.isoformat(), "error": f"{type(error).__name__}: {error}"},
+            "fallback": {"on": day.isoformat(), "error": f"{type(error).__name__}: {error}", "unasked": never},
         }
     # Când se refolosește o verificare săptămânală încă nouă, actele despre care s-a întrebat numai azi poartă
     # data de azi (`asked_on`); despre celelalte s-a întrebat la `scanned`.
@@ -725,7 +787,16 @@ def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
     asked = set(scan.get("asked", [])) if scan.get("rule") == SCAN_RULE else set()
     asked_on = scan.get("asked_on", {})
     # Regulamentele pierdute de Cellar despre care registrul a fost întrebat azi (themis_kept_scan), cu sau fără rezultat.
-    kept_asked = {c for c in bulk.get("cellar_kept", {}) if c[5] != "L"} if "themis_kept_scan" in bulk else set()
+    # Fără registru: cele despre care fusese întrebat, cu ziua de atunci.
+    register = registru_anterior.register_day(bulk, day)
+    mark = registru_anterior.marked(bulk)
+    if mark:
+        kept_asked = {c: date.fromisoformat(d) for c, d in mark["kept_asked"].items()}
+    else:
+        kept_asked = {c: day for c in bulk.get("cellar_kept", {}) if c[5] != "L"} if "themis_kept_scan" in bulk else {}
+    # Intrate în listele Cellar după ultima întrebare a registrului, fără ca el să fi răspuns azi: la toată rularea sau
+    # numai la verificarea săptămânală.
+    unasked = set(mark["unasked"] if mark else scan.get("fallback", {}).get("unasked", []))
     out = []
     for celex, reasons in sorted(regs.items()):
         if celex in skip:
@@ -733,6 +804,17 @@ def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
         if celex not in split["reg_meta"] and celex not in previous:
             raise ValueError(f"{celex}: regulament urmărit, fără metadate Cellar")
         detailed = bool({"open_case", "measures"} & set(reasons))
+        if mark and celex in themis_raw:
+            detailed = True
+        elif mark or (celex in unasked and not detailed):
+            # Registrul nu a răspuns azi, iar arhiva anterioară nu are procedurile acestui regulament. Cu o procedură
+            # deschisă la verificarea săptămânală, pagina nu poate spune care este; intrat în listă de atunci, ar spune
+            # fără dovadă că nu are niciuna: lipsește din rulare. Unul urmărit și printr-un termen, cu răspunsul
+            # verificării săptămânale, apare cu ziua acelei verificări; cardul lui dă termenele (regulation_card_context).
+            if "open_case" in reasons or set(reasons) == {"measures"} or celex in unasked:
+                print(f"{celex}: regulament fără procedurile lui în arhiva registrului din {register}; lipsește din această rulare")
+                continue
+            detailed = False
         if detailed and celex not in themis_raw:
             raise ValueError(f"{celex}: regulament cu o procedură deschisă sau cu măsuri, dar fără răspuns Themis arhivat")
         if celex in previous:  # datele regulamentului de pe pagina anterioară; situațiile, din procedurile de azi
@@ -753,11 +835,11 @@ def regulation_reports(bulk: dict[str, dict], day: date, rulings: dict,
                     if d.court_case:
                         d.court_ruling = court.ruling(d.court_case, rulings, COURT_TEXTS, day)
         measures = cellar.parse_measures(split["reg_measures"].get(celex, EMPTY))
-        scanned = day if celex in kept_asked else (
+        scanned = kept_asked[celex] if celex in kept_asked else (
             date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None)
         out.append(RegulationReport(
-            regulation=reg, retrieved=day, cases_fetched=detailed, scanned=scanned,
-            statuses=regulation_statuses(reg, measures, cases, day, day if detailed else scanned),
+            regulation=reg, retrieved=day, register_retrieved=register, cases_fetched=detailed, scanned=scanned,
+            statuses=regulation_statuses(reg, measures, cases, day, register if detailed else scanned),
         ))
     return out
 
@@ -803,11 +885,17 @@ def delegated_acts(bulk: dict[str, dict], tracked: set[str], day: date) -> dict[
 
     def scanned(celex: str) -> date | None:
         return date.fromisoformat(asked_on.get(celex, scan["scanned"])) if celex in asked else None
+    register = registru_anterior.register_day(bulk, day)
+    unanswered: set[str] = set()
     out: dict[str, list[DelegatedAct]] = {}
     for celex in delegated_with_open_case(bulk):
         if celex not in acts:
             raise ValueError(f"{celex}: procedură deschisă pe un regulament delegat pe care Cellar nu îl listează")
-        if celex not in themis_raw:
+        if celex not in themis_raw and registru_anterior.marked(bulk):
+            print(f"{celex}: regulament delegat cu o procedură deschisă la verificarea săptămânală, fără procedurile lui în "
+                  f"arhiva registrului din {register}; nu se arată sub directivă")
+            unanswered.add(celex)
+        elif celex not in themis_raw:
             raise ValueError(f"{celex}: procedură deschisă pe un regulament delegat, dar fără răspuns Themis arhivat")
         if not set(acts[celex]["directives"]) & tracked:
             bases = ", ".join(acts[celex]["directives"]) or "nicio directivă"
@@ -815,7 +903,7 @@ def delegated_acts(bulk: dict[str, dict], tracked: set[str], day: date) -> dict[
                   "să fie arătat (numai pagina lui de regulament)")
     for celex, act in sorted(acts.items()):
         under = [d for d in act["directives"] if d in tracked]
-        if not under:
+        if not under or celex in unanswered:
             continue
         cases = []
         if celex in themis_raw:
@@ -830,7 +918,8 @@ def delegated_acts(bulk: dict[str, dict], tracked: set[str], day: date) -> dict[
         ]
         # Registrul, pentru procedurile lui sau pentru afirmația că nu are niciuna deschisă.
         sources.append(Source(label=f"Registrul Comisiei Europene, procedurile cu temei juridic {celex}",
-                              url=themis.PUBLIC_SEARCH.format(celex=celex), retrieved=day))
+                              url=themis.PUBLIC_SEARCH.format(celex=celex),
+                              retrieved=register if celex in themis_raw else scanned(celex) or register))
         for directive in under:
             out.setdefault(directive, []).append(DelegatedAct(
                 celex=celex, title_ro=title, title_in_english=english, adopted=act["adopted"],
@@ -883,6 +972,13 @@ def per_directive_raw(bulk: dict[str, dict], themis_raw: dict[str, dict[str, dic
     }
     selected = select(bulk, day)
     missing = [c for c in selected if c not in themis_raw]
+    if missing and registru_anterior.marked(bulk):
+        # Registrul nu a răspuns azi, iar despre aceste directive (intrate în listă de atunci) nu a fost întrebat: pagina
+        # lor ar spune fără dovadă că nu au nicio procedură. Lipsesc până la prima rulare cu registrul.
+        print(f"directive intrate în listă după ultimul răspuns al registrului ({registru_anterior.register_day(bulk, day)}), "
+              f"despre care el nu a fost întrebat; lipsesc din această rulare: {', '.join(missing)}")
+        selected = {c: reason for c, reason in selected.items() if c in themis_raw}
+        missing = []
     if missing:
         raise ValueError(f"{missing[0]}: fără răspuns Themis arhivat")
     themis_raw = {c: json.loads(json.dumps(themis_raw[c])) for c in selected}  # procedurile mutate rămân în afara arhivei
@@ -1119,6 +1215,7 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
         return None
     if raw.get("code") != STATE:
         raise ValueError(f"răspunsul registrului pentru tot statul: așteptat {STATE}, primit {raw.get('code')!r}")
+    register = registru_anterior.register_day(bulk, day)
     themis.check_state_response(raw["themis_ro"], raw["themis_en"], STATE)
     counts = raw["open_by_state"]
     if set(counts) != {c.code for c in EU27} or not all(isinstance(n, int) and n >= 0 for n in counts.values()):
@@ -1173,28 +1270,34 @@ def state_record(bulk: dict[str, dict], day: date, reports: list[DirectiveReport
         StateCase(
             case=c, opened=c.decisions[0].date, pages=pages.get(c.number, []), title_ro=shown.get(c.number),
             sources=[Source(label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (cauza {c.number})",
-                            url=themis.PUBLIC_CASE.format(number=c.number), retrieved=day)],
+                            url=themis.PUBLIC_CASE.format(number=c.number), retrieved=register)],
         )
         for c in cases
     ]
     rows.sort(key=lambda x: (x.opened, x.case.number), reverse=True)
     return StateRecord(
-        country=STATE, retrieved=day, cases=rows, open_by_state=counts,
+        country=STATE, retrieved=register, cases=rows, open_by_state=counts,
         sources=[Source(label="Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE (toate procedurile împotriva României)",
-                        url=themis.PUBLIC_STATE.format(code=STATE), retrieved=day)],
+                        url=themis.PUBLIC_STATE.format(code=STATE), retrieved=register)],
     )
 
 
-def registry_counts(bulk: dict) -> dict | None:
+def registry_counts(bulk: dict, day: date) -> dict | None:
     """Ce a văzut această rulare în registrul Comisiei, cum îl întreabă și scripts/registru_schimbat.py:
     procedurile deschise ale fiecărui stat (themis.count_open) și amprenta tuturor procedurilor lui STATE, cu
     deciziile lor (themis.state_fingerprint). None pentru o arhivă fără răspunsul pentru tot statul (făcută
-    înainte de 2026-11-21)."""
+    înainte de 2026-11-21). O rulare fără registru nu are numere ale zilei: {"unavailable": true, "retrieved": ziua
+    procedurilor arătate}, iar prima verificare care primește răspunsuri reface ziua."""
+    if registru_anterior.lagging(bulk, day):
+        return {"unavailable": True, "retrieved": registru_anterior.register_day(bulk, day).isoformat()}
     raw = bulk.get("themis_state")
     if raw is None:
         return None
+    # O altă rulare a zilei a primit răspunsurile, aceasta nu: numerele sunt ale zilei, deci verificările compară cu ele,
+    # iar raportul spune că registrul nu a răspuns.
+    down = {"down": True, "retrieved": day.isoformat()} if registru_anterior.marked(bulk) else {}
     return {"open": dict(sorted(raw["open_by_state"].items())),
-            "state": {"code": raw["code"], "fingerprint": themis.state_fingerprint(raw["themis_en"]["records"])}}
+            "state": {"code": raw["code"], "fingerprint": themis.state_fingerprint(raw["themis_en"]["records"])}} | down
 
 
 def report_day_changes(day: date, base: dict | None, since: str, latest: dict | None, reports: list[DirectiveReport],
@@ -1212,7 +1315,7 @@ def report_day_changes(day: date, base: dict | None, since: str, latest: dict | 
             day, [r.model_dump(mode="json") for r in reports], [r.model_dump(mode="json") for r in regulations],
             record.model_dump(mode="json") if record else None, links, proposals, titles, relations,
             national_asked=legislatie.complete(bulk.get("legislatie_ro")) if bulk.get("legislatie_ro") else None,
-            registry=registry_counts(bulk))
+            registry=registry_counts(bulk, day))
         # Întâi se păstrează ce lipsește: la a doua rulare din aceeași zi, a cărei monitorizare a eșuat,
         # monitorizarea zilei (de la prima ei rulare) se compară totuși cu ziua precedentă.
         changes.carry_over(latest, new)
@@ -1476,6 +1579,8 @@ def main() -> None:
             phase_summary(PHASES)
     raws = per_directive_raw(bulk, themis_raw, day, entries)
     missing = set(entries) - set(raws)
+    if missing and registru_anterior.marked(bulk):  # numai cele cu adevărat neurmărite; restul sunt numite mai sus
+        missing -= set(select(bulk, day)) - set(themis_raw)
     if missing:
         raise ValueError(f"content/directives.yaml listează directive din afara perioadei urmărite: {sorted(missing)}")
     gone = drop_without_cellar_metadata(raws, {c.celex for c in content.load_sanctions(CONTENT / "sanctiuni.yaml").cases})
@@ -1499,6 +1604,10 @@ def main() -> None:
     # Cu ce se compară această rulare: citit înainte ca fișierele prelucrate să fie rescrise.
     base, since, latest = changes.load_base(CHANGES, PROCESSED, day)
     reports = []
+    register = registru_anterior.register_day(bulk, day)
+    if registru_anterior.marked(bulk):
+        print(f"registrul Comisiei nu a răspuns la această preluare; procedurile, stadiile și numerele lor sunt cele "
+              f"preluate la {register}")
     delegated = delegated_acts(bulk, set(raws), day)
     print(f"regulamente delegate arătate sub directive: {sum(map(len, delegated.values()))}; directive: {len(delegated)}")
     if "cellar_court" not in bulk:  # fără el, „nicio hotărâre publicată la <data>” ar fi o afirmație neverificată
@@ -1533,10 +1642,11 @@ def main() -> None:
             print(f"{celex}: titlul unei măsuri {iso3} conține date de contact ({celex7}); eliminate de pe site")
         cases = directive_cases(celex, raw, rulings, day,
                                 (mae_index, mae_seen, mae_latest, mae_mismatched, mae_auto))
-        statuses = all_statuses(directive, measures, cases, day)
+        statuses = all_statuses(directive, measures, cases, day, register)
         attach_national_acts(celex, statuses, bulk.get("legislatie_ro"))
         reports.append(
-            DirectiveReport(directive=directive, retrieved=day, statuses=statuses, delegated=delegated.get(celex, []))
+            DirectiveReport(directive=directive, retrieved=day, register_retrieved=register, statuses=statuses,
+                            delegated=delegated.get(celex, []))
         )
 
     for line in mae.report_lines(mae_index, mae_seen, mae_mismatched):

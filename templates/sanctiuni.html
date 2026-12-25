@@ -20,7 +20,9 @@
     <h1>Sancțiunile Curții de Justiție</h1>
     <p class="lead">Sumele stabilite de Curte pentru România, la directivele urmărite.</p>
   </div>
-  <a class="law" href="{{ root }}metodologie/#curte">Articolul 260 TFUE</a>
+  {% if late_register %}<p class="as-of"><span class="kicker" data-volatil>{{ retrieved | date_la }}</span><a class="law" href="{{ root }}metodologie/#curte">Articolul 260 TFUE</a></p>
+  {% else %}<a class="law" href="{{ root }}metodologie/#curte">Articolul 260 TFUE</a>
+  {% endif %}
 </section>
 <nav class="sanc-nav" aria-label="Pe această pagină">
   <a href="#h-ce">{{ "Hotărâri" if sheets | length > 1 else "Hotărârea" }}</a>
@@ -149,7 +151,7 @@
     <li><p class="pend-when"><time datetime="{{ p.date.isoformat() }}">{{ p.date | date_abbr }}</time><span>Comisia a decis sesizarea Curții</span></p><div><a href="{{ root }}directiva/{{ p.directive.celex }}/index.html">{{ p.name }}</a><span class="k">{{ p.number }} · {% if p.court_case %}Curtea de Justiție, cauza {% if p.court_url %}<a class="ext-nw" href="{{ p.court_url }}"><span class="nw code">{{ p.court_case }}</span></a>{% else %}<span class="code">{{ p.court_case }}</span>{% endif %}{% else %}numărul cauzei nu este încă în registru{% endif %}{% if p.note %} · {{ p.note }}{% endif %} · {{ p.kind }}</span></div></li>
     {% endfor %}
   </ol>
-  <p class="src-line">Sursa: <a href="{{ register.url }}">{{ register.label }}</a> <span data-volatil>(preluat la {{ retrieved | date_short }})</span>.{% if ruled_open.n %} Pentru directivele urmărite, registrul mai arată {% if ruled_open.n == 1 %}o procedură deschisă{% else %}{{ ruled_open.n | in_litere }} proceduri deschise{% endif %} în stadiul sesizării Curții în care Curtea s-a pronunțat deja ({% if ruled_open.judgments %}{% if ruled_open.n == 1 %}o hotărâre{% else %}hotărâri{% endif %}{% elif ruled_open.n == 1 %}o decizie publicată în EUR-Lex{% else %}decizii publicate în EUR-Lex{% endif %}), deci nu {% if ruled_open.n == 1 %}este listată{% else %}sunt listate{% endif %} aici.{% endif %}{% if pending_note %} {{ pending_note }}{% endif %}</p>
+  <p class="src-line">Sursa: <a href="{{ register.url }}">{{ register.label }}</a> <span data-volatil>(preluat la {{ register_day | date_short }})</span>.{% if ruled_open.n %} Pentru directivele urmărite, registrul mai arată {% if ruled_open.n == 1 %}o procedură deschisă{% else %}{{ ruled_open.n | in_litere }} proceduri deschise{% endif %} în stadiul sesizării Curții în care Curtea s-a pronunțat deja ({% if ruled_open.judgments %}{% if ruled_open.n == 1 %}o hotărâre{% else %}hotărâri{% endif %}{% elif ruled_open.n == 1 %}o decizie publicată în EUR-Lex{% else %}decizii publicate în EUR-Lex{% endif %}), deci nu {% if ruled_open.n == 1 %}este listată{% else %}sunt listate{% endif %} aici.{% endif %}{% if pending_note %} {{ pending_note }}{% endif %}</p>
   {% if state_page %}<p class="src-line">Pentru etapa de dinaintea primei decizii de sesizare a Curții, <a href="{{ root }}proceduri/?stadiu=reasoned_opinion&amp;art260_3=da#filtre-proceduri">vezi avizele motivate marcate cu art. 260 alin. (3)</a>.</p>{% endif %}
 </section>
 
@@ -192,7 +194,7 @@
   </ul>
     <ul class="source-items">
       {% for sh in sheets %}{% for cc, r in sh.earlier %}<li><a href="{{ r.sources[0].url }}">EUR-Lex, hotărârea {{ cc }}</a> · <span data-volatil>Preluată la {{ r.sources[0].retrieved | date_short }}</span>.</li>{% endfor %}<li><a href="{{ sh.ruling.sources[0].url }}">EUR-Lex, hotărârea {{ sh.court_case }}</a> · <span data-volatil>Preluată la {{ sh.ruling.sources[0].retrieved | date_short }}</span>.</li>{% endfor %}
-      <li><a href="{{ register.url }}">{{ register.label }}</a> · <span data-volatil>Preluat la {{ retrieved | date_short }}</span>.</li>
+      <li><a href="{{ register.url }}">{{ register.label }}</a> · <span data-volatil>Preluat la {{ register_day | date_short }}</span>.</li>
       {% for sh in sheets %}{% for pay in sh.payments %}<li>{{ proofs([pay.proof]) | trim }}</li>{% endfor %}{% endfor %}
     </ul>
   </details>

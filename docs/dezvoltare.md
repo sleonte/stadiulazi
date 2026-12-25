@@ -117,6 +117,8 @@ Din nou `uv run playwright install --with-deps chromium` când `uv.lock` schimb�
 ## Ce oprește rularea
 
 - O situație, o dată din calendar sau o directivă fără sursă (pydantic, `min_length=1`).
+- Registrul Comisiei care nu răspunde, numai când nu există răspunsuri anterioare de cel mult 14 zile (altfel rularea
+  continuă cu ele: `operare.md`, „Registrul Comisiei nu răspunde”).
 - Un răspuns Themis cu chei neașteptate, cu peste 2.000 de proceduri (filtru ignorat) sau cu o pagină scurtă.
 - Un tip de decizie a Comisiei, un tip de procedură sau un nume de stat membru necunoscut.
 - Un `main_deadline` care nu este una dintre datele înregistrate de EUR-Lex sau unul stabilit pentru o directivă pentru care Cellar nu înregistrează nicio dată de transpunere; o directivă fără dată de transpunere urmărită altfel decât printr-o procedură deschisă.

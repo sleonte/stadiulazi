@@ -47,7 +47,10 @@ def country_status(
     measures: list[Measure],
     cases: list[Case],
     today: date,
+    register: date | None = None,
 ) -> CountryStatus:
+    # `register`: ziua în care au fost preluate procedurile, când registrul nu a răspuns azi (implicit, azi).
+    register = register or today
     # Fiecare procedură deschisă stabilește stadiul, oricare i-ar fi tipul și oricând ar fi fost deschisă
     # (decizia proprietarului din 2026-10-07): o directivă transpusă la timp poate fi vizată, ani mai
     # târziu, de o procedură pentru transpunere greșită sau incompletă, iar o procedură privind o dată
@@ -78,7 +81,7 @@ def country_status(
         Source(
             label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE ({directive.celex})",
             url=themis.PUBLIC_SEARCH.format(celex=directive.celex),
-            retrieved=today,
+            retrieved=register,
         ),
     ]
     for c in cases:
@@ -86,9 +89,9 @@ def country_status(
             sources.append(Source(
                 label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE ({c.filed_under}, unde figurează cauza {c.number})",
                 url=themis.PUBLIC_SEARCH.format(celex=c.filed_under),
-                retrieved=today,
+                retrieved=register,
             ))
-        sources += _decision_sources(c, today)
+        sources += _decision_sources(c, register)
 
     country = next(c for c in EU27 if c.code == country_code)
     # Numărul de lângă total se ia după data la care fiecare act a fost publicat în jurnalul oficial al
@@ -115,14 +118,15 @@ def country_status(
     )
 
 
-def _decision_sources(c: Case, today: date) -> list[Source]:
-    """Sursele deciziilor unei proceduri: comunicatul Comisiei, pagina cauzei la Curte și sursele hotărârii."""
+def _decision_sources(c: Case, register: date) -> list[Source]:
+    """Sursele deciziilor unei proceduri: comunicatul Comisiei, pagina cauzei la Curte (amândouă din registru, deci cu
+    ziua lui) și sursele hotărârii (din Cellar, cu ziua lor)."""
     sources = []
     for d in c.decisions:
         if d.memo_url:
-            sources.append(Source(label=f"Comunicat CE, {c.number}, {d.date:%d.%m.%Y}", url=d.memo_url, retrieved=today))
+            sources.append(Source(label=f"Comunicat CE, {c.number}, {d.date:%d.%m.%Y}", url=d.memo_url, retrieved=register))
         if d.court_url:
-            sources.append(Source(label=f"Curtea de Justiție, cauza {d.court_case} ({c.number})", url=d.court_url, retrieved=today))
+            sources.append(Source(label=f"Curtea de Justiție, cauza {d.court_case} ({c.number})", url=d.court_url, retrieved=register))
         if d.court_ruling:
             sources += d.court_ruling.sources
     return sources
@@ -138,7 +142,8 @@ def _dedupe(sources: list[Source]) -> list[Source]:
 
 
 def all_statuses(
-    directive: Directive, measures: list[Measure], cases: list[Case], today: date
+    directive: Directive, measures: list[Measure], cases: list[Case], today: date,
+    register: date | None = None,
 ) -> list[CountryStatus]:
     return [
         country_status(
@@ -147,6 +152,7 @@ def all_statuses(
             [m for m in measures if m.country == c.code],
             [k for k in cases if k.country == c.code],
             today,
+            register,
         )
         for c in EU27
     ]
@@ -156,8 +162,8 @@ def regulation_statuses(reg: "Regulation", measures: list[Measure], cases: list[
                         register_checked: date | None) -> list["RegulationStatus"]:
     """Câte o situație pe stat pentru un regulament: decide cea mai avansată procedură deschisă, de orice
     tip, ca la o directivă; fără una, „fără procedură deschisă”. Procedurile închise rămân numai în istoric.
-    `register_checked`: când a fost întrebat registrul despre el (azi dacă procedurile lui au fost
-    preluate, altfel data verificării săptămânale; None când registrul nu a fost întrebat niciodată, iar
+    `register_checked`: când a fost întrebat registrul despre el (ziua preluării, dacă procedurile lui au
+    fost preluate, altfel data verificării săptămânale; None când registrul nu a fost întrebat niciodată, iar
     sursa spune atunci acest lucru)."""
     from .models import RegulationStatus
 
@@ -180,7 +186,7 @@ def regulation_statuses(reg: "Regulation", measures: list[Measure], cases: list[
         if mine_measures:
             sources.insert(0, Source(label=f"EUR-Lex, măsuri naționale ({reg.celex})", url=nim_url(reg.celex), retrieved=today))
         for c in mine:
-            sources += _decision_sources(c, today)
+            sources += _decision_sources(c, register_checked or today)
         out.append(RegulationStatus(
             country=country.code, name_ro=country.name_ro, stage=stage,
             stage_label_ro=STAGE_LABEL_RO[stage],

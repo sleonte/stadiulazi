@@ -156,10 +156,65 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
-  build:
-    name: Preia, validează, construiește
+  # Rezerva pentru registrul Comisiei: arhiva brută a ultimei rulări salvate, din care build ia procedurile când
+  # registrul nu răspunde (pipeline/registru_anterior.py). Separat de build, ca tokenul care poate citi artefactele
+  # altor rulări să nu stea lângă codul care citește datele (ca `fetch` din publica.yml). Niciun pas nu oprește
+  # rularea: fără rezervă, build merge ca înainte și se oprește numai dacă registrul nu răspunde. Nici jobul: un eșec
+  # al lui (runner-ul pierdut, o acțiune care nu se descarcă) nu e socotit eșec al rulării, iar build nu îl cere reușit.
+  anterior:
+    name: Aduce arhiva brută anterioară
     needs: due
     if: needs.due.outputs.run == 'true'
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      arhiva: ${{ steps.pastreaza.outcome == 'success' && steps.cauta.outputs.arhiva || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        timeout-minutes: 1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ultima_publicare.sh
+          sparse-checkout-cone-mode: false
+      - id: cauta
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/ultima_publicare.sh anterior | tee -a "$GITHUB_OUTPUT"
+      - id: descarca
+        if: steps.cauta.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: raw
+          path: raw
+          run-id: ${{ steps.cauta.outputs.rulare }}
+          github-token: ${{ github.token }}
+      - id: pastreaza
+        if: steps.descarca.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raw-anterior
+          path: raw/
+          if-no-files-found: error
+          retention-days: 1
+      - if: steps.pastreaza.outcome != 'success'
+        run: echo "::warning::arhiva brută a rulării anterioare nu a putut fi adusă; dacă registrul Comisiei nu răspunde, rularea se oprește"
+
+  build:
+    name: Preia, validează, construiește
+    needs: [due, anterior]
+    if: ${{ !cancelled() && needs.due.result == 'success' && needs.due.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -191,6 +246,22 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
       - run: scripts/ci_state.sh restore state
+      - id: rezerva_registru
+        name: Descarcă arhiva brută anterioară
+        if: needs.anterior.outputs.arhiva != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: raw-anterior
+          path: ${{ runner.temp }}/raw-anterior
+      - name: Pregătește rezerva registrului
+        if: steps.rezerva_registru.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          ARHIVA: ${{ needs.anterior.outputs.arhiva }}
+        run: scripts/arhiva_anterioara.sh "$RUNNER_TEMP/raw-anterior" "$ARHIVA" data/raw-anterior
       # Chromium headless pentru imaginile de distribuit (pipeline/images.py), la versiunea fixată în
       # uv.lock. PNG-urile și og:image folosesc SITE_URL (pipeline/build.py, implicit
       # https://stadiulazi.ro): altă adresă se setează în env-ul pasului pipeline.run.
@@ -208,6 +279,11 @@ jobs:
           days=(data/raw/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])  # glob-urile ies sortate, deci ultimul e cel mai nou
           echo "day=$(basename "${days[${#days[@]}-1]}")" >> "$GITHUB_OUTPUT"
           if [ -f alert.md ]; then echo "alert=true"; else echo "alert=false"; fi >> "$GITHUB_OUTPUT"
+          # Registrul Comisiei nu a răspuns: ediția are procedurile unei zile anterioare (pipeline/registru_anterior.py).
+          mark="data/raw/$(basename "${days[${#days[@]}-1]}")/_registry/themis_previous.json"
+          if [ -f "$mark" ]; then
+            echo "::warning::registrul Comisiei nu a răspuns; procedurile publicate sunt cele preluate la $(jq -r .retrieved "$mark")"
+          fi
           # Scris de pipeline.run numai când raportul schimbărilor s-a încheiat (run.REPORT_MARK), cu ziua lui.
           # Conținutul este ziua rulării: un marcaj al altei zile nu contează.
           if [ "$(cat raport-scris 2>/dev/null)" = "$(basename "${days[${#days[@]}-1]}")" ]; then

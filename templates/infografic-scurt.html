@@ -4,7 +4,7 @@
 {% block board_class %} scurt{% endblock %}
 {% block body %}
 <h1>Unde este România cu legile europene</h1>
-<p class="lead">La {{ retrieved | date_ro }}, <b>{{ ro_open }} din {{ n | cate("directivă urmărită", "directive urmărite") }}</b> {{ "are" if ro_open == 1 else "au" }} cel puțin o procedură deschisă împotriva României.</p>
+<p class="lead">La {{ retrieved | zile_date }}, <b>{{ ro_open }} din {{ n | cate("directivă urmărită", "directive urmărite") }}</b> {{ "are" if ro_open == 1 else "au" }} cel puțin o procedură deschisă împotriva României.</p>
 
 <div class="zones">
   {% for key, label, count in zones %}

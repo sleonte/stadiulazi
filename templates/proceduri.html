@@ -165,8 +165,8 @@
 
 <section class="years-table" aria-labelledby="h-ani">
   <h2 id="h-ani">Câte proceduri a inițiat Comisia în fiecare an</h2>
-  <p>Fiecare procedură este atribuită anului primei decizii (de regulă punerea în întârziere), separat de stadiul ei la data ediției. În {{ retrieved.year }} {% if this_year == 1 %}a fost inițiată{% else %}au fost inițiate{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
-  {% if series_path %}<p>Coloana „Încă deschise” arată câte dintre procedurile inițiate în acel an sunt în curs la data ediției. Altă măsură: <a href="{{ root }}{{ series_path }}">Câte proceduri erau deschise la fiecare 31 decembrie</a></p>{% endif %}
+  <p>Fiecare procedură este atribuită anului primei decizii (de regulă punerea în întârziere), separat de stadiul ei la {{ register_until }}. În {{ retrieved.year }} {% if this_year == 1 %}a fost inițiată{% else %}au fost inițiate{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
+  {% if series_path %}<p>Coloana „Încă deschise” arată câte dintre procedurile inițiate în acel an sunt în curs la {{ register_until }}. Altă măsură: <a href="{{ root }}{{ series_path }}">Câte proceduri erau deschise la fiecare 31 decembrie</a></p>{% endif %}
 
   <div class="table-wrap">
   <table class="bc-table">

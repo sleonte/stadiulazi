@@ -12,7 +12,7 @@
     <p class="peer">{% if ro.stage_date %}decizia Comisiei din {{ ro.stage_date | date_ro }} · {% endif %}{% if peers > 0 %}încă {{ peers | cate("stat", "state") }} în aceeași situație{% else %}singurul stat în această situație{% endif %}</p>
     {% else %}
     <p class="ro-status">Regulament: se aplică direct, fără transpunere.</p>
-    <p class="peer">{% if r.cases_fetched %}Nicio procedură a Comisiei la {{ r.retrieved | date_ro }}{% elif scanned %}Nicio procedură deschisă a Comisiei la {{ scanned | date_ro }}{% else %}Registrul Comisiei nu a fost încă verificat{% endif %}</p>
+    <p class="peer">{% if r.cases_fetched %}Nicio procedură a Comisiei la {{ r.register_day | date_ro }}{% elif scanned %}Nicio procedură deschisă a Comisiei la {{ scanned | date_ro }}{% else %}Registrul Comisiei nu a fost încă verificat{% endif %}</p>
     {% endif %}
   </div>
   {% if any_status %}

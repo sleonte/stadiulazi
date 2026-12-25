@@ -13,6 +13,9 @@
 #                                                  `data` (cel mai nou commit marcat „Arhiva: ...”). Rularea
 #                                                  zilnică salvează starea numai după ce a publicat, deci
 #                                                  acestea sunt cele mai noi date publicate de ea
+#   scripts/ultima_publicare.sh anterior           scrie rulare= și arhiva=: rularea și arhiva brută ale ultimei
+#                                                  stări salvate pe `data` (aceeași ca la `salvat`), pentru
+#                                                  rezerva registrului din daily.yml (jobul `anterior`)
 #   scripts/ultima_publicare.sh zilnic             scrie zilnic=<concluzie>: cum s-a încheiat cea mai recentă
 #                                                  publicare a rulării zilnice (jobul „Publică site-ul” din
 #                                                  daily.yml, din ultimele 50 de rulări, cu tot cu
@@ -26,7 +29,7 @@
 # publica.yml eșuează până la următoarea rulare zilnică.
 set -euo pipefail
 
-mode=${1:?publicat, stare, salvat sau zilnic}
+mode=${1:?publicat, stare, salvat, anterior sau zilnic}
 RETRY_SECONDS=${RETRY_SECONDS:-10}
 
 retry() {  # o comandă cu până la 3 încercări; eșuează dacă toate eșuează
@@ -54,31 +57,40 @@ case "$mode" in
     echo "arhiva=$arhiva"
     echo "cod=$cod"
     ;;
-  stare|salvat)
+  stare|salvat|anterior)
     : "${GH_REPO:?GH_REPO lipsește}"
     want=""
     if [ "$mode" = stare ]; then
       want=${2:?sha256-ul arhivei}
       [[ "$want" =~ ^[0-9a-f]{64}$ ]] || { echo "sha256 greșit: $want" >&2; exit 1; }
     fi
-    # Cel mai nou commit de pe `data` marcat cu arhiva cerută (sau cu oricare, pentru `salvat`), din cel mult
-    # 5 pagini (500 de commit-uri), ca „<sha> <sha256-ul arhivei>”.
+    # Cel mai nou commit de pe `data` marcat cu arhiva cerută (sau cu oricare, pentru `salvat` și `anterior`),
+    # din cel mult 5 pagini (500 de commit-uri), ca „<sha> <sha256-ul arhivei> <rularea sau ->”.
     found=""
     for page in 1 2 3 4 5; do
       body=$(retry gh api "repos/$GH_REPO/commits?sha=data&per_page=100&page=$page")
       found=$(jq -r --arg want "$want" '
-        [.[] | {sha, arhiva: ([.commit.message | split("\n")[] | select(startswith("Arhiva: ")) | ltrimstr("Arhiva: ")][0])}
+        def camp($nume): [.commit.message | split("\n")[] | select(startswith($nume)) | ltrimstr($nume)][0];
+        [.[] | {sha, arhiva: camp("Arhiva: "), rulare: camp("Rularea: ")}
              | select(.arhiva != null and ($want == "" or .arhiva == $want))][0]
-        // empty | "\(.sha) \(.arhiva)"' <<< "$body")
+        // empty | "\(.sha) \(.arhiva) \(.rulare // "-")"' <<< "$body")
       count=$(jq length <<< "$body")
       if [ -n "$found" ] || [ "$count" -lt 100 ]; then break; fi
     done
-    read -r state arhiva <<< "${found:-- -}"
+    read -r state arhiva rulare <<< "${found:-- - -}"
     if ! [[ "$state" =~ ^[0-9a-f]{40}$ && "$arhiva" =~ ^[0-9a-f]{64}$ ]]; then
       echo "nu găsesc pe ramura data starea cerută (commit-ul marcat Arhiva: ${want:-...})" >&2
       exit 1
     fi
-    if [ "$mode" = stare ]; then echo "state=$state"; else echo "salvat=$arhiva"; fi
+    case "$mode" in
+      stare) echo "state=$state" ;;
+      salvat) echo "salvat=$arhiva" ;;
+      anterior)
+        [[ "$rulare" =~ ^[1-9][0-9]*$ ]] || { echo "commit-ul $state nu numește rularea" >&2; exit 1; }
+        echo "rulare=$rulare"
+        echo "arhiva=$arhiva"
+        ;;
+    esac
     ;;
   zilnic)
     : "${GH_REPO:?GH_REPO lipsește}"

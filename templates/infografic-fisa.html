@@ -9,7 +9,7 @@
    pe la mijloc în previzualizări, deci acolo rămâne marca (Sol, SEO 5), afară de fișele care au o previzualizare
    1200×630 a lor (s.og: pachetul lunar și anul, D-017). #}
 {% set og = {"path": "infografice/" ~ s.slug ~ "/", "title": s.title, "description": s.about} %}
-{% if s.get("og") %}{% set og = dict(og, image=s.og.png, w=s.og.w, h=s.og.h, alt=s.og.alt) %}{% elif s.w >= s.h %}{% set og = dict(og, image=s.png, w=s.w, h=s.h, alt="Infografic: " ~ s.title) %}{% endif %}
+{% if s.get("og") %}{% set og = dict(og, image=s.og.png, w=s.og.w, h=s.og.h, alt=s.og.alt) %}{% elif s.w >= s.h %}{% set og = dict(og, image=s.png, w=s.w, h=s.h, alt="Infografic: " ~ s.title ~ ("." ~ (retrieved | date_alt) if late_register else "")) %}{% endif %}
 {% block title %}{{ s.title }}: infografic{% endblock %}
 {% block description %}{{ s.about }} Afirmația, valorile și sursele, plus imaginea de distribuit (PNG, CC BY 4.0).{% endblock %}
 {% block wrap_class %}infog{% endblock %}
@@ -26,7 +26,7 @@
     <h1 id="h-fisa">{{ s.title }}</h1>
     <p class="lead">{{ s.about }}</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri", "serie": "#proceduri", "ue27": "#comparatie", "matrice": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>{{ retrieved | date_la }}</span><a href="{{ root }}metodologie/{{ {"stadii": "#stadiu", "sanctiuni": "#curte", "intarziere": "#masuri", "termene": "#masuri", "direct": "#stadiu", "domenii": "#stadiu", "intervale": "#proceduri", "proceduri": "#proceduri", "pachet": "#proceduri", "an": "#proceduri", "serie": "#proceduri", "ue27": "#comparatie", "matrice": "#proceduri"}.get(s.kind, "#stadiu") }}">Cum au fost obținute datele</a></p>
 </section>
 
 {# Panoul comun; la seria pe ani vine imediat după tabel, înaintea metodei (D-025). #}
@@ -38,7 +38,7 @@
   {% if s.kind in ("ue27", "matrice") %}<details class="infog-quote"><summary>Text de copiat</summary><p data-volatil>{# repetă afirmația și sursele, deja în amprentă #}{{ s.to_copy }}</p></details>
   {% endif %}
   <h3 id="h-png">Imaginea publicată</h3>
-  <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="{{ s.get("png_alt") or "Imaginea „" ~ s.title ~ "”, cu aceleași cifre ca afirmația și valorile de pe această pagină." }}"></a>
+  <a class="infog-png" href="{{ root }}{{ s.png }}" style="aspect-ratio:{{ s.w }}/{{ s.h }}"><img src="{{ root }}{{ s.png }}" width="{{ s.w }}" height="{{ s.h }}" loading="lazy" alt="{{ s.get("png_alt") or "Imaginea „" ~ s.title ~ "”, cu aceleași cifre ca afirmația și valorile de pe această pagină." }}{{ retrieved | date_alt }}"></a>
   <p class="infog-meta">PNG · {% if s.fitted %}lățime {{ s.w }} px{% else %}{{ s.w }} × {{ s.h }} px{% endif %} · Imagine de {{ site_name }} · <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a></p>
   <ul class="infog-links">
     <li><a href="{{ root }}{{ s.png }}" download>Descarcă PNG-ul</a></li>
@@ -51,7 +51,7 @@
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
-  <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | date_ro, "(" ~ s.t.asked_claim ~ ")" if s.kind == "direct" else "") }}</p>
+  <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | zile_date, retrieved | date_ro if late_register else "", "(" ~ s.t.asked_claim ~ ")" if s.kind == "direct" else "") }}</p>
 
   {% if s.kind == "pachet" %}<div class="fact-actions infog-print"><button type="button" class="btn" data-print hidden>Tipărește sau salvează PDF</button></div>{% endif %}
 
@@ -109,7 +109,7 @@
     <div><dt>Diferența</dt><dd>{{ e.days | zile_nr }} după termen</dd></div>
   </dl>
   {% endif %}
-  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.{% if s.total and s.show_squares %}<span class="infog-screen"> Pe planșă, semnul fiecărui pătrat arată stadiul României la data ediției.</span>{% endif %}</p>
+  <p class="infog-note">Un act notificat nu arată că directiva este aplicată complet: statele notifică și legi mai vechi sau modificări ulterioare. Stadiul vine din registrul Comisiei, nu din numărul de acte.{% if s.total and s.show_squares %}<span class="infog-screen"> Pe planșă, semnul fiecărui pătrat arată stadiul României la {{ register_until }}.</span>{% endif %}</p>
 
   {% elif s.kind == "proceduri" %}
   <p class="infog-note infog-screen infog-to-timeline"><a href="#cronologia">Vezi cronologia completă</a></p>
@@ -117,7 +117,7 @@
   <dl class="infog-facts infog-trio">
     <div><dt>Proceduri</dt><dd>{{ s.n_cases }}</dd></div>
     <div><dt>Închise</dt><dd>{{ s.n_closed }}{% if s.n_closed > 1 %}<small>Durată mediană de {{ s.p.median_closed | zile_nr }}</small>{% elif s.n_closed %}<small>Durată observată de {{ s.p.median_closed | zile_nr }}</small>{% endif %}</dd></div>
-    <div><dt>Deschise la data ediției</dt><dd>{{ s.n_open }}{% if s.open_text %}<small>{{ s.open_text }}</small>{% endif %}</dd></div>
+    <div><dt>Deschise la {{ register_until }}</dt><dd>{{ s.n_open }}{% if s.open_text %}<small>{{ s.open_text }}</small>{% endif %}</dd></div>
   </dl>
   {% endif %}
   {% if s.n_closed %}
@@ -131,7 +131,7 @@
   {% if s.longest %}
   <figure class="infog-figure">
     <p class="infog-value" data-volatil>{{ s.longest.days | zile_nr }}</p>
-    <figcaption>{{ "Procedura deschisă" if s.n_open == 1 else "Cea mai veche procedură deschisă" }} · {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la data ediției. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
+    <figcaption>{{ "Procedura deschisă" if s.n_open == 1 else "Cea mai veche procedură deschisă" }} · {{ s.longest.name }}, de la prima decizie, <time datetime="{{ s.longest.first.isoformat() }}">{{ s.longest.first | date_ro }}</time>, până la {{ register_until }}. <a href="{{ s.longest_url }}">{{ s.longest.number }} în registrul Comisiei</a></figcaption>
   </figure>
   {% endif %}
   {% if s.recent_closed %}{% set c = s.recent_closed %}
@@ -143,7 +143,7 @@
     <div><dt>Durata</dt><dd>{{ c.days | zile_nr }}</dd></div>
   </dl>
   {% endif %}
-  <p class="infog-note"><b>Cum se măsoară.</b> De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la data ediției.</p>
+  <p class="infog-note"><b>Cum se măsoară.</b> De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la {{ register_until }}.</p>
   {% if state_page %}<p class="infog-note"><a href="{{ root }}proceduri/">Toate procedurile împotriva României</a></p>{% endif %}
 
   {% elif s.kind == "sanctiuni" %}
@@ -256,7 +256,7 @@
   {% endfor %}
   <p class="infog-note">Q1 și Q3 arată limitele jumătății din mijloc, după ordonarea duratelor. Mediana este durata din mijloc sau, la un număr par de proceduri, media celor două durate din mijloc, rotunjită la zi. De la {{ t.min_cases | cate("procedură", "proceduri") }} ajunse la capătul unui interval, afișăm mediana și jumătatea din mijloc. Pentru 2–{{ t.min_cases - 1 }}, afișăm cel mai scurt și cel mai lung interval.</p>
   <p class="infog-note"><b>Cum se aleg Q1 și Q3.</b> În șirul ordonat al celor n durate, numărat de la zero, Q1 este pe poziția n/4, iar Q3 pe poziția 3n/4, rotunjite în jos.</p>
-  <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. „Sesizarea Curții” este ziua în care Comisia a decis sesizarea Curții, nu cea în care cauza a ajuns la Curte. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără. Pentru procedurile privind directivele urmărite, <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă sau vechimea la data ediției.</p>
+  <p class="infog-note">Intră doar procedurile care au ajuns la capătul intervalului respectiv, chiar dacă sunt încă deschise. „Sesizarea Curții” este ziua în care Comisia a decis sesizarea Curții, nu cea în care cauza a ajuns la Curte. O sesizare amânată sau retrasă fără hotărâre ori ordonanță nu se numără. Pentru procedurile privind directivele urmărite, <a href="{{ root }}infografice/durata-procedurilor/">Cât durează procedurile</a> arată durata întreagă sau vechimea la {{ register_until }}.</p>
 
   {% elif s.kind == "pachet" %}{% set ed = s.ed %}
   <dl class="infog-facts">
@@ -370,7 +370,7 @@
   <h3 class="infog-h">Valorile</h3>
   <p class="infog-note"><b>Mediana celor 27 de state · {{ t.median | cate("directivă", "directive") }}.</b> Este valoarea din mijlocul celor 27 de numere, a 14-a când le așezăm de la mic la mare. Include România.</p>
   <table class="infog-states">
-    <caption>România prima, apoi ordinea protocolară a UE. <span data-volatil>Date la {{ t.retrieved | date_ro }}.</span></caption>
+    <caption>România prima, apoi ordinea protocolară a UE. <span data-volatil>{% if late_register %}{{ t.retrieved | date_la }}{% else %}Date la {{ t.retrieved | date_ro }}.{% endif %}</span></caption>
     <thead><tr><th scope="col">Stat</th><th scope="col">Directive cu cel puțin o procedură deschisă</th></tr></thead>
     <tbody>
     {% for x in t.states %}<tr{% if x.code == "RO" %} class="is-ro"{% endif %}><th scope="row">{{ x.name }}</th><td>{{ x.open }}</td></tr>
@@ -456,7 +456,7 @@
   <p class="infog-note">Fiecare linie pornește la prima decizie a Comisiei. Se oprește la ultima decizie pentru o procedură închisă ori la <span data-volatil>{{ retrieved | date_ro }}</span> pentru una încă deschisă. Liniile sunt în ordinea primei decizii.</p>
   <p class="infog-note infog-tl-plain">Stadiul fiecărei proceduri apare în „Datele cronologiei”.</p>
   <ul class="infog-tl-legend" role="list">{% for st, label in p.legend %}<li><i class="cell st-{{ st.value }}" aria-hidden="true"></i>{{ label }}</li>{% endfor %}</ul>
-  <div class="infog-tl" role="img" aria-label="Câte o linie pentru fiecare procedură, din {{ p.first_year }} până la data ediției. Datele fiecăreia sunt în tabelul Datele cronologiei.">
+  <div class="infog-tl" role="img" aria-label="Câte o linie pentru fiecare procedură, din {{ p.first_year }} până la {{ register_until }}. Datele fiecăreia sunt în tabelul Datele cronologiei.">
     <div class="infog-tl-axis" aria-hidden="true" data-volatil>{# anii axei se aleg după data ediției #}{% for m in p.axis %}<span{% if not m.narrow %} class="is-wide"{% endif %} style="left:{{ m.x }}%">{{ m.year }}</span>{% endfor %}<span class="is-end">{{ retrieved | day_month_abbr }} {{ retrieved.year }}</span></div>
     <div class="infog-tl-plot" aria-hidden="true">{% for m in p.axis %}<u{% if not m.narrow %} class="is-wide"{% endif %} style="left:{{ m.x }}%"></u>{% endfor %}<u class="is-end"></u>
       {% for c in p.cases %}<i class="st-{{ c.stage.value }}{% if not c.days %} is-point{% endif %}" style="--x:{{ c.x }}%;--w:{{ c.w }}%"></i>{% endfor %}
