@@ -7,7 +7,7 @@
 {% set tracked = "singura directivă urmărită" if n == 1 else "cele " ~ (n | cate_nr("directivă urmărită", "directive urmărite")) %}
 <h1>Cât durează procedurile</h1>
 {% if cases %}
-<p class="lead">{{ cases | length | cate_nr("procedură", "proceduri") }} {{ "a" if cases | length == 1 else "ale" }} Comisiei împotriva României, privind {{ tracked }}. Prima decizie din {{ first_year }} până la data ediției.</p>
+<p class="lead">{{ cases | length | cate_nr("procedură", "proceduri") }} {{ "a" if cases | length == 1 else "ale" }} Comisiei împotriva României, privind {{ tracked }}. Prima decizie din {{ first_year }} până la {{ register_until }}.</p>
 <div class="du-panels">
   <section>
     {% if n_closed %}
@@ -21,17 +21,17 @@
       {% endfor %}
     </ul>
     <p class="du-tail"><strong>{{ bins.tail | nr }}</strong> {{ bins.tail | unitate("procedură", "proceduri") }} de cel puțin <strong>{{ bins.tail_from | zile_nr }}</strong></p>
-    {% else %}<p class="du-empty">Nicio procedură închisă până la data ediției.</p>{% endif %}
+    {% else %}<p class="du-empty">Nicio procedură închisă până la {{ register_until }}.</p>{% endif %}
   </section>
   <section{% if n_open %} class="is-open"{% endif %}>
     {% if n_open %}
     <div class="du-head"><h2><b>{{ n_open | nr }}</b> {{ n_open | unitate("procedură deschisă", "proceduri deschise") }}</h2></div>
-    <p class="du-label">Stadiul la data ediției</p>
+    <p class="du-label">Stadiul la {{ register_until }}</p>
     <ul class="du-stages" role="list">
       {% for st, label, k in open_rows %}<li><i class="sw st-{{ st.value }}" aria-hidden="true"></i><span>{{ label }}</span><strong>{{ k | nr }}</strong></li>
       {% endfor %}
     </ul>
-    {% else %}<p class="du-empty">Nicio procedură deschisă la data ediției.</p>{% endif %}
+    {% else %}<p class="du-empty">Nicio procedură deschisă la {{ register_until }}.</p>{% endif %}
   </section>
 </div>
 {% if longest %}
@@ -41,6 +41,6 @@
   <p><strong>{{ longest.number }}</strong><br>Prima decizie la {{ longest.first | date_ro }}.</p>
 </div>
 {% endif %}
-{% else %}<p class="lead">Registrul Comisiei Europene nu arată proceduri împotriva României pentru directivele urmărite la data ediției.</p>{% endif %}
+{% else %}<p class="lead">Registrul Comisiei Europene nu arată proceduri împotriva României pentru directivele urmărite la {{ register_until }}.</p>{% endif %}
 {% endblock %}
-{% block foot %}{% if cases %}<span class="scope">De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la data ediției. Fiecare procedură se numără o singură dată.</span> {% endif %}Sursa: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}
+{% block foot %}{% if cases %}<span class="scope">De la prima decizie la ultima, pentru procedurile închise. Pentru cele deschise, vechimea se măsoară până la {{ register_until }}. Fiecare procedură se numără o singură dată.</span> {% endif %}Sursa: Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE.{% endblock %}

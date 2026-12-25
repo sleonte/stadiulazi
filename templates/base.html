@@ -79,10 +79,24 @@
   {# Starea actualizării zilnice (D-014, varianta A). Fără script: programul verificărilor. Cu script
      (static/stare.js): o notă sub ediție când datele zilei sunt la zi, sau banda de mai jos când lipsesc. #}
   {% if edition %}
+  {% if late_register %}
+  {# Registrul Comisiei nu a răspuns la rulare: banda e scrisă la construire, deci se vede și fără script; scriptul
+     înlocuiește numai programul verificărilor (stare.js, lateText). #}
+  <div class="update-status is-alert is-shown" data-update-status data-register-late data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}">
+    <div>
+      <p data-volatil><span class="update-head">Registrul Comisiei nu a răspuns la actualizare.</span> Afișăm procedurile preluate la <time datetime="{{ late_register.isoformat() }}">{{ late_register | date_ro }}</time>. Datele EUR-Lex sunt din <time datetime="{{ edition.isoformat() }}">{{ edition | date_ro }}</time>.</p>
+      <p class="update-schedule" data-update-next>{{ checks.text }}</p>
+    </div>
+    {# Ascunsă, ca în ediția obișnuită: amprenta paginii (pipeline/amprenta.py) rămâne aceeași. #}
+    <a href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>
+    <a data-volatil href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge">Când ceva nu merge</a>
+  </div>
+  {% else %}
   <div class="update-status" data-update-status data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}">
     <p class="update-schedule">{{ checks.text }}</p>
     <a href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>
   </div>
+  {% endif %}
   {% endif %}
   {# Același meniu pe toate paginile (D-020, varianta A); pe Acasă, „România în UE” sare în pagina deschisă. #}
   {% set resources = [("sanctiuni", "Sancțiuni"), ("infografice", "Infografice"), ("presa", "Pentru presă"), ("metodologie", "Metodologie")] %}

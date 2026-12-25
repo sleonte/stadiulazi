@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 createRequire(import.meta.url)("../static/stare.js");
-const { state, days } = globalThis.stadiuStare;
+const { state, days, lateText } = globalThis.stadiuStare;
 
 // Programul citit din dispecer, ca în pipeline/build.py (check_schedule).
 const src = readFileSync(new URL("../worker/dispecer.mjs", import.meta.url), "utf8");
@@ -90,4 +90,12 @@ test("granița de la 19:55:00 UTC: reperul trece pe mâine", () => {
 test("6: o dată imposibilă în formatul corect nu e o ediție", () => {
   assert.equal(state(at("2026-03-01T12:00:00Z"), "2026-02-29", S).kind, "none");
   assert.equal(state(at("2026-12-04T12:00:00Z"), "2026-11-31", S).kind, "none");
+});
+
+test("registrul întârziat: programul rămâne cât datele EUR-Lex sunt ale zilei, apoi ediția și ora verificării", () => {
+  assert.equal(lateText(at("2026-12-25T13:00:00Z"), "2026-12-25", S), "");
+  assert.equal(lateText(at("2026-12-26T09:00:00Z"), "2026-12-25", S), "Prima verificare automată, azi la 12:25 (ora României).");
+  assert.equal(lateText(at("2026-12-26T12:00:00Z"), "2026-12-25", S),
+    "Cea mai recentă ediție publicată este din 25 decembrie 2026. Următoarea verificare automată, azi la 14:25 (ora României).");
+  assert.equal(lateText(at("2026-12-26T12:00:00Z"), "2027-12-25", S), "");
 });

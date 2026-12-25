@@ -49,6 +49,11 @@ body { color: var(--ink); font: 400 22px/1.4 var(--sans); font-variant-numeric: 
 /* Logotipul își păstrează lățimea; adresa ia restul și se rupe întâi înaintea ultimului ei segment. */
 .masthead .ib-brand { flex: none; }
 .masthead .ib-edition { flex: 1 1 auto; }
+/* Câte o dată pentru fiecare sursă (registrul Comisiei nu a răspuns): trei rânduri în înălțimea obișnuită a antetului, ca
+   planșele și cardurile să nu piardă loc. */
+.masthead:has(.two-days) { padding-block: 6px 9px; }
+.ib-edition.two-days { gap: 0; }
+.ib-edition.two-days > * { line-height: 1.12; }
 .ib-last { display: inline-block; max-width: 100%; }
 /* Planșa la mărime reală se deschide și ca pagină: legăturile ei au focus vizibil. */
 .ib-edition a:hover { text-decoration: underline; }

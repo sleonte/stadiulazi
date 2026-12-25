@@ -15,11 +15,14 @@ a pornit rularea. După completa zilei, dispecerul (worker/dispecer.mjs) cere di
   statului urmărit (themis.state_fingerprint: fiecare procedură a României cu deciziile ei, deci și o decizie
   care doar mută stadiul, ca un aviz motivat). O decizie care doar mută stadiul unei proceduri a altui stat,
   fără nicio procedură nouă sau închisă la vreun stat, nu se vede: rămâne pentru rularea de a doua zi;
+  Când ultima rulare nu a primit niciun răspuns de la registru (`registry` are `unavailable`: a publicat procedurile
+  unei zile anterioare, pipeline/registru_anterior.py), nu este nimic de comparat: rularea continuă dacă registrul
+  răspunde acum la toate întrebările de mai sus;
 - ziua are mai puțin de MAX_ATTEMPTS rulări `actualizare` care au trecut de `due` (jobul de construire nu e
   omis), oricum s-ar fi încheiat, ca o nepotrivire care nu se stinge sau o actualizare care eșuează să nu
   pornească o rulare întreagă la fiecare verificare.
 
-Codul de ieșire: 0, registrul s-a schimbat (rulează); 11, neschimbat; 12, instantaneul nu e al zilei sau nu
+Codul de ieșire: 0, registrul s-a schimbat sau răspunde din nou (rulează); 11, neschimbat; 12, instantaneul nu e al zilei sau nu
 are numerele registrului; 13, pragul de actualizări al zilei e atins; orice alt cod (1), starea nu s-a putut
 citi. Fiecare cerere către registru are un termen (TIMEOUT, RETRIES), iar pasul din daily.yml are și el unul,
 sub cel al jobului (și pentru apelurile `gh`, care n-au termen propriu). Numai biblioteca standard și `gh` (cu
@@ -144,11 +147,14 @@ def state_fingerprint(code: str) -> str:
 
 def base(snapshot: Path, day: str) -> dict | None:
     """Numerele registrului din instantaneu, {"open": {stat: n}, "state": {"code": stat, "fingerprint": sha256}};
-    None dacă instantaneul nu e al zilei sau nu le are."""
+    {"unavailable": True, ...} dacă registrul nu a răspuns la acea rulare; None dacă instantaneul nu e al zilei sau nu
+    le are."""
     snap = json.loads(snapshot.read_text())
     registry = snap.get("registry")
     if snap.get("day") != day or not registry:
         return None
+    if registry.get("unavailable") is True:
+        return registry
     numbers = registry.get("open")
     if not isinstance(numbers, dict) or set(numbers) != set(THEMIS_RO) or not all(
             isinstance(v, int) and not isinstance(v, bool) for v in numbers.values()):
@@ -201,14 +207,20 @@ def main(argv: list[str] | None = None) -> int:
         if done >= MAX_ATTEMPTS:
             print(f"registrul {day}: ziua are deja {done} actualizări pornite (cel mult {MAX_ATTEMPTS}); nu mai rulez")
             return LIMIT
+        down = registry.get("unavailable") is True
+        code, states = ("RO", list(THEMIS_RO)) if down else (registry["state"]["code"], list(registry["open"]))
         with ThreadPoolExecutor(WORKERS) as pool:
-            fp = pool.submit(state_fingerprint, registry["state"]["code"])
-            now_open = dict(zip(registry["open"], pool.map(count_open, registry["open"])))
+            fp = pool.submit(state_fingerprint, code)
+            now_open = dict(zip(states, pool.map(count_open, states)))
             now_print = fp.result()
     except (OSError, http.client.HTTPException, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as e:
         detail = f"; {e.stderr.strip()}" if isinstance(e, subprocess.CalledProcessError) and e.stderr else ""
         print(f"registrul {day}: starea nu s-a putut citi ({type(e).__name__}: {e}{detail})", file=sys.stderr)
         return 1
+    if down:
+        print(f"registrul {day}: ultima rulare nu a primit răspunsuri (procedurile publicate sunt din "
+              f"{registry.get('retrieved')}); acum răspunde")
+        return CHANGED
     found = differences(registry, now_open, now_print)
     if not found:
         print(f"registrul {day}: neschimbat față de instantaneul ultimei rulări")

@@ -396,7 +396,9 @@ def _inventory() -> dict:
 # a ieșit cu tot cu textul ei. Marcajele rămase sunt neschimbate, deci fără migrare.
 # D-029 (2026-12-21, înainte 59c22b02c69b370f): marcaje numai în ramurile celor două fișe noi și, în galerie, ziua unei coperți
 # cu altă zi decât ediția. Paginile existente își păstrează marcajele.
-INVENTORY_SHA = "1d464121904ab17a"
+# Registrul Comisiei întârziat (2026-12-25, înainte 1d464121904ab17a): marcaje numai în ramurile unei ediții în care registrul
+# nu a răspuns și date scrise prin filtre; într-o ediție obișnuită amprenta fiecărei pagini a rămas aceeași (comparate toate).
+INVENTORY_SHA = "21838a4b8ce2b00c"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -419,8 +421,16 @@ EXCEPTIONS = {
     ("directive.html", 'ro_lead.number if ro_lead else "această directivă") }}'): "apelul macroului; textul e marcat în macro",
     ("directive.html", 'Raportarea MAE, situația la {{ m.edition | date_ro }}'): "ediția raportului MAE, în lista surselor",
     ("proceduri.html", 'În {{ retrieved.year }}'): "anul: schimbarea anului e reală",
+    # Ediția cu registrul Comisiei întârziat (2026-12-25): zilele celor două surse în textul alternativ al unei imagini.
+    ("directive.html", 'celorlalte 26 de state după registrul Comisiei Europene{% if late_register %}.{{ r.retrieved | date_alt }}'):
+        "og:image:alt, nu intră în amprentă",
+    ("directive.html", 'ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt }}'): "aria-label, nu intră în amprentă",
+    ("regulament.html", 'termenele înregistrate în EUR-Lex{% endif %}{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'):
+        "og:image:alt, nu intră în amprentă",
+    ("regulament.html", 'ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'): "aria-label, nu intră în amprentă",
+    ("infografic-fisa.html", '{{ retrieved | date_alt }}'): "alt, nu intră în amprentă",
 }
-DATED = re.compile(r"\b(?:r\.)?(?:retrieved|edition|scanned)\b")
+DATED = re.compile(r"\b(?:r\.)?(?:retrieved|edition|scanned|register_day|late_register)\b")
 
 
 def _inside_mark(before: str) -> bool:

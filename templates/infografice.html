@@ -14,7 +14,7 @@
     <h1 id="h-inf">Infografice</h1>
     <p class="lead">Imagini de distribuit, refăcute la fiecare actualizare a datelor. Fișele adună valorile, ce acoperă, data și sursele. De acolo poți descărca imaginea.</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>{{ retrieved | date_la }}</span><a href="{{ root }}presa/">Resurse pentru presă</a></p>
 </section>
 <p class="stamp infog-stamp"><span>EUR-Lex, registrul Comisiei Europene{% if sheets | selectattr("kind", "equalto", "sanctiuni") | list %} și Curtea de Justiție a UE{% endif %}</span><span>PNG · CC BY 4.0</span></p>
 

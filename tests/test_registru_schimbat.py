@@ -222,6 +222,16 @@ def test_post_retries_with_a_timeout(monkeypatch):
         rs.count_open("RO")
 
 
+def test_a_run_without_the_register_is_redone_once_it_answers(world, capsys):
+    """Ultima rulare a publicat procedurile unei zile anterioare: nu e nimic de comparat, deci ajunge un răspuns întreg."""
+    world["snapshot"].write_text(json.dumps({"day": DAY, "registry": {"unavailable": True, "retrieved": "2026-12-14"}}))
+    assert main(world) == rs.CHANGED
+    assert "procedurile publicate sunt din 2026-12-14); acum răspunde" in capsys.readouterr().out
+    assert len(world["posts"]) >= len(rs.THEMIS_RO) + 1
+    world["fail"] = True
+    assert main(world) == 1
+
+
 def test_same_endpoint_names_and_fingerprint_as_the_pipeline():
     from pipeline import countries, themis
     assert rs.ENDPOINT == themis.ENDPOINT
@@ -235,9 +245,9 @@ def test_pipeline_writes_what_the_script_reads(tmp_path):
     """Ce scrie pipeline.run în instantaneu (registry_counts) e ce citește scriptul."""
     from pipeline import changes, run
     raw = {"code": "RO", "themis_ro": {}, "themis_en": {"records": RO_CASES}, "open_by_state": dict(reversed(OPEN.items()))}
-    registry = run.registry_counts({"themis_state": raw})
+    registry = run.registry_counts({"themis_state": raw}, date(2026, 12, 16))
     assert registry == {"open": dict(sorted(OPEN.items())), "state": {"code": "RO", "fingerprint": rs.fingerprint(RO_CASES)}}
-    assert run.registry_counts({}) is None
+    assert run.registry_counts({}, date(2026, 12, 16)) is None
     snap = changes.snapshot(date(2026, 12, 16), [], [], None, None, None, registry=registry)
     path = tmp_path / "snapshot.json"
     path.write_text(json.dumps(snap))

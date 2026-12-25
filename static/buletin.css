@@ -725,6 +725,8 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .snapshot { position: relative; color: var(--brick-ink); background: var(--brick); padding: clamp(1.15rem, 3.25vw, 2.15rem); display: flex; flex-direction: column; justify-content: start; min-width: 0; }
 .snapshot-top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .3rem .8rem; padding-bottom: .9rem; border-bottom: 1px solid var(--brick-rule); }
 .snapshot-top time { font: 500 .73rem/1.35 var(--mono); white-space: nowrap; }
+.snapshot-dates { margin: 0; font-size: .82rem; line-height: 1.45; }
+.snapshot-dates time { font: inherit; }
 .snapshot-statement { margin-top: .75rem !important; }
 .snapshot-number { display: block; font: 400 clamp(4.65rem, 10vw, 8.6rem)/.84 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .snapshot-caption { display: block; margin-top: .45rem; max-width: 25ch; font: 700 clamp(1.33rem, 2.4vw, 2rem)/1.07 var(--serif); letter-spacing: -.025em; }

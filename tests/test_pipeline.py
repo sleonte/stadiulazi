@@ -1580,14 +1580,14 @@ def test_sanctions_page(raw, statuses, tmp_path):
     assert build.infographic_context({**ctx, "sheets": []})["page_path"] == "sanctiuni/"
     assert board["refs"][-1]["detail"] == "sesizare și clasare" and board["refs_day"] == DAY
     assert info.count("Surse preluate la") == 1 and "preluată la" not in info
-    later = build.infographic_context({**ctx, "retrieved": date(2027, 1, 5)})
+    later = build.infographic_context({**ctx, "register_day": date(2027, 1, 5)})
     html2 = build._env().get_template("infografic-sanctiuni.html").render(root="../", **later)
     assert later["refs_day"] is None and "Surse preluate la" not in html2
     assert f"preluată la {build.date_ro(DAY)}" in html2 and "preluat la 5 ianuarie 2027" in html2
     # Încape cu surse din zile diferite, iar când cauzele se înmulțesc, conținutul se micșorează în loc să depășească.
     from test_infografice_datate import _render_fits
     for sheets in ([sheet], [sheet] * 3):
-        many = build.infographic_context({**ctx, "retrieved": date(2027, 1, 5), "sheets": sheets})
+        many = build.infographic_context({**ctx, "register_day": date(2027, 1, 5), "sheets": sheets})
         assert _render_fits(tmp_path, build._env().get_template("infografic-sanctiuni.html").render(root="../../../", **many))
     # Recenzie D-022: o cerere de plată nu atestă o plată; reperele scrise de mână au hotărârea și punctul lor,
     # iar hotărârea nu poate fi mai veche decât reperul; procedura închisă fără decizie de clasare nu e „deschisă”.
@@ -2928,6 +2928,8 @@ def test_delegated_regulation_is_shown_under_its_directive_never_tracked_itself(
     assert (middle.celex, middle.valid_until, middle.cases) == ("32025R0002", date(2026, 1, 31), [])
     assert older.celex == "32024R0001" and older.cases and older.scanned == date(2026, 10, 1)
     assert [str(s.url) for s in older.sources][-1] == themis.PUBLIC_SEARCH.format(celex="32024R0001")
+    # Sursa registrului: ziua preluării pe act sau, fără ea, cea a verificării săptămânale.
+    assert older.sources[2].retrieved == DAY and middle.sources[2].retrieved == (middle.scanned or DAY)
     # Fără întrebare la verificarea săptămânală (una refolosită, de dinainte de schimbare): nicio afirmație „nicio procedură deschisă”.
     bulk = _delegated_bulk(raw, {}, [])
     bulk["themis_delegated"] = {}
@@ -5354,7 +5356,7 @@ def test_main_keeps_the_previous_data_of_acts_lost_in_cellar_before_building_the
     # --offline: un act ținut în listă de arhivă, fără pagina lui locală, oprește rularea înaintea oricărei scrieri.
     assert src.index("fără pagina lor anterioară") < src.index("stale.unlink()")
     # Actele ieșite din listă numai din cauza Cellar se hotărăsc înaintea selecției, care le cuprinde apoi.
-    fetch = inspect.getsource(run.fetch_raw)
+    fetch = inspect.getsource(run._fetch)
     assert fetch.index('bulk["cellar_kept"] = kept_in_listing(bulk, day)') < fetch.index("celexes = list(select(bulk, day))")
 
 
@@ -5635,7 +5637,7 @@ def test_a_regulation_lost_in_cellar_keeps_its_open_cases_until_they_close(tmp_p
     assert run.select_regulations(bulk | {"themis_open_scan": weekly, "themis_kept_scan": {}}, DAY) == {"32011R1178": ["deadline"]}
     assert run.select_regulations(bulk | {"themis_open_scan": weekly}, DAY) == {"32011R1178": ["deadline", "open_case"]}
     import inspect
-    fetch = inspect.getsource(run.fetch_raw)
+    fetch = inspect.getsource(run._fetch)
     assert fetch.index('bulk["themis_kept_scan"]') < fetch.index("regs = select_regulations(bulk, day)")
 
 
@@ -5655,7 +5657,7 @@ def test_offline_follows_the_online_decision_to_reuse_a_regulation_page(tmp_path
     (tmp_path / "regulations" / "32022R2036.json").unlink()
     assert run.regulations_without_cellar_metadata(bulk, DAY) == []
     assert run.keep_previous_pages(["32022R2036"], DAY) == ({}, {})  # fără pagină: lipsește din rulare (skip)
-    src, fetch = inspect.getsource(run.main), inspect.getsource(run.fetch_raw)
+    src, fetch = inspect.getsource(run.main), inspect.getsource(run._fetch)
     assert 'bulk.get("reg_reused", [])' in src and src.index("reg_gone =") < src.index("keep_previous_pages(")
     assert fetch.index('bulk["reg_meta"] =') < fetch.index('bulk["reg_reused"] = regulations_without_cellar_metadata')
 

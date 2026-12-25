@@ -11,7 +11,7 @@
 <meta property="og:image" content="{{ site_url }}/regulament/{{ g.celex }}/infografic.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{ g.short_name_ro }}: {% if any_status %}stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% else %}termenele înregistrate în EUR-Lex{% endif %}">
+<meta property="og:image:alt" content="{{ g.short_name_ro }}: {% if any_status and r.cases_fetched %}stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% else %}termenele înregistrate în EUR-Lex{% endif %}{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}{% endif %}">
 <meta name="twitter:card" content="summary_large_image">{% endblock %}
 
 {% macro src_links(sources) %}{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
@@ -24,7 +24,7 @@
 <section class="dhead" aria-labelledby="h-title">
   <p class="num-line">{{ g | regulation_number }}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ g.celex }}</span></p>
   <h1 id="h-title"{% if g.title_in_english %} lang="en"{% endif %}{% if g.short_name_ro | length > 200 %} class="is-longer"{% elif g.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ g.short_name_ro }}</h1>
-  {% set asked = r.retrieved if r.cases_fetched else r.scanned %}
+  {% set asked = r.register_day if r.cases_fetched else r.scanned %}
   {{ quick("România și Comisia", asked, (ro.stage_label_ro if ro_lead.decisions else "Procedură deschisă") if ro_lead else "Nicio procedură deschisă" if asked else "Neverificat încă", ro_lead_url if ro_lead else register_url, ro_lead.number if ro_lead else "acest regulament") }}
   <div class="file-layout is-regulation">
     {{ reading(g, "regulation", personal | default(none), romania | default(none), root) }}
@@ -44,7 +44,7 @@
       <p class="ro-status-proof"><a href="{{ ro_lead_url }}">{{ ro_lead.number }} în registrul Comisiei</a><a href="#{{ case_id(ro_lead) }}">Procedurile României</a></p>
       {% elif r.cases_fetched %}
       <p class="ro-now">Nicio procedură deschisă împotriva României.</p>
-      <p>Registrul Comisiei nu are o procedură deschisă împotriva României pentru acest regulament la <span data-volatil>{{ r.retrieved | date_ro }}</span>{% if ro.cases %}; {{ ro.cases | length | cate("procedură închisă este", "proceduri închise sunt") }} în istoric{% endif %}.</p>
+      <p>Registrul Comisiei nu are o procedură deschisă împotriva României pentru acest regulament la <span data-volatil>{{ r.register_day | date_ro }}</span>{% if ro.cases %}; {{ ro.cases | length | cate("procedură închisă este", "proceduri închise sunt") }} în istoric{% endif %}.</p>
       <p class="ro-status-proof"><a href="{{ register_url }}">Registrul Comisiei pentru acest regulament</a>{% if ro.cases %}<a href="#{{ case_id(ro.cases[0]) }}">Procedurile României</a>{% endif %}</p>
       {% elif r.scanned %}
       <p class="ro-now">Nicio procedură deschisă împotriva României.</p>
@@ -70,7 +70,7 @@
   {% if not g.title_in_english %}<p class="file-text-link"><a href="{{ text_url }}">Textul integral pe EUR-Lex</a></p>{% endif %}
   {% if g.title_in_english %}<p class="note">Titlul este în engleză: EUR-Lex nu are o versiune în română.</p>{% endif %}
   <p class="note">Un regulament se aplică direct în fiecare stat membru: nu se transpune și nu are termen de transpunere. Statele pot avea totuși obligații prevăzute în el (autorități, sancțiuni, rapoarte, ținte).</p>
-  <p class="stamp"><span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}<a href="#share-h">Distribuie</a></p>
+  <p class="stamp">{% if late_register %}<span data-volatil>{{ r.retrieved | date_la }}</span><span hidden>EUR-Lex și registrul Comisiei Europene</span>{# ascuns: păstrează amprenta paginii #}{% else %}<span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% endif %}{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}<a href="#share-h">Distribuie</a></p>
   {% if g.summary %}
   <div class="inline-drawers">
     <details>
@@ -141,7 +141,7 @@
   </div>
   {% endfor %}
   {% elif r.cases_fetched %}
-  <p class="prose">Registrul Comisiei nu are nicio procedură pentru acest regulament, deschisă sau închisă, la <span data-volatil>{{ r.retrieved | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.</p>
+  <p class="prose">Registrul Comisiei nu are nicio procedură pentru acest regulament, deschisă sau închisă, la <span data-volatil>{{ r.register_day | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.</p>
   <p class="src-line">Sursă: <a href="{{ register_url }}">registrul Comisiei Europene, filtrat pe acest regulament</a>.</p>
   {% else %}
   {% if r.scanned %}
@@ -182,7 +182,7 @@
 <section class="share" aria-labelledby="share-h">
   <h2 id="share-h">Distribuie</h2>
   <p class="prose">Cardul de mai jos se reface la fiecare actualizare a datelor; sursele sunt scrise pe el.</p>
-  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ g.short_name_ro }}, ca pagină la mărime reală"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
+  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ g.short_name_ro }}, ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}{% endif %}"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
   <nav class="share-links" aria-label="Distribuie pagina">
     <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u={{ page_url | urlencode }}">Facebook</a>
     <a class="btn" href="https://x.com/intent/post?text={{ share_text | urlencode }}&amp;url={{ page_url | urlencode }}">X</a>

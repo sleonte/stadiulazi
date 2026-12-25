@@ -42,6 +42,7 @@ FINGERPRINTS = "indexare-amprente.json"
 MAX_BYTES = 2_000_000
 # Câmpurile datelor deschise care se schimbă la simpla reverificare (scoase din amprenta fișierelor de date).
 VOLATILE_KEYS = frozenset({"preluat_la", "verificat_la", "registru_scanat_la", "registru_verificat_la",
+                           "registru_preluat_la",
                            "zile_fata_de_termen"})
 # Datele unei reverificări lunare (Cellar tot fără text): în amprentă contează doar dacă sunt, nu ziua.
 PRESENCE_KEYS = frozenset({"text_indisponibil_la", "text_prea_mare_la"})

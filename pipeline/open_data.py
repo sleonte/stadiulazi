@@ -31,6 +31,7 @@ from .models import (
 FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
     (DirectiveReport, "directive"): "directiva",
     (DirectiveReport, "retrieved"): "preluat_la",
+    (DirectiveReport, "register_retrieved"): "registru_preluat_la",
     (DirectiveReport, "statuses"): "state",
     (DirectiveReport, "delegated"): "regulamente_delegate",
 
@@ -199,6 +200,7 @@ FIELD_RO: dict[tuple[type[BaseModel], str], str] = {
 
     (RegulationReport, "regulation"): "regulament",
     (RegulationReport, "retrieved"): "preluat_la",
+    (RegulationReport, "register_retrieved"): "registru_preluat_la",
     (RegulationReport, "scanned"): "registru_scanat_la",
     (RegulationReport, "cases_fetched"): "proceduri_inchise_preluate",
     (RegulationReport, "statuses"): "state",

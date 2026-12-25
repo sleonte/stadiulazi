@@ -153,6 +153,7 @@
     <li><strong>O sursă nu răspunde:</strong> după caz, se păstrează ultima versiune disponibilă, cu data ei, se publică fără detaliul lipsă sau actualizarea se oprește. De exemplu, dacă registrul Comisiei nu răspunde la căutarea săptămânală, se folosește ultima căutare reușită, dacă nu e mai veche de 28 de zile; pagina Registru arată data ei.</li>
     <li><strong>Un text nu trece de verificare:</strong> nu apare pe site.</li>
   </ul>
+  <p>Dacă registrul Comisiei nu răspunde, publicăm datele noi din EUR-Lex. Afișăm procedurile, stadiile și numerele lor de la ultima preluare reușită, dacă aceasta are cel mult {{ register_max_days | zile }}. Arătăm data preluării lângă fiecare sursă.{% if late_register %} <span data-volatil>În ediția din {{ edition | date_ro }}, procedurile afișate sunt cele preluate la {{ late_register | date_ro }}.</span>{% endif %}</p>
 </section>
 
 </div>

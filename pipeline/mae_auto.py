@@ -67,7 +67,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 import yaml
 
-from . import mae
+from . import mae, registru_anterior
 
 USER_AGENT = "Mozilla/5.0"  # mae.ro nu răspunde fără User-Agent
 REVALIDATE_DAYS = 7
@@ -686,9 +686,13 @@ def check_a(edition: mae.MaeEdition, state: State) -> tuple[mae.RegisterCheck | 
     if state.missing or state.processed is None or state.day is None:
         why = f"neîncheiată: {state.missing or 'starea publicată lipsește'}"
         return None, [why], [why]
-    reg = {"register_day": state.day, "data_commit": state.commit, "data_run": state.run, "archive": state.archive}
-    if state.day < edition.edition:
-        why = f"neîncheiată: starea publicată e din {state.day}, înaintea ediției ({edition.edition})"
+    try:  # când registrul nu a răspuns, procedurile stării sunt dintr-o zi anterioară (pipeline/registru_anterior.py)
+        register = min(state.day, registru_anterior.shown_day(state.processed) or state.day)
+    except Exception as e:  # noqa: BLE001  # datele stării nu se citesc: A neîncheiată, nu o oprire
+        return None, [f"neîncheiată: {type(e).__name__}: {e}"], [f"neîncheiată: datele stării nu se citesc ({type(e).__name__})"]
+    reg = {"register_day": register, "data_commit": state.commit, "data_run": state.run, "archive": state.archive}
+    if register < edition.edition:
+        why = f"neîncheiată: starea publicată are procedurile din {register}, înaintea ediției ({edition.edition})"
         return mae.RegisterCheck(passed=False, **reg), [why], [why]
     try:
         lines = mae._join_report(edition, state.processed)

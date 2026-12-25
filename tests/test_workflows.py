@@ -190,3 +190,11 @@ def test_newer_changes_count_renames_and_truncated_lists():
     assert newer([{"filename": "README.md"}, {"filename": "docs/a.md"}]) == 0
     assert newer([{"filename": "templates/a.html"}]) == 1
     assert newer([{"filename": f"docs/{i}.md"} for i in range(300)]) == 1
+
+
+def test_previous_archive_comes_with_its_run(tmp_path):
+    routes = [[r"commits\?sha=data", [{"sha": OLD, "commit": {"message": "altceva"}}, _commit(SHA, RAW), _commit(OLD, RAW2)]]]
+    r = _run_script(tmp_path, routes, "anterior")
+    assert r.returncode == 0 and r.stdout.split() == ["rulare=7", f"arhiva={RAW}"], r.stderr
+    unnamed = {"sha": SHA, "commit": {"message": f"Datele\n\nArhiva: {RAW}"}}
+    assert _run_script(tmp_path, [[r"commits\?sha=data", [unnamed]]], "anterior").returncode == 1

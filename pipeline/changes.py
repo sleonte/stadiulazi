@@ -517,6 +517,12 @@ def diff(base: dict | None, new: dict) -> list[dict]:
         for number in sorted((set(old_cases) | set(new_cases)) - compared):
             out += _case_changes(None, country, number, old_cases.get(number), new_cases.get(number))
 
+    # Registrul nu a răspuns: procedurile sunt cele de la ultima lui preluare, deci mai sus nu apare nicio schimbare a
+    # lor; ce s-a schimbat între timp apare la prima rulare cu registrul.
+    registry = new.get("registry") or {}
+    if registry.get("unavailable") or registry.get("down"):
+        out.append(_change("register_down", themis.PUBLIC_STATE_OPEN.format(code="RO"), date=new["registry"]["retrieved"]))
+
     # Actele ulterioare asupra unui act urmărit, pentru actele urmărite în ambele rulări (un act urmărit
     # de curând își aduce istoricul).
     asked = _asked(base)
@@ -601,6 +607,9 @@ def line(c: dict) -> str:
     where = f"{c['act']} {c['country']}" if c.get("act") and c.get("country") else (c.get("act") or c.get("country") or "")
     when = f" ({c['date']})" if c.get("date") else ""
     match c["kind"]:
+        case "register_down":
+            return (f"registrul Comisiei nu a răspuns la această rulare: procedurile, stadiile și numerele lor sunt cele "
+                    f"preluate la {c['date']}")
         case "tracked_added" | "tracked_removed":
             verb = "acum urmărit" if c["kind"] == "tracked_added" else "nu mai este urmărit"
             reason = f", {c['reason']}" if c.get("reason") else ""
@@ -685,6 +694,7 @@ def line(c: dict) -> str:
 # Grupele pe care proprietarul le-a cerut primele: actele ulterioare și propunerile sunt mai rare și
 # ușor de pierdut printre proceduri.
 GROUPS = [
+    ("Registrul Comisiei", {"register_down"}),
     ("Acte ulterioare în Cellar", {"link_new", "link_gone"}),
     ("Propuneri de modificare a unui act urmărit", {"proposal_new", "proposal_status", "proposal_reference", "proposal_targets",
                                                     "proposal_targets_gone", "proposal_gone", "proposal_seen_earlier"}),
@@ -754,7 +764,7 @@ ALERT = "alert.md"
 ALERT_ANY_STATE = {"case_new", "stage", "court_ruling"}
 ALERT_RELATIONS = {"amends", "repeals", "implicitly_repeals", "does_replacement_of", "suspends",
                    "partially_suspends", "extends_validity_of", "extends_application", "does_deletion_of"}
-ALERT_KINDS = {"proposal_new", "proposal_status", "proposal_gone", "proposal_seen_earlier", "deadline", "tracked_added", "tracked_removed"}
+ALERT_KINDS = {"register_down", "proposal_new", "proposal_status", "proposal_gone", "proposal_seen_earlier", "deadline", "tracked_added", "tracked_removed"}
 ALERT_MAX = 60000  # limita GitHub pentru corpul unui issue este de 65.536 de caractere
 
 

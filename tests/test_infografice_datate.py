@@ -665,7 +665,7 @@ def test_terms_worst_case_fits(tmp_path, monkeypatch, n, spread, recent, day, sh
 def _direct_reg(celex: str, name: str, stage=Stage.due_no_action, scanned=True, fetched=False):
     ro = NS(country="RO", stage=stage)
     return NS(regulation=NS(celex=celex, short_name_ro=name), statuses=[ro], scanned=DAY if scanned else None,
-              cases_fetched=fetched)
+              cases_fetched=fetched, register_day=DAY)
 
 
 def _direct_dir(celex: str, name: str, stage: Stage, deadline: date):
@@ -710,6 +710,7 @@ def test_direct_tells_when_the_register_was_asked():
     assert build.direct_context([], [reg], DAY, {"32020R0001"})["reg_asked"] == ""
     # Cele cu procedurile preluate au ziua ediției, nu ziua verificării săptămânale: fiecare zi cu numărul ei.
     fetched, opened = _direct_reg("32020R0002", "P", fetched=True), _direct_reg("32020R0003", "D", Stage.formal_notice, fetched=True)
+    fetched.register_day = opened.register_day = later
     both = build.direct_context([], [reg, fetched, opened], later, {"32020R0001", "32020R0002", "32020R0003"})
     assert both["reg_asked"] == "verificate: 1 la 6 dec., 1 la 9 dec. 2026" and both["reg_none"] == 2
     days = Counter({date(2026, 12, 28): 1, date(2027, 1, 2): 1, date(2027, 1, 4): 1})

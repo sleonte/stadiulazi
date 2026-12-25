@@ -440,8 +440,15 @@ class DelegatedAct(BaseModel):
 class DirectiveReport(BaseModel):
     directive: Directive
     retrieved: date
+    # Ziua în care au fost preluate procedurile din registrul Comisiei: cea a rulării, sau una anterioară când
+    # registrul nu a răspuns (pipeline/registru_anterior.py). None numai în rapoartele de dinainte de 2026-12-25.
+    register_retrieved: date | None = None
     statuses: list[CountryStatus] = Field(min_length=27, max_length=27)
     delegated: list[DelegatedAct] = []  # cele mai noi primele
+
+    @property
+    def register_day(self) -> date:
+        return self.register_retrieved or self.retrieved
 
 
 # --- Regulamente (decizia proprietarului din 2026-11-15) -------------------------------------------
@@ -512,12 +519,19 @@ class RegulationStatus(BaseModel):
 class RegulationReport(BaseModel):
     regulation: Regulation
     retrieved: date
+    # Ca la DirectiveReport: ziua datelor din registru ale ediției. Când `cases_fetched` este fals, despre acest regulament
+    # registrul a fost întrebat numai la `scanned`.
+    register_retrieved: date | None = None
     # Verificarea săptămânală care a întrebat registrul despre el; None: nu a fost întrebat încă.
     scanned: date | None = None
     # Dacă toate procedurile au fost preluate din registru (procedură deschisă sau măsuri) sau numai
     # răspunsul verificării săptămânale.
     cases_fetched: bool = False
     statuses: list[RegulationStatus] = Field(min_length=27, max_length=27)
+
+    @property
+    def register_day(self) -> date:
+        return self.register_retrieved or self.retrieved
 
 
 class PageLink(BaseModel):

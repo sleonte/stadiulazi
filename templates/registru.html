@@ -11,7 +11,7 @@
     <h1>Registrul directivelor</h1>
     <p class="lead">Găsește o directivă după nume sau număr. Fiecare rând arată stadiul României, termenul și câte state au o procedură deschisă; fișa directivei are cele 27 de state, cronologia și sursa fiecărui stadiu.</p>
   </div>
-  <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/toate.csv">Descarcă CSV (CC BY 4.0)</a></p>
+  <p class="as-of"><span class="kicker" data-volatil>{{ retrieved | date_la }}</span><a href="{{ root }}date/toate.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
 
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează directivele" hidden>
