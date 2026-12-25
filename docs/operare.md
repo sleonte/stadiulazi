@@ -57,6 +57,16 @@ procedurile, măsurile și monitorizarea se iau ca de obicei. Dacă datele actul
   prelucrat de pe ramura `data` (`data/processed/<celex>.json` sau `data/processed/regulations/<celex>.json`) și
   se pornește rularea de mână.
 
+Alte două opriri lasă publicat site-ul de la rularea anterioară:
+
+- „nu întoarce azi nimic (nici metadate, nici titlu, nici măsuri)”: o directivă urmărită numai printr-o procedură
+  deschisă, cu o pagină din rularea anterioară. Se verifică în EUR-Lex dacă actul mai există: dacă da, problema e în
+  Cellar, iar rularea se reia după ce își revine; dacă nu, e nevoie de o schimbare în cod.
+- „lipsesc din lista tuturor directivelor din Cellar”: peste trei directive, numărate împreună, cu date de
+  transpunere sau cu o procedură deschisă la verificarea săptămânală anterioară (mesajul numește cel mult 20).
+  Rularea se reia după ce Cellar își revine; dacă lipsa ține mai multe zile, deși actele există, e nevoie de o
+  schimbare în cod (interogarea sau pragul).
+
 ## Publicarea fără preluare
 
 `.github/workflows/publica.yml` aduce pe site, în câteva minute, un merge în `main` care schimbă șabloanele,

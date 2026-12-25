@@ -47,8 +47,9 @@ COURT_TEXTS = RAW / "court_texts"  # textul românesc al deciziilor Curții în 
 COURT_TEXT_STATES = {"Romania"}  # ale cui decizii ale Curții se citează; ale oricărui stat primesc data și legătura spre rezultat
 THEMIS_WORKERS = 4  # politicos: API-ul nu este documentat și îl folosesc și alții
 MIN_SHARE_OF_PREVIOUS = 0.9  # oprește rularea dacă lista de directive scade cu peste 10% de la o rulare la alta
-# Câte directive cu dată de transpunere pot lipsi din lista tuturor directivelor (check_directive_list); peste atât,
-# lista pare incompletă și rularea se oprește. Același prag ca MAX_WITHOUT_METADATA.
+# Câte directive cu dată de transpunere sau cu o procedură deschisă la verificarea săptămânală anterioară pot lipsi,
+# împreună, din lista tuturor directivelor (check_directive_list); peste atât, lista pare incompletă și rularea se
+# oprește. Același prag ca MAX_WITHOUT_METADATA.
 MAX_MISSING_FROM_LIST = 3
 SCAN_MAX_AGE_DAYS = 7  # verificarea săptămânală (themis.scan_open_cases) se reface săptămânal; între timp se refolosește
 SCAN_FALLBACK_MAX_DAYS = 28  # când verificarea săptămânală nu se poate face, se refolosește una mai veche, cel mult de această vechime
@@ -430,36 +431,51 @@ def _previous_scan() -> dict:
 
 def check_directive_list(registry: dict, everything: list[str], previous_scan: dict) -> list[str]:
     """Oprește rularea dacă lista tuturor directivelor (cellar.directives_query) pare incompletă, fără o stare
-    nouă: (1) cel mult MAX_MISSING_FROM_LIST directive din interogarea datelor de transpunere
-    (cellar.registry_query, care nu depinde de tipul de resursă) pot lipsi din listă; (2) lista primită, înainte
-    de completare, nu poate fi mai mică decât MIN_SHARE_OF_PREVIOUS din directivele despre care a întrebat ultima
-    verificare săptămânală arhivată (o margine de jos: verificarea nu întreabă despre cele urmărite după termen).
-    Fără o verificare arhivată, (2) nu se aplică. O pierdere mai mică, între directivele fără dată de transpunere,
-    nu oprește rularea: directivele întrebate atunci care lipsesc acum din listă se tipăresc în jurnal.
+    nouă: (1) cel mult MAX_MISSING_FROM_LIST directive pot lipsi din listă, numărate împreună: cele din interogarea
+    datelor de transpunere (cellar.registry_query, care nu depinde de tipul de resursă) și cele care aveau o
+    procedură deschisă la ultima verificare săptămânală arhivată, dacă a fost făcută după regula de acum
+    (SCAN_RULE); (2) lista primită, înainte de completare, nu poate fi mai mică decât MIN_SHARE_OF_PREVIOUS din
+    directivele despre care a întrebat ultima verificare săptămânală arhivată (o margine de jos: verificarea nu
+    întreabă despre cele urmărite după termen). Fără o verificare arhivată, numai prima parte a lui (1) se aplică.
+    Lipsa altor directive nu oprește rularea: cele întrebate atunci care lipsesc acum din listă se tipăresc în jurnal.
 
-    Întoarce lista completată cu directivele lipsă de la (1), tipărite și ele în jurnal. Lista hotărăște
-    numai despre ce directive întreabă verificarea săptămânală, iar cele urmărite după termen vin din interogarea
-    datelor de transpunere (select). Completarea schimbă ceva numai pentru o directivă care are exclusiv date
-    fictive, precum 1001-01-01: despre cele cu o dată reală verificarea întreabă oricum, dacă nu sunt urmărite după
-    termen (directives_to_scan). Completarea nu recuperează o directivă care lipsește din amândouă interogările.
-    La 2026-12-24, lipsa lui 32026L2824 din listă a oprit două rulări."""
+    Întoarce lista completată cu directivele lipsă de la (1), tipărite și ele în jurnal. Lista hotărăște numai
+    despre ce directive întreabă verificarea săptămânală; cele urmărite după termen vin din interogarea datelor de
+    transpunere (select). La 2026-12-24, lipsa lui 32026L2824 din listă a oprit două rulări. Completarea schimbă
+    ceva pentru două feluri de directive (despre celelalte cu o dată reală verificarea întreabă oricum, dacă nu sunt
+    urmărite după termen: directives_to_scan):
+    - cele care au exclusiv date fictive, precum 1001-01-01;
+    - cele care lipsesc din amândouă interogările, dar aveau o procedură deschisă (de obicei directive fără dată de
+      transpunere; procedurile Regatului Unit nu contează). Lipsa din listă le-ar scoate din verificarea săptămânală
+      (_open_case_scan păstrează numai actele despre care se întreabă azi), deci și de pe site. Adăugate, rămân în
+      verificare cât timp aceasta le găsește o procedură deschisă; de pe site ies mai devreme, când registrul,
+      întrebat zilnic, nu mai arată niciuna (per_directive_raw). Una care lipsea deja din verificarea arhivată nu
+      este recuperată. Dacă lipsesc și metadatele lor: drop_without_cellar_metadata."""
     listed = set(everything)
-    missing = sorted(set(cellar.celexes(registry)) - listed)
+    dated = set(cellar.celexes(registry)) - listed
+    cases = previous_scan.get("cases", {}) if previous_scan.get("rule") == SCAN_RULE else {}
+    with_case = {c for c, found in cases.items()
+                 if re.fullmatch(cellar.DIRECTIVE_CELEX, c) and themis.has_open_case(found)} - listed - dated
+    missing = sorted(dated | with_case)
     if len(missing) > MAX_MISSING_FROM_LIST:
         shown = ", ".join(missing[:20]) + (" …" if len(missing) > 20 else "")
-        raise ValueError(f"directive cu date de transpunere care lipsesc din lista tuturor directivelor din Cellar: "
+        raise ValueError(f"directive cu date de transpunere sau cu o procedură deschisă la verificarea săptămânală "
+                         f"anterioară care lipsesc din lista tuturor directivelor din Cellar: "
                          f"{len(missing)} ({shown}); probabil interogarea pe tipul de resursă le ratează sau răspunsul "
                          f"Cellar este incomplet")
     asked = {c for c in previous_scan.get("asked", []) if re.fullmatch(cellar.DIRECTIVE_CELEX, c)}
     if len(listed) < len(asked) * MIN_SHARE_OF_PREVIOUS:
         raise ValueError(f"directive în lista din Cellar: {len(listed)}; verificarea săptămânală anterioară a întrebat despre "
                          f"{len(asked)}; datele Cellar par incomplete")
-    if gone := sorted(asked - listed):
+    if gone := sorted(asked - listed - set(missing)):
         shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
         print(f"directive întrebate de verificarea săptămânală anterioară care lipsesc din lista din Cellar: {len(gone)} ({shown})")
-    if missing:
-        print(f"directive cu date de transpunere care lipsesc din lista tuturor directivelor din Cellar, adăugate în ea: "
-              f"{len(missing)} ({', '.join(missing)})")
+    for kind, added in (("cu date de transpunere", dated),
+                        ("fără date de transpunere în răspunsul de azi, dar cu o procedură deschisă la verificarea "
+                         "săptămânală anterioară,", with_case)):
+        if added:
+            print(f"directive {kind} care lipsesc din lista tuturor directivelor din Cellar, adăugate în ea: "
+                  f"{len(added)} ({', '.join(sorted(added))})")
     return sorted(listed | set(missing))
 
 
@@ -1253,7 +1269,14 @@ def drop_without_cellar_metadata(raws: dict[str, dict[str, dict]], required: set
     procedurile de azi; fără una, iese din `raws` și lipsește din rulare. Rularea se oprește, înainte să se rescrie
     vreo stare, peste MAX_WITHOUT_METADATA asemenea directive sau când una dintre ele e cerută de alt conținut
     (`required`: cele din content/sanctiuni.yaml, fără de care pagina Sancțiuni nu se poate construi) și nu are o
-    pagină din rularea anterioară."""
+    pagină din rularea anterioară.
+
+    Se oprește și când o directivă urmărită numai printr-o procedură deschisă are o pagină anterioară, dar Cellar nu
+    întoarce azi niciun rând cu metadate, titlu (în română sau în engleză) sau măsuri. O notă de dată, singură, nu
+    ajunge ca dovadă, iar una urmărită după termen are azi rânduri după CELEX (registry_query). Atunci poate lipsi chiar legătura
+    CELEX-ului cu actul, de care depind și măsurile, iar pagina ar spune, cu data de azi, că niciun stat nu a comunicat
+    vreo măsură; site-ul publicat rămâne cel de la rularea anterioară (docs/operare.md). O asemenea directivă ajunge
+    aici fiindcă registrul este întrebat despre ea și când lipsește din listele Cellar (check_directive_list)."""
     gone = sorted(c for c, raw in raws.items() if not cellar.parse_directive(raw["cellar_directive"]).get("eli"))
     if len(gone) > MAX_WITHOUT_METADATA:
         shown = ", ".join(gone[:20]) + (" …" if len(gone) > 20 else "")
@@ -1262,6 +1285,12 @@ def drop_without_cellar_metadata(raws: dict[str, dict[str, dict]], required: set
     if needed := [c for c in gone if c in required and not _previous_page(c).exists()]:
         raise ValueError(f"directive fără metadate în Cellar (nici ELI-ul) și fără o pagină anterioară, cerute de "
                          f"content/sanctiuni.yaml: {', '.join(needed)}; fără ele pagina Sancțiuni nu se poate construi")
+    answers = ("cellar_directive", "cellar_title", "cellar_title_en", "cellar_measures")
+    if unlinked := [c for c in gone if raws[c].get("tracked_reason") == "open_case" and _previous_page(c).exists()
+                    and not any(cellar._rows(raws[c].get(k, EMPTY)) for k in answers)]:
+        raise ValueError(f"directive urmărite printr-o procedură deschisă pentru care Cellar nu întoarce azi nimic (nici "
+                         f"metadate, nici titlu, nici măsuri): {', '.join(unlinked)}; paginile lor ar spune că nu există "
+                         f"măsuri notificate (docs/operare.md)")
     for celex in gone:
         if not _previous_page(celex).exists():
             del raws[celex]
