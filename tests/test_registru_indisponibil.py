@@ -505,10 +505,15 @@ def test_daily_brings_the_previous_archive_without_ever_stopping_on_it():
 def test_the_card_with_two_days_keeps_the_height_of_its_header(make_site):
     """Al treilea rând din antet nu ia loc grupelor de state: altfel un card plin ar depăși planșa și ar opri rularea
     (directiva 91/676, 2026-12-25)."""
-    from playwright.sync_api import sync_playwright
+    sync_api = pytest.importorskip("playwright.sync_api")
     sites = {"late": make_site(D0), "usual": make_site(DAY)}
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as e:  # publica.yml și daily.yml rulează testele înainte să instaleze Chromium
+            if "Executable doesn't exist" not in str(e):
+                raise
+            pytest.skip("Chromium pentru Playwright nu este instalat")
         page = browser.new_page(viewport={"width": 1200, "height": 630})
         heights = {}
         for name, site in sites.items():
