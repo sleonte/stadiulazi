@@ -1,0 +1,827 @@
+{
+ "day": "2026-12-26",
+ "since": "2026-12-25",
+ "compared_with": "instantaneul din 2026-12-25",
+ "changes": [
+  {
+   "kind": "register_down",
+   "date": "2026-12-23",
+   "url": "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO&version=v1&typeOfSearch=byCase&memberState=RO&activeCase=true"
+  },
+  {
+   "kind": "link_gone",
+   "act": "32024R3166",
+   "relation": "amends",
+   "by": "32026R2666",
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R2666"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52020PC0577",
+   "before": {
+    "2020/0264/COD": [
+     "withdrawn"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32018R1139"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52020PC0577"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52021PC0206",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2021/0106/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32016L0797",
+    "32018R0858",
+    "32018R1139",
+    "32019R2144"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52021PC0206"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52021PC0582",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2021/0296/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "2021/0296/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32009L0138",
+    "32012R0648"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2021/0296(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52021PC0804",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2021/0424/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32011R1227",
+    "32017R1938",
+    "32019R0942"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52021PC0804"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52022PC0071",
+   "before": {
+    "2022/0051/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32019L1937"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52022PC0071"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52022PC0222",
+   "before": {
+    "2022/0160/COD": [
+     "withdrawn"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32012L0027",
+    "32018L2001"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52022PC0222"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0148",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2023/0077/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32018L2001",
+    "32019L0944",
+    "32019R0942",
+    "32019R0943"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0148"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0234",
+   "before": {
+    "2023/0135/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017L1371"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0234"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0279",
+   "before": {
+    "2023/0167/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32009L0138",
+    "32014L0065",
+    "32016L0097"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0279"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0360",
+   "before": {},
+   "after": {
+    "2023/0205/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32022R2554"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0205(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0395",
+   "before": {
+    "2023/0272/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017R0852"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0395"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0411",
+   "before": {
+    "2023/0226/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017R0625"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0411"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0415",
+   "before": {
+    "2023/0228/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32016R2031",
+    "32017R0625"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0415"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0637",
+   "before": {
+    "2023/0463/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32019L1937"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0637"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0649",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2023/0376/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32015L2302",
+    "32019L2161",
+    "32020L1828"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0649"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0754",
+   "before": {
+    "2023/0438/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32016R0794"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0754"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52023PC0783",
+   "before": {
+    "": [
+     "adopted"
+    ],
+    "2023/0455/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017R0745",
+    "32019R1021"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52023PC0783"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52024PC0043",
+   "before": {
+    "2024/0021/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017R0745",
+    "32017R0746"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52024PC0043"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0143",
+   "before": {
+    "2025/0074/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32018R1727"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC0143"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0195",
+   "before": {
+    "": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ],
+    "2025/0106/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32019R0833",
+    "32021R0056",
+    "32022R2056",
+    "32022R2343"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0106(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0386",
+   "before": {},
+   "after": {
+    "2025/0207/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32006R1907",
+    "32019R1021"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0207(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0501",
+   "before": {
+    "": [
+     "pending"
+    ],
+    "2025/0130/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32016R0679",
+    "32017R1129",
+    "32023R1542",
+    "32024R0573"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC0501"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0526",
+   "before": {
+    "": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "2025/0526/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32024R2865"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0526(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0531",
+   "before": {},
+   "after": {
+    "2025/0531/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32019R1009"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0531(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0652",
+   "before": {
+    "": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "2025/0329/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32023R1115"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0329(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0780",
+   "before": {
+    "2025/0417/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32018R0848"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC0780"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0828",
+   "before": {
+    "2025/0180/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32017R1938"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC0828"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0836",
+   "before": {
+    "2025/0359/COD": [
+     "adopted"
+    ]
+   },
+   "after": {
+    "": [
+     "adopted"
+    ],
+    "2025/0359/COD": [
+     "adopted"
+    ]
+   },
+   "targets": [
+    "32018R1139",
+    "32024R1689"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0359(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0842",
+   "before": {
+    "2025/0362/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32016L0097",
+    "32016L2341"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC0842"
+  },
+  {
+   "kind": "proposal_targets",
+   "proposal": "52025PC0982",
+   "targets": [
+    "32025R0040"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0395(COD)"
+  },
+  {
+   "kind": "proposal_targets_gone",
+   "proposal": "52025PC0982",
+   "targets": [
+    "32023R1542"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0395(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC0995",
+   "before": {},
+   "after": {
+    "2025/0420/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32019R0631"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0420(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC1007",
+   "before": {
+    "2025/0400/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32018L2001",
+    "32019L0944",
+    "32024L1788"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC1007"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC1030",
+   "before": {
+    "2025/0410/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32009R1107",
+    "32017R0625"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC1030"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC1030(01)",
+   "before": {
+    "2025/0410/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32009R1107",
+    "32017R0625"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC1030(01)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52025PC1030(02)",
+   "before": {
+    "2025/0410/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32009R1107",
+    "32017R0625"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52025PC1030(02)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0198",
+   "before": {
+    "": [
+     "pending"
+    ]
+   },
+   "after": {
+    "": [
+     "pending"
+    ],
+    "2026/0111/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32019R0833",
+    "32021R0056",
+    "32022R2056",
+    "32022R2343"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0111(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0339",
+   "before": {
+    "": [
+     "pending"
+    ]
+   },
+   "after": {
+    "2026/0181/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32019R0788"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0181(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0523",
+   "before": {
+    "2026/0294/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32016R1628"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0523"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0565",
+   "before": {
+    "2026/0169/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32017R1369",
+    "32020R0740"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0565"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0570",
+   "before": {
+    "2026/0164/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32018R1727"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0570"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0580",
+   "before": {
+    "2026/0165/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32016R0794",
+    "32024R0982"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0580"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0620",
+   "before": {
+    "2026/0210/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32015R0757",
+    "32023R1805"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0620"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0636",
+   "before": {},
+   "after": {
+    "2026/0363/COD": [
+     "pending"
+    ]
+   },
+   "targets": [
+    "32024R0792",
+    "32024R2773"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0363(COD)"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0651",
+   "before": {
+    "2026/0376/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32016L0801"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0651"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC0730",
+   "before": {
+    "2026/0336/COD": [
+     "pending"
+    ]
+   },
+   "after": {},
+   "targets": [
+    "32018R1999"
+   ],
+   "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:52026PC0730"
+  },
+  {
+   "kind": "proposal_reference",
+   "proposal": "52026PC1185",
+   "before": {
+    "2026/0387/COD": [
+     "pending"
+    ]
+   },
+   "after": {
+    "2026/0387/COD": []
+   },
+   "targets": [
+    "32018R0858"
+   ],
+   "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026/0387(COD)"
+  }
+ ]
+}
