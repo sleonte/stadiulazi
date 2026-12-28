@@ -131,7 +131,7 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
     răspuns al Portalului legislativ (legislatie.py); None când arhiva nu îl are. `registry`: numerele
     registrului Comisiei văzute de această rulare (run.registry_counts), cu care scripts/registru_schimbat.py
     compară registrul de mai târziu; None când rularea nu le are. `unwatched`: never_watched. `unlinked`:
-    directivele despre care Cellar nu întoarce azi nimic (run.unlinked_today). Un regulament delegat care are și pagina
+    actele despre care Cellar nu întoarce azi nimic (run.unlinked_today). Un regulament delegat care are și pagina
     lui de regulament se păstrează ca regulament."""
     acts = {r["directive"]["celex"]: _act(r, "directive") for r in directives}
     acts |= {r["regulation"]["celex"]: _act(r, "regulation") for r in regulations}

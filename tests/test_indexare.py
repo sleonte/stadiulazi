@@ -65,6 +65,17 @@ def fixture_site(raw, statuses, tmp_path, monkeypatch):
     return make
 
 
+def test_a_regulation_lost_in_cellar_keeps_the_fingerprint_of_its_page(fixture_site):
+    """Pagina păstrată spune alte zile, dar niciun conținut nou: amprenta (și lastmod) rămân, la pierdere și la revenire."""
+    _, before = fixture_site(0)
+    yesterday = DAY - timedelta(days=1)
+    lost = [r.model_copy(update={"measures_retrieved": yesterday, "regulation": _shift(r.regulation, -1)}) for r in fixture_site.regulations]
+    site, after = fixture_site(0, name="pierdut", regulations=lost)
+    url = f"{BASE}/regulament/32023R1804/"
+    assert "Măsurile naționale au fost căutate" in indexare.page_file(site, url, BASE).read_text()
+    assert before == after
+
+
 def _diff(site_a: Path, site_b: Path, url: str) -> list[str]:
     import difflib
     parts = [amprenta.parts(indexare.page_file(s, url, BASE).read_text(), s, BASE)[0] for s in (site_a, site_b)]
@@ -400,7 +411,9 @@ def _inventory() -> dict:
 # nu a răspuns și date scrise prin filtre; într-o ediție obișnuită amprenta fiecărei pagini a rămas aceeași (comparate toate).
 # Datele unui act pierdut de Cellar (2026-12-28, înainte 21838a4b8ce2b00c): ziua lor, în marcaje existente și numai când
 # diferă de ediție; celelalte pagini își păstrează amprenta.
-INVENTORY_SHA = "a8c42d1fdbac18c0"
+# Un regulament pierdut de Cellar (2026-12-28, înainte a8c42d1fdbac18c0): la fel; marcajele noi apar numai când măsurile sunt
+# dintr-o zi anterioară, iar câmpul nou din JSON, ziua lor, este scos din amprentă.
+INVENTORY_SHA = "fbabbfcf59b53653"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -427,12 +440,12 @@ EXCEPTIONS = {
     ("directive.html", 'celorlalte 26 de state după registrul Comisiei Europene{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}'):
         "og:image:alt, nu intră în amprentă",
     ("directive.html", 'ca pagină la mărime reală{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}'): "aria-label, nu intră în amprentă",
-    ("regulament.html", 'termenele înregistrate în EUR-Lex{% endif %}{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'):
+    ("regulament.html", 'termenele înregistrate în EUR-Lex{% endif %}{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.checked_day) }}'):
         "og:image:alt, nu intră în amprentă",
-    ("regulament.html", 'ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'): "aria-label, nu intră în amprentă",
+    ("regulament.html", 'ca pagină la mărime reală{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.checked_day) }}'): "aria-label, nu intră în amprentă",
     ("infografic-fisa.html", '{{ retrieved | date_alt }}'): "alt, nu intră în amprentă",
 }
-DATED = re.compile(r"\b(?:r\.)?(?:retrieved|edition|scanned|register_day|late_register)\b")
+DATED = re.compile(r"\b(?:r\.)?(?:retrieved|edition|scanned|register_day|late_register|act_day|measures_day|checked_day)\b")
 
 
 def _inside_mark(before: str) -> bool:

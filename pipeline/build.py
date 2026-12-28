@@ -1877,8 +1877,8 @@ def date_la(env: Environment, day: date, register: date | None = None) -> Markup
 def date_alt(env: Environment, day: date, register: date | None = None) -> str:
     """Aceleași două propoziții ca text, după descrierea unei imagini; gol când imaginea are o singură zi. `register`:
     ziua registrului pentru actul din imagine, când e alta decât a ediției (verificarea săptămânală)."""
-    late = env.globals["late_register"] or register
-    return "" if late is None or day == late else " " + dates_said(day, register or late)
+    late = register or env.globals["late_register"]
+    return "" if late is None or day == late else " " + dates_said(day, late)
 
 
 @pass_environment
@@ -5290,7 +5290,7 @@ def regulation_card_context(report: RegulationReport, areas: dict[str, str]) -> 
                                    "Nicio procedură deschisă a Comisiei la 30 septembrie 2026", 30, 35)
     title = g.short_name_ro  # tăiat, dacă e nevoie, la randare, după măsurare (pipeline/images.py, FIT_JS)
     return {
-        **ctx, "w": 1200, "h": 630, "retrieved": report.retrieved,
+        **ctx, "w": 1200, "h": 630, "retrieved": report.act_day,
         "card_title": title, "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
         "page_path": f"regulament/{g.celex}/", "peers": peers,
         "groups": (groups := [(st, STAGE_LABEL_RO[st], by_stage[st]) for st in WAFFLE_ORDER if st in by_stage]),
@@ -5310,14 +5310,14 @@ def write_regulation_open_data(regulations: list[RegulationReport], out: Path) -
     def rows(r: RegulationReport):
         # Când a fost întrebat registrul: ziua preluării procedurilor, când sunt preluate, altfel cea a verificării săptămânale
         # (gol: niciodată).
-        checked = r.register_day if r.cases_fetched else r.scanned
+        checked = r.checked_day
         g = r.regulation
         for s in r.statuses:
             yield [g.celex, g.number, open_data.field_code(g, "kind"), s.country, open_data.field_code(s, "stage"),
                    s.stage_label_ro, open_data.field_code(s, "stage_kind") or "", s.stage_date.isoformat() if s.stage_date else "",
                    " ".join(c.number for c in s.cases), " ".join(c.number for c in s.cases if c.active),
                    len(s.measures), checked.isoformat() if checked else "", open_data.yes_no(r.cases_fetched),
-                   " ".join(str(x.url) for x in s.sources), r.retrieved.isoformat()]
+                   " ".join(str(x.url) for x in s.sources), min(r.act_day, r.measures_day).isoformat()]
 
     with (out.parent / "regulamente.csv").open("w", newline="") as all_states, \
          (out.parent / "regulamente-termene.csv").open("w", newline="") as all_deadlines:
@@ -5339,7 +5339,7 @@ def write_regulation_open_data(regulations: list[RegulationReport], out: Path) -
                              open_data.yes_no(t.at_earliest), " ".join(t.articles),
                              " ".join(t.recitals), " ".join(t.latest_refs), " ".join(t.earliest_refs),
                              " ".join(t.amended_by), t.quote or "", t.quote_from or "",
-                             " ".join(str(x.url) for x in t.sources), r.retrieved.isoformat()])
+                             " ".join(str(x.url) for x in t.sources), r.act_day.isoformat()])
 
 
 def ro_paragraph(report: DirectiveReport | RegulationReport, kind: str, paragraphs: dict[str, dict]) -> dict | None:
@@ -5431,14 +5431,19 @@ def write_regulations(env: Environment, regulations: list[RegulationReport], are
     paragraphs, for_you = romania.load(), personal.load()
     for report in regulations:
         validate_regulation_links(report)
+        # Când cele două surse au zile diferite (registrul nu a răspuns, sau Cellar nu a întors azi regulamentul), ziua
+        # registrului este cea în care a fost întrebat despre acest regulament: poate fi a verificării săptămânale.
+        apart = env.globals["late_register"] or report.act_day < report.retrieved
         page = SITE / "regulament" / report.regulation.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
             root="../../", romania=ro_paragraph(report, "regulation", paragraphs),
             personal=personal_section(report, "regulation", for_you), stage_notes=glossary.regulation_stages,
-            ld=regulation_ld(report),
+            ld=regulation_ld(report), eurlex_day=report.act_day,
+            register_shown=report.checked_day if apart else None,
             **regulation_context(report, areas))))
-        (page / "infografic.html").write_text(card.render(root="../../", **regulation_card_context(report, areas)))
+        (page / "infografic.html").write_text(card.render(
+            root="../../", **regulation_card_context(report, areas), **({"late_register": report.checked_day or env.globals["late_register"]} if apart else {})))
     write_regulation_open_data(regulations, SITE / "date" / "regulamente")
     (SITE / "regulamente").mkdir(parents=True, exist_ok=True)
     (SITE / "regulamente" / "index.html").write_text(external_links_in_new_tab(env.get_template("regulamente.html").render(

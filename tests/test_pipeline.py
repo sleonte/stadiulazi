@@ -5478,10 +5478,12 @@ def test_acts_lost_in_cellar_stay_in_the_listing_and_acts_that_really_left_do_no
     # Un regulament urmărit numai prin măsuri: măsurile se iau azi (cea retrasă îl scoate din listă), nu de pe pagină.
     _page(tmp_path / "regulations", "32015R0006", reason="measures")
     assert run.kept_in_listing(_dropped(["32015R0006"], {}), DAY) == {}
-    # Fără niciun rând (nici tipul), ca 32026L2824 la 2026-12-28: rămâne numai o directivă urmărită prin termen.
+    # Fără niciun rând (nici tipul), ca 32026L2824 la 2026-12-28: rămâne orice act urmărit prin termen, cu ELI și încă valabil.
     empty = {"cellar_dropped": {"asked": sorted(run.previous_pages()), "meta": {"results": {"bindings": []}}}}
     empty["cellar_kept"] = run.kept_in_listing(empty, DAY)
-    assert empty["cellar_kept"] == {"32026L1472": "deadline"} and run.unlinked_today(empty) == {"32026L1472"}
+    lost = {"32026R1030", "32019R0001", "32018R0002", "32026L1472"}
+    assert empty["cellar_kept"] == {c: "deadline" if c[5] == "L" else ["deadline"] for c in lost} and run.unlinked_today(empty) == lost
+    assert set(run.kept_delegated(empty)) == {"32026L1472"}  # numai o directivă are regulamente delegate
     assert run.unlinked_today(bulk | {"cellar_kept": kept}) == set() == run.unlinked_today({})  # cu tipul, măsurile se caută azi
     # Rămân în listă, cu motivul de pe pagina lor.
     bulk |= {"cellar_kept": kept, "cellar_registry": _sparql([]), "themis_open_scan": {}}
@@ -5517,7 +5519,7 @@ def test_a_regulation_left_only_with_measures_keeps_its_lost_deadline(tmp_path, 
     assert run.dropped_today(bulk, DAY) == ["32023R1113"]
     bulk |= _dropped(["32023R1113"], {})
     bulk["cellar_kept"] = run.kept_in_listing(bulk, DAY)
-    assert run.select_regulations(bulk, DAY) == {"32023R1113": ["deadline", "measures"]}
+    assert run.select_regulations(bulk, DAY) == {"32023R1113": ["measures", "deadline"]}
 
 
 def test_a_regulation_with_only_its_resource_type_in_cellar_is_never_built_from_it(tmp_path, monkeypatch):
@@ -5664,6 +5666,168 @@ def test_old_measures_carry_their_day_on_the_page_and_in_the_csv(raw, statuses, 
     assert pages["ieri"].count(f"reluate la {build.date_short(today)}; măsurile naționale, la {build.date_short(DAY)}") == 28
 
 
+REG = "32023R1804"
+AUSTRIA = [{"number": "INFR(2026)0001", "state": "Austria", "type": "Bad application of regulations, Treaties and decisions"}]
+
+
+def _lost_regulation(raw, monkeypatch, tmp_path, measures=True):
+    """Pagina de ieri a lui 32023R1804 (cu sau fără măsuri) și arhiva de azi, în care Cellar nu întoarce nimic despre el."""
+    from pipeline import run
+    monkeypatch.setattr(run, "PROCESSED", tmp_path / "processed")
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
+    full = _reg_bulk(raw, {})
+    full["reg_meta"]["results"]["bindings"] += _sparql([
+        {"celex": REG, "p": "x#resource_legal_eli", "o": "http://data.europa.eu/eli/reg/2023/1804/oj"}])["results"]["bindings"]
+    if measures:
+        full["cellar_regulations_measures"] = _sparql([{"celex": "32023R1114"}, {"celex": REG}])
+        full["reg_measures"] = _sparql([{"celex": REG, "m": "72023R1804ROU_1", "celex7": "72023R1804ROU_1", "title": "Lege",
+                                         "country": "http://publications.europa.eu/resource/authority/country/ROU"}])
+        full["themis_regulations"][REG] = full["themis_regulations"]["32023R1114"]
+    before = {r.regulation.celex: r for r in run.regulation_reports(full, DAY, {})}
+    folder = tmp_path / "processed" / "regulations"
+    folder.mkdir(parents=True)
+    (folder / f"{REG}.json").write_text(before[REG].model_dump_json())
+    today = full | {"cellar_registry": _sparql([]), "cellar_regulation_deadlines": _sparql([]), "reg_measures": _sparql([]),
+                    "cellar_regulations_measures": _sparql([{"celex": "32023R1114"}]),
+                    "cellar_dropped": {"asked": [REG], "meta": _sparql([])}, "themis_kept_scan": {}}
+    for key in ("reg_meta", "reg_titles", "reg_deadline_notes"):
+        today[key] = {"results": {"bindings": [b for b in full[key]["results"]["bindings"] if b["celex"]["value"] != REG]}}
+    return before[REG], today
+
+
+def _run_lost(today, day):
+    """Pașii din run.main pentru regulamente, pe arhiva unei zile."""
+    from pipeline import run
+    assert run.dropped_today(today, day) == [REG]
+    bulk = today | {"cellar_kept": run.kept_in_listing(today, day)}
+    gone = run.regulations_without_cellar_metadata(bulk, day)
+    run.check_regulations_lost_midway(bulk, day)
+    _, pages = run.keep_previous_pages(gone, day)
+    old = {c: run.previous_measures(pages[c]) for c in run.unlinked_today(bulk) & set(pages)}
+    return next(r for r in run.regulation_reports(bulk, day, {}, None, {c: r.regulation for c, r in pages.items()}, set(gone) - set(pages), old)
+                if r.regulation.celex == REG)
+
+
+@pytest.mark.parametrize("measures", [True, False])
+def test_a_regulation_cellar_returns_nothing_about_keeps_its_page_and_the_days_of_its_data(raw, tmp_path, monkeypatch, measures):
+    from pipeline import run
+    before, today = _lost_regulation(raw, monkeypatch, tmp_path, measures)
+    assert before.measures_day == before.act_day == DAY
+    for offset in range(1, run.MAX_DAYS_KEPT + 1):  # zile la rând: datele rămân cele din DAY
+        day = DAY + timedelta(days=offset)
+        report = _run_lost(today, day)
+        assert (report.retrieved, report.act_day, report.measures_day) == (day, DAY, DAY)
+        assert report.regulation.tracked == (["measures", "deadline"] if measures else ["deadline"]) == before.regulation.tracked
+        assert report.regulation.deadlines == before.regulation.deadlines and report.scanned == day
+        assert [s.measures for s in report.statuses] == [s.measures for s in before.statuses]
+        assert {s.retrieved for st in report.statuses for s in st.sources if "/NIM/" in str(s.url)} == ({DAY} if measures else set())
+        (run.PROCESSED / "regulations" / f"{REG}.json").write_text(report.model_dump_json())
+    with pytest.raises(ValueError, match=f"de peste {run.MAX_DAYS_KEPT} zile"):
+        _run_lost(today, day + timedelta(days=1))
+
+
+def test_measures_confirmed_after_the_metadata_were_lost_keep_that_later_day(raw, tmp_path, monkeypatch):
+    """Întâi numai tipul de resursă (măsurile, căutate și găsite zero în acea zi), apoi nimic: două zile diferite."""
+    from pipeline import run
+    _, today = _lost_regulation(raw, monkeypatch, tmp_path, measures=False)
+    typed = _sparql([{"celex": REG, "p": "x#work_has_resource-type", "o": cellar.RESOURCE_TYPE + "REG"}])
+    meta = {"results": {"bindings": today["reg_meta"]["results"]["bindings"] + typed["results"]["bindings"]}}
+    first = _run_lost(today | {"cellar_dropped": {"asked": [REG], "meta": typed}, "reg_meta": meta}, DAY + timedelta(days=1))
+    assert (first.act_day, first.measures_day) == (DAY, DAY + timedelta(days=1))
+    page = build._env().get_template("regulament.html").render(root="../../", **build.regulation_context(first, {}))
+    assert f"Datele EUR-Lex sunt din <time datetime=\"{DAY}\">" in page  # datele actului; măsurile, căutate azi
+    assert f"Măsurile naționale au fost căutate în EUR-Lex la {build.date_ro(DAY + timedelta(days=1))}." in page
+    (run.PROCESSED / "regulations" / f"{REG}.json").write_text(first.model_dump_json())
+    second = _run_lost(today, DAY + timedelta(days=2))
+    assert (second.act_day, second.measures_day) == (DAY, DAY + timedelta(days=1))
+
+
+def test_a_regulation_cellar_loses_during_the_run_stops_it(raw, tmp_path, monkeypatch):
+    from pipeline import run
+    _, today = _lost_regulation(raw, monkeypatch, tmp_path)
+    found = today | {"cellar_regulation_deadlines": _sparql([{"celex": REG, "d": "2027-01-01"}])}  # în listă, apoi niciun rând
+    with pytest.raises(ValueError, match=f"regulamente urmărite pentru care Cellar nu întoarce azi nimic .*: {REG}; "):
+        run.check_regulations_lost_midway(found, DAY)
+    typed = _sparql([{"celex": REG, "p": "x#work_has_resource-type", "o": cellar.RESOURCE_TYPE + "REG"}])
+    run.check_regulations_lost_midway(found | {"reg_meta": typed}, DAY)  # numai tipul: măsurile se caută ca de obicei
+    run.check_regulations_lost_midway(today | {"cellar_kept": {REG: ["deadline"]}}, DAY)
+    # Pierdut în doi pași: întâi numai tipul (ținut în listă), apoi nimic. Nu e în unlinked_today, deci ar apărea fără măsuri.
+    # Urmărit numai printr-o procedură deschisă, rămas în liste: oprire, ca la o directivă.
+    scan = today["themis_open_scan"] | {"cases": {REG: AUSTRIA}}
+    with pytest.raises(ValueError, match=REG):
+        run.check_regulations_lost_midway(today | {"themis_open_scan": scan, "cellar_kept": {}}, DAY)
+    # Ținut în listă prin termen, dar găsit azi printre cele cu măsuri: măsurile de ieri (poate niciuna) nu ajung.
+    listed = {"cellar_kept": {REG: ["deadline"]}, "cellar_regulations_measures": _sparql([{"celex": REG}])}
+    assert run.unlinked_today(today | listed) == {REG}
+    with pytest.raises(ValueError, match=REG):
+        run.check_regulations_lost_midway(today | listed, DAY)
+    half = today | {"cellar_dropped": {"asked": [REG], "meta": typed}, "cellar_kept": {REG: ["deadline"]}}
+    with pytest.raises(ValueError, match=REG):
+        run.check_regulations_lost_midway(half, DAY)
+    import inspect
+    src = inspect.getsource(run.main)
+    assert src.index("check_regulations_lost_midway(") < src.index("path.write_text(")
+
+
+@pytest.mark.parametrize("measures", [True, False])
+@pytest.mark.parametrize("register", ["azi", "ieri"])
+def test_the_page_card_and_csv_of_a_lost_regulation_never_give_todays_day_to_old_data(raw, statuses, tmp_path, monkeypatch, measures, register):
+    import csv
+    before, today = _lost_regulation(raw, monkeypatch, tmp_path, measures)
+    day = DAY + timedelta(days=1)
+    asked = day if register == "azi" else DAY
+    if register == "ieri":
+        from pipeline import registru_anterior
+        today[registru_anterior.MARK] = {"retrieved": DAY.isoformat(), "on": day.isoformat(), "error": "x", "unasked": [],
+                                         "kept_asked": {REG: DAY.isoformat()}}
+    report = _run_lost(today, day)
+    directive, case = _sanctions_report(raw, statuses)
+    directive = directive.model_copy(update={"retrieved": day, "register_retrieved": asked})
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    site = build.build_site([directive], content.load_glossary(CONTENT / "glossary.yaml"), {}, _sanctions(case), regulations=[report])
+    folder = site / "regulament" / REG
+    html, card = (folder / "index.html").read_text(), re.sub(r"<[^>]+>", "", (folder / "infografic.html").read_text())
+    text = re.sub(r"<[^>]+>", "", html)
+    old, new = build.date_ro(DAY), build.date_ro(day)
+    assert f"Preluate la {build.date_short(DAY)}." in text and f"Măsurile naționale au fost căutate în EUR-Lex la {old}." in text
+    assert f"Datele EUR-Lex sunt din {new}" not in html + text + card
+    if register == "azi":
+        said = build.dates_said(DAY, day)
+        assert html.count(said) == 2 and said in text and said.replace(". Datele", ".Datele") in card
+    else:  # nimic de azi pe pagină, în afara zilei ediției din antet
+        assert f"Date la {old}" in text and f"Date la {old}." in card and f"Datele EUR-Lex sunt din {old}." in text
+        text = re.sub(f"[Ee]diția din {new}", "", text)
+        assert new not in text + card and build.date_short(day) not in text + card
+    if register == "ieri":  # verificarea lui, mai veche decât ultima preluare generală a registrului: banda dă ziua lui
+        earlier = DAY - timedelta(days=4)
+        monkeypatch.setattr(build, "SITE", tmp_path / "alta-zi")
+        other = build.build_site([directive], content.load_glossary(CONTENT / "glossary.yaml"), {}, _sanctions(case), regulations=[
+            report.model_copy(update={"cases_fetched": False, "scanned": earlier})])
+        band = re.sub(r"<[^>]+>", "", (other / "regulament" / REG / "index.html").read_text())
+        assert f"Afișăm procedurile preluate la {build.date_ro(earlier)}. Datele EUR-Lex sunt din {old}." in band
+        assert f"Afișăm procedurile preluate la {old}." in re.sub(r"<[^>]+>", "", (other / "index.html").read_text())
+    for name in (f"date/regulamente/{REG}.csv", "date/regulamente.csv", "date/regulamente-termene.csv"):
+        assert {r["preluat_la"] for r in csv.DictReader((site / name).open())} == {DAY.isoformat()}, name
+    data = json.loads((site / "date" / "regulamente" / f"{REG}.json").read_text())
+    assert (data["preluat_la"], data["masuri_preluate_la"]) == (day.isoformat(), DAY.isoformat())
+
+
+def test_a_lost_regulation_gives_no_alert_when_it_leaves_or_returns(raw, tmp_path, monkeypatch):
+    from pipeline import changes
+    before, today = _lost_regulation(raw, monkeypatch, tmp_path)
+    links = [{"target": REG, "relation": "amends", "act": "32026R0002", "date": "2026-09-20"}]
+
+    def snap(day, report, links, **kw):
+        return changes.snapshot(day, [], [report.model_dump(mode="json")], None, links, {}, **kw)
+    first = snap(DAY, before, links)
+    kept, proposals = changes.carry_unlinked(first, [], {}, {REG})
+    second = snap(DAY + timedelta(days=1), _run_lost(today, DAY + timedelta(days=1)), kept, unlinked={REG},
+                  unwatched=changes.never_watched(first, {REG}))
+    third = snap(DAY + timedelta(days=2), before, links)
+    assert changes.diff(first, second) == [] == changes.diff(second, third)
+
+
 def test_the_delegated_acts_of_a_directive_cellar_no_longer_links_stay_with_todays_data(tmp_path, monkeypatch):
     from pipeline import run
     monkeypatch.setattr(run, "PROCESSED", tmp_path)
@@ -5759,7 +5923,7 @@ def test_a_regulation_lost_in_cellar_keeps_its_open_cases_until_they_close(tmp_p
     bulk = {"cellar_registry": _sparql([]), "themis_open_scan": {}} | _dropped(["32011R1178"], {})
     bulk["cellar_kept"] = run.kept_in_listing(bulk, DAY)
     still_open = {"32011R1178": [{"number": "INFR(2024)1", "state": "Romania", "type": "LFN"}]}
-    assert run.select_regulations(bulk | {"themis_kept_scan": still_open}, DAY) == {"32011R1178": ["deadline", "open_case"]}
+    assert run.select_regulations(bulk | {"themis_kept_scan": still_open}, DAY) == {"32011R1178": ["open_case", "deadline"]}
     # După închiderea ultimei proceduri (sau numai cu una împotriva Regatului Unit): numai prin termen.
     uk = {"32011R1178": [{"number": "INFR(2019)1", "state": "United Kingdom", "type": "LFN"}]}
     for scan in ({}, uk):
@@ -5768,7 +5932,7 @@ def test_a_regulation_lost_in_cellar_keeps_its_open_cases_until_they_close(tmp_p
     # registrul, întrebat azi, nu: are ultimul cuvânt. O arhivă fără themis_kept_scan păstrează ce dă verificarea.
     weekly = {"rule": run.SCAN_RULE, "cases": still_open}
     assert run.select_regulations(bulk | {"themis_open_scan": weekly, "themis_kept_scan": {}}, DAY) == {"32011R1178": ["deadline"]}
-    assert run.select_regulations(bulk | {"themis_open_scan": weekly}, DAY) == {"32011R1178": ["deadline", "open_case"]}
+    assert run.select_regulations(bulk | {"themis_open_scan": weekly}, DAY) == {"32011R1178": ["open_case", "deadline"]}
     import inspect
     fetch = inspect.getsource(run._fetch)
     assert fetch.index('bulk["themis_kept_scan"]') < fetch.index("regs = select_regulations(bulk, day)")

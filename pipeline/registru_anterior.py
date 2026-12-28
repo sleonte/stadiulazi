@@ -156,7 +156,26 @@ def load(raw: Path, processed: Path, day: date, error: Exception, scan_rule: str
         kept_path = folder / REGISTRY / "cellar_kept.json"
         kept = _json(kept_path) if kept_path.exists() and kept_file.exists() else {}
         kept_asked = {c: retrieved.isoformat() for c in kept if c[5] != "L"}
-    return Previous(retrieved, str(error), scan, bulk["themis_state"], answers, kept_scan, kept_asked)
+    return Previous(retrieved, str(error), with_kept(scan, kept_scan, kept_asked), bulk["themis_state"], answers, kept_scan, kept_asked)
+
+
+def with_kept(scan: dict, kept_scan: dict[str, list], kept_asked: dict[str, str]) -> dict:
+    """Verificarea săptămânală, cu răspunsurile despre regulamentele pierdute de Cellar (themis_kept_scan), întrebate
+    separat, fiecare cu ziua lui (`kept_asked`): ele nu sunt în listele Cellar din acea zi. La revenirea unuia,
+    verificarea refolosită știe astfel că registrul a fost întrebat despre el și ce a răspuns; altfel, cu registrul
+    căzut sau numai cu verificarea săptămânală eșuată, regulamentul ar trece drept neîntrebat, iar pagina i s-ar
+    șterge."""
+    if not kept_asked:
+        return scan
+    out = scan | {
+        "asked": sorted({*scan["asked"], *kept_asked}),
+        "asked_on": scan.get("asked_on", {}) | kept_asked,
+        "cases": {c: v for c, v in scan["cases"].items() if c not in kept_asked}
+                 | {c: kept_scan[c] for c in kept_asked if kept_scan.get(c)},
+    }
+    if "fallback" in scan:
+        out["fallback"] = scan["fallback"] | {"unasked": [c for c in scan["fallback"].get("unasked", []) if c not in kept_asked]}
+    return out
 
 
 def marked(bulk: dict) -> dict | None:
