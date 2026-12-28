@@ -11,12 +11,16 @@
 <meta property="og:image" content="{{ site_url }}/regulament/{{ g.celex }}/infografic.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{ g.short_name_ro }}: {% if any_status and r.cases_fetched %}stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% else %}termenele înregistrate în EUR-Lex{% endif %}{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}{% endif %}">
+<meta property="og:image:alt" content="{{ g.short_name_ro }}: {% if any_status and r.cases_fetched %}stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% else %}termenele înregistrate în EUR-Lex{% endif %}{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.checked_day) }}{% endif %}">
 <meta name="twitter:card" content="summary_large_image">{% endblock %}
 
 {% macro src_links(sources) %}{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
 {% macro pill(stage, label) %}<span class="stage" data-stage="{{ stage.value }}">{{ label }}</span>{% endmacro %}
 {% macro case_id(c) %}caz-{{ c.number | replace('(', '-') | replace(')', '-') }}{% endmacro %}
+
+{#- Pe pagina unui regulament păstrat, ziua în care au fost căutate măsurile: poate fi mai nouă decât a datelor actului. -#}
+{% macro masuri_la() %}{% if r.act_day != r.retrieved or r.measures_day != r.retrieved %}<span data-volatil> la {{ r.measures_day | date_short }}</span>{% endif %}{% endmacro %}
+{% macro masuri_cautate() %}{% if r.act_day != r.retrieved or r.measures_day != r.retrieved %}<span data-volatil> Măsurile naționale au fost căutate în EUR-Lex la {{ r.measures_day | date_ro }}.</span>{% endif %}{% endmacro %}
 
 {% set section = "regulamente" %}
 {% block content %}
@@ -24,7 +28,7 @@
 <section class="dhead" aria-labelledby="h-title">
   <p class="num-line">{{ g | regulation_number }}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ g.celex }}</span></p>
   <h1 id="h-title"{% if g.title_in_english %} lang="en"{% endif %}{% if g.short_name_ro | length > 200 %} class="is-longer"{% elif g.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ g.short_name_ro }}</h1>
-  {% set asked = r.register_day if r.cases_fetched else r.scanned %}
+  {% set asked = r.checked_day %}
   {{ quick("România și Comisia", asked, (ro.stage_label_ro if ro_lead.decisions else "Procedură deschisă") if ro_lead else "Nicio procedură deschisă" if asked else "Neverificat încă", ro_lead_url if ro_lead else register_url, ro_lead.number if ro_lead else "acest regulament") }}
   <div class="file-layout is-regulation">
     {{ reading(g, "regulation", personal | default(none), romania | default(none), root) }}
@@ -58,8 +62,8 @@
     </section>
     <dl class="file-facts">
       <div><dt>State cu procedură deschisă</dt><dd>{% if r.cases_fetched or r.scanned %}{{ n_open }} din 27<small>{% if r.cases_fetched %}<a href="{{ register_url }}">registrul Comisiei</a>{% else %}la verificarea din <span data-volatil>{{ r.scanned | date_short }}</span>{% endif %}</small>{% else %}Neverificat{% endif %}</dd></div>
-      <div><dt>State cu măsuri notificate</dt><dd>{{ n_measures }} din 27<small><a href="{{ measures_url }}">EUR-Lex</a></small></dd></div>
-      <div><dt>Acte notificate de România conform EUR-Lex</dt><dd>{% if ro.measures %}<a class="fact-num" href="#masuri-RO">{{ ro.measures | length }}</a>{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %} înregistrări, {{ na | cate("act distinct", "acte distincte") }}{% endif %}{% else %}0{% endif %}<small><a href="{{ measures_url }}">EUR-Lex</a></small></dd></div>
+      <div><dt>State cu măsuri notificate</dt><dd>{{ n_measures }} din 27<small><a href="{{ measures_url }}">EUR-Lex</a>{{ masuri_la() }}</small></dd></div>
+      <div><dt>Acte notificate de România conform EUR-Lex</dt><dd>{% if ro.measures %}<a class="fact-num" href="#masuri-RO">{{ ro.measures | length }}</a>{% set na = ro.measures | distinct_acts | length %}{% if na != ro.measures | length %} înregistrări, {{ na | cate("act distinct", "acte distincte") }}{% endif %}{% else %}0{% endif %}<small><a href="{{ measures_url }}">EUR-Lex</a>{{ masuri_la() }}</small></dd></div>
       <div><dt>Termene în EUR-Lex</dt><dd>{% if g.deadlines %}<a class="fact-num" href="#dl-h">{{ g.deadlines | length }}</a>{% else %}Niciunul{% endif %}<small><a href="{{ g.sources[0].url }}">EUR-Lex</a></small></dd></div>
     </dl>
     <p class="note">Îl urmărim pentru că {% for t in why %}{% if r.scanned %}{{ t | volatile_in(r.scanned | date_ro) }}{% else %}{{ t }}{% endif %}{% if not loop.last %}{% if loop.revindex == 2 %} și {% else %}, {% endif %}{% endif %}{% endfor %}.</p>
@@ -70,7 +74,7 @@
   {% if not g.title_in_english %}<p class="file-text-link"><a href="{{ text_url }}">Textul integral pe EUR-Lex</a></p>{% endif %}
   {% if g.title_in_english %}<p class="note">Titlul este în engleză: EUR-Lex nu are o versiune în română.</p>{% endif %}
   <p class="note">Un regulament se aplică direct în fiecare stat membru: nu se transpune și nu are termen de transpunere. Statele pot avea totuși obligații prevăzute în el (autorități, sancțiuni, rapoarte, ținte).</p>
-  <p class="stamp">{% if late_register %}<span data-volatil>{{ r.retrieved | date_la }}</span><span hidden>EUR-Lex și registrul Comisiei Europene</span>{# ascuns: păstrează amprenta paginii #}{% else %}<span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% endif %}{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}<a href="#share-h">Distribuie</a></p>
+  <p class="stamp">{% if late_register or r.act_day != r.retrieved %}<span data-volatil>{{ r.act_day | date_la(asked) }}</span><span hidden>EUR-Lex și registrul Comisiei Europene</span>{# ascuns: păstrează amprenta paginii #}{% else %}<span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% endif %}{% if g.in_force %}<span>în vigoare din {{ g.in_force | date_short }}{% if g.valid_until and g.valid_until < r.retrieved and g.in_force_flag != true %}, valabil până la {{ g.valid_until | date_short }}{% endif %}</span>{% endif %}<a href="#share-h">Distribuie</a></p>
   {% if g.summary %}
   <div class="inline-drawers">
     <details>
@@ -92,7 +96,7 @@
 <section aria-labelledby="eu-h">
   <h2 id="eu-h">Statele membre și Comisia Europeană</h2>
   {% if any_status %}
-  <p class="prose">{% if n_open %}{{ n_open | cate("stat are", "state au") }} cel puțin o procedură deschisă a Comisiei pentru acest regulament{% if ro_open %}, România inclusiv{% endif %}.{% else %}Niciun stat nu are o procedură deschisă a Comisiei pentru acest regulament.{% endif %}{% if n_measures %} {{ n_measures | cate("stat a", "state au") }} notificat Comisiei măsuri naționale pentru el (numărul nu arată dacă un stat își îndeplinește obligațiile).{% endif %}</p>
+  <p class="prose">{% if n_open %}{{ n_open | cate("stat are", "state au") }} cel puțin o procedură deschisă a Comisiei pentru acest regulament{% if ro_open %}, România inclusiv{% endif %}.{% else %}Niciun stat nu are o procedură deschisă a Comisiei pentru acest regulament.{% endif %}{% if n_measures %} {{ n_measures | cate("stat a", "state au") }} notificat Comisiei măsuri naționale pentru el (numărul nu arată dacă un stat își îndeplinește obligațiile).{% endif %}{{ masuri_cautate() }}</p>
   <div class="table-wrap states-block">
   <table class="states">
     <thead><tr><th scope="col">Stat</th><th scope="col">Stadiu CE</th><th scope="col">Data stadiului</th><th scope="col">Proceduri</th><th scope="col" class="num">Măsuri notificate</th><th scope="col">Surse</th></tr></thead>
@@ -132,7 +136,7 @@
 
   {% for s in statuses if s.measures and s.country == "RO" %}
   <div class="sp-block" id="masuri-RO">
-    <h3>Măsurile notificate de România conform EUR-Lex</h3>
+    <h3>Măsurile notificate de România conform EUR-Lex{{ masuri_la() }}</h3>
     <ul class="measures">
       {% for m, times in s.measures | distinct_acts %}
       <li><span class="muted">{{ m.journal_date | date_short }}</span> {{ m.title }}{% if m.local_id %} <span class="muted">({{ m.local_id }})</span>{% endif %}<span class="journal">{% if m.journal %}{{ m.journal }}{% if m.journal_number %} nr. {{ m.journal_number }}{% endif %}{% endif %}{% if m.notified %} · notificat Comisiei la {{ m.notified | date_short }}{% endif %}</span></li>
@@ -141,13 +145,13 @@
   </div>
   {% endfor %}
   {% elif r.cases_fetched %}
-  <p class="prose">Registrul Comisiei nu are nicio procedură pentru acest regulament, deschisă sau închisă, la <span data-volatil>{{ r.register_day | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.</p>
+  <p class="prose">Registrul Comisiei nu are nicio procedură pentru acest regulament, deschisă sau închisă, la <span data-volatil>{{ r.register_day | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.{{ masuri_cautate() }}</p>
   <p class="src-line">Sursă: <a href="{{ register_url }}">registrul Comisiei Europene, filtrat pe acest regulament</a>.</p>
   {% else %}
   {% if r.scanned %}
-  <p class="prose">Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la <span data-volatil>{{ r.scanned | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.</p>
+  <p class="prose">Registrul Comisiei nu avea nicio procedură deschisă pentru acest regulament, împotriva vreunui stat membru, la <span data-volatil>{{ r.scanned | date_ro }}</span>. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.{{ masuri_cautate() }}</p>
   {% else %}
-  <p class="prose">Nu am verificat încă registrul Comisiei pentru acest regulament. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.</p>
+  <p class="prose">Nu am verificat încă registrul Comisiei pentru acest regulament. Niciun stat nu a notificat măsuri naționale pentru el în EUR-Lex.{{ masuri_cautate() }}</p>
   {% endif %}
   <p class="src-line">Procedurile închise nu sunt preluate pentru acest regulament; le arată <a href="{{ register_url }}">registrul Comisiei Europene, filtrat pe acest regulament</a>.</p>
   {% endif %}
@@ -174,7 +178,7 @@
   {% else %}
   <p class="prose">EUR-Lex nu înregistrează niciun termen pentru acest regulament.</p>
   {% endif %}
-  <p class="src-line">Sursă: {{ src_links(g.sources[:1]) }} (termenele și articolele){% if has_text %}; textul regulamentului, din Cellar{% endif %}. <span data-volatil>Preluate la {{ r.retrieved | date_short }}.</span></p>
+  <p class="src-line">Sursă: {{ src_links(g.sources[:1]) }} (termenele și articolele){% if has_text %}; textul regulamentului, din Cellar{% endif %}. <span data-volatil>Preluate la {{ r.act_day | date_short }}.</span></p>
 </section>
 
 {% set page_url = site_url ~ "/regulament/" ~ g.celex ~ "/" %}
@@ -182,7 +186,7 @@
 <section class="share" aria-labelledby="share-h">
   <h2 id="share-h">Distribuie</h2>
   <p class="prose">Cardul de mai jos se reface la fiecare actualizare a datelor; sursele sunt scrise pe el.</p>
-  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ g.short_name_ro }}, ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}{% endif %}"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
+  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ g.short_name_ro }}, ca pagină la mărime reală{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.checked_day) }}{% endif %}"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
   <nav class="share-links" aria-label="Distribuie pagina">
     <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u={{ page_url | urlencode }}">Facebook</a>
     <a class="btn" href="https://x.com/intent/post?text={{ share_text | urlencode }}&amp;url={{ page_url | urlencode }}">X</a>

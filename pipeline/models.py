@@ -534,6 +534,10 @@ class RegulationReport(BaseModel):
     # Ca la DirectiveReport: ziua datelor din registru ale ediției. Când `cases_fetched` este fals, despre acest regulament
     # registrul a fost întrebat numai la `scanned`.
     register_retrieved: date | None = None
+    # Ziua în care au fost căutate în Cellar măsurile naționale: cea a rulării, sau una anterioară când Cellar nu a întors
+    # nimic despre act (run.unlinked_today). Scrisă explicit, fiindcă sursa măsurilor lipsește când niciun stat nu are
+    # vreuna. None numai în rapoartele de dinainte de 2026-12-28, când era mereu ziua rulării.
+    measures_retrieved: date | None = None
     # Verificarea săptămânală care a întrebat registrul despre el; None: nu a fost întrebat încă.
     scanned: date | None = None
     # Dacă toate procedurile au fost preluate din registru (procedură deschisă sau măsuri) sau numai
@@ -544,6 +548,20 @@ class RegulationReport(BaseModel):
     @property
     def register_day(self) -> date:
         return self.register_retrieved or self.retrieved
+
+    @property
+    def checked_day(self) -> date | None:
+        """Ziua în care registrul a fost întrebat despre acest regulament; None: niciodată."""
+        return self.register_day if self.cases_fetched else self.scanned
+
+    @property
+    def act_day(self) -> date:
+        """Ca la DirectiveReport: ziua în care au fost preluate datele actului din Cellar."""
+        return max(s.retrieved for s in self.regulation.sources)
+
+    @property
+    def measures_day(self) -> date:
+        return self.measures_retrieved or self.retrieved
 
 
 class PageLink(BaseModel):

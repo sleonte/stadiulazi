@@ -44,15 +44,19 @@ Arhiva brută ajunge în R2 sub `raw/raw-<zi>-<sha256>.tar.gz`, cu sha256-ul din
 ### Un act pe care Cellar îl pierde
 
 Când interogarea SPARQL a Cellar nu mai întoarce metadatele unui act urmărit (2026-12-04: 32026L1472 și trei
-regulamente) sau nu mai întoarce nimic despre o directivă (2026-12-28: 32026L2824), rularea nu-l scoate de pe site și nu
+regulamente) sau nu mai întoarce nimic despre el (2026-12-28: 32026L2824), rularea nu-l scoate de pe site și nu
 dă alertă, ci spune în jurnal „Cellar nu întoarce azi
 metadatele actului (nici ELI-ul); se păstrează datele lui din rularea din <zi>”. Actul rămâne în listă cu
 datele lui (titlu, termene, date) din ultima rulare care le-a luat din Cellar, iar situațiile pe state,
-procedurile, măsurile și monitorizarea se iau ca de obicei. Când Cellar nu întoarce nimic despre o directivă, nu se
-pot găsi nici măsurile, regulamentele delegate, actele ulterioare și propunerile (se caută tot după CELEX-ul ei):
-măsurile rămân cele de pe pagina anterioară, cu data lor pe pagină și în `preluat_la` din CSV-uri, iar legăturile
-celelalte se păstrează din rularea anterioară, ca să nu dea alerte. Un regulament despre care Cellar nu întoarce
-nimic iese de pe site. Pagina directivei, cardul ei și CSV-urile dau ziua reală a datelor păstrate. Dacă datele actului sunt mai vechi de trei zile
+procedurile, măsurile și monitorizarea se iau ca de obicei. Când Cellar nu întoarce nimic despre un act, nu se
+pot găsi nici măsurile, regulamentele delegate, actele ulterioare și propunerile (se caută tot după CELEX-ul lui):
+măsurile rămân cele de pe pagina anterioară, cu data lor pe pagină, iar legăturile
+celelalte se păstrează din rularea anterioară, ca să nu dea alerte. Pagina actului, cardul și CSV-urile dau ziua reală a
+datelor păstrate; în CSV-urile pe state, `preluat_la` este cea mai veche dintre ziua datelor actului și ziua măsurilor.
+Paginile de ansamblu (de exemplu Registru, Regulamente) poartă ziua ediției. Un act urmărit numai printr-o procedură
+deschisă, iar un regulament și numai prin măsuri, nu se păstrează așa: ieșirea lui poate veni din închiderea procedurii
+sau din retragerea măsurii. Un regulament delegat pierdut lipsește, cât ține pierderea, din lista de pe pagina directivei
+lui. Dacă datele actului sunt mai vechi de trei zile
 (ziua celei mai noi surse a actului), rularea se oprește cu „de verificat în EUR-Lex dacă mai trebuie urmărit”:
 
 - dacă actul are în EUR-Lex datele lui (ELI-ul, data intrării în vigoare) și ar trebui să fie urmărit, problema
@@ -65,10 +69,12 @@ nimic iese de pe site. Pagina directivei, cardul ei și CSV-urile dau ziua real�
 Alte două opriri lasă publicat site-ul de la rularea anterioară:
 
 - „nu întoarce azi nimic (nici metadate, nici titlu, nici măsuri)”: o directivă cu o pagină din rularea anterioară,
-  urmărită numai printr-o procedură deschisă sau pierdută de Cellar chiar în timpul rulării. Una pierdută în timpul
+  urmărită numai printr-o procedură deschisă sau pierdută de Cellar chiar în timpul rulării. La fel un regulament cu o
+  pagină, găsit în listele Cellar (termene, măsuri) și pierdut apoi în timpul rulării. O directivă pierdută în timpul
   rulării lipsește de obicei, la reluare, de la început și rămâne pe site (secțiunea de mai sus); dacă oprirea ei se
   repetă, interogarea termenelor de transpunere o cuprinde, dar interogările după CELEX nu. La una urmărită numai
-  printr-o procedură deschisă, oprirea se repetă cât timp Cellar nu întoarce nimic. Se verifică în EUR-Lex dacă actul
+  printr-o procedură deschisă, oprirea se repetă cât timp Cellar nu întoarce nimic; la fel la un regulament urmărit fără
+  termen (printr-o procedură deschisă sau prin măsuri), cât timp vreo listă din Cellar îl cuprinde. Se verifică în EUR-Lex dacă actul
   mai există: dacă da, problema e în Cellar, iar rularea se reia după ce își revine; dacă nu, e nevoie de o schimbare
   în cod.
 - „lipsesc din lista tuturor directivelor din Cellar”: peste trei directive, numărate împreună, cu date de

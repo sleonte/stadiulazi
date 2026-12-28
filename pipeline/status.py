@@ -162,12 +162,12 @@ def all_statuses(
 
 
 def regulation_statuses(reg: "Regulation", measures: list[Measure], cases: list[Case], today: date,
-                        register_checked: date | None) -> list["RegulationStatus"]:
+                        register_checked: date | None, measured: date | None = None) -> list["RegulationStatus"]:
     """Câte o situație pe stat pentru un regulament: decide cea mai avansată procedură deschisă, de orice
     tip, ca la o directivă; fără una, „fără procedură deschisă”. Procedurile închise rămân numai în istoric.
     `register_checked`: când a fost întrebat registrul despre el (ziua preluării, dacă procedurile lui au
     fost preluate, altfel data verificării săptămânale; None când registrul nu a fost întrebat niciodată, iar
-    sursa spune atunci acest lucru)."""
+    sursa spune atunci acest lucru). `measured`: ziua în care au fost preluate măsurile (implicit, azi)."""
     from .models import RegulationStatus
 
     out = []
@@ -187,7 +187,7 @@ def regulation_statuses(reg: "Regulation", measures: list[Measure], cases: list[
         )]
         mine_measures = [m for m in measures if m.country == country.code]
         if mine_measures:
-            sources.insert(0, Source(label=f"EUR-Lex, măsuri naționale ({reg.celex})", url=nim_url(reg.celex), retrieved=today))
+            sources.insert(0, Source(label=f"EUR-Lex, măsuri naționale ({reg.celex})", url=nim_url(reg.celex), retrieved=measured or today))
         for c in mine:
             sources += _decision_sources(c, register_checked or today)
         out.append(RegulationStatus(

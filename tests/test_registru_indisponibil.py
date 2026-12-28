@@ -282,6 +282,38 @@ def test_answers_of_an_act_lost_for_a_day_are_carried(folders):
     assert _load(folders).mark(DAY, {}, ["32024R0001"])["unasked"] == []
 
 
+def test_the_answer_about_a_regulation_lost_yesterday_survives_its_return(folders, monkeypatch, capsys):
+    """Ieri, pierdut de Cellar și întrebat separat (themis_kept_scan); azi e din nou în liste, iar registrul a căzut, cu
+    totul sau numai pentru verificarea săptămânală: nu trece drept neîntrebat, deci pagina nu i se șterge."""
+    before, lost = DAY - timedelta(days=1), "32026R1030"
+    case = [{"number": "INFR(2026)1", "state": "Romania", "type": "LFN"}]
+    base = {"rule": run.SCAN_RULE, "scanned": D0.isoformat(), "asked": ["32024R0001", lost], "cases": {lost: [{"vechi": 1}]}}
+    for found in ({}, {lost: case}):  # ce a spus ieri registrul are întâietate față de verificarea mai veche
+        merged = registru_anterior.with_kept(base, found, {lost: before.isoformat()})
+        assert merged["asked"] == ["32024R0001", lost] and merged["asked_on"] == {lost: before.isoformat()} and merged["cases"] == found
+    assert registru_anterior.with_kept(base, {}, {}) == base and base["cases"] == {lost: [{"vechi": 1}]}
+    failed = base | {"asked": ["32024R0001"], "cases": {}, "fallback": {"on": "x", "error": "x", "unasked": [lost, "32024R0002"]}}
+    assert registru_anterior.with_kept(failed, {}, {lost: "x"})["fallback"]["unasked"] == ["32024R0002"]
+    # Registrul căzut cu totul: și dintr-o arhivă în care răspunsul e numai în themis_kept_scan.
+    _archive(folders[0], before, themis_kept_scan={lost: case}, cellar_kept={lost: ["deadline"]})
+    previous = _load(folders)
+    assert previous.mark(DAY, {}, [lost])["unasked"] == []
+    today = previous.open_scan([lost])
+    assert today["asked"] == [lost] and today["cases"] == {lost: case} and today["asked_on"] == {lost: before.isoformat()}
+    # Numai verificarea săptămânală eșuează, cu cea arhivată ieri (în care run._fetch a pus răspunsul).
+    path = folders[0] / before.isoformat() / "_registry" / "themis_open_scan.json"
+    path.write_text(json.dumps(merged | {"scanned": (DAY - timedelta(days=10)).isoformat()}))
+
+    def down(client, celexes):
+        raise httpx.ConnectTimeout("fără răspuns")
+    monkeypatch.setattr(run.themis, "scan_open_cases", down)
+    scan = run._open_case_scan(None, ["32024R0001", lost], DAY)
+    assert scan["fallback"]["unasked"] == [] and scan["asked_on"] == {lost: before.isoformat()} and scan["cases"] == {lost: case}
+    import inspect
+    fetch = inspect.getsource(run._fetch)
+    assert fetch.index("previous.kept(") < fetch.index("registru_anterior.with_kept(") < fetch.index("regs = select_regulations(bulk, day)")
+
+
 @pytest.mark.parametrize("bad", ["alt stat", "tip necunoscut"])
 def test_a_bad_answer_is_remembered_when_the_next_request_fails(raw, bad):
     """Răspunsul RO al României e greșit, iar cererea EN nu mai primește răspuns: greșeala nu se pierde."""
@@ -401,7 +433,12 @@ def test_every_page_gives_each_source_its_own_day(make_site):
     assert len(pages) > 15
     for page in pages:
         text = _text(page.read_text())
-        assert BAND in text and "Când ceva nu merge" in text, page
+        # Un regulament cunoscut numai din verificarea săptămânală dă ziua ei, peste tot pe pagină și pe card.
+        weekly = page.parent.name == "32023R1804"
+        assert (BAND.replace("la 2 octombrie", "la 1 octombrie") if weekly else BAND) in text and "Când ceva nu merge" in text, page
+        if weekly:
+            card = _text((page.parent / "infografic.html").read_text())
+            assert "2 octombrie" not in text + card and card.count("1 octombrie 2026") == 2 and "registrul Comisiei sunt din 1 octombrie" in text
         assert "Date la 4 octombrie 2026" not in text and "la 4 oct. 2026EUR-Lex" not in text, page
     for path in ("index.html", "registru/index.html", "regulamente/index.html", "presa/index.html", "metodologie/index.html",
                  "infografice/index.html", "sanctiuni/index.html", "directiva/32023L2225/index.html", "regulament/32019R0317/index.html",
@@ -412,6 +449,19 @@ def test_every_page_gives_each_source_its_own_day(make_site):
     assert re.search(r'og:image:alt" content="[^"]*' + re.escape(BOTH), file) and re.search(r'aria-label="Cardul de distribuit[^"]*' + re.escape(BOTH), file)
     assert "În ediția din 4 octombrie 2026, procedurile afișate sunt cele preluate la 2 octombrie 2026." in _text(
         (site / "cum-se-actualizeaza/index.html").read_text())
+
+
+def test_the_card_and_its_alternative_text_agree_for_a_regulation_never_asked_about(raw, tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "TEXTS", tmp_path)
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    report = next(r for r in run.regulation_reports(_reg_bulk(raw, {}), DAY, {}) if r.regulation.celex == "32023R1804")
+    report = report.model_copy(update={"scanned": None})
+    env = build._env()
+    env.globals.update(late_register=D0, edition=DAY)
+    build.write_regulations(env, [report], {}, DAY, content.load_glossary(CONTENT / "glossary.yaml"))
+    folder, said = tmp_path / "site" / "regulament" / "32023R1804", build.dates_said(DAY, D0)
+    assert (folder / "index.html").read_text().count(said) == 2
+    assert said.replace(". Datele", ".Datele") in _text((folder / "infografic.html").read_text())
 
 
 def test_images_and_quotes_give_each_source_its_own_day(make_site):
