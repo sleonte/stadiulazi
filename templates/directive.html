@@ -28,7 +28,7 @@
 <meta property="og:image" content="{{ site_url }}/directiva/{{ d.celex }}/infografic.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{ d.short_name_ro }}: stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% if late_register %}.{{ r.retrieved | date_alt }}{% endif %}">
+<meta property="og:image:alt" content="{{ d.short_name_ro }}: stadiul României și al celorlalte 26 de state după registrul Comisiei Europene{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}{% endif %}">
 <meta name="twitter:card" content="summary_large_image">{% endblock %}
 
 {% macro src_links(sources) %}{% for s in sources %}<a href="{{ s.url }}">{{ s.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
@@ -129,7 +129,7 @@
   <p class="v-anchor" hidden>{% if vband.signed %}Adoptată <time datetime="{{ vband.signed.isoformat() }}">{{ vband.signed | date_short }}</time>; {% endif %}termen <time datetime="{{ d.main_deadline.isoformat() }}">{{ d.main_deadline | date_short }}</time></p>
   <p class="v-say">{% if days > 0 %}Termenul a trecut acum <span data-volatil>{{ days | zile }}</span>.{% elif days == 0 %}Termenul este azi.{% else %}Până la termen mai sunt <span data-volatil>{{ days | abs | zile }}</span>.{% endif %}</p>
   {% endif %}
-  <p class="stamp">{% if late_register %}<span data-volatil>{{ r.retrieved | date_la }}</span><span hidden>EUR-Lex și registrul Comisiei Europene</span>{# ascuns: păstrează amprenta paginii #}{% else %}<span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% endif %}<a href="#share-h">Distribuie</a></p>
+  <p class="stamp">{% if late_register or r.act_day != r.retrieved %}<span data-volatil>{{ r.act_day | date_la(r.register_day) }}</span><span hidden>EUR-Lex și registrul Comisiei Europene</span>{# ascuns: păstrează amprenta paginii #}{% else %}<span data-volatil>Date la {{ r.retrieved | date_ro }}</span><span>EUR-Lex și registrul Comisiei Europene</span>{% endif %}<a href="#share-h">Distribuie</a></p>
 
   <div class="inline-drawers">
     <details>
@@ -234,7 +234,7 @@
     {% endfor %}
   </div>
   {% endif %}
-  <p class="src-line">Surse: {{ src_links(d.sources[1:]) }} (datele directivei) · {{ src_links(ro.sources) }}.<span data-volatil> Preluate la {{ r.retrieved | date_short | cu_registrul }}.</span></p>
+  <p class="src-line">Surse: {{ src_links(d.sources[1:]) }} (datele directivei) · {{ src_links(ro.sources) }}.<span data-volatil> Preluate{{ r | preluate_la(d.sources[1:] + ro.sources) }}.</span></p>
 </section>
 
 
@@ -383,7 +383,7 @@
           <p class="note">Ce spune un act despre el însuși nu arată dacă legislația României respectă integral și corect directiva; stadiul de mai sus vine numai din registrul Comisiei. Textul oficial este cel publicat în Monitorul Oficial.</p>
         </div>
         {% endif %}
-        <p class="src-line">Surse: {{ src_links(s.sources) }} <span data-volatil>(preluate la {{ s.sources[0].retrieved | date_short | cu_registrul }})</span></p>
+        <p class="src-line">Surse: {{ src_links(s.sources) }} <span data-volatil>(preluate{{ r | preluate_la(s.sources, act=false) }})</span></p>
       </article>
       {% endfor %}
     </div>
@@ -465,7 +465,7 @@
     {% endfor %}
   </ul>
   {% if listed %}</details>{% endif %}
-  <p class="src-line">Surse, la fiecare regulament: textul și temeiul juridic în EUR-Lex (preluate din Cellar), procedurile în registrul Comisiei Europene. <span data-volatil>Preluate la {% if late_register and delegated_scanned and not delegated_any_case %}{{ r.retrieved | date_short }}; registrul Comisiei, la verificarea de mai sus{% else %}{{ r.retrieved | date_short | cu_registrul }}{% endif %};</span> datele intrării în vigoare și ale sfârșitului valabilității sunt cele din EUR-Lex.</p>
+  <p class="src-line">Surse, la fiecare regulament: textul și temeiul juridic în EUR-Lex (preluate din Cellar), procedurile în registrul Comisiei Europene. <span data-volatil>Preluate la {% if late_register and delegated_scanned and not delegated_any_case %}{{ r.retrieved | date_short }}; registrul Comisiei, la verificarea de mai sus{% else %}{{ r.retrieved | date_short | cu_registrul }}{% endif %}{{ r | temei_vechi }};</span> datele intrării în vigoare și ale sfârșitului valabilității sunt cele din EUR-Lex.</p>
 </section>
 {% endif %}
 
@@ -474,7 +474,7 @@
 <section class="share" aria-labelledby="share-h">
   <h2 id="share-h">Distribuie</h2>
   <p class="prose">Cardul de mai jos se reface la fiecare actualizare a datelor; sursele sunt scrise pe ea.</p>
-  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ d.short_name_ro }}, ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt }}{% endif %}"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
+  <a class="g-frame share-card" href="infografic.html" style="aspect-ratio:1200/630" aria-label="Cardul de distribuit: {{ d.short_name_ro }}, ca pagină la mărime reală{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}{% endif %}"><iframe src="infografic.html" aria-hidden="true" width="1200" height="630" loading="lazy" tabindex="-1" style="--s:0.27"></iframe></a>
   <nav class="share-links" aria-label="Distribuie pagina">
     <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u={{ page_url | urlencode }}">Facebook</a>
     <a class="btn" href="https://x.com/intent/post?text={{ share_text | urlencode }}&amp;url={{ page_url | urlencode }}">X</a>

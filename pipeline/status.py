@@ -48,9 +48,11 @@ def country_status(
     cases: list[Case],
     today: date,
     register: date | None = None,
+    measured: date | None = None,
 ) -> CountryStatus:
     # `register`: ziua în care au fost preluate procedurile, când registrul nu a răspuns azi (implicit, azi).
     register = register or today
+    # `measured`: ziua în care au fost preluate măsurile, când vin de pe pagina anterioară (implicit, azi).
     # Fiecare procedură deschisă stabilește stadiul, oricare i-ar fi tipul și oricând ar fi fost deschisă
     # (decizia proprietarului din 2026-10-07): o directivă transpusă la timp poate fi vizată, ani mai
     # târziu, de o procedură pentru transpunere greșită sau incompletă, iar o procedură privind o dată
@@ -76,7 +78,7 @@ def country_status(
         Source(
             label=f"EUR-Lex, măsuri naționale de transpunere ({directive.celex})",
             url=nim_url(directive.celex),
-            retrieved=today,
+            retrieved=measured or today,
         ),
         Source(
             label=f"Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE ({directive.celex})",
@@ -143,7 +145,7 @@ def _dedupe(sources: list[Source]) -> list[Source]:
 
 def all_statuses(
     directive: Directive, measures: list[Measure], cases: list[Case], today: date,
-    register: date | None = None,
+    register: date | None = None, measured: date | None = None,
 ) -> list[CountryStatus]:
     return [
         country_status(
@@ -153,6 +155,7 @@ def all_statuses(
             [k for k in cases if k.country == c.code],
             today,
             register,
+            measured,
         )
         for c in EU27
     ]

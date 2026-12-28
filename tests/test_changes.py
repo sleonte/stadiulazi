@@ -2,7 +2,7 @@
 
 import copy
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -907,3 +907,67 @@ def test_romanian_acts_that_say_they_transpose_are_compared(ccd2):
     assert [c["kind"] for c in changes.diff(one, snap([{**act, "notified": True}]))] == ["national_act_notified"]
     # O rulare fără răspunsul portalului nu face actele să pară dispărute.
     assert changes.diff(one, snap([], asked=None)) == []
+
+
+def test_an_act_cellar_no_longer_links_gives_no_alert_when_it_leaves_or_returns():
+    """32026L2824 la 2026-12-28: monitorizarea caută după CELEX, deci relațiile și propunerile ei lipsesc o zi."""
+    lost, other = "32026L2824", "32014L0065"
+
+    def link(target, act):
+        return {"target": target, "relation": "amends", "act": act, "date": "2026-12-20"}
+
+    def proposal(*targets):
+        return {"date": "2026-11-01", "procedures": {"2026/0001/COD": ["pending"]}, "targets": sorted(targets)}
+
+    links = [link(other, "32026R0001"), link(other, lost), link(lost, "32026R0002")]
+    proposals = {"52026PC0001": proposal(lost), "52026PC0002": proposal(lost, other), "52026PC0003": proposal(other)}
+    before = {"links": links, "proposals": proposals}
+    # Azi: fără actul pierdut; 52026PC0003 a dispărut cu adevărat, 32026R0003 e nou.
+    today_links = [link(other, "32026R0001"), link(other, "32026R0003")]
+    today = {"52026PC0002": proposal(other)}
+    got_links, got = changes.carry_unlinked(before, today_links, today, {lost})
+    assert got_links == [link(other, lost), link(other, "32026R0001"), link(other, "32026R0003"), link(lost, "32026R0002")]
+    assert got == {"52026PC0001": proposal(lost), "52026PC0002": proposal(lost, other)}
+    assert today == {"52026PC0002": proposal(other)}  # răspunsul de azi nu se modifică
+    # Prin raport, în ziua fără act și la revenire: numai ce s-a schimbat cu adevărat.
+    def snap(day, links_, proposals_):
+        acts = {c: {"kind": "directive"} for c in (lost, other)}
+        return changes.snapshot(day, [], [], None, links_, proposals_) | {"acts": {}, "watch_acts": sorted(acts)}
+
+    first = snap(DAY, links, proposals)
+    second = snap(DAY + timedelta(days=1), got_links, got)
+    third = snap(DAY + timedelta(days=2), sorted([*links, link(other, "32026R0003")], key=str),
+                 {c: p for c, p in proposals.items() if c != "52026PC0003"})
+    assert [(c["kind"], c.get("by") or c.get("proposal")) for c in changes.diff(first, second)] == [
+        ("link_new", "32026R0003"), ("proposal_gone", "52026PC0003")]
+    assert changes.diff(second, third) == []
+    # Fără păstrare, același drum ar da alerte.
+    bare = snap(DAY + timedelta(days=1), today_links, today)
+    assert any(changes.alerting(c) and c.get("by") == lost for c in changes.diff(bare, third))
+    # Fără niciun act pierdut, fără instantaneu sau fără monitorizare: neschimbate.
+    assert changes.carry_unlinked(before, today_links, today, set()) == (today_links, today)
+    assert changes.carry_unlinked(None, today_links, today, {lost}) == (today_links, today)
+    assert changes.carry_unlinked(before, None, None, {lost}) == (None, None)
+
+
+def test_the_old_relations_of_a_lost_act_that_was_never_watched_are_not_news_when_it_returns(ccd2):
+    """Intrat în listă când monitorizarea a eșuat, apoi pierdut de Cellar: nu e nimic de păstrat pentru el."""
+    lost = "32023L2225"
+    links = [{"target": lost, "relation": "amends", "act": "32026R0002", "date": "2026-12-20"}]
+    unseen = _snap(DAY, [ccd2]) | {"links": None, "proposals": None, "watch_acts": None}
+    elsewhere = _snap(DAY, [ccd2], links=[], proposals={}) | {"watch_acts": ["32014L0065"]}
+    seen = _snap(DAY, [ccd2], links=[], proposals={})
+    assert [changes.never_watched(x, {lost}) for x in (None, unseen, elsewhere, seen)] == [{lost}, {lost}, {lost}, set()]
+    back = _snap(DAY + timedelta(days=2), [ccd2], links=links, proposals={})
+    for unwatched, kinds in (({lost}, []), (set(), ["link_new"])):
+        away = changes.snapshot(DAY + timedelta(days=1), [ccd2], [], None, [], {}, unwatched=unwatched)
+        assert [c["kind"] for c in changes.diff(away, back)] == kinds
+
+
+def test_a_lost_directive_that_amends_a_newly_tracked_act_gives_no_alert_when_it_returns(ccd2):
+    """Actul modificat a intrat în listă chiar în ziua în care Cellar a pierdut directiva care îl modifică."""
+    links = [{"target": "32023L2225", "relation": "amends", "act": lost, "date": "2026-12-20"} for lost in ("32026L2824", "32026R0002")]
+    back = _snap(DAY + timedelta(days=1), [ccd2], links=links, proposals={})
+    for unlinked, said in (({"32026L2824"}, ["32026R0002"]), (set(), ["32026L2824", "32026R0002"])):
+        away = changes.snapshot(DAY, [ccd2], [], None, [], {}, unlinked=unlinked)
+        assert [c["by"] for c in changes.diff(away, back)] == said

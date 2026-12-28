@@ -44,10 +44,15 @@ Arhiva brută ajunge în R2 sub `raw/raw-<zi>-<sha256>.tar.gz`, cu sha256-ul din
 ### Un act pe care Cellar îl pierde
 
 Când interogarea SPARQL a Cellar nu mai întoarce metadatele unui act urmărit (2026-12-04: 32026L1472 și trei
-regulamente), rularea nu-l scoate de pe site și nu dă alertă, ci spune în jurnal „Cellar nu întoarce azi
+regulamente) sau nu mai întoarce nimic despre o directivă (2026-12-28: 32026L2824), rularea nu-l scoate de pe site și nu
+dă alertă, ci spune în jurnal „Cellar nu întoarce azi
 metadatele actului (nici ELI-ul); se păstrează datele lui din rularea din <zi>”. Actul rămâne în listă cu
 datele lui (titlu, termene, date) din ultima rulare care le-a luat din Cellar, iar situațiile pe state,
-procedurile, măsurile și monitorizarea se iau ca de obicei. Dacă datele actului sunt mai vechi de trei zile
+procedurile, măsurile și monitorizarea se iau ca de obicei. Când Cellar nu întoarce nimic despre o directivă, nu se
+pot găsi nici măsurile, regulamentele delegate, actele ulterioare și propunerile (se caută tot după CELEX-ul ei):
+măsurile rămân cele de pe pagina anterioară, cu data lor pe pagină și în `preluat_la` din CSV-uri, iar legăturile
+celelalte se păstrează din rularea anterioară, ca să nu dea alerte. Un regulament despre care Cellar nu întoarce
+nimic iese de pe site. Pagina directivei, cardul ei și CSV-urile dau ziua reală a datelor păstrate. Dacă datele actului sunt mai vechi de trei zile
 (ziua celei mai noi surse a actului), rularea se oprește cu „de verificat în EUR-Lex dacă mai trebuie urmărit”:
 
 - dacă actul are în EUR-Lex datele lui (ELI-ul, data intrării în vigoare) și ar trebui să fie urmărit, problema
@@ -59,9 +64,13 @@ procedurile, măsurile și monitorizarea se iau ca de obicei. Dacă datele actul
 
 Alte două opriri lasă publicat site-ul de la rularea anterioară:
 
-- „nu întoarce azi nimic (nici metadate, nici titlu, nici măsuri)”: o directivă urmărită numai printr-o procedură
-  deschisă, cu o pagină din rularea anterioară. Se verifică în EUR-Lex dacă actul mai există: dacă da, problema e în
-  Cellar, iar rularea se reia după ce își revine; dacă nu, e nevoie de o schimbare în cod.
+- „nu întoarce azi nimic (nici metadate, nici titlu, nici măsuri)”: o directivă cu o pagină din rularea anterioară,
+  urmărită numai printr-o procedură deschisă sau pierdută de Cellar chiar în timpul rulării. Una pierdută în timpul
+  rulării lipsește de obicei, la reluare, de la început și rămâne pe site (secțiunea de mai sus); dacă oprirea ei se
+  repetă, interogarea termenelor de transpunere o cuprinde, dar interogările după CELEX nu. La una urmărită numai
+  printr-o procedură deschisă, oprirea se repetă cât timp Cellar nu întoarce nimic. Se verifică în EUR-Lex dacă actul
+  mai există: dacă da, problema e în Cellar, iar rularea se reia după ce își revine; dacă nu, e nevoie de o schimbare
+  în cod.
 - „lipsesc din lista tuturor directivelor din Cellar”: peste trei directive, numărate împreună, cu date de
   transpunere sau cu o procedură deschisă la verificarea săptămânală anterioară (mesajul numește cel mult 20).
   Rularea se reia după ce Cellar își revine; dacă lipsa ține mai multe zile, deși actele există, e nevoie de o

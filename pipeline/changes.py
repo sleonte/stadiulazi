@@ -122,15 +122,17 @@ def _delegated(report: dict) -> dict[str, dict]:
 def snapshot(day: date, directives: list[dict], regulations: list[dict], state: dict | None,
              links: list[dict] | None, proposals: dict[str, dict] | None, titles: dict[str, str] | None = None,
              relations: list[str] | None = None, national_asked: list[str] | None = None,
-             registry: dict | None = None) -> dict:
+             registry: dict | None = None, unwatched: set[str] = frozenset(),
+             unlinked: set[str] = frozenset()) -> dict:
     """Instantaneul rulării. `directives` și `regulations` sunt rapoarte serializate ca JSON
     (model_dump(mode="json")); `state`, înregistrarea tuturor procedurilor împotriva României, serializată
     la fel; None pentru ce îi lipsește acestei rulări. `relations`: relațiile despre care a întrebat
     monitorizarea (implicit: cellar.LINK_RELATIONS). `national_asked`: directivele pentru care există un
     răspuns al Portalului legislativ (legislatie.py); None când arhiva nu îl are. `registry`: numerele
     registrului Comisiei văzute de această rulare (run.registry_counts), cu care scripts/registru_schimbat.py
-    compară registrul de mai târziu; None când rularea nu le are. Un regulament delegat care are și pagina lui de
-    regulament se păstrează ca regulament."""
+    compară registrul de mai târziu; None când rularea nu le are. `unwatched`: never_watched. `unlinked`:
+    directivele despre care Cellar nu întoarce azi nimic (run.unlinked_today). Un regulament delegat care are și pagina
+    lui de regulament se păstrează ca regulament."""
     acts = {r["directive"]["celex"]: _act(r, "directive") for r in directives}
     acts |= {r["regulation"]["celex"]: _act(r, "regulation") for r in regulations}
     for r in directives:
@@ -152,7 +154,10 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
         # trecută (un act sau o relație adăugată de atunci își aduce istoricul). Monitorizarea întreabă
         # despre directivele și regulamentele cu pagină (run.fetch_raw), nu despre regulamentele delegate
         # arătate sub o directivă.
-        "watch_acts": sorted(c for c, a in acts.items() if a["kind"] != "delegated") if links is not None else None,
+        "watch_acts": sorted(c for c, a in acts.items() if a["kind"] != "delegated" and c not in unwatched) if links is not None else None,
+        # O relație prin care un asemenea act îl modifică pe altul nu este o noutate la revenirea lui (diff): dacă actul
+        # modificat a intrat în listă între timp, ultimul instantaneu nu avea ce relație să păstreze.
+        "unlinked": sorted(unlinked) if links is not None else None,
         "relations": sorted(cellar.LINK_RELATIONS if relations is None else relations) if links is not None else None,
         "national_asked": sorted(national_asked) if national_asked is not None else None,
         # Nu se păstrează dintr-un instantaneu anterior (carry_over): sunt numerele văzute de această rulare,
@@ -161,7 +166,7 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
     }
 
 
-WATCH = ("links", "proposals", "titles", "watch_acts", "relations")
+WATCH = ("links", "proposals", "titles", "watch_acts", "unlinked", "relations")
 
 
 # Situațiile finale ale unei proceduri de propunere: numai prima apariție a uneia dintre ele dă o alertă.
@@ -244,6 +249,31 @@ def carry_over(latest: dict | None, new: dict) -> dict:
             new[part] = latest.get(part)
         new.setdefault("carried", []).append("watch")
     return new
+
+
+def carry_unlinked(latest: dict | None, links: list[dict] | None, proposals: dict[str, dict] | None,
+                   unlinked: set[str]) -> tuple[list[dict] | None, dict[str, dict] | None]:
+    """Relațiile și propunerile din ultimul instantaneu ale actelor despre care Cellar nu întoarce azi nimic
+    (run.unlinked_today), ca act urmărit sau ca act care îl modifică pe altul. Monitorizarea le caută tot după CELEX: fără ele, raportul le-ar da azi ca dispărute și, la
+    revenirea actului, ca noi, cu alertă (decizia proprietarului din 2026-12-04: fără alertă)."""
+    if not unlinked or not latest or links is None or proposals is None:
+        return links, proposals
+    seen = {(x["target"], x["relation"], x["act"]) for x in links}
+    links = links + [x for x in latest.get("links") or [] if unlinked & {x["target"], x["act"]}
+                     and (x["target"], x["relation"], x["act"]) not in seen]
+    proposals = {c: dict(p) for c, p in proposals.items()}
+    for celex, old in (latest.get("proposals") or {}).items():
+        if kept := set(old["targets"]) & unlinked:
+            new = proposals.setdefault(celex, {**old, "targets": []})
+            new["targets"] = sorted({*new["targets"], *kept})
+    return sorted(links, key=lambda x: (x["target"], x["relation"], x["act"])), dict(sorted(proposals.items()))
+
+
+def never_watched(latest: dict | None, unlinked: set[str]) -> set[str]:
+    """Dintre actele despre care Cellar nu întoarce azi nimic, cele despre care nici monitorizarea ultimului instantaneu
+    nu a întrebat (sau nu există una): carry_unlinked nu are ce păstra, deci nu intră în `watch_acts`, iar la
+    revenire relațiile lor vechi nu trec drept noi."""
+    return unlinked - (_asked(latest) if latest and latest.get("links") is not None else set())
 
 
 def from_processed(processed: Path) -> dict | None:
@@ -532,8 +562,9 @@ def diff(base: dict | None, new: dict) -> list[dict]:
     relations = set(cellar.LINK_RELATIONS if base.get("relations") is None else base["relations"])
     if base.get("links") is not None and new.get("links") is not None:
         old = {(x["target"], x["relation"], x["act"]) for x in base["links"]}
+        lost = set(base.get("unlinked") or [])
         for x in new["links"]:
-            if x["target"] in asked and x["relation"] in relations and (x["target"], x["relation"], x["act"]) not in old:
+            if x["target"] in asked and x["act"] not in lost and x["relation"] in relations and (x["target"], x["relation"], x["act"]) not in old:
                 out.append(_change("link_new", eurlex(x["act"]), act=x["target"], relation=x["relation"],
                                    by=x["act"], date=x["date"], title=new["titles"].get(x["act"])))
         current = {(x["target"], x["relation"], x["act"]) for x in new["links"]}
