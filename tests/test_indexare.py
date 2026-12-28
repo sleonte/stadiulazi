@@ -398,7 +398,9 @@ def _inventory() -> dict:
 # cu altă zi decât ediția. Paginile existente își păstrează marcajele.
 # Registrul Comisiei întârziat (2026-12-25, înainte 1d464121904ab17a): marcaje numai în ramurile unei ediții în care registrul
 # nu a răspuns și date scrise prin filtre; într-o ediție obișnuită amprenta fiecărei pagini a rămas aceeași (comparate toate).
-INVENTORY_SHA = "21838a4b8ce2b00c"
+# Datele unui act pierdut de Cellar (2026-12-28, înainte 21838a4b8ce2b00c): ziua lor, în marcaje existente și numai când
+# diferă de ediție; celelalte pagini își păstrează amprenta.
+INVENTORY_SHA = "a8c42d1fdbac18c0"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -422,9 +424,9 @@ EXCEPTIONS = {
     ("directive.html", 'Raportarea MAE, situația la {{ m.edition | date_ro }}'): "ediția raportului MAE, în lista surselor",
     ("proceduri.html", 'În {{ retrieved.year }}'): "anul: schimbarea anului e reală",
     # Ediția cu registrul Comisiei întârziat (2026-12-25): zilele celor două surse în textul alternativ al unei imagini.
-    ("directive.html", 'celorlalte 26 de state după registrul Comisiei Europene{% if late_register %}.{{ r.retrieved | date_alt }}'):
+    ("directive.html", 'celorlalte 26 de state după registrul Comisiei Europene{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}'):
         "og:image:alt, nu intră în amprentă",
-    ("directive.html", 'ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt }}'): "aria-label, nu intră în amprentă",
+    ("directive.html", 'ca pagină la mărime reală{% if late_register or r.act_day != r.retrieved %}.{{ r.act_day | date_alt(r.register_day) }}'): "aria-label, nu intră în amprentă",
     ("regulament.html", 'termenele înregistrate în EUR-Lex{% endif %}{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'):
         "og:image:alt, nu intră în amprentă",
     ("regulament.html", 'ca pagină la mărime reală{% if late_register %}.{{ r.retrieved | date_alt(none if r.cases_fetched else r.scanned) }}'): "aria-label, nu intră în amprentă",

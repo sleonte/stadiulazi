@@ -28,7 +28,7 @@ from .countries import BY_CODE
 from .ro import MONTHS_RO, date_ro
 from .status import lead_case, nim_url, text_url
 from .content import UNEXPLAINED_DATE, Sanctions
-from .models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseCard, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, SeriesCheck, Stage, StateRecord, Summary
+from .models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseCard, CaseKind, Decision, DirectiveReport, Glossary, RegulationReport, SeriesCheck, Source, Stage, StateRecord, Summary
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -605,7 +605,7 @@ def write_open_data(report: DirectiveReport, out: Path) -> None:
                 len(s.measures),
                 (report.directive.signed or report.directive.in_force or "") if s.measures_after_directive is not None else "",
                 "" if s.measures_after_directive is None else s.measures_after_directive, s.measures_undated, court_cell(s),
-                " ".join(str(x.url) for x in s.sources), report.retrieved.isoformat(), report.register_day.isoformat(),
+                " ".join(str(x.url) for x in s.sources), min(report.act_day, report.measures_day).isoformat(), report.register_day.isoformat(),
             ])
 
 
@@ -1330,7 +1330,9 @@ def card_context(report: DirectiveReport) -> dict:
         2, f"{official_number(d)} · " + (f"termen {date_ro(d.main_deadline)}" if d.main_deadline else "fără dată de transpunere în EUR-Lex"),
         f"România: {ro.stage_label_ro}", card_peer_text(ro, peers))
     return {
-        "w": 1200, "h": 630, "retrieved": report.retrieved, "d": d, "ro": ro,
+        "w": 1200, "h": 630, "retrieved": report.act_day, "d": d, "ro": ro,
+        # O directivă păstrată (Cellar nu a întors-o azi): cardul dă ziua fiecărei surse, ca pagina.
+        **({"late_register": report.register_day} if report.act_day < report.retrieved else {}),
         "card_title": (title := d.short_name_ro),
         "title_px": card_title_px(title, height), "title_sizes": CARD_TITLE_SIZES,
         "page_path": f"directiva/{d.celex}/",
@@ -1826,7 +1828,7 @@ def write_register_data(reports: list[DirectiveReport], out: Path) -> None:
                     s.stage_date.isoformat() if s.stage_date else "",
                     " ".join(c.number for c in s.cases), " ".join(c.number for c in s.cases if c.active),
                     len(s.measures),
-                    " ".join(str(x.url) for x in s.sources), r.retrieved.isoformat(), r.register_day.isoformat(),
+                    " ".join(str(x.url) for x in s.sources), min(r.act_day, r.measures_day).isoformat(), r.register_day.isoformat(),
                 ])
 
 
@@ -1860,11 +1862,12 @@ def register_day(reports: Sequence[DirectiveReport | RegulationReport]) -> date:
 # apar date din ambele surse, fiecare sursă își poartă propria zi. Filtrele de mai jos o scriu; `late_register` (None într-o
 # ediție obișnuită) este setat de build_site. Cu o zi egală cu a registrului (o pagină numai din registru) rămâne o dată.
 @pass_environment
-def date_la(env: Environment, day: date) -> Markup:
-    """„Date la <zi>” sau, când registrul este mai vechi, câte o propoziție pentru fiecare sursă."""
+def date_la(env: Environment, day: date, register: date | None = None) -> Markup:
+    """„Date la <zi>” sau, când registrul este mai vechi, câte o propoziție pentru fiecare sursă. `register`: ziua
+    registrului pe pagina unei directive păstrate (act_day), care poate fi și mai nouă decât a datelor EUR-Lex."""
     def tag(d: date) -> str:
         return f'<time datetime="{d.isoformat()}">{date_ro(d)}</time>'
-    late = env.globals["late_register"]
+    late = register or env.globals["late_register"]
     if late is None or day == late:
         return Markup(f"Date la {tag(day)}")  # noqa: S704 — numai date formatate de noi
     return Markup(f"<span>Datele EUR-Lex sunt din {tag(day)}.</span> <span>Datele din registrul Comisiei sunt din {tag(late)}.</span>")  # noqa: S704
@@ -1874,7 +1877,7 @@ def date_la(env: Environment, day: date) -> Markup:
 def date_alt(env: Environment, day: date, register: date | None = None) -> str:
     """Aceleași două propoziții ca text, după descrierea unei imagini; gol când imaginea are o singură zi. `register`:
     ziua registrului pentru actul din imagine, când e alta decât a ediției (verificarea săptămânală)."""
-    late = env.globals["late_register"]
+    late = env.globals["late_register"] or register
     return "" if late is None or day == late else " " + dates_said(day, register or late)
 
 
@@ -1889,6 +1892,36 @@ def cu_registrul(env: Environment, text: str, short: bool = True) -> str:
     """„preluate la <text>”, unde sursele sunt și din registru: ziua lui se adaugă când diferă."""
     late = env.globals["late_register"]
     return text if late is None else f"{text}; registrul Comisiei, la {(date_short if short else date_ro)(late)}"
+
+
+def zile_vechi(report: DirectiveReport, act: bool = True) -> str:
+    """Ziua datelor păstrate de pe pagina anterioară, când Cellar nu a întors azi actul: „; datele directivei și măsurile
+    naționale, la 27.12.2026”. Gol într-o rulare obișnuită. `act`: și datele directivei, nu numai măsurile."""
+    old: dict[date, list[str]] = {}
+    for name, day in ([("datele directivei", report.act_day)] if act else []) + [("măsurile naționale", report.measures_day)]:
+        if day < report.retrieved:
+            old.setdefault(day, []).append(name)
+    return "".join(f"; {' și '.join(names)}, la {date_short(day)}" for day, names in sorted(old.items()))
+
+
+@pass_environment
+def preluate_la(env: Environment, report: DirectiveReport, sources: list[Source], act: bool = True) -> str:
+    """Ce urmează după „preluate”: „ la 28.12.2026”, cu ziua registrului și a datelor păstrate (zile_vechi) când diferă. Când nicio sursă din
+    rând nu e din ziua rulării, numai zilele adevărate: „: registrul Comisiei, la 27.12.2026; …”."""
+    said = cu_registrul(env, date_short(report.retrieved)) + zile_vechi(report, act)
+    if zile_vechi(report, act) and all(s.retrieved < report.retrieved for s in sources):
+        return ": " + said.partition("; ")[2]
+    return f" la {said}"
+
+
+def temei_vechi(report: DirectiveReport) -> str:
+    """Ziua temeiurilor juridice păstrate de pe pagina anterioară (run.kept_delegated): „; temeiul juridic, la 27.12.2026”,
+    cu numărul lor când celelalte au fost confirmate azi."""
+    old = [a.sources[1].retrieved for a in report.delegated if a.sources[1].retrieved < report.retrieved]
+    if not old:
+        return ""
+    some = f" pentru {len(old)} din {len(report.delegated)}" if len(old) < len(report.delegated) else ""
+    return f"; temeiul juridic{some}, la {_si([date_short(d) for d in sorted(set(old))])}"
 
 
 def dates_said(day: date, register: date) -> str:
@@ -1929,6 +1962,9 @@ def _env() -> Environment:
     env.filters["date_alt"] = date_alt
     env.filters["zile_date"] = zile_date
     env.filters["cu_registrul"] = cu_registrul
+    env.filters["zile_vechi"] = zile_vechi
+    env.filters["preluate_la"] = preluate_la
+    env.filters["temei_vechi"] = temei_vechi
     env.globals["late_register"] = None  # ziua registrului, numai când e mai veche decât ediția; build_site o setează
     env.globals["text_note"] = text_note
     env.globals["series_path"] = None  # legăturile spre seria pe ani (D-025) apar numai când build_site o scrie
@@ -2903,7 +2939,7 @@ def build_site(
         page = SITE / "directiva" / report.directive.celex
         page.mkdir(parents=True)
         (page / "index.html").write_text(external_links_in_new_tab(template.render(
-            root="../../", romania=ro_paragraph(report, "directive", paragraphs),
+            root="../../", romania=ro_paragraph(report, "directive", paragraphs), eurlex_day=report.act_day,
             personal=personal_section(report, "directive", for_you), ld=directive_ld(report),
             **_context(report, glossary, areas))))
         write_open_data(report, SITE / "date")

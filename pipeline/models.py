@@ -450,6 +450,18 @@ class DirectiveReport(BaseModel):
     def register_day(self) -> date:
         return self.register_retrieved or self.retrieved
 
+    @property
+    def act_day(self) -> date:
+        """Ziua în care au fost preluate datele actului din Cellar: cea a rulării, sau una anterioară când Cellar nu a
+        întors metadatele lui (run.keep_previous_pages)."""
+        return max(s.retrieved for s in self.directive.sources)
+
+    @property
+    def measures_day(self) -> date:
+        """Ziua în care au fost preluate măsurile naționale: cea a rulării, sau una anterioară când Cellar nu a întors
+        nimic despre act (run.unlinked_today)."""
+        return max((src.retrieved for s in self.statuses for src in s.sources if "/NIM/" in str(src.url)), default=self.retrieved)
+
 
 # --- Regulamente (decizia proprietarului din 2026-11-15) -------------------------------------------
 
