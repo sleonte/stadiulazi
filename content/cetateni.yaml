@@ -1894,13 +1894,19 @@
   - GPT-6.2 Astra
 - celex: 32017R1129
   te_priveste: true
-  motiv: Impune publicarea unui prospect aprobat la ofertele publice de valori mobiliare adresate publicului larg, oferindu-le
-    informații standardizate persoanelor fizice care investesc, nu doar investitorilor profesioniști.
-  checked: '2026-12-06'
-  writer: Gemini 4 Neon
+  motiv: 'Secțiunea „Ce înseamnă pentru tine” aprobată pentru act: Înainte să ofere publicului acțiuni, obligațiuni sau alte
+    valori mobiliare, o firmă trebuie, cu unele excepții, să publice un prospect. Prospectul îți dă informațiile necesare
+    ca să decizi în cunoștință de cauză dacă investești și are un rezumat care te avertizează că poți pierde toți banii investiți
+    sau o parte din ei. Poți cere o copie electronică a prospectului de la firma care face oferta sau de la intermediarul
+    financiar care vinde titlurile și trebuie s-o primești gratuit. Dacă ai acceptat deja să cumperi sau să subscrii într-o
+    ofertă publică și apoi se publică un supliment la prospect, îți poți retrage acceptul în termen de trei zile lucrătoare
+    de la publicarea lui. Dreptul există când faptul nou important, eroarea sau inexactitatea importantă din supliment a apărut
+    ori a fost constatată înainte de încheierea ofertei sau de livrarea titlurilor, oricare are loc prima.'
+  checked: '2026-12-29'
+  writer: Fable 5.2
   reviewers:
   - Opus 5.5
-  - GPT-6.2 Astra
+  - GPT-6.3 Astra
 - celex: 32017R1369
   te_priveste: true
   motiv: Obligă comercianții, inclusiv pe cei online, să îți afișeze eticheta energetică de la A la G și să îți pună la dispoziție
