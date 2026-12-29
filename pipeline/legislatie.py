@@ -57,6 +57,8 @@ DATA_NS = "http://schemas.datacontract.org/2004/07/FreeWebService"
 PAGE_SIZE = 10  # serviciul nu întoarce mai mult de 10 pe pagină, oricât s-ar cere (verificat la 2026-11-30)
 MAX_PAGES = 100  # 1.000 de acte pentru o singură formă a numărului: peste, rezultatul este raportat ca incomplet
 RULE = "transpune-v1"  # o arhivă după altă regulă de extragere nu se refolosește
+PASSES = 3  # de câte ori se caută cel mult o directivă când paginile portalului nu se potrivesc între ele (`fetch_one`)
+PASS_PAUSE = 2  # secunde între două treceri
 BUDGET_SECONDS = 20 * 60  # cât poate lua portalul dintr-o rulare; ce rămâne neîntrebat se întreabă la rularea următoare
 REFRESH_DAYS = 7  # o directivă urmărită numai printr-o procedură deschisă (veche, multe rezultate) se reîntreabă săptămânal
 WINDOW_BEFORE, WINDOW_AFTER = 1500, 3000  # fereastra de text păstrată în jurul fiecărei apariții a numărului
@@ -350,43 +352,93 @@ def slim(item: dict, celex: str) -> dict | None:
     }
 
 
-def fetch_one(client: httpx.Client, tok: str, celex: str, deadline: float | None = None) -> dict:
+def fetch_one(client: httpx.Client, tok: str, celex: str, deadline: float | None = None,
+              shown: frozenset[str] = frozenset(), state: dict | None = None) -> dict:
     """Actele în care apare numărul directivei, fiecare o dată: păstrate numai cele în care, lângă număr, apare
     verbul „transpune” (`found`: câte erau în total). O căutare care trece de MAX_PAGES, a cărei pagină repetă
     pagina dinainte (paginarea ignorată) sau care dă rezultate fără legătura documentului (`skipped`, sărite)
     este „incompletă”.
+    Portalul nu ține aceeași ordine între paginile unei căutări (văzut la 2026-12-29, la 92/13 și 2014/17): un act
+    apare pe două pagini, iar altul pe niciuna. De aceea o căutare cu un act pe două pagini se reia, iar când lipsește
+    un act din `shown` (cele arătate acum pe site) se reiau toate, de cel mult PASSES ori în total; rezultatele se
+    adună. Un act din `shown` care tot lipsește este în `missing`: dacă și ultima trecere a avut pagini amestecate
+    sau l-a dat fără text, căutarea este „incompletă”; altfel actul nu mai este pe portal. `mixed`: ultima trecere tot
+    a avut pagini amestecate. `state` ține actele găsite și trecerile încheiate, pentru o reluare după o eroare
+    (tokenul expirat, `fetch`): ce s-a găsit nu se pierde, iar numărul de treceri nu se ia de la capăt. O reluare care
+    cade, e incompletă sau nu mai încape în buget lasă rezultatul trecerii dinainte, dacă nu îi lipsește niciun act arătat.
     `deadline` (time.monotonic()) se verifică înaintea fiecărei pagini și limitează cererile și pauzele lor."""
-    docs: dict[str, dict] = {}
-    incomplete, skipped = [], 0
-    for q in queries(celex):
-        seen: list[str] = []
+    state = {} if state is None else state
+    docs: dict[str, dict] = state.setdefault("docs", {})
+    skipped: dict[str, int] = {}  # căutare -> câte rezultate fără legătură, în ultima ei trecere
+    incomplete: set[str] = set()
+    blank: dict[str, set[str]] = {}  # căutare -> actele arătate pe care ultima ei trecere le-a dat fără text
+
+    def search_all(q: str) -> bool:
+        """O trecere prin toate paginile unei căutări; True dacă un act a apărut pe două pagini."""
+        before: set[str] = set()
+        last: list[str] = []
+        mixed = False
+        skipped[q] = 0
+        incomplete.discard(q)
+        blank[q] = set()
         for page in range(1, MAX_PAGES + 1):
             if deadline is not None and time.monotonic() > deadline:
                 raise OutOfTime(celex)
             items = search(client, tok, q, page, deadline)
             slimmed = [slim(item, celex) for item in items]
             if any(d is None for d in slimmed):  # un act fără legătură ar părea „dispărut”: căutarea nu e completă
-                skipped += sum(d is None for d in slimmed)
-                if q not in incomplete:
-                    incomplete.append(q)
+                skipped[q] += sum(d is None for d in slimmed)
+                incomplete.add(q)
             ids = [d["id"] for d in slimmed if d]
-            if page > 1 and ids and ids == seen:
-                if q not in incomplete:
-                    incomplete.append(q)
-                break
-            seen = ids
+            if page > 1 and ids and ids == last:
+                incomplete.add(q)
+                return mixed
+            mixed = mixed or not before.isdisjoint(ids)
+            before.update(ids)
+            last = ids
             for d in slimmed:
-                if d and (d["id"] not in docs or (d["ferestre"] and not docs[d["id"]]["ferestre"])):
+                if d and d["id"] in shown and not d["lungime"]:  # fără text nu se poate spune că nu mai declară nimic
+                    blank[q].add(d["id"])
+                elif d and (d["id"] not in docs or (d["ferestre"] and not docs[d["id"]]["ferestre"])):
                     docs[d["id"]] = d
             if len(items) < PAGE_SIZE:
-                break
-        else:
-            if q not in incomplete:
-                incomplete.append(q)
-    # Se păstrează numai actele cu o fereastră în care apare verbul; celelalte sunt doar numărate.
-    kept = [d for d in docs.values() if d["ferestre"]]
-    return {"docs": sorted(kept, key=lambda d: int(d["id"])), "found": len(docs), "incomplete": incomplete,
-            "skipped": skipped, "windows": WINDOWS}
+                return mixed
+        incomplete.add(q)
+        return mixed
+
+    def result() -> dict:
+        # Se păstrează numai actele cu o fereastră în care apare verbul; celelalte sunt doar numărate.
+        kept = [d for d in docs.values() if d["ferestre"]]
+        return {"docs": sorted(kept, key=lambda d: int(d["id"])), "found": len(docs),
+                "incomplete": [q for q in queries(celex) if q in incomplete], "skipped": sum(skipped.values()),
+                "windows": WINDOWS, "missing": sorted(missing, key=int), "mixed": bool(mixed)}
+
+    todo = queries(celex)
+    ready = None  # rezultatul unei treceri încheiate din care nu lipsește niciun act arătat
+    for n in range(state.get("passes", 0), PASSES):
+        try:
+            if n:
+                if _left(deadline, celex) < PASS_PAUSE:
+                    raise OutOfTime(celex)
+                time.sleep(PASS_PAUSE)
+            mixed = [q for q in todo if search_all(q)]
+        except Exception as e:  # noqa: BLE001 - o reluare neîncheiată nu aruncă ce s-a găsit deja
+            if ready is None:
+                raise
+            print(f"{celex}: căutarea reluată pe Portalul legislativ nu s-a încheiat ({type(e).__name__}: {e}); "
+                  "rămâne rezultatul celei dinainte")
+            return ready
+        state["passes"] = n + 1
+        missing = shown - docs.keys()
+        todo = queries(celex) if missing else mixed
+        if not todo:
+            break
+        if not missing and (ready is None or not incomplete):  # și unul incomplet: `fetch` hotărăște dacă intră
+            ready = result()
+    if missing:
+        incomplete.update(mixed, (q for q, ids in blank.items() if ids & missing))
+    # Nici o reluare incompletă nu aruncă un rezultat complet.
+    return ready if incomplete and ready is not None and not ready["incomplete"] else result()
 
 
 def _stale(entry: dict) -> bool:
@@ -506,9 +558,11 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
         print(f"Portalul legislativ nu răspunde ({type(e).__name__}: {e}); {_kept(len(results))}")
         return {**base, "results": results, "failed": sorted(failed + todo), "postponed": []}
     for i, celex in enumerate(todo):
+        shown = frozenset(a.doc_id for a in acts({"rule": RULE, "results": known}, celex)[0])
+        state: dict = {}
         try:
             try:
-                fresh = fetch_one(client, tok, celex, deadline)
+                fresh = fetch_one(client, tok, celex, deadline, shown, state)
             except OutOfTime:
                 raise
             except Exception:  # noqa: BLE001
@@ -517,7 +571,7 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
                 if time.monotonic() > deadline:
                     raise OutOfTime(celex) from None
                 tok = token(client, deadline)
-                fresh = fetch_one(client, tok, celex, deadline)
+                fresh = fetch_one(client, tok, celex, deadline, shown, state)
         except OutOfTime:
             later = todo[i:]
             print(f"Portalul legislativ: bugetul de {budget / 60:.0f} minute s-a epuizat; {len(later)} directive se întreabă "
@@ -530,11 +584,20 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
             continue
         if fresh["skipped"]:
             print(f"{celex}: Portalul legislativ a dat {fresh['skipped']} rezultate fără legătura documentului; sărite")
-        if fresh["incomplete"] and celex in known and not known[celex].get("incomplete"):
-            # Un rezultat incomplet nu înlocuiește unul complet (altfel actele lipsă ar apărea ca „dispărute”).
+        missing, mixed = fresh.pop("missing", []), fresh.pop("mixed", False)
+        if missing:
+            print(f"{celex}: {len(missing)} acte arătate pe site nu mai apar pe Portalul legislativ după {PASSES} "
+                  f"căutări ({', '.join(missing)}); " + ("nici ultima nu a fost întreagă, deci pot exista încă"
+                                                          if fresh["incomplete"] else "se scot din rezultat"))
+        elif mixed:
+            print(f"{celex}: Portalul legislativ a amestecat paginile și la ultima căutare încheiată; un act nou "
+                  "poate lipsi până când se întreabă iar directiva")
+        if fresh["incomplete"] and celex in known and (missing or not known[celex].get("incomplete")):
+            # Un rezultat incomplet nu înlocuiește unul complet (altfel actele lipsă ar apărea ca „dispărute”), nici
+            # unul care are un act arătat pe site, negăsit acum.
             failed.append(celex)
             print(f"{celex}: căutarea pe Portalul legislativ este incompletă azi ({', '.join(fresh['incomplete'])}); "
-                  f"se păstrează rezultatul complet din {known[celex]['day']}")
+                  f"se păstrează rezultatul din {known[celex]['day']}")
             if on_asked is not None:  # în progres, ca o reluare de azi să nu o mai întrebe (rămâne „eșuată”)
                 on_asked(celex, today)
             # Numai cu progres (`saved_asked`), ca scriptul să verifice remote-ul înainte de a șterge progresul care
