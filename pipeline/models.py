@@ -151,7 +151,7 @@ class NationalAct(BaseModel):
     journal_date: date
     quote: str  # fraza actului, cuvânt cu cuvânt (spațiile comasate; „[…]” unde e scurtată)
     inserted: bool = False  # fraza este a altui act: actul o introduce în textul aceluia sau o reproduce (legislatie.declarations)
-    notified: bool = False  # o măsură notificată (Cellar) este în același număr al Monitorului Oficial (legislatie.same_journal)
+    notified: bool = False  # o măsură notificată (Cellar) este în același număr al Monitorului Oficial (legislatie.notified)
     sources: Sources
 
 

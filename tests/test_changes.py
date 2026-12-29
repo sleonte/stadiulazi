@@ -907,6 +907,9 @@ def test_romanian_acts_that_say_they_transpose_are_compared(ccd2):
     assert [c["kind"] for c in changes.diff(one, snap([{**act, "notified": True}]))] == ["national_act_notified"]
     # O rulare fără răspunsul portalului nu face actele să pară dispărute.
     assert changes.diff(one, snap([], asked=None)) == []
+    # Un instantaneu de dinaintea ferestrelor de acum: actul găsit abia acum nu este o noutate.
+    old = {k: v for k, v in empty.items() if k != "national_windows"}
+    assert changes.diff(old, one) == []
 
 
 def test_an_act_cellar_no_longer_links_gives_no_alert_when_it_leaves_or_returns():

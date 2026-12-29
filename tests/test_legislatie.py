@@ -23,7 +23,7 @@ def _doc(doc_id, text, tip="LEGE", numar="193", titlu="LEGE nr. 193 din 3 octomb
 
 
 def _archive(celex, docs, day=DAY):
-    return {"rule": legislatie.RULE, "results": {celex: {"day": day.isoformat(), "docs": docs, "incomplete": []}}}
+    return {"rule": legislatie.RULE, "results": {celex: {"day": day.isoformat(), "docs": docs, "incomplete": [], "windows": legislatie.WINDOWS}}}
 
 
 # --- Numărul directivei ------------------------------------------------------------------------------
@@ -183,7 +183,7 @@ def test_an_act_without_a_journal_header_is_reported_not_shown():
 
 
 def test_windows_keep_only_the_text_around_the_number():
-    filler = "x " * 5000
+    filler = "Un rând oarecare. " * 1000
     doc = _doc("1", filler + "Prezenta lege transpune Directiva (UE) 2024/825. " + filler)
     assert len(doc["ferestre"]) == 1 and len(doc["ferestre"][0][1]) < 5000 and doc["lungime"] > 20000
 
@@ -207,8 +207,9 @@ def test_notified_compares_the_journal_number_and_date():
 # --- Preluarea -----------------------------------------------------------------------------------------
 
 def test_due_asks_daily_for_deadlines_weekly_for_open_cases():
-    prev = {"rule": legislatie.RULE, "results": {"32024L0825": {"day": "2026-11-29"}, "32008L0048": {"day": "2026-11-27"},
-                                                 "32001L0029": {"day": "2026-11-20"}}}
+    prev = {"rule": legislatie.RULE, "results": {
+        c: {"day": d, "windows": legislatie.WINDOWS} for c, d in
+        (("32024L0825", "2026-11-29"), ("32008L0048", "2026-11-27"), ("32001L0029", "2026-11-20"))}}
     got = legislatie.due(prev, {"32024L0825": "deadline", "32008L0048": "open_case", "32001L0029": "open_case",
                                 "32023L2225": "deadline"}, DAY)
     # Întâi cea neîntrebată niciodată, apoi cea cu răspunsul cel mai vechi (un buget epuizat nu le amână mereu pe aceleași).
@@ -621,7 +622,7 @@ def test_main_asks_the_portal_for_the_listed_directives(tmp_path, monkeypatch):
         asked.append(celexes)
         accepted.extend(celexes)
         return {"rule": legislatie.RULE, "celexes": celexes, "failed": [], "postponed": [],
-                "results": {c: {"day": day.isoformat(), "docs": [], "incomplete": []} for c in celexes}}
+                "results": {c: {"day": day.isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS} for c in celexes}}
 
     monkeypatch.setattr(legislatie, "fetch", fake_fetch)
     assert legislatie.main([str(src), str(out), str(tmp_path / "accepted.json")]) == 0
@@ -633,7 +634,7 @@ def test_main_asks_the_portal_for_the_listed_directives(tmp_path, monkeypatch):
 
 
 def _entry(day, incomplete=(), docs=()):
-    return {"day": day.isoformat(), "docs": list(docs), "incomplete": list(incomplete)}
+    return {"day": day.isoformat(), "docs": list(docs), "incomplete": list(incomplete), "windows": legislatie.WINDOWS}
 
 
 def test_merge_puts_only_fresh_results_into_a_changed_archive(tmp_path, capsys):
@@ -650,7 +651,7 @@ def test_merge_puts_only_fresh_results_into_a_changed_archive(tmp_path, capsys):
               "results": {"A": _entry(old), "B": _entry(old),
                           "C": {**_entry(today), "found": 1},  # alt push, aceeași zi: ordinea nu se poate stabili
                           "E": {**_entry(today), "found": 2},  # alt push a reușit unde scriptul local a eșuat
-                          "F": {"day": "2026-12-xx", "docs": [], "incomplete": []},  # alt push, zi ilizibilă
+                          "F": {"day": "2026-12-xx", "docs": [], "incomplete": [], "windows": legislatie.WINDOWS},  # alt push, zi ilizibilă
                           "G": {**_entry(old), "day": "20261130"}},  # alt push, zi în formă ISO compactă, mai veche
               "failed": ["X"], "postponed": ["A", "B", "E", "H", "X"]}
     # D: proaspătă, dar nu mai e urmărită; H: proaspătă, fără rezultat în țintă.
@@ -722,7 +723,7 @@ def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monk
         asked.append(celex)
         if len(asked) == 2:
             raise KeyboardInterrupt
-        return {"docs": [], "found": 0, "incomplete": [], "skipped": 0}
+        return {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
 
     monkeypatch.setattr(legislatie, "fetch_one", interrupted)
     with pytest.raises(KeyboardInterrupt):
@@ -731,7 +732,7 @@ def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monk
     assert list(__import__("json").loads(prog.read_text())["results"]) == [first]
     asked.clear()
     monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
-                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0})
+                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert first not in asked and len(asked) == 1
     assert sorted(__import__("json").loads(acc.read_text())) == ["32024L0825", "32024L1069"]
@@ -740,7 +741,7 @@ def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monk
 
 def test_kept_progress_never_replaces_a_newer_or_complete_result():
     older, newer = date(2026, 11, 28), date(2026, 11, 29)
-    entry = {"day": newer.isoformat(), "docs": [], "incomplete": []}
+    entry = {"day": newer.isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     assert legislatie._newer(entry, None) and legislatie._newer(entry, {**entry, "day": older.isoformat()})
     assert not legislatie._newer(entry, entry)
     assert not legislatie._newer({**entry, "incomplete": ["q"]}, {**entry, "day": older.isoformat()})
@@ -768,7 +769,7 @@ def test_kept_results_alone_do_not_hide_a_silent_portal(tmp_path, monkeypatch):
     src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
     src.write_text(__import__("json").dumps(archive))
     prog.write_text(__import__("json").dumps({"rule": legislatie.RULE, "results": {
-        "32024L0825": {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}}}))
+        "32024L0825": {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}}}))
     monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
 
     def down(client, deadline=None):
@@ -780,14 +781,14 @@ def test_kept_results_alone_do_not_hide_a_silent_portal(tmp_path, monkeypatch):
 
 
 def test_a_complete_kept_result_replaces_an_incomplete_one_from_the_same_day():
-    entry = {"day": DAY.isoformat(), "docs": [], "incomplete": []}
+    entry = {"day": DAY.isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     assert legislatie._newer(entry, {**entry, "incomplete": ["q"]})
     assert not legislatie._newer({**entry, "incomplete": ["q"]}, {**entry, "incomplete": ["r"]})
 
 
 def test_merge_keeps_a_directive_pending_when_only_its_kept_result_is_new():
     """Un rezultat de ieri, păstrat, nu scoate din `postponed`/`failed` o directivă care azi a fost amânată."""
-    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": []}
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     kept = {**old, "day": date(2026, 11, 29).isoformat()}
     celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
     base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": old, "32024L1069": old},
@@ -839,7 +840,7 @@ def test_a_blocked_read_is_interrupted_at_the_deadline():
 
 def test_what_was_asked_today_is_not_asked_again_and_needs_no_token(monkeypatch):
     """Rezultatul de azi e și în arhivă, și în progres: nu se mai întreabă și nu se cere niciun token."""
-    entry = {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    entry = {"day": DAY.isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": entry}}
     requests = []
     with httpx.Client(transport=httpx.MockTransport(lambda r: requests.append(r) or httpx.Response(500))) as client:
@@ -852,7 +853,7 @@ def test_what_was_asked_today_is_not_asked_again_and_needs_no_token(monkeypatch)
 def test_an_incomplete_answer_from_today_kept_in_progress_counts_as_failed():
     """Aceeași regulă ca la un răspuns primit acum: rezultatul complet de ieri rămâne, directiva e „eșuată”, iar
     portalul nu se mai întreabă."""
-    yesterday = {"day": date(2026, 11, 29).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    yesterday = {"day": date(2026, 11, 29).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     today = {**yesterday, "day": DAY.isoformat(), "incomplete": ["2024/825"]}
     archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": yesterday}}
     requests = []
@@ -867,7 +868,7 @@ def test_exit_code_counts_only_what_had_to_be_asked_now(tmp_path, monkeypatch):
     """Totul întrebat deja azi (A complet de publicat, B incomplet): nicio cerere și codul 0, ca scriptul să publice.
     O directivă de întrebat acum, la un portal mut: codul 1."""
     json = __import__("json")
-    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
     archive = {**legislatie.carry(celexes, DAY, None), "results": {c: old for c in celexes}}
     src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
@@ -890,7 +891,7 @@ def test_exit_code_counts_only_what_had_to_be_asked_now(tmp_path, monkeypatch):
 def test_every_kept_result_is_reevaluated_against_a_changed_archive():
     """A e identic în progres și în arhiva interogată, B e nou; după un push refuzat, arhiva nouă are pentru A un
     rezultat mai vechi: A intră și el, nu numai B. C, apărută în arhiva nouă, își păstrează starea de acolo."""
-    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": []}
+    old = {"day": date(2026, 11, 28).isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     now = {**old, "day": DAY.isoformat()}
     celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
     base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": now, "32024L1069": old},
@@ -911,7 +912,7 @@ def test_merge_uses_the_values_kept_in_progress():
     """Baza are A complet (1.12), progresul A incomplet (3.12, deci `fetch` păstrează în `fresh` rezultatul complet),
     ținta nouă A incomplet (2.12): intră rezultatul din progres, mai nou, nu cel din `fresh`. O directivă urmărită
     numai de ținta nouă primește și ea rezultatul din progres."""
-    complete = {"day": "2026-12-01", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    complete = {"day": "2026-12-01", "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     mine = {**complete, "day": "2026-12-03", "incomplete": ["2024/825"]}
     theirs = {**complete, "day": "2026-12-02", "incomplete": ["2024/825"]}
     other = {**complete, "day": "2026-12-03"}
@@ -932,7 +933,7 @@ def test_an_incomplete_answer_is_kept_in_progress_and_not_asked_again(tmp_path, 
     """Un răspuns incomplet, peste un rezultat complet, intră în progres: după o întrerupere, directiva rămâne
     eșuată și portalul o întreabă o singură dată."""
     json = __import__("json")
-    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
     archive = {**legislatie.carry(celexes, DAY, None), "results": {c: complete for c in celexes}}
     src, out, acc, prog = (tmp_path / n for n in ("in.json", "out.json", "acc.json", "progres.json"))
@@ -945,13 +946,13 @@ def test_an_incomplete_answer_is_kept_in_progress_and_not_asked_again(tmp_path, 
         asked.append(celex)
         if celex == "32024L1069":
             raise KeyboardInterrupt
-        return {"docs": [], "found": 0, "incomplete": ["2024/825"], "skipped": 0}
+        return {"docs": [], "found": 0, "incomplete": ["2024/825"], "skipped": 0, "windows": legislatie.WINDOWS}
 
     monkeypatch.setattr(legislatie, "fetch_one", first)
     with pytest.raises(KeyboardInterrupt):
         legislatie.main([str(src), str(out), str(acc), str(prog)])
     monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
-                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0})
+                        {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert asked.count("32024L0825") == 1
     result = json.loads(out.read_text())
@@ -963,7 +964,7 @@ def test_an_incomplete_answer_never_replaces_a_kept_complete_result(tmp_path, mo
     rezultatul din 29.11 și marchează A întrebată; o reluare din aceeași zi (după o întrerupere sau un push eșuat)
     lasă A eșuată, cu rezultatul din 29.11, fără o cerere nouă. Bilanțul nu numără negativ."""
     json = __import__("json")
-    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    complete = {"day": date(2026, 11, 28).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     kept = {**complete, "day": date(2026, 11, 29).isoformat()}
     celexes = {"32024L0825": "deadline"}
     archive = {**legislatie.carry(celexes, DAY, None), "results": {"32024L0825": complete}}
@@ -974,7 +975,7 @@ def test_an_incomplete_answer_never_replaces_a_kept_complete_result(tmp_path, mo
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     asked = []
     monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
-                        {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0})
+                        {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert "1 directive întrebate acum, 0 păstrate" in capsys.readouterr().out
     saved = json.loads(prog.read_text())
@@ -992,7 +993,7 @@ def test_an_incomplete_answer_never_replaces_a_kept_complete_result(tmp_path, mo
 def test_merge_keeps_the_archives_complete_result_of_the_same_day():
     """Ținta s-a schimbat numai la B: pentru A, din aceeași zi, rămâne rezultatul complet al arhivei, nu altul din
     progres."""
-    a = {"day": DAY.isoformat(), "docs": [], "incomplete": []}
+    a = {"day": DAY.isoformat(), "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     mine = {**a, "skipped": 1}  # alt rezultat complet, valid, din aceeași zi
     celexes = {"32024L0825": "deadline", "32024L1069": "deadline"}
     base = {"rule": legislatie.RULE, "celexes": celexes, "results": {"32024L0825": a}, "failed": [], "postponed": []}
@@ -1004,7 +1005,7 @@ def test_merge_keeps_the_archives_complete_result_of_the_same_day():
 def test_a_mark_made_now_is_listed_so_the_script_checks_the_remote():
     """A are un rezultat complet, progresul (dat) e gol, portalul răspunde azi incomplet: marcajul intră și în `accepted`,
     ca scriptul să verifice ramura `data` înainte de a șterge progresul."""
-    complete = {"day": date(2026, 12, 1).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    complete = {"day": date(2026, 12, 1).isoformat(), "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": complete},
                "failed": ["32024L0825"]}
     accepted: list[str] = []
@@ -1012,7 +1013,7 @@ def test_a_mark_made_now_is_listed_so_the_script_checks_the_remote():
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))) as client:
         legislatie.token, real = (lambda c, deadline=None: "t"), legislatie.token
         legislatie.fetch_one, real_one = (lambda client, tok, celex, deadline=None:
-                                          {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0}), legislatie.fetch_one
+                                          {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0, "windows": legislatie.WINDOWS}), legislatie.fetch_one
         try:
             out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, archive, accepted=accepted,
                                    saved_asked={}, on_asked=marks.__setitem__)
@@ -1026,7 +1027,7 @@ def test_an_older_kept_result_does_not_clear_the_targets_postponed_state(tmp_pat
     """Baza urmărește numai A; progresul are B complet din 2.12; ținta din 3.12 adaugă B și o amână: rezultatul din
     2.12 intră, dar B rămâne amânată. `merge_main` ia ziua țintei din calea ei."""
     json = __import__("json")
-    a = {"day": "2026-12-03", "docs": [], "incomplete": []}
+    a = {"day": "2026-12-03", "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     b = {**a, "day": "2026-12-02"}
     base = {"rule": legislatie.RULE, "celexes": {"32024L0825": "deadline"}, "results": {"32024L0825": a},
             "failed": [], "postponed": []}
@@ -1049,7 +1050,7 @@ def test_an_older_kept_result_does_not_clear_the_targets_postponed_state(tmp_pat
 def test_a_mark_alone_never_republishes_the_queried_result():
     """A are în baza interogată un rezultat complet din 1.12; azi a venit un răspuns incomplet (numai marcaj);
     ținta urmărește A, dar nu mai are rezultat pentru ea: `merge` nu pune înapoi rezultatul bazei."""
-    a = {"day": "2026-12-01", "docs": [], "incomplete": []}
+    a = {"day": "2026-12-01", "docs": [], "incomplete": [], "windows": legislatie.WINDOWS}
     base = {"rule": legislatie.RULE, "celexes": {"32024L0825": "deadline"}, "results": {"32024L0825": a},
             "failed": [], "postponed": []}
     fresh = {**base, "failed": ["32024L0825"]}
@@ -1079,7 +1080,7 @@ def test_without_progress_a_mark_never_republishes_the_queried_result(tmp_path, 
     rezultatul bazei."""
     import json
 
-    complete = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    complete = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     archive = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": complete}}
     names = ("in", "out", "acc", "target", "merged", "prog")
     paths = {n: tmp_path / f"{n}.json" for n in names}
@@ -1088,7 +1089,7 @@ def test_without_progress_a_mark_never_republishes_the_queried_result(tmp_path, 
     monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None:
-                        {"docs": [], "found": 10, "incomplete": ["2024/825"], "skipped": 0})
+                        {"docs": [], "found": 10, "incomplete": ["2024/825"], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(paths[n]) for n in ("in", "out", "acc")]) == 0  # portalul a răspuns
     assert json.loads(paths["acc"].read_text()) == []
     assert legislatie.merge_main([str(paths[n]) for n in ("in", "out", "acc", "target", "merged")]) == 0
@@ -1104,7 +1105,7 @@ def test_a_given_but_missing_progress_counts_as_empty(tmp_path):
     """`merge_main` cu o cale de progres care nu există și o listă care are numai marcajul: ținta rămâne fără rezultat."""
     import json
 
-    a = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0}
+    a = {"day": "2026-11-28", "docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
     base = {**legislatie.carry({"32024L0825": "deadline"}, DAY, None), "results": {"32024L0825": a}}
     paths = {n: tmp_path / f"{n}.json" for n in ("base", "fresh", "acc", "target", "out")}
     for n, v in (("base", base), ("fresh", {**base, "failed": ["32024L0825"]}), ("acc", ["32024L0825"]),
@@ -1113,3 +1114,245 @@ def test_a_given_but_missing_progress_counts_as_empty(tmp_path):
     args = [str(paths[n]) for n in ("base", "fresh", "acc", "target", "out")] + [str(tmp_path / "lipsa.json")]
     assert legislatie.merge_main(args) == 0
     assert json.loads(paths["out"].read_text())["results"] == {}
+
+
+# --- Fraza lungă, ferestrele vechi, măsura fără dată (2026-12-29) -----------------------------------------
+
+# Nota finală a HG nr. 907/2025 (MO nr. 991 din 28 octombrie 2025), cu titlurile directivelor întregi: de la „transpune”
+# până la ultima directivă sunt vreo 2.300 de caractere.
+_OJ = "publicată în Jurnalul Oficial al Uniunii Europene (JOUE), seria L, nr. "
+_ETS = "de stabilire a unui sistem de comercializare a cotelor de emisie de gaze cu efect de seră în cadrul Comunității"
+HG_907 = (
+    " + Articolul 63 În tot cuprinsul actelor normative în vigoare, trimiterea la Hotărârea Guvernului nr. 780/2006 se "
+    "înlocuiește cu trimiterea la prezenta hotărâre. * Prezenta hotărâre transpune prevederile Directivei 2003/87/CE a "
+    f"Parlamentului European și a Consiliului din 13 octombrie 2003 {_ETS} și de modificare a Directivei 96/61/CE a Consiliului, "
+    f"{_OJ}275 din 25.10.2003, prevederile Directivei 2004/101/CE a Parlamentului European și a Consiliului din 27 octombrie "
+    f"2004 de modificare a Directivei 2003/87/CE {_ETS}, în temeiul mecanismelor bazate pe proiectul din Protocolul de la "
+    f"Kyoto, {_OJ}L338 din 13.11.2004, prevederile Directivei 2008/101/CE a Parlamentului European și a Consiliului din 19 "
+    "noiembrie 2008 de modificare a Directivei 2003/87/CE pentru a include activitățile de aviație în sistemul de "
+    f"comercializare a cotelor de emisie de gaze cu efect de seră în cadrul Comunității, {_OJ}8 din 13.01.2009, prevederile "
+    "Directivei 2009/29/CE a Parlamentului European și a Consiliului din 23 aprilie 2009 de modificare a Directivei "
+    "2003/87/CE în vederea îmbunătățirii și extinderii sistemului comunitar de comercializare a cotelor de emisie de gaze cu "
+    f"efect de seră, {_OJ}140 din 5.06.2009, prevederile Directivei 2018/410/CE a Parlamentului European și a Consiliului din 14 "
+    "martie 2018 de modificare a Directivei 2003/87/CE în vederea rentabilizării reducerii emisiilor de dioxid de carbon și a "
+    f"sporirii investițiilor în acest domeniu și a Deciziei (UE) 2015/1.814, {_OJ}76 din 19.03.2018, prevederile Directivei "
+    "(UE) 2023/958 a Parlamentului European și a Consiliului din 10 mai 2023 de modificare a Directivei 2003/87/CE în ceea ce "
+    "privește contribuția sectorului aviației la obiectivul Uniunii de reducere a emisiilor la nivelul întregii economii și "
+    f"punerea în aplicare în mod corespunzător a unei măsuri globale bazate pe piață, {_OJ}130 din 16.05.2023, și prevederile "
+    f"Directivei (UE) 2023/959 a Parlamentului European și a Consiliului din 10 mai 2023 de modificare a Directivei 2003/87/CE {_ETS} "
+    f"și a Deciziei (UE) 2015/1.814, {_OJ}130 din 16.05.2023. PRIM-MINISTRU ILIE-GAVRIL BOLOJAN Contrasemnează: ")
+
+
+def test_the_window_reaches_the_verb_of_a_long_sentence():
+    filler = "Un articol oarecare al hotărârii. " * 200
+    for celex in ("32003L0087", "32018L0410", "32023L0958", "32023L0959"):
+        doc = _doc("303750", filler + HG_907 + filler, tip="HOTĂRÂRE", numar="907", celex=celex)
+        acts, _ = legislatie.acts(_archive(celex, [doc]), celex)
+        assert [(a.number, a.inserted) for a in acts] == [("907", False)], celex
+        assert acts[0].quote.startswith("Prezenta hotărâre transpune") and "BOLOJAN" not in acts[0].quote
+    assert HG_907.index("2023/959") - HG_907.index("transpune") > legislatie.WINDOW_BEFORE
+    # Oricât de lungă ar fi fraza, cu abrevieri oriunde în ea, și cu subiectul departe de verb.
+    many = ", ale art. 5 alin. (2) din Directiva 2003/87/CE" * 1000
+    for start in ("Prezenta lege transpune Directiva 2008/48/CE", "Prezenta lege asigură" + " cadrul" * 400
+                  + ", și transpune Directiva 2008/48/CE"):
+        long = "Altă frază. " * 300 + start + many + " și Directiva (UE) 2023/959. Sfârșit."
+        at, window = legislatie._windows(long, "32023L0959")[0]
+        assert at == long.index("Prezenta lege") - 1 - legislatie.WINDOW_BEFORE and window.endswith("Sfârșit.")
+    # Un „transpune” dintr-o frază dinainte nu lungește fereastra.
+    far = "Prezenta lege transpune Directiva 2003/87/CE. " + "Text fără legătură. " * 200 + "Directiva (UE) 2023/959 se aplică."
+    assert legislatie._windows(far, "32023L0959")[0][0] == far.index("Directiva (UE)") - legislatie.WINDOW_BEFORE
+
+
+def test_an_act_naming_the_one_that_transposes_is_not_shown():
+    """OUG nr. 54/2026, din preambul: cea care transpune este HG nr. 907/2025."""
+    text = (
+        " luând în considerare că în lipsa reglementării aspectelor prevăzute în prezentul act normativ nu se realizează "
+        "implementarea prevederilor Regulamentului delegat (UE) 2026/787, precum și corelarea deplină cu prevederile "
+        "capitolului VII din Hotărârea Guvernului nr. 907/2025 privind stabilirea schemei de comercializare a certificatelor "
+        "de emisii de gaze cu efect de seră, cu modificările ulterioare, care transpune în legislația națională prevederile "
+        "Directivei (UE) 2023/959 a Parlamentului European și a Consiliului din 10 mai 2023 de modificare a Directivei "
+        "2003/87/CE, având în vedere că instituțiile nu au reușit ocuparea posturilor, Guvernul României adoptă prezenta "
+        "ordonanță de urgență. + Articolul 1 (1) Prezenta ordonanță de urgență reglementează unele măsuri. ")
+    before = " precum și faptul că Directiva 2003/87/CE a fost modificată prin Directiva (UE) 2023/958 și Directiva (UE) 2023/959,"
+    for celex in ("32023L0958", "32023L0959"):
+        doc = _doc("317336", before + text, tip="ORDONANȚĂ DE URGENȚĂ", numar="54", celex=celex)
+        assert doc["ferestre"] and legislatie.acts(_archive(celex, [doc]), celex) == ([], [])
+
+
+def test_the_windows_of_a_huge_act_are_cut_quickly():
+    """Un act de 2 MB (o listă de deșeuri) a ținut o primă formă a căutării 69 de secunde."""
+    text = "Prezenta lege transpune Directiva 75/442/CEE, " + "potrivit art. I alin. (2) din Directiva 75/442/CEE; Anexa " * 40000
+    began = __import__("time").monotonic()
+    assert legislatie._windows(text, "31975L0442") == [[0, text]]
+    # Și citirea frazei, pentru ultima directivă dintr-o enumerare de 1,6 MB.
+    text = "Prezenta lege transpune " + "Directiva 2003/87/CE, JO din 1 mai 2020, " * 40000 + "Directiva (UE) 2023/959."
+    assert len(legislatie.declarations(legislatie._windows(text, "32023L0959")[0][1], "32023L0959")) == 1
+    assert __import__("time").monotonic() - began < 30
+
+
+def test_spaces_in_the_portal_text_do_not_move_the_end_of_a_sentence():
+    text = "Prezenta lege transpune " + "prevederile " * 150 + "art." + " " * 200 + "I. (2) din Directiva (UE) 2023/959."
+    slim = legislatie.slim({"LinkHtml": "http://legislatie.just.ro/Public/DetaliiDocument/1", "Text": text}, "32023L0959")
+    assert slim["ferestre"] == [[0, legislatie._clean(text)]] and slim["lungime"] == len(slim["ferestre"][0][1])
+
+
+def test_a_result_with_old_windows_is_shown_but_asked_again():
+    # fără `windows`: tăiat după regula dinainte
+    shown = _doc("7", "Prezenta lege transpune Directiva 2008/48/CE. ", celex="32008L0048")
+    old = {"day": "2026-12-28", "docs": [shown], "incomplete": []}
+    new = {**old, "day": "2026-12-20", "windows": legislatie.WINDOWS}
+    celexes = {"32008L0048": "open_case"}
+    today = date(2026, 12, 29)
+
+    def arc(entry):
+        return {"rule": legislatie.RULE, "celexes": celexes, "results": {"32008L0048": entry}, "failed": [], "postponed": []}
+
+    kept = legislatie.carry(celexes, today, arc(old))
+    assert [a.doc_id for a in legislatie.acts(kept, "32008L0048")[0]] == ["7"]
+    assert kept["results"] == {"32008L0048": old} and kept["postponed"] == ["32008L0048"]
+    assert legislatie.carry(celexes, date(2026, 12, 21), arc(new))["postponed"] == []
+    assert legislatie.complete(arc(old)) == [] and legislatie.complete(arc(new)) == ["32008L0048"]
+    # Cel nou câștigă oricare ar fi zilele; cel vechi nu îl înlocuiește niciodată.
+    assert legislatie._newer(new, old) and not legislatie._newer(old, new)
+    assert legislatie.merge(arc(old), arc(new), ["32008L0048"], arc(old))["results"]["32008L0048"] == new
+    assert legislatie.merge(arc(new), arc(old), ["32008L0048"], arc(new), {"32008L0048": old})["results"]["32008L0048"] == new
+    changed = {**old, "day": "2026-12-29"}  # schimbat de altcineva după interogare, dar tot cu ferestre vechi
+    assert legislatie.merge(arc(old), arc(new), ["32008L0048"], arc(changed))["results"]["32008L0048"] == new
+
+
+def test_old_windows_kept_from_today_do_not_count_as_asked(monkeypatch):
+    old = {"day": DAY.isoformat(), "docs": [], "incomplete": []}
+    fresh = {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS}
+    monkeypatch.setattr(legislatie, "token", lambda *a: "t")
+    monkeypatch.setattr(legislatie, "fetch_one", lambda *a: dict(fresh))
+    out = legislatie.fetch(None, {"32024L0825": "deadline"}, DAY, None, saved={"32024L0825": old})
+    assert out["results"]["32024L0825"] == {"day": DAY.isoformat(), **fresh}
+
+
+def test_an_old_mark_in_progress_does_not_stop_the_question(tmp_path):
+    json = __import__("json")
+    path = tmp_path / "progres.json"
+    marks = {"rule": legislatie.RULE, "results": {}, "asked": {"32024L0825": DAY.isoformat()}}
+    path.write_text(json.dumps(marks))
+    assert legislatie.Progress(str(path)).asked == {}
+    path.write_text(json.dumps({**marks, "windows": legislatie.WINDOWS}))
+    kept = legislatie.Progress(str(path))
+    assert kept.asked == marks["asked"]
+    kept.write()
+    assert legislatie.Progress(str(path)).asked == marks["asked"]
+
+
+def test_a_notified_measure_without_the_journal_date():
+    """HG nr. 907/2025 la 2023/959: Cellar dă „991”, fără dată. La 2023/958 o dă."""
+    titlu = "HOTĂRÂRE nr. 907 din 23 octombrie 2025 EMITENT GUVERNUL"
+    doc = _doc("303750", HG_907, tip="HOTĂRÂRE", numar="907", titlu=titlu, celex="32023L0959")
+    doc["antet"] = "HOTĂRÂRE nr. 907 Publicat în MONITORUL OFICIAL nr. 991 din 28 octombrie 2025"
+    act = legislatie.acts(_archive("32023L0959", [doc]), "32023L0959")[0][0]
+    m = dict(country="RO", celex="72023L0959ROU_202506119", local_id="907", journal_number="991",
+             title="Hotărârea nr. 907 privind stabilirea schemei de comercializare", notified=date(2025, 11, 3))
+    assert legislatie.notified(act, [Measure(**m)])
+    for other in ({"local_id": "55"}, {"local_id": None}, {"journal_number": "990"}, {"journal_number": "991/2024"}, {"journal_number": None},
+                  {"notified": None}, {"notified": date(2025, 10, 27)}, {"notified": date(2026, 10, 29)},
+                  {"title": "Hotărârea nr. 907/2016 privind altceva"}, {"title": "Hotărârea nr.907/2024 privind altceva"},
+                  {"title": "Hotărârea nr. 907 din 23 octombrie 2024 privind altceva"}, {"title": "HG nr. 907/23.10.2024"}, {"journal_date": date(2016, 12, 9)}):
+        assert not legislatie.notified(act, [Measure(**{**m, **other})]), other
+    assert legislatie.notified(act, [Measure(**{**m, "title": "Hotărârea nr. 907 din 23 octombrie 2025"})])
+    for same in ({"journal_number": "991/2025"}, {"notified": date(2026, 10, 28)},
+                 {"title": "Hotărârea nr. 907 pentru modificarea Hotărârii Guvernului nr. 907/2016"}):
+        assert legislatie.notified(act, [Measure(**{**m, **same})]), same
+    late = {**m, "title": "Hotărârea nr. 907/2025 privind stabilirea schemei", "notified": date(2027, 1, 5)}
+    assert legislatie.notified(act, [Measure(**late)])  # anul din titlu e al actului
+
+
+def test_a_long_list_item_that_opens_another_list_is_marked_as_cut():
+    """OUG nr. 57/2007: „… b) Directiva Consiliului 92/43/CEE …, amendată de: Directiva Consiliului 97/62/CE …”."""
+    amended = "Directiva Comisiei 91/244/CEE din 6 martie 1991, publicată în Jurnalul Oficial nr. L115 din 8 mai 1991, " * 15
+    text = ("Prezenta ordonanță de urgență transpune: a) Directiva Consiliului 79/409/CEE privind conservarea păsărilor "
+            f"sălbatice, amendată de: {amended}Actul de aderare a Greciei; ... b) Directiva Consiliului 92/43/CEE din 21 mai 1992 "
+            "privind conservarea habitatelor naturale, amendată de: Directiva Consiliului 97/62/CE din 27 octombrie 1997. ")
+    assert legislatie.declarations(text, "31992L0043") == [(
+        "Prezenta ordonanță de urgență transpune […] ... b) Directiva Consiliului 92/43/CEE din 21 mai 1992 privind conservarea "
+        "habitatelor naturale, amendată de […]", False)]
+    # Lista care continuă dincolo de fereastră: un singur „[…]” la sfârșit.
+    endless = text.rstrip(". ") + ", publicată în Jurnalul Oficial al Uniunii Europene"
+    assert legislatie.declarations(endless, "31992L0043", cut_after=True)[0][0].endswith("amendată de […]")
+    # Directivele modificatoare din listă nu sunt cele transpuse.
+    for amending in ("31997L0062", "31991L0244"):
+        assert legislatie.declarations(text, amending) == []
+
+
+def test_a_reference_written_with_the_cedilla_is_found():
+    """OUG nr. 61/2006: „Directiva Parlamentului European şi a Consiliului 2006/12/CE”, cu „ş”, ca textele vechi."""
+    text = "Prezenta ordonanţă transpune Directiva Parlamentului European şi a Consiliului 2006/12/CE privind deşeurile. "
+    doc = _doc("75213", text, celex="32006L0012")
+    acts, _ = legislatie.acts(_archive("32006L0012", [doc]), "32006L0012")
+    assert [a.doc_id for a in acts] == ["75213"] and "privind deșeurile" in acts[0].quote
+
+
+def test_the_acts_that_amend_a_listed_directive_are_not_the_transposed_ones():
+    def found(text, celex):
+        return bool(legislatie.declarations("Prezenta lege transpune " + text, celex))
+
+    text = "Directiva 92/43/CEE, amendată de: Directiva 97/62/CE; Directiva 2006/105/CE; ... c) Directiva 2009/147/CE."
+    assert found(text, "31992L0043") and found(text, "32009L0147")
+    assert not found(text, "31997L0062") and not found(text, "32006L0105")
+    nested = "Directiva 92/43/CEE, modificată prin: a) Directiva 97/62/CE; b) Directiva 2006/105/CE."
+    assert found(nested, "31992L0043") and not found(nested, "31997L0062") and not found(nested, "32006L0105")
+    dashes = "a) Directiva 92/43/CEE, amendată de: – Directiva 97/62/CE; – Directiva 2006/105/CE; b) Directiva 2009/147/CE."
+    assert found(dashes, "31992L0043") and found(dashes, "32009L0147")
+    assert not found(dashes, "31997L0062") and not found(dashes, "32006L0105")
+    roman = dashes.replace(": –", ": i)").replace("; –", "; ii)").replace("amendată de", "modificată ultima oară prin")
+    assert found(roman, "31992L0043") and found(roman, "32009L0147")
+    assert not found(roman, "31997L0062") and not found(roman, "32006L0105")
+    for outer, inner in (("(1) (2)", "– –"), ("(1) (2)", "1) 2)"), ("i) ii)", "a) b)"), ("a) b)", "(a) (b)")):
+        (a, b), (x, y) = outer.split(), inner.split()
+        mixed = (f": {a} Directiva 92/43/CEE, modificată prin: {x} Directiva 97/62/CE; {y} Directiva 2006/105/CE; ... "
+                 f"{b} Directiva 2009/147/CE.")
+        assert found(mixed, "31992L0043") and found(mixed, "32009L0147"), mixed
+        assert not found(mixed, "31997L0062") and not found(mixed, "32006L0105"), mixed
+    ninth = ("h) Directiva 92/43/CEE, modificată prin: i) Directiva 97/62/CE; ii) Directiva 2006/105/CE; "
+             "i) Directiva 2009/147/CE; j) Directiva 2010/63/UE.")
+    assert found(ninth, "32009L0147") and found(ninth, "32010L0063")
+    assert not found(ninth, "31997L0062") and not found(ninth, "32006L0105")
+    fifth = ("i) Directiva 2005/36/CE; iv) Directiva 92/43/CEE, modificată prin: a) Directiva 97/62/CE; b) Directiva 2006/105/CE; "
+             "v) Directiva 2009/147/CE.")
+    assert found(fifth, "31992L0043") and found(fifth, "32009L0147")
+    assert not found(fifth, "31997L0062") and not found(fifth, "32006L0105")
+    below = ("Directiva 92/43/CEE, astfel cum a fost modificată prin directivele de mai jos: Directiva 97/62/CE; "
+             "Directiva 2006/105/CE.")
+    assert found(below, "31992L0043") and not found(below, "31997L0062") and not found(below, "32006L0105")
+    dashed = (": – Directiva 92/43/CEE, modificată prin: a) Directiva 97/62/CE; b) Directiva 2006/105/CE, ... "
+              "– Directiva 2009/147/CE.")
+    assert found(dashed, "31992L0043") and found(dashed, "32009L0147")
+    assert not found(dashed, "31997L0062") and not found(dashed, "32006L0105")
+    spelled = ("Directiva 92/43/CEE, astfel cum a fost modificată prin următoarele acte: ... (1) Directiva 97/62/CE; ... "
+               "(2) Directiva 2006/105/CE.")
+    assert found(spelled, "31992L0043") and not found(spelled, "31997L0062") and not found(spelled, "32006L0105")
+    for by in ("cu modificările aduse prin următoarele acte: ... ", "cu modificările și completările aduse prin: "):
+        nouns = f"Directiva 92/43/CEE, {by}(1) Directiva 97/62/CE; ... (2) Directiva 2006/105/CE."
+        assert found(nouns, "31992L0043") and not found(nouns, "31997L0062") and not found(nouns, "32006L0105")
+    letters = "Directiva 92/43/CEE, amendată de: " + "; ".join(f"{x}) Directiva {y}/62/CE" for x, y in zip("abcdefghij", range(90, 100), strict=True))
+    assert not any(found(letters, f"319{y}L0062") for y in range(90, 100))
+    # Lista directivelor transpuse, cu un cuvânt ca „modificate” înaintea ei, nu este o listă de acte modificatoare.
+    listed = ("următoarele directive, astfel cum au fost modificate până la data de 1 ianuarie 2025: a) Directiva 2008/48/CE; "
+              "b) Directiva 2014/17/UE.")
+    assert found(listed, "32008L0048") and found(listed, "32014L0017")
+
+
+def test_a_numbered_item_after_the_portal_dots_is_in_the_same_sentence():
+    """Ordinul nr. 1.252/2014 (MO nr. 620 din 25 august 2014)."""
+    text = ("se abrogă. * Prezentul ordin transpune: (1) prevederile art. 3 pct. 2, 3 și 5 din Directiva 2005/45/CE, publicată în "
+            "Jurnalul Oficial al Uniunii Europene, seria L, nr. 255 din 30 septembrie 2005; ... (2) Directiva 2008/106/CE privind "
+            "nivelul minim de formare a navigatorilor. ... p. Ministrul transporturilor, ")
+    for celex in ("32005L0045", "32008L0106"):
+        (quote, inserted), = legislatie.declarations(text, celex)
+        assert quote.startswith("Prezentul ordin transpune: (1)") and quote.endswith("a navigatorilor.") and not inserted
+    # Numai lista deschisă de „transpune:”, nu și una din interiorul ei.
+    for amended in ("Directiva 92/43/CEE, modificată prin (i) Directiva 97/62/CE; ... (ii) Directiva 2006/105/CE. ",
+                    "Directiva 92/43/CEE, modificată prin (1) Directiva 97/62/CE; ... (2) Directiva 2006/105/CE. ",
+                    ": (1) Directiva 92/43/CEE, modificată prin (i) Directiva 97/62/CE; ... (ii) Directiva 2006/105/CE. "):
+        sentence = "Prezenta lege transpune " + amended
+        assert legislatie.declarations(sentence, "31992L0043") and not legislatie.declarations(sentence, "32006L0105")
+    # Un alineat nou, după o frază încheiată, rămâne altă frază.
+    new = "Prezentul ordin transpune Directiva 2005/45/CE. ... (2) Directiva 2008/106/CE se aplică navigatorilor. "
+    assert legislatie.declarations(new, "32008L0106") == []

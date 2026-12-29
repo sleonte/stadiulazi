@@ -34,6 +34,7 @@ acele directive și face push cu rezultatul pe ramura `data`, de unde îl ia rul
 între timp arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), `merge` pune în ea numai rezultatele noi.
 """
 
+import bisect
 import json
 import os
 import re
@@ -59,6 +60,10 @@ RULE = "transpune-v1"  # o arhivă după altă regulă de extragere nu se refolo
 BUDGET_SECONDS = 20 * 60  # cât poate lua portalul dintr-o rulare; ce rămâne neîntrebat se întreabă la rularea următoare
 REFRESH_DAYS = 7  # o directivă urmărită numai printr-o procedură deschisă (veche, multe rezultate) se reîntreabă săptămânal
 WINDOW_BEFORE, WINDOW_AFTER = 1500, 3000  # fereastra de text păstrată în jurul fiecărei apariții a numărului
+# Felul în care se taie ferestrele, scris în fiecare rezultat. 2 (2026-12-29): fereastra ajunge la începutul frazei
+# care are „transpune” înaintea directivei (HG nr. 907/2025: 2.300 de caractere de la verb la a șaptea directivă). Un rezultat cu
+# ferestre mai vechi poate să nu aibă acte: se arată în continuare, dar se reîntreabă (`due`) și cedează unuia nou.
+WINDOWS = 2
 HEADER_CHARS = 1200  # începutul textului: titlul, emitentul, „Publicat în Monitorul Oficial nr. ... din ...”
 QUOTE_MAX = 1200  # o frază mai lungă (o listă de directive) se citează de la început până la verb, apoi elementul
 # Tipurile de act care citează legi fără să transpună (verificat la 2026-11-30: deciziile Curții Constituționale
@@ -105,6 +110,8 @@ SIGNATURE = re.compile(r"\s(?:p\.\s+(?:Ministr|Președint|Viceprim|Prim-ministr|
                        r"PREȘEDINTELE|Contrasemnează|București,\s+\d|[-_─━=]{3,}|\+(?=\s))")
 QUOTE_END = re.compile(r"[.!?;][\"”“»]+(?=\s|$)")  # și închideri imbricate: „… 2006.»" 19.” (Legea nr. 27/2007)  # „… 2008.” sau „… 2008."”: fraza introdusă se încheie la ghilimele
 ROMAN_AFTER = {"art", "articolul", "cap", "capitolul", "titlul", "secț", "secțiunea", "pct", "anexa"}
+LIST = re.compile(r"\btranspune?\b[^.;:]{0,80}:\s*\(1\)\s", re.IGNORECASE)  # „Prezentul ordin transpune: (1) …”
+NEXT_ITEM = re.compile(r"\s+\(\d{1,2}\)\s")
 BREAK = re.compile(r"\s\.\.\.\s|\+\s*(?:Articolul|Capitolul|Titlul|Anexa|Secțiunea|Partea|Art\.)(?:\s+[\w^.]+)?\s")  # paragraf nou
 STARS = re.compile(r"(?:^|\s)\*(?:\s*\*){0,2}\s")  # nota de la sfârșitul actului: „* * * Prezenta lege transpune …”
 ITEM = re.compile(r"\s[—–]\s|;\s|:\s")  # elementele unei liste: liniuțe, punct și virgulă, două puncte
@@ -124,6 +131,13 @@ THROUGH = re.compile(r"\b(?:(?:prin|de|către|cu)(?:\s+(?:prevederile|dispoziți
                      # „modificată (ultima dată) prin art. 1 din Directiva A, …, și art. 70 din Directiva B”
                      r"\b(?:modificat|completat|amendat|înlocuit|abrogat|rectificat|introdus)\w*\b[^;:]{0,80}?"
                      r"\b(?:prin|de|către|cu)\b|\bprin\s+(?:art\.|articol|anex|pct\.|punct)", re.IGNORECASE)
+# „Directiva 92/43/CEE …, amendată de: Directiva 97/62/CE …; Directiva 2006/105/CE …” (OUG nr. 57/2007): ce urmează după
+# „:” sunt actele modificatoare, până la următorul element numerotat al listei mari („... c) Directiva …”). Când și ele
+# sunt numerotate la fel (litere, cifre, cifre romane sau liniuțe), listele nu se pot deosebi: restul frazei nu dă nimic (pierdere acceptată).
+AMENDED_BY = re.compile(r"\b(?:modific[aă]|complet[aă]|amend[aă]|înlocui|abrog[aă]|rectific[aă])(?:t|r)\w*\b[^;:]{0,80}?"
+                        r"\b(?:prin\b[^;:\d]{0,60}|(?:prin|de|către|cu)(?:\s+următo(?:arele|rii|area)\b[^;:]{0,60})?)\s*:\s*$", re.IGNORECASE)
+DASHED = re.compile(r"(?:[;,:]|\.\.\.)\s*[—–]\s$")
+NUMBERED = re.compile(r"\s*(?:\.\.\.\s*)?(?:(?P<dash>[-–—])|(?P<open>\(?)(?:(?P<roman>[ivx]+)|(?P<letter>[a-z])|(?P<digit>\d{1,2}))[.)])\s", re.IGNORECASE)
 # După o coordonare, până la directivă pot sta numai trimiteri la părți ale ei („prevederile art. 2 pct. 30-39 și anexele
 # I, II ale Directivei …”), nu alte cuvinte: „art. 5 din Legea nr. 1/2000 …”, „prevederile necesare aplicării Directivei …”,
 # „art. 1 pct. 25 referitor la modificarea art. 91 din Directiva …”. Posesiv („*+”) și fără alternative suprapuse: nu revine.
@@ -281,13 +295,24 @@ def _id(item: dict) -> str | None:
 
 
 def _windows(text: str, celex: str) -> list[list]:
-    """Ferestrele de text din jurul fiecărei trimiteri la directivă, unite unde se suprapun: [poziția în text, textul]."""
+    """Ferestrele de text din jurul fiecărei trimiteri la directivă, unite unde se suprapun: [poziția în text, textul].
+    `text` este curățat (`_clean`), ca granițele frazelor să fie aceleași pe care le vede apoi `declarations`.
+    Când în fraza trimiterii (`_ends`), înaintea ei, este un „transpune”, fereastra începe cu WINDOW_BEFORE caractere
+    înaintea frazei, oricât de lungă ar fi; altfel, înaintea trimiterii. După trimitere, WINDOW_AFTER caractere."""
+    refs = [m for m in DIRECTIVE_REF.finditer(text) if _same(celex, m.group(1), m.group(2))]
+    verbs = [v.start() for v in VERB.finditer(text)] if refs else []
+    ends = _ends(text) if verbs else []  # o singură dată pe tot textul
     spans = []
-    for m in DIRECTIVE_REF.finditer(text):
-        if _same(celex, m.group(1), m.group(2)):
-            spans.append([max(0, m.start() - WINDOW_BEFORE), min(len(text), m.end() + WINDOW_AFTER)])
+    for m in refs:
+        start = m.start()
+        k = bisect.bisect_right(ends, start)
+        sentence = ends[k - 1] if k else 0
+        v = bisect.bisect_left(verbs, sentence)
+        if v < len(verbs) and verbs[v] < start:
+            start = sentence
+        spans.append([max(0, start - WINDOW_BEFORE), min(len(text), m.end() + WINDOW_AFTER)])
     merged: list[list[int]] = []
-    for s in spans:
+    for s in sorted(spans):
         if merged and s[0] <= merged[-1][1]:
             merged[-1][1] = max(merged[-1][1], s[1])
         else:
@@ -305,7 +330,9 @@ def slim(item: dict, celex: str) -> dict | None:
     """Ce păstrează arhiva dintr-un rezultat: câmpurile portalului, antetul și numai ferestrele în care apare verbul
     „transpune” (regula nu găsește o declarație nicăieri altundeva; prima trecere peste toate directivele, cu toate
     ferestrele, avea 57 MB la 2026-11-30)."""
-    text = item.get("Text", "")
+    # Curățat întâi: textele vechi scriu „şi” cu sedilă („Directiva Parlamentului European şi a Consiliului
+    # 2006/12/CE”), pe care DIRECTIVE_REF nu îl recunoaște.
+    text = _clean(item.get("Text", ""))
     doc_id = _id(item)
     if doc_id is None:
         return None
@@ -359,12 +386,18 @@ def fetch_one(client: httpx.Client, tok: str, celex: str, deadline: float | None
     # Se păstrează numai actele cu o fereastră în care apare verbul; celelalte sunt doar numărate.
     kept = [d for d in docs.values() if d["ferestre"]]
     return {"docs": sorted(kept, key=lambda d: int(d["id"])), "found": len(docs), "incomplete": incomplete,
-            "skipped": skipped}
+            "skipped": skipped, "windows": WINDOWS}
+
+
+def _stale(entry: dict) -> bool:
+    """Un rezultat cu ferestrele tăiate după o regulă mai veche (WINDOWS): poate să nu aibă toate actele."""
+    return entry.get("windows") != WINDOWS
 
 
 def due(previous: dict | None, celexes: dict[str, str], day: date) -> list[str]:
     """Ce se întreabă azi: orice directivă nouă în listă, zilnic cele urmărite printr-un termen, săptămânal cele
-    urmărite numai printr-o procedură deschisă (directive vechi, cu multe rezultate). `celexes`: CELEX -> motivul
+    urmărite numai printr-o procedură deschisă (directive vechi, cu multe rezultate), dar și pe acestea oricând
+    rezultatul lor are ferestre mai vechi (`_stale`). `celexes`: CELEX -> motivul
     urmăririi (run.select). Ordinea: întâi cele neîntrebate niciodată, apoi cele cu răspunsul cel mai vechi (la
     aceeași zi, întâi cele urmărite printr-un termen, mai rapide), ca un buget de timp epuizat să nu amâne mereu
     aceleași directive."""
@@ -372,7 +405,7 @@ def due(previous: dict | None, celexes: dict[str, str], day: date) -> list[str]:
     out = []
     for celex, reason in celexes.items():
         last = known.get(celex, {}).get("day")
-        if last is None or reason != "open_case" or (day - date.fromisoformat(last)).days >= REFRESH_DAYS:
+        if last is None or reason != "open_case" or _stale(known[celex]) or (day - date.fromisoformat(last)).days >= REFRESH_DAYS:
             out.append(celex)
     return sorted(out, key=lambda c: (c in known, known.get(c, {}).get("day", ""), celexes[c] == "open_case", c))
 
@@ -405,11 +438,14 @@ def carry(celexes: dict[str, str], day: date, previous: dict | None) -> dict:
 
 def _newer(entry: dict, other: dict | None) -> bool:
     """Un rezultat păstrat de o execuție întreruptă se folosește numai dacă e mai nou decât cel al arhivei și nu
-    înlocuiește un rezultat complet cu unul incomplet; din aceeași zi, numai unul complet peste unul incomplet."""
+    înlocuiește un rezultat complet cu unul incomplet; din aceeași zi, numai unul complet peste unul incomplet. Unul cu
+    ferestre vechi (`_stale`) cedează unuia cu ferestrele de acum, oricare ar fi zilele lor."""
     if other is None:
         return True
     if entry.get("incomplete") and not other.get("incomplete"):
         return False
+    if _stale(entry) != _stale(other):
+        return _stale(other)
     mine, theirs = date.fromisoformat(entry["day"]), date.fromisoformat(other["day"])
     return mine > theirs or (mine == theirs and not entry.get("incomplete") and bool(other.get("incomplete")))
 
@@ -439,7 +475,7 @@ def fetch(client: httpx.Client, celexes: dict[str, str], day: date, previous: di
     # separate.
     mine = _known({"rule": RULE, "results": saved or {}})
     tried = {c: d for c, d in (saved_asked or {}).items() if isinstance(c, str) and d == today}
-    asked_today = {c for c, r in mine.items() if r.get("day") == today} | set(tried)
+    asked_today = {c for c, r in mine.items() if r.get("day") == today and not _stale(r)} | set(tried)
     due_now = due({"rule": RULE, "results": known}, celexes, day)
     todo = [c for c in due_now if c not in asked_today]
     if accepted is not None:
@@ -529,7 +565,8 @@ class Progress:
             if isinstance(data, dict) and data.get("rule") == RULE and isinstance(data.get("results"), dict):
                 self.results = dict(data["results"])
                 asked = data.get("asked")
-                if isinstance(asked, dict):
+                # Un marcaj pus când ferestrele se tăiau altfel nu oprește reinterogarea (`_stale`).
+                if isinstance(asked, dict) and data.get("windows") == WINDOWS:
                     self.asked = {c: d for c, d in asked.items() if isinstance(c, str) and isinstance(d, str)}
         except FileNotFoundError:
             pass
@@ -558,7 +595,7 @@ class Progress:
             previous = None
         try:
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"rule": RULE, "results": self.results, "asked": self.asked}, f, ensure_ascii=False)
+                json.dump({"rule": RULE, "windows": WINDOWS, "results": self.results, "asked": self.asked}, f, ensure_ascii=False)
             os.replace(tmp, self.path)
         finally:
             if installed:  # `previous` poate fi None (un handler instalat din afara Python): se repune oricum
@@ -701,6 +738,8 @@ def _wins(entry: dict, celex: str, results: dict, before: dict) -> bool:
         return False  # nimic de schimbat: nu se socotește importat și nu schimbă `failed`/`postponed`
     if _valid(other) and entry.get("incomplete") and not other.get("incomplete"):
         return False
+    if _valid(other) and _stale(entry) != _stale(other):
+        return _stale(other)
     theirs, ours = _day(other), _day(entry)
     if celex not in before or other != before[celex]:  # schimbată de altcineva după interogare
         return theirs is not None and ours is not None and theirs < ours
@@ -761,10 +800,11 @@ def _valid_doc(d) -> bool:
 
 def complete(archive: dict | None) -> list[str]:
     """Directivele pentru care arhiva are un rezultat complet după regula de acum: numai acestea se compară între
-    rulări (changes.py), ca o căutare incompletă sau o arhivă după altă regulă să nu dea acte „noi” sau „dispărute”."""
+    rulări (changes.py), ca o căutare incompletă, o arhivă după altă regulă sau un rezultat cu ferestre vechi (`_stale`)
+    să nu dea acte „noi” sau „dispărute”."""
     if not archive or archive.get("rule") != RULE:
         return []
-    return sorted(c for c, r in archive.get("results", {}).items() if _valid(r) and not r.get("incomplete"))
+    return sorted(c for c, r in archive.get("results", {}).items() if _valid(r) and not r.get("incomplete") and not _stale(r))
 
 
 # --- Extragerea ---------------------------------------------------------------------------------------
@@ -778,19 +818,34 @@ def _ends(text: str) -> list[int]:
     """Pozițiile de după sfârșitul fiecărei fraze. Portalul desparte paragrafele cu „ ... ”, marchează articolele cu
     „+ Articolul N” și notele cu „*”/„* * *” (verificat la 2026-11-30): și acestea încheie o frază."""
     out = []
+
+    def before(at: int) -> str:  # ajunge pentru cuvântul dinainte; tot textul dinainte ar costa pătratul lungimii
+        return text[max(0, at - 100):at]
+
+    breaks: list[int] = []
+    for m in BREAK.finditer(text):
+        if m.group(0).strip() == "..." and re.search(r"[:;,]\s*$", before(m.start())):
+            continue  # „transpune: – Directiva …; ... – Directiva …”: elementele aceleiași liste
+        breaks += [m.start(), m.end()]  # fraza dinainte se încheie înainte de marcaj, următoarea începe după el
+    lists = [m.start() for m in LIST.finditer(text)]
     for m in END.finditer(text):
-        raw = re.search(r"([\wăâîșțĂÂÎȘȚ.]+)$", text[:m.start()])
-        word = re.search(r"([\wăâîșț.]+)$", text[:m.start()].lower())
-        prev = re.search(r"([\wăâîșț]+)\.?\s+[ivxlc]+$", text[:m.start()].lower())
+        if NEXT_ITEM.match(text, m.end()) and re.search(r";\s*\.\.$", before(m.start())):
+            # „transpune: (1) Directiva …; ... (2) Directiva …” (Ordinul nr. 1.252/2014): elementele aceleiași liste, numai
+            # când lista este deschisă chiar de „transpune:”, în aceeași frază.
+            opened = bisect.bisect_left(lists, m.start())
+            broken = bisect.bisect_left(breaks, m.start())
+            last = max(out[-1] if out else 0, breaks[broken - 1] if broken else 0)
+            if opened and lists[opened - 1] >= last:
+                continue
+        raw = re.search(r"([\wăâîșțĂÂÎȘȚ.]+)$", before(m.start()))
+        word = re.search(r"([\wăâîșț.]+)$", before(m.start()).lower())
+        prev = re.search(r"([\wăâîșț]+)\.?\s+[ivxlc]+$", before(m.start()).lower())
         if word and (word.group(1).rstrip(".") in ABBREVIATIONS or re.fullmatch(r"[a-z]", raw.group(1))):
             continue  # „art.”, „nr.”, „alin.”, o literă de enumerare („lit. a.”; nu „Partea I.”)
         if word and re.fullmatch(r"[ivxlc]+", word.group(1)) and prev and prev.group(1) in ROMAN_AFTER:
             continue  # „art. I.”, dar nu „Partea I.” la sfârșitul unei fraze
         out.append(m.end())
-    for m in BREAK.finditer(text):
-        if m.group(0).strip() == "..." and re.search(r"[:;,]\s*$", text[:m.start()]):
-            continue  # „transpune: – Directiva …; ... – Directiva …”: elementele aceleiași liste
-        out += [m.start(), m.end()]  # fraza dinainte se încheie înainte de marcaj, următoarea începe după el
+    out += breaks
     out += [m.end() for m in STARS.finditer(text)]
     return sorted(set(out))
 
@@ -901,7 +956,26 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
             stop = close.start() + 1 if close else stop
         tail = text[verb.end():stop]
         cuts = [0] + [m.end() for m in ITEM.finditer(tail)]
+        amending, nested = False, None  # în lista actelor modificatoare; felul în care este numerotată ea
+        letter = ""  # ultima literă a acelei liste
         for k, cut in enumerate(cuts):
+            mark = NUMBERED.match(tail, cut)
+            numbered = (mark.lastgroup, mark["open"]) if mark else None
+            if not mark and DASHED.search(tail, max(0, cut - 12), cut):
+                numbered = ("dash", None)  # „…; ... – Directiva …”: liniuța a fost deja consumată de ITEM
+            if amending and mark and mark["roman"]:
+                roman = mark["roman"].lower()
+                if len(roman) == 1 and letter and ord(roman) == ord(letter) + 1:
+                    numbered = ("letter", mark["open"])  # „h) …; i) …”
+                elif roman == "i" and nested == ("roman", mark["open"]):
+                    numbered = ("letter", mark["open"])  # al doilea „i)”: al listei mari, după „h)”
+            if AMENDED_BY.search(tail, max(0, cut - 200), cut):
+                amending, nested = True, numbered
+            elif amending and numbered and numbered != nested:
+                amending = False
+            letter = (mark["letter"] or mark["roman"] or "").lower() if mark and numbered[0] == "letter" else letter
+            if amending:
+                continue
             piece = tail[cut:cuts[k + 1] if k + 1 < len(cuts) else len(tail)]
             named = _named(piece, celex)
             if not named:
@@ -920,6 +994,8 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
                 item = _around(piece, ref).strip(" ;:—–")
                 if joined and not item.endswith("[…]") and not tail.endswith(piece):
                     item += " […]"  # fraza continuă cu alt act coordonat
+                elif piece.rstrip().endswith(":") and not item.endswith("[…]"):
+                    item += " […]"  # „Directiva 92/43/CEE …, amendată de:”: lista care urmează nu se citează (OUG nr. 57/2007)
                 gap = " " if (k == 0 and not joined) or item.startswith("[…]") else " […] "
                 sentence = f"{head}{gap}{item}"
             # Un capăt rupt de un marcaj al portalului („(”, „Capitolul 19 -”): se taie și se marchează.
@@ -934,7 +1010,7 @@ def declarations(window: str, celex: str, cut_before: bool = False, cut_after: b
                     sentence = sentence[:-1].rstrip()
             if start == 0 and cut_before:
                 sentence = f"[…] {sentence}"
-            if truncated or (stop == len(text) and cut_after and not (joined and sentence.endswith("[…]"))):
+            if truncated or (stop == len(text) and cut_after and not sentence.endswith("[…]")):
                 sentence = f"{sentence} […]"
             out.append((sentence, inserted))
             break
@@ -945,9 +1021,11 @@ def _named(piece: str, celex: str) -> tuple[str, re.Match, bool] | None:
     """Directiva, dacă elementul spune că ea este cea transpusă: primul act al Uniunii numit în element sau primul de
     după o coordonare (JOINED). Întoarce partea de element, trimiterea din ea și dacă partea vine după o coordonare."""
     joins = list(JOINED.finditer(piece))
+    seen = 0  # până aici THROUGH nu apare; o potrivire nouă începe cel mult cu 400 de caractere mai devreme
     for i, cut in enumerate([0, *(m.end() for m in joins)]):
-        if cut and THROUGH.search(piece, 0, cut):
+        if cut and THROUGH.search(piece, max(0, seen - 400), cut):
             return None
+        seen = cut
         part = piece[cut:joins[i].start("link") if cut and i < len(joins) else len(piece)]
         ref = EU_ACT.search(part)
         if ref and ref.group(1).lower().startswith("directiv") and _same(celex, ref.group(2), ref.group(3)):
@@ -1016,24 +1094,52 @@ def acts(archive: dict | None, celex: str) -> tuple[list[NationalAct], list[str]
     return out, notes
 
 
+def _number(n) -> str:
+    """„1.198” = „1198”; Cellar scrie uneori „966/2023”; „517 bis” = „517”."""
+    m = re.search(r"\d[\d.]*", str(n))
+    return (m.group(0) if m else str(n)).replace(".", "")
+
+
 def same_journal(number, day, other_number, other_day) -> bool:
     """Același număr al Monitorului Oficial și aceeași dată, cu două toleranțe văzute la 2026-11-30: portalul nu
     scrie „bis” („nr. 517” pentru ordinul pe care Cellar îl dă în „517 bis”), iar Cellar dă uneori data cu o zi
     mai devreme (346 din 4.04.2021 pentru MO nr. 346 din 5.04.2021). Datele pot fi date sau șiruri ISO."""
     if not number or not other_number or not day or not other_day:
         return False
-
-    def norm(n) -> str:  # „1.198” = „1198”; Cellar scrie uneori „966/2023”; „517 bis” = „517”
-        m = re.search(r"\d[\d.]*", str(n))
-        return (m.group(0) if m else str(n)).replace(".", "")
-
     a, b = date.fromisoformat(str(day)), date.fromisoformat(str(other_day))
-    return norm(number) == norm(other_number) and abs((a - b).days) <= 1
+    return _number(number) == _number(other_number) and abs((a - b).days) <= 1
+
+
+def _same_undated(act: NationalAct, m: Measure) -> bool:
+    """O măsură pentru care Cellar nu dă data Monitorului Oficial (HG nr. 907/2025 la 2023/959: „991”, fără dată).
+    Numerele MO se repetă în fiecare an, deci se cer și numărul actului, și anul: cel scris în titlul măsurii după
+    număr („nr. 60/2022”, „nr. 907 din 23 octombrie 2025”) trebuie să fie al actului; când titlul nu îl are, notificarea trebuie să vină în cel mult
+    un an de la publicare (după el, aceleași numere pot fi ale altui an). O măsură fără data notificării sau notificată înainte de publicare nu contează."""
+    if m.journal_date or not m.journal_number or not m.local_id or not m.notified or m.notified < act.journal_date:
+        return False
+    number = _number(act.number)
+    if _number(act.journal_number) != _number(m.journal_number) or number != _number(m.local_id):
+        return False
+    issue = re.search(r"/\s*(\d{4})\b", m.journal_number)  # „991/2024”
+    if issue and int(issue.group(1)) != act.journal_date.year:
+        return False
+    title = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", m.title)  # „nr. 1.198/2016”
+    # Numai după prima apariție a numărului: „nr. 907 pentru modificarea Hotărârii nr. 907/2016” nu își spune anul.
+    first = re.search(rf"(?<!\d){re.escape(number)}(?!\d)", title)
+    year = first and re.match(r"\s*(?:/|/\s*\d{1,2}[./]\d{1,2}[./]|din\s+(?:data\s+de\s+)?\d{1,2}[\s./]+\w+[\s./]+)\s*(\d{4})\b",
+                              title[first.end():], re.IGNORECASE)
+    if year:  # al actului, nu al Monitorului Oficial: un act din decembrie poate fi publicat în ianuarie
+        own = re.search(r"\bdin\s+\d{1,2}\s+\w+\s+(\d{4})\b", act.title)
+        return int(year.group(1)) == (int(own.group(1)) if own else act.journal_date.year)
+    day = act.journal_date
+    return m.notified <= date(day.year + 1, day.month, min(day.day, 28) if day.month == 2 else day.day)
 
 
 def notified(act: NationalAct, measures: list[Measure]) -> bool:
-    """O măsură a României din Cellar pentru directivă este în același număr al Monitorului Oficial (same_journal)."""
-    return any(same_journal(act.journal_number, act.journal_date, m.journal_number, m.journal_date) for m in measures)
+    """O măsură a României din Cellar pentru directivă este în același număr al Monitorului Oficial (same_journal; fără
+    data lui, _same_undated)."""
+    return any(same_journal(act.journal_number, act.journal_date, m.journal_number, m.journal_date)
+               or _same_undated(act, m) for m in measures)
 
 
 if __name__ == "__main__":
