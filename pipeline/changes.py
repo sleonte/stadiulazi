@@ -28,7 +28,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import cellar, themis
+from . import cellar, legislatie, themis
 
 SNAPSHOT = "snapshot.json"
 BEFORE = "snapshot-before.json"
@@ -160,6 +160,8 @@ def snapshot(day: date, directives: list[dict], regulations: list[dict], state: 
         "unlinked": sorted(unlinked) if links is not None else None,
         "relations": sorted(cellar.LINK_RELATIONS if relations is None else relations) if links is not None else None,
         "national_asked": sorted(national_asked) if national_asked is not None else None,
+        # Cum s-au tăiat ferestrele acelor răspunsuri: un act găsit numai de ferestrele noi nu este o noutate (diff).
+        "national_windows": legislatie.WINDOWS,
         # Nu se păstrează dintr-un instantaneu anterior (carry_over): sunt numerele văzute de această rulare,
         # sau nimic.
         "registry": registry,
@@ -529,8 +531,11 @@ def diff(base: dict | None, new: dict) -> list[dict]:
     for celex in sorted(both):
         out += _act_changes(celex, old_acts[celex], new_acts[celex], old_known, new_known)
     # Actele românești care spun că transpun o directivă: numai pentru directivele pentru care ambele rulări au
-    # un răspuns al Portalului legislativ (altfel, o arhivă fără el ar arăta toate actele drept dispărute).
+    # un răspuns al Portalului legislativ (altfel, o arhivă fără el ar arăta toate actele drept dispărute), cu
+    # ferestrele tăiate la fel (altfel, un act publicat demult și găsit abia acum ar părea nou).
     asked = set(base.get("national_asked") or []) & set(new.get("national_asked") or [])
+    if base.get("national_windows") != new.get("national_windows"):
+        asked = set()
     for celex in sorted(asked & both):
         out += _national_changes(celex, old_acts[celex], new_acts[celex])
 
