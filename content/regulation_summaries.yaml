@@ -1011,16 +1011,22 @@
   - label: EUR-Lex, sinteza oficială a Regulamentului (UE) 2017/852
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32017R0852
 - celex: 32017R1129
-  basis: text
-  text: Stabilește cerințele pentru elaborarea, aprobarea și difuzarea prospectului care trebuie publicat la o ofertă
-    publică de valori mobiliare sau la admiterea lor la tranzacționare pe o piață reglementată dintr-un stat membru.
-    În general nu se aplică ofertelor publice cu o valoare totală în Uniune sub 1 000 000 EUR pe 12 luni, iar obligația
-    de prospect nu există, de exemplu, pentru ofertele adresate doar investitorilor calificați sau, în afara acestora,
-    la mai puțin de 150 de persoane pe stat membru. Regulamentul abrogă Directiva 2003/71/CE.
-  checked: '2026-11-15'
+  basis: sinteza
+  text: Impune publicarea unui prospect atunci când valori mobiliare, de exemplu acțiuni sau obligațiuni, sunt oferite publicului
+    sau sunt admise la tranzacționare pe o piață reglementată din Uniunea Europeană. Prospectul trebuie să cuprindă informațiile
+    de care are nevoie un investitor pentru a decide în cunoștință de cauză, inclusiv riscuri care să fie specifice și semnificative.
+    Un prospect aprobat într-un stat membru este valabil în întreaga Uniune, mecanism numit „pașaport”. Scutește de prospect
+    ofertele publice care nu au nevoie de „pașaport” și a căror valoare totală în Uniune este sub 12 milioane de euro pe emitent
+    sau ofertant, calculată pe 12 luni. Statele membre pot aplica în schimb un prag de 5 milioane de euro.
+  checked: '2026-12-29'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
-  - label: EUR-Lex, textul Regulamentului (UE) 2017/1129
-    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129
+  - label: EUR-Lex, sinteza oficială a Regulamentului (UE) 2017/1129
+    url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32017R1129
+  - label: EUR-Lex, textul Regulamentului 2024/2809
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R2809
 - celex: 32017R1369
   basis: sinteza
   text: Stabilește cadrul pentru etichetele energetice ale produselor, care îi ajută pe cumpărători să compare eficiența
@@ -5103,16 +5109,25 @@
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024R0792
 - celex: 32024R0795
   basis: sinteza
-  text: 'Instituie platforma Tehnologii strategice pentru Europa (STEP), care sprijină dezvoltarea sau producerea
-    în UE de tehnologii critice în trei domenii: tehnologii digitale, tehnologii curate și eficiente din punctul
-    de vedere al utilizării resurselor și biotehnologii, inclusiv produse medicamentoase. STEP direcționează finanțare
-    prin programe existente ale UE, precum InvestEU, Orizont Europa și fondurile politicii de coeziune, iar Comisia
-    acordă un sigiliu STEP proiectelor care contribuie la obiectivele platformei și îndeplinesc anumite criterii.
-    Regulamentul modifică și mai multe acte, printre care Directiva 2003/87/CE și Regulamentul (UE) 2021/1060.'
-  checked: '2026-11-15'
+  text: 'Instituie platforma „Tehnologii strategice pentru Europa” (STEP) pentru a finanța prin 12 programe ale UE dezvoltarea
+    sau producerea în UE de tehnologii critice: tehnologii digitale, tehnologii curate și eficiente în utilizarea resurselor,
+    biotehnologii și tehnologii de apărare. Sunt considerate critice tehnologiile care aduc pe piață un element inovator,
+    emergent și de vârf, cu potențial economic semnificativ pentru piața unică, sau care contribuie la reducerea sau prevenirea
+    dependențelor strategice și a vulnerabilităților UE. Pe lângă fondurile din programele existente, alocă 1,5 miliarde de
+    euro în plus Fondului european de apărare pentru proiecte care contribuie la obiectivele STEP. Comisia acordă marca STEP,
+    în anumite condiții, proiectelor care contribuie la oricare dintre obiectivele platformei, ca etichetă de calitate pentru
+    sprijin din alte programe ale UE și prioritizare în planurile de redresare și reziliență și în Fondul pentru modernizare.
+    Această marcă nu afectează regulile UE privind ajutoarele de stat și obligațiile internaționale, dar expiră dacă proiectul
+    nu începe în termen de cinci ani de la acordare sau dacă este mutat în afara UE.'
+  checked: '2026-12-29'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
   sources:
   - label: EUR-Lex, sinteza oficială a Regulamentului (UE) 2024/795
     url: https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32024R0795
+  - label: EUR-Lex, textul Regulamentului 2025/2653
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025R2653
 - celex: 32024R0806
   basis: text
   text: Comisia autorizează tinctura de pin produsă din Pinus sylvestris ca aditiv pentru hrana tuturor speciilor
