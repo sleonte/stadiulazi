@@ -317,6 +317,12 @@ relansat” sau starea nu se poate citi (nu la „reușită” sau „arhiva de 
 `publica.yml` nu publică. Dacă până la push arhiva de pe `data` s-a schimbat (o zi nouă sau alt push), scriptul
 nu o suprascrie: pune în ea numai rezultatele întrebate acum, pentru directivele pe care le urmărește încă, fără
 să înlocuiască un rezultat complet cu unul incomplet sau unul mai nou, schimbat între timp, cu unul mai vechi.
+Portalul nu ține mereu aceeași ordine între paginile unei căutări: un act poate apărea pe două pagini, iar altul pe
+niciuna. Scriptul reia atunci căutarea, la fel și când lipsește un act arătat pe site: cel mult trei treceri, cu o
+pauză de 2 secunde, ale căror rezultate se adună. Un act arătat care tot lipsește este numit în mesaje. Dacă și ultima
+trecere a avut pagini amestecate sau a dat actul fără text, directiva e „eșuată” și își păstrează rezultatul anterior;
+altfel actul e socotit retras de pe portal și iese din rezultat (raportul schimbărilor îl spune, când și rezultatul
+dinainte era complet).
 Dacă scriptul e întrerupt (Ctrl-C, o eroare, un push eșuat), rezultatele primite rămân în
 `.git/legislatie-progres.json`; rularea următoare a scriptului le folosește și nu mai întreabă azi aceleași directive.
 Fișierul se scrie după fiecare rezultat și se șterge după ce rezultatul a ajuns pe `data` (sau acolo era deja

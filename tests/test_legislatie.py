@@ -719,7 +719,7 @@ def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monk
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     asked = []
 
-    def interrupted(client, tok, celex, deadline=None):
+    def interrupted(client, tok, celex, deadline=None, shown=(), state=None):
         asked.append(celex)
         if len(asked) == 2:
             raise KeyboardInterrupt
@@ -731,7 +731,7 @@ def test_progress_survives_an_interruption_and_is_not_asked_again(tmp_path, monk
     first = asked[0]
     assert list(__import__("json").loads(prog.read_text())["results"]) == [first]
     asked.clear()
-    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None, shown=(), state=None: asked.append(celex) or
                         {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert first not in asked and len(asked) == 1
@@ -942,7 +942,7 @@ def test_an_incomplete_answer_is_kept_in_progress_and_not_asked_again(tmp_path, 
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     asked = []
 
-    def first(client, tok, celex, deadline=None):
+    def first(client, tok, celex, deadline=None, shown=(), state=None):
         asked.append(celex)
         if celex == "32024L1069":
             raise KeyboardInterrupt
@@ -951,7 +951,7 @@ def test_an_incomplete_answer_is_kept_in_progress_and_not_asked_again(tmp_path, 
     monkeypatch.setattr(legislatie, "fetch_one", first)
     with pytest.raises(KeyboardInterrupt):
         legislatie.main([str(src), str(out), str(acc), str(prog)])
-    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None, shown=(), state=None: asked.append(celex) or
                         {"docs": [], "found": 0, "incomplete": [], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert asked.count("32024L0825") == 1
@@ -974,7 +974,7 @@ def test_an_incomplete_answer_never_replaces_a_kept_complete_result(tmp_path, mo
     monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
     asked = []
-    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None: asked.append(celex) or
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None, shown=(), state=None: asked.append(celex) or
                         {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(src), str(out), str(acc), str(prog)]) == 0
     assert "1 directive întrebate acum, 0 păstrate" in capsys.readouterr().out
@@ -1012,7 +1012,7 @@ def test_a_mark_made_now_is_listed_so_the_script_checks_the_remote():
     marks = {}
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))) as client:
         legislatie.token, real = (lambda c, deadline=None: "t"), legislatie.token
-        legislatie.fetch_one, real_one = (lambda client, tok, celex, deadline=None:
+        legislatie.fetch_one, real_one = (lambda client, tok, celex, deadline=None, shown=(), state=None:
                                           {"docs": [], "found": 0, "incomplete": ["q"], "skipped": 0, "windows": legislatie.WINDOWS}), legislatie.fetch_one
         try:
             out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, archive, accepted=accepted,
@@ -1088,7 +1088,7 @@ def test_without_progress_a_mark_never_republishes_the_queried_result(tmp_path, 
     paths["target"].write_text(json.dumps({**archive, "results": {}}))
     monkeypatch.setattr(legislatie, "date", type("D", (date,), {"today": classmethod(lambda cls: DAY)}))
     monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
-    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None:
+    monkeypatch.setattr(legislatie, "fetch_one", lambda client, tok, celex, deadline=None, shown=(), state=None:
                         {"docs": [], "found": 10, "incomplete": ["2024/825"], "skipped": 0, "windows": legislatie.WINDOWS})
     assert legislatie.main([str(paths[n]) for n in ("in", "out", "acc")]) == 0  # portalul a răspuns
     assert json.loads(paths["acc"].read_text()) == []
@@ -1356,3 +1356,172 @@ def test_a_numbered_item_after_the_portal_dots_is_in_the_same_sentence():
     # Un alineat nou, după o frază încheiată, rămâne altă frază.
     new = "Prezentul ordin transpune Directiva 2005/45/CE. ... (2) Directiva 2008/106/CE se aplică navigatorilor. "
     assert legislatie.declarations(new, "32008L0106") == []
+
+
+def _portal(passes: list, celex_text: str, asked: list[int], blank: tuple = ()):
+    """Un portal fals: la fiecare trecere (o cerere pentru pagina 1), alte pagini de id-uri; ultima se repetă. O trecere
+    None e o eroare; actele din `blank` vin fără text."""
+    state = {"n": -1}
+
+    def handler(request):
+        page = int(request.content.decode().split("<a:NumarPagina>")[1].split("<")[0])
+        if page == 1:
+            state["n"] += 1
+        asked.append(page)
+        pages = passes[min(state["n"], len(passes) - 1)]
+        if pages is None:
+            return httpx.Response(403)
+        ids = pages[page - 1] if page <= len(pages) else []
+        return httpx.Response(200, text=_soap_response("".join(
+            f"<a:Legi><a:LinkHtml>http://legislatie.just.ro/Public/DetaliiDocument/{i}</a:LinkHtml>"
+            f"<a:Text>{'' if i in blank else f'{HEADER} {celex_text}'}</a:Text><a:TipAct>LEGE</a:TipAct><a:Titlu>LEGE nr. {i}</a:Titlu></a:Legi>"
+            for i in ids)))
+    return httpx.MockTransport(handler)
+
+
+@pytest.mark.parametrize("celex, number, act", [("31992L0013", "92/13/CEE", 178680), ("32014L0017", "2014/17/UE", 182012)])
+def test_an_act_skipped_between_pages_is_searched_again(monkeypatch, capsys, celex, number, act):
+    """Cazurile din 2026-12-29: Legea nr. 101/2016 la 92/13 și Regulamentul nr. 5/2016 la 2014/17. Un act apare pe două
+    pagini, iar cel arătat pe site pe niciuna."""
+    slept = []
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", slept.append)
+    monkeypatch.setattr(legislatie, "queries", lambda c: [number.rsplit("/", 1)[0]])
+    text = f"Prezenta lege transpune Directiva {number} a Consiliului. Art. 2. - T."
+    first = [*range(1, 10), act]
+    good, mixed = [first, [11, 12]], [[*range(1, 10), 11], [11, 12]]
+
+    def ask(passes, previous):
+        asked: list[int] = []
+        with httpx.Client(transport=_portal(passes, text, asked)) as client:
+            out = legislatie.fetch(client, {celex: "deadline"}, DAY, previous)
+        return out, {a.doc_id for a in legislatie.acts(out, celex)[0]}, asked
+
+    before, shown, asked = ask([good], None)
+    assert str(act) in shown and len(shown) == 12 and asked == [1, 2] and slept == []  # pagini curate: o trecere
+    before["results"][celex]["day"] = "2026-12-01"
+    # Sărit o dată, găsit la a doua trecere: nimic nu dispare, nici când actul nu era încă știut.
+    for previous in (before, None):
+        out, now, asked = ask([mixed, good], previous)
+        assert now == shown and asked == [1, 2, 1, 2] and out["failed"] == []
+        assert "missing" not in out["results"][celex] and out["results"][celex]["incomplete"] == []
+    # Lipsește fără ca vreun act să fie dublat (văzut și asta): tot se reia.
+    clean = [[*range(1, 10), 11], [12]]
+    out, now, asked = ask([clean, good], before)
+    assert now == shown and asked == [1, 2, 1, 2]
+    # Paginile se amestecă la fiecare trecere: rămâne rezultatul vechi, iar directiva e „eșuată” și se reîntreabă.
+    capsys.readouterr()
+    out, now, asked = ask([mixed], before)
+    assert out["results"] == before["results"] and out["failed"] == [celex] and asked == [1, 2] * legislatie.PASSES
+    assert str(act) in capsys.readouterr().out
+    # La fel când rezultatul vechi era el însuși incomplet.
+    partial = {**before, "results": {celex: {**before["results"][celex], "incomplete": ["q"]}}}
+    assert ask([mixed], partial)[0]["results"] == partial["results"]
+    # Un act retras: lipsește de fiecare dată, din pagini curate. Dispare, iar mesajul o spune.
+    capsys.readouterr()
+    out, now, asked = ask([clean], before)
+    assert now == shown - {str(act)} and out["failed"] == [] and asked == [1, 2] * legislatie.PASSES
+    assert str(act) in capsys.readouterr().out
+    assert set(slept) == {legislatie.PASS_PAUSE}
+
+
+def test_an_act_that_no_longer_declares_is_not_searched_again(monkeypatch):
+    """Actul e în răspuns, dar textul lui nu mai spune că transpune: nu lipsește, deci nu se caută din nou."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    doc = _doc(5, "Prezenta lege transpune Directiva (UE) 2024/825 a Parlamentului European. Art. 2. - T.")
+    asked: list[int] = []
+    with httpx.Client(transport=_portal([[[5]]], "Directiva (UE) 2024/825 este menționată.", asked)) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, _archive("32024L0825", [doc], day=date(2026, 11, 29)))
+    assert asked == [1] and out["results"]["32024L0825"]["docs"] == []
+
+
+def test_the_budget_also_limits_the_extra_passes(monkeypatch):
+    """Fără timp pentru pauză și încă o trecere, directiva se amână și își păstrează rezultatul."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie, "PASS_PAUSE", 1000)
+    doc = _doc(5, "Prezenta lege transpune Directiva (UE) 2024/825 a Parlamentului European. Art. 2. - T.")
+    before = _archive("32024L0825", [doc], day=date(2026, 11, 29))
+    asked: list[int] = []
+    with httpx.Client(transport=_portal([[[6]]], "T.", asked)) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, before, budget=100)
+    assert asked == [1] and out["postponed"] == ["32024L0825"] and out["results"] == before["results"]
+
+
+DECLARES = "Prezenta lege transpune Directiva (UE) 2024/825 a Parlamentului European. Art. 2. - T."
+
+
+def test_a_token_renewed_between_passes_keeps_what_was_found(monkeypatch):
+    """Prima trecere găsește un act arătat și îl sare pe celălalt; a doua cade (tokenul expirat), iar cea de după
+    reînnoire îl găsește pe al doilea și îl sare pe primul: rămân amândouă, iar trecerile nu se numără de la capăt."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    before = _archive("32024L0825", [_doc(5, DECLARES), _doc(7, DECLARES)], day=date(2026, 11, 29))
+    asked: list[int] = []
+    passes = [[[5, *range(11, 20)], [19]], None, [[7]]]
+    with httpx.Client(transport=_portal(passes, DECLARES, asked)) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, before)
+    assert {"5", "7"} <= {d["id"] for d in out["results"]["32024L0825"]["docs"]} and out["failed"] == []
+    assert asked == [1, 2, 1, 1]
+
+
+@pytest.mark.parametrize("pause, second", [(0, None), (1000, [[5]]), (0, [[5, *range(11, 20)]] * 2)])
+def test_a_failed_extra_pass_keeps_the_first_result(monkeypatch, capsys, pause, second):
+    """Prima trecere are toate actele arătate și unele noi, dar cu pagini amestecate; a doua cade, nu mai încape în
+    buget sau e incompletă (pagina 2 o repetă pe prima): rezultatul primei treceri intră, ca înainte, iar mesajul spune că un act nou poate lipsi."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    monkeypatch.setattr(legislatie, "PASS_PAUSE", pause)
+    before = _archive("32024L0825", [_doc(5, DECLARES)], day=date(2026, 11, 29))
+    accepted: list[str] = []
+    with httpx.Client(transport=_portal([[[5, *range(11, 20)], [19]], second], DECLARES, [])) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, before, budget=100, accepted=accepted)
+    entry = out["results"]["32024L0825"]
+    assert len(entry["docs"]) == 10 and entry["day"] == DAY.isoformat() and entry["incomplete"] == []
+    assert out["failed"] == out["postponed"] == [] and accepted == ["32024L0825"]
+    assert "un act nou poate lipsi" in capsys.readouterr().out
+
+
+def test_a_shown_act_returned_without_its_text_is_not_lost(monkeypatch):
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    before = _archive("32024L0825", [_doc(5, DECLARES)], day=date(2026, 11, 29))
+    asked: list[int] = []
+    with httpx.Client(transport=_portal([[[5, 6]]], DECLARES, asked, blank=(5,))) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, before)
+    assert out["results"] == before["results"] and out["failed"] == ["32024L0825"] and asked == [1] * legislatie.PASSES
+
+
+def test_pages_mixed_every_time_are_reported(monkeypatch, capsys):
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    with httpx.Client(transport=_portal([[[*range(1, 11)], [10]]], DECLARES, [])) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, None)
+    assert out["failed"] == [] and "mixed" not in out["results"]["32024L0825"]
+    assert "a amestecat paginile" in capsys.readouterr().out
+
+
+def test_a_failed_extra_pass_keeps_an_incomplete_first_result_too(monkeypatch):
+    """Prima trecere are un rezultat fără legătură și pagini amestecate, a doua cade: o directivă fără rezultat anterior
+    primește ce s-a găsit, marcat incomplet, ca înainte."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    with httpx.Client(transport=_portal([[["", *range(1, 10)], [9]], None], DECLARES, [])) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, None)
+    entry = out["results"]["32024L0825"]
+    assert len(entry["docs"]) == 9 and entry["incomplete"] == ["2024/825"] and out["failed"] == []
+
+
+def test_a_missing_text_of_one_act_does_not_keep_another(monkeypatch):
+    """Actul 5 a fost găsit cu text, apoi vine fără; actul 7 e retras: 7 dispare, iar actul nou 8 intră."""
+    monkeypatch.setattr(legislatie, "token", lambda c, deadline=None: "t")
+    monkeypatch.setattr(legislatie.time, "sleep", lambda _: None)
+    before = _archive("32024L0825", [_doc(5, DECLARES), _doc(7, DECLARES)], day=date(2026, 11, 29))
+    asked: list[int] = []
+
+    class Blank:  # fără text numai de la a treia trecere
+        def __contains__(self, i):
+            return i == 5 and len(asked) >= 3
+
+    with httpx.Client(transport=_portal([[[5, 8]]], DECLARES, asked, blank=Blank())) as client:
+        out = legislatie.fetch(client, {"32024L0825": "deadline"}, DAY, before)
+    assert [d["id"] for d in out["results"]["32024L0825"]["docs"]] == ["5", "8"] and out["failed"] == []
