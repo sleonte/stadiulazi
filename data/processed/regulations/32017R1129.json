@@ -22,18 +22,26 @@
   "text_unavailable": null,
   "text_too_large": null,
   "summary": {
-   "text": "Stabilește cerințele pentru elaborarea, aprobarea și difuzarea prospectului care trebuie publicat la o ofertă publică de valori mobiliare sau la admiterea lor la tranzacționare pe o piață reglementată dintr-un stat membru. În general nu se aplică ofertelor publice cu o valoare totală în Uniune sub 1 000 000 EUR pe 12 luni, iar obligația de prospect nu există, de exemplu, pentru ofertele adresate doar investitorilor calificați sau, în afara acestora, la mai puțin de 150 de persoane pe stat membru. Regulamentul abrogă Directiva 2003/71/CE.",
-   "checked": "2026-11-15",
+   "text": "Impune publicarea unui prospect atunci când valori mobiliare, de exemplu acțiuni sau obligațiuni, sunt oferite publicului sau sunt admise la tranzacționare pe o piață reglementată din Uniunea Europeană. Prospectul trebuie să cuprindă informațiile de care are nevoie un investitor pentru a decide în cunoștință de cauză, inclusiv riscuri care să fie specifice și semnificative. Un prospect aprobat într-un stat membru este valabil în întreaga Uniune, mecanism numit „pașaport”. Scutește de prospect ofertele publice care nu au nevoie de „pașaport” și a căror valoare totală în Uniune este sub 12 milioane de euro pe emitent sau ofertant, calculată pe 12 luni. Statele membre pot aplica în schimb un prag de 5 milioane de euro.",
+   "checked": "2026-12-29",
    "sources": [
     {
-     "label": "EUR-Lex, textul Regulamentului (UE) 2017/1129",
-     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129",
-     "retrieved": "2026-11-15"
+     "label": "EUR-Lex, sinteza oficială a Regulamentului (UE) 2017/1129",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/LSU/?uri=CELEX:32017R1129",
+     "retrieved": "2026-12-29"
+    },
+    {
+     "label": "EUR-Lex, textul Regulamentului 2024/2809",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32024R2809",
+     "retrieved": "2026-12-29"
     }
    ],
    "reviewed": "auto",
-   "basis": "text",
-   "reviewers": []
+   "basis": "sinteza",
+   "reviewers": [
+    "Opus 5.5",
+    "GPT-6.3 Astra"
+   ]
   },
   "deadlines": [
    {
@@ -54,12 +62,12 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      },
      {
       "label": "EUR-Lex, textul regulamentului 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -81,12 +89,12 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      },
      {
       "label": "EUR-Lex, textul regulamentului 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -108,12 +116,12 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      },
      {
       "label": "EUR-Lex, textul regulamentului 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -137,7 +145,7 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -161,7 +169,7 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -186,7 +194,7 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -210,7 +218,7 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    },
@@ -234,7 +242,7 @@
      {
       "label": "EUR-Lex, informații despre document 32017R1129",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-      "retrieved": "2026-12-29"
+      "retrieved": "2026-12-30"
      }
     ]
    }
@@ -243,18 +251,18 @@
    {
     "label": "EUR-Lex, informații despre document 32017R1129",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32017R1129",
-    "retrieved": "2026-12-29"
+    "retrieved": "2026-12-30"
    },
    {
     "label": "EUR-Lex, textul regulamentului 32017R1129",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32017R1129",
-    "retrieved": "2026-12-29"
+    "retrieved": "2026-12-30"
    }
   ]
  },
- "retrieved": "2026-12-29",
+ "retrieved": "2026-12-30",
  "register_retrieved": "2026-12-23",
- "measures_retrieved": "2026-12-29",
+ "measures_retrieved": "2026-12-30",
  "scanned": "2026-12-17",
  "cases_fetched": false,
  "statuses": [
