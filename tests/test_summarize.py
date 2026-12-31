@@ -123,8 +123,8 @@ def test_agents_file_names_one_writer_and_three_reviewers_with_gemini_set_aside(
 
 
 def test_the_codex_reviewer_is_astra_never_sol():
-    # Deciziile proprietarului (2026-12-01, 2026-12-12): Astra, acum GPT-6.3 Astra, verifică rezumatele; GPT-6.2 Sol
-    # este numai pentru design.
+    # Deciziile proprietarului (2026-12-01, 2026-12-12): Astra, acum GPT-6.3 Astra, verifică rezumatele, nu
+    # GPT-6.2 Sol, care a fost numai pentru design până la 2026-12-31.
     _, reviewers = summarize.load_agents(include_disabled=True)
     codex = [r for r in reviewers if r.command[0] == "codex"]
     assert len(codex) == 1 and "gpt-6.3-astra" in codex[0].command
