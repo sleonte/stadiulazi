@@ -118,7 +118,10 @@
       band.setAttribute("data-done", "");
       try {
         var text = s.step > 0 && s.first <= s.last && s.grace >= 0 ? lateText(Date.now(), band.getAttribute("data-edition"), s) : "";
-        if (late && text) late.textContent = text;
+        if (late && text) {
+          late.textContent = text;
+          late.setAttribute("data-computed", "");  // pe telefon, CSS ascunde numai programul static (D-035)
+        }
       } catch (e) { /* fără ora României: rămâne programul static */ }
       return;
     }

@@ -64,13 +64,15 @@ def to_markdown(html: str, url: str) -> str:
             tag.insert_after(NavigableString(" "))
     for tag in soup.find_all(DROP):
         tag.decompose()
-    # .ro-quick: reperul de pe telefon, care repetă panoul României; .press-as-of-narrow: „Date la …” de pe /presa/,
+    # .ro-quick: reperul de pe telefon, care repetă panoul României; .lead-resume și .snapshot-sources: rezumatul și zilele
+    # surselor de pe Acasă, repetate pentru telefon (D-033); .press-as-of-narrow: „Date la …” de pe /presa/,
     # repetat sub pachet pentru telefon; .dec-link: legătura unei decizii la ea însăși;
     # .infog-matrix: matricea cu tipul pe rândul lui, pe care un tabel Markdown nu o poate reda (rămâne lista pe tipuri, D-029);
     # .infog-quote: textul de copiat, care repetă pagina;
     # .infog-table: tabelul de lipit, care repetă lista deciziilor (.infog-cases, datele cronologiei, rămâne);
     # .infog-tl*, .infog-to-timeline: graficul cronologiei, legenda lui și saltul la el, fără rost într-un text
-    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .press-as-of-narrow, .dec-link, .infog-table:not(.infog-cases), '
+    for tag in soup.select('[hidden], [aria-hidden="true"], .ro-quick, .lead-resume, .snapshot-sources, .press-as-of-narrow, '
+                           '.dec-link, .infog-table:not(.infog-cases), '
                            '.infog-tl-legend, .infog-tl, .infog-to-timeline, .infog-matrix, .infog-quote'):
         tag.decompose()
     # O lămurire (<small>) lipită de textul dinaintea ei stă în pagină pe rândul ei; în text i-ar continua cifra („62” și

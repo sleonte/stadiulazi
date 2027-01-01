@@ -66,7 +66,7 @@
   <p class="num-line">{{ d | official_number }}{% if d.acronym %} ({{ d.acronym.text }}){% endif %}{% if area_names %} · {{ area_names | join(", ") }}{% endif %} · <span class="code">CELEX {{ d.celex }}</span></p>
   <h1 id="h-title"{% if d.title_in_english %} lang="en"{% endif %}{% if d.short_name_ro | length > 200 %} class="is-longer"{% elif d.short_name_ro | length > 90 %} class="is-long"{% endif %}>{{ d.short_name_ro }}</h1>
 
-  {{ quick("Stadiul României", r.register_day, ro.stage_label_ro, ro_lead_url if ro_lead else ro.sources[1].url, ro_lead.number if ro_lead else "această directivă") }}
+  {{ quick("Stadiul României", r.register_day, ro.stage_label_ro, ro_lead_url if ro_lead else ro.sources[1].url, ro_lead.number if ro_lead else "această directivă", quick_dates, deadline_src) }}
   <div class="file-layout">
     {{ reading(d, "directive", personal | default(none), romania | default(none), root) }}
     <aside class="file-rail" aria-label="Stadiu și date de bază">

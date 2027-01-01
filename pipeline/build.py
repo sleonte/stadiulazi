@@ -375,6 +375,38 @@ def note_ref(note) -> str:
     return f"{cited}, care trimite la {texts.article_ro(note.quote_article)}" if note.quote_article else cited
 
 
+# Fraza care spune, fără excepții și fără etape, de când se aplică legile naționale. Data și felul ei vin din nota
+# EUR-Lex; fraza doar confirmă că data privește toate legile („până la”, „cu excepția” sau o listă nu trec).
+APPLIES_FROM = re.compile(
+    r"(?:\(\d+\) )?Statele membre aplică (?:dispozițiile respective|respectivele dispoziții|măsurile respective"
+    r"|respectivele măsuri|actele respective|respectivele acte|aceste (?:dispoziții|măsuri|acte)) "
+    r"(?:de la|începând (?:cu|de la)) (\d{1,2} \w+ \d{4})\.")
+
+
+def quick_dates(report: DirectiveReport, ro) -> list[dict]:
+    """Datele de sub stadiul României, până la 820 px (D-034), numai cât termenul principal e în viitor: adoptarea și
+    aplicarea, când directiva are exact aceste două date și fraza aplicării o confirmă; altfel, numai termenul.
+    Fraza adoptării poate numi numai unele articole (2025/1, „articolelor 1-91, 96 și 97”): fraza aplicării trimite la
+    aceleași legi („respective”), deci cele două date privesc același lucru.
+    `source` None înseamnă sursa termenului principal din lista de fapte (deadline_src, în șablon)."""
+    d = report.directive
+    deadline = d.main_deadline
+    if ro.stage != Stage.not_due or not deadline or deadline <= report.retrieved:
+        return []
+    notes = {n.date: n for n in d.transposition_notes}
+    main = notes.get(deadline)
+    others = [day for day in d.transposition_dates if day != deadline]
+    if main and main.kinds == ["adoption"] and "cu excepția" not in (main.quote or "") and len(others) == 1 and others[0] > deadline:
+        applies = notes.get(others[0])
+        said = APPLIES_FROM.fullmatch(" ".join(applies.quote.split())) if applies and applies.quote else None
+        if said and applies.kinds == ["application"] and said[1] == date_ro(others[0]):
+            return [{"label": "Adoptarea legilor naționale", "prefix": "până la", "date": deadline, "source": None},
+                    {"label": "Aplicarea legilor naționale", "prefix": "de la", "date": others[0],
+                     # Sursa citatului, ca în cronologie: textul actului, a doua a notei când există.
+                     "source": applies.sources[1] if len(applies.sources) > 1 else d.sources[0]}]
+    return [{"label": "Termen pentru legile naționale", "prefix": "", "date": deadline, "source": None}]
+
+
 def calendar_rows(report: DirectiveReport, ro) -> list[dict]:
     """Datele directivei (se opresc la termenul principal), actele notificate de România după data la
     care le-a publicat Monitorul Oficial, deciziile Comisiei în procedurile României privind directiva, de
@@ -5091,6 +5123,7 @@ def _context(report: DirectiveReport, glossary: Glossary, areas: dict[str, str])
         "recent": {s.country: bool(s.stage_date and (report.retrieved - s.stage_date).days <= RECENT_DAYS) for s in report.statuses},
         "vband": validity_band(report.directive.signed, report.directive.main_deadline, report.retrieved) if report.directive.main_deadline else None,
         "calendar": calendar_rows(report, ro),
+        "quick_dates": quick_dates(report, ro),
         # D-005: procedura care dă stadiul României (dovada din panoul de sub titlu) și procedurile ei închise
         # care nu îl dau, fiecare într-un sertar sub cronologie.
         "ro_lead": (lead := lead_case(ro.cases, report.directive.main_deadline)),

@@ -44,8 +44,18 @@
 </div>
 {% endmacro %}
 
-{#- Până la 820 px, sub titlu: stadiul pe scurt, cu legătura spre panoul complet și spre registru. Panoul îl repetă,
-    deci varianta Markdown îl omite (markdown.py). -#}
-{% macro quick(title, day, value, url, where) %}
+{#- Până la 820 px, sub titlu: stadiul pe scurt, cu legătura spre panoul complet și spre registru; la un act cu termenul în
+    viitor, și datele legilor naționale, fiecare cu sursa ei (D-034, build.quick_dates; `deadline_src`, sursa termenului
+    principal din lista de fapte). Panoul, faptele și cronologia le repetă, deci varianta Markdown îl omite (markdown.py). -#}
+{% macro quick(title, day, value, url, where, dates=none, deadline_src=none) %}
+{% if dates %}
+<div class="ro-quick is-dated">
+  <div class="quick-line"><a href="#h-ro-status"><span class="ro-quick-label">{{ title }}</span> <span class="ro-quick-value">{{ value }}</span></a> <a href="{{ url }}">Registrul Comisiei{% if day %}<span data-volatil> la <time datetime="{{ day.isoformat() }}">{{ day | date_short }}</time></span>{% endif %}<span class="sr-only"> · {{ where }}</span></a></div>
+  {% for x in dates %}{% set src = x.source or deadline_src %}
+  <div class="quick-line"><div><span class="ro-quick-label">{{ x.label }}</span> <span class="ro-quick-value">{% if x.prefix %}{{ x.prefix }} {% endif %}<time datetime="{{ x.date.isoformat() }}">{{ x.date | date_ro }}</time></span></div> <a href="{{ src.url }}" title="{{ src.label }}">EUR-Lex<span class="sr-only"> · {{ x.label }}</span></a></div>
+  {% endfor %}
+</div>
+{% else %}
 <div class="ro-quick"><a href="#h-ro-status"><span class="ro-quick-label">{{ title }}{% if day %}<span data-volatil> · <time datetime="{{ day.isoformat() }}">{{ day | date_short }}</time></span>{% endif %}</span> <span class="ro-quick-value">{{ value }}</span></a> <a href="{{ url }}" aria-label="Registrul Comisiei: {{ where }}">Registrul Comisiei</a></div>
+{% endif %}
 {% endmacro %}
