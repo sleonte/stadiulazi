@@ -13,8 +13,8 @@
 <h2 class="yr-h">Decizii ale Comisiei pe lună · {{ n_decisions | nr }} în total</h2>
 <p class="yr-period">{{ period }}</p>
 <div class="yr-bars" role="img" aria-label="Decizii ale Comisiei {{ "pentru România" if all_cases else "în cauzele privind directivele și regulamentele urmărite" }}, pe lună: {{ months_text(months) }}">
-  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "future" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 4px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'future' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}{{ "*" if m.state == "now" }}</span></div>{% endfor %}
+  {% for m in months %}<div class="yr-m is-{{ m.state }}">{% if m.state != "empty" %}<span class="yr-k" style="bottom:calc({{ m.pct }}% + 4px)">{{ m.k }}</span>{% endif %}<i style="height:{{ m.pct if m.state != 'empty' else 100 }}%"></i><span class="yr-lbl">{{ m.abbr }}{{ "*" if m.state == "partial" }}</span></div>{% endfor %}
 </div>
-{% if not final %}{% set future = months | selectattr("state", "equalto", "future") | list | length %}<p class="note yr-note">{% for m in months if m.state == "now" %}* {{ m.name | capitalize }} este în curs. Valoarea este parțială.{% endfor %}{% if future %} {{ "Luna cu contur întrerupt nu are" if future == 1 else "Lunile cu contur întrerupt nu au" }} încă date.{% endif %}</p>{% endif %}
+{% if not final %}<p class="note yr-note">{% for m in months if m.state == "partial" %}* {{ m.name | capitalize }} {{ "s-a încheiat" if m.ended else "este în curs" }}. Valoarea este parțială.{% endfor %}{% if months | selectattr("state", "equalto", "empty") | list %} Contur întrerupt = fără date.{% endif %}</p>{% endif %}
 {% endblock %}
 {% block foot %}<span class="scope">Inițiată: prima decizie a cauzei în {{ year }}; clasată: decizia de clasare în {{ year }}.</span> Surse: registrul Comisiei Europene (proceduri); EUR-Lex (termenele principale ale directivelor urmărite).{% endblock %}

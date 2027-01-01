@@ -247,7 +247,7 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .board [hidden] { display: none; }
 
 /* D-016 B: anul într-o imagine. Trei cifre pe un rând, apoi deciziile pe lună (scara de la zero), toate în cerneală:
-   cărămiziul rămâne pentru totalul procedurilor deschise. Luna în curs are asterisc și eticheta subliniată; lunile fără
+   cărămiziul rămâne pentru totalul procedurilor deschise. Luna preluării registrului are asterisc și eticheta subliniată (D-030); lunile fără
    date, numai contur întrerupt. */
 .square-key { display: block; }
 .yr-prov { display: block; margin-top: 2px; color: var(--muted); font-weight: 650; font-size: var(--small); }
@@ -259,11 +259,11 @@ h1 { margin: 0; font: 700 61px/1.05 var(--serif); letter-spacing: -.035em; max-w
 .yr-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; margin: 14px 0 41px; padding-top: 34px; }
 .yr-m { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; border-bottom: 2px solid var(--ink); }
 .yr-m i { display: block; background: var(--ink); min-height: 0; }
-.yr-m.is-future i { background: none; border: 2px dashed var(--muted); border-bottom: 0; }
+.yr-m.is-empty i { background: none; border: 2px dashed var(--muted); border-bottom: 0; }
 /* Eticheta stă deasupra barei, în afara fluxului: toate barele se măsoară pe aceeași înălțime (padding-top-ul lui .yr-bars îi face loc celei mai înalte). */
 .yr-k { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.1; font-size: 29px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .yr-lbl { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; text-align: center; font-size: var(--small); color: var(--muted); }
-.yr-m.is-now .yr-lbl { color: var(--ink); font-weight: 750; text-decoration: underline; text-underline-offset: .18em; }
+.yr-m.is-partial .yr-lbl { color: var(--ink); font-weight: 750; text-decoration: underline; text-underline-offset: .18em; }
 .yr-note { margin: 0 0 9px; }
 
 /* D-017 (5) A: previzualizările 1200×630 ale pachetului și ale anului, pentru legăturile distribuite. Antetul și

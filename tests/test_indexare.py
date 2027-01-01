@@ -413,7 +413,10 @@ def _inventory() -> dict:
 # diferă de ediție; celelalte pagini își păstrează amprenta.
 # Un regulament pierdut de Cellar (2026-12-28, înainte a8c42d1fdbac18c0): la fel; marcajele noi apar numai când măsurile sunt
 # dintr-o zi anterioară, iar câmpul nou din JSON, ziua lor, este scos din amprentă.
-INVENTORY_SHA = "fbabbfcf59b53653"
+# D-030 (2027-01-01, înainte fbabbfcf59b53653): etichetele lunilor bilanțului vin din build.month_state, în aceleași marcaje, iar
+# afirmația lui marchează ziua registrului, nu a ediției (înainte, un registru întârziat îi schimba amprenta). Numai pagina
+# bilanțului, al cărei text se schimbă oricum, deci fără migrare.
+INVENTORY_SHA = "8dd4f70f04a8d49a"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():

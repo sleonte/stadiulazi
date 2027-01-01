@@ -7,6 +7,7 @@
   var rows = Array.prototype.slice.call(document.querySelectorAll(".register > li[data-q]"));
   var top = document.querySelector("[data-result-top]");
   var count = top.querySelector("[data-count]");
+  var countHidden = top.querySelector("[data-count-hidden]");
   var active = top.querySelector("[data-active]");
   var empty = document.querySelector("[data-empty]");
   var fields = ["q", "ro", "termen", "domeniu", "fata"];
@@ -19,10 +20,16 @@
   var defaults = { ro: roDefault ? roDefault.value : "" };
   var noteRo = empty.querySelector(".no-results-ro");
   var allBtn = empty.querySelector("[data-all]");
+  // D-030: sub căutare, câte potriviri ascunde „Stadiul României”. Un singur buton lărgește stadiul: sub căutare când
+  // s-a scris ceva, altfel în blocul „niciun rezultat”.
+  var hiddenBox = form.querySelector("[data-hidden]");
+  var hiddenText = hiddenBox.querySelector("[data-hidden-text]");
+  var allLabel = allBtn.textContent;
   var more = form.querySelector(".reg-more");
   // „Doar actele care te privesc direct” (D-015): rândurile cu data-direct="da", clasificate cu acordul recenzenților.
   var direct = form.elements.direct;
   var undirect = empty.querySelector("[data-undirect]");
+  var emptyText = empty.querySelector("[data-empty-text]");
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyDirect = empty.querySelector("[data-empty-direct]");
   var emptySearch = empty.querySelector("[data-empty-search]");
@@ -60,6 +67,30 @@
     });
   }
 
+  // Numărarea în română, ca build.cate: 1 directivă, 2 directive, 20 de directive, 101 directive.
+  function directives(n) {
+    if (n === 1) return "1 directivă";
+    return n + (n === 0 || (n % 100 > 0 && n % 100 < 20) ? " directive" : " de directive");
+  }
+
+  // Regiunea anunțată (role=status) se rescrie numai când se schimbă ceva, ca același rezultat să nu se citească de două ori.
+  function say(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  // `total`: câte directive trec toate filtrele în afară de stadiu; `shown`: câte se văd.
+  function offerHidden(total, shown, searched) {
+    var n = total - shown, above = searched && n > 0, below = !searched && !shown && n > 0;
+    hiddenBox.hidden = !above;
+    hiddenText.textContent = !above ? "" :
+      shown ? directives(shown) + (shown === 1 ? " afișată" : " afișate") + ". Filtrul „Stadiul României” ascunde încă " + n + "." :
+      "Am găsit " + directives(n) + ". Filtrul „Stadiul României” " + (n === 1 ? "o ascunde." : "le ascunde pe toate.");
+    say(countHidden, above ? ". Filtrul „Stadiul României” ascunde " + directives(n) + "." : "");
+    allBtn.textContent = !above ? allLabel : total === 1 ? "Arată directiva" : "Arată toate cele " + total;
+    if (above && allBtn.parentNode !== hiddenBox) hiddenBox.appendChild(allBtn);
+    else if (!above && allBtn.parentNode === hiddenBox) undirect.parentNode.insertBefore(allBtn, undirect.nextSibling);
+    allBtn.hidden = !above && !below;
+    noteRo.hidden = !below;
+  }
+
   function values() {
     var v = {};
     fields.forEach(function (f) { v[f] = form.elements[f].value.trim(); });
@@ -81,31 +112,34 @@
     return parts.join(" · ");
   }
 
+  var timer;  // pauza de tastare; orice aplicare imediată (Enter, un filtru, istoricul) o anulează
   function apply(updateUrl) {
-    var v = values(), shown = 0, byStage = {}, open = 0;
+    clearTimeout(timer);
+    var v = values(), shown = 0, total = 0, byStage = {}, open = 0;
     var words = fold(v.q).split(/\s+/).filter(Boolean);
     rows.forEach(function (li) {
       var d = li.dataset, rest = matchesRest(d, v, words), ok = rest && matchesRo(d, v.ro);
       if (rest) {
+        total++;
         byStage[d.ro] = (byStage[d.ro] || 0) + 1;
         if (OPEN[d.ro]) open++;
       }
       li.hidden = !ok;
       if (ok) shown++;
     });
-    count.textContent = shown;
+    say(count, String(shown));
     updateRoCounts(byStage, open);
     var text = describe(v);
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
     empty.hidden = shown > 0;
-    // Fără nicio potrivire sub un filtru pe România, oferă aceeași căutare pe toate directivele.
-    var roFiltered = !!v.ro && v.ro !== ALL;
-    noteRo.hidden = allBtn.hidden = !roFiltered;
-    emptyPlain.hidden = v.direct;
-    emptyDirect.hidden = !v.direct;
+    offerHidden(total, shown, words.length > 0);
+    // „Nicio directivă…” numai când nu există nicio potrivire, nici în alt stadiu.
+    emptyPlain.hidden = v.direct || total > 0;
+    emptyDirect.hidden = !v.direct || total > 0;
     // Unde am căutat se spune numai când s-a căutat ceva (ca pe Regulamente).
     emptySearch.hidden = !v.q;
+    emptyText.hidden = emptyPlain.hidden && emptyDirect.hidden && emptySearch.hidden;
     undirect.hidden = !v.direct;
     if (updateUrl) {
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată și ca butonul Înapoi
@@ -146,7 +180,6 @@
     if (more && (form.elements.domeniu.value || form.elements.fata.value)) more.open = true;
   }
 
-  var timer;
   form.elements.q.addEventListener("input", function () {
     clearTimeout(timer);
     timer = setTimeout(function () { apply(true); }, 120);

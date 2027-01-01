@@ -19,6 +19,8 @@
   <label class="reg-search">Caută o directivă
     <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="nume sau număr, ex. energie, 2024/1275 sau NIS2">
   </label>
+  {# D-030: câte potriviri ascunde „Stadiul României”; filter.js scrie textul și aduce aici butonul data-all. #}
+  <div class="reg-hidden" data-hidden hidden><p data-hidden-text></p></div>
   <div class="reg-filter-row">
     <label>Stadiul României
       <select name="ro">
@@ -65,14 +67,14 @@
 
 <div class="reg-result-top" data-result-top hidden>
   <div>
-    <p class="reg-count" role="status" aria-live="polite"><strong><span data-count>{{ rows | length }}</span> din {{ rows | length | cate("directivă", "directive") }}</strong></p>
+    <p class="reg-count" role="status" aria-live="polite" aria-atomic="true"><strong><span data-count>{{ rows | length }}</span> din {{ rows | length | cate("directivă", "directive") }}</strong><span class="sr-only" data-count-hidden></span></p>
     <p class="reg-active" data-active hidden></p>
   </div>
   <button type="button" class="reg-button" data-clear>Șterge filtrele</button>
 </div>
 
 <div class="reg-empty" data-empty hidden>
-  <p><strong data-empty-plain>Nicio directivă nu corespunde căutării.</strong><strong data-empty-direct hidden>Nicio directivă care te privește direct nu corespunde filtrelor alese.</strong> <span data-empty-search>Am căutat în numele scurte, titlurile oficiale, numere, codurile CELEX și domenii.</span></p>
+  <p data-empty-text><strong data-empty-plain>Nicio directivă nu corespunde căutării.</strong><strong data-empty-direct hidden>Nicio directivă care te privește direct nu corespunde filtrelor alese.</strong> <span data-empty-search>Am căutat în numele scurte, titlurile oficiale, numere, codurile CELEX și domenii.</span></p>
   <p class="no-results-ro" hidden>Lista arată doar directivele cu stadiul ales pentru România.</p>
   <p class="reg-actions">
     <button type="button" class="reg-button" data-undirect hidden>Scoate filtrul „Te privesc direct”</button>
