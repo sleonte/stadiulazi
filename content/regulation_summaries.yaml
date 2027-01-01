@@ -3199,6 +3199,22 @@
   sources:
   - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2022/1383
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R1383
+- celex: 32022R1391
+  basis: text
+  text: Acordă CID Lines NV o autorizație a Uniunii Europene pentru punerea la dispoziție pe piață și utilizarea familiei
+    de produse biocide „Lactic acid based products - CID Lines NV”. Autorizația este valabilă de la 1 septembrie 2022 până
+    la 31 august 2032, cu condiția respectării caracteristicilor aprobate ale produselor și a condițiilor stabilite de regulament.
+    Produsele au L-(+)-acid lactic ca substanță activă și sunt dezinfectante pentru igienă umană, igienă veterinară, industria
+    alimentară și a furajelor, precum și dezinfectante și algicide care nu sunt destinate aplicării directe la oameni sau
+    animale. Ca o condiție, titularul a trebuit să testeze stabilitatea la depozitarea pe termen lung, la temperatura ambiantă
+    și în ambalajele comerciale, și să transmită rezultatele Agenției Europene pentru Produse Chimice până la 1 martie 2023.
+  checked: '2027-01-01'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
+  sources:
+  - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2022/1391
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32022R1391
 - celex: 32022R1399
   basis: text
   text: Este un regulament de punere în aplicare al Comisiei pentru ancheta prin sondaj privind utilizarea tehnologiilor
@@ -9369,6 +9385,25 @@
   sources:
   - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/1777
     url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R1777
+- celex: 32026R1778
+  basis: text
+  text: Stabilește regulile de funcționare pentru registrul pașapoartelor digitale ale produselor, administrat de Comisia
+    Europeană, aplicabil produselor care necesită pașaport digital și înregistrare în UE, de exemplu bateriile sau jucăriile.
+    Operatorii economici și actorii din lanțul valoric, de exemplu reparatorii, trebuie să își verifice electronic identitatea
+    pentru a înregistra sau modifica date, statutul durând până la expirarea mijloacelor folosite, cel mult trei ani. Nu trebuie
+    să treacă printr-o nouă verificare cei deja înregistrați într-un alt sistem informatic al UE integrat cu registrul, dacă
+    acel sistem folosește o verificare a identității echivalentă sau identică. Operatorii economici verificați răspund ca
+    datele pașapoartelor digitale din registru să fie exacte, complete și actualizate în orice moment, chiar și atunci când
+    autorizează un terț verificat să facă înregistrarea în numele lor. Până la 18 februarie 2027, statele membre vor trebui
+    să desemneze câte un administrator național care să gestioneze drepturile de acces la registru și să le poată delega autorităților
+    naționale relevante.
+  checked: '2027-01-01'
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
+  sources:
+  - label: EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/1778
+    url: https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R1778
 - celex: 32026R1786
   basis: text
   text: Regulament de punere în aplicare al Comisiei care autorizează tinctura de busuioc, produsă din planta Ocimum
