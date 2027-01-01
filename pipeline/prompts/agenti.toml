@@ -1,6 +1,6 @@
 # Agenții rundelor de texte scrise de modele (pipeline/summarize.py, pipeline/personal_round.py, pipeline/impact.py),
 # aleși de proprietar la 2026-12-05: Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; toți cu efort medium.
-# La 2026-12-12, proprietarul a înlocuit GPT-6.2 Astra cu GPT-6.3 Astra.
+# La 2026-12-12, proprietarul a înlocuit GPT-6.2 Astra cu GPT-6.3 Astra, iar la 2027-01-01, Opus 5.5 cu Opus 5.6.
 # Un recenzent cu `enabled = false` este scos din rundă fără să fie șters: Gemini 4 Carbon este scos temporar din
 # recenzii (decizia proprietarului din 2026-12-01). Pentru a-l reactiva, șterge rândul `enabled = false`.
 #
@@ -33,14 +33,14 @@ pret_usd = { intrare = 3.0, cache = 0.3, iesire = 15.0 }
 # lui Gemini 4 Neon au trecut): numai pentru rezumate (pipeline/summarize.py), nu și pentru „pentru tine”, „pentru
 # România” sau încadrare. Când recenzenții nu aprobă rezumatul scriitorului nici după corectura lui (sau scriitorul
 # renunță la corectură), rezerva scrie de la capăt, din aceeași sursă, cu o singură corectură, iar aceiași recenzenți
-# îl verifică. Nu poate fi și recenzent: nimeni nu își verifică propriul text (de aceea nu Opus 5.5).
+# îl verifică. Nu poate fi și recenzent: nimeni nu își verifică propriul text (de aceea nu Opus 5.6).
 [fallback_writer]
 name = "Fable 5.2"
 command = ["claude", "-p", "--model", "claude-fable-5-2", "--effort", "medium", "--output-format", "text"]
 
 [[reviewers]]
-name = "Opus 5.5"
-command = ["claude", "-p", "--model", "claude-opus-5-5", "--effort", "medium", "--output-format", "text"]
+name = "Opus 5.6"
+command = ["claude", "-p", "--model", "claude-opus-5-6", "--effort", "medium", "--output-format", "text"]
 
 # Astra, nu Sol (pentru design, Astra cu efort High l-a înlocuit pe Sol la 2026-12-31); `gpt-6.3-astra` este în catalogul codex-cli 0.177.3 (2026-12-12).
 # Fereastra de context implicită a lui Codex pentru Astra este de 272.000 de tokeni (din care 95% utilizabili), prea

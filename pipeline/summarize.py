@@ -5,7 +5,8 @@ Un model scrie rezumatul numai din sursă (sinteza oficială EUR-Lex în român�
 actului), iar modelele-recenzent active din agenti.toml verifică independent fiecare afirmație față de aceeași
 sursă. Un rezumat intră numai dacă toți recenzenții activi îl aprobă; altfel scriitorul are o singură rundă de corectură, cu obiecțiile lor,
 și o a doua verificare. Ce nu trece rămâne doar în raport, pentru proprietar (decizia lui din 2026-12-05:
-Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; la 2026-12-12 GPT-6.3 Astra l-a înlocuit pe GPT-6.2 Astra).
+Gemini 4 Neon scrie; Opus 5.5 și GPT-6.2 Astra verifică; la 2026-12-12 GPT-6.3 Astra l-a înlocuit pe GPT-6.2 Astra,
+iar la 2027-01-01 Opus 5.6 pe Opus 5.5).
 Un rezumat care nu trece nici după corectură îl scrie de la capăt scriitorul de rezervă din agenti.toml (Fable 5.2,
 decizia proprietarului din 2026-12-12), cu aceeași regulă și aceiași recenzenți. Recenzenții nu văd verdictele
 celorlalți, nici notele scriitorului despre de unde vine fiecare afirmație.
