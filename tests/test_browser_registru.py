@@ -90,6 +90,12 @@ def options(page):
         o => [o.value, o.textContent, o.disabled])""")
 
 
+def chips(page):
+    """Jetoanele vizibile din „Filtre active”: textul afișat și numele accesibil, în ordine."""
+    return page.evaluate("""Array.from(document.querySelectorAll('[data-active]:not([hidden]) [data-chip]'),
+        b => [b.querySelector('.reg-chip-text').textContent, b.getAttribute('aria-label')])""")
+
+
 def option(page, value):
     return next((text, disabled) for v, text, disabled in options(page) if v == value)
 
@@ -122,8 +128,8 @@ def test_stage_counts_follow_the_search_and_the_deadline(page):
     page.wait_for_function("document.querySelector('[data-count]').textContent === '1'")
     assert option(page, "open") == ("Orice procedură deschisă (1)", False)
     assert option(page, "referred") == ("Sesizarea Curții de Justiție (0)", True)
-    # Numărul nu intră în descrierea filtrelor active.
-    assert "Stadiul României: Orice procedură deschisă ·" in page.locator("[data-active]").inner_text()
+    # Numărul din opțiune nu intră în textul jetonului.
+    assert chips(page)[1][0] == "Stadiul României: Orice procedură deschisă"
 
 
 def test_chosen_stage_with_zero_stays_enabled(page):
@@ -154,6 +160,7 @@ def test_default_stage_disabled_meanwhile_is_restored(page):
     page.click("[data-clear]")
     page.wait_for_function("document.querySelector('[data-count]').textContent === '6'")
     assert option(page, "open") == ("Orice procedură deschisă (5)", False)
+    assert page.evaluate("document.activeElement.name") == "q" and chips(page) == [] and not page.locator("[data-clear]").is_visible()
 
 
 # --- D-030: câte potriviri ascunde „Stadiul României” ---------------------------------------------------------------
@@ -255,3 +262,215 @@ def test_hidden_counts_agree_in_romanian(page, n, text):
     search(page, "multe", 0)
     assert build.cate(n, "directivă", "directive") == text
     assert hidden_note(page) == (f"Am găsit {text}. Filtrul „Stadiul României” le ascunde pe toate.", f"Arată toate cele {n}")
+
+
+# --- D-032: fiecare filtru activ se scoate singur -------------------------------------------------------------------
+
+def focus(page):
+    return page.evaluate("document.activeElement.dataset.chip || document.activeElement.name || ''")
+
+
+def pending_search_writes(page, field):
+    """De câte ori se scrie adresa când un jeton se scoate în pauza de tastare: o dată, cu tot cu textul căutat."""
+    return page.evaluate("""async field => {
+        let n = 0; const set = history.replaceState.bind(history); history.replaceState = (...a) => { n++; set(...a); };
+        const q = document.querySelector('[name=q]'); q.value = '20'; q.dispatchEvent(new Event('input'));
+        document.querySelector(`[data-chip=${field}]`).click();
+        await new Promise(r => setTimeout(r, 300)); return n; }""", field)
+
+
+def count(page):
+    return int(page.locator("[data-count]").inner_text())
+
+
+def test_each_chip_removes_only_its_filter(page):
+    page.goto("/registru/?q=32019&ro=formal_notice&termen=2025&fata=same&direct=1")
+    assert chips(page) == [[t, "Scoate filtrul " + t] for t in (
+        "Căutare: „32019”", "Stadiul României: Punere în întârziere", "Termen: În 2025", "La fel ca cele mai multe state", "Te privesc direct")]
+    steps = [("termen", "fata", "?q=32019&ro=formal_notice&fata=same&direct=1"), ("direct", "fata", "?q=32019&ro=formal_notice&fata=same"),
+             ("fata", None, "?q=32019&ro=formal_notice")]
+    for field, after, address in steps:
+        page.click(f"[data-chip={field}]")
+        assert page.url.endswith("/registru/" + address), field
+        if after:
+            assert focus(page) == after
+    page.reload()
+    assert page.input_value("[name=q]") == "32019" and count(page) == 2
+
+
+def test_the_default_stage_is_a_chip(page):
+    page.goto("/registru/")
+    assert chips(page) == [["Stadiul României: Orice procedură deschisă", "Scoate filtrul Stadiul României: Orice procedură deschisă"]]
+    assert not page.locator("[data-clear]").is_visible()  # un singur filtru: jetonul ajunge
+    page.click("[data-chip=ro]")
+    assert count(page) == 6 and page.url.endswith("?ro=toate") and focus(page) == "q"
+    assert not page.locator("[data-active]").is_visible()
+    page.reload()
+    assert count(page) == 6
+
+
+def test_the_stage_has_one_command_at_a_time(page):
+    """Cât timp D-030 oferă „Orice stadiu”, stadiul e text lângă contor, nu jeton."""
+    apart = page.locator("[data-apart]")
+    page.goto("/registru/")
+    search(page, "32019", 5)
+    assert apart.inner_text() == "Stadiul României: Orice procedură deschisă" and [c[0] for c in chips(page)] == ["Căutare: „32019”"]
+    assert page.locator("[data-all]").is_visible() and page.locator("[data-clear]").is_visible()
+    page.click("[data-chip=q]")
+    assert count(page) == 5 and focus(page) == "ro" and not apart.is_visible() and not page.locator("[data-all]").is_visible()
+    # Fără text și cu zero rezultate: numai butonul din blocul gol.
+    page.goto("/registru/?termen=future")
+    assert apart.is_visible() and [c[0] for c in chips(page)] == ["Termen: Termen viitor"]
+    page.evaluate("window.seen = []; document.addEventListener('focusin', e => seen.push(e.target.name || ''))")
+    page.click("[data-empty] [data-all]")
+    assert page.evaluate("seen.filter(Boolean)") == ["ro"]  # direct pe selector, fără ocol prin căutare
+    assert count(page) == 1 and page.url.endswith("?ro=toate&termen=future") and not apart.is_visible()
+    # Zero și în orice stadiu: butonul nu ar aduce nimic, deci stadiul e jeton.
+    page.goto("/registru/?q=inexistent")
+    assert not apart.is_visible() and [c[0][:7] for c in chips(page)] == ["Căutare", "Stadiul"]
+
+
+def test_a_chip_includes_the_pending_search_and_the_keyboard_works(page):
+    page.goto("/registru/?direct=1")
+    page.evaluate("""() => { const q = document.querySelector('[name=q]'); q.value = 'apa'; q.dispatchEvent(new Event('input'));
+        document.querySelector('[data-chip=direct]').click(); }""")
+    assert page.url.endswith("?q=apa") and [c[0] for c in chips(page)][0] == "Căutare: „apa”"
+    assert focus(page) == "ro"
+    page.evaluate("""() => { const q = document.querySelector('[name=q]'); q.value = 'apa pot'; q.dispatchEvent(new Event('input')); }""")
+    page.focus("[data-chip=q]")
+    page.keyboard.press("Enter")  # căutarea aflată în pauză se golește, nu revine
+    page.wait_for_timeout(200)
+    assert page.input_value("[name=q]") == "" and page.url.endswith("/registru/") and focus(page) == "ro"
+    page.keyboard.press("Space")
+    page.wait_for_function("location.search === '?ro=toate'")  # clicul vine la ridicarea tastei, după ce răspunde press()
+    assert focus(page) == "q"
+
+
+def test_a_short_stage_sits_under_the_count_on_phones(page):
+    def boxes():
+        return page.evaluate("['.reg-count', '[data-apart]'].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [r.left, r.top, r.bottom])")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto("/registru/?q=pasagerilor&ro=referred&direct=1")
+    page.wait_for_selector("[data-apart]")
+    (left, _, bottom), (left2, top2, _) = boxes()
+    assert left == left2 and top2 >= bottom
+    page.set_viewport_size({"width": 1440, "height": 900})
+    (_, _, bottom), (_, top2, _) = boxes()
+    assert top2 < bottom
+
+
+def test_a_double_click_or_a_held_key_removes_one_filter(page):
+    address = "/registru/?q=32019&ro=toate&termen=2025&fata=same&direct=1"
+    page.goto(address)
+    page.dblclick("[data-chip=q]")
+    assert page.url.endswith("?ro=toate&termen=2025&fata=same&direct=1") and focus(page) == "termen"
+    page.goto(address)
+    page.focus("[data-chip=q]")
+    for _ in range(3):
+        page.keyboard.down("Enter")  # fără keyup: al doilea și al treilea au repeat
+    page.keyboard.up("Enter")
+    assert page.url.endswith("?ro=toate&termen=2025&fata=same&direct=1") and focus(page) == "termen"
+
+
+def test_a_held_enter_does_not_widen_the_stage(page):
+    """Focusul trece de pe ultimul jeton pe butonul D-030 din blocul gol: stadiul rămâne."""
+    page.goto("/registru/?ro=fines&q=32019")
+    page.focus("[data-chip=q]")
+    for _ in range(3):
+        page.keyboard.down("Enter")
+    page.keyboard.up("Enter")
+    page.wait_for_timeout(50)
+    assert page.url.endswith("/registru/?ro=fines") and page.evaluate("document.activeElement.matches('[data-all]')")
+    page.keyboard.press("Enter")  # o apăsare nouă merge
+    page.wait_for_function("location.search === '?ro=toate'")
+
+
+def test_a_held_enter_on_the_last_chip_applies_once(page):
+    """Focusul trece în căutare, unde Enter repetat ar trimite iar formularul."""
+    page.goto("/registru/")
+    page.evaluate("() => { window.n = 0; const set = history.replaceState.bind(history); history.replaceState = (...a) => { n++; set(...a); }; }")
+    page.focus("[data-chip=ro]")
+    for _ in range(3):
+        page.keyboard.down("Enter")
+    page.keyboard.up("Enter")
+    page.wait_for_timeout(50)
+    assert page.evaluate("n") == 1 and focus(page) == "q"
+    page.keyboard.press("Enter")  # o apăsare nouă în căutare merge
+    page.wait_for_function("n === 2")
+
+
+def test_the_second_click_does_nothing_wherever_it_lands(page):
+    """Pe telefon, după primul clic, „Șterge filtrele” urcă în locul ultimului jeton."""
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto("/registru/?q=32019&ro=toate&termen=2025&domeniu=10&fata=same&direct=1")
+    page.locator("[data-chip=direct]").scroll_into_view_if_needed()
+    box = page.locator("[data-chip=direct]").bounding_box()
+    x, y = box["x"] + 20, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down(); page.mouse.up()
+    under = page.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return e.matches('[data-clear]'); }", [x, y])
+    page.mouse.down(click_count=2); page.mouse.up(click_count=2)
+    assert under and page.input_value("[name=q]") == "32019" and "termen=2025" in page.url and "direct" not in page.url
+    assert focus(page) == "fata"
+
+
+def test_the_focus_is_not_lost_when_the_search_hides_its_button(page):
+    """Cititorul golește căutarea și trece cu Tab pe un buton care dispare la sfârșitul pauzei de tastare."""
+    def clear_then_focus(sel):
+        page.evaluate("""sel => { const q = document.querySelector('[name=q]'); q.value = ''; q.dispatchEvent(new Event('input'));
+            document.querySelector(sel).focus(); }""", sel)
+        page.wait_for_function("!location.search.includes('q=')")
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    page.goto("/registru/?q=32019")
+    clear_then_focus("[data-all]")  # butonul D-030 dispare
+    assert focus(page) == "q"
+    page.goto("/registru/?q=32019")
+    clear_then_focus("[data-chip=q]")
+    assert focus(page) == "ro"
+    page.goto("/registru/?q=32019")
+    clear_then_focus("[data-clear]")
+    assert focus(page) == "ro"
+    page.goto("/registru/?q=pasagerilor&ro=referred&direct=1")
+    clear_then_focus("[data-all]")  # butonul se mută în blocul gol și păstrează focusul
+    assert page.evaluate("document.activeElement.matches('[data-empty] [data-all]')")
+
+
+def test_an_immediate_change_cancels_the_pending_search(page):
+    page.goto("/registru/?direct=1")
+    assert pending_search_writes(page, "direct") == 1 and page.url.endswith("?q=20")
+
+
+def test_a_long_search_is_shortened_only_in_the_chip(page):
+    text = "x" * 60
+    page.goto("/registru/?q=" + text)
+    assert chips(page)[0] == ["Căutare: „" + "x" * 48 + "…”", "Scoate filtrul Căutare: „" + "x" * 48 + "…”"]
+    assert page.input_value("[name=q]") == text and text in page.url
+    page.emulate_media(media="print")
+    assert text in page.evaluate("getComputedStyle(document.querySelector('[data-chip=q]'), '::before').content")
+
+
+def test_print_keeps_the_selection_without_commands(page):
+    for address, kept in (("?q=32019&direct=1", ["[data-chip=q]", "[data-chip=direct]", "[data-apart]", "[data-hidden-text]"]),
+                          ("?termen=future", ["[data-chip=termen]", "[data-apart]", ".no-results-ro"])):
+        page.goto("/registru/" + address)
+        page.emulate_media(media="print")
+        for sel in [".reg-count", *kept]:
+            assert page.locator(sel).is_visible(), sel
+        for sel in ("[name=q]", "[name=ro]", "[name=direct]", ".reg-more", "[data-all]", "[data-clear]", ".reg-actions", ".reg-chip-x >> nth=0",
+                    ".reg-chip-text >> nth=0"):
+            assert not page.locator(sel).is_visible(), sel
+        assert page.evaluate("getComputedStyle(document.querySelector('.reg-chip')).borderTopWidth") == "0px"
+        page.keyboard.press("Tab")  # focusul de la tastatură nu lasă contur pe hârtie
+        page.focus(".reg-chip")
+        assert page.evaluate("getComputedStyle(document.querySelector('.reg-chip')).outlineStyle") == "none"
+        page.emulate_media(media="screen")
+
+
+def test_back_restores_the_chips(page):
+    page.goto("/registru/?termen=2024")
+    page.evaluate("history.pushState(null, '', '?ro=toate')")
+    page.evaluate("dispatchEvent(new PopStateEvent('popstate'))")
+    assert chips(page) == []
+    page.go_back()
+    page.wait_for_function("document.querySelectorAll('[data-chip]').length === 2")
+    assert [c[0] for c in chips(page)] == ["Stadiul României: Orice procedură deschisă", "Termen: În 2024"]

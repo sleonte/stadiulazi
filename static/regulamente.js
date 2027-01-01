@@ -9,13 +9,10 @@
   var rows = Array.prototype.slice.call(document.querySelectorAll(".reg-group .ledger-row[data-q]"));
   var top = document.querySelector("[data-result-top]");
   var count = top.querySelector("[data-count]");
-  var active = top.querySelector("[data-active]");
   var empty = document.querySelector("[data-empty]");
-  var allBtn = empty.querySelector("[data-all]");
   var fields = ["q", "colectie"];
   // „Doar actele care te privesc direct” (D-015): rândurile cu data-direct="da", clasificate cu acordul recenzenților.
   var direct = form.elements.direct;
-  var undirect = empty.querySelector("[data-undirect]");
 
   // Aceeași normalizare ca la construire: litere mici, fără diacritice.
   function fold(s) {
@@ -26,18 +23,22 @@
     return { q: form.elements.q.value.trim(), colectie: form.elements.colectie.value, direct: direct.checked };
   }
 
+  // Textul jetonului fiecărui filtru activ (D-032); căutarea o scrie jetoane.js.
   function describe(v) {
-    var parts = [];
-    if (v.q) parts.push("Căutare: „" + v.q + "”");
-    if (v.colectie) {
-      var el = form.elements.colectie;
-      parts.push("Colecția: " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
-    }
-    if (v.direct) parts.push("Te privesc direct");
-    return parts.join(" · ");
+    var out = {}, el = form.elements.colectie;
+    if (v.colectie) out.colectie = "Colecția: " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, "");
+    if (v.direct) out.direct = "Te privesc direct";
+    return out;
   }
 
+  var drawChips = window.stadiuJetoane(top, fields.concat("direct"), function (f) {
+    if (f === "direct") direct.checked = false; else form.elements[f].value = "";
+    apply(true);
+  }, function () { return form.elements.q; });
+
+  var timer;  // pauza de tastare; orice aplicare imediată (un filtru, un jeton, istoricul) o anulează
   function apply(updateUrl) {
+    clearTimeout(timer);
     var v = values();
     var words = fold(v.q).split(/\s+/).filter(Boolean);
     var seen = {}, hits = {};
@@ -66,18 +67,14 @@
       if (opt.value) opt.textContent = opt.textContent.replace(/ \(\d+\)$/, "") + " (" + (hits[opt.value] || 0) + ")";
     });
     var n = Object.keys(seen).length;
-    count.textContent = n;
-    var text = describe(v);
-    active.textContent = text ? "Filtre active: " + text : "";
-    active.hidden = !text;
+    if (count.textContent !== String(n)) count.textContent = n;  // același rezultat nu se anunță de două ori
+    drawChips(describe(v), v.q);
     empty.hidden = n > 0;
     empty.querySelector("strong[data-empty-search]").hidden = v.direct || !words.length;
     // Unde am căutat se spune la orice căutare fără rezultat, cu sau fără filtrul „Te privesc direct” (ca pe Registru).
     empty.querySelector("[data-empty-where]").hidden = !words.length;
     empty.querySelector("[data-empty-group]").hidden = v.direct || words.length > 0;
     empty.querySelector("[data-empty-direct]").hidden = !v.direct;
-    undirect.hidden = !v.direct;
-    allBtn.hidden = !v.colectie;
     if (updateUrl) {
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
@@ -104,20 +101,14 @@
     direct.checked = params.get("direct") === "1";
   }
 
-  var timer;
   form.elements.q.addEventListener("input", function () {
     clearTimeout(timer);
     timer = setTimeout(function () { apply(true); }, 120);
   });
   form.elements.colectie.addEventListener("change", function () { apply(true); });
   direct.addEventListener("change", function () { apply(true); });
-  // Scoate numai filtrul nou; căutarea și colecția rămân.
-  undirect.addEventListener("click", function () { direct.checked = false; apply(true); direct.focus(); });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
-  empty.querySelector("[data-reset]").addEventListener("click", clear);
-  // Fără rezultat într-o colecție: aceeași căutare în toate, fără a șterge termenul.
-  allBtn.addEventListener("click", function () { form.elements.colectie.value = ""; apply(true); form.elements.colectie.focus(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { restore(); apply(false); var o = opened(); if (o) focusRow(o.celex, o.group); } });
   window.addEventListener("popstate", function () { restore(); apply(false); });
 

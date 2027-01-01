@@ -7,17 +7,14 @@
   var groups = Array.prototype.slice.call(document.querySelectorAll(".case-year[data-year]"));
   var top = document.querySelector("[data-result-top]");
   var count = top.querySelector("[data-count]");
-  var active = top.querySelector("[data-active]");
   var empty = document.querySelector("[data-empty]");
   var more = form.querySelector(".reg-more");
   var fields = ["q", "stadiu", "an", "tip", "dg", "art260_3"];
   var labels = { stadiu: "Stadiu", an: "Anul primei decizii", tip: "Tip de procedură", dg: "Departamentul Comisiei" };
   // Caseta D-023: procedurile marcate cu art. 260 alin. (3); în adresă, art260_3=da.
   var mark = form.elements.art260_3;
-  var MARK_LABEL = "Doar procedurile marcate cu art. 260 alin. (3)";
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyMark = empty.querySelector("[data-empty-art260]");
-  var markOff = empty.querySelector("[data-art260-off]");
   var yearsAll = document.querySelector("[data-years-all]"), yearsHidden = document.querySelector("[data-years-hidden]");
   var yearsTable = document.querySelector(".years-table table");
   var CASE = /^#(card-)?infr-(\d{4})-(\d{4})$/;
@@ -61,21 +58,32 @@
     return v;
   }
 
+  // Textul jetonului fiecărui filtru activ (D-032); căutarea o scrie jetoane.js.
   function describe(v) {
-    var parts = [];
-    if (v.q) parts.push("Căutare: „" + v.q + "”");
+    var out = {};
     Object.keys(labels).forEach(function (f) {
       if (!v[f]) return;
       var el = form.elements[f];
-      // Fără numărul din opțiune: numărul curent se citește o singură dată, în rezumatul de deasupra.
-      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
+      // Fără numărul din opțiune: numărul curent se citește o singură dată, în contorul de deasupra.
+      out[f] = labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, "");
     });
-    if (v.art260_3) parts.push(MARK_LABEL);
-    return parts.join(" · ");
+    if (v.art260_3) out.art260_3 = "Marcaj art. 260 alin. (3)";
+    return out;
+  }
+
+  function reset(f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; }
+  var drawChips = window.stadiuJetoane(top, fields, function (f) { reset(f); apply(true); }, function () { return form.elements.q; });
+
+  // Adaugă la `p` parametrii din adresă care nu sunt ai formularului, cu repetițiile lor, și întoarce partea de după cale.
+  function foreign(p) {
+    new URLSearchParams(location.search).forEach(function (val, key) { if (fields.indexOf(key) < 0) p.append(key, val); });
+    var qs = p.toString();
+    return qs ? "?" + qs : "";
   }
 
   // `keepHash`: căutarea aplicată chiar înaintea unui salt păstrează și fragmentul intrării din care pleacă cititorul.
   function apply(updateUrl, keepHash) {
+    cancel();
     var v = values(), shown = 0, filtered = fields.some(function (f) { return v[f]; });
     var words = fold(v.q).split(/\s+/).filter(Boolean), counts = { stadiu: {}, tip: {}, dg: {} };
     groups.forEach(function (sec) {
@@ -98,29 +106,26 @@
       note.textContent = filtered ? ", afișate: " + n : "";
       shown += n;
     });
-    count.textContent = shown;
+    if (count.textContent !== String(shown)) count.textContent = shown;  // același rezultat nu se anunță de două ori
     updateCounts(counts);
-    var text = describe(v);
-    active.textContent = text ? "Filtre active: " + text : "";
-    active.hidden = !text;
+    drawChips(describe(v), v.q);
     empty.hidden = shown > 0;
     // Tabelul pe ani numără toate procedurile; nota o spune cât timp lista e filtrată (D-031).
     yearsAll.hidden = !filtered;
     if (filtered) yearsTable.setAttribute("aria-describedby", yearsAll.id); else yearsTable.removeAttribute("aria-describedby");
     yearsHidden.hidden = !groups.some(function (sec) { return sec.hidden; });
     emptyPlain.hidden = !!v.art260_3;
-    emptyMark.hidden = markOff.hidden = !v.art260_3;
+    emptyMark.hidden = !v.art260_3;
     if (updateUrl) {
       clearNote();
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată; parametrii care nu sunt ai
       // formularului rămân.
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
-      new URLSearchParams(location.search).forEach(function (val, key) { if (fields.indexOf(key) < 0) p.append(key, val); });
-      var qs = p.toString();
+      var qs = foreign(p);
       // Legătura permanentă a unei proceduri nu se păstrează lângă filtre noi: ele hotărăsc ce se vede.
       var hash = CASE.test(location.hash) || (filtered && !keepHash) ? "" : location.hash;
-      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + hash);
+      history.replaceState(null, "", location.pathname + qs + hash);
     }
   }
 
@@ -142,8 +147,8 @@
       message = ["Procedura " + number + " nu figurează în această ediție. ", a];
     } else {
       if (row.closest("li").hidden) {
-        fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
-        history.replaceState(null, "", location.pathname + location.hash);
+        fields.forEach(reset);
+        history.replaceState(null, "", location.pathname + foreign(new URLSearchParams()) + location.hash);
         apply(false);
         row.before(note);
         message = ["Filtrele au fost șterse pentru a afișa procedura din legătură."];
@@ -232,8 +237,6 @@
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
-  empty.querySelector("[data-reset]").addEventListener("click", clear);
-  markOff.addEventListener("click", function () { mark.checked = false; apply(true); mark.focus(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { cancel(); restore(); apply(false); } });
 
   // Legătura unui an duce la pagina fără filtre (așa o deschide și o filă nouă). Pe pagină: un an la vedere e un salt
@@ -248,8 +251,8 @@
       flush();
       clearNote();
       if (sec.hidden) {
-        go("", "#an-" + y);
-        fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
+        go(foreign(new URLSearchParams()), "#an-" + y);
+        fields.forEach(reset);
         apply(false);
       } else {
         go(location.search, "#an-" + y);

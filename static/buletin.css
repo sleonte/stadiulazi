@@ -1002,9 +1002,34 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .reg-more > summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; width: max-content; cursor: pointer; font-size: .84rem; font-weight: 680; color: var(--accent); }
 .reg-result-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; margin-bottom: .65rem; }
 .reg-result-top p { margin: 0; }
-.reg-result-top > div, .reg-result-top > p { min-width: 0; }
 .reg-count { font-size: .91rem; }
-.reg-active { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+/* D-032: un jeton pentru fiecare filtru activ; eticheta stă pe rândul ei pe telefon și lângă primul jeton pe ecran lat. */
+.reg-result-top > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; flex: 1 0 100%; min-width: 0; }
+.reg-apart { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.reg-active { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.reg-active[hidden] { display: none; }
+.reg-active-label { color: var(--muted); font-size: .82rem; }
+.reg-chip { justify-content: space-between; gap: .55rem; min-width: 44px; max-width: 100%; font-weight: 600; text-align: start; }
+.reg-chip-text { min-width: 0; overflow-wrap: anywhere; }
+.reg-chip-x { flex: none; font-size: 1.15rem; line-height: 1; }
+.reg-result-top > [data-clear] { align-self: flex-start; }
+.reg-result-top .reg-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 645px) {
+  .reg-result-top { flex-direction: column; align-items: flex-start; }
+  .reg-result-top > div:first-child, .reg-active { flex: none; max-width: 100%; }
+  .reg-result-top > div:first-child { flex-direction: column; align-items: flex-start; }
+  .reg-active-label { flex: 1 0 100%; }
+}
+@media (forced-colors: active) {
+  .reg-result-top .reg-button { border-color: ButtonText; color: ButtonText; }
+  .reg-result-top .reg-button:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  .reg-filters > :not(.reg-scope, .reg-hidden), .reg-hidden button, .reg-empty .reg-actions, .reg-result-top [data-clear], .reg-chip > span { display: none; }
+  .reg-chip { min-height: 0; padding: 0; border: 0; }
+  .reg-result-top .reg-chip:focus-visible { outline: none; }
+  .reg-chip::before { content: attr(data-full); min-width: 0; overflow-wrap: anywhere; }
+}
 .reg-empty { margin-bottom: 1rem; padding: 1.05rem .2rem; border-block: 1px solid var(--rule); color: var(--muted); }
 .reg-empty p { margin: 0 0 .55rem; max-width: 68ch; }
 .reg-empty strong { color: var(--ink); }

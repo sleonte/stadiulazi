@@ -8,10 +8,10 @@
   var top = document.querySelector("[data-result-top]");
   var count = top.querySelector("[data-count]");
   var countHidden = top.querySelector("[data-count-hidden]");
-  var active = top.querySelector("[data-active]");
+  var apart = top.querySelector("[data-apart]");
   var empty = document.querySelector("[data-empty]");
   var fields = ["q", "ro", "termen", "domeniu", "fata"];
-  var labels = { ro: "Stadiul României", termen: "Termen", domeniu: "Domeniu", fata: "Față de cele mai multe state" };
+  var labels = { ro: "Stadiul României", termen: "Termen", domeniu: "Domeniu", fata: "" };  // „Înaintea celor mai multe state” se înțelege și fără numele câmpului
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
   // Registrul se deschide pe procedurile deschise ale României (decizia proprietarului din 2026-10-13):
   // opțiunea "selected" din șablon. "toate" (orice stadiu) e valoare reală, ca adresa distribuită s-o poată spune.
@@ -24,11 +24,10 @@
   // s-a scris ceva, altfel în blocul „niciun rezultat”.
   var hiddenBox = form.querySelector("[data-hidden]");
   var hiddenText = hiddenBox.querySelector("[data-hidden-text]");
-  var allLabel = allBtn.textContent;
+  var allLabel = allBtn.textContent, actions = allBtn.parentNode;
   var more = form.querySelector(".reg-more");
   // „Doar actele care te privesc direct” (D-015): rândurile cu data-direct="da", clasificate cu acordul recenzenților.
   var direct = form.elements.direct;
-  var undirect = empty.querySelector("[data-undirect]");
   var emptyText = empty.querySelector("[data-empty-text]");
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyDirect = empty.querySelector("[data-empty-direct]");
@@ -76,7 +75,7 @@
   // Regiunea anunțată (role=status) se rescrie numai când se schimbă ceva, ca același rezultat să nu se citească de două ori.
   function say(el, text) { if (el.textContent !== text) el.textContent = text; }
 
-  // `total`: câte directive trec toate filtrele în afară de stadiu; `shown`: câte se văd.
+  // `total`: câte directive trec toate filtrele în afară de stadiu; `shown`: câte se văd. Spune dacă butonul e oferit.
   function offerHidden(total, shown, searched) {
     var n = total - shown, above = searched && n > 0, below = !searched && !shown && n > 0;
     hiddenBox.hidden = !above;
@@ -86,9 +85,10 @@
     say(countHidden, above ? ". Filtrul „Stadiul României” ascunde " + directives(n) + "." : "");
     allBtn.textContent = !above ? allLabel : total === 1 ? "Arată directiva" : "Arată toate cele " + total;
     if (above && allBtn.parentNode !== hiddenBox) hiddenBox.appendChild(allBtn);
-    else if (!above && allBtn.parentNode === hiddenBox) undirect.parentNode.insertBefore(allBtn, undirect.nextSibling);
+    else if (!above && allBtn.parentNode === hiddenBox) actions.prepend(allBtn);
     allBtn.hidden = !above && !below;
     noteRo.hidden = !below;
+    return above || below;
   }
 
   function values() {
@@ -98,24 +98,28 @@
     return v;
   }
 
-  // Filtrele active, în cuvinte: „Stadiul României: Aviz motivat · Termen: În 2025 · Te privesc direct”.
+  // Textul jetonului fiecărui filtru activ (D-032); căutarea o scrie jetoane.js.
   function describe(v) {
-    var parts = [];
-    if (v.q) parts.push("Căutare: „" + v.q + "”");
+    var out = {};
     Object.keys(labels).forEach(function (f) {
       if (!v[f] || v[f] === ALL) return;
       var el = form.elements[f];
-      // Fără numărul din opțiune: numărul curent se citește o singură dată, în rezumatul de deasupra.
-      parts.push(labels[f] + ": " + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, ""));
+      // Fără numărul din opțiune: numărul curent se citește o singură dată, în contorul de deasupra.
+      out[f] = (labels[f] ? labels[f] + ": " : "") + el.options[el.selectedIndex].text.replace(/ \(\d+\)$/, "");
     });
-    if (v.direct) parts.push("Te privesc direct");
-    return parts.join(" · ");
+    if (v.direct) out.direct = "Te privesc direct";
+    return out;
   }
+
+  var drawChips = window.stadiuJetoane(top, fields.concat("direct"), function (f) {
+    if (f === "direct") direct.checked = false; else form.elements[f].value = f === "ro" ? ALL : "";
+    apply(true);
+  }, function () { return allBtn.hidden ? form.elements.q : allBtn; });
 
   var timer;  // pauza de tastare; orice aplicare imediată (Enter, un filtru, istoricul) o anulează
   function apply(updateUrl) {
     clearTimeout(timer);
-    var v = values(), shown = 0, total = 0, byStage = {}, open = 0;
+    var v = values(), shown = 0, total = 0, byStage = {}, open = 0, onAll = document.activeElement === allBtn;
     var words = fold(v.q).split(/\s+/).filter(Boolean);
     rows.forEach(function (li) {
       var d = li.dataset, rest = matchesRest(d, v, words), ok = rest && matchesRo(d, v.ro);
@@ -129,18 +133,21 @@
     });
     say(count, String(shown));
     updateRoCounts(byStage, open);
-    var text = describe(v);
-    active.textContent = text ? "Filtre active: " + text : "";
-    active.hidden = !text;
     empty.hidden = shown > 0;
-    offerHidden(total, shown, words.length > 0);
+    // Cât timp butonul D-030 oferă „Orice stadiu”, stadiul ales e numai text, lângă contor: o singură comandă îl scoate.
+    var chips = describe(v), offered = offerHidden(total, shown, words.length > 0);
+    apart.textContent = offered ? chips.ro : "";
+    apart.hidden = !offered;
+    if (offered) delete chips.ro;
+    drawChips(chips, v.q, offered ? 1 : 0);
+    // Butonul D-030 s-a mutat sau a dispărut cât avea focusul (căutarea se aplică după o pauză).
+    if (onAll) (allBtn.hidden ? form.elements.q : allBtn).focus();
     // „Nicio directivă…” numai când nu există nicio potrivire, nici în alt stadiu.
     emptyPlain.hidden = v.direct || total > 0;
     emptyDirect.hidden = !v.direct || total > 0;
     // Unde am căutat se spune numai când s-a căutat ceva (ca pe Regulamente).
     emptySearch.hidden = !v.q;
     emptyText.hidden = emptyPlain.hidden && emptyDirect.hidden && emptySearch.hidden;
-    undirect.hidden = !v.direct;
     if (updateUrl) {
       // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată și ca butonul Înapoi
       // să o refacă la întoarcerea din fișă. Vederea implicită nu are parametri; "ro=toate" se scrie explicit.
@@ -189,10 +196,7 @@
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); apply(true); });
   top.querySelector("[data-clear]").addEventListener("click", clear);
-  empty.querySelector("[data-reset]").addEventListener("click", clear);
-  // Scoate numai filtrul nou; căutarea și celelalte filtre rămân.
-  undirect.addEventListener("click", function () { direct.checked = false; apply(true); direct.focus(); });
-  allBtn.addEventListener("click", function () { form.elements.ro.value = ALL; apply(true); form.elements.ro.focus(); });
+  allBtn.addEventListener("click", function () { form.elements.ro.value = ALL; form.elements.ro.focus(); apply(true); });
   // Revenit din fișa unei directive, prin „Înapoi la registru” (fragmentul „#inapoi”, pus de js.js) sau prin butonul
   // Înapoi al browserului: focusul trece pe legătura rândului de unde a plecat cititorul, dacă rândul se vede, ca
   // tastatura să nu reia pagina de la început (același model ca lista Regulamentelor). Fișa deschisă stă în starea
