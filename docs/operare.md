@@ -133,6 +133,36 @@ fiindcă ea poate deveni vizibilă oricând; o rezolvă o rulare nouă, pe care 
 dacă verdictul zilei este „de relansat”, ori „Re-run failed jobs” pe rularea zilnică. Reluarea merge numai dacă ramura `data` nu s-a schimbat de la build;
 altfel `save-state` se oprește și e nevoie de o rulare nouă.
 
+## Cache-ul fișierelor statice
+
+Paginile cer fișierele din `static/` cu `?v=<amprenta tuturor>` (`build._env`), dar serverul nu verifică `?v=`: la orice
+versiune dă fișierul pe care îl are. În primele minute după o publicare, o pagină nouă poate primi astfel un CSS sau
+un JS vechi, ori invers: amestecul a fost văzut la 2027-01-01, după PR #210, iar cauza probabilă (dedusă) este că
+publicarea nu ajunge deodată pe toate serverele Cloudflare. Cât timp browserul întreabă serverul la fiecare pagină,
+o asemenea încărcare se corectează la una dintre următoarele, după ce publicarea ajunge peste tot.
+
+Cloudflare Pages trimite `Cache-Control: public, max-age=0, must-revalidate`, adică exact asta. Zona domeniului ridica
+însă durata la 4 ore (`max-age=14400`, numai pe `stadiulazi.ro`, nu și pe `stadiulazi.pages.dev`), iar fișierul greșit
+rămânea până la 4 ore în browser. De la 2027-01-01, o regulă din contul Cloudflare (Caching → Cache Rules, „CSS și JS: respectă
+antetul site-ului”) lasă neschimbat antetul pentru CSS-ul și JS-ul din `/static/`: Eligible for cache, Browser TTL:
+Respect origin, cu expresia
+
+```
+(http.host eq "stadiulazi.ro" and starts_with(http.request.uri.path, "/static/") and http.request.uri.path.extension in {"js" "css"})
+```
+
+- **Nu se poate înlocui cu o durată mică în `_headers`:** fără regulă, zona ridică orice `max-age` mai mic decât
+  setarea ei. Cu regula, o durată pusă în `_headers` ar ajunge neschimbată în browsere, de aceea `_headers` nu are
+  `Cache-Control`.
+- **Fonturile, iconițele, imaginile și CSV-urile din `date/`** rămân la 4 ore; regula nu le privește.
+- **Costul:** la paginile următoare, browserul întreabă de fiecare fișier și, dacă are deja o copie și fișierul nu
+  s-a schimbat, primește de regulă un 304, fără conținut.
+- **Copiile salvate înainte de regulă** au rămas în browsere până la expirare, cel mult 4 ore.
+- **Ce rămâne:** în minutele de după o publicare, o încărcare poate fi încă amestecată.
+
+Verificarea, numai de mână: `curl -sI 'https://stadiulazi.ro/static/js.js?v=1'` și la fel pentru `buletin.css` trebuie
+să arate `max-age=0`. Dacă arată `max-age=14400`, regula lipsește, e dezactivată sau nu se potrivește. Cele trei combinații sunt reproduse în `tests/test_cache_static.py`.
+
 ## Dispecerul
 
 Programările din GitHub Actions pot porni cu ore de întârziere sau deloc. De aceea rularea zilei o cere un Worker
