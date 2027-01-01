@@ -1,7 +1,7 @@
 // Prima pagină: filele „Decizii recente” / „Termene apropiate”. Fără script, ambele liste sunt pe pagină, una sub
 // alta, iar legăturile #decizii și #h-next duc la ele. Cu script, o filă se alege din clic, din săgețile stânga/dreapta,
 // Home și End, din adresă (#decizii, #h-next) și din legăturile paginii către ele, dacă are. Un salt la o filă aduce în
-// vedere titlul „Actualizări” și filele (nu numai lista) și, dintr-o legătură, mută focusul pe fila aleasă.
+// vedere titlul „Actualizări” și filele, nu numai lista (pe telefon, filele), și, dintr-o legătură, mută focusul pe fila aleasă.
 // Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
 // Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
 // atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
