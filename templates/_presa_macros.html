@@ -1,2 +1,6 @@
 {% macro src(items) %}{% for s in items %}<a href="{{ s.url }}">{{ s.label }}</a> <span data-volatil>(preluat la {{ s.retrieved | date_short }})</span>{% if not loop.last %} · {% endif %}{% endfor %}{% endmacro %}
+{# Sursele unei cifre cu mai multe acte: pe telefon, fiecare pe rândul ei, cu data ei (D-031). #}
+{% macro src_rows(items) %}{% for s in items %}<span class="src-item">{{ src([s]) }}{% if not loop.last %}<span class="src-sep"> · </span>{% endif %}</span>{% endfor %}{% endmacro %}
+{# O selecție din Registrul nostru: nu e sursă oficială, deci stă în afara rândului surselor (D-031). #}
+{% macro selection(x, root) %}<p class="press-selection"><a href="{{ root }}{{ x.path }}">{{ x.label }}</a> <span data-volatil>Date EUR-Lex din {{ x.day | date_short }}.</span> Selecția se actualizează.</p>{% endmacro %}
 {% macro copy(text, of, label="Copiază") %}<button type="button" class="btn" data-text="{{ text }}" aria-describedby="{{ of }}" hidden>{{ label }}</button>{% endmacro %}

@@ -116,6 +116,13 @@
   var rows = Array.prototype.slice.call(document.querySelectorAll(".eu-table tr[data-code], .eu-list > ol > li[data-code]"));
   var name = document.querySelector("[data-peer-name]"), count = document.querySelector("[data-peer-count]");
   var note = document.querySelector("[data-chart-note]");
+  // „România, Bulgaria (statul ales), Danemarca … și Polonia”: barele la vedere, în ordinea lor, ca la construire.
+  function names(code) {
+    var out = bars.filter(function (li) { return !li.hidden; }).map(function (li) {
+      return li.querySelector(".eu-bar-name").firstChild.textContent + (li.getAttribute("data-code") === code ? " (statul ales)" : "");
+    });
+    return out.slice(0, -1).join(", ") + " și " + out[out.length - 1];
+  }
   function valid(code) { return !!select.querySelector('option[value="' + CSS.escape(code) + '"]'); }
   function show(code) {
     select.value = code;
@@ -133,10 +140,10 @@
         var n = li.querySelector(".eu-bar-name").firstChild.textContent, c = li.querySelector("strong").textContent;
         if (name.textContent !== n) name.textContent = n;
         if (count.textContent !== c) count.textContent = c;
-        var base = note.getAttribute("data-base-names");
-        note.textContent = base + (li.hasAttribute("data-base") ? "" : " și statul ales (" + name.textContent + ")") + ". Toate cele 27, mai jos.";
       }
     });
+    var text = names(code) + ". Toate cele 27, mai jos.";
+    if (note.textContent !== text) note.textContent = text;
   }
   function fromUrl() {
     var code = new URLSearchParams(location.search).get("peer");

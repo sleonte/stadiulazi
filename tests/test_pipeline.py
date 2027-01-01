@@ -3883,7 +3883,10 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert ctx["compare"]["more"] == 25 and ctx["compare"]["fewer"] == 0 and ctx["compare"]["same"] == ["Bulgaria"]
     assert [b["year"] for b in ctx["bars"]] == [2026, 2016]
     html = build._env().get_template("proceduri.html").render(root="../", **ctx)
-    assert "listează 2 proceduri de constatare" in html and "1 procedură este încă deschisă" in html and "1 procedură este închisă" in html
+    # Cifrele stau o singură dată, în rândul de totaluri; introducerea spune ce intră în listă și perioada (D-031).
+    assert "<dt>2</dt><dd>proceduri în registru</dd>" in html and "<dt>1</dt><dd>deschisă</dd>" in html and "<dt>1</dt><dd>închisă</dd>" in html
+    lead = html.split('<p class="lead">')[1].split("</p>")[0]
+    assert "INFR" not in lead and " 2 " not in lead and f"de la {build.date_ro(ctx['newest'])} la {build.date_ro(ctx['first'])}" in lead
     assert '<span lang="">Failure to comply with Article 49 TFEU</span> <span class="muted">(titlul din registru, netradus)</span>' in html
     assert 'href="../directiva/32023L2225/"' in html and "iar Bulgaria are tot 1" in html
     assert html.index("INFR(2026)0131") < html.index("INFR(2015)2001")
@@ -3903,7 +3906,8 @@ def test_every_case_against_romania_is_listed_newest_first_and_linked_by_number(
     assert "1992/43" in linked["search"] and "92/43/cee" in linked["search"]
     assert "Numărul fiecărei proceduri duce" not in html  # instrucțiunea rândului vechi
     single = build._env().get_template("proceduri.html").render(root="../", **{**ctx, "total": 1, "n_open": 1})
-    assert "1 procedură de constatare a neîndeplinirii obligațiilor inițiată împotriva României" in single
+    for n, said in ((1, "procedură în registru"), (1, "deschisă"), (0, "închise")):
+        assert f"<dt>{n}</dt><dd>{said}</dd>" in single
     build.write_state_data(record, tmp_path)
     rows = list(csv.reader((tmp_path / "proceduri-romania.csv").open()))
     assert rows[0][:3] == ["numar", "prima_decizie", "tip"] and [r[0] for r in rows[1:]] == ["INFR(2026)0131", "INFR(2015)2001"]
@@ -4021,10 +4025,11 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     # Cele trei numere sunt și într-o propoziție de pe pagina Metodologie, unde duce legătura "Pe site" a acestui fapt.
     assert by_group["Directive"][3]["page"][1] == "metodologie/#comparatie"
 
-    # proceduri/ și sancțiuni/: propozițiile paginilor înseși, cuvânt cu cuvânt.
+    # proceduri/ și sancțiuni/: cifrele și propozițiile paginilor înseși.
     listed, open_now, at_stage, this_year, referred = (f["text"] for f in by_group["Toate procedurile împotriva României"])
     state_html = htmllib.unescape(env.get_template("proceduri.html").render(root="../", **build.state_context(record)))
-    assert listed in state_html and listed.startswith("Registrul Comisiei Europene listează 2 proceduri")
+    # Totalurile sunt în rândul de cifre al paginii Proceduri, perioada în introducerea ei (D-031).
+    assert listed.startswith("Registrul Comisiei Europene listează 2 proceduri") and "<dt>2</dt><dd>proceduri în registru</dd>" in state_html
     latest = max(r["last"] for r in build.state_context(record)["rows"])
     assert open_now == (f"După registrul Comisiei Europene, consultat la 4 octombrie 2026 (ultima decizie privind România: {build.date_ro(latest)}), "
                         "Comisia are 1 procedură deschisă împotriva României, de orice tip; "
@@ -4696,12 +4701,67 @@ def test_romania_file_loads(tmp_path):
     with pytest.raises(ValueError, match="r.yaml, intrarea 1: nu este o intrare"):
         romania.load(bad)
 
+def _with_deadlines(report, deadlines):
+    """Copii ale directivei de probă, fiecare cu alt CELEX și cu termenul ei principal."""
+    return [report.model_copy(update={"directive": report.directive.model_copy(update={
+        "celex": f"32025L{i:04d}", "number": f"2025/{i}", "title_ro": f"Directiva (UE) 2025/{i} a Parlamentului European",
+        "short_name_ro": f"Actul {i}", "main_deadline": d, "transposition_deadlines": [d]})}) for i, d in deadlines]
+
+
+@pytest.mark.parametrize("k, total, today", [(1, 1, False), (1, 20, False), (2, 2, False), (3, 19, True), (6, 50, False)])
+def test_press_next_deadline_links_every_act_of_that_day(raw, statuses, k, total, today):
+    """D-031: citatul despre următorul termen poartă textul EUR-Lex al fiecărui act din acea zi (și când sunt mai multe
+    decât lista primei pagini) și, separat de surse, selecția din Registru."""
+    import html as htmllib
+    report, case = _sanctions_report(raw, statuses)
+    first = DAY if today else DAY + timedelta(days=10)
+    # Ordinea rapoartelor e inversă: actele se scriu în ordinea CELEX.
+    days = [(i, first if i <= k else first + timedelta(days=30)) for i in range(total, 0, -1)]
+    reports = _with_deadlines(report, days)
+    ctx = build.press_context(reports, {}, build.sanctions_context([report], {}, _sanctions(case)))
+    fact = dict(ctx["groups"])["Termene"][0]
+    day = build.date_ro(DAY)
+    acts = [f"Directiva (UE) 2025/{i} (Actul {i})" for i in range(1, k + 1)]
+    links = [f"EUR-Lex, Directiva (UE) 2025/{i} (https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32025L{i:04d})"
+             for i in range(1, k + 1)]
+    count = {1: "1 directivă urmărită are", 2: "2 directive urmărite au", 19: "19 directive urmărite au"}.get(
+        total, f"{total} de directive urmărite au")
+    selection = (f"Registrul Stadiu la zi · Termen principal neîmplinit ({build.SITE_URL}/registru/?ro=toate&termen=future). "
+                 f"Date EUR-Lex din {day}. Selecția se actualizează.")
+    assert fact["to_copy"].split("\n") == [
+        f"Următorul termen principal de transpunere dintre directivele urmărite este {'astăzi, ' if today else ''}"
+        f"{build.date_ro(first)}: {'; '.join(acts)}. {count} termenul principal neîmplinit.",
+        f"Sursa: EUR-Lex, date preluate la {day} (Stadiu la zi, stadiulazi.ro).",
+        *([f"Legătura: {links[0]}"] if k == 1 else ["Legături: " + " · ".join(links)] if k < 4
+          else ["Legături:", *(f"• {x}" for x in links)]),
+        selection]
+    # Rezumatul: fiecare act o dată, selecția pe ultimul rând, în afara surselor.
+    assert all(ctx["summary_text"].count(x) == 1 for x in links) and ctx["summary_text"].split("\n")[-1] == selection
+    assert "sparql" not in fact["to_copy"] + ctx["summary_text"]
+    assert not any("registru/?ro=" in str(build._get(s, "url")) for s in ctx["brief_sources"])
+    env = build._env()
+    page = env.get_template("presa.html").render(root="../", **ctx)
+    assert page.count('<p class="press-selection"><a href="../registru/?ro=toate&amp;termen=future">') == 2
+    assert htmllib.unescape(page).count(f'data-text="{fact["to_copy"]}"') == 1
+    assert page.count('<span class="src-item">') == k + 1 + len(ctx["brief_sources"])  # citatul, apoi rezumatul
+
+
+def test_press_without_a_future_deadline_has_no_selection(raw, statuses):
+    report, case = _sanctions_report(raw, statuses)
+    ctx = build.press_context(_with_deadlines(report, [(1, DAY - timedelta(days=1))]), {}, build.sanctions_context([report], {}, _sanctions(case)))
+    assert "Termene" not in dict(ctx["groups"]) and ctx["selections"] == [] and "termen=future" not in ctx["summary_text"]
+    assert "press-selection" not in build._env().get_template("presa.html").render(root="../", **ctx)
+
+
 def test_compare_chart_starts_from_the_base_states_and_keeps_all_27():
     names = {c: c for c in build.MATRIX_ORDER}
     states = [{"code": c, "name": names[c], "open": i} for i, c in enumerate(build.MATRIX_ORDER)]
     chart = build.compare_chart(states)
     assert len(chart["bars"]) == 27 and chart["axis"] == 50 and chart["ticks"] == [0, 25, 50]
-    assert [b["open"] for b in chart["bars"]] == sorted((b["open"] for b in chart["bars"]), reverse=True)
+    # România, apoi ordinea protocolară, oricare ar fi valorile (D-031); nota numește barele arătate, în aceeași ordine.
+    assert [b["code"] for b in chart["bars"]] == build.MATRIX_ORDER
+    assert [b["code"] for b in build.compare_chart([{**s, "open": 27 - s["open"]} for s in states])["bars"]] == build.MATRIX_ORDER
+    assert chart["names"] == "RO, BG (statul ales), DK, DE, ES și PL"
     assert {b["code"] for b in chart["bars"] if b["base"]} == set(build.CHART_BASE)
     assert chart["peer"]["code"] == build.PEER_DEFAULT and "RO" not in {s["code"] for s in chart["peers"]}
     assert build.compare_chart([{**s, "open": 0} for s in states])["axis"] == build.CHART_STEP  # niciodată o axă de lungime zero

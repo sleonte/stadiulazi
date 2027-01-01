@@ -5,7 +5,7 @@
 {% block description %}Cifrele de pe site în propoziții de preluat într-un articol, fiecare cu sursa oficială și ziua preluării, un rezumat de copiat, cum citezi și datele deschise.{% endblock %}
 {% block wrap_class %}doc press{% endblock %}
 {% block head %}<script src="{{ root }}static/presa.js?v={{ v }}" defer></script>{% endblock %}
-{% from "_presa_macros.html" import src, copy %}
+{% from "_presa_macros.html" import src, src_rows, copy, selection %}
 
 {% block content %}
 <section class="page-intro">
@@ -42,7 +42,8 @@
       <p class="fact" id="{{ f.id }}">{{ f.text | volatile_in(*f.volatile) }}</p>
       {% if f.note %}<p class="fact-note">{{ f.note }}</p>{% endif %}
       <div class="fact-actions">{{ copy(f.to_copy, f.id, "Copiază cu sursa") }}<a href="{{ root }}{{ f.page[1] }}">{{ f.page[0] }}</a></div>
-      <p class="src-line">{{ "Surse" if f.sources | length > 1 else "Sursa" }}: {{ src(f.sources) }}</p>
+      {% if f.selection %}{{ selection(f.selection, root) }}
+      {% endif %}<p class="src-line">{{ "Surse" if f.sources | length > 1 else "Sursa" }}: {% if f.selection %}{{ src_rows(f.sources) }}{% else %}{{ src(f.sources) }}{% endif %}</p>
     </li>
     {% endfor %}
   </ul>
@@ -83,8 +84,9 @@
       {% for f in brief %}<li>{{ f.text | volatile_in(*f.volatile) }}</li>
       {% endfor %}
     </ul>
-    <p class="src-line">Surse: {{ src(brief_sources) }}. Stadiul procedurilor, nu un verdict juridic.</p>
-    {{ copy(summary_text, "rezumat-titlu", "Copiază rezumatul") }}
+    <p class="src-line">Surse: {% if selections %}{{ src_rows(brief_sources) }}{% else %}{{ src(brief_sources) }}{% endif %}. Stadiul procedurilor, nu un verdict juridic.</p>
+    {% for x in selections %}{{ selection(x, root) }}
+    {% endfor %}{{ copy(summary_text, "rezumat-titlu", "Copiază rezumatul") }}
   </div>
 </section>
 

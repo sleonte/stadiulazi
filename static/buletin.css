@@ -813,6 +813,14 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
   .eu-scale { margin-left: 7.2rem; }
   .eu-bars li { grid-template-columns: 7.2rem minmax(0, 1fr) 2.6rem; }
 }
+/* Text mărit pe ecran îngust (200% la 320 și 390 px): numele și cifra stau deasupra barei, axa pe aceeași lățime (D-031). */
+.eu-chart { container-type: inline-size; }
+@container (max-width: 17rem) {
+  .eu-scale { margin-inline: .8rem; }
+  .eu-bars li { grid-template-columns: minmax(0, 1fr) auto; row-gap: .3rem; padding-block: .4rem .6rem; }
+  .eu-bars li strong { grid-column: 2; grid-row: 1; }
+  .eu-track { grid-column: 1 / -1; grid-row: 2; margin-inline: .8rem; }
+}
 .eu-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .88rem; }
 .eu-table caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: .5rem; caption-side: top; }
 .eu-table th, .eu-table td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
@@ -1055,6 +1063,8 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .ledger-totals dd { margin: 0; color: var(--muted); font-size: .83rem; }
 .ledger-note { max-width: 72ch; color: var(--muted); font-size: .86rem; }
 .ledger-note a, .case-body a, .years-table a { color: var(--accent); font-weight: 650; }
+.ledger-links { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .86rem; }
+.ledger-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-weight: 650; }
 .cases-list { border-top: 2px solid var(--ink); }
 .case-year[hidden] { display: none; }
 .case-year-h { margin: 0; padding: 1rem .2rem .45rem; border-bottom: 1px solid var(--rule); font: 700 1.35rem/1.2 var(--serif); letter-spacing: -.02em; scroll-margin-top: 1rem; }
@@ -1110,7 +1120,11 @@ details[open] > .case-summary::before { content: "▾"; }
 .case-decisions time { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
 .years-table { margin-top: 2.25rem; }
 .years-table h2 { font: 700 clamp(1.5rem, 3vw, 2.1rem)/1.1 var(--serif); letter-spacing: -.02em; }
+.years-table h2[tabindex]:focus-visible, .case-year-h[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .years-table > p { max-width: 72ch; color: var(--muted); }
+.years-table > .years-back { margin: .35rem 0 0; }
+.years-back a { display: inline-flex; align-items: center; min-height: 36px; }
+.years-table > .years-scope { color: var(--ink); }
 .bc-table { border-collapse: collapse; min-width: min(100%, 28rem); font-size: .9rem; }
 .bc-table :is(th, td) { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
 .bc-table thead th { color: var(--muted); font-size: .76rem; font-weight: 710; }
@@ -1123,8 +1137,13 @@ details[open] > .case-summary::before { content: "▾"; }
   .case-stage { grid-column: 3; }
   .case-body { padding-left: 1.2rem; }
 }
+@media (max-width: 645px) {
+  .ledger-links { flex-direction: column; align-items: flex-start; gap: 0; }
+  .ledger-links a, .years-back a { min-height: 44px; }
+}
 @media (pointer: coarse) {
   .case-summary { min-height: 44px; }
+  .ledger-links a, .years-back a { min-height: 44px; }
   .case-body a, .ledger-note a, .years-table a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
@@ -1306,6 +1325,16 @@ main.doc > .page-intro { margin-top: 36px; }
 .fact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .88rem; }
 .fact-actions a { color: var(--accent); font-weight: 690; }
 .press .facts .src-line { margin-top: .5rem; max-width: 70ch; }
+/* Selecția din Registrul nostru, separată de sursele oficiale (D-031). */
+.press-selection { max-width: 70ch; margin: .5rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.press-selection a { color: var(--accent); font-weight: 690; }
+@media (max-width: 645px), (pointer: coarse) {
+  .src-item { display: block; }
+  .src-item a { display: inline-block; min-height: 44px; padding-block: .8rem; }
+  .src-item [data-volatil] { white-space: nowrap; }
+  .src-sep { display: none; }
+  .press-selection a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+}
 .press-aside { padding: 1.15rem 1.2rem 1.25rem; background: var(--wash); }
 /* Lipit numai pe ecrane destul de înalte ca tot panoul să încapă: altfel ultimele legături ar rămâne sub ecran. */
 .press-aside h2 { font-family: var(--serif); font-size: 1.25rem; line-height: 1.2; }
@@ -2055,6 +2084,7 @@ main section.personal[aria-labelledby] > h2 { font-size: clamp(1.5rem, 2.1vw, 1.
 /* D-023: procedurile marcate cu art. 260 alin. (3) pe proceduri/ */
 .finder-wrap { scroll-margin-block-start: 1rem; }
 .finder-wrap:focus { outline: none; }
+.finder-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .reg-topic { margin-block-start: .65rem; padding-block-start: .4rem; border-block-start: 1px solid var(--rule); }
 .art260-note { max-width: 72ch; margin: 0 0 1rem; font-size: .9rem; }
 .art260-note p { margin: 0 0 .4rem; }

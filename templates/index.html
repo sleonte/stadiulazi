@@ -161,7 +161,7 @@
       <p><a href="{{ root }}registru/?ro=open">Directivele României cu procedură deschisă, în registru</a></p>
     </div>
     <figure class="eu-chart">
-      <figcaption><strong>Directive cu procedură deschisă</strong> <span data-chart-note data-base-names="{{ c.base_names | join(", ") }}">{{ c.base_names | join(", ") }}{% if c.peer.code not in c.base_codes %} și statul ales ({{ c.peer.name }}){% endif %}. Toate cele 27, mai jos.</span></figcaption>
+      <figcaption><strong>Directive cu procedură deschisă</strong> <span data-chart-note>{{ c.names }}. Toate cele 27, mai jos.</span></figcaption>
       <div class="eu-scale" aria-hidden="true">{% for t in c.ticks %}<span style="left:{{ (100 * t / c.axis) | round(2) }}%">{{ t }}</span>{% endfor %}</div>
       <ul class="eu-bars" role="list">
         {% for b in c.bars %}

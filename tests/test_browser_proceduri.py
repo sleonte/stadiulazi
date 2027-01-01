@@ -199,3 +199,123 @@ def test_link_to_a_card_opens_its_row(page):
     page.goto("/proceduri/?stadiu=reasoned_opinion#card-infr-2016-0004")
     page.wait_for_function("document.getElementById('infr-2016-0004').open && document.activeElement.tagName === 'SUMMARY'")
     assert page.url.endswith("/proceduri/#card-infr-2016-0004") and _row(page, "infr-2016-0004")["hidden"] is False
+
+
+def _focus(page):
+    return page.evaluate("document.activeElement.id")
+
+
+def _at(page, address):
+    page.wait_for_function("a => location.pathname + location.search + location.hash === a", arg="/proceduri/" + address)
+
+
+def test_jump_to_the_years_and_back_keeps_the_filters(page):
+    """D-031: saltul la tabelul pe ani și întoarcerea păstrează filtrele; Înapoi/Înainte refac destinația și focusul."""
+    page.goto("/proceduri/?an=2025")
+    page.click("text=Proceduri inițiate pe ani")
+    _at(page, "?an=2025#h-ani")
+    assert _focus(page) == "h-ani"
+    assert page.inner_text("#ani-toate") == ("Tabelul cuprinde toate procedurile, indiferent de filtre. Dacă alegi un an care "
+                                             "lipsește din lista filtrată, ștergem filtrele.")
+    length = page.evaluate("history.length")
+    page.click("text=Înapoi la filtre")
+    _at(page, "?an=2025#filtre-proceduri")
+    assert _focus(page) == "filtre-proceduri" and page.input_value("[name=an]") == "2025"
+    assert page.evaluate("history.length") == length + 1
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.name") == "q"
+    page.go_back()
+    _at(page, "?an=2025#h-ani")
+    page.wait_for_function("document.activeElement.id === 'h-ani'")
+    assert page.inner_text("[data-count]") == "3"
+    # același salt din nou: fără altă intrare în istoric
+    page.click("text=Proceduri inițiate pe ani")
+    assert page.evaluate("history.length") == length + 1 and _focus(page) == "h-ani"
+    page.go_forward()
+    _at(page, "?an=2025#filtre-proceduri")
+    page.wait_for_function("document.activeElement.id === 'filtre-proceduri'")
+
+
+def test_hidden_year_clears_the_filters_and_back_restores_them(page):
+    page.goto("/proceduri/?an=2025#h-ani")
+    page.wait_for_function("document.activeElement.id === 'h-ani'")  # și la deschiderea directă
+    page.click("[data-year-link='2016']")
+    _at(page, "#an-2016")
+    assert _focus(page) == "an-2016" and page.inner_text("[data-count]") == "5" and not page.is_visible("#ani-toate")
+    page.go_back()
+    _at(page, "?an=2025#h-ani")
+    page.wait_for_function("document.activeElement.id === 'h-ani'")
+    assert page.inner_text("[data-count]") == "3" and page.is_visible("#ani-toate")
+
+
+def test_years_note_with_no_result_and_with_every_year_shown(page):
+    page.goto("/proceduri/")
+    assert page.is_visible("text=Înapoi la filtre") and not page.is_visible("#ani-toate")
+    page.select_option("[name=dg]", "Mediu", force=True)  # ambii ani rămân la vedere
+    assert page.inner_text("#ani-toate") == "Tabelul cuprinde toate procedurile, indiferent de filtre."
+    page.fill("[name=q]", "nimic")
+    _at(page, "?q=nimic&dg=Mediu")
+    page.click("text=Proceduri inițiate pe ani")
+    assert page.inner_text("[data-count]") == "0" and "ștergem filtrele" in page.inner_text("#ani-toate")
+    assert page.locator(".years-table tbody tr").count() == 2
+
+
+# Tastarea și saltul în aceeași execuție: pauza căutării (120 ms) nu poate trece între ele.
+TYPE = """q => { const f = document.querySelector('[name=q]'); f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); """
+
+
+def test_jump_keeps_a_pending_search_the_other_parameters_and_the_place_left(page):
+    page.goto("/proceduri/?an=2025&ref=buletin#filtre-proceduri")
+    page.evaluate(TYPE + "document.querySelector('a[href=\"#h-ani\"]').click() }", "water")
+    _at(page, "?q=water&an=2025&ref=buletin#h-ani")
+    page.go_back()
+    _at(page, "?q=water&an=2025&ref=buletin#filtre-proceduri")
+    page.wait_for_function("document.activeElement.id === 'filtre-proceduri'")
+    assert page.input_value("[name=q]") == "water" and page.inner_text("[data-count]") == "1"
+
+
+def test_jump_to_the_states_keeps_a_pending_search(page):
+    page.goto("/proceduri/")
+    page.evaluate(TYPE + "document.querySelector('a[href=\"#h-state\"]').click() }", "water")
+    _at(page, "?q=water#h-state")
+    assert page.input_value("[name=q]") == "water" and page.inner_text("[data-count]") == "2"
+
+
+def test_back_drops_a_pending_search(page):
+    page.goto("/proceduri/?an=2025")
+    page.click("text=Proceduri inițiate pe ani")
+    page.click("text=Înapoi la filtre")
+    page.evaluate(TYPE + "history.back() }", "water")
+    _at(page, "?an=2025#h-ani")
+    page.wait_for_timeout(250)  # peste pauza căutării
+    _at(page, "?an=2025#h-ani")
+    assert page.input_value("[name=q]") == "" and page.inner_text("[data-count]") == "3"
+
+
+def test_years_table_is_described_only_by_the_visible_note(page):
+    described = "document.querySelector('.years-table table').getAttribute('aria-describedby')"
+    page.goto("/proceduri/")
+    assert page.evaluate(described) is None
+    page.select_option("[name=an]", "2025")
+    assert page.evaluate(described) == "ani-toate"
+    page.click("[data-clear]")
+    page.wait_for_function(described + " === null")
+
+
+def test_year_reached_by_keyboard_shows_its_outline(page):
+    page.goto("/proceduri/")
+    page.focus("[data-year-link='2016']")
+    page.keyboard.press("Enter")
+    assert _focus(page) == "an-2016"
+    assert page.evaluate("getComputedStyle(document.activeElement).outlineStyle") == "solid"
+
+
+def test_years_without_script(browser, base):
+    context = browser.new_context(base_url=base, java_script_enabled=False)
+    p = context.new_page()
+    p.goto("/proceduri/")
+    p.click("text=Proceduri inițiate pe ani")
+    assert p.url.endswith("#h-ani") and p.is_visible(".years-table table")
+    assert not p.is_visible("text=Înapoi la filtre") and not p.is_visible("#ani-toate")
+    assert p.get_attribute(".years-table table", "aria-describedby") is None
+    context.close()

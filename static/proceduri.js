@@ -18,6 +18,8 @@
   var emptyPlain = empty.querySelector("[data-empty-plain]");
   var emptyMark = empty.querySelector("[data-empty-art260]");
   var markOff = empty.querySelector("[data-art260-off]");
+  var yearsAll = document.querySelector("[data-years-all]"), yearsHidden = document.querySelector("[data-years-hidden]");
+  var yearsTable = document.querySelector(".years-table table");
   var CASE = /^#(card-)?infr-(\d{4})-(\d{4})$/;
   var OPEN = { formal_notice: 1, reasoned_opinion: 1, referred: 1, fines: 1 };
 
@@ -72,7 +74,8 @@
     return parts.join(" · ");
   }
 
-  function apply(updateUrl) {
+  // `keepHash`: căutarea aplicată chiar înaintea unui salt păstrează și fragmentul intrării din care pleacă cititorul.
+  function apply(updateUrl, keepHash) {
     var v = values(), shown = 0, filtered = fields.some(function (f) { return v[f]; });
     var words = fold(v.q).split(/\s+/).filter(Boolean), counts = { stadiu: {}, tip: {}, dg: {} };
     groups.forEach(function (sec) {
@@ -101,16 +104,23 @@
     active.textContent = text ? "Filtre active: " + text : "";
     active.hidden = !text;
     empty.hidden = shown > 0;
+    // Tabelul pe ani numără toate procedurile; nota o spune cât timp lista e filtrată (D-031).
+    yearsAll.hidden = !filtered;
+    if (filtered) yearsTable.setAttribute("aria-describedby", yearsAll.id); else yearsTable.removeAttribute("aria-describedby");
+    yearsHidden.hidden = !groups.some(function (sec) { return sec.hidden; });
     emptyPlain.hidden = !!v.art260_3;
     emptyMark.hidden = markOff.hidden = !v.art260_3;
     if (updateUrl) {
       clearNote();
-      // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată.
+      // Păstrează vederea filtrată în adresă, ca să poată fi distribuită sau citată; parametrii care nu sunt ai
+      // formularului rămân.
       var p = new URLSearchParams();
       fields.forEach(function (f) { if (v[f]) p.set(f, v[f]); });
+      new URLSearchParams(location.search).forEach(function (val, key) { if (fields.indexOf(key) < 0) p.append(key, val); });
       var qs = p.toString();
       // Legătura permanentă a unei proceduri nu se păstrează lângă filtre noi: ele hotărăsc ce se vede.
-      history.replaceState(null, "", qs ? "?" + qs : location.pathname + (CASE.test(location.hash) ? "" : location.hash));
+      var hash = CASE.test(location.hash) || (filtered && !keepHash) ? "" : location.hash;
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + hash);
     }
   }
 
@@ -172,11 +182,51 @@
     if (more && (form.elements.tip.value || form.elements.dg.value)) more.open = true;
   }
 
-  var timer;
+  var timer = null;
   form.elements.q.addEventListener("input", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { apply(true); }, 120);
+    timer = setTimeout(function () { timer = null; apply(true); }, 120);
   });
+  // O căutare încă în așteptare intră în adresă înaintea unui salt, ca Înapoi să o refacă.
+  function cancel() { clearTimeout(timer); timer = null; }
+  function flush() {
+    if (timer === null) return;
+    cancel();
+    apply(true, true);
+  }
+
+  // Salturile din pagină (D-031): la tabelul pe ani, înapoi la filtre, la un an. O intrare în istoric pentru fiecare
+  // destinație nouă, cu filtrele din adresă păstrate; același salt repetat doar readuce focusul.
+  var JUMP = /^#(h-ani|filtre-proceduri|an-\d{4})$/;
+  function land(el) {
+    if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+    el.scrollIntoView({ block: "start" });
+    el.focus({ preventScroll: true });
+  }
+  function go(search, hash) {
+    if (location.search !== search || location.hash !== hash) history.pushState(null, "", location.pathname + search + hash);
+  }
+  function plain(e) { return !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button); }
+  document.querySelectorAll("a[data-jump]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!plain(e)) return;
+      e.preventDefault();
+      flush();
+      clearNote();
+      go(location.search, a.hash);
+      land(document.getElementById(a.hash.slice(1)));
+    });
+  });
+  // „Cifrele fiecărui stat” rămâne un salt obișnuit al browserului, dar și el păstrează căutarea în așteptare.
+  document.querySelector('a[href="#h-state"]').addEventListener("click", function (e) { if (plain(e)) flush(); });
+  // La deschiderea directă și la Înapoi/Înainte: destinația din adresă, după ce filtrele au refăcut lista și browserul
+  // a făcut saltul lui. Un an ascuns de filtre nu are unde primi focusul.
+  function arrive() {
+    openCase();
+    if (!JUMP.test(location.hash)) return;
+    var hash = location.hash, el = document.getElementById(hash.slice(1));
+    setTimeout(function () { if (el && location.hash === hash && el.getClientRects().length) land(el); }, 0);
+  }
   form.addEventListener("change", function (e) {
     if (e.target.tagName === "SELECT" || e.target === mark) apply(true);
   });
@@ -184,37 +234,36 @@
   top.querySelector("[data-clear]").addEventListener("click", clear);
   empty.querySelector("[data-reset]").addEventListener("click", clear);
   markOff.addEventListener("click", function () { mark.checked = false; apply(true); mark.focus(); });
-  window.addEventListener("pageshow", function (e) { if (e.persisted) { restore(); apply(false); } });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { cancel(); restore(); apply(false); } });
 
   // Legătura unui an duce la pagina fără filtre (așa o deschide și o filă nouă). Pe pagină: un an la vedere e un salt
   // obișnuit, cu filtrele păstrate; unul ascuns de filtre devine o intrare nouă în istoric, fără filtre, iar Înapoi
   // reface vederea filtrată din care a plecat cititorul.
   document.querySelectorAll("[data-year-link]").forEach(function (a) {
     a.addEventListener("click", function (e) {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+      if (!plain(e)) return;
       var y = a.dataset.yearLink, sec = document.querySelector('.case-year[data-year="' + y + '"]');
       if (!sec) return;
       e.preventDefault();
+      flush();
       clearNote();
       if (sec.hidden) {
-        history.pushState(null, "", location.pathname + "#an-" + y);
+        go("", "#an-" + y);
         fields.forEach(function (f) { if (f === "art260_3") mark.checked = false; else form.elements[f].value = ""; });
         apply(false);
       } else {
-        history.pushState(null, "", location.search + "#an-" + y);
+        go(location.search, "#an-" + y);
       }
-      var h = document.getElementById("an-" + y);
-      h.tabIndex = -1;
-      h.scrollIntoView({ block: "start" });
-      h.focus({ preventScroll: true });
+      land(document.getElementById("an-" + y));
     });
   });
   // Și saltul la altă procedură din pagină trece pe aici: navigarea la un fragment dă popstate.
-  window.addEventListener("popstate", function () { restore(); apply(false); openCase(); });
+  window.addEventListener("popstate", function () { cancel(); restore(); apply(false); arrive(); });
 
   restore();
   form.hidden = false;
   top.hidden = false;
+  document.querySelector("[data-back]").hidden = false;
   apply(false);
-  if (document.readyState === "complete") openCase(); else window.addEventListener("load", openCase);
+  if (document.readyState === "complete") arrive(); else window.addEventListener("load", arrive);
 })();

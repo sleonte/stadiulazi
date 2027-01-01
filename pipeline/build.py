@@ -693,17 +693,18 @@ def axis_end(top: int) -> int:
 
 
 def compare_chart(states: list[dict]) -> dict:
-    """Barele celor 27 de state (directive cu procedură deschisă, aceeași măsură ca tabelul), descrescător, la
-    egalitate în ordinea tabelului; axa merge până la primul multiplu de CHART_STEP care cuprinde cea mai mare valoare."""
+    """Barele celor 27 de state (directive cu procedură deschisă, aceeași măsură ca tabelul), în ordinea tabelului:
+    România, apoi ordinea protocolară, nu după valoare (D-031). Statul ales apare la locul lui, iar numele din nota
+    graficului se iau din barele vizibile, în aceeași ordine. Axa merge până la primul multiplu de CHART_STEP care
+    cuprinde cea mai mare valoare."""
     axis = axis_end(max(s["open"] for s in states))
-    order = {s["code"]: i for i, s in enumerate(states)}
-    bars = sorted(states, key=lambda s: (-s["open"], order[s["code"]]))
     return {
         "axis": axis, "ticks": list(range(0, axis + 1, CHART_STEP)),
         "bars": [{"code": s["code"], "name": s["name"], "open": s["open"], "width": round(100 * s["open"] / axis, 2),
-                  "base": s["code"] in CHART_BASE} for s in bars],
-        "base_codes": list(CHART_BASE),
-        "base_names": [next(s["name"] for s in states if s["code"] == c) for c in CHART_BASE],
+                  "base": s["code"] in CHART_BASE} for s in states],
+        # Numele barelor arătate la construire; static/acasa.js reface aceeași frază pentru alt stat ales.
+        "names": _si([s["name"] + (" (statul ales)" if s["code"] == PEER_DEFAULT else "")
+                      for s in states if s["code"] in (*CHART_BASE, PEER_DEFAULT)]),
         "peers": sorted((s for s in states if s["code"] != "RO"), key=lambda s: _fold(s["name"])),
         "peer": next(s for s in states if s["code"] == PEER_DEFAULT),
     }
@@ -936,11 +937,14 @@ def entry_checked(entry) -> date:
     return max([entry.checked, *(p.checked for p in entry.payments if p.kind != "request")])
 
 
-def _links(sources: list) -> str:
+def _links(sources: list, rows_from: int | None = None) -> str:
     """'Legături: <denumire> (<url>) · ...', o dată fiecare adresă, în ordinea surselor; denumirea spune ce
-    este adresa (prima, a Cellar, duce la punctul de interogare, nu la o pagină cu cifra)."""
+    este adresa (prima, a Cellar, duce la punctul de interogare, nu la o pagină cu cifra). De la `rows_from` adrese
+    în sus, fiecare stă pe rândul ei."""
     seen = dict.fromkeys(str(_get(s, "url")) for s in sources)
     named = {str(_get(s, "url")): _get(s, "label") for s in reversed(sources)}
+    if rows_from and len(seen) >= rows_from:
+        return "\n".join(["Legături:", *(f"• {named[u]} ({u})" for u in seen)])
     return f"{'Legături' if len(seen) > 1 else 'Legătura'}: {' · '.join(f'{named[u]} ({u})' for u in seen)}"
 
 
@@ -2549,13 +2553,20 @@ def retrieved_days(sources: list) -> str:
 
 
 def _fact(group: str, text: str, cite: str, sources: list, page: tuple[str, str], summary: bool = False,
-          from_court: bool = False, volatile: tuple[str, ...] = (), note: str = "") -> dict:
+          from_court: bool = False, volatile: tuple[str, ...] = (), note: str = "", selection: dict | None = None) -> dict:
     """O propoziție de citat. `from_court`: printre sursele ei este o hotărâre a Curții (numai atunci pagina și
     rezumatul numesc Curtea ca sursă). `volatile`: ziua preluării, scrisă în propoziție, pe care pagina o marchează
     `data-volatil` (filtrul volatile_in); celelalte date din text rămân în amprentă. `note`: ce trebuie știut ca să
-    fie citită corect (regula, ce numără), arătat imediat sub propoziție și copiat cu ea, nu în rezumat."""
+    fie citită corect (regula, ce numără), arătat imediat sub propoziție și copiat cu ea, nu în rezumat.
+    `selection`: lista din Registrul nostru din spatele cifrei (`{label, path, day}`), arătată și copiată separat de
+    surse, fiindcă nu este una oficială și se schimbă cu fiecare ediție (D-031)."""
     return {"group": group, "text": text, "cite": cite, "sources": list(sources), "page": page, "summary": summary,
-            "from_court": from_court, "volatile": volatile, "note": note}
+            "from_court": from_court, "volatile": volatile, "note": note, "selection": selection}
+
+
+def _selection_line(x: dict) -> str:
+    """Rândul copiat al unei selecții din Registru; adresa întreagă, cu filtrele ei (page_address le-ar scoate)."""
+    return f"{x['label']} ({SITE_URL}/{x['path']}). Date EUR-Lex din {date_ro(x['day'])}. Selecția se actualizează."
 
 
 # Punctul de interogare Cellar nu arată nimic unui om: rămâne sursa numită pe pagină, dar textul copiat trimite,
@@ -2818,18 +2829,26 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
             "Sancțiuni", sanc["states_line"],
             "registrul Comisiei Europene", registers[1:], ("Sancțiuni: România și celelalte state", "sanctiuni/#h-eu"), summary=True))
 
-    # Termenul principal al fiecărei directive (celelalte date de transpunere ale ei sunt pe pagina ei): lista
-    # primei pagini.
+    # Termenul principal al fiecărei directive (celelalte date de transpunere ale ei sunt pe pagina ei): toate actele
+    # cu prima dată, și când lista primei pagini, care se oprește la NEXT_DEADLINES, nu le-ar cuprinde. Fiecare act are
+    # textul lui din EUR-Lex printre surse, iar totalul, selecția din Registru (D-031).
     ahead = [r for r in home["rows"] if r["due"] == "future"]
     if ahead:
         first = min(r["deadline"] for r in ahead)
-        named = "; ".join(f"{official_number(by_celex[r['celex']])} ({r['name']})" for r in ahead if r["deadline"] == first)
+        acts = sorted((r for r in ahead if r["deadline"] == first), key=lambda r: r["celex"])
+        named = "; ".join(f"{official_number(by_celex[r['celex']])} ({r['name']})" for r in acts)
+        eurlex_day = _get(registers[0], "retrieved")
         facts.append(_fact(
             "Termene",
             "Următorul termen principal de transpunere dintre directivele urmărite este "
             f"{'astăzi, ' if first == day else ''}{date_ro(first)}: {named}. "
             f"{cate(home['n_future'], 'directivă urmărită are', 'directive urmărite au')} termenul principal neîmplinit.",
-            "EUR-Lex", registers[:1], ("Unde este România: ce urmează", "index.html#h-next"), summary=True))
+            "EUR-Lex",
+            [*({"label": f"EUR-Lex, {official_number(by_celex[r['celex']])}", "url": eurlex_text(r["celex"]), "retrieved": eurlex_day}
+               for r in acts), *registers[:1]],
+            ("Unde este România: ce urmează", "index.html#h-next"), summary=True,
+            selection={"label": f"Registrul {SITE_NAME} · Termen principal neîmplinit",
+                       "path": "registru/?ro=toate&termen=future", "day": eurlex_day}))
 
     if regs:
         facts.append(_fact(
@@ -2858,9 +2877,11 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         f["to_copy"] = "\n".join([
             f["text"], *([f["note"]] if f["note"] else []),
             f"Sursa: {f['cite']}, date preluate la {retrieved_days(f['sources'])} ({SITE_NAME}, {f['address']}).",
-            *([_links(public)] if (public := _public(f["sources"])) else [])])
+            *([_links(public, rows_from=4 if f["selection"] else None)] if (public := _public(f["sources"])) else []),
+            *([_selection_line(f["selection"])] if f["selection"] else [])])
     brief = [f for items in groups.values() for f in items if f["summary"]]
     brief_sources = list({str(_get(s, "url")): s for f in brief for s in f["sources"]}.values())
+    selections = [f["selection"] for f in brief if f["selection"]]
     # Curtea este numită ca sursă numai unde o hotărâre susține o propoziție: pe pagină, când o are vreo
     # propoziție, în rezumat, când o are una dintre propozițiile lui (o propoziție care se sprijină numai pe
     # registru poate sta în aceeași grupă).
@@ -2873,11 +2894,12 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         f"Surse: {_si(named)}. Date preluate la {retrieved_days(brief_sources)} ({SITE_NAME}, {address}). "
         "Stadiul procedurilor, nu un verdict juridic.",
         *([_links(public)] if (public := _public(brief_sources)) else []),
+        *(_selection_line(x) for x in selections),
     ])
     return {
         "package": latest_package_context(state, editions or []),
         "retrieved": day, "n": n, "groups": list(groups.items()), "facts": [f for items in groups.values() for f in items],
-        "brief": brief, "summary_text": summary_text, "brief_sources": brief_sources, "court_note": court_note,
+        "brief": brief, "summary_text": summary_text, "brief_sources": brief_sources, "selections": selections, "court_note": court_note,
         "address": address, "has_state": state is not None, "series_csv": SERIES_CSV if series else None, "has_court": has_court, "labels": labels,
         "sources": registers,
     }
