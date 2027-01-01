@@ -418,7 +418,10 @@ def _inventory() -> dict:
 # bilanțului, al cărei text se schimbă oricum, deci fără migrare.
 # D-031 (2027-01-01, înainte 8dd4f70f04a8d49a): un singur marcaj nou, ziua selecției din Registru de pe /presa/, numai pe text
 # nou; /presa/, /proceduri/ și Acasă își schimbă oricum textul, celelalte pagini își păstrează amprenta (comparate toate).
-INVENTORY_SHA = "930c9e389244656c"
+# D-033–D-035 (2027-01-01, înainte 930c9e389244656c): marcaje noi numai pe textele pentru telefon (zilele surselor de pe Acasă,
+# reperul unui act cu termenul în viitor, forma scurtă a benzii registrului). Acasă și cele 50 de fișe cu reperul nou își
+# schimbă oricum textul; celelalte pagini, și cele cu banda, își păstrează amprenta (comparate toate), deci fără migrare.
+INVENTORY_SHA = "507ba20161869714"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
@@ -438,7 +441,7 @@ EXCEPTIONS = {
     ("directive.html", 'MAE raportează, situația la {{ m.edition | date_ro }}'):
         "ediția raportului MAE: o ediție nouă e o schimbare reală",
     ("directive.html", '{{ ruling(dec, r.retrieved, withdrawal(c, dec)) }}'): "apelul macroului; textul e marcat în macro",
-    ("directive.html", 'ro_lead.number if ro_lead else "această directivă") }}'): "apelul macroului; textul e marcat în macro",
+    ("directive.html", 'ro_lead.number if ro_lead else "această directivă", quick_dates, deadline_src) }}'): "apelul macroului; textul e marcat în macro",
     ("directive.html", 'Raportarea MAE, situația la {{ m.edition | date_ro }}'): "ediția raportului MAE, în lista surselor",
     ("proceduri.html", 'În {{ retrieved.year }}'): "anul: schimbarea anului e reală",
     # Ediția cu registrul Comisiei întârziat (2026-12-25): zilele celor două surse în textul alternativ al unei imagini.

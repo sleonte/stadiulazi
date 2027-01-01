@@ -7,6 +7,7 @@
 {% block wrap_class %}home{% endblock %}
 
 {% macro day(d, compact=False) %}<time datetime="{{ d.isoformat() }}"{% if compact %} title="{{ d | date_ro }}"{% endif %}>{{ d | date_abbr if compact else d | date_ro }}</time>{% endmacro %}
+{% macro lead_note() %}{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}{% endmacro %}
 
 {% block content %}
 <div class="frontpage">
@@ -17,14 +18,15 @@
       {{ day(lead.date) }}
     </div>
     <h2 id="titlu" data-length="{{ lead_length }}">{{ lead.name }}</h2>
-    {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul automat). #}
+    {# D-003 (varianta B): faptul pe scurt, apoi fișa și dovada, apoi prima frază a rezumatului cu sursa ei (și nota, pentru unul
+       automat); până la 645 px, rezumatul e cel de după panou (D-033). #}
     <p class="lead-summary">{% if lead_kind == "deadline" %}Termen principal de transpunere · Directiva {{ lead.official }}{% else %}Comisia: „{{ lead.stage }}”, în procedura împotriva României ({{ lead.kind_ro | lower }}) · Directiva {{ lead.official }}{% endif %}</p>
     <div class="lead-links">
       <a class="lead-main-link" href="{{ root }}directiva/{{ lead.celex }}/">Fișa directivei</a>
       {% if lead.case is defined %}<a class="lead-source" href="{{ lead.case_url }}"><span class="lead-source-text">Registrul Comisiei · <span class="lead-case">{{ lead.case }}</span></span></a>{% else %}<a class="lead-source" href="{{ lead.source }}"><span class="lead-source-text">{{ lead.source_label }}</span></a>{% endif %}
     </div>
     {% if lead.summary %}<p class="lead-abstract">{{ lead.summary }}</p>
-    <p class="lead-note">{% if lead.summary_auto %}Rezumat automat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>, verificat de modele AI. Rezumatul nu a fost încă citit de un om.{% else %}Rezumat după <a href="{{ lead.summary_source }}">{{ lead.summary_source_label }}</a>.{% endif %}</p>{% endif %}
+    <p class="lead-note">{{ lead_note() }}</p>{% endif %}
     {% else %}
     <div class="lead-meta"><span class="lead-type kicker">Situația la zi</span></div>
     <h2 id="titlu">Unde este România în raport cu directivele UE?</h2>
@@ -32,24 +34,6 @@
     <div class="lead-links"><a class="lead-main-link" href="{{ root }}registru/">Vezi registrul</a></div>
     {% endif %}
   </article>
-
-  {% if decisions or deadlines %}
-  {# D-003: un reper care este chiar evenimentul articolului principal nu își repetă titlul și legătura (comparat după
-     valoare, nu după obiect). role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
-  <section class="mobile-briefing" aria-label="Decizia recentă și următorul termen">
-    <ul role="list">
-      <li><div class="briefing-meta"><span>Ultima decizie</span> {% if decisions %}{{ day(decisions[0].date, True) }}{% endif %}</div>
-        {%- if not decisions %}<p class="briefing-empty">Nicio decizie disponibilă până la {{ register_until }}</p>
-        {%- elif lead_kind in ("decision-today", "decision") and lead == decisions[0] %}<p class="briefing-empty">În articolul principal</p>
-        {%- else %}<a href="{{ root }}directiva/{{ decisions[0].celex }}/">{{ decisions[0].name }}</a>{% endif %}</li>
-      <li><div class="briefing-meta"><span>Următorul termen</span> {% if deadlines %}{{ day(deadlines[0].date, True) }}{% endif %}</div>
-        {%- if not deadlines %}<p class="briefing-empty">Niciun termen principal de la data ediției</p>
-        {%- elif lead_kind == "deadline" and lead == deadlines[0] %}<p class="briefing-empty">În articolul principal</p>
-        {#- D-004: când termenul e la actul deciziei din articol, titlul articolului numește deja actul; aici, numai numărul. #}
-        {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{% if lead_kind in ("decision-today", "decision") and lead.celex == deadlines[0].celex %}Directiva {{ deadlines[0].official }}{% else %}{{ deadlines[0].name }}{% endif %}</a>{% endif %}</li>
-    </ul>
-  </section>
-  {% endif %}
 
   <aside class="snapshot" aria-labelledby="situatia-romaniei">
     <div class="snapshot-top">
@@ -60,6 +44,8 @@
       <strong class="snapshot-number">{{ ro_state.open }}</strong>
       <span class="snapshot-caption">{{ ro_state.open | cate("directivă", "directive") | replace(ro_state.open | string ~ " ", "", 1) }} cu cel puțin o procedură deschisă</span>
     </p>
+    {# D-033: pe telefon, zilele surselor stau sub cifră, în locul celei de lângă titlu (CSS). #}
+    {% if late_register %}<p class="snapshot-sources" data-volatil><span>Registrul Comisiei la {{ day(late_register) }}</span> <span>EUR-Lex la {{ day(edition) }}</span></p>{% elif edition %}<p class="snapshot-sources" data-volatil>Registrul Comisiei și EUR-Lex la <time datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time></p>{% endif %}
     <p class="snapshot-note">Din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}. Registrul cuprinde {{ n | cate("directivă", "directive") }}.</p>
     <div class="snapshot-bar" style="--open-share: {{ (100 * ro_state.open / n_past) | round(2) if n_past else 0 }}%" aria-hidden="true"><span></span></div>
     <div class="snapshot-links">
@@ -70,11 +56,38 @@
       <a href="{{ root }}metodologie/#comparatie">Vezi metodologia</a>
     </div>
   </aside>
+  {% if lead and lead.summary %}
+  {# D-033 (varianta A): până la 645 px, rezumatul vine după panou, ca text propriu; peste 645 px, cel din articol. CSS arată
+     mereu exact unul, ca ordinea de citire și de tastatură să fie cea văzută, la orice lățime și fără script. #}
+  <section class="lead-resume" aria-labelledby="rezumat-title">
+    <h2 id="rezumat-title" class="kicker">Rezumat · Directiva {{ lead.official }}</h2>
+    <p class="lead-abstract">{{ lead.summary }}</p>
+    <p class="lead-note">{{ lead_note() }}</p>
+  </section>
+  {% endif %}
 </div>
 
 <div class="below-fold">
   <section class="updates" aria-labelledby="actualizari-title">
     <h2 id="actualizari-title">Actualizări</h2>
+    {% if decisions or deadlines %}
+    {# Numai pe telefon, înaintea filelor (D-033). D-003: un reper care este chiar evenimentul articolului principal nu își
+       repetă titlul și legătura (comparat după valoare, nu după obiect). role="list": Safari scoate rolul de listă unei
+       liste cu list-style: none. #}
+    <section class="mobile-briefing" aria-label="Decizia recentă și următorul termen">
+      <ul role="list">
+        <li><div class="briefing-meta"><span>Ultima decizie</span> {% if decisions %}{{ day(decisions[0].date, True) }}{% endif %}</div>
+          {%- if not decisions %}<p class="briefing-empty">Nicio decizie disponibilă până la {{ register_until }}</p>
+          {%- elif lead_kind in ("decision-today", "decision") and lead == decisions[0] %}<p class="briefing-empty">În articolul principal</p>
+          {%- else %}<a href="{{ root }}directiva/{{ decisions[0].celex }}/">{{ decisions[0].name }}</a>{% endif %}</li>
+        <li><div class="briefing-meta"><span>Următorul termen</span> {% if deadlines %}{{ day(deadlines[0].date, True) }}{% endif %}</div>
+          {%- if not deadlines %}<p class="briefing-empty">Niciun termen principal de la data ediției</p>
+          {%- elif lead_kind == "deadline" and lead == deadlines[0] %}<p class="briefing-empty">În articolul principal</p>
+          {#- D-004: când termenul e la actul deciziei din articol, titlul articolului numește deja actul; aici, numai numărul. #}
+          {%- else %}<a href="{{ root }}directiva/{{ deadlines[0].celex }}/">{% if lead_kind in ("decision-today", "decision") and lead.celex == deadlines[0].celex %}Directiva {{ deadlines[0].official }}{% else %}{{ deadlines[0].name }}{% endif %}</a>{% endif %}</li>
+      </ul>
+    </section>
+    {% endif %}
     <div class="feed-tabs" role="tablist" aria-label="Tipul actualizării" hidden>
       <button id="tab-decizii" type="button" role="tab" aria-selected="true" aria-controls="decizii">Decizii recente</button>
       <button id="tab-termene" type="button" role="tab" aria-selected="false" aria-controls="h-next" tabindex="-1">Termene apropiate</button>

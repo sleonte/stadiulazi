@@ -85,11 +85,14 @@
   <div class="update-status is-alert is-shown" data-update-status data-register-late data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}">
     <div>
       <p data-volatil><span class="update-head">Registrul Comisiei nu a răspuns la actualizare.</span> {% set register_shown = register_shown | default(none) or late_register %}Afișăm procedurile preluate la <time datetime="{{ register_shown.isoformat() }}">{{ register_shown | date_ro }}</time>. {% set eurlex_day = eurlex_day | default(edition) %}Datele EUR-Lex sunt din <time datetime="{{ eurlex_day.isoformat() }}">{{ eurlex_day | date_ro }}</time>.</p>
+      {# D-035 (varianta A): până la 645 px, același avertisment pe scurt și legătura spre orar; CSS arată mereu una dintre forme. #}
+      <p class="late-short" data-volatil><span class="update-head">Registrul Comisiei nu a răspuns.</span> Proceduri preluate la <time datetime="{{ register_shown.isoformat() }}">{{ register_shown | date_ro }}</time>. <span>Date EUR-Lex din <time datetime="{{ eurlex_day.isoformat() }}">{{ eurlex_day | date_ro }}</time>.</span></p>
       <p class="update-schedule" data-update-next>{{ checks.text }}</p>
     </div>
     {# Ascunsă, ca în ediția obișnuită: amprenta paginii (pipeline/amprenta.py) rămâne aceeași. #}
     <a href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge" data-update-link hidden>Cum se actualizează</a>
     <a data-volatil href="{{ root }}cum-se-actualizeaza/#cand-ceva-nu-merge">Când ceva nu merge</a>
+    <a class="late-short" data-volatil href="{{ root }}cum-se-actualizeaza/#o-zi-obisnuita">Programul verificărilor</a>
   </div>
   {% else %}
   <div class="update-status" data-update-status data-edition="{{ edition.isoformat() }}" data-first="{{ checks.first }}" data-last="{{ checks.last }}" data-step="{{ checks.step }}" data-grace="{{ checks.grace }}">

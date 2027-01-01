@@ -790,6 +790,89 @@ def _home_report(raw, statuses):
     return DirectiveReport(directive=d, retrieved=DAY, statuses=list(statuses.values()))
 
 
+def future_report(report, kinds=(("adoption",), ("application",)), quotes=None, days=(date(2026, 11, 20), date(2027, 11, 20)), retrieved=DAY):
+    """O fișă cu termenul principal în viitor și fără proceduri, cu notele EUR-Lex date (D-034)."""
+    from pipeline.models import Source, TranspositionDate
+    d = report.directive
+    quotes = quotes or ("(1) Statele membre adoptă și publică, până la 20 noiembrie 2026, actele necesare.",
+                        "Statele membre aplică dispozițiile respective de la 20 noiembrie 2027.")
+    record = Source(label="EUR-Lex, nota datei", url=f"https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:{d.celex}", retrieved=retrieved)
+    text = Source(label="EUR-Lex, textul directivei", url=build.eurlex_text(d.celex), retrieved=retrieved)
+    notes = [TranspositionDate(date=x, kinds=list(k), articles=["48.1"], quote=q, sources=[record, *([text] if q else [])])
+             for x, k, q in zip(days, kinds, quotes, strict=True)]
+    d = d.model_copy(update={"main_deadline": days[0], "main_deadline_note": None, "transposition_dates": list(days),
+                             "transposition_notes": notes, "other_dates": [], "milestones": []})
+    return report.model_copy(update={"directive": d, "retrieved": retrieved, "statuses": all_statuses(d, [], [], retrieved)})
+
+
+def test_quick_dates_name_adoption_and_application_only_when_the_directive_does(raw, statuses):
+    """D-034: sub stadiul României, numai cât termenul principal e în viitor. Adoptarea și aplicarea apar separat numai cu
+    exact două date, de feluri explicite, și cu fraza care spune că toate legile se aplică de atunci; altfel, termenul."""
+    report = _home_report(raw, statuses)
+
+    def rows(**kw):
+        r = future_report(report, **kw)
+        return [(x["label"], x["prefix"], x["date"]) for x in build.quick_dates(r, next(s for s in r.statuses if s.country == "RO"))]
+    first, later = date(2026, 11, 20), date(2027, 11, 20)
+    both = [("Adoptarea legilor naționale", "până la", first), ("Aplicarea legilor naționale", "de la", later)]
+    one = [("Termen pentru legile naționale", "", first)]
+    assert rows() == both
+    adopted = "Statele membre adoptă și publică, până la 20 noiembrie 2026, actele necesare."
+    for said in ("(2) Statele membre aplică aceste acte începând cu 20 noiembrie 2027.",
+                 "Statele membre aplică respectivele dispoziții\u00a0începând cu 20 noiembrie 2027."):
+        assert rows(quotes=(adopted, said)) == both, said
+    for said in ("Statele membre aplică dispozițiile respective până la 20 noiembrie 2027.",  # 2026/2383
+                 "Statele membre aplică dispozițiile respective de la 20 noiembrie 2027, cu excepția dispozițiilor necesare pentru articolul 16.",  # 2024/1760
+                 "Începând cu 20 noiembrie 2027, statele membre aplică măsurile necesare pentru a se conforma:",  # 2026/2610
+                 "Statele membre aplică dispozițiile respective de la 21 noiembrie 2027.", None):
+        assert rows(quotes=(adopted, said)) == one, said
+    assert rows(quotes=(adopted[:-1] + ", cu excepția articolului 3.", "Statele membre aplică dispozițiile respective de la 20 noiembrie 2027.")) == one
+    for kinds in [((), ("application",)), (("adoption", "application"), ("application",)), (("adoption",), ("adoption",)),
+                  (("adoption",), ()), (("adoption",), ("adoption", "application"))]:
+        assert rows(kinds=kinds) == one, kinds
+    # Trei date (termene pe etape) și o aplicare dinaintea termenului principal: numai termenul.
+    fine = "Statele membre aplică dispozițiile respective de la 20 noiembrie 2027."
+    assert rows(days=(first, later, date(2028, 11, 20)), kinds=(("adoption",), ("application",), ("application",)), quotes=(adopted, fine, fine)) == one
+    assert rows(days=(first, date(2026, 10, 20)), quotes=(adopted, "Statele membre aplică dispozițiile respective de la 20 octombrie 2026.")) == one
+    assert rows(days=(first,), kinds=(("adoption",),), quotes=(None,)) == one
+    # În ziua termenului și după ea, și cu orice procedură: nimic.
+    assert rows(retrieved=first) == rows(retrieved=later) == []
+    assert build.quick_dates(report, statuses["RO"]) == []
+
+
+def test_quick_rows_carry_the_source_of_each_date(raw, statuses):
+    glossary = content.load_glossary(CONTENT / "glossary.yaml")
+    report = future_report(_home_report(raw, statuses))
+    d = report.directive
+    render = lambda r: build._env().get_template("directive.html").render(root="../../", **build._context(r, glossary, {}))
+    html = render(report)
+    quick = html.split('<div class="ro-quick is-dated">', 1)[1].split('<div class="file-layout">', 1)[0]
+    adoption, application = quick.split('<div class="quick-line"><div>')[1:]
+    fact = html.split("<dt>Termen principal</dt>", 1)[1].split("</div>", 1)[0]
+    proof = re.search(r'<a href="([^"]+)"', fact)[1]  # aceeași sursă ca în lista de fapte
+    assert f'href="{proof}"' in adoption and '<span class="sr-only"> · Adoptarea legilor naționale</span>' in adoption
+    assert f'href="{build.eurlex_text(d.celex)}"' in application and '<span class="sr-only"> · Aplicarea legilor naționale</span>' in application
+    assert '<time datetime="2027-11-20">20 noiembrie 2027</time>' in application and "data-volatil" not in adoption + application
+    assert 'Registrul Comisiei<span data-volatil> la <time datetime="2026-10-04">04.10.2026</time></span>' in quick
+    # Cu o procedură deschisă, reperul scurt de până acum.
+    assert "is-dated" not in render(_home_report(raw, statuses))
+
+
+def test_home_keeps_one_summary_for_each_layout(raw, statuses):
+    # D-033: pe telefon rezumatul vine după panou, iar reperele la „Actualizări”; fără rezumat nu rămâne niciun titlu gol.
+    ctx = build.home_context([_home_report(raw, statuses)], {})
+    env = build._env()
+    render = lambda **kw: env.get_template("index.html").render(root="", sanctions=None, **{**ctx, **kw})
+    for auto, note in ((True, "Rezumat automat după"), (False, "Rezumat după")):
+        html = render(lead_kind="deadline", lead=_deadline_lead(summary_auto=auto))
+        assert _in_order(html.split('class="snapshot"', 1)[1], ['<h2 id="rezumat-title" class="kicker">Rezumat · Directiva (UE) 2024/1260</h2>',
+                                '<p class="lead-abstract">Prima frază.</p>', f'<p class="lead-note">{note}', 'id="actualizari-title"',
+                                'class="mobile-briefing"', 'class="feed-tabs"'])
+        assert html.count('class="lead-abstract"') == html.count(f'<p class="lead-note">{note}') == 2
+    assert "lead-resume" not in render(lead_kind="deadline", lead=_deadline_lead(summary=""))
+    assert "lead-resume" not in render(lead_kind="overview", lead=None)
+
+
 def test_home_band_counts_sum_to_the_directive_count(raw, statuses):
     ctx = build.home_context([_home_report(raw, statuses)], {})
     assert [st for st, _, _ in ctx["band"]] == build.WAFFLE_ORDER  # stadiile goale rămân: "0 la Curte" este un fapt
@@ -1186,7 +1269,7 @@ def test_home_decision_lead_cases_from_the_data(raw, statuses):
 def test_home_decision_layout_stays_on_phones():
     # D-004: regulile is-decision stau numai în blocul de până la 645 px (peste el, aspectul D-003).
     css = (Path(build.__file__).parent.parent / "static" / "buletin.css").read_text()
-    block = css.split("@media (max-width: 645px) {", 1)[1].split("\n}\n", 1)[0]
+    block = next(b for b in (x.split("\n}\n", 1)[0] for x in css.split("@media (max-width: 645px) {")[1:]) if ".home .lead-story h2 {" in b)
     outside = css.replace(block, "")
     for rule in (".home .lead-story.is-decision h2", ".lead-story.is-decision .lead-links",
                  ".home .lead-story.is-decision .lead-source", ".lead-case"):
@@ -5363,8 +5446,7 @@ def test_home_lead_title_steps_in_every_width_block():
     phone = blocks[2]
     assert '.home .lead-story.is-decision h2:is([data-length="short"], [data-length="medium"])' in phone
     assert ".home .lead-story.is-decision h2 {" not in css
-    for rule in (".lead-summary { margin-top: .375rem; line-height: 1.35; }", ".lead-links { margin-top: .4rem; }",
-                 ".lead-abstract { margin-top: .5rem; line-height: 1.45; }", ".lead-note { margin-top: .3rem; }"):
+    for rule in (".lead-summary { margin-top: .375rem; line-height: 1.35; }", ".lead-links { margin-top: .4rem; }"):
         assert f".home .lead-story.has-long-title {rule}" in phone, rule
 
 

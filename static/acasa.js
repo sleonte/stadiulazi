@@ -1,7 +1,7 @@
 // Prima pagină: filele „Decizii recente” / „Termene apropiate”. Fără script, ambele liste sunt pe pagină, una sub
 // alta, iar legăturile #decizii și #h-next duc la ele. Cu script, o filă se alege din clic, din săgețile stânga/dreapta,
 // Home și End, din adresă (#decizii, #h-next) și din legăturile paginii către ele, dacă are. Un salt la o filă aduce în
-// vedere titlul „Actualizări” și filele (nu numai lista) și, dintr-o legătură, mută focusul pe fila aleasă.
+// vedere titlul „Actualizări” și filele, nu numai lista (pe telefon, filele), și, dintr-o legătură, mută focusul pe fila aleasă.
 // Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
 // Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
 // atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
@@ -62,6 +62,11 @@
     try { history[push ? "pushState" : "replaceState"](null, "", "#" + panels[i].id); } catch (e) { /* adresa rămâne */ }
   }
 
+  // Saltul la o filă: la „Actualizări”; pe telefon, unde între titlu și file stau reperele (D-033), chiar la file, ca lista
+  // cerută să rămână în ecran și cu textul mărit.
+  var briefing = section.querySelector(".mobile-briefing");
+  function jump() { (briefing && briefing.getClientRects().length ? list : section).scrollIntoView(); }
+
   tabs.forEach(function (t, i) { t.addEventListener("click", function () { activate(i); }); });
   list.addEventListener("keydown", function (e) {
     var i = tabs.indexOf(e.target);
@@ -85,7 +90,7 @@
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       activate(i, true);
-      section.scrollIntoView();
+      jump();
       tabs[i].focus({ preventScroll: true });
     });
   });
@@ -95,13 +100,13 @@
   list.hidden = false;
   // Browserul a sărit deja la panou cu ambele liste pe pagină; după ascunderea celeilalte, saltul se reface.
   if (start !== -1) {
-    section.scrollIntoView();
+    jump();
     // Unele browsere sar la fragment abia la încărcarea completă; saltul se reface atunci numai dacă cititorul nu a
     // derulat sau apăsat ceva între timp.
     var moved = false;
     var mark = function () { moved = true; };
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { window.addEventListener(t, mark, { once: true, passive: true }); });
-    window.addEventListener("load", function () { if (!moved && indexFor(location.hash) === start) section.scrollIntoView(); });
+    window.addEventListener("load", function () { if (!moved && indexFor(location.hash) === start) jump(); });
   }
 })();
 
