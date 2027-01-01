@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Procedurile Comisiei împotriva României{% endblock %}
 {% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor inițiate de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
-{% block head %}<script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ root }}static/jetoane.js?v={{ v }}" defer></script><script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
 
 {% from "_titlu_procedura.html" import title_basis %}
 {% set active = "proceduri" %}
@@ -83,16 +83,15 @@
 
 <div class="reg-result-top" data-result-top hidden>
   <div>
-    <p class="reg-count" role="status" aria-live="polite"><strong><span data-count>{{ total }}</span> din {{ total | cate("procedură", "proceduri") }}</strong></p>
-    <p class="reg-active" data-active hidden></p>
+    <p class="reg-count" role="status" aria-live="polite" aria-atomic="true"><strong><span data-count>{{ total }}</span> din {{ total | cate("procedură", "proceduri") }}</strong></p>
   </div>
-  <button type="button" class="reg-button" data-clear>Șterge filtrele</button>
+  {% include "_filtre-active.html" %}
 </div>
 
 <div class="reg-empty" data-empty hidden>
   <p data-empty-plain><strong>Nicio procedură nu corespunde căutării.</strong> Am căutat în numerele procedurilor, titluri, actele vizate și cauzele de la Curte.</p>
   <p data-empty-art260 hidden><strong>Nicio procedură marcată cu art. 260 alin. (3) în selecția curentă.</strong></p>
-  <p class="reg-actions"><button type="button" class="reg-button" data-art260-off hidden>Scoate filtrul art. 260 alin. (3)</button><button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
+  <p class="reg-actions"><a href="{{ root }}registru/?ro=toate">Caută printre directive</a></p>
 </div>
 
 <p class="case-note" data-case-note role="status" tabindex="-1" hidden></p>

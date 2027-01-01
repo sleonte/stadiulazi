@@ -3139,7 +3139,7 @@ def test_regulation_reports_and_pages(raw, tmp_path, monkeypatch):
     listing = env.get_template("regulamente.html").render(root="../", retrieved=DAY, window=cellar.window(DAY), **rows)
     assert 'Cu proceduri deschise ale Comisiei <span class="reg-group-n" data-total="2">(2)</span>' in listing and 'Cu termene în EUR-Lex <span class="reg-group-n" data-total="1">(1)</span>' in listing
     # Filtrul paginii: fiecare rând poartă CELEX-ul (un regulament din mai multe colecții se numără o dată) și textul căutat.
-    assert listing.count('data-celex="32023R1114"') == 2 and 'id="regfinder"' in listing and "Caută în toate colecțiile" in listing
+    assert listing.count('data-celex="32023R1114"') == 2 and 'id="regfinder"' in listing and "data-active" in listing and "static/jetoane.js" in listing
     # Sursa registrului poartă data la care a fost întrebat: a verificării săptămânale pentru AFIR, a zilei pentru procedurile preluate.
     assert {s.sources[-1].retrieved for s in afir.statuses} == {date(2026, 10, 1)}
     assert next(x for x in at.sources if "registrul" in x.label).retrieved == DAY
@@ -3350,11 +3350,11 @@ def test_register_page_carries_the_direct_filter(raw, statuses, monkeypatch):
     rows = build.register_rows([report], {})
     assert [r["direct"] for r in rows] == [True]
     html = (CONTENT.parent / "templates" / "registru.html").read_text()
-    for marker in ('name="direct"', "data-undirect", "data-empty-plain", "data-empty-direct", "data-empty-search",
+    for marker in ('name="direct"', "data-apart", "data-empty-plain", "data-empty-direct", "data-empty-search",
                    'data-direct="da"', 'href="{{ root }}metodologie/#te-privesc-direct"'):
         assert marker in html, marker
     js = (CONTENT.parent / "static" / "filter.js").read_text()
-    for selector in ("[data-undirect]", "[data-empty-plain]", "[data-empty-direct]", "[data-empty-search]"):
+    for selector in ("[data-apart]", "[data-empty-plain]", "[data-empty-direct]", "[data-empty-search]"):
         assert selector in js, selector
 
 

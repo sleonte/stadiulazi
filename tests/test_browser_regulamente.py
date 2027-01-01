@@ -25,6 +25,7 @@ from types import SimpleNamespace
 import pytest
 
 from pipeline import build
+from test_browser_registru import pending_search_writes
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -194,24 +195,33 @@ def test_collection_counts_follow_the_search_and_the_direct_filter(page):
     page.wait_for_function("document.querySelector('[data-count]').textContent === '1'")
     assert texts() == ["Toate colecțiile", "Cu proceduri deschise (1)", "Cu măsuri notificate (1)",
                        "Cu termene în EUR-Lex (0)"]
-    assert page.locator("[data-active]").inner_text().endswith("Colecția: Cu proceduri deschise")
+    assert page.locator(".reg-chip-text").all_inner_texts() == ["Căutare: „criptoactive”", "Colecția: Cu proceduri deschise"]
 
 
-def test_direct_filter_empty_state_offers_to_remove_it(page):
+def test_direct_filter_can_be_removed_from_zero_results(page):
     page.goto("/regulamente/?direct=1&q=criptoactive")
     assert page.locator(".ledger-row:visible").count() == 0
     assert page.locator("[data-empty-direct]").is_visible() and page.locator("[data-empty-where]").is_visible()
-    undo = page.locator("[data-undirect]")
-    assert undo.is_visible()
-    undo.click()
-    # Butonul scoate numai filtrul: căutarea rămâne, în câmp și în adresă.
+    assert page.locator("[data-empty] button").count() == 0  # o singură comandă pentru fiecare filtru (D-032)
+    page.click("[data-chip=direct]")
+    # Jetonul scoate numai filtrul: căutarea rămâne, în câmp și în adresă.
     assert not page.locator('input[name="direct"]').is_checked()
     assert page.locator('input[name="q"]').input_value() == "criptoactive"
     assert "q=criptoactive" in page.url and "direct" not in page.url
     rows = page.locator(".ledger-row:visible")
     assert {rows.nth(i).get_attribute("data-celex") for i in range(rows.count())} == {"32023R1114"}
     assert rows.count() == 2  # MiCA, în colecțiile „proceduri” și „măsuri”
-    assert page.evaluate("document.activeElement.name") == "direct"
+    assert page.evaluate("document.activeElement.dataset.chip") == "q"
+
+
+def test_removing_the_collection_searches_everywhere(page):
+    page.goto("/regulamente/?q=criptoactive&colectie=termene")
+    assert page.locator(".ledger-row:visible").count() == 0 and page.locator("[data-clear]").is_visible()
+    page.click("[data-chip=colectie]")
+    assert page.url.endswith("/regulamente/?q=criptoactive") and page.locator("[data-count]").inner_text() == "1"
+    assert page.evaluate("document.activeElement.dataset.chip") == "q" and not page.locator("[data-clear]").is_visible()
+    page.keyboard.press("Enter")
+    assert page.url.endswith("/regulamente/") and page.evaluate("document.activeElement.name") == "q"
 
 
 def test_back_link_focuses_the_row_in_its_collection(page):
@@ -389,3 +399,8 @@ def test_return_from_bfcache_focuses_the_row(bfcache_browser, base):
         assert "#" not in row_link(page, "32023R1114", "masuri").get_attribute("href")
     finally:
         context.close()
+
+
+def test_an_immediate_change_cancels_the_pending_search(page):
+    page.goto("/regulamente/?direct=1")
+    assert pending_search_writes(page, "direct") == 1 and page.url.endswith("?q=20")

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Regulamentele UE urmărite{% endblock %}
 {% block description %}{{ total | cate("regulament", "regulamente") }} ale UE: cu proceduri ale Comisiei deschise, cu măsuri naționale notificate sau cu termene înregistrate în EUR-Lex.{% endblock %}
-{% block head %}<script src="{{ root }}static/regulamente.js?v={{ v }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ root }}static/jetoane.js?v={{ v }}" defer></script><script src="{{ root }}static/regulamente.js?v={{ v }}" defer></script>{% endblock %}
 
 {% set active = "regulamente" %}
 {# Un rând al listei, la fel în cele trei colecții; a treia coloană și a patra diferă după colecție. #}
@@ -44,18 +44,14 @@
 
 <div class="reg-result-top" data-result-top hidden>
   <div>
-    <p class="reg-count" role="status" aria-live="polite"><strong><span data-count>{{ listed }}</span> din {{ listed | cate("regulament", "regulamente") }}</strong></p>
-    <p class="reg-active" data-active hidden></p>
+    <p class="reg-count" role="status" aria-live="polite" aria-atomic="true"><strong><span data-count>{{ listed }}</span> din {{ listed | cate("regulament", "regulamente") }}</strong></p>
   </div>
-  <button type="button" class="reg-button" data-clear>Șterge filtrele</button>
+  {% include "_filtre-active.html" %}
 </div>
 
 <div class="reg-empty" data-empty hidden>
   <p><strong data-empty-search>Niciun regulament nu corespunde căutării.</strong><strong data-empty-group hidden>Colecția aleasă nu are niciun regulament.</strong><strong data-empty-direct hidden>Niciun regulament care te privește direct nu corespunde filtrelor alese.</strong> <span data-empty-where>Am căutat în numele scurte, titlurile oficiale, numere și codurile CELEX.</span></p>
   <p class="reg-actions">
-    <button type="button" class="reg-button" data-undirect hidden>Scoate filtrul „Te privesc direct”</button>
-    <button type="button" class="reg-button" data-all hidden>Caută în toate colecțiile</button>
-    <button type="button" class="reg-button" data-reset>Șterge căutarea și filtrele</button>
     <a href="{{ root }}registru/">Caută printre directive</a>
   </p>
 </div>

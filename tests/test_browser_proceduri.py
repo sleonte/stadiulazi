@@ -16,6 +16,7 @@ import pytest
 
 from pipeline import build
 from pipeline.models import CASE_KIND_RO, STAGE_LABEL_RO, Case, CaseKind, Decision, Source, Stage, StateCase, StateRecord
+from test_browser_registru import pending_search_writes
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -84,6 +85,10 @@ def numbers(page, name):
         .filter(o => o.value).map(o => [o.value, o.disabled ? null : Number(/ \\((\\d+)\\)$/.exec(o.textContent)[1])]))""", name)
 
 
+def _chips(page):
+    return page.locator("[data-active]:not([hidden]) .reg-chip-text").all_inner_texts()
+
+
 def total(page):
     return int(page.locator("[data-count]").inner_text())
 
@@ -100,8 +105,8 @@ def test_counts_follow_the_other_filters(page):
     assert numbers(page, "stadiu") == ALL_STAGES and total(page) == 3
     assert numbers(page, "tip") == {"non_communication": 2, "bad_application": 1, "other_law": None}
     assert numbers(page, "dg") == {"Concurență": None, "Energie": 1, "Mediu": 2}
-    # Numărul nu intră în descrierea filtrelor active.
-    assert page.locator("[data-active]").inner_text() == "Filtre active: Stadiu: Orice procedură deschisă"
+    # Numărul din opțiune nu intră în textul jetonului.
+    assert _chips(page) == ["Stadiu: Orice procedură deschisă"]
     page.select_option('select[name="an"]', "2016")
     assert numbers(page, "stadiu") == {"open": 0, "fines": None, "referred": None, "reasoned_opinion": None,
                                        "formal_notice": None, "case_closed": 2}
@@ -298,8 +303,8 @@ def test_years_table_is_described_only_by_the_visible_note(page):
     assert page.evaluate(described) is None
     page.select_option("[name=an]", "2025")
     assert page.evaluate(described) == "ani-toate"
-    page.click("[data-clear]")
-    page.wait_for_function(described + " === null")
+    page.click("[data-chip=an]")
+    assert page.evaluate(described) is None
 
 
 def test_year_reached_by_keyboard_shows_its_outline(page):
@@ -319,3 +324,48 @@ def test_years_without_script(browser, base):
     assert not p.is_visible("text=Înapoi la filtre") and not p.is_visible("#ani-toate")
     assert p.get_attribute(".years-table table", "aria-describedby") is None
     context.close()
+
+
+# --- D-032: fiecare filtru activ se scoate singur -------------------------------------------------------------------
+
+def test_each_chip_removes_only_its_filter(page):
+    page.goto("/proceduri/?stadiu=open&an=2025&tip=non_communication&dg=Mediu&art260_3=da&x=1&x=2#filtre-proceduri")
+    assert _chips(page) == ["Stadiu: Orice procedură deschisă", "Anul primei decizii: 2025", "Tip de procedură: " + page.evaluate(
+        "document.querySelector('[name=tip]').selectedOptions[0].text.replace(/ \\(\\d+\\)$/, '')"), "Departamentul Comisiei: Mediu",
+        "Marcaj art. 260 alin. (3)"]
+    assert page.get_attribute("[data-chip=art260_3]", "aria-label") == "Scoate filtrul Marcaj art. 260 alin. (3)"
+    for field, after in (("an", "tip"), ("art260_3", "dg"), ("stadiu", "tip"), ("tip", "dg")):
+        page.click(f"[data-chip={field}]")
+        assert page.evaluate("document.activeElement.dataset.chip") == after, field
+        assert f"{field}=" not in page.url and "x=1&x=2" in page.url and "#" not in page.url
+    assert page.url.endswith("?dg=Mediu&x=1&x=2") and total(page) == 3 and not page.locator("[data-clear]").is_visible()
+    page.click("[data-chip=dg]")
+    assert page.url.endswith("/proceduri/?x=1&x=2") and total(page) == 5
+    assert page.evaluate("document.activeElement.name") == "q" and not page.locator("[data-active]").is_visible()
+
+
+def test_links_that_clear_the_filters_keep_the_other_parameters(page):
+    for frag in ("infr-2016-0004", "card-infr-2016-0004"):
+        page.goto("/proceduri/?stadiu=reasoned_opinion&x=1&x=2#" + frag)
+        page.wait_for_function("document.getElementById('infr-2016-0004').open")
+        assert page.url.endswith("/proceduri/?x=1&x=2#" + frag)
+    page.goto("/proceduri/?x=1&an=2025&x=2")
+    page.click("[data-year-link='2016']")
+    _at(page, "?x=1&x=2#an-2016")
+    page.go_back()
+    _at(page, "?x=1&an=2025&x=2")
+
+
+def test_the_same_count_is_not_announced_again(page):
+    page.goto("/proceduri/?q=INFR&stadiu=open")
+    n = total(page)
+    page.evaluate("""() => { window.writes = 0;
+        new MutationObserver(() => window.writes++).observe(document.querySelector('.reg-count'), {childList: true, subtree: true, characterData: true}); }""")
+    page.click("[data-chip=q]")
+    page.wait_for_timeout(200)
+    assert total(page) == n and page.evaluate("window.writes") == 0
+
+
+def test_an_immediate_change_cancels_the_pending_search(page):
+    page.goto("/proceduri/?stadiu=open")
+    assert pending_search_writes(page, "stadiu") == 1 and page.url.endswith("?q=20")
