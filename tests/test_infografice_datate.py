@@ -106,7 +106,7 @@ def test_year_context_counts_and_months():
     # inițiate în 2026: 0131 (ian) și 2252 (nov); 0359 a început în 2025, 0124 în 2024
     assert (y["opened"], y["closed"], y["deadlines"], y["final"]) == (2, 1, 2, False)
     assert [m["k"] for m in y["months"]] == [1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 0]
-    assert [m["state"] for m in y["months"]][10:] == ["done", "now"]
+    assert [m["state"] for m in y["months"]][10:] == ["done", "partial"]
     y25 = build.year_context(rows, reports, regulations, 2025, DAY)
     assert y25["final"] and y25["opened"] == 1 and all(m["state"] == "done" for m in y25["months"])
     # un act fără starea României nu oprește numărătoarea
@@ -122,14 +122,72 @@ def test_year_plate_marks_the_current_and_the_future_months():
         y = build.year_context(build.ro_decisions(reports, regulations, date(2025, 1, 1), day), reports, regulations, year, day)
         return y, plate(root="../", page_path="infografice/anul/2026/", **y)
     y, html = at(date(2026, 11, 5))
-    assert y["period"] == "1 ianuarie – 5 noiembrie 2026" and y["months"][10] | {"k": 0, "state": "now"} == y["months"][10]
+    assert y["period"] == "1 ianuarie – 5 noiembrie 2026" and y["months"][10] | {"k": 0, "state": "partial"} == y["months"][10]
     assert "nov*</span>" in html and "* Noiembrie este în curs. Valoarea este parțială." in html
-    assert "Luna cu contur întrerupt nu are încă date." in html and html.count("yr-k") == 11
+    assert "parțială. Contur întrerupt = fără date.</p>" in html and html.count("yr-k") == 11
     assert "decembrie (lună viitoare, fără date)" in html
     y, html = at(date(2026, 1, 1))
-    assert y["period"] == "1 ianuarie 2026" and "Lunile cu contur întrerupt nu au încă date." in html
+    assert y["period"] == "1 ianuarie 2026" and "Contur întrerupt = fără date." in html
     y, html = at(DAY, 2025)
-    assert y["period"] == "1 ianuarie – 31 decembrie 2025" and "*" not in html.split("<body", 1)[1] and "contur întrerupt" not in html
+    assert y["period"] == "1 ianuarie – 31 decembrie 2025" and "*" not in html.split("<body", 1)[1] and "Contur întrerupt" not in html
+
+
+@pytest.mark.parametrize("register, edition, nov, dec, plate, og", [
+    # registrul oprit la 23 decembrie, ediția din ianuarie: luna s-a încheiat, datele nu o acoperă
+    ("2026-12-23", "2027-01-01", "", "lună încheiată, valoare parțială", "* Decembrie s-a încheiat. Valoarea este parțială.</p>", "* Lună încheiată, date parțiale.</span>"),
+    ("2026-11-28", "2027-01-05", "lună încheiată, valoare parțială", "lună încheiată, fără date", "* Noiembrie s-a încheiat. Valoarea este parțială. Contur întrerupt = fără date.</p>", "* Lună încheiată, date parțiale. Contur întrerupt = fără date.</span>"),
+    ("2026-11-28", "2026-12-05", "lună încheiată, valoare parțială", "lună în curs, fără date", "* Noiembrie s-a încheiat.", "* Lună încheiată, date parțiale."),
+    ("2026-11-28", "2026-11-28", "lună în curs, valoare parțială", "lună viitoare, fără date", "* Noiembrie este în curs. Valoarea este parțială. Contur", "* Lună în curs, date parțiale. Contur"),
+    # ziua preluării nu e socotită acoperită, nici când e ultima din lună
+    ("2026-12-31", "2026-12-31", "", "lună în curs, valoare parțială", "* Decembrie este în curs.", "* Lună în curs, date parțiale."),
+    ("2026-12-31", "2027-01-01", "", "lună încheiată, valoare parțială", "* Decembrie s-a încheiat.", "* Lună încheiată, date parțiale."),
+    ("2027-01-01", "2027-01-01", "", "", None, None),
+])
+def test_month_state_follows_the_register_and_the_edition(tmp_path, monkeypatch, register, edition, nov, dec, plate, og):
+    """D-030: registrul spune ce luni au valori întregi, ediția spune dacă luna s-a încheiat; aceleași cuvinte pe planșă,
+    în previzualizare, în fișă și în textele alternative."""
+    monkeypatch.setattr(build, "SITE", tmp_path)
+    reports, regulations = _world()
+    env, register, edition = build._env(), date.fromisoformat(register), date.fromisoformat(edition)
+    if register < edition:
+        env.globals["late_register"] = register  # ca în build_site
+    sheet = next(s for s in build.write_dated_infographics(env, reports, regulations, register, edition=edition) if s["slug"] == "anul/2026")
+    months = sheet["y"]["months"]
+    assert (months[10]["label"], months[11]["label"]) == (nov, dec) and not any(m["label"] for m in months[:10])
+    read = lambda name: (tmp_path / "infografice/anul/2026" / name).read_text()
+    board, preview, page = read("plansa.html"), read("og.html"), read("index.html")
+    if plate is None:
+        assert "*" not in board.split("<body", 1)[1] and "Contur întrerupt" not in board + preview and "rovizoriu" not in board + preview + page
+        assert sum(m["k"] for m in months) == sheet["y"]["n_decisions"]
+    else:
+        assert plate in board and og in preview and "Bilanț provizoriu. Se reface la fiecare actualizare a datelor." in page
+        assert "Datele din registrul Comisiei nu acoperă încă tot anul 2026." in page and "nu s-a încheiat" not in page
+    for name, label, k in (("noiembrie", nov, months[10]["k"]), ("decembrie", dec, months[11]["k"])):
+        said = name + ("" if "fără date" in label else f" {k}") + (f" ({label})" if label else "")
+        assert all(said in text for text in (board, preview, sheet["og"]["alt"], sheet["png_alt"]))
+        assert not label or f"<small data-volatil>{label}</small>" in page
+    alts = [page.split('og:image:alt" content="')[1].split('"')[0], page.split('class="infog-png"')[1].split('alt="')[1].split('"')[0]]
+    assert [a.count("Datele din registrul Comisiei sunt din") for a in alts] == [int(register < edition)] * 2
+    total = sheet["y"]["n_decisions"]
+    assert alts[1].startswith(f"Anul 2026 într-o imagine. {'' if plate is None else 'Bilanț provizoriu. '}Decizii ale Comisiei în cauzele "
+                              f"privind directivele și regulamentele urmărite pe lună, {total} în total: ianuarie ")
+    assert f"Decizii ale Comisiei pe lună, {total} în total: ianuarie " in alts[0]
+
+
+def test_year_fingerprint_ignores_the_register_falling_behind(tmp_path, monkeypatch):
+    """Aceleași cifre, alte zile: un registru care nu a răspuns o zi nu schimbă amprenta bilanțului."""
+    from pipeline import amprenta
+    monkeypatch.setattr(build, "SITE", tmp_path)
+    reports, regulations = _world()
+    seen = set()
+    for register, edition in ((23, 23), (23, 24), (24, 24)):
+        shutil.rmtree(tmp_path / "infografice", ignore_errors=True)
+        env = build._env()
+        if register < edition:
+            env.globals["late_register"] = date(2026, 12, register)
+        build.write_dated_infographics(env, reports, regulations, date(2026, 12, register), edition=date(2026, 12, edition))
+        seen.add(amprenta.fingerprint((tmp_path / "infografice/anul/2026/index.html").read_text(), tmp_path, build.SITE_URL)[0])
+    assert len(seen) == 1
 
 
 def test_board_addresses_lead_to_their_sheets():
@@ -163,6 +221,7 @@ def test_year_counts_every_case_against_romania():
     rows = build.ro_decisions(reports, regulations, date(2025, 1, 1), DAY, state)
     y = build.year_context(rows, reports, regulations, 2026, DAY, state)
     assert (y["opened"], y["closed"], y["deadlines"], y["all_cases"]) == (3, 2, 2, True)
+    assert f"Decizii ale Comisiei pentru România pe lună, {y['n_decisions']} în total: ianuarie" in build.year_sheet(y, build._register_sources(DAY))["png_alt"]
     assert dict(y["kinds"])["Aplicarea greșită a regulamentelor, tratatelor și deciziilor"] == 1
     assert set(build.YEAR_KIND_RO) == set(CaseKind) and sum(k for _, k in y["kinds"]) == 3 and y["months"][4]["k"] == 1 and y["months"][10]["k"] == 3
     sheet = build.year_sheet(y, [{"label": "Registrul", "url": "https://x/r", "retrieved": DAY}])
@@ -177,16 +236,20 @@ def test_year_counts_every_case_against_romania():
     assert "legate de actele urmărite" in sheet["about"]
 
 
-@pytest.mark.parametrize("all_cases", [True, False])
-def test_year_plate_fits(tmp_path, all_cases):
-    # Septembrie este cel mai lung nume din notă; cu mai multe luni viitoare, nota are și fraza la plural.
-    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": 999, "pct": 100, "state": "done" if i < 8 else "now" if i == 8 else "future", "m": i + 1}
+@pytest.mark.parametrize("all_cases, last", [(True, 999), (False, 999), (True, 0)])
+def test_year_plate_fits(tmp_path, all_cases, last):
+    # Septembrie este cel mai lung nume din notă, încheiat și parțial: registrul e în urma ediției, deci antetul are două date.
+    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": last if i == 8 else 999, "pct": last and 100 if i == 8 else 100, "m": i + 1,
+               **build.month_state(2026, i + 1, date(2026, 9, 30), date(2026, 10, 1))}
               for i, a in enumerate(build.MONTHS_ABBR_RO)]
-    y = {"year": 2026, "final": False, "until": DAY, "opened": 999, "closed": 999, "deadlines": 999, "months": months,
-         "retrieved": DAY, "all_cases": all_cases, "w": 1080, "h": 1080, "n_decisions": 8991, "period": "1 ianuarie – 30 septembrie 2026"}
-    html = build._env().get_template("infografic-an.html").render(root="../../../", page_path="infografice/anul/2026/", **y)
+    y = {"year": 2026, "final": False, "until": date(2026, 9, 30), "opened": 999, "closed": 999, "deadlines": 999, "months": months,
+         "retrieved": date(2026, 10, 1), "all_cases": all_cases, "w": 1080, "h": 1080, "n_decisions": 8 * 999 + last, "period": "1 ianuarie – 30 septembrie 2026"}
+    env = build._env()
+    env.globals["late_register"] = date(2026, 9, 30)
+    html = env.get_template("infografic-an.html").render(root="../../../", page_path="infografice/anul/2026/", **y)
+    assert "* Septembrie s-a încheiat." in html and "Bilanț provizoriu la 30 septembrie 2026" in html and "Datele din registrul Comisiei sunt din 30" in html
     assert ("Toate cauzele din registrul Comisiei" in html) == all_cases
-    assert _render_fits(tmp_path, html)
+    assert _render_fits(tmp_path, html, exact=True)
 
 
 def _row(day: str, case: str) -> dict:
@@ -426,10 +489,11 @@ def _address(board: str) -> str:
     return f"infografice/{build.BOARD_SLUGS[board]}/"
 
 
-def _render_fits(tmp_path, html: str, real: bool = False, rows: int | None = None, height: int | None = None) -> bool:
+def _render_fits(tmp_path, html: str, real: bool = False, rows: int | None = None, height: int | None = None,
+                 exact: bool = False) -> bool:
     """True când planșa scrisă în tmp_path/infografice/x/y/og.html nu depășește în Chromium (sare fără Chromium).
     `real`: cifre de mărimea celor de azi, deci planșa are și o rezervă și nu se micșorează. `rows`, `height`: câte rânduri
-    trebuie să rămână și pe ce înălțime. Un rând se scoate numai pe planșa cea mai înaltă."""
+    trebuie să rămână și pe ce înălțime. Un rând se scoate numai pe planșa cea mai înaltă. `exact`: nici cu cifre mari nu se micșorează."""
     from pipeline import images
     shutil.copytree(ROOT / "static", tmp_path / "static", dirs_exist_ok=True)
     page = tmp_path / "infografice" / "x" / "y" / "og.html"
@@ -457,7 +521,7 @@ def _render_fits(tmp_path, html: str, real: bool = False, rows: int | None = Non
             assert not p.evaluate(images.OVERFLOW_JS)
             p.evaluate("() => { const b = document.querySelector('.board'); b.style.height = b.dataset.h; }")
         shrink = p.evaluate(images.SHRINK_JS)  # ultima plasă; images.render scrie micșorarea și în HTML
-        assert shrink is None or not real
+        assert shrink is None or not (real or exact)
         bad = p.evaluate(images.OVERFLOW_JS)  # pagina HTML, apoi starea din care se face PNG-ul
         p.evaluate("document.documentElement.dataset.export = 'png'")
         bad = p.evaluate(images.OVERFLOW_JS) or bad
@@ -481,18 +545,20 @@ def test_package_preview_fits(tmp_path, memo, big, extras):
     assert _render_fits(tmp_path, html)
 
 
-@pytest.mark.parametrize("final, big", [(False, False), (True, True)])
-def test_year_preview_fits(tmp_path, final, big):
-    v = 999 if big else 1
-    # Septembrie, luna în curs cu cel mai lung nume; un an încheiat are toate lunile și perioada întreagă.
-    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": v, "pct": 100, "state": "done" if final or i < 8 else "now" if i == 8 else "future"}
+@pytest.mark.parametrize("final, v, last", [(False, 1, 1), (False, 999, 0), (True, 999, 999)])
+def test_year_preview_fits(tmp_path, final, v, last):
+    # Septembrie încheiată și parțială, cu două date în antet (registrul în urma ediției); un an încheiat are toate lunile și perioada întreagă.
+    months = [{"abbr": a, "name": build.MONTHS_RO[i], "k": last if i == 8 else v, "pct": last and 100 if i == 8 else 100, **build.month_state(2026, i + 1, *([date(2027, 1, 1)] * 2 if final else [date(2026, 9, 30), date(2026, 10, 1)]))}
               for i, a in enumerate(build.MONTHS_ABBR_RO)]
     until = date(2027, 1, 1) if final else date(2026, 9, 30)
     period = f"1 ianuarie – {'31 decembrie' if final else '30 septembrie'} 2026"
-    y = {"year": 2026, "final": final, "until": until, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": until, "all_cases": True, "n_decisions": 12 * v if final else 9 * v, "period": period}
-    html = build._env().get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
+    y = {"year": 2026, "final": final, "until": until, "opened": v, "closed": v, "deadlines": v, "months": months, "retrieved": until if final else date(2026, 10, 1), "all_cases": True, "n_decisions": 12 * v if final else 8 * v + last, "period": period}
+    env = build._env()
+    env.globals["late_register"] = None if final else date(2026, 9, 30)
+    html = env.get_template("infografic-og.html").render(root="../../../", page_path="infografice/anul/2026/", **build.og_year(y))
     assert ("Bilanț provizoriu" in html) != final and period in html
-    assert _render_fits(tmp_path, html)
+    assert ("Datele din registrul Comisiei sunt din 30" in html) != final
+    assert _render_fits(tmp_path, html, exact=True)
 
 
 def test_dated_sheets_point_og_image_to_their_preview(tmp_path, monkeypatch):
@@ -599,7 +665,7 @@ def test_year_preview_alt_tells_a_month_without_decisions_from_a_future_month(tm
     build.write_dated_infographics(build._env(), reports, regulations, date(2026, 11, 25))
     html = (tmp_path / "infografice" / "anul" / "2026" / "index.html").read_text()
     alt = html.split('og:image:alt" content="')[1].split('"')[0]
-    assert "Decizii ale Comisiei pe lună: ianuarie 1; februarie 0;" in alt and alt.endswith("noiembrie 2 (lună în curs, valoare parțială); decembrie (lună viitoare, fără date).")
+    assert "Decizii ale Comisiei pe lună, 5 în total: ianuarie 1; februarie 0;" in alt and alt.endswith("noiembrie 2 (lună în curs, valoare parțială); decembrie (lună viitoare, fără date).")
 
 
 def _measure(i: int, country: str = "RO"):

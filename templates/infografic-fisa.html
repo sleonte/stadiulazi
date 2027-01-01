@@ -51,7 +51,8 @@
 <section class="infog-data" aria-labelledby="h-afirmatia">
   <h2 id="h-afirmatia" class="kicker infog-kicker">Afirmația</h2>
   {# Afirmația pachetului nu are ziua datelor, ci ziua deciziilor, care nu e volatilă (și poate coincide cu ea). #}
-  <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | zile_date, retrieved | date_ro if late_register else "", "(" ~ s.t.asked_claim ~ ")" if s.kind == "direct" else "") }}</p>
+  {# A bilanțului poartă ziua registrului, și când ediția e mai nouă. #}
+  <p class="infog-claim" id="afirmatia">{{ s.claim if s.kind == "pachet" else s.claim | volatile_in(retrieved | zile_date, (s.y.until if s.kind == "an" else retrieved) | date_ro if late_register else "", "(" ~ s.t.asked_claim ~ ")" if s.kind == "direct" else "") }}</p>
 
   {% if s.kind == "pachet" %}<div class="fact-actions infog-print"><button type="button" class="btn" data-print hidden>Tipărește sau salvează PDF</button></div>{% endif %}
 
@@ -308,12 +309,12 @@
   </dl>{% endif %}
   <h3 class="infog-h">Deciziile Comisiei pe lună</h3>
   <dl class="infog-facts">
-    {# Toate cele 12 luni. Zero înseamnă o lună cu date, fără decizii; o lună care n-a început nu are cifră.
+    {# Toate cele 12 luni. Zero înseamnă o lună cu date, fără decizii; o lună fără date nu are cifră (D-030).
        Amândouă sunt volatile: trecerea timpului singură nu schimbă pagina. #}
-    {% for m in y.months %}<div><dt>{{ m.name | capitalize }}{% if m.state == "now" %} <small data-volatil>lună în curs, valoare parțială</small>{% endif %}</dt><dd>{% if m.state == "future" %}<small data-volatil>lună viitoare, fără date</small>{% elif not m.k %}<span data-volatil>0</span>{% else %}{{ m.k }}{% endif %}</dd></div>
+    {% for m in y.months %}<div><dt>{{ m.name | capitalize }}{% if m.state == "partial" %} <small data-volatil>{{ m.label }}</small>{% endif %}</dt><dd>{% if m.state == "empty" %}<small data-volatil>{{ m.label }}</small>{% elif not m.k %}<span data-volatil>0</span>{% else %}{{ m.k }}{% endif %}</dd></div>
     {% endfor %}
   </dl>
-  <p class="infog-note">{{ y.n_decisions | cate("decizie", "decizii") }} privind {{ "România" if y.all_cases else "actele urmărite" }}, în {{ y.packages | cate("ediție", "ediții") }} {{ "a" if y.packages == 1 else "ale" }} infograficului lunar. {% if y.final %}Anul s-a încheiat; cifrele se recalculează dacă registrul adaugă mai târziu decizii din {{ y.year }} sau dacă se schimbă {{ "lista directivelor urmărite (termenele)" if y.all_cases else "actele urmărite" }}.{% else %}Bilanț provizoriu: se reface la fiecare actualizare a datelor.{% endif %} <a href="{{ root }}infografice/pachet/">Toate edițiile lunare</a></p>
+  <p class="infog-note">{{ y.n_decisions | cate("decizie", "decizii") }} privind {{ "România" if y.all_cases else "actele urmărite" }}, în {{ y.packages | cate("ediție", "ediții") }} {{ "a" if y.packages == 1 else "ale" }} infograficului lunar. {% if y.final %}Anul s-a încheiat; cifrele se recalculează dacă registrul adaugă mai târziu decizii din {{ y.year }} sau dacă se schimbă {{ "lista directivelor urmărite (termenele)" if y.all_cases else "actele urmărite" }}.{% else %}Bilanț provizoriu. Se reface la fiecare actualizare a datelor.{% endif %} <a href="{{ root }}infografice/pachet/">Toate edițiile lunare</a></p>
   {% if series_path %}<p class="infog-note"><a href="{{ root }}{{ series_path }}">Proceduri deschise la fiecare 31 decembrie</a></p>{% endif %}
 
   {% elif s.kind == "serie" %}{% set c = s.c %}{% set y = c.s %}

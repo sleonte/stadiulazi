@@ -29,20 +29,25 @@
   document.documentElement.classList.add("has-picker");
 
   function name(i) { return panels[i].querySelector("h3").textContent; }
-  function button(text, cls, onClick) {
+  function button(text, cls, onClick, label) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "btn " + cls; b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
     b.addEventListener("click", onClick);
     return b;
   }
 
-  // Anterior / următor le parcurg pe cele 27 în ordinea panourilor (România prima, apoi după nume); pe telefoane, un buton de închidere.
+  // Anterior / următor le parcurg pe cele 27 în ordinea panourilor (România prima, apoi după nume); pe telefoane, un buton de închidere,
+  // pe rândul lui, prima comandă de după titlu (D-030).
   panels.forEach(function (p, i) {
     var nav = p.querySelector(".sp-nav");
     var prev = (i + panels.length - 1) % panels.length, next = (i + 1) % panels.length;
-    nav.appendChild(button("← " + name(prev), "sp-prev", function () { show(panels[prev].dataset.c, true); }));
-    nav.appendChild(button(name(next) + " →", "sp-next", function () { show(panels[next].dataset.c, true); }));
-    nav.appendChild(button("Închide", "sp-close", function () { closeSheet(); }));
+    nav.appendChild(button("← " + name(prev), "sp-prev", function () { show(panels[prev].dataset.c, true); }, "Statul anterior, " + name(prev)));
+    nav.appendChild(button(name(next) + " →", "sp-next", function () { show(panels[next].dataset.c, true); }, "Statul următor, " + name(next)));
+    var row = document.createElement("div");
+    row.className = "sp-close-row";
+    row.appendChild(button("Închide", "sp-close", function () { closeSheet(); }));
+    nav.parentNode.insertBefore(row, nav);
     nav.hidden = false;
   });
 
@@ -63,12 +68,19 @@
   panels.forEach(function (p) { p.querySelector("h3").tabIndex = -1; });
 
   // ---- Telefon: panoul este o foaie pe toată înălțimea ----
+  // Rândul cu „Închide” rămâne sus la derulare: salturile și focusul se opresc sub el.
+  function reserve() {
+    var row = wrap.querySelector(".spanel.is-shown .sp-close-row");
+    wrap.style.scrollPaddingTop = row && wrap.classList.contains("is-sheet") ? row.offsetHeight + 8 + "px" : "";
+  }
+  window.addEventListener("resize", reserve);
   function openSheet() {
-    if (wrap.classList.contains("is-sheet")) { wrap.scrollTop = 0; return; }
+    if (wrap.classList.contains("is-sheet")) { reserve(); wrap.scrollTop = 0; return; }
     wrap.classList.add("is-sheet");
     document.body.classList.add("has-sheet");
     wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-label", "Stat selectat");
+    reserve();
     wrap.scrollTop = 0;
     setInert(true);
   }
@@ -83,6 +95,7 @@
   function closeSheet(refocus) {
     if (!wrap.classList.contains("is-sheet")) return;
     wrap.classList.remove("is-sheet");
+    reserve();
     document.body.classList.remove("has-sheet");
     wrap.removeAttribute("role"); wrap.removeAttribute("aria-modal"); wrap.removeAttribute("aria-label");
     setInert(false);
