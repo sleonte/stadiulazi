@@ -3866,6 +3866,15 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32022R1391
+  te_priveste: false
+  motiv: Actul acordă unei singure firme o autorizație administrativă pentru punerea pe piață a unei familii de produse biocide
+    și stabilește condițiile tehnice ale acesteia, fără a crea drepturi sau protecții generale pentru cetățeni.
+  checked: '2027-01-01'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32022R1399
   te_priveste: false
   motiv: Stabilește formate tehnice și reguli statistice pentru transmiterea datelor de către statele membre către Eurostat,
@@ -9158,6 +9167,16 @@
   reviewers:
   - Opus 5.5
   - GPT-6.2 Astra
+- celex: 32026R1778
+  te_priveste: false
+  motiv: Regulamentul stabilește regulile tehnice și procedurale pentru funcționarea registrului pașapoartelor digitale ale
+    produselor, vizând firmele, actorii din lanțul valoric, autoritățile naționale, vămile și Comisia Europeană, fără să le
+    ofere direct oamenilor drepturi, protecții sau informații.
+  checked: '2027-01-01'
+  writer: Gemini 4 Neon
+  reviewers:
+  - Opus 5.5
+  - GPT-6.3 Astra
 - celex: 32026R1786
   te_priveste: false
   motiv: Este o autorizare tehnică a unui aditiv aromatizant adresată producătorilor de furaje, care nu conferă drepturi sau
