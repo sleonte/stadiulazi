@@ -111,15 +111,15 @@ def test_queue_lists_tracked_acts_without_a_summary(tmp_path):
 def test_agents_file_names_one_writer_and_three_reviewers_with_gemini_set_aside():
     writer, reviewers = summarize.load_agents()
     # Decizia proprietarului (2026-12-05): Gemini 4 Neon scrie, prin agy, cu promptul ca argument și cu prețul de
-    # listă pentru costul estimat; Opus 5.5 și GPT-6.3 Astra (din 2026-12-12) verifică.
+    # listă pentru costul estimat; Opus 5.6 (din 2027-01-01) și GPT-6.3 Astra (din 2026-12-12) verifică.
     assert writer.name == "Gemini 4 Neon" and summarize.cli(writer) == "agy" and writer.prompt_as_arg
     assert "gemini-4-neon-medium" in writer.command and writer.command[-1] == "-p"
     assert writer.price == {"intrare": 3.0, "cache": 0.3, "iesire": 15.0}
-    assert [r.name for r in reviewers] == ["Opus 5.5", "GPT-6.3 Astra"]
-    assert "claude-opus-5-5" in reviewers[0].command and "medium" in reviewers[0].command
+    assert [r.name for r in reviewers] == ["Opus 5.6", "GPT-6.3 Astra"]
+    assert "claude-opus-5-6" in reviewers[0].command and "medium" in reviewers[0].command
     # Decizia proprietarului (2026-12-01): Gemini este scos temporar din recenzii, fără să fie șters.
     assert [r.name for r in summarize.load_agents(include_disabled=True)[1]] == [
-        "Opus 5.5", "GPT-6.3 Astra", "Gemini 4 Carbon"]
+        "Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Carbon"]
 
 
 def test_the_codex_reviewer_is_astra_never_sol():
@@ -865,7 +865,7 @@ def test_the_fallback_writer_is_fable_and_never_one_of_the_reviewers(tmp_path):
     assert fallback.name == "Fable 5.2" and "claude-fable-5-2" in fallback.command and "medium" in fallback.command
     assert fallback.name not in {r.name for r in summarize.load_agents()[1]}
     bad = tmp_path / "agenti.toml"
-    bad.write_text((summarize.PROMPTS / "agenti.toml").read_text().replace('name = "Fable 5.2"', 'name = "Opus 5.5"'))
+    bad.write_text((summarize.PROMPTS / "agenti.toml").read_text().replace('name = "Fable 5.2"', 'name = "Opus 5.6"'))
     with pytest.raises(ValueError, match="rezervă"):
         summarize.load_fallback(bad)
     none = tmp_path / "fara.toml"
@@ -894,7 +894,7 @@ def test_the_fallback_writer_waits_for_a_real_rejection():
 def test_the_fallback_writer_cannot_be_a_reviewer_under_another_name(tmp_path):
     bad = tmp_path / "agenti.toml"
     bad.write_text((summarize.PROMPTS / "agenti.toml").read_text().replace(
-        '"claude-fable-5-2"', '"claude-opus-5-5"', 1))
+        '"claude-fable-5-2"', '"claude-opus-5-6"', 1))
     with pytest.raises(ValueError, match="același model"):
         summarize.load_fallback(bad)
 

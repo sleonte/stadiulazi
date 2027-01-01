@@ -465,13 +465,13 @@ scripts/rezumate_local.sh             # runda; push pe ramura rezumate/<zi>, pen
 
 Un act cu sursa mai lungă de 400.000 de caractere este sărit, iar raportul o spune. Pentru un asemenea act,
 limita se ridică explicit, numai pentru el: `scripts/rezumate_local.sh --only CELEX --max-source 900000 --timeout 3600`.
-Opus 5.5 are context de 1M de tokeni; pentru Astra, `agenti.toml` ridică fereastra lui Codex la 872.000. Scriitorul,
+Opus 5.6 are context de 1M de tokeni; pentru Astra, `agenti.toml` ridică fereastra lui Codex la 872.000. Scriitorul,
 Gemini 4 Neon (agy), primește promptul ca argument: o cerere mai mare de 900.000 de octeți nu poate fi trimisă și
 eșuează, iar raportul o spune.
 
 Un model scrie, modelele-recenzent active din `pipeline/prompts/agenti.toml` verifică afirmație cu afirmație
 față de aceeași sursă; intră numai ce aprobă toți. De la 2026-12-05 (decizia proprietarului) scrie Gemini 4 Neon
-și verifică Opus 5.5 și GPT-6.2 Astra, toți cu efort medium; de la 2026-12-12, GPT-6.3 Astra îl înlocuiește pe GPT-6.2 Astra; Gemini 4 Carbon rămâne scos din recenzii
+și verifică Opus 5.5 și GPT-6.2 Astra, toți cu efort medium; de la 2026-12-12, GPT-6.3 Astra îl înlocuiește pe GPT-6.2 Astra, iar pentru textele verificate după 2027-01-01, Opus 5.6 pe Opus 5.5; Gemini 4 Carbon rămâne scos din recenzii
 (`enabled = false`). Instrucțiunile celor trei tipuri de text (rezumat, „Ce înseamnă pentru tine”, „Ce înseamnă
 pentru România”) au o parte comună, în `pipeline/prompts/comun/` (vezi `docs/dezvoltare.md`). Raportul (verdictele, obiecțiile, ce nu a trecut) rămâne în `data/review/rezumate-<zi>.md`
 și se pune în descrierea PR-ului. Recenzentul Codex este GPT-6.3 Astra, cu efort medium.
