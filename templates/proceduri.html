@@ -9,7 +9,7 @@
 <section class="page-intro">
   <div>
     <h1>Procedurile Comisiei împotriva României</h1>
-    <p class="lead">Registrul Comisiei Europene listează {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor {% if total == 1 %}inițiată{% else %}inițiate{% endif %} împotriva României, cu prima decizie între {{ first | date_ro }} și {{ newest | date_ro }}. {{ n_open | cate("procedură", "proceduri") }} {% if n_open == 1 %}este încă deschisă{% else %}sunt încă deschise{% endif %}, {{ (total - n_open) | cate("procedură", "proceduri") }} {% if total - n_open == 1 %}este închisă{% else %}sunt închise{% endif %}. Le arătăm pe toate, de orice tip și oricare ar fi actul pe care îl privesc, cele mai noi primele, fiecare cu fișa ei din registru.</p>
+    <p class="lead">Aici găsești toate procedurile de constatare a neîndeplinirii obligațiilor inițiate împotriva României, indiferent de tip sau de actul vizat. Le arătăm după data primei decizii, de la {{ newest | date_ro }} la {{ first | date_ro }}, fiecare cu fișa ei din registrul Comisiei Europene.</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/proceduri-romania.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
@@ -19,10 +19,14 @@
   <div><dt>{{ n_open }}</dt><dd>{% if n_open == 1 %}deschisă{% else %}deschise{% endif %}</dd></div>
   <div><dt>{{ total - n_open }}</dt><dd>{% if total - n_open == 1 %}închisă{% else %}închise{% endif %}</dd></div>
 </dl>
-{% if matrix_path %}<p class="ledger-note"><a href="{{ root }}{{ matrix_path }}">Vezi procedurile deschise după tip și stadiu</a></p>
-{% endif %}<p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}. <a href="#h-state">Cifrele fiecărui stat</a></p>
+<p class="ledger-note">România și încă 26 de state: la <span data-volatil>{{ retrieved | date_ro }}</span>, România are {{ compare.me | cate("procedură deschisă", "proceduri deschise") }}; {{ compare.more | cate("stat are", "state au") }} mai multe, {{ compare.fewer | cate("stat", "state") }} mai puține{% if compare.same %}, iar {{ compare.same | join(", ") }} {% if compare.same | length == 1 %}are{% else %}au{% endif %} tot {{ compare.me }}{% endif %}.</p>
+<ul class="ledger-links" role="list">
+  {% if matrix_path %}<li><a href="{{ root }}{{ matrix_path }}">Vezi procedurile deschise după tip și stadiu</a></li>
+  {% endif %}<li><a href="#h-state">Cifrele fiecărui stat</a></li>
+  <li><a href="#h-ani" data-jump>Proceduri inițiate pe ani</a></li>
+</ul>
 
-<div id="filtre-proceduri" class="finder-wrap" tabindex="-1">
+<div id="filtre-proceduri" class="finder-wrap" role="group" aria-label="Filtre pentru proceduri" tabindex="-1">
 <form class="reg-filters" id="finder" role="search" aria-label="Caută și filtrează procedurile" hidden>
   <p class="reg-scope">Cauți în {{ total | cate("procedură", "proceduri") }} împotriva României, după număr, titlu, actul vizat sau numărul cauzei de la Curte.</p>
   <label class="reg-search">Caută o procedură
@@ -164,12 +168,15 @@
 </div>
 
 <section class="years-table" aria-labelledby="h-ani">
-  <h2 id="h-ani">Câte proceduri a inițiat Comisia în fiecare an</h2>
+  <h2 id="h-ani" tabindex="-1">Câte proceduri a inițiat Comisia în fiecare an</h2>
+  {# D-031: întoarcerea și nota au sens numai cu filtrele, deci numai cu script. #}
+  <p class="years-back" data-back hidden><a href="#filtre-proceduri" data-jump>Înapoi la filtre</a></p>
+  <p class="years-scope" id="ani-toate" data-years-all hidden>Tabelul cuprinde toate procedurile, indiferent de filtre.<span data-years-hidden hidden> Dacă alegi un an care lipsește din lista filtrată, ștergem filtrele.</span></p>
   <p>Fiecare procedură este atribuită anului primei decizii (de regulă punerea în întârziere), separat de stadiul ei la {{ register_until }}. În {{ retrieved.year }} {% if this_year == 1 %}a fost inițiată{% else %}au fost inițiate{% endif %} {{ this_year | cate("procedură", "proceduri") }}. De la aderare, Comisia a decis sesizarea Curții de Justiție în {{ n_referred_ever | cate("procedură", "proceduri") }}; pentru {{ n_court_case }} dintre ele, registrul dă și numărul cauzei la Curte.</p>
   {% if series_path %}<p>Coloana „Încă deschise” arată câte dintre procedurile inițiate în acel an sunt în curs la {{ register_until }}. Altă măsură: <a href="{{ root }}{{ series_path }}">Câte proceduri erau deschise la fiecare 31 decembrie</a></p>{% endif %}
 
   <div class="table-wrap">
-  <table class="bc-table">
+  <table class="bc-table" aria-labelledby="h-ani">
     <thead><tr><th scope="col">An</th><th scope="col" class="num">Prima decizie în acel an</th><th scope="col" class="num">Încă deschise</th></tr></thead>
     <tbody>
       {% for b in bars %}<tr><th scope="row"><a href="{{ root }}proceduri/#an-{{ b.year }}" data-year-link="{{ b.year }}">{{ b.year }}</a></th><td class="num">{{ b.n }}</td><td class="num">{{ b.open }}</td></tr>{% endfor %}

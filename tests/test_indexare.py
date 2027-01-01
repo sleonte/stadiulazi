@@ -416,7 +416,9 @@ def _inventory() -> dict:
 # D-030 (2027-01-01, înainte fbabbfcf59b53653): etichetele lunilor bilanțului vin din build.month_state, în aceleași marcaje, iar
 # afirmația lui marchează ziua registrului, nu a ediției (înainte, un registru întârziat îi schimba amprenta). Numai pagina
 # bilanțului, al cărei text se schimbă oricum, deci fără migrare.
-INVENTORY_SHA = "8dd4f70f04a8d49a"
+# D-031 (2027-01-01, înainte 8dd4f70f04a8d49a): un singur marcaj nou, ziua selecției din Registru de pe /presa/, numai pe text
+# nou; /presa/, /proceduri/ și Acasă își schimbă oricum textul, celelalte pagini își păstrează amprenta (comparate toate).
+INVENTORY_SHA = "930c9e389244656c"
 
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
