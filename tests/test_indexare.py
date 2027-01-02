@@ -364,7 +364,9 @@ PAGE = (ROOT / "tests" / "fixtures" / "amprenta" / "pagina.html")
 # care nu existau, ca fișele datate D-016) nu schimbă amprenta niciunei pagini publicate; atunci se schimbă numai
 # INVENTORY_SHA. La fel la D-018: marcajul nou cuprinde numai text nou (data din banda de pe telefon), pe fișe al căror
 # text se schimbă oricum cu adevărat; o migrare ar ascunde schimbarea. Marcajele vechi au rămas cum erau.
-PINNED = {1: "ec339777edf25894"}
+# Versiunea 2 (D-036, 2027-01-02): regulile și marcajele au rămas aceleași; meniul comun și-a schimbat o etichetă
+# și ordinea, iar textul lui intră în amprenta fiecărei pagini: fără migrare, tot site-ul ar fi primit dată nouă.
+PINNED = {2: "ec339777edf25894"}
 
 
 def test_fingerprint_algorithm_is_pinned_to_its_version(tmp_path):
@@ -373,7 +375,7 @@ def test_fingerprint_algorithm_is_pinned_to_its_version(tmp_path):
     (tmp_path / "date" / "x.csv").write_text("a,preluat_la,b\n1,2026-12-04,2\n")
     h, dataset = amprenta.fingerprint(PAGE.read_text(), tmp_path, BASE)
     assert dataset
-    assert (indexare.AMPRENTA_V, h) == (1, PINNED[1]), h
+    assert (indexare.AMPRENTA_V, h) == (2, PINNED[2]), h
 
 
 def _inventory() -> dict:
@@ -426,7 +428,7 @@ INVENTORY_SHA = "507ba20161869714"
 
 def test_volatile_inventory_is_pinned_to_the_fingerprint_version():
     got = hashlib.sha256(json.dumps(_inventory(), sort_keys=True).encode()).hexdigest()[:16]
-    assert (indexare.AMPRENTA_V, got) == (1, INVENTORY_SHA), (got, _inventory())
+    assert (indexare.AMPRENTA_V, got) == (2, INVENTORY_SHA), (got, _inventory())
 
 
 # Plasa statică: o dată de preluare sau a ediției, scrisă într-un șablon de pagină fără marcaj pe același rând.
@@ -587,9 +589,10 @@ def test_unchanged_pages_keep_their_date_and_changed_ones_get_today(tmp_path):
     assert (cand / "a" / "index.html").read_text() == (site / "a" / "index.html").read_text()
 
 
-def test_a_new_fingerprint_version_keeps_dates_and_announces_nothing(tmp_path):
+@pytest.mark.parametrize("step", [-1, 1])
+def test_a_new_fingerprint_version_keeps_dates_and_announces_nothing(tmp_path, step):
     site = _mini_site(tmp_path, {f"{BASE}/a/": "2" * 16})
-    previous = _manifest({"/a/": ("5" * 16, "2026-11-01")}, v=indexare.AMPRENTA_V + 1)
+    previous = _manifest({"/a/": ("5" * 16, "2026-11-01")}, v=indexare.AMPRENTA_V + step)
     manifest, state, urls = indexare.finalize(site, tmp_path / "site-seo", previous, TODAY, BASE)
     assert state == "migrare" and urls == []
     assert manifest["pagini"][f"{BASE}/a/"]["lastmod"] == "2026-11-01"

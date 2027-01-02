@@ -1,4 +1,4 @@
-// Căutarea și filtrele registrului directivelor (pagina Registru).
+// Căutarea și filtrele registrului directivelor (pagina Directive).
 // Fără script, lista se arată întreagă și formularul rămâne ascuns; Ctrl+F merge în continuare.
 (function () {
   "use strict";

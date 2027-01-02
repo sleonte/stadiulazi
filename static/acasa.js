@@ -3,7 +3,7 @@
 // Home și End, din adresă (#decizii, #h-next) și din legăturile paginii către ele, dacă are. Un salt la o filă aduce în
 // vedere titlul „Actualizări” și filele, nu numai lista (pe telefon, filele), și, dintr-o legătură, mută focusul pe fila aleasă.
 // Adresele vechi ale exploratorului de pe prima pagină (până la redesign): /?stadiu=…, /?q=…, /?fata=…, /?termen=viitor.
-// Filtrul lor stă acum în Registru; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
+// Filtrul lor stă acum în pagina Directive; adresa se trimite acolo, cu filtrele echivalente, ca o legătură distribuită
 // atunci să arate în continuare directivele cerute. Vederea („vedere”) și domeniul de pe bandă nu au echivalent.
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
   var out = new URLSearchParams();
   if (q) out.set("q", q);
   // Zonele benzii vechi: „future” = termen neîmplinit, „open” = orice procedură deschisă, „none” = fără o
-  // procedură deschisă (două stadii, fără un filtru unic în Registru: se arată toate directivele).
+  // procedură deschisă (două stadii, fără un filtru unic în pagina Directive: se arată toate directivele).
   if (stadiu === "future" || termen === "viitor") out.set("ro", "not_due");
   else if (stadiu === "open") out.set("ro", "open");
   else if (STAGES.indexOf(stadiu) >= 0) out.set("ro", stadiu);

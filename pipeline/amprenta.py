@@ -16,7 +16,8 @@ Ce se schimbă doar prin trecerea timpului, dar vede cititorul, rămâne schimba
 (fereastra de pe Acasă), articolul principal de pe Acasă, poziția lui „Azi” între evenimentele cronologiei,
 intrarea în vigoare sau expirarea unui act delegat.
 
-AMPRENTA_V (pipeline/indexare.py) crește la orice schimbare a regulilor de aici sau a marcajelor din șabloane:
+AMPRENTA_V (pipeline/indexare.py) crește la orice schimbare a regulilor de aici, a marcajelor din șabloane sau a
+meniului comun (textul lui intră în amprenta fiecărei pagini):
 o amprentă calculată altfel nu se compară cu cea veche (vezi indexare.finalize).
 """
 

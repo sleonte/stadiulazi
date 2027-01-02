@@ -53,7 +53,7 @@ pot găsi nici măsurile, regulamentele delegate, actele ulterioare și propuner
 măsurile rămân cele de pe pagina anterioară, cu data lor pe pagină, iar legăturile
 celelalte se păstrează din rularea anterioară, ca să nu dea alerte. Pagina actului, cardul și CSV-urile dau ziua reală a
 datelor păstrate; în CSV-urile pe state, `preluat_la` este cea mai veche dintre ziua datelor actului și ziua măsurilor.
-Paginile de ansamblu (de exemplu Registru, Regulamente) poartă ziua ediției. Un act urmărit numai printr-o procedură
+Paginile de ansamblu (de exemplu Directive, Regulamente) poartă ziua ediției. Un act urmărit numai printr-o procedură
 deschisă, iar un regulament și numai prin măsuri, nu se păstrează așa: ieșirea lui poate veni din închiderea procedurii
 sau din retragerea măsurii. Un regulament delegat pierdut lipsește, cât ține pierderea, din lista de pe pagina directivei
 lui. Dacă datele actului sunt mai vechi de trei zile
@@ -292,9 +292,11 @@ paginile schimbate se anunță la IndexNow (Bing, Yandex și alții; Google nu �
   nimic; rezerva poate fi mai veche decât ultima publicare, deci o pagină revenită la o formă anterioară poate păstra
   o dată veche) și `migrare` (`amprenta_v` diferit: datele se păstrează, amprentele se înlocuiesc, IndexNow tace).
 - **`amprenta_v`** crește la orice schimbare a regulilor amprentei sau a marcajelor `data-volatil` (testele din
-  `tests/test_indexare.py` fixează amprenta unei pagini-martor și inventarul marcajelor). Într-un PR separat de
-  schimbările de conținut: altfel acele schimbări nu primesc dată și nu se anunță. Excepție: un marcaj nou care
-  cuprinde numai text nou, cu marcajele vechi neschimbate; atunci se schimbă numai `INVENTORY_SHA`.
+  `tests/test_indexare.py` fixează amprenta unei pagini-martor și inventarul marcajelor) și la o schimbare a meniului
+  comun: textul lui intră în amprenta fiecărei pagini, deci fără migrare tot site-ul ar primi dată nouă (D-036;
+  trimiterile la eticheta schimbată merg în același PR și rămân cu data veche). Într-un PR separat de schimbările de
+  conținut: altfel acele schimbări nu primesc dată și nu se anunță. Excepție: un marcaj nou care cuprinde numai text
+  nou, cu marcajele vechi neschimbate; atunci se schimbă numai `INVENTORY_SHA`.
 - **IndexNow:** cheia se publică în `/<cheie>.txt`; anunțul pleacă numai după ce stadiulazi.ro servește noul
   `versiune.json` și cheia. Fără cheie, datele funcționează și anunțul se sare. Răspunsuri: 200/202 primit, 403 cheia
   nu se potrivește, 422 adrese din alt domeniu, 429 prea des. Nu se reîncearcă.

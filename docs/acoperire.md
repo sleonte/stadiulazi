@@ -69,7 +69,7 @@ care îl are fiecare dintre cele 27 de state în aceeași zi.
 
 Prima pagină citește registrul ca pe o imagine: banda stadiilor României, care filtrează câte un pătrat pentru
 fiecare directivă, următoarele termene, harta cu pătrate a celor 27 de state. Tabelul complet este pagina
-Registru (`registru/`); fiecare directivă are pagina ei.
+Directive (`registru/`); fiecare directivă are pagina ei.
 
 ## Rezumatele
 
