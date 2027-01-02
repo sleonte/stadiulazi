@@ -138,6 +138,19 @@ def cate(n: int, singular: str, plural: str) -> str:
 FEMININE_NUMBERS_RO = {2: "două", 3: "trei", 4: "patru", 5: "cinci"}
 
 
+def compared_directives(n_past: int, n_undated: int, *, inline: bool = False) -> str:
+    """Directivele din comparația UE27, cu cele fără dată numărate separat: „257 de directive: 244 cu termenul trecut și 13 fără dată…”.
+
+    `inline`: enumerarea între paranteze, când fraza continuă. Fără directive nedatate: „257 de directive cu termenul trecut”.
+    """
+    total = cate(n_past, "directivă", "directive")
+    if not n_undated:
+        return f"{total} cu termenul trecut"
+    dated, undated = ("una" if k == 1 else str(k) for k in (n_past - n_undated, n_undated))
+    split = f"{dated} cu termenul trecut și {undated} fără dată de transpunere în EUR-Lex"
+    return f"{total} ({split})" if inline else f"{total}: {split}"
+
+
 def cate_nr(n: int, singular: str, plural: str) -> str:
     """cate() cu miile despărțite: '1 776 de acte'."""
     return cate(n, singular, plural).replace(str(n), nr(n), 1)
@@ -1746,8 +1759,9 @@ def home_context(reports: list[DirectiveReport], areas: dict[str, str]) -> dict:
         "n_past": n_past,
         "n_future": sum(r["due"] == "future" for r in rows),
         "n_undated": (n_undated := sum(r["due"] == "none" for r in rows)),
-        # Spus oriunde apare n_past: acesta numără și directivele fără nicio dată în EUR-Lex.
-        "undated_note": f" sau fără termen principal ({n_undated}: EUR-Lex nu le înregistrează nicio dată de transpunere)" if n_undated else "",
+        # Spus lângă comparație: n_past numără și directivele fără nicio dată în EUR-Lex.
+        "compared": compared_directives(n_past, n_undated),
+        "compared_inline": compared_directives(n_past, n_undated, inline=True),
         "ro_counts": {st.value: ro_counts[st] for st in WAFFLE_ORDER},
         "ro_open": sum(ro_counts[st] for st in OPEN_STAGES),
         "ro_none": ro_counts[Stage.due_no_action] + ro_counts[Stage.case_closed],
@@ -4946,7 +4960,8 @@ def infographic_sheets(reports: list[DirectiveReport], overview: dict, timing: d
         {"value": f"{ro_open} din {n}", "line": "directive urmărite cu cel puțin o procedură deschisă împotriva României",
          "source": "Registrul Comisiei", "open": True},
         kind="scurt", n=n, ro_open=ro_open, zones=overview["zones"], band=overview["band"], open_stages=OPEN_STAGES,
-        ro_state=overview["ro_state"], n_past=overview["n_past"], undated_note=overview["undated_note"]))
+        ro_state=overview["ro_state"], n_past=overview["n_past"], n_undated=overview["n_undated"],
+        compared_inline=overview["compared_inline"]))
 
     at_stage = [f"„{label}” la {k}" for _, label, k in overview["band"] if k]
     sheets.append(_sheet(

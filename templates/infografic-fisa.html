@@ -74,7 +74,7 @@
     {% endfor %}
   </dl>
   <p class="infog-note">„Fără procedură CE deschisă” nu înseamnă că legea este aplicată corect: înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă.</p>
-  <p class="infog-note">În comparația celor 27 de state, România are cel puțin o procedură deschisă la {{ s.ro_state.open }} din {{ s.n_past | cate("directivă urmărită", "directive urmărite") }} cu termenul trecut{{ s.undated_note }}. <a href="{{ root }}index.html#h-eu">Vezi comparația celor 27 de state</a></p>
+  <p class="infog-note">În comparația celor 27 de state, România are cel puțin o procedură deschisă la {{ s.ro_state.open }} din {% if s.n_undated %}{{ s.compared_inline }}{% else %}{{ s.n_past | cate("directivă urmărită", "directive urmărite") }} cu termenul trecut{% endif %}. <a href="{{ root }}index.html#h-eu">Vezi comparația celor 27 de state</a></p>
 
   {% elif s.kind == "stadii" %}
   {% for heading, group in stage_groups(s.stages) %}
