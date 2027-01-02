@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Procedurile Comisiei împotriva României{% endblock %}
-{% block description %}Toate cele {{ total | cate("procedură", "proceduri") }} de constatare a neîndeplinirii obligațiilor inițiate de Comisia Europeană împotriva României din {{ first.year }}, de orice tip, cele mai noi primele: stadiul fiecăreia și sursa, după registrul Comisiei.{% endblock %}
+{% block title %}Procedurile de infringement împotriva României{% endblock %}
+{% block description %}Cele {{ total | cate("procedură", "proceduri") }} de infringement inițiate de Comisia Europeană împotriva României din {{ first.year }}. Vezi stadiul fiecăreia și sursa oficială.{% endblock %}
 {% block head %}<script src="{{ root }}static/jetoane.js?v={{ v }}" defer></script><script src="{{ root }}static/proceduri.js?v={{ v }}" defer></script>{% endblock %}
 
 {% from "_titlu_procedura.html" import title_basis %}
@@ -9,7 +9,7 @@
 <section class="page-intro">
   <div>
     <h1>Procedurile Comisiei împotriva României</h1>
-    <p class="lead">Aici găsești toate procedurile de constatare a neîndeplinirii obligațiilor inițiate împotriva României, indiferent de tip sau de actul vizat. Le arătăm după data primei decizii, de la {{ newest | date_ro }} la {{ first | date_ro }}, fiecare cu fișa ei din registrul Comisiei Europene.</p>
+    <p class="lead">Aici găsești toate procedurile de infringement, numite și „de constatare a neîndeplinirii obligațiilor”, inițiate de Comisia Europeană împotriva României, indiferent de tip sau de actul vizat. Le arătăm după data primei decizii, de la {{ newest | date_ro }} la {{ first | date_ro }}, fiecare cu fișa ei din registrul Comisiei.</p>
   </div>
   <p class="as-of"><span class="kicker" data-volatil>Date la <time datetime="{{ retrieved.isoformat() }}">{{ retrieved | date_ro }}</time></span><a href="{{ root }}date/proceduri-romania.csv">Descarcă CSV (CC BY 4.0)</a></p>
 </section>
@@ -190,6 +190,7 @@
     <details>
       <summary>Cum citești lista</summary>
       <ul class="method">
+        <li><a href="{{ root }}metodologie/#infringement">Ce este o procedură și ce pași are</a>.</li>
         <li>Lista are fiecare procedură pe care registrul Comisiei Europene o înregistrează împotriva României, de oricare dintre cele patru tipuri: necomunicarea măsurilor de transpunere a unei directive, transpunerea neconformă, aplicarea greșită a unei directive și aplicarea greșită a regulamentelor, a tratatelor sau a deciziilor.</li>
         <li>Procedurile sunt grupate după anul primei decizii, de regulă punerea în întârziere; rândul arată și data ultimei decizii. Anul din numărul procedurii poate fi altul: INFR(2013)2206 a primit punerea în întârziere pe 18 iunie 2015.</li>
         <li>Stadiul este al procedurii însăși: ultima ei decizie, sau „Clasarea cauzei” când registrul o arată închisă (câteva s-au închis prin retragerea acțiunii de la Curte, fără o decizie de clasare: deciziile lor sunt sub rând). O procedură închisă nu spune dacă România a remediat problema; spune doar că procedura s-a încheiat.</li>

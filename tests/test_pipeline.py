@@ -1989,7 +1989,16 @@ def test_methodology_page_states_the_rules_from_the_data(raw, statuses):
     for a in ("directive", "surse", "stadiu", "termene", "masuri", "curte", "comparatie"):
         section = html.split(f'<h2 id="{a}" tabindex="-1">', 1)[1].split("</section>", 1)[0]
         assert re.search(r'class="src-line">Surse: <a href="https://[^"]+">[^<]+</a> <span data-volatil>\((preluat|verificat) la \d\d\.\d\d\.\d{4}\)</span>', section), a
-    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu" tabindex="-1">', 1)[1].split("<h3>", 1)[0]
+    assert ctx["sources"]["glossary"] and "(verificat la " in html.split('<h2 id="stadiu" tabindex="-1">', 1)[1].split("<h3>Regulile</h3>", 1)[0]
+    # Termenul din presă e explicat o dată, aici; Proceduri, Presă și fișele directivelor trimit la ancora lui.
+    term = glossary.terms["infringement"]
+    assert f'<h3 id="infringement" tabindex="-1">{term.title}</h3>' in html and str(escape(term.explain)) in html
+    assert all((build.ROOT / "templates" / f"{page}.html").read_text().count('metodologie/#infringement"') == 1
+               for page in ("proceduri", "presa", "directive"))
+    portal = next(s for s in ctx["sources"]["glossary"]
+                  if str(s.url) == "https://ec.europa.eu/implementing-eu-law/home/ro")
+    assert portal.retrieved == date(2027, 1, 2)
+    assert f'href="{portal.url}">{portal.label}</a> <span data-volatil>(verificat la 02.01.2027)</span>' in html
     # România față de majoritate: cele trei numere ale primei pagini într-o propoziție care se citește fără script.
     cmp = build.home_context([report], {})["compare_counts"]
     assert ctx["compare_counts"] == cmp and sum(cmp.values()) == 1

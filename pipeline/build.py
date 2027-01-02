@@ -3576,8 +3576,11 @@ def methodology_context(reports: list[DirectiveReport], glossary: Glossary, scan
     for st in WAFFLE_ORDER:
         for s in glossary.stages[st].sources:
             seen.setdefault(str(s.url), s)
+    for s in glossary.terms["infringement"].sources:
+        seen.setdefault(str(s.url), s)
     return {
         "retrieved": day,
+        "infringement": glossary.terms["infringement"],
         "n": len(reports),
         "window": window(day),
         "scanned": scanned,
