@@ -90,23 +90,29 @@ def test_axis_labels_never_overlap(page, width, size):
 
 
 FONTS = """s => { const t = document.querySelector(s), st = e => { const c = getComputedStyle(e);
-    return {font: c.fontFamily, size: c.fontSize, align: c.textAlign, digits: c.fontVariantNumeric} };
-    return {body: getComputedStyle(document.body).fontFamily, heads: [...t.querySelectorAll('thead th')].map(st),
-            num_heads: [...t.querySelectorAll('thead th.num')].map(st), cells: [...t.querySelectorAll('tbody td.num')].map(st)} }"""
+    return {font: c.fontFamily, size: c.fontSize, align: c.textAlign, digits: c.fontVariantNumeric} }, all = q => [...t.querySelectorAll(q)].map(st);
+    return {body: getComputedStyle(document.body).fontFamily, root: parseFloat(getComputedStyle(document.documentElement).fontSize),
+            heads: all('thead th'), num_heads: all('thead th.num'), cells: all('tbody td.num'), sums: all('tbody td.sum')} }"""
 
 
 @pytest.mark.parametrize("template, cls, n_num, mono", [
     ("index.html", "eu-table", 1, True), ("proceduri.html", "bc-table", 2, True), ("proceduri.html", "states", 1, False)])
 def test_column_heads_are_sans_and_only_the_figures_are_monospace(page, template, cls, n_num, mono):
-    # Antetele vin din șablonul real; rândul de probă are câte o celulă numerică pentru fiecare antet numeric.
+    # Tabelul întreg vine din șablonul real, cu un singur rând de probă.
     source = (ROOT / "templates" / template).read_text()
-    head = re.search(rf'<table class="{cls}".*?(<thead>.*?</thead>)', source, re.S).group(1)
-    row = '<tr><th scope="row">România</th>' + '<td class="num">63</td>' * n_num + "</tr>"
-    page.evaluate("h => { document.querySelector('main').innerHTML = h }", f'<table class="{cls}">{head}<tbody>{row}</tbody></table>')
+    table = re.search(rf'<table class="{cls}".*?</table>', source, re.S).group(0)
+    states = [{"code": "RO", "name": "România", "open": 63, "summary": "Aviz motivat 20"}]
+    rendered = build._env().from_string(table).render(
+        root="", eu_caption="", states=states, chart={"peer": {"code": "BG"}}, bars=[{"year": 2026, "n": 39, "open": 34}],
+        compare={"states": [("RO", "România", 75)]}, state_url=lambda code: "#")
+    page.evaluate("h => { document.querySelector('main').innerHTML = h }", rendered)
     got = page.evaluate(FONTS, f"table.{cls}")
-    assert len(got["num_heads"]) == n_num == len(got["cells"])
+    assert len(got["num_heads"]) == len(got["cells"]) == n_num
     assert {h["font"] for h in got["heads"]} == {got["body"]} and "monospace" not in got["body"]
     assert len({h["size"] for h in got["heads"]}) == 1
     assert {h["align"] for h in got["num_heads"] + got["cells"]} == {"right"}
     assert {c["digits"] for c in got["cells"]} == {"tabular-nums"}
     assert all(("monospace" in c["font"]) is mono for c in got["cells"])
+    assert len(got["sums"]) == (cls == "eu-table")
+    for c in got["sums"]:  # stadiile rămân text de citit, mai mic decât cifrele
+        assert c["font"] == got["body"] and float(c["size"][:-2]) == pytest.approx(.8 * got["root"], abs=.01)
