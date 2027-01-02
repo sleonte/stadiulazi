@@ -42,7 +42,7 @@
 <a class="skip" href="#main">Sari la conținut</a>
 {% import "_logo.html" as logo %}
 {% set is_home = (active | default("")) == "home" %}
-{# active = pagina curentă (aria-current="page"); section = secțiunea din care face parte o fișă (directiva → Registru,
+{# active = pagina curentă (aria-current="page"); section = secțiunea din care face parte o fișă (directiva → Directive,
    regulamentul → Regulamente; aria-current="true"). #}
 {% macro current(key) %}{% if (active | default("")) == key %} aria-current="page"{% elif (section | default("")) == key %} aria-current="true"{% endif %}{% endmacro %}
 <header class="masthead shell{% if not is_home %} is-interior{% endif %}">
@@ -107,9 +107,9 @@
   <nav class="primary-nav" aria-label="Navigare principală">
     <div class="nav-links">
       <a href="{{ root }}index.html"{{ current("home") }}>Acasă</a>
-      <a href="{{ root }}registru/"{{ current("registru") }}>Registru</a>
-      {% if state_page %}<a href="{{ root }}proceduri/"{{ current("proceduri") }}>Proceduri</a>{% endif %}
+      <a href="{{ root }}registru/"{{ current("registru") }}>Directive</a>
       <a href="{{ root }}regulamente/"{{ current("regulamente") }}>Regulamente</a>
+      {% if state_page %}<a href="{{ root }}proceduri/"{{ current("proceduri") }}>Proceduri</a>{% endif %}
       <a href="{% if not is_home %}{{ root }}index.html{% endif %}#h-eu">România în UE</a>
       <details class="resources"{% if in_resources %} data-active="true"{% endif %}>
         <summary>Resurse{% if in_resources %}<span class="sr-only"> · secțiunea curentă</span>{% endif %}</summary>

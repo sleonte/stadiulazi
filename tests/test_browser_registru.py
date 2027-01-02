@@ -1,4 +1,4 @@
-"""Numerele din opțiunile filtrului „Stadiul României” de pe Registru, într-un browser adevărat (Playwright, Chromium
+"""Numerele din opțiunile filtrului „Stadiul României” de pe pagina Directive, într-un browser adevărat (Playwright, Chromium
 headless): urmează celelalte filtre active (căutarea, Termen, „Te privesc direct”), nu totalul din ediție.
 
 Lista este randată din șablonul real (templates/registru.html), cu rânduri de probă. Fără executabilul Chromium al lui

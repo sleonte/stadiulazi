@@ -71,7 +71,7 @@
     drawChips(describe(v), v.q);
     empty.hidden = n > 0;
     empty.querySelector("strong[data-empty-search]").hidden = v.direct || !words.length;
-    // Unde am căutat se spune la orice căutare fără rezultat, cu sau fără filtrul „Te privesc direct” (ca pe Registru).
+    // Unde am căutat se spune la orice căutare fără rezultat, cu sau fără filtrul „Te privesc direct” (ca pe pagina Directive).
     empty.querySelector("[data-empty-where]").hidden = !words.length;
     empty.querySelector("[data-empty-group]").hidden = v.direct || words.length > 0;
     empty.querySelector("[data-empty-direct]").hidden = !v.direct;

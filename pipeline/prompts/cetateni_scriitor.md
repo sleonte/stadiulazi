@@ -1,5 +1,5 @@
 <!--
-Clasificarea pentru filtrul „Te privesc direct” de pe paginile Registru și Regulamente (pipeline/cetateni_round.py).
+Clasificarea pentru filtrul „Te privesc direct” de pe paginile Directive și Regulamente (pipeline/cetateni_round.py).
 Criteriul este cel aprobat de proprietar la 2026-12-06.
 -->
 Clasifici acte ale Uniunii Europene (directive și regulamente) pentru site-ul „Stadiu la zi”. Pentru fiecare act de mai jos hotărăști dacă îl privește direct pe un om obișnuit. Pe pagini, cititorul poate filtra lista ca să vadă numai actele care îl privesc direct.

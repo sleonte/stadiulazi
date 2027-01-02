@@ -1,4 +1,4 @@
-"""Clasificarea pentru filtrul „Te privesc direct” de pe paginile Registru și Regulamente (decizia proprietarului din
+"""Clasificarea pentru filtrul „Te privesc direct” de pe paginile Directive și Regulamente (decizia proprietarului din
 2026-12-06): pentru fiecare act, dacă îți dă drepturi sau obligații ca persoană ori schimbă produsele și serviciile pe
 care le folosești. Scrisă de pipeline/cetateni_round.py din titlul și rezumatul de pe pagină și păstrată în
 content/cetateni.yaml numai cu acordul tuturor recenzenților. Un act fără intrare este neclasificat și nu apare în

@@ -586,7 +586,7 @@ def _open_case_scan(client: httpx.Client, celexes: list[str], day: date) -> dict
     Când verificarea săptămânală eșuează cu o eroare de conexiune sau HTTP (registrul nu a mai răspuns la 7
     și 8 noiembrie 2026 și a întors HTTP 500 la 9 noiembrie), se refolosește ultima verificare săptămânală
     arhivată, dacă a fost făcută după aceeași regulă și are cel mult SCAN_FALLBACK_MAX_DAYS zile; raportul
-    rulării o spune, iar pagina Registru îi arată data. Actele despre care ea nu a întrebat rămân
+    rulării o spune, iar pagina Directive îi arată data. Actele despre care ea nu a întrebat rămân
     neurmărite sau neverificate până când o verificare săptămânală reușește. Celelalte erori (un răspuns neașteptat) opresc în
     continuare rularea, la fel ca o întrerupere care oprește și cererile pe act de după verificarea
     săptămânală.
@@ -1759,7 +1759,7 @@ def main() -> None:
     areas = cellar.parse_area_labels(bulk["cellar_areas"])
     scan = bulk.get("themis_open_scan", {})
     # Numai o verificare săptămânală după regula actuală (orice tip de procedură) dă data afirmației de pe
-    # pagina Registru.
+    # pagina Directive.
     scanned = date.fromisoformat(scan["scanned"]) if scan.get("rule") == SCAN_RULE else None
     record = state_record(bulk, day, reports, reg_reports, content.load_case_titles(CONTENT / "titluri_proceduri.yaml"))
     if record:

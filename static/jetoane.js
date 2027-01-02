@@ -1,4 +1,4 @@
-// „Filtre active” pe Registru, Regulamente și Proceduri (D-032): un buton pentru fiecare filtru, care îl scoate numai pe
+// „Filtre active” pe paginile Directive, Regulamente și Proceduri (D-032): un buton pentru fiecare filtru, care îl scoate numai pe
 // el, și „Șterge filtrele” de la două filtre în sus. Se încarcă înaintea scriptului paginii (ambele cu defer).
 (function () {
   "use strict";
@@ -57,7 +57,7 @@
     }
 
     // `labels`: câmp → textul jetonului (numai filtrele active); `query`: textul căutat; `apart`: filtre active arătate
-    // în afara jetoanelor (stadiul, pe Registru, cât timp D-030 oferă „Orice stadiu”), numărate la „Șterge filtrele”.
+    // în afara jetoanelor (stadiul, pe pagina Directive, cât timp D-030 oferă „Orice stadiu”), numărate la „Șterge filtrele”.
     function draw(labels, query, apart) {
       var last = null, n = 0, active = document.activeElement;
       var held = active === clear ? "" : active && active.parentNode === group ? active.getAttribute("data-chip") : null;

@@ -247,7 +247,7 @@ def test_zile(n, text):
     assert build.zile(n) == text
 
 
-# --- Toate directivele (lista directivelor din Cellar, nume scurte, pagini fără intrare scrisă de mână, tabelul Registru) ---
+# --- Toate directivele (lista directivelor din Cellar, nume scurte, pagini fără intrare scrisă de mână, tabelul paginii Directive) ---
 
 def _sparql(rows: list[dict]) -> dict:
     return {"results": {"bindings": [{k: {"value": v} for k, v in r.items()} for r in rows]}}
@@ -3366,7 +3366,7 @@ def test_write_regulations_counts_and_guards_the_count(raw, tmp_path, monkeypatc
 
 
 def test_methodology_counts_only_the_listed_acts_classified_yes(raw, statuses, monkeypatch):
-    """Filtrul „Te privesc direct” (D-015): metodologia numără numai actele cu rând pe Registru sau în cele trei
+    """Filtrul „Te privesc direct” (D-015): metodologia numără numai actele cu rând pe pagina Directive sau în cele trei
     liste ale paginii Regulamente, încadrate „da”; un „nu” și un CELEX care nu e pe site nu intră."""
     from pipeline import cetateni, run
     report, _ = _sanctions_report(raw, statuses)
@@ -4814,7 +4814,7 @@ def _with_deadlines(report, deadlines):
 @pytest.mark.parametrize("k, total, today", [(1, 1, False), (1, 20, False), (2, 2, False), (3, 19, True), (6, 50, False)])
 def test_press_next_deadline_links_every_act_of_that_day(raw, statuses, k, total, today):
     """D-031: citatul despre următorul termen poartă textul EUR-Lex al fiecărui act din acea zi (și când sunt mai multe
-    decât lista primei pagini) și, separat de surse, selecția din Registru."""
+    decât lista primei pagini) și, separat de surse, selecția din pagina Directive."""
     import html as htmllib
     report, case = _sanctions_report(raw, statuses)
     first = DAY if today else DAY + timedelta(days=10)
@@ -5215,7 +5215,7 @@ def test_regulation_title_and_short_descriptions():
 
 
 def test_acronym_shows_on_the_directive_page_and_in_the_register(raw, statuses, tmp_path, monkeypatch):
-    """Acronimul apare după număr pe fișă și în Registru, în <title>, cu sursa lui printre surse, și intră în
+    """Acronimul apare după număr pe fișă și în pagina Directive, în <title>, cu sursa lui printre surse, și intră în
     căutarea Registrului și în forma lipită („nis2”)."""
     from pipeline import run
     from pipeline.models import Acronym
@@ -6244,7 +6244,7 @@ def test_package_context_boxes_format_and_overflow():
 
 
 def test_every_page_has_the_same_main_menu(raw, statuses, tmp_path, monkeypatch):
-    """D-020 A: Acasă are meniul celorlalte pagini, cu aceleași intrări în aceeași ordine; „România în UE” e acolo o
+    """D-020 A, D-036: Acasă are meniul celorlalte pagini, cu aceleași intrări în aceeași ordine; „România în UE” e acolo o
     ancoră locală, iar „Acasă” singura intrare curentă. „Proceduri” lipsește peste tot când pagina nu e construită."""
     monkeypatch.setattr(build, "SITE", tmp_path / "site")
     monkeypatch.setattr(build, "TEXTS_DIR", tmp_path)
@@ -6259,21 +6259,27 @@ def test_every_page_has_the_same_main_menu(raw, statuses, tmp_path, monkeypatch)
         assert len(re.findall(r"<details\b[^>]*>\s*<summary>Resurse.*?</summary>\s*<ul>(?:\s*<li><a [^>]*>[^<]*</a></li>){4}\s*</ul>", navs[0])) == 1
         return re.findall(r'<a href="([^"]*)"(?: aria-current="(\w+)")?>([^<]*)</a>', navs[0])
 
-    labels = ["Acasă", "Registru", "Regulamente", "România în UE", "Sancțiuni", "Infografice", "Pentru presă", "Metodologie"]
+    labels = ["Acasă", "Directive", "Regulamente", "România în UE", "Sancțiuni", "Infografice", "Pentru presă", "Metodologie"]
     home = menu((site / "index.html").read_text())
     assert [label for _, _, label in home] == labels
     assert [(label, cur) for _, cur, label in home if cur] == [("Acasă", "page")]
     assert next(href for href, _, label in home if label == "România în UE") == "#h-eu"
     directive = f"directiva/{report.directive.celex}"
-    for page, root, current in (("registru", "../", [("Registru", "page")]), (directive, "../../", [("Registru", "true")]),
+    for page, root, current in (("registru", "../", [("Directive", "page")]), (directive, "../../", [("Directive", "true")]),
                                 ("presa", "../", [("Pentru presă", "page")]), ("confidentialitate", "../", [])):
         got = menu((site / page / "index.html").read_text())
         assert [label for _, _, label in got] == labels, page
         assert [(label, cur) for _, cur, label in got if cur] == current, page
         assert next(href for href, _, label in got if label == "România în UE") == f"{root}index.html#h-eu", page
+    missing = (site / "404.html").read_text()
+    assert [(label, cur) for _, cur, label in menu(missing)] == [(label, "") for label in labels]
+    assert '<li><a href="/registru/">Directive</a>' in missing
+    # Numele paginii e același și în breadcrumb-ul din JSON-LD al fișei (D-036).
+    crumbs = build.directive_ld(report)[0]["itemListElement"]
+    assert [(c["name"], c["item"]) for c in crumbs[:2]] == [("Acasă", f"{build.SITE_URL}/"), ("Directive", f"{build.SITE_URL}/registru/")]
     env = build._env()
     env.globals["state_page"] = True
-    assert [label for _, _, label in menu(build.render_home(env, [report], {}))] == labels[:2] + ["Proceduri"] + labels[2:]
+    assert [label for _, _, label in menu(build.render_home(env, [report], {}))] == labels[:3] + ["Proceduri"] + labels[3:]
 
 
 def test_decision_keys_join_an_untyped_copy_only_to_a_single_type():

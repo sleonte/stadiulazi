@@ -2611,7 +2611,7 @@ def _fact(group: str, text: str, cite: str, sources: list, page: tuple[str, str]
 
 
 def _selection_line(x: dict) -> str:
-    """Rândul copiat al unei selecții din Registru; adresa întreagă, cu filtrele ei (page_address le-ar scoate)."""
+    """Rândul copiat al unei selecții din pagina Directive; adresa întreagă, cu filtrele ei (page_address le-ar scoate)."""
     return f"{x['label']} ({SITE_URL}/{x['path']}). Date EUR-Lex din {date_ro(x['day'])}. Selecția se actualizează."
 
 
@@ -2756,7 +2756,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
         f"La {_cele(n, 'directivă urmărită', 'directive urmărite')}, stadiul României este: {_si(at_stage)}."
         + (f" {_si(quiet)} înseamnă doar că în registrul Comisiei nu figurează o procedură deschisă."
            if quiet else ""),
-        both, registers, ("Registru: directivele, după stadiul României", "registru/?ro=toate")))
+        both, registers, ("Directive după stadiul României", "registru/?ro=toate")))
 
     # Regula este cea a metodologiei ("România față de celelalte state"), întreagă: fără scară și fără
     # egalitate, cele trei numere nu pot fi citite.
@@ -2877,7 +2877,7 @@ def press_context(reports: list[DirectiveReport], areas: dict[str, str], sanc: d
 
     # Termenul principal al fiecărei directive (celelalte date de transpunere ale ei sunt pe pagina ei): toate actele
     # cu prima dată, și când lista primei pagini, care se oprește la NEXT_DEADLINES, nu le-ar cuprinde. Fiecare act are
-    # textul lui din EUR-Lex printre surse, iar totalul, selecția din Registru (D-031).
+    # textul lui din EUR-Lex printre surse, iar totalul, selecția din pagina Directive (D-031).
     ahead = [r for r in home["rows"] if r["due"] == "future"]
     if ahead:
         first = min(r["deadline"] for r in ahead)
@@ -2958,7 +2958,7 @@ def build_site(
     cards: dict[str, CaseCard] | None = None, series_check: SeriesCheck | None = None,
 ) -> Path:
     """`scanned`: data ultimei verificări săptămânale complete a registrului Comisiei pentru procedurile
-    deschise (arătată pe pagina Registru, ca o verificare săptămânală refolosită după un eșec să se vadă).
+    deschise (arătată pe pagina Directive, ca o verificare săptămânală refolosită după un eșec să se vadă).
     `mae_editions`: câte ediții MAE ia în calcul site-ul, verificate de un om (`human`) și automat (`auto`).
     `package_keys_file`: adresele publicate ale edițiilor pachetului lunar (write_dated_infographics).
     `cards`: procedurile cu card de distribuit (content/carduri_proceduri.yaml).
@@ -2966,7 +2966,7 @@ def build_site(
     env = _env()
     series = serie.series(state, series_check) if state else None
     env.globals["series_path"] = f"infografice/{SERIES_SLUG}/" if series else None
-    # Pentru singurul rând pe care prima pagină și pagina Registru îl dau regulamentelor (paginile lor
+    # Pentru singurul rând pe care prima pagină și pagina Directive îl dau regulamentelor (paginile lor
     # proprii, regulamente/).
     env.globals["regs"] = {
         "total": len(regulations),
@@ -2979,7 +2979,7 @@ def build_site(
         env.globals["late_register"] = from_register
         env.globals["register_until"] = "data preluării registrului"
     sanc = sanctions_context(reports, areas, sanctions)
-    # Prima pagină, infograficele, /presa/, Registrul și fluxul Atom pornesc de la aceleași rânduri și decizii:
+    # Prima pagină, infograficele, /presa/, pagina Directive și fluxul Atom pornesc de la aceleași rânduri și decizii:
     # calculate o singură dată.
     home = home_context(reports, areas)
     # Rândurile din registrul României, o singură dată: pagina Proceduri și planșa după tip și stadiu (D-029).
@@ -3419,7 +3419,7 @@ def write_worker(site: Path) -> None:
 # Un singur bloc <script type="application/ld+json"> în <head>, scris de base.html din variabila `ld` a paginii
 # (o listă de noduri schema.org), numai pe paginile care o primesc; nimic vizibil nu se schimbă.
 # - Prima pagină: WebSite și Organization (numele site-ului și editorul), pentru numele afișat în Google.
-# - Paginile cu date deschise (Registru, Regulamente, Proceduri, fișa fiecărei directive și a fiecărui regulament):
+# - Paginile cu date deschise (Directive, Regulamente, Proceduri, fișa fiecărei directive și a fiecărui regulament):
 #   câte un Dataset cu fișierele CSV/JSON ale paginii și licența CC BY 4.0, ca datele să apară în Google
 #   Dataset Search. Fișele mai au BreadcrumbList (calea din meniu) și, în Dataset, actul UE ca Legislation.
 # - Numele și descrierea unui Dataset vin din <title> și <meta name="description"> ale aceleiași pagini (base.html
@@ -3490,7 +3490,7 @@ def directive_ld(report: DirectiveReport) -> list[dict]:
     d = report.directive
     path = f"directiva/{d.celex}/"
     return [
-        _ld_breadcrumb(("Acasă", ""), ("Registru", "registru/"), (official_number(d), path)),
+        _ld_breadcrumb(("Acasă", ""), ("Directive", "registru/"), (official_number(d), path)),
         _ld_dataset(path, "Date deschise: pentru fiecare dintre cele 27 de state, stadiul procedurii Comisiei, "
                     "măsurile naționale notificate și sursele, în CSV și JSON.",
                     [f"{d.celex}.csv", f"{d.celex}.json"],
@@ -5337,7 +5337,7 @@ def regulation_rows(regulations: list[RegulationReport], today: date) -> dict:
             "n_deadlines": len(g.deadlines), "next": min(future) if future else None,
             "last": max((t.date for t in g.deadlines), default=None), "tracked": g.tracked,
             "direct": g.celex in direct,
-            # Ce caută filtrul paginii: numele, numărul, CELEX și titlul oficial, fără diacritice (ca în Registru).
+            # Ce caută filtrul paginii: numele, numărul, CELEX și titlul oficial, fără diacritice (ca în pagina Directive).
             "search": _fold(" ".join([g.short_name_ro, g.number, g.celex, g.title_ro, REG_KIND_SHORT[g.kind]])),
         }
     rows = [row(r) for r in regulations]

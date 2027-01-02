@@ -447,7 +447,7 @@ main.doc .facts + h3 { margin-top: 32px; }
   .facts .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 4px; }
 }
 
-/* ---- Pagina Registru ---- */
+/* ---- Pagina Directive ---- */
 .peers { display: block; margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
 
 /* ---- Pagina Sancțiuni ---- */

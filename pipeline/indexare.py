@@ -36,7 +36,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 VERSIUNE = 1  # formatul fișierelor indexare.json / indexare-amprente.json
-AMPRENTA_V = 1  # regulile amprentei (pipeline/amprenta.py și marcajele data-volatil din șabloane)
+AMPRENTA_V = 2  # regulile amprentei (pipeline/amprenta.py, marcajele data-volatil din șabloane) și meniul comun (D-036)
 MANIFEST = "indexare.json"
 FINGERPRINTS = "indexare-amprente.json"
 MAX_BYTES = 2_000_000
