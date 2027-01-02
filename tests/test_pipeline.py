@@ -1811,6 +1811,7 @@ def test_infographic_sheets_and_gallery(raw, statuses, tmp_path, monkeypatch):
     scurt = (site / "infografice" / "romania-pe-scurt" / "index.html").read_text()
     assert f'{overview["ro_open"]} <span>din {overview["n"]}</span>' in scurt
     assert scurt.count('class="is-on"') == overview["ro_open"]
+    assert "din 1 directivă urmărită cu termenul trecut. <a" in scurt  # fără directive nedatate, fără enumerare
     sanc = (site / "infografice" / "sanctiunile-curtii" / "index.html").read_text()
     lump = sum(x.amount_eur for x in build.sanctions_context([report], {}, _sanctions(case))["sheets"][0]["lumps"])
     assert build.eur(lump) in sanc
@@ -3740,6 +3741,19 @@ def test_a_cellar_deadline_sets_the_main_deadline_only_when_the_text_writes_it(r
     assert make_directive(None, {**_undated_raw(raw), "cellar_deadline_notes": loose}, DAY, "32023L2225").main_deadline is None
 
 
+@pytest.mark.parametrize(("n_past", "n_undated", "said", "inline"), [
+    (257, 13, "257 de directive: 244 cu termenul trecut și 13 fără dată de transpunere în EUR-Lex",
+     "257 de directive (244 cu termenul trecut și 13 fără dată de transpunere în EUR-Lex)"),
+    (257, 1, "257 de directive: 256 cu termenul trecut și una fără dată de transpunere în EUR-Lex",
+     "257 de directive (256 cu termenul trecut și una fără dată de transpunere în EUR-Lex)"),
+    (21, 1, "21 de directive: 20 cu termenul trecut și una fără dată de transpunere în EUR-Lex",
+     "21 de directive (20 cu termenul trecut și una fără dată de transpunere în EUR-Lex)"),
+    (19, 0, "19 directive cu termenul trecut", "19 directive cu termenul trecut")])
+def test_compared_directives_split(n_past, n_undated, said, inline):
+    assert build.compared_directives(n_past, n_undated) == said
+    assert build.compared_directives(n_past, n_undated, inline=True) == inline
+
+
 def test_undated_directive_in_the_register_open_data_and_state_comparison(raw, tmp_path):
     from pipeline.models import DirectiveReport
     d = make_directive(None, _undated_raw(raw), DAY, "32023L2225").model_copy(update={"celex": "32009L0147", "number": "2009/147"})
@@ -3748,10 +3762,16 @@ def test_undated_directive_in_the_register_open_data_and_state_comparison(raw, t
     undated = DirectiveReport(directive=d, retrieved=DAY, statuses=all_statuses(d, [], [case], DAY))
     dated = _home_report(raw, {s.country: s for s in all_statuses(make_directive(ENTRY, raw, DAY), [], [], DAY)})
     ctx = build.home_context([dated, undated], {})
-    assert ctx["n_past"] == 2 and ctx["n_undated"] == 1 and ctx["undated_note"].startswith(" sau fără termen principal (1:")
+    assert ctx["n_past"] == 2 and ctx["n_undated"] == 1 and ctx["compared"] == "2 directive: una cu termenul trecut și una fără dată de transpunere în EUR-Lex"
     assert ctx["states"][0]["open"] == 1  # procedura deschisă a României pe directiva fără dată se numără
     html = build.render_home(build._env(), [dated, undated], {})
-    assert "cu termenul trecut sau fără termen principal (1: EUR-Lex nu le înregistrează nicio dată de transpunere)" in html
+    assert "Comparația include 2 directive: una cu termenul trecut și una fără dată de transpunere în EUR-Lex." in html
+    assert "pe stat, din 2 directive (una cu termenul trecut și una fără dată de transpunere în EUR-Lex)." in html
+    overview = build.overview_context([dated, undated], {}, content.load_glossary(CONTENT / "glossary.yaml"))
+    sheet = build.infographic_sheets([dated, undated], overview, build.timing_context([dated, undated], DAY),
+                                     build.procedures_context([dated, undated], DAY), {"sheets": []})[0]
+    fisa = build._env().get_template("infografic-fisa.html").render(root="../../", s=sheet, retrieved=DAY)
+    assert "la 1 din 2 directive (una cu termenul trecut și una fără dată de transpunere în EUR-Lex). <a" in fisa
     build.write_register_data([dated, undated], tmp_path)
     rows = [r for r in (tmp_path / "toate.csv").read_text().splitlines() if r.startswith("32009L0147,")]
     assert len(rows) == 27 and all(r.split(",")[3] == "" for r in rows)
@@ -4082,7 +4102,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     env = build._env()
     env.globals["state_page"] = True
 
-    # Propoziția primei pagini: același număr și aceeași construcție "N state au mai multe". O singură directivă: la singular.
+    # Propoziția primei pagini: aceleași numere; Acasă adaugă „astfel de directive” după „mai multe”. O singură directivă: la singular.
     home = build.home_context([report], {})
     scope, ro_line, stages, majority = (f["text"] for f in by_group["Directive"])
     home_html = htmllib.unescape(build.render_home(env, [report], {}))
@@ -4092,7 +4112,7 @@ def test_press_page_restates_the_other_pages_figures_with_their_sources(raw, sta
     assert ro_line.startswith(f"România are cel puțin o procedură deschisă a Comisiei Europene la {home['ro_state']['open']} din "
                               "singura directivă urmărită cu termenul trecut; ")
     assert by_group["Directive"][1]["note"].startswith("Cifrele numără directive, nu proceduri")
-    assert ro_line.split("; ", 1)[1] in home_html
+    assert ro_line.split("; ", 1)[1].replace(" mai multe,", " mai multe astfel de directive,", 1) in home_html
     # Stadiu cu stadiu, sub denumirile oficiale, cum le numără banda primei pagini; fără "în viitor", fără "transpus".
     assert stages == "La singura directivă urmărită, stadiul României este: „Sesizarea Curții de Justiție” la 1."
     cmp = home["compare_counts"]

@@ -46,7 +46,7 @@
     </p>
     {# D-033: pe telefon, zilele surselor stau sub cifră, în locul celei de lângă titlu (CSS). #}
     {% if late_register %}<p class="snapshot-sources" data-volatil><span>Registrul Comisiei la {{ day(late_register) }}</span> <span>EUR-Lex la {{ day(edition) }}</span></p>{% elif edition %}<p class="snapshot-sources" data-volatil>Registrul Comisiei și EUR-Lex la <time datetime="{{ edition.isoformat() }}">{{ edition | date_short }}</time></p>{% endif %}
-    <p class="snapshot-note">Din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}. Registrul cuprinde {{ n | cate("directivă", "directive") }}.</p>
+    <p class="snapshot-note">Din {{ compared }}. Registrul cuprinde {{ n | cate("directivă", "directive") }}.</p>
     <div class="snapshot-bar" style="--open-share: {{ (100 * ro_state.open / n_past) | round(2) if n_past else 0 }}%" aria-hidden="true"><span></span></div>
     <div class="snapshot-links">
       {# Vederea implicită a registrului arată toate directivele cu procedură deschisă, oricare le-ar fi termenul; cifra
@@ -135,7 +135,7 @@
   <div class="sidebar">
     <section class="eu-context" id="romania-ue" aria-labelledby="romania-title" tabindex="-1">
       <h2 id="romania-title">România în UE</h2>
-      <p>Directive cu procedură deschisă, din cele {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}, comparativ cu România ({{ ro_state.open }}).</p>
+      <p>România are {{ ro_state.open | cate("directivă", "directive") }} cu cel puțin o procedură deschisă. Comparația include {{ compared }}.</p>
       <dl class="eu-figures">
         <div><dt>{{ n_more }}</dt><dd>{{ n_more | cate("stat are", "state au") | replace(n_more | string ~ " ", "", 1) }} mai multe</dd></div>
         <div><dt>{{ n_fewer }}</dt><dd>{{ n_fewer | cate("stat are", "state au") | replace(n_fewer | string ~ " ", "", 1) }} mai puține</dd></div>
@@ -154,7 +154,7 @@
 
 <section class="eu-compare" aria-labelledby="h-eu">
   <h2 id="h-eu" tabindex="-1">România printre cele 27 de state</h2>
-  <p class="prose">Dintre cele {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}, România are cel puțin o procedură deschisă la {{ ro_state.open }}; {{ n_more | cate("stat are", "state au") }} mai multe, {{ n_fewer | cate("stat are", "state au") }} mai puține{% if n_same %}, {{ n_same | cate("stat are", "state au") }} tot {{ ro_state.open }}{% endif %}.</p>
+  <p class="prose">România are {{ ro_state.open | cate("directivă", "directive") }} cu cel puțin o procedură deschisă; {{ n_more | cate("stat are", "state au") }} mai multe astfel de directive, {{ n_fewer | cate("stat are", "state au") }} mai puține{% if n_same %}, {{ n_same | cate("stat are", "state au") }} tot {{ ro_state.open }}{% endif %}. Comparația include {{ compared }}.</p>
   {% set c = chart %}
   {# Etapa 3: România și un stat ales (?peer=, implicit Bulgaria), cu numitorul lângă fiecare valoare; graficul
      pornește de la statele din CHART_BASE plus cel ales. Fără script rămâne comparația implicită; toate cele 27
@@ -167,10 +167,10 @@
         </label>
       </form>
       <div class="eu-pair">
-        <p class="is-ro"><span>România</span> <strong>{{ ro_state.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
-        <p data-peer-box aria-live="polite"><span data-peer-name>{{ c.peer.name }}</span> <strong data-peer-count>{{ c.peer.open }}</strong> <small>din {{ n_past | cate("directivă eligibilă", "directive eligibile") }}</small></p>
+        <p class="is-ro"><span>România</span> <strong>{{ ro_state.open }}</strong> <small>din {{ n_past | cate("directivă", "directive") }}</small></p>
+        <p data-peer-box aria-live="polite"><span data-peer-name>{{ c.peer.name }}</span> <strong data-peer-count>{{ c.peer.open }}</strong> <small>din {{ n_past | cate("directivă", "directive") }}</small></p>
       </div>
-      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Eligibile sunt cele {{ n_past }} cu termenul trecut{{ undated_note }}; aceeași măsură pentru toate statele.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %} <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
+      <p class="eu-pair-note">Directive cu cel puțin o procedură deschisă a Comisiei. Comparația include {{ compared }}. Aceeași măsură pentru toate statele.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %} <a href="{{ root }}metodologie/#comparatie">Cum comparăm</a></p>
       <p><a href="{{ root }}registru/?ro=open">Directivele României cu procedură deschisă, în registru</a></p>
     </div>
     <figure class="eu-chart">
@@ -187,7 +187,7 @@
       </ul>
     </figure>
   </div>
-  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ n_past | cate("directivă", "directive") }} cu termenul trecut{{ undated_note }}.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %}{% endset %}
+  {% set eu_caption %}Directive cu cel puțin o procedură deschisă, pe stat, din {{ compared_inline }}.{% if edition %} <span data-volatil>{% if late_register %}{{ edition | date_la }}{% else %}Date la {{ edition | date_ro }}.{% endif %}</span>{% endif %}{% endset %}
   {# D-002 (varianta B): peste 820 px tabelul, până la 820 px lista; una singură este afișată, deci nici cititorul de ecran nu le vede pe amândouă.
      role="list": Safari scoate rolul de listă unei liste cu list-style: none. #}
   <table class="eu-table">

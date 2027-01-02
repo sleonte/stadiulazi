@@ -26,7 +26,8 @@ def html():
     source = (ROOT / "templates" / "index.html").read_text()
     section = re.search(r'<section class="eu-compare".*?</section>', source, re.S).group(0)
     body = build._env().from_string(section).render(
-        root="", states=states, chart=build.compare_chart(states), ro_state=states[0], n_past=257, undated_note="",
+        root="", states=states, chart=build.compare_chart(states), ro_state=states[0], n_past=257, compared="257 de directive cu termenul trecut",
+        compared_inline="257 de directive cu termenul trecut",
         n_more=1, n_fewer=1, n_same=0, edition=None, late_register=False, sanctions=None)
     return f'<!doctype html><html lang="ro"><body><main class="wrap home">{body}</main></body></html>'
 
