@@ -15,6 +15,10 @@ sources:
   procedure: &procedure
     label: "Comisia Europeană, procedura de constatare a neîndeplinirii obligațiilor (în engleză)"
     url: "https://commission.europa.eu/law/application-eu-law/implementing-eu-law/infringement-procedure_en"
+  portal: &portal
+    label: "Comisia Europeană, cazuri de infringement și transpunerea directivelor"
+    url: "https://ec.europa.eu/implementing-eu-law/home/ro"
+    retrieved: 2027-01-02
   register: &register
     label: "Comisia Europeană, registrul deciziilor privind încălcarea dreptului UE"
     url: "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/index.html?langCode=RO"
@@ -96,6 +100,17 @@ terms:
       care pun în practică regulile ei, până la un termen comun, și să le comunice Comisiei
       Europene. Acest proces se numește transpunere.
     sources: [*transposition]
+  infringement:
+    title: "Ce este o procedură de infringement?"
+    explain: >-
+      Comisia Europeană poate deschide o procedură de infringement când consideră că un stat membru nu
+      respectă dreptul Uniunii Europene. „Infringement” este cuvântul englezesc pentru „încălcare”;
+      în română, Comisia numește această procedură și „procedură de constatare a neîndeplinirii
+      obligațiilor”.
+      Primul pas este punerea în întârziere; pot urma avizul motivat și sesizarea Curții de Justiție
+      a UE, dar cele mai multe cazuri se rezolvă înainte să ajungă la Curte. Deschiderea procedurii nu
+      dovedește încălcarea: dacă este sesizată, Curtea decide dacă statul și-a încălcat obligațiile.
+    sources: [*procedure, *portal]
   case_kinds:
     title: "Ce fel de proceduri deschide Comisia?"
     explain: >-

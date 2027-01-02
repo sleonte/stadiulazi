@@ -99,6 +99,9 @@
 <section aria-labelledby="stadiu">
   <h2 id="stadiu" tabindex="-1">Cum stabilim stadiul unui stat</h2>
   <p>Fiecare stat are, pentru fiecare directivă, un singur stadiu din {{ stages | length }}. Stadiile cu procedură poartă termenii din registrul Comisiei; „{{ labels["fines"] }}” este numele nostru pentru deciziile luate în temeiul art. 260 alin. (2) TFUE.</p>
+  <h3 id="infringement" tabindex="-1">{{ infringement.title }}</h3>
+  <p>{{ infringement.explain }}</p>
+  <h3>Cele {{ stages | length }} stadii</h3>
   <dl class="stage-defs">
     {% for st, label, g in stages %}
     <div>

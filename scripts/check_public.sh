@@ -72,7 +72,9 @@ if [ "$note" -eq 1 ] \
   echo "EȘEC: nume personale (excepția notei de confidențialitate se aplică unei singure propoziții)" >&2
   fail=1
 fi
-check "căi locale absolute" '/Users/|/private/tmp|/home/[a-z]'
+# Portalul Comisiei are „/home/ro” în adresă: se scoate numai adresa întreagă, fără sufix, iar restul rândului se retestează.
+check "căi locale absolute" '/Users/|/private/tmp|/home/[a-z]' '' \
+  's#https://ec\.europa\.eu/implementing-eu-law/home/ro("|[[:space:]]|$)#\1#g'
 check "adrese de e-mail personale" '[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|proton)\.'
 check "trimiteri la fișiere private" '(PLAN|CLAUDE)\.md|research/0|research/raw|design/prima-pagina/prototip|\.impeccable/questions'
 check "date de autentificare" '(api[_-]?key|secret|token|passw(or)?d)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'${}]{8,}|ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY'

@@ -506,7 +506,7 @@
   <div class="drawers" id="about">
     <details id="stadii">
       <summary>Ce înseamnă fiecare stadiu</summary>
-      <p>Când un stat nu comunică la timp legile prin care aplică o directivă, sau când Comisia Europeană consideră că legile lui nu o transpun ori nu o aplică corect, Comisia poate deschide o procedură. Ea are mai mulți pași; fiecare este mai serios decât cel dinainte.</p>
+      <p>Când un stat nu comunică la timp legile prin care aplică o directivă, sau când Comisia Europeană consideră că legile lui nu o transpun ori nu o aplică corect, Comisia poate deschide o <a href="{{ root }}metodologie/#infringement">procedură de infringement</a>. Ea are mai mulți pași; fiecare este mai serios decât cel dinainte.</p>
       <dl class="glossary">
         {% for key in ["formal_notice", "reasoned_opinion", "referred", "fines", "case_closed", "due_no_action", "not_due"] if d.main_deadline or key != "not_due" %}
         <div id="stadiu-{{ key }}">
