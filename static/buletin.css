@@ -839,8 +839,9 @@ h1.descriptor { font-family: inherit; line-height: inherit; letter-spacing: norm
 .eu-table caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: .5rem; caption-side: top; }
 .eu-table th, .eu-table td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
 .eu-table thead th { font-size: .78rem; color: var(--muted); font-weight: 650; border-bottom: 2px solid var(--ink); }
-.eu-table .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.eu-table .sum { color: var(--muted); font-size: .8rem; }
+.eu-table .num { text-align: right; }
+.eu-table td.num { font-family: var(--mono); }  /* numai cifrele; titlul coloanei rămâne sans */
+.eu-table td.sum { color: var(--muted); font-size: .8rem; }
 .eu-table tr.is-ro th, .eu-table tr.is-ro td { background: var(--soft); }
 .eu-table tr.is-ro th { box-shadow: inset 3px 0 0 var(--accent); padding-left: .5rem; }
 .eu-compare .src-line { margin-top: .8rem; color: var(--muted); font-size: .82rem; }
@@ -1174,7 +1175,8 @@ details[open] > .case-summary::before { content: "▾"; }
 .bc-table { border-collapse: collapse; min-width: min(100%, 28rem); font-size: .9rem; }
 .bc-table :is(th, td) { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
 .bc-table thead th { color: var(--muted); font-size: .76rem; font-weight: 710; }
-.bc-table .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.bc-table .num { text-align: right; }
+.bc-table td.num { font-family: var(--mono); }
 
 @media (max-width: 645px) {
   .case-summary { grid-template-columns: 1rem minmax(0, 1fr) minmax(0, .9fr); gap: .3rem .6rem; }

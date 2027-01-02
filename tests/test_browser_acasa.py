@@ -87,3 +87,26 @@ def test_axis_labels_never_overlap(page, width, size):
     # axa și barele au același început și aceeași lățime
     a, t = (page.locator(s).first.bounding_box() for s in (".eu-scale", ".eu-track"))
     assert abs(a["x"] - t["x"]) < 1 and abs(a["width"] - t["width"]) < 1
+
+
+FONTS = """s => { const t = document.querySelector(s), st = e => { const c = getComputedStyle(e);
+    return {font: c.fontFamily, size: c.fontSize, align: c.textAlign, digits: c.fontVariantNumeric} };
+    return {body: getComputedStyle(document.body).fontFamily, heads: [...t.querySelectorAll('thead th')].map(st),
+            num_heads: [...t.querySelectorAll('thead th.num')].map(st), cells: [...t.querySelectorAll('tbody td.num')].map(st)} }"""
+
+
+@pytest.mark.parametrize("template, cls, n_num, mono", [
+    ("index.html", "eu-table", 1, True), ("proceduri.html", "bc-table", 2, True), ("proceduri.html", "states", 1, False)])
+def test_column_heads_are_sans_and_only_the_figures_are_monospace(page, template, cls, n_num, mono):
+    # Antetele vin din șablonul real; rândul de probă are câte o celulă numerică pentru fiecare antet numeric.
+    source = (ROOT / "templates" / template).read_text()
+    head = re.search(rf'<table class="{cls}".*?(<thead>.*?</thead>)', source, re.S).group(1)
+    row = '<tr><th scope="row">România</th>' + '<td class="num">63</td>' * n_num + "</tr>"
+    page.evaluate("h => { document.querySelector('main').innerHTML = h }", f'<table class="{cls}">{head}<tbody>{row}</tbody></table>')
+    got = page.evaluate(FONTS, f"table.{cls}")
+    assert len(got["num_heads"]) == n_num == len(got["cells"])
+    assert {h["font"] for h in got["heads"]} == {got["body"]} and "monospace" not in got["body"]
+    assert len({h["size"] for h in got["heads"]}) == 1
+    assert {h["align"] for h in got["num_heads"] + got["cells"]} == {"right"}
+    assert {c["digits"] for c in got["cells"]} == {"tabular-nums"}
+    assert all(("monospace" in c["font"]) is mono for c in got["cells"])

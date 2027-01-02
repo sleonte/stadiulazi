@@ -156,6 +156,8 @@ Valorile din antetul YAML sunt cele din `static/buletin.css`; cheile `-dark` sun
 
 **The Tabular Rule.** `tabular-nums` se aplică global la `time` și `.num`, deci și datelor culese în sans, și oriunde cifrele se aliniază sau se compară (tabelele de comparație, numerele de cauză).
 
+**Antetele tabelelor.** Denumirile coloanelor se scriu în sans-serif de sistem, inclusiv deasupra coloanelor numerice. Antetul unei coloane numerice se aliniază la dreapta, la fel ca valorile ei. În tabelele de comparație care folosesc monospace pentru valori, această familie se aplică numai celulelor numerice din corpul tabelului. Clasa `.num` asigură cifre tabulare și nu impune prin ea însăși familia de font.
+
 ## Layout
 
 Un container de cel mult 1170 px (`min(100% - clamp(32px, 9vw, 140px), 1170px)`); la 645 px și mai puțin, marginile laterale devin 16 px.
