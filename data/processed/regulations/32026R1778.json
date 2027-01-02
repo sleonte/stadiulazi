@@ -23,7 +23,23 @@
   ],
   "text_unavailable": null,
   "text_too_large": null,
-  "summary": null,
+  "summary": {
+   "text": "Stabilește regulile de funcționare pentru registrul pașapoartelor digitale ale produselor, administrat de Comisia Europeană, aplicabil produselor care necesită pașaport digital și înregistrare în UE, de exemplu bateriile sau jucăriile. Operatorii economici și actorii din lanțul valoric, de exemplu reparatorii, trebuie să își verifice electronic identitatea pentru a înregistra sau modifica date, statutul durând până la expirarea mijloacelor folosite, cel mult trei ani. Nu trebuie să treacă printr-o nouă verificare cei deja înregistrați într-un alt sistem informatic al UE integrat cu registrul, dacă acel sistem folosește o verificare a identității echivalentă sau identică. Operatorii economici verificați răspund ca datele pașapoartelor digitale din registru să fie exacte, complete și actualizate în orice moment, chiar și atunci când autorizează un terț verificat să facă înregistrarea în numele lor. Până la 18 februarie 2027, statele membre vor trebui să desemneze câte un administrator național care să gestioneze drepturile de acces la registru și să le poată delega autorităților naționale relevante.",
+   "checked": "2027-01-01",
+   "sources": [
+    {
+     "label": "EUR-Lex, textul Regulamentului de punere în aplicare (UE) 2026/1778",
+     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R1778",
+     "retrieved": "2027-01-01"
+    }
+   ],
+   "reviewed": "auto",
+   "basis": "text",
+   "reviewers": [
+    "Opus 5.5",
+    "GPT-6.3 Astra"
+   ]
+  },
   "deadlines": [
    {
     "date": "2032-12-31",
@@ -43,7 +59,7 @@
      {
       "label": "EUR-Lex, informații despre document 32026R1778",
       "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32026R1778",
-      "retrieved": "2027-01-01"
+      "retrieved": "2027-01-02"
      }
     ]
    }
@@ -52,18 +68,18 @@
    {
     "label": "EUR-Lex, informații despre document 32026R1778",
     "url": "https://eur-lex.europa.eu/legal-content/RO/ALL/?uri=CELEX:32026R1778",
-    "retrieved": "2027-01-01"
+    "retrieved": "2027-01-02"
    },
    {
     "label": "EUR-Lex, textul regulamentului 32026R1778",
     "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32026R1778",
-    "retrieved": "2027-01-01"
+    "retrieved": "2027-01-02"
    }
   ]
  },
- "retrieved": "2027-01-01",
+ "retrieved": "2027-01-02",
  "register_retrieved": "2026-12-23",
- "measures_retrieved": "2027-01-01",
+ "measures_retrieved": "2027-01-02",
  "scanned": "2026-12-17",
  "cases_fetched": false,
  "statuses": [
